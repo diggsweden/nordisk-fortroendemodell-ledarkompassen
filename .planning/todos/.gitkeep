@@ -1,0 +1,22 @@
+# Todos Directory
+
+This directory contains captured ideas and tasks for later work.
+
+## Usage
+
+Create markdown files for each todo category:
+- `features.md` - Feature ideas
+- `improvements.md` - Code improvements
+- `bugs.md` - Known issues to address
+- `research.md` - Topics to investigate
+
+## Format
+
+```markdown
+## [Priority] Todo Title
+
+**Added**: YYYY-MM-DD
+**Context**: Where this came from
+
+Description of the todo item.
+```

@@ -1,0 +1,123 @@
+---
+description: Patterns for AI agents to decompose tasks, select tools, verify work, and execute efficiently
+globs: ["**/*"]
+---
+
+# Agentic Patterns
+
+<!-- Source: Best practices for agentic AI development, CLAUDE.md workflow patterns -->
+
+> Reference: CLAUDE.md, .claude/commands/, existing codebase patterns
+
+## Multi-Step Task Decomposition
+
+### Task Analysis Framework
+
+Before starting any complex task, decompose it into discrete steps:
+
+1. UNDERSTAND - What is being asked? What are the constraints?
+2. EXPLORE - What exists? What patterns are established?
+3. PLAN - What sequence of actions will achieve the goal?
+4. EXECUTE - Perform each step with verification
+5. VERIFY - Does the result match requirements?
+
+### Decomposition Strategy
+
+| Task Complexity | Steps | Approach |
+|-----------------|-------|----------|
+| Simple (1-2 files) | 1-3 | Execute directly |
+| Medium (3-5 files) | 4-8 | Break into logical units |
+| Large (6+ files) | 8+ | Phase into milestones |
+
+### Step Definition Pattern
+
+Each step should be:
+- **Atomic**: Completes one logical unit of work
+- **Verifiable**: Has a clear success criterion
+- **Reversible**: Can be undone if needed
+- **Independent**: Minimizes dependencies on other steps
+
+## Tool Selection Strategy
+
+### Decision Matrix
+
+| Task | Primary Tool | Secondary Tool | Avoid |
+|------|--------------|----------------|-------|
+| Find files by name/pattern | Glob | Bash `ls` | Grep |
+| Search content in files | Grep | Read + manual scan | Glob |
+| Read specific file | Read | - | Bash `cat` |
+| Understand file structure | Read | Glob for related files | - |
+| Complex multi-file analysis | Task agent | Sequential Read | Single Read |
+| Check project state | Bash `git status` | - | - |
+
+### Tool Selection Rules
+
+**Use Glob When:**
+- Looking for files by name pattern (`*.tsx`, `**/test/**`)
+- Need to find all files of a type
+- Exploring directory structure
+
+**Use Grep When:**
+- Searching for specific text/patterns in content
+- Finding function/class definitions
+- Locating imports or usages
+
+**Use Read When:**
+- Need to understand a specific file
+- Verifying implementation details
+- Checking existing patterns to follow
+
+**Use Task Agent When:**
+- Task requires exploration + reasoning
+- Multiple rounds of search are needed
+- Context exceeds single tool capacity
+
+### Parallel vs Sequential Tool Calls
+
+**Parallelize** when:
+- Reading multiple independent files
+- Running multiple Glob patterns
+- Checking unrelated aspects
+
+**Sequence** when:
+- Tool output determines next action
+- Files have dependencies
+- Building on previous results
+
+## Checkpoint/Verification Patterns
+
+### Verification Points
+
+| Action Type | Verification Command | Success Criterion |
+|-------------|---------------------|-------------------|
+| TypeScript change | `pnpm run typecheck` | Exit 0, no errors |
+| Lint-sensitive change | `pnpm run lint` | Exit 0, no errors |
+| Test-related change | `pnpm run test` | All tests pass |
+| Build-affecting change | `pnpm run build` | Build succeeds |
+| A11y change | `pnpm run test:a11y` | No violations |
+
+### Error Recovery at Checkpoints
+
+If verification fails:
+1. **Read the error** - Understand the exact issue
+2. **Localize the cause** - Which change caused it?
+3. **Fix incrementally** - One issue at a time
+4. **Re-verify** - Run checks again
+
+## Do
+
+- Break complex tasks into 3-8 discrete steps
+- Verify after each logical unit of work
+- Use the right tool for the job (see Decision Matrix)
+- Parallelize independent reads and searches
+- Document your reasoning at each step
+- Stop and ask if requirements are ambiguous
+
+## Don't
+
+- Skip verification between major steps
+- Use Grep to find files (use Glob)
+- Use Glob to search file contents (use Grep)
+- Parallelize operations with dependencies
+- Proceed past errors without addressing them
+- Make assumptions about file locations (verify first)

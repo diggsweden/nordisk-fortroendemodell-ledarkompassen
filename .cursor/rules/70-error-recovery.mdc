@@ -1,0 +1,205 @@
+---
+description: Patterns for graceful degradation, retry strategies, error surfacing, and state recovery
+globs: ["src/**/*", "**/*.ts", "**/*.tsx"]
+---
+
+# Error Recovery
+
+<!-- Source: CLAUDE.md sections "Error Handling (Effect)", "Security & Hardening", docs/PRODUCTION.md -->
+
+> Reference: CLAUDE.md sections "Error Handling (Effect)", "Security & Hardening", docs/PRODUCTION.md
+
+## Graceful Degradation
+
+### Degradation Hierarchy
+
+When a component fails, fall back through levels:
+
+- Level 0: Full functionality (normal operation)
+- Level 1: Reduced functionality (cached/stale data)
+- Level 2: Basic functionality (static fallback)
+- Level 3: Graceful failure (informative error)
+
+### Service Fallback Patterns
+
+| Service | Level 1 Fallback | Level 2 Fallback | Level 3 Fallback |
+|---------|------------------|------------------|------------------|
+| RAG/ChromaDB | Cached results | Static FAQ | "Knowledge unavailable" |
+| LLM | Shorter context retry | Cached similar response | "AI temporarily unavailable" |
+| Redis/Cache | In-memory LRU | No caching | Continue without cache |
+| Rate Limiter | Lenient local limit | No limit (monitor) | Block all (safety) |
+
+### Effect Implementation Pattern
+
+```typescript
+import { Effect, pipe } from 'effect';
+
+export const searchKnowledgeWithFallback = (query: string) =>
+  pipe(
+    // Level 0: Try ChromaDB
+    searchChromaDB(query),
+    // Level 1: Fallback to cache
+    Effect.catchTag('ChromaDBError', () =>
+      getCachedRAGResults(query)
+    ),
+    // Level 2: Fallback to static
+    Effect.catchTag('CacheError', () =>
+      Effect.succeed(getStaticFAQ(query))
+    ),
+    // Level 3: Graceful failure
+    Effect.catchAll(() =>
+      Effect.succeed({
+        chunks: [],
+        warning: 'Knowledge base temporarily unavailable'
+      })
+    )
+  );
+```
+
+## Retry Strategies
+
+### Retry Decision Matrix
+
+| Error Type | Retry? | Strategy | Max Attempts |
+|------------|--------|----------|--------------|
+| Network timeout | Yes | Exponential backoff | 3 |
+| Rate limited (429) | Yes | Wait + retry | 3 |
+| Server error (5xx) | Yes | Exponential backoff | 3 |
+| Client error (4xx) | No | Surface immediately | 0 |
+| Validation error | No | Surface immediately | 0 |
+| Auth error (401/403) | No | Surface immediately | 0 |
+
+### Exponential Backoff with Effect
+
+```typescript
+import { Effect, Schedule, pipe } from 'effect';
+
+export const withExponentialBackoff = <A, E>(
+  effect: Effect.Effect<A, E>,
+  options: { maxRetries?: number; baseDelay?: number; maxDelay?: number } = {}
+) => {
+  const { maxRetries = 3, baseDelay = 1000, maxDelay = 10000 } = options;
+
+  const schedule = pipe(
+    Schedule.exponential(baseDelay),
+    Schedule.either(Schedule.recurs(maxRetries)),
+    Schedule.upTo(maxDelay)
+  );
+
+  return pipe(effect, Effect.retry(schedule));
+};
+```
+
+## Error Surfacing
+
+### Error Classification
+
+| Error Category | User Message | Technical Log | Action |
+|----------------|--------------|---------------|--------|
+| Validation | Specific field guidance | Field + value + rule | Highlight field |
+| Network | "Connection issue, retrying..." | Full error + endpoint | Auto-retry |
+| Rate Limit | "Please wait a moment" | Limit + reset time | Disable input |
+| AI Error | "AI unavailable, try again" | Full response | Offer retry |
+| System Error | "Something went wrong" | Full stack trace | Report option |
+
+### User-Facing Error Pattern
+
+Never expose internal errors to clients. Transform all errors to user-friendly messages while logging full technical details for debugging.
+
+```typescript
+// Transform internal errors to user-facing
+export function toUserError(error: unknown): UserFacingError {
+  if (error instanceof ValidationError) {
+    return new UserFacingError(
+      `Please check the ${error.field} field`,
+      error.message,
+      'validation',
+      { type: 'highlight', field: error.field }
+    );
+  }
+
+  if (error instanceof RateLimitError) {
+    return new UserFacingError(
+      'Please wait a moment before trying again',
+      `Rate limited: retry after ${error.retryAfter}ms`,
+      'rate-limit',
+      { type: 'wait', duration: error.retryAfter }
+    );
+  }
+
+  // Default: generic error
+  return new UserFacingError(
+    'Something went wrong. Please try again.',
+    String(error),
+    'system',
+    { type: 'retry' }
+  );
+}
+```
+
+## State Recovery
+
+### Recovery Checkpoints
+
+Save state at key points to enable recovery:
+- Save to sessionStorage for crash recovery
+- Expire checkpoints older than 1 hour
+- Prompt user for recovery on page load
+
+### Resumable Operations
+
+For long-running operations:
+1. Save pending operation before starting
+2. Clear on success
+3. Keep for retry on failure
+4. Provide `retryPending()` method
+
+```typescript
+export class ResumableChat {
+  private pendingOperation: PendingOperation | null = null;
+
+  async sendMessage(message: string, context: FormContext) {
+    this.pendingOperation = {
+      type: 'message',
+      message,
+      context,
+      startedAt: Date.now(),
+    };
+
+    try {
+      const response = await this.chat.send(message, context);
+      this.pendingOperation = null;
+      return response;
+    } catch (error) {
+      // Keep pending operation for retry
+      throw error;
+    }
+  }
+
+  async retryPending(): Promise<Response | null> {
+    if (!this.pendingOperation) return null;
+    const { message, context } = this.pendingOperation;
+    return this.sendMessage(message, context);
+  }
+}
+```
+
+## Do
+
+- Implement fallback chains for all external services
+- Use exponential backoff for transient failures
+- Show user-friendly error messages (never technical details)
+- Log full error context for debugging
+- Save checkpoints before long operations
+- Provide clear recovery actions for users
+- Test failure scenarios explicitly
+
+## Don't
+
+- Retry client errors (4xx) - they won't succeed
+- Expose stack traces or internal errors to users
+- Ignore error recovery UX
+- Assume operations will succeed
+- Skip logging when handling errors
+- Block the UI during retry attempts
+- Lose user data on failures

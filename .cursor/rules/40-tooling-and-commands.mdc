@@ -1,0 +1,81 @@
+---
+description: Development commands, Docker setup, CLI preferences
+globs: ["package.json", "docker-compose*.yml", ".upsun/**/*", "pyproject.toml"]
+---
+
+# Tooling and Commands
+
+> Reference: CLAUDE.md sections "Common Commands", "Local Development & Deployment Parity", "Use CLI Commands"
+
+## Development Commands
+
+```bash
+# Development
+pnpm run dev              # Start dev server
+pnpm run build            # Production build
+pnpm run lint             # ESLint check
+pnpm run typecheck        # TypeScript check
+
+# Testing
+pnpm run test             # Vitest unit tests
+pnpm run test:e2e         # Playwright e2e tests
+pnpm run test:a11y        # Accessibility tests
+
+# ChromaDB (local)
+docker compose up chroma  # Start ChromaDB
+pnpm run ingest           # Ingest documents
+```
+
+## Local Development Parity
+
+Ensure local setups translate cleanly to Upsun cloud deployments.
+
+| Do | Don't |
+|----|-------|
+| Containerize services (ChromaDB, Valkey) | Install via Homebrew/apt |
+| Use environment variables for connections | Hardcode `localhost` in code |
+| Pin service versions to match production | Use `latest` tags |
+
+## Docker Compose
+
+```bash
+docker compose up -d          # Start ChromaDB, Valkey, etc.
+pnpm run dev                  # Run Next.js locally
+```
+
+## CLI Over Config Generation
+
+Use CLI tools to create/modify configuration files. Manual generation causes:
+- Missing fields
+- Version drift
+- Deployment failures
+
+## Deployment (Upsun)
+
+```bash
+upsun project:create          # Initial setup
+upsun push                    # Deploy
+git push upsun main           # Deploy changes
+upsun log frontend            # View logs
+upsun ssh -A frontend         # SSH into container
+```
+
+## When to Apply
+
+When editing package.json, Docker configs, or deployment files.
+
+## Do
+
+- Use pnpm (not npm or yarn)
+- Use Docker Compose for local services
+- Use CLI commands to generate configs
+- Pin dependency versions
+- Run `pnpm licenses list` before adding dependencies
+
+## Don't
+
+- Install services via Homebrew/apt for dev
+- Hardcode localhost URLs in source code
+- Use `latest` Docker tags
+- Manually write config files that CLIs can generate
+- Add dependencies without checking license compatibility

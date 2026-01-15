@@ -1,0 +1,47 @@
+{
+  "$schema": "https://claude.ai/schema/settings.json",
+  "project": {
+    "name": "AI-Assisted Forms Framework",
+    "instructions": "CLAUDE.md"
+  },
+  "preferences": {
+    "autoCommit": false,
+    "confirmBeforeApply": true
+  },
+  "context": {
+    "include": [
+      "CLAUDE.md",
+      "docs/**/*.md",
+      "src/forms/**/*",
+      "src/app/api/chat/**/*"
+    ],
+    "exclude": [
+      "node_modules/**",
+      ".next/**",
+      "dist/**",
+      "coverage/**"
+    ]
+  },
+  "commands": {
+    "fix-issue": {
+      "description": "Fix a GitHub issue with full workflow",
+      "file": "commands/fix-issue.md"
+    },
+    "tdd": {
+      "description": "Test-driven development workflow",
+      "file": "commands/tdd.md"
+    },
+    "plan": {
+      "description": "Explore and plan without making changes",
+      "file": "commands/plan.md"
+    },
+    "review-pr": {
+      "description": "Review a pull request for security, a11y, and quality",
+      "file": "commands/review-pr.md"
+    },
+    "refactor": {
+      "description": "Safe refactoring with verification",
+      "file": "commands/refactor.md"
+    }
+  }
+}

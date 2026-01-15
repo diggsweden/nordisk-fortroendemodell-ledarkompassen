@@ -1,0 +1,88 @@
+---
+description: Security requirements, environment validation, rate limiting
+globs: ["src/lib/**/*", "src/middleware.ts", "src/env.mjs", "src/app/api/**/*"]
+---
+
+# Safety and Guardrails
+
+> Reference: CLAUDE.md section "Security & Hardening", "Mandatory Requirements"
+
+## Mandatory Security Requirements
+
+| Requirement | Implementation | Location |
+|-------------|----------------|----------|
+| Rate Limiting | `@upstash/ratelimit` on every AI endpoint | `src/lib/rate-limit.ts` |
+| Bot Protection | `arcjet` middleware on all entry points | `src/middleware.ts` |
+| PII Redaction | `guardrails.output.piiRedaction` before displaying AI responses | `src/lib/ai/guardrails.ts` |
+| Env Validation | `@t3-oss/env-nextjs` with Zod schemas | `src/env.mjs` |
+| Input Sanitization | `guardrails.input.sanitize` on all user input | `src/lib/ai/guardrails.ts` |
+
+## Environment Validation
+
+```typescript
+// src/env.mjs
+import { createEnv } from '@t3-oss/env-nextjs';
+import { z } from 'zod';
+
+export const env = createEnv({
+  server: {
+    OPENAI_API_KEY: z.string().min(1),
+    UPSTASH_REDIS_REST_URL: z.string().url(),
+    UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+    ARCJET_KEY: z.string().min(1),
+    CHROMA_URL: z.string().url(),
+  },
+  client: {},
+  runtimeEnv: { /* ... */ }
+});
+```
+
+## Rate Limiting Pattern
+
+```typescript
+import { Ratelimit } from '@upstash/ratelimit';
+import { Redis } from '@upstash/redis';
+
+const ratelimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(10, '10 s'),
+});
+
+// In API route
+const { success } = await ratelimit.limit(identifier);
+if (!success) return new Response('Rate limited', { status: 429 });
+```
+
+## Guardrails Pattern
+
+```typescript
+import { guardrails } from '@/lib/ai/guardrails';
+
+// Before sending to AI
+const sanitizedInput = guardrails.input.sanitize(userInput);
+
+// Before displaying to user
+const safeOutput = guardrails.output.piiRedaction(aiResponse);
+```
+
+## When to Apply
+
+When editing files in `src/lib/`, `src/middleware.ts`, `src/env.mjs`, or API routes.
+
+## Do
+
+- Rate limit every AI endpoint
+- Validate all environment variables at build time
+- Sanitize all user input before processing
+- Redact PII from AI responses before display
+- Use Arcjet for bot protection on entry points
+- Use fingerprinting for request identification
+
+## Don't
+
+- Hardcode API keys or secrets
+- Skip rate limiting on any AI endpoint
+- Trust user input without sanitization
+- Display raw AI responses without PII redaction
+- Expose internal error details to clients
+- Store sensitive data in client-accessible locations

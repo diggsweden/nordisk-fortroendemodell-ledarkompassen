@@ -1,0 +1,272 @@
+# Code Conventions
+
+> Source of truth: [CLAUDE.md](../CLAUDE.md) sections "Key Conventions", "Do NOT"
+
+---
+
+## File Naming
+
+### Directory Structure
+
+- Use named files, not just `index.ts(x)` in subdirectories
+- Re-export from an index file only if necessary
+- Co-locate tests with source files
+
+```
+# Good
+src/components/inputs/
+├── wrapper.tsx
+├── wrapper.test.tsx
+├── text-input.tsx
+├── select-input.tsx
+└── index.ts          # Re-exports if needed
+
+# Bad
+src/components/inputs/
+└── index.tsx         # Single index file with everything
+```
+
+### Naming Conventions
+
+| Type | Convention | Example |
+|------|------------|---------|
+| Components | PascalCase | `AITextInput.tsx` |
+| Utilities | camelCase | `formatDate.ts` |
+| Hooks | camelCase with `use` prefix | `useFormContext.ts` |
+| Types | PascalCase | `FormContext.ts` |
+| Constants | SCREAMING_SNAKE | `MAX_RETRIES` |
+
+---
+
+## Zod v4 Schema Patterns
+
+Schemas have two typed metadata registries:
+
+### Field-Specific Metadata
+
+```typescript
+const formSchema = z.object({
+  email: z.email().meta({
+    inputType: 'email',
+    aiHint: 'Validate format and suggest corrections',
+    dependencies: ['firstName', 'lastName']  // Field depends on these
+  }),
+  
+  role: z.enum(['admin', 'user', 'guest']).meta({
+    inputType: 'select',
+    options: [
+      { value: 'admin', label: 'Administrator' },
+      { value: 'user', label: 'Regular User' },
+      { value: 'guest', label: 'Guest' }
+    ]
+  })
+});
+```
+
+### Form-Global Metadata
+
+```typescript
+const formConfig = {
+  name: 'User Registration',
+  description: 'New user signup form',
+  systemPrompt: 'Help users complete registration accurately.'
+};
+```
+
+---
+
+## AIInputWrapper Pattern
+
+All form inputs must use the `AIInputWrapper` component.
+
+### Required Props
+
+| Prop | Type | Purpose |
+|------|------|---------|
+| `fieldName` | `string` | Field identifier for AI targeting |
+| `validationError` | `string?` | Error message to display |
+
+### Provided Features
+
+| Feature | Description |
+|---------|-------------|
+| `isHighlighted` | Visual highlighting when AI references field |
+| `aiSuggestion` | Display AI-generated suggestions |
+| `validationError` | Real-time error with `role="alert"` |
+
+### Example Implementation
+
+```tsx
+import { AIInputWrapper } from '@/components/inputs/wrapper';
+import { Input } from '@/components/ui/input';
+
+export function AITextInput({ name, ...props }) {
+  const { register, formState } = useFormContext();
+  
+  return (
+    <AIInputWrapper 
+      fieldName={name} 
+      validationError={formState.errors[name]?.message}
+    >
+      <Input {...register(name)} {...props} />
+    </AIInputWrapper>
+  );
+}
+```
+
+---
+
+## Effect Error Handling
+
+Use Effect for explicit, typed error handling. No silent failures.
+
+### Basic Pattern
+
+```typescript
+import { Effect, pipe } from 'effect';
+
+const result = pipe(
+  fetchData(),
+  Effect.mapError(handleError),
+  Effect.runPromise
+);
+```
+
+### Service Definition
+
+```typescript
+import { Effect, Context, Layer } from 'effect';
+
+// Define service interface
+class FormService extends Context.Tag('FormService')<
+  FormService,
+  {
+    readonly submitForm: (data: FormData) => Effect.Effect<Result, FormError>;
+  }
+>() {}
+
+// Implement service
+const FormServiceLive = Layer.succeed(FormService, {
+  submitForm: (data) => 
+    Effect.tryPromise({
+      try: () => api.submit(data),
+      catch: (e) => new FormError({ cause: e })
+    })
+});
+```
+
+---
+
+## Styling
+
+### Use Tailwind Classes
+
+```tsx
+// Good
+<div className="flex items-center gap-4 p-4 bg-white rounded-lg shadow">
+  <Input className="w-full" />
+</div>
+
+// Bad - No inline styles
+<div style={{ display: 'flex', padding: '16px' }}>
+  <Input style={{ width: '100%' }} />
+</div>
+```
+
+### Component Variants
+
+Use `cva` or `class-variance-authority` for component variants:
+
+```typescript
+import { cva } from 'class-variance-authority';
+
+const buttonVariants = cva(
+  'inline-flex items-center justify-center rounded-md font-medium',
+  {
+    variants: {
+      variant: {
+        default: 'bg-primary text-primary-foreground',
+        outline: 'border border-input bg-background',
+      },
+      size: {
+        default: 'h-10 px-4 py-2',
+        sm: 'h-9 px-3',
+        lg: 'h-11 px-8',
+      },
+    },
+    defaultVariants: {
+      variant: 'default',
+      size: 'default',
+    },
+  }
+);
+```
+
+---
+
+## Import Organization
+
+```typescript
+// 1. React/Next.js
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+// 2. External libraries
+import { z } from 'zod';
+import { Effect, pipe } from 'effect';
+
+// 3. Internal aliases (@/)
+import { Button } from '@/components/ui/button';
+import { AIInputWrapper } from '@/components/inputs/wrapper';
+
+// 4. Relative imports
+import { formSchema } from './schema';
+import type { FormProps } from './types';
+```
+
+---
+
+## Do / Don't Summary
+
+| Do | Don't |
+|----|-------|
+| Use `jose` for JWT operations | Use `jsonwebtoken` (CommonJS issues) |
+| Use named files in subdirectories | Create only `index.ts(x)` |
+| Use Tailwind classes | Use inline styles |
+| Use native HTML elements | Use ARIA when native element exists |
+| Add a11y attributes to interactive elements | Skip accessibility attributes |
+| Use Effect for error handling | Silently catch and ignore errors |
+| Test repository code | Test pnpm package internals |
+| Use `.meta()` for AI field hints | Store AI metadata separately |
+| Run `pnpm licenses list` | Add deps without checking licenses |
+
+---
+
+## TypeScript Guidelines
+
+### Strict Mode
+
+- Enable `strict: true` in tsconfig
+- Never use `@ts-ignore`
+- Prefer `unknown` over `any`
+
+### Type Exports
+
+```typescript
+// Export types explicitly
+export type { FormContext, FieldState } from './types';
+
+// Re-export with type modifier
+export { type FormProps } from './form';
+```
+
+### Inference over Annotation
+
+```typescript
+// Good - let TypeScript infer
+const formSchema = z.object({ ... });
+type FormData = z.infer<typeof formSchema>;
+
+// Avoid redundant annotations
+const value = 'hello'; // not: const value: string = 'hello';
+```
