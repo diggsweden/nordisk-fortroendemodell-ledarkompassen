@@ -55,7 +55,14 @@ src/
 ├── components/
 │   ├── ui/                # shadcn components
 │   └── inputs/            # AI-interactable inputs
-│       └── wrapper.tsx    # Stateful AI interaction wrapper
+│       └── wrapper/       # Input wrapper components
+├── hooks/
+│   ├── useFieldState.tsx    # Per-field state hook (RHF + AI state)
+│   ├── useFieldHandlers.tsx # Ref-based handler registry for AI tools
+│   ├── useClientTools.tsx   # AI tool execution bridge (calls handlers)
+│   ├── useFormContext.tsx   # Typed form context wrapper
+│   ├── useChatContext.tsx   # Chat state + payload builder for API calls
+│   └── types.ts             # Shared hook types
 ├── lib/
 │   ├── effect/            # Effect error handling utilities
 │   ├── ai/
@@ -78,68 +85,196 @@ src/
 ```typescript
 type Form = {
   schema: ZodObject;
-  name: string; # Human readable name for page metadata
-  id: string; # Used for matching an incoming request (POST /api/chat/:form-id)
+  name: string;   // Human readable name for page metadata
+  id: string;     // Used for matching an incoming request
   aiConfiguration: AIConfiguration;
 };
-```
 
-```typescript
 type AIConfiguration = {
   tools?: AIToolConfiguration[];
   systemPrompt: string;
   [..]
 }
-```
 
-Example usage, the route handler for `/api/chat/:form-id`
-
-```typescript
-
-// Could be used to validate input, or include tools in call / response.
-function getFormAITools(form: Form) {
-  return form.aiConfiguration.tools?.map((tool: AIToolConfiguration) => (...))
-}
-
-export function POST(request: Request) {
-  const form = getForm(request.params.formId);
-  // Use form.aiConfiguration yada yada.
-  const toolConfiguration = getFormAITools(form);
-  // Do stuff
-  [..]
-}
-```
-
-
-The form schema contains definition of fields and metadata related to rendering:
-
-```typescript
-type FieldMetadata = {
+// Attached to Zod fields via .meta() for rendering configuration
+type ZodFieldMeta = {
   inputType: "text" | "select";
-  options?: string[] # Should be narrowed by a generic, where "select", "radios" et.c. require options.
-  name: string # Input name
+  options?: string[]; // Required for "select", "radios", etc.
+  label: string;
   description?: string;
-  dependencies?: string[] # Dependencies to other fields (by name).
+  dependencies?: string[]; // Field names this field depends on
 };
 ```
 
 ### AI-Wrapped Inputs
 
-All form inputs use `src/components/inputs/wrapper.tsx` to:
+All form inputs use `src/components/inputs/wrapper/` to:
 - Reflect AI suggestions in the UI
 - Handle AI-driven field focus and highlighting and editSuggestions
 - Display real-time validation feedback
+
+#### Rendering Optimization Architecture
+
+The form system is designed to prevent cascading re-renders when:
+1. Users type in any field (keystroke isolation)
+2. AI tools suggest edits or highlight fields (per-field updates only)
+3. AI responses stream back from the server
+
+**Key Principle**: React Hook Form handles values via refs (no re-renders), while AI state (suggestions, highlights) is isolated per-field via local state.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                    FieldHandlersProvider                     │
+│  Ref-based registry (no state) for AI tool → field calls     │
+└─────────────────────┬────────────────────────────────────────┘
+                      │ getHandler(fieldId)
+┌─────────────────────▼────────────────────────────────────────┐
+│              useFieldState (per field)                       │
+│  ┌──────────────────┐  ┌──────────────────────────────────┐  │
+│  │ RHF useController│  │ Local State (isolated)           │  │
+│  │ - value (ref)    │  │ - isHighlighted                  │  │
+│  │ - onChange       │  │ - editSuggestion                 │  │
+│  │ - error          │  │ - confirm/reject callbacks       │  │
+│  └──────────────────┘  └──────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+```
+
+#### Hook Specifications
+
+##### `useFieldHandlers` — Ref-Based Handler Registry
+
+Context provider that stores field handlers in a `Map` ref (not state). AI tools call handlers directly without triggering provider re-renders.
+
+```typescript
+type FieldHandler = {
+  suggestEdit: (value: FieldValue) => void;  // AI suggests a value
+  highlight: () => void;                      // AI highlights field
+  getMetadata: () => FieldMetadata;           // Get current AI state
+};
+
+// Provider API
+const {
+  registerHandler,   // Called by useFieldState on mount
+  unregisterHandler, // Called on unmount
+  getHandler,        // AI tools use this to call field handlers
+  getAllFieldIds,    // List all registered fields
+  getAllMetadata,    // Collect AI state for context building
+} = useFieldHandlers();
+```
+
+**Why refs, not state**: When an AI tool calls `getHandler(fieldId).suggestEdit(value)`, only that specific field re-renders. The registry itself never re-renders.
+
+##### `useFieldState<T>` — Per-Field State Hook
+
+Combines RHF's `useController` with local AI state. Each field manages its own suggestion/highlight state independently.
+
+```typescript
+const {
+  // RHF field props (ref-based, no re-render on keystroke)
+  value,
+  onChange,
+  onBlur,
+  ref,
+  error,
+
+  // AI state (local, isolated per-field)
+  isHighlighted,
+  editSuggestion,      // { status, originalValue, suggestedValue }
+  confirmEditSuggestion,
+  rejectEditSuggestion,
+  clearHighlight,
+} = useFieldState<string>('fieldName');
+```
+
+**Registration pattern**: On mount, registers handlers with `FieldHandlersProvider`. AI tools look up handlers by field ID and call them directly.
+
+```typescript
+// Inside useFieldState
+useEffect(() => {
+  registerHandler(fieldId, {
+    suggestEdit: (suggestedValue) => {
+      setEditSuggestion({ status: 'pending', originalValue, suggestedValue });
+      setValue(fieldId, suggestedValue); // Update RHF
+    },
+    highlight: () => setIsHighlighted(true),
+    getMetadata: () => metadataRef.current,
+  });
+  return () => unregisterHandler(fieldId);
+}, [fieldId, ...]);
+```
+
+##### `useClientTools` — AI Tool Execution Bridge
+
+Provides ref-based callbacks for executing AI tools on the client. When an AI tool call arrives (e.g., from a streaming response), this hook looks up the target field's handler and executes the appropriate method.
+
+```typescript
+const { highlightField, suggestEdit, navigateForm } = useClientTools();
+
+// Each returns a ref containing a callback
+highlightField.current(fieldId: string) => string;      // Returns 'success' or error message
+suggestEdit.current(fieldId: string, value: FieldValue) => string;
+navigateForm.current(direction: 'next' | 'previous') => string;
+```
+
+**Execution flow**:
+1. AI tool call arrives with `fieldId` and optional `value`
+2. `useClientTools` calls `getHandler(fieldId)` from the registry
+3. If handler exists, executes `handler.highlight()` or `handler.suggestEdit(value)`
+4. If handler not found, returns error with list of available field IDs
+
+**Why refs**: Tool callbacks are stored in refs so they can be passed to AI SDK tool handlers without causing re-renders when tools execute. The refs are updated in a `useEffect` to always have access to the latest `getHandler`.
+
+**Error handling**: Returns descriptive strings that can be fed back to the AI:
+- `'success'` — Tool executed successfully
+- `'fieldId "X" not found. Available fields: a, b, c'` — Field not registered
 
 #### Input Components
 
 Forms are rendered from Zod configurations with metadata using wrapped inputs that allow AI tool-caused state effects.
 
-hook form handles input isolation so that re-renders don't cascade up the entire tree, but the AI state needs to ensure the same.
-
-**Pattern**: All inputs use `AIInputWrapper` which provides:
+**Pattern**: All inputs use `AIInputWrapper` which consumes `useFieldState` and provides:
 - `isHighlighted` — Visual highlighting when AI references a field
-- `aiSuggestion` — Display AI-generated suggestions below the input
-- `validationError` — Real-time error display with `role="alert"`
+- `editSuggestion` — Display AI-generated suggestions with accept/reject UI
+- `error` — Real-time validation error display with `role="alert"`
+
+#### Type Definitions
+
+**Shared value type** for all form fields:
+
+```typescript
+type FieldValue = string | string[] | boolean | number;
+```
+
+**AI suggestion state** for pending/confirmed/rejected edits:
+
+```typescript
+type EditSuggestion = {
+  status: 'pending' | 'confirmed' | 'rejected';
+  originalValue: FieldValue;
+  suggestedValue: FieldValue;
+};
+```
+
+**Internal hook state** — returned by `getMetadata()`, used for render isolation:
+
+```typescript
+type FieldMetadata = {
+  isHighlighted: boolean;
+  editSuggestion: EditSuggestion | null;
+};
+```
+
+**API payload structure** — sent to `/api/chat`, combines RHF value with AI state:
+
+```typescript
+type Field = {
+  value: FieldValue;
+  isHighlighted?: boolean;
+  editSuggestion?: string; // Includes _pending_ edit suggestions if any exist.
+};
+```
+
+The distinction: `FieldMetadata` is what handlers store internally (AI state only). `Field` is what gets sent to the server (value + AI state merged).
 
 ### Error Handling (Effect)
 
@@ -183,7 +318,7 @@ LiveKit integration for running LLM voice pipelines, this should be a toggle in 
 - navigateForm -> for programmatically traversing multi step forms
 
 ### Zod-Configuration Rendered Forms
-Forms are defined as Zod v4 schemas with metadata attached defining field characteristics and AI directed metadata.
+Forms are defined as Zod v4 schemas with `ZodFieldMeta` attached via `.meta()` for rendering configuration (inputType, label, options). Runtime AI state (`FieldMetadata`: highlights, suggestions) is managed separately by hooks.
 
 ### Context Management
 
@@ -191,24 +326,71 @@ The core challenge is providing the right context to the AI at any moment. The s
 
 **Context Layers**:
 
-| Layer | Source | Updates |
-|-------|--------|---------|
-| **Form Schema** | Zod definition with `.meta()` | Static (per form type) |
-| **Field State** | React Hook Form values | Real-time (on change) |
-| **Current Step** | Multi-step form navigation | On step change |
-| **Conversation** | Chat history with AI | Per message |
-| **Knowledge Base** | ChromaDB RAG retrieval | Per query (relevant chunks) |
+| Layer | Source | Location | Updates |
+|-------|--------|----------|---------|
+| **Form Schema** | Zod definition with `.meta()` | Server (`src/forms/*`) | Static (per form type) |
+| **Field State** | React Hook Form values + AI state | Client → Server | Real-time (on change) |
+| **Current Step** | Multi-step form navigation | Client → Server | On step change |
+| **Conversation** | Chat history with AI | Client → Server | Per message |
+| **Knowledge Base** | ChromaDB RAG retrieval | Server | Per query (relevant chunks) |
 
-**Implementation**: The `formContext` object is constructed in `src/app/api/chat/prompt.ts` and passed to the AI with each request:
+#### Client → Server Payload
+
+The client **never** sends the full form schema. It sends only:
 
 ```typescript
-interface FormContext {
-  schema: ZodSchemaWithMeta;     // Full form definition
-  currentState: FormState;      // Current field states (isHighlighted, editSuggestion, value)
-  currentStep?: number;           // Active step (multi-step forms)
-  validationErrors: FieldErrors;  // Active validation errors
+interface ChatRequest {
+  formId: string;              // ID to look up server-side form definition
+  fieldState: FieldState;      // Current values + AI state
+  messages: Message[];         // Conversation history
+  currentStep?: number;        // Active step (multi-step forms)
+}
+
+// Map of field IDs to their current state (value + AI metadata)
+type FieldState = Record<string, Field>;
+```
+
+**Collecting Field State** (client-side): Combine RHF values with AI metadata before sending:
+
+```typescript
+const { getValues } = useFormContext();
+const { getAllMetadata } = useFieldHandlers();
+
+// Build fieldState payload
+const rhfValues = getValues();
+const aiMetadata = getAllMetadata();
+const fieldState = Object.keys(rhfValues).reduce((acc, fieldId) => {
+  acc[fieldId] = {
+    value: rhfValues[fieldId],
+    ...aiMetadata[fieldId],
+  };
+  return acc;
+}, {} as FieldState);
+```
+
+#### Server-Side Context Assembly
+
+The route handler loads the form definition using the `formId` from the request:
+
+```typescript
+async function getForm(formId: string): Promise<Form> {
+  return await import(`@/forms/${formId}`);
+}
+
+export async function POST(request: Request) {
+  const { formId, fieldState, messages, currentStep } = await request.json();
+  const form = await getForm(formId);
+  
+  // form.schema — Zod definition (server-side only)
+  // form.aiConfiguration — tools, systemPrompt, etc.
+  // fieldState — current values + AI state from client
 }
 ```
+
+The form schema remains server-side only. This ensures:
+- Smaller payloads (no schema duplication per request)
+- Schema definitions are the source of truth
+- AI configuration (system prompts, tools) stays secure
 
 **Context Window Strategy**: For large forms, prioritize context in this order:
 1. Currently focused field + its dependencies
@@ -255,6 +437,9 @@ pnpm run ingest           # Ingest documents
 - Use accessibility attributes when a native HTML element exists for the role.
 - Skip accessibility attributes on interactive elements
 - Use inline styles — use Tailwind classes
+- Store AI field state (highlights, suggestions) in form-level or provider-level state — this causes full form re-renders
+- Bypass `useFieldState` hook for input components — always use it to maintain render isolation
+- Use `useState` in `FieldHandlersProvider` — the handler registry must remain ref-based to prevent cascading re-renders when AI tools are invoked
 
 ---
 

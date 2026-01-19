@@ -6,9 +6,9 @@
 
 ## Chat API Endpoint
 
-### `POST /api/chat`
+### `POST /api/chat/:form-id`
 
-The main AI chat endpoint for form assistance.
+The main AI chat endpoint for form assistance. The form ID in the URL determines which form configuration and AI tools to use.
 
 **Location**: `src/app/api/chat/route.ts`
 
@@ -16,15 +16,30 @@ The main AI chat endpoint for form assistance.
 
 ```typescript
 interface ChatRequest {
-  messages: Message[];
-  formContext: FormContext;
+  formId: string;              // ID to look up server-side form definition
+  fieldState: FieldState;      // Current values + AI state per field
+  messages: Message[];         // Conversation history
+  currentStep?: number;        // Active step (multi-step forms)
 }
+
+type FieldState = Record<string, Field>;
+
+type Field = {
+  value: FieldValue;
+  isHighlighted?: boolean;
+  editSuggestion?: string;
+  fieldError?: string;
+};
+
+type FieldValue = string | string[] | boolean | number;
 
 interface Message {
   role: 'user' | 'assistant' | 'system';
   content: string;
 }
 ```
+
+> **Note**: The form schema and AI configuration (including system prompt) are loaded server-side using the `formId`. The client only sends field state, not the schema.
 
 ### Response
 
@@ -38,17 +53,18 @@ Streaming response using Vercel AI SDK v6 format.
 ### Example
 
 ```typescript
-const response = await fetch('/api/chat', {
+const formId = 'tax-declaration-2024';
+
+const response = await fetch(`/api/chat/${formId}`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    messages: [{ role: 'user', content: 'Help me fill out the email field' }],
-    formContext: {
-      schema: formSchema,
-      currentState: formState,
-      focusedField: 'email',
-      validationErrors: {}
-    }
+    formId,
+    fieldState: {
+      email: { value: '', fieldError: 'Email is required' },
+      name: { value: 'John Doe' }
+    } satisfies FieldState,
+    messages: [{ role: 'user', content: 'Help me fill out the email field' }]
   })
 });
 
@@ -58,31 +74,39 @@ const reader = response.body.getReader();
 
 ---
 
-## FormContext Interface
+## Server-Side Context Assembly
 
-The context object passed to the AI with each request.
+The route handler loads the form definition and assembles context server-side.
 
 ```typescript
-interface FormContext {
-  schema: ZodSchemaWithMeta;     // Full form definition with metadata
-  currentState: FormState;       // Current field values and states
-  currentStep?: number;          // Active step (multi-step forms)
-  focusedField?: string;         // Currently focused field name
-  validationErrors: FieldErrors; // Active validation errors
-}
+// Form definition (server-side only, from src/forms/*)
+type Form = {
+  schema: ZodObject;
+  name: string;
+  id: string;
+  aiConfiguration: AIConfiguration;
+};
 
-interface FormState {
-  [fieldName: string]: {
-    value: unknown;
-    isHighlighted: boolean;
-    editSuggestion?: string;
-  };
-}
+type AIConfiguration = {
+  tools?: AIToolConfiguration[];
+  systemPrompt: string;  // Base system prompt for this form type
+};
 
-interface FieldErrors {
-  [fieldName: string]: string;
+// Route handler assembles FormContext
+export async function POST(request: Request) {
+  const { formId, fieldState, messages, currentStep } = await request.json();
+  const form = await getForm(formId);
+  
+  // form.schema — Zod definition (server-side only)
+  // form.aiConfiguration.systemPrompt — Base prompt for this form
+  // fieldState — Current values + AI state from client
 }
 ```
+
+The form schema remains server-side only. This ensures:
+- Smaller payloads (no schema duplication per request)
+- Schema definitions are the source of truth
+- AI configuration (system prompts, tools) stays secure
 
 ---
 
@@ -200,69 +224,86 @@ const navigateForm = {
 
 ---
 
-## Tool Response Schema
+## Client-Side Tool Execution
 
-All tools return a consistent response format.
+Tool calls from the AI are executed on the client via the `useClientTools` hook, which provides ref-based callbacks that integrate with the field handler registry.
 
-```typescript
-interface ToolResponse {
-  action: 'editSuggestion' | 'highlight' | 'knowledgeResult' | 'navigate';
-  fieldName?: string;
-  [key: string]: unknown;
-}
-```
-
-### Handling Tool Responses
+### `useClientTools` Hook
 
 ```typescript
-// In the client
-const handleToolCall = (response: ToolResponse) => {
-  switch (response.action) {
-    case 'editSuggestion':
-      setFieldSuggestion(response.fieldName, response.suggestedValue);
-      break;
-    case 'highlight':
-      setFieldHighlight(response.fieldName, true);
-      break;
-    case 'navigate':
-      setCurrentStep(response.step);
-      break;
-  }
-};
+const { highlightField, suggestEdit, navigateForm } = useClientTools();
+
+// Each returns a ref containing a callback
+highlightField.current(fieldId: string) => string;
+suggestEdit.current(fieldId: string, value: FieldValue) => string;
+navigateForm.current(direction: 'next' | 'previous') => string;
 ```
+
+### Execution Flow
+
+1. AI tool call arrives with `fieldId` and optional `value`
+2. `useClientTools` calls `getHandler(fieldId)` from the registry
+3. If handler exists, executes `handler.highlight()` or `handler.suggestEdit(value)`
+4. If handler not found, returns error with list of available field IDs
+
+### Return Values
+
+Tools return descriptive strings that can be fed back to the AI:
+
+| Return | Meaning |
+|--------|---------|
+| `'success'` | Tool executed successfully |
+| `'fieldId "X" not found. Available fields: a, b, c'` | Field not registered |
+
+### Why Refs?
+
+Tool callbacks are stored in refs so they can be passed to AI SDK tool handlers without causing re-renders when tools execute. The refs are updated in a `useEffect` to always have access to the latest `getHandler`.
 
 ---
 
 ## System Prompts
 
-Defined in `src/app/api/chat/prompt.ts`.
+The **base system prompt** is defined in the form's `aiConfiguration.systemPrompt` property. This is the source of truth for form-specific AI behavior.
 
-### Structure
+### Form-Defined Base Prompt
 
 ```typescript
-const buildSystemPrompt = (formContext: FormContext) => `
-You are an AI assistant helping users complete forms.
+// src/forms/tax-declaration.ts
+export const taxDeclarationForm: Form = {
+  id: 'tax-declaration-2024',
+  name: 'Tax Declaration 2024',
+  schema: taxDeclarationSchema,
+  aiConfiguration: {
+    systemPrompt: `You are a tax assistant helping users complete their annual tax declaration.
+Be precise about tax terminology and always cite relevant tax codes when applicable.`,
+    tools: [editField, highlightField, searchKnowledge]
+  }
+};
+```
 
-## Form Information
-${JSON.stringify(formContext.schema)}
+### Runtime Context Augmentation
 
-## Current State
-- Focused field: ${formContext.focusedField || 'none'}
-- Current step: ${formContext.currentStep || 1}
-- Errors: ${JSON.stringify(formContext.validationErrors)}
+The base prompt can be augmented with runtime context in `src/app/api/chat/prompt.ts`:
+
+```typescript
+function buildPromptWithContext(form: Form, fieldState: FieldState, currentStep?: number) {
+  const basePrompt = form.aiConfiguration.systemPrompt;
+  
+  // Augment with current field state and step info
+  return `${basePrompt}
+
+## Current Field State
+${JSON.stringify(fieldState)}
+
+## Current Step
+${currentStep || 1}
 
 ## Available Tools
-- editField: Suggest values for form fields
-- highlightField: Draw attention to specific fields
-- searchKnowledge: Query the knowledge base
-- navigateForm: Move between form steps
-
-## Guidelines
-- Use tools to interact with the form
-- Always explain your suggestions
-- Be concise and helpful
-`;
+${form.aiConfiguration.tools?.map(t => `- ${t.name}`).join('\n')}`;
+}
 ```
+
+> **Key distinction**: The base prompt comes from the form definition. Runtime augmentation adds current field values and step context.
 
 ---
 
