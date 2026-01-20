@@ -1,5 +1,7 @@
 # /fix-issue — Fix GitHub Issue
 
+<!-- Source: CLAUDE.md, docs/CONVENTIONS.md -->
+
 > Systematically fix a GitHub issue using the gh CLI.
 
 ## Usage

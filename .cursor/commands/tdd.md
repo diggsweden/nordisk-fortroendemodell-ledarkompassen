@@ -1,5 +1,7 @@
 # /tdd — Test-Driven Development
 
+<!-- Source: CLAUDE.md: Testing, docs/CONVENTIONS.md -->
+
 > Write failing tests first, then implement to make them pass.
 
 ## Workflow

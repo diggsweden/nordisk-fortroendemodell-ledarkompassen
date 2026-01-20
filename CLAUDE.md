@@ -176,6 +176,7 @@ Detailed implementation patterns are in `.claude/skills/`:
 | `deployment` | Docker, Upsun, caching, infrastructure |
 | `optional-integrations` | Observability, workflows, authentication |
 | `vercel-react-best-practices` | React/Next.js performance optimization |
+| `web-design-guidelines` | UI review, accessibility audits, design compliance |
 
 ---
 

@@ -1,4 +1,4 @@
-# PR Review Workflow
+# /project:review-pr — PR Review Workflow
 
 <!-- Source: docs/PRODUCTION.md, docs/ACCESSIBILITY.md -->
 
