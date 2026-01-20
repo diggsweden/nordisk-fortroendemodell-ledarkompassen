@@ -7,7 +7,7 @@ globs: ["**/*"]
 
 <!-- Source: Best practices for agentic AI development, CLAUDE.md workflow patterns -->
 
-> Reference: CLAUDE.md, .claude/commands/, existing codebase patterns
+> Reference: CLAUDE.md, .cursor/commands/, existing codebase patterns
 
 ## Multi-Step Task Decomposition
 
