@@ -11,48 +11,67 @@ This directory contains configuration for Cursor's AI agent.
 ├── commands/           # Reusable agent commands (/fix-issue, /tdd, etc.)
 ├── plans/              # Saved implementation plans
 └── rules/              # Static context rules (.mdc files)
+
+.claude/
+├── commands/           # Synced FROM .cursor/commands/
+├── skills/             # Canonical location for all skills
+└── settings.json       # Claude Code settings
+
+scripts/
+└── sync-agent-config.ts  # Syncs commands between .cursor/ and .claude/
 ```
 
 ## Dual-Agent Support
 
 This repository supports both **Cursor** and **Claude Code**. Configuration is organized as follows:
 
-| Feature | Cursor Location | Claude Code Location |
-|---------|----------------|---------------------|
-| Rules | `.cursor/rules/` | `.cursor/rules/` (shared) |
-| Commands | `.cursor/commands/` | `.claude/commands/` |
-| Skills | See below | `.claude/skills/` |
-| Plans | `.cursor/plans/` | N/A |
-| Hooks | `.cursor/hooks.json` | N/A |
-
-### Shared Configuration
-
-- **Rules** (`.cursor/rules/`) are shared by both tools
-- **CLAUDE.md** is the central context document for both
-
-### Tool-Specific Configuration
-
-Commands are duplicated between `.cursor/commands/` and `.claude/commands/` to support both tools. When updating commands, sync both directories.
+| Feature | Location | Shared? |
+|---------|----------|---------|
+| Rules | `.cursor/rules/` | Yes (both tools read from here) |
+| Commands | `.cursor/commands/` | Source of truth, synced to `.claude/commands/` |
+| Skills | `.claude/skills/` | Canonical location, Cursor references directly |
+| Plans | `.cursor/plans/` | Cursor only |
+| Hooks | `.cursor/hooks.json` | Cursor only |
 
 ## Skills Strategy
 
-Skills are currently stored in `.claude/skills/` and include:
+All skills live in `.claude/skills/` as the canonical location. Available skills:
 
-- **vercel-react-best-practices**: React/Next.js performance optimization (45 rules)
-- **web-design-guidelines**: UI compliance checking
+| Skill | Purpose | Triggers |
+|-------|---------|----------|
+| `form-field-hooks` | Hook specs, rendering optimization | `src/hooks/*`, `src/components/inputs/*` |
+| `effect-patterns` | Effect library error handling | `src/lib/effect/*`, Effect imports |
+| `deployment` | Caching, Upsun, infrastructure | `docker-compose*.yml`, `.upsun/*` |
+| `optional-integrations` | Observability, workflows, auth | When adding these features |
+| `vercel-react-best-practices` | React/Next.js performance | React components, performance work |
+| `web-design-guidelines` | UI compliance | UI/design work |
 
 ### Using Skills in Cursor
 
-Cursor Skills work via `SKILL.md` files. The skills in `.claude/skills/` can be referenced by:
+Cursor can access skills in `.claude/skills/` via:
 
-1. **Direct reference**: Point the agent to `.claude/skills/<skill-name>/SKILL.md`
-2. **Context inclusion**: Include skill content in your prompt or rules
-3. **Migration**: Copy skill content to `.cursor/rules/` as needed
+1. **Direct reference**: The agent can read `.claude/skills/<skill-name>/SKILL.md` when relevant
+2. **Rule references**: Rules point to skill files (e.g., "See `.claude/skills/form-field-hooks/SKILL.md`")
+3. **Ask the agent**: Request specific skill context when needed
 
-For the `vercel-react-best-practices` skill, the rules are comprehensive and can be referenced directly:
+Example: When working on hooks, tell the agent:
 ```
-Read .claude/skills/vercel-react-best-practices/SKILL.md for React best practices
+Read .claude/skills/form-field-hooks/SKILL.md for the hook specifications
 ```
+
+## Syncing Configuration
+
+Commands are the source of truth in `.cursor/commands/` and sync to `.claude/commands/`:
+
+```bash
+# Sync commands between tools
+npx tsx scripts/sync-agent-config.ts
+
+# Or add to package.json:
+# "sync-agent-config": "tsx scripts/sync-agent-config.ts"
+```
+
+Run this after modifying commands to keep both tools in sync.
 
 ## Commands
 
@@ -92,5 +111,6 @@ Rules are organized by topic with numbered prefixes:
 
 ## Related Documentation
 
-- [CLAUDE.md](../CLAUDE.md) - Central project specifications
+- [CLAUDE.md](../CLAUDE.md) - Central project specifications (~200 lines)
 - [docs/](../docs/) - Detailed project documentation
+- [.claude/skills/](../.claude/skills/) - Skill files with detailed patterns

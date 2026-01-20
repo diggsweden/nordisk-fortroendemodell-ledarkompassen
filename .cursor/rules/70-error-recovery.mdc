@@ -5,9 +5,8 @@ globs: ["src/**/*", "**/*.ts", "**/*.tsx"]
 
 # Error Recovery
 
-<!-- Source: CLAUDE.md sections "Error Handling (Effect)", "Security & Hardening", docs/PRODUCTION.md -->
 
-> Reference: CLAUDE.md sections "Error Handling (Effect)", "Security & Hardening", docs/PRODUCTION.md
+> Reference: CLAUDE.md, `.claude/skills/effect-patterns/SKILL.md` for Effect library patterns
 
 ## Graceful Degradation
 

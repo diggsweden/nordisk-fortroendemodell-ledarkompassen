@@ -5,7 +5,7 @@ globs: ["package.json", "docker-compose*.yml", ".upsun/**/*", "pyproject.toml"]
 
 # Tooling and Commands
 
-> Reference: CLAUDE.md sections "Common Commands", "Local Development & Deployment Parity", "Use CLI Commands"
+> Reference: CLAUDE.md, `.claude/skills/deployment/SKILL.md` for infrastructure patterns
 
 ## Development Commands
 

@@ -5,7 +5,7 @@ globs: ["src/lib/**/*", "src/middleware.ts", "src/env.mjs", "src/app/api/**/*"]
 
 # Safety and Guardrails
 
-> Reference: CLAUDE.md section "Security & Hardening", "Mandatory Requirements"
+> Reference: CLAUDE.md, [docs/PRODUCTION.md](docs/PRODUCTION.md) for full security implementation
 
 ## Mandatory Security Requirements
 

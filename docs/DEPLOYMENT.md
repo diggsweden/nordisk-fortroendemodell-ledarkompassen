@@ -23,12 +23,13 @@ applications:
     hooks:
       build: |
         set -e
-        npm ci
-        npm run build
+        corepack enable pnpm
+        pnpm install --frozen-lockfile
+        pnpm run build
     
     web:
       commands:
-        start: npm start -- -p $PORT
+        start: pnpm start -- -p $PORT
       locations:
         "/":
           passthru: true
@@ -104,10 +105,12 @@ routes:
 
 ## Directory Structure
 
+> **Note**: This is a monorepo structure. The `frontend/` directory contains the Next.js application with the `src/` structure described in [CLAUDE.md](../CLAUDE.md). The project structure in CLAUDE.md refers to paths within `frontend/`.
+
 ```
 project-root/
 ├── frontend/           # Next.js application
-│   ├── src/
+│   ├── src/            # See CLAUDE.md "Project Structure" for src/ contents
 │   ├── package.json
 │   └── next.config.ts
 ├── chroma/             # ChromaDB service
