@@ -121,3 +121,9 @@ If verification fails:
 - Parallelize operations with dependencies
 - Proceed past errors without addressing them
 - Make assumptions about file locations (verify first)
+
+## Related Rules
+
+- [40-tooling-and-commands](40-tooling-and-commands.mdc) - Available verification commands
+- [60-context-management](60-context-management.mdc) - Context budget for task decomposition
+- [70-error-recovery](70-error-recovery.mdc) - Error handling at checkpoints

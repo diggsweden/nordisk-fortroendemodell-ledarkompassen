@@ -84,3 +84,10 @@ When editing TypeScript or TSX files.
 - Skip accessibility attributes on interactive elements
 - Use inline styles — use Tailwind classes
 - Add dependencies with GPL/AGPL/SSPL licenses for runtime code
+
+## Related Rules
+
+- [10-architecture](10-architecture.mdc) - Layer boundaries for components
+- [30-testing-and-quality](30-testing-and-quality.mdc) - Testing patterns for components
+- [70-error-recovery](70-error-recovery.mdc) - Effect patterns for error handling
+- [90-safety-and-guardrails](90-safety-and-guardrails.mdc) - Input sanitization patterns

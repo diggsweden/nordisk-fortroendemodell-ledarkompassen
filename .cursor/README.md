@@ -95,7 +95,7 @@ This ensures the agent's work is verified automatically.
 
 ## Rules
 
-Rules are organized by topic with numbered prefixes:
+Rules are organized by topic with numbered prefixes for predictable load order:
 
 | File | Purpose |
 |------|---------|
@@ -107,7 +107,17 @@ Rules are organized by topic with numbered prefixes:
 | `50-agentic-patterns.mdc` | Task decomposition patterns |
 | `60-context-management.mdc` | Context window strategies |
 | `70-error-recovery.mdc` | Error handling patterns |
+| `80-*` | Reserved for future use |
 | `90-safety-and-guardrails.mdc` | Security requirements |
+
+### Rule Numbering Strategy
+
+- **00**: Global rules with `alwaysApply: true` - loaded for every file
+- **10-70**: Domain-specific rules - loaded based on `globs` patterns
+- **80**: Reserved gap for future additions (e.g., performance, internationalization)
+- **90**: Safety/guardrails rules - loaded last to ensure security patterns override others
+
+This numbering scheme allows inserting new rules without renumbering existing files.
 
 ## Related Documentation
 

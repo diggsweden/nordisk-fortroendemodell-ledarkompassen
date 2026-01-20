@@ -73,3 +73,9 @@ When editing test files or files in test directories.
 - Skip accessibility tests
 - Use arbitrary timeouts — use proper async utilities
 - Test implementation details that may change
+
+## Related Rules
+
+- [20-style-and-patterns](20-style-and-patterns.mdc) - Component patterns to test
+- [40-tooling-and-commands](40-tooling-and-commands.mdc) - Test commands
+- [50-agentic-patterns](50-agentic-patterns.mdc) - Verification checkpoints

@@ -86,3 +86,9 @@ When editing files in `src/lib/`, `src/middleware.ts`, `src/env.mjs`, or API rou
 - Display raw AI responses without PII redaction
 - Expose internal error details to clients
 - Store sensitive data in client-accessible locations
+
+## Related Rules
+
+- [40-tooling-and-commands](40-tooling-and-commands.mdc) - Environment variable handling
+- [70-error-recovery](70-error-recovery.mdc) - Safe error surfacing patterns
+- [10-architecture](10-architecture.mdc) - API layer security boundaries

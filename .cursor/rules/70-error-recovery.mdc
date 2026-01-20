@@ -202,3 +202,9 @@ export class ResumableChat {
 - Skip logging when handling errors
 - Block the UI during retry attempts
 - Lose user data on failures
+
+## Related Rules
+
+- [20-style-and-patterns](20-style-and-patterns.mdc) - Effect library usage
+- [50-agentic-patterns](50-agentic-patterns.mdc) - Recovery at verification checkpoints
+- [90-safety-and-guardrails](90-safety-and-guardrails.mdc) - Rate limiting and security errors
