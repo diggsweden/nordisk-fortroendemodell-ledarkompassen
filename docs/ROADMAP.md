@@ -32,6 +32,8 @@
 - [x] Schema-level conditional field definitions (FR-SCHEMA-04)
 - [x] Field dependency declarations in `.meta()`
 - [x] Validation that respects conditional state
+- [x] Form subdirectory structure with colocated translations (NFR-I18N-01-B)
+- [x] Form type `getMessages()` for dynamic translation loading
 
 ---
 
@@ -146,7 +148,7 @@
 ### Features
 - [ ] OpenTelemetry integration (@vercel/otel) (NFR-OBS-01)
 - [ ] AI interaction tracing (NFR-OBS-02)
-- [ ] Performance metrics collection (NFR-OBS-04)
+- [ ] Performance metrics collection (NFR-OBS-03)
 - [ ] Wide events via OTEL attributes and Effect (NFR-OBS-04)
 
 ---

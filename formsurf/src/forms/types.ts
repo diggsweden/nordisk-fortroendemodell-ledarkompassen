@@ -43,6 +43,14 @@ export type AIConfiguration = {
 };
 
 /**
+ * Messages object type for form-specific translations.
+ * Uses a recursive structure to support nested keys.
+ */
+export type Messages = {
+  [key: string]: string | Messages;
+};
+
+/**
  * Complete form definition with schema and AI configuration.
  *
  * @template T - The Zod object schema type
@@ -51,8 +59,8 @@ export type AIConfiguration = {
  * ```typescript
  * const registrationForm: Form<typeof registrationSchema> = {
  *   id: 'user-registration',
- *   nameKey: 'forms.registration.name',
- *   descriptionKey: 'forms.registration.description',
+ *   nameKey: 'registration.name',
+ *   descriptionKey: 'registration.description',
  *   schema: registrationSchema,
  *   aiConfiguration: {
  *     systemPrompt: 'Help users complete the registration form...',
@@ -60,6 +68,9 @@ export type AIConfiguration = {
  *       { name: 'editField', enabled: true },
  *       { name: 'highlightField', enabled: true },
  *     ],
+ *   },
+ *   getMessages: async (locale) => {
+ *     return (await import(`./messages/${locale}.json`)).default;
  *   },
  * };
  * ```
@@ -75,6 +86,14 @@ export type Form<T extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShap
   schema: T;
   /** AI assistant configuration */
   aiConfiguration: AIConfiguration;
+  /**
+   * Load form-specific translations for a locale.
+   * These get merged with base messages at runtime.
+   *
+   * @param locale - The locale code (e.g., 'en', 'sv')
+   * @returns Promise resolving to the form's translation messages
+   */
+  getMessages: (locale: string) => Promise<Messages>;
 };
 
 /**
