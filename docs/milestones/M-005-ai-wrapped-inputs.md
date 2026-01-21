@@ -1,8 +1,6 @@
 # M-005: AI-Wrapped Input Components
 
-> Design spec for hook architecture. Delete this file after milestone completion.
-
----
+> Delete this file after milestone completion.
 
 ## Goal
 

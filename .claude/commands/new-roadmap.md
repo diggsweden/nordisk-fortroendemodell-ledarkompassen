@@ -73,6 +73,7 @@ Before finalizing, ask:
 - "Is there anything that feels out of order or missing?"
 - "Are the `needs_planning` milestones things you want to think about later, or should we discuss them now?"
 - "Does this structure support how your team actually works?"
+- "Are there any milestones that need deeper discussion? We can use `/project:discuss-milestone` to create detailed notes."
 
 ### 6. Create Roadmap
 
@@ -133,6 +134,10 @@ When helping the user think about groupings, these patterns often emerge:
 | Enhancement FRs | Often later - but might be quick wins |
 | NFRs | Sometimes cross-cutting, sometimes dedicated - ask the user |
 
+## Related Commands
+
+- `/project:discuss-milestone` — Deep dive on a specific milestone, creates `docs/milestones/M-XXX-*.md`
+
 ## Rules
 
 - DO NOT proceed without a valid PRD at `docs/PRD.md`
@@ -142,3 +147,4 @@ When helping the user think about groupings, these patterns often emerge:
 - DO mark uncertain milestones with `[status: needs_planning]`
 - DO prioritize user agency over efficiency
 - DO make space for the user to think and reconsider
+- DO suggest `/project:discuss-milestone` for complex milestones that need design specs
