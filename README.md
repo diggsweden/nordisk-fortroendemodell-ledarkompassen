@@ -33,8 +33,6 @@ This project serves as a reference implementation for setting up effective agent
 │   └── skills/                  # Detailed implementation patterns
 │       ├── deployment/
 │       ├── effect-patterns/
-│       ├── form-field-hooks/
-│       ├── optional-integrations/
 │       ├── vercel-react-best-practices/
 │       └── web-design-guidelines/
 ├── .opencode/                   # OpenCode configuration
@@ -83,8 +81,6 @@ Detailed implementation patterns in `.claude/skills/`:
 |-------|---------|
 | `deployment` | Caching, Upsun, infrastructure |
 | `effect-patterns` | Effect library error handling |
-| `form-field-hooks` | Hook specs, rendering optimization |
-| `optional-integrations` | Observability, workflows, auth |
 | `vercel-react-best-practices` | React/Next.js performance |
 | `web-design-guidelines` | UI compliance |
 

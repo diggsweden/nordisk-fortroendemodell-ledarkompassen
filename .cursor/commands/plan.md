@@ -1,15 +1,22 @@
 # /plan — Explore and Plan
 
-<!-- Source: CLAUDE.md -->
-
 > Explore the codebase and create a plan. **No code edits allowed.**
+
+## Context
+
+Plans are **ephemeral** — once code exists, the code is the source of truth.
+
+| Plan Type | When | Storage | Lifecycle |
+|-----------|------|---------|-----------|
+| **Milestone spec** | Complex milestone needs design upfront | `docs/milestones/M-XXX-*.md` | Delete after milestone complete |
+| **Task plan** | Immediate implementation work | Cursor Plan Mode or `.plans/` | Delete after code exists |
 
 ## Workflow
 
 1. **Read context**
-   - Read CLAUDE.md fully
-   - Check .planning/STATE.md for current focus (if exists)
-   - Identify files relevant to the task
+   - Read `docs/ROADMAP.md` for milestones and current state
+   - Check if a milestone spec exists in `docs/milestones/`
+   - Read `CLAUDE.md` for conventions and patterns
 
 2. **Explore**
    - List key directories to understand structure
@@ -27,7 +34,6 @@
    - Break task into discrete, testable steps
    - List files to create/modify
    - Identify potential risks or blockers
-   - Estimate complexity (small/medium/large)
 
 ## Output Format
 
@@ -35,6 +41,7 @@
 ## Task: [Brief description]
 
 ### Analysis
+- Milestone: [M-XXX if applicable]
 - Affected layers: [Client / API / AI]
 - Key files: [list]
 - Dependencies: [list]
@@ -46,12 +53,11 @@
 
 ### Risks
 - [Risk 1]
-- [Risk 2]
 
 ### Verification
-- [ ] TypeScript compiles
-- [ ] Tests pass
-- [ ] Accessibility maintained
+- TypeScript compiles
+- Tests pass
+- Accessibility maintained
 ```
 
 ## Rules
@@ -59,4 +65,5 @@
 - DO NOT make any code changes
 - DO NOT create or modify files
 - DO ask clarifying questions if requirements are ambiguous
-- DO reference specific CLAUDE.md sections for decisions
+- DO reference `docs/ROADMAP.md` for milestone context
+- DO check `docs/milestones/` for existing design specs

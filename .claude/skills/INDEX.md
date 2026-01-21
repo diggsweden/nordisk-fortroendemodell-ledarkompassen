@@ -6,27 +6,13 @@ This directory contains specialized skills for AI coding assistants. Each skill 
 
 | Skill | Purpose | When to Use |
 |-------|---------|-------------|
-| [form-field-hooks](form-field-hooks/SKILL.md) | Hook specs, rendering optimization | Working on hooks or input components |
 | [effect-patterns](effect-patterns/SKILL.md) | Typed error handling, DI | Error handling, services, Effect library |
 | [deployment](deployment/SKILL.md) | Caching, Upsun, infrastructure | Docker, deployment configs, scaling |
-| [optional-integrations](optional-integrations/SKILL.md) | Observability, workflows, auth | Adding OpenTelemetry, Better Auth, workflows |
 | [roadmap-management](roadmap-management/SKILL.md) | Milestone/feature tracking, dependencies | Managing roadmaps, planning milestones |
 | [vercel-react-best-practices](vercel-react-best-practices/SKILL.md) | React/Next.js performance | Writing, reviewing, or optimizing React code |
 | [web-design-guidelines](web-design-guidelines/SKILL.md) | UI compliance, accessibility | UI review, accessibility audits |
 
 ## Skill Details
-
-### form-field-hooks
-
-**Triggers:**
-- Editing files in `src/hooks/`
-- Editing files in `src/components/inputs/`
-- Implementing new form input types
-- Debugging re-render issues in forms
-
-**Key Topics:** `useFieldState`, `useFieldHandlers`, `useClientTools`, ref-based registries, keystroke isolation
-
----
 
 ### effect-patterns
 
@@ -50,19 +36,6 @@ This directory contains specialized skills for AI coding assistants. Each skill 
 - Infrastructure changes
 
 **Key Topics:** Upsun, Docker Compose, caching strategies (Redis/Valkey, LRU, ISR), environment variables
-
----
-
-### optional-integrations
-
-**Triggers:**
-- Implementing observability
-- Adding OpenTelemetry
-- Durable workflows
-- Authentication setup
-- Better Auth integration
-
-**Key Topics:** `@vercel/otel`, Workflow DevKit, Better Auth, instrumentation
 
 ---
 
@@ -127,7 +100,7 @@ Read .claude/skills/effect-patterns/SKILL.md for error handling guidance
 Reference skills from rules or request them directly:
 
 ```
-Follow the patterns in .claude/skills/form-field-hooks/SKILL.md
+Follow the patterns in .claude/skills/effect-patterns/SKILL.md
 ```
 
 ### In OpenCode

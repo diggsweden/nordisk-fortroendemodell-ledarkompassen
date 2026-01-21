@@ -165,8 +165,6 @@ const result = pipe(
 
 ## Optional Enhancements
 
-> For detailed patterns, see `.claude/skills/optional-integrations/SKILL.md`
-
 These are recommended for specific scenarios but not required for basic functionality.
 
 ### Observability (Production)

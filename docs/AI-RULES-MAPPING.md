@@ -49,8 +49,6 @@ Skills provide detailed implementation patterns for specific domains. Located in
 |-------|---------------|---------|
 | `deployment` | docs/DEPLOYMENT.md | Upsun, Docker, caching strategies |
 | `effect-patterns` | CLAUDE.md: Error Handling | Effect library patterns, typed errors |
-| `form-field-hooks` | CLAUDE.md: Main Deliverables | Hook architecture, render optimization |
-| `optional-integrations` | CLAUDE.md: Skills Reference | Observability, workflows, auth |
 | `vercel-react-best-practices` | Vercel Engineering | 45 React/Next.js optimization rules |
 | `web-design-guidelines` | Vercel Labs | UI compliance checks |
 
@@ -66,7 +64,7 @@ Skills provide detailed implementation patterns for specific domains. Located in
 | Security & Hardening | 90-safety-and-guardrails | review-pr | security-reviewer | deployment |
 | Common Commands | 30-testing, 40-tooling | fix-issue, tdd | commands | - |
 | Testing Philosophy | 30-testing-and-quality | tdd | - | - |
-| Form management | 20-style-and-patterns | - | form-designer | form-field-hooks |
+| Form management | 20-style-and-patterns | - | form-designer | - |
 | Accessibility | 30-testing-and-quality | review-pr | a11y-auditor | - |
 | Skills Reference | - | - | - | all skills |
 
@@ -114,8 +112,6 @@ cat .claude/settings.json | jq .
 | refactor.md | 2026-01-20 | 1.0 |
 | deployment (skill) | 2026-01-20 | 1.0 |
 | effect-patterns (skill) | 2026-01-20 | 1.0 |
-| form-field-hooks (skill) | 2026-01-20 | 1.0 |
-| optional-integrations (skill) | 2026-01-20 | 1.0 |
 | vercel-react-best-practices (skill) | 2026-01-20 | 1.0 |
 | web-design-guidelines (skill) | 2026-01-20 | 1.0 |
 

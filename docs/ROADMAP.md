@@ -68,6 +68,8 @@
 ## M-005: AI-Wrapped Input Components [status: pending] [depends: M-003, M-004] [docs: docs/CONVENTIONS.md, docs/ACCESSIBILITY.md]
 
 > AIInputWrapper pattern connecting form inputs to AI tool responses.
+>
+> **Design spec**: [milestones/M-005-ai-wrapped-inputs.md](milestones/M-005-ai-wrapped-inputs.md)
 
 ### Features
 - [ ] AIInputWrapper component with highlight/suggestion states (FR-RENDER-02)

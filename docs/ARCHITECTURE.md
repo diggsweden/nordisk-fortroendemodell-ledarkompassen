@@ -86,7 +86,7 @@ src/
 │   ├── ui/                # shadcn components
 │   └── inputs/            # AI-interactable inputs
 │       └── wrapper/       # Input wrapper components
-├── hooks/                 # See .claude/skills/form-field-hooks/SKILL.md
+├── hooks/                 # Form field hooks (useFieldState, useFieldHandlers, useClientTools)
 ├── lib/
 │   ├── schemas/           # Zod v4 form schemas
 │   ├── effect/            # Effect error handling utilities

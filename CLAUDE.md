@@ -56,7 +56,7 @@ src/
 │   ├── ui/                # shadcn components
 │   └── inputs/            # AI-interactable inputs
 │       └── wrapper/       # Input wrapper components
-├── hooks/                 # See .claude/skills/form-field-hooks/SKILL.md
+├── hooks/                 # Form field hooks (useFieldState, useFieldHandlers, useClientTools)
 ├── lib/
 │   ├── effect/            # Effect error handling (see .claude/skills/effect-patterns/SKILL.md)
 │   ├── ai/
@@ -171,10 +171,8 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 | Skill | When to Use |
 |-------|-------------|
-| `form-field-hooks` | Working on hooks or input components |
 | `effect-patterns` | Error handling, services, Effect library |
 | `deployment` | Docker, Upsun, caching, infrastructure |
-| `optional-integrations` | Observability, workflows, authentication |
 | `vercel-react-best-practices` | React/Next.js performance optimization |
 | `web-design-guidelines` | UI review, accessibility audits, design compliance |
 
