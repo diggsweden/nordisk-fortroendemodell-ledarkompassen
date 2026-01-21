@@ -10,6 +10,7 @@ This directory contains specialized skills for AI coding assistants. Each skill 
 | [effect-patterns](effect-patterns/SKILL.md) | Typed error handling, DI | Error handling, services, Effect library |
 | [deployment](deployment/SKILL.md) | Caching, Upsun, infrastructure | Docker, deployment configs, scaling |
 | [optional-integrations](optional-integrations/SKILL.md) | Observability, workflows, auth | Adding OpenTelemetry, Better Auth, workflows |
+| [roadmap-management](roadmap-management/SKILL.md) | Milestone/feature tracking, dependencies | Managing roadmaps, planning milestones |
 | [vercel-react-best-practices](vercel-react-best-practices/SKILL.md) | React/Next.js performance | Writing, reviewing, or optimizing React code |
 | [web-design-guidelines](web-design-guidelines/SKILL.md) | UI compliance, accessibility | UI review, accessibility audits |
 
@@ -62,6 +63,22 @@ This directory contains specialized skills for AI coding assistants. Each skill 
 - Better Auth integration
 
 **Key Topics:** `@vercel/otel`, Workflow DevKit, Better Auth, instrumentation
+
+---
+
+### roadmap-management
+
+**Triggers:**
+- Editing `.planning/ROADMAP.md`
+- Working on milestone features
+- Asked to update roadmap status
+- Planning new milestones
+- Checking project progress
+
+**Key Topics:** Milestones (M-XXX), Features (checkboxes), status markers (`pending`, `in_progress`, `needs_planning`), dependency tracking, documentation references
+
+**Related Commands:**
+- `/project:new-roadmap` - Generate roadmap from PRD
 
 ---
 
