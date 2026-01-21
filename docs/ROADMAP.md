@@ -5,17 +5,17 @@
 
 ---
 
-## M-001: Foundation & i18n Layer [status: pending] [docs: docs/ARCHITECTURE.md, docs/CONVENTIONS.md]
+## M-001: Foundation & i18n Layer [status: complete] [docs: docs/ARCHITECTURE.md, docs/CONVENTIONS.md]
 
 > Project foundation with i18n baked in from the start. Internationalization must be foundational, not retrofitted.
 
 ### Features
-- [ ] Project structure setup (Next.js 16, pnpm, TypeScript strict mode)
-- [ ] next-intl setup with `[locale]/` routing (NFR-I18N-01)
-- [ ] Message extraction and translation file structure
-- [ ] **Design decision: Schema i18n strategy** (translation keys in `.meta()` vs other approaches)
-- [ ] Effect library setup for error handling
-- [ ] Base shadcn/ui component installation
+- [x] Project structure setup (Next.js 16, pnpm, TypeScript strict mode)
+- [x] next-intl setup with `[locale]/` routing (NFR-I18N-01)
+- [x] Message extraction and translation file structure
+- [x] Translation keys in `.meta()` resolved at render time
+- [x] Effect library setup for error handling (server-side only)
+- [x] Base shadcn/ui component installation
 
 ---
 

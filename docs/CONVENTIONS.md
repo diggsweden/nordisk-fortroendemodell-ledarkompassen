@@ -118,13 +118,27 @@ export function AITextInput({ name, ...props }) {
 
 ---
 
-## Effect Error Handling
+## Effect Error Handling (Server-Side Only)
 
-Use Effect for explicit, typed error handling. No silent failures.
+Use Effect for explicit, typed error handling **on the server only**. No silent failures.
 
-### Basic Pattern
+> **Important**: Effect is used exclusively for server-side code (API routes, server actions, AI services). Client components use standard React patterns and communicate with the server via Server Actions.
+
+### Where to Use Effect
+
+| Location | Use Effect? |
+|----------|-------------|
+| `src/app/api/**` | Yes |
+| Server Actions (`'use server'`) | Yes |
+| `src/lib/effect/` | Yes |
+| `src/lib/ai/` | Yes |
+| React components | No |
+| Client hooks | No |
+
+### Basic Pattern (Server)
 
 ```typescript
+// In API route or server action
 import { Effect, pipe } from 'effect';
 
 const result = pipe(
@@ -134,27 +148,43 @@ const result = pipe(
 );
 ```
 
-### Service Definition
+### Server Action Pattern
 
 ```typescript
-import { Effect, Context, Layer } from 'effect';
+// src/app/actions/form.ts
+'use server';
 
-// Define service interface
-class FormService extends Context.Tag('FormService')<
-  FormService,
-  {
-    readonly submitForm: (data: FormData) => Effect.Effect<Result, FormError>;
-  }
->() {}
+import { Effect, pipe } from 'effect';
+import { FormService, MainLive } from '@/lib/effect';
 
-// Implement service
-const FormServiceLive = Layer.succeed(FormService, {
-  submitForm: (data) => 
-    Effect.tryPromise({
-      try: () => api.submit(data),
-      catch: (e) => new FormError({ cause: e })
-    })
-});
+export async function submitForm(data: FormData) {
+  const program = pipe(
+    FormService.submit(data),
+    Effect.catchAll((e) => Effect.succeed({ error: e.message }))
+  );
+  return Effect.runPromise(Effect.provide(program, MainLive));
+}
+```
+
+### Client Component (No Effect)
+
+```tsx
+'use client';
+
+import { submitForm } from '@/app/actions/form';
+import { useState } from 'react';
+
+export function Form() {
+  const [error, setError] = useState<string | null>(null);
+  
+  const handleSubmit = async (data: FormData) => {
+    const result = await submitForm(data);
+    if ('error' in result) {
+      setError(result.error);
+    }
+  };
+  // ...
+}
 ```
 
 ---
@@ -237,7 +267,7 @@ import type { FormProps } from './types';
 | Use Tailwind classes | Use inline styles |
 | Use native HTML elements | Use ARIA when native element exists |
 | Add a11y attributes to interactive elements | Skip accessibility attributes |
-| Use Effect for error handling | Silently catch and ignore errors |
+| Use Effect for server-side error handling | Silently catch and ignore errors |
 | Test repository code | Test pnpm package internals |
 | Use `.meta()` for AI field hints | Store AI metadata separately |
 | Run `pnpm licenses list` | Add deps without checking licenses |

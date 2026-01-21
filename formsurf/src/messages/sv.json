@@ -1,0 +1,23 @@
+{
+  "common": {
+    "submit": "Skicka",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "delete": "Radera",
+    "edit": "Redigera",
+    "close": "Stäng",
+    "loading": "Laddar..."
+  },
+  "forms": {
+    "validation": {
+      "required": "Detta fält är obligatoriskt",
+      "email": "Ange en giltig e-postadress",
+      "minLength": "Måste vara minst {min} tecken",
+      "maxLength": "Får vara högst {max} tecken"
+    }
+  },
+  "home": {
+    "title": "AI-assisterade formulär",
+    "description": "Bygg intelligenta formulär med AI-vägledning i realtid"
+  }
+}
