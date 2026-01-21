@@ -37,17 +37,21 @@
 
 ---
 
-## M-003: Form Rendering Layer [status: pending] [depends: M-002] [docs: docs/CONVENTIONS.md]
+## M-003: Form Routing & Rendering Layer [status: in_progress] [depends: M-002] [docs: docs/CONVENTIONS.md]
 
 > React Hook Form integration with base input components and validation.
 
 ### Features
+- [x] Dynamic route which loads the correct schema, translations et.c by matching the form id to a form object. (FR-RENDER-06)
 - [ ] React Hook Form integration (FR-RENDER-01)
-- [ ] Base input components (text, select, checkbox, radio)
-- [ ] Error state visualization with proper a11y (FR-RENDER-04)
+- [x] Base input components (text, select, checkbox, radio)
+- [x] Error state visualization with proper a11y (FR-RENDER-04)
 - [ ] Loading/streaming state components (FR-RENDER-05)
 - [ ] Form-level and field-level validation display
-- [ ] Runtime conditional field visibility logic
+- [x] Runtime conditional field visibility logic
+
+### TODO
+- [ ] **Fix RHF + Server Action integration** - Current pattern using `trigger()` + `requestSubmit()` + `useActionState` needs review and testing. See `form-client.tsx`.
 
 ---
 

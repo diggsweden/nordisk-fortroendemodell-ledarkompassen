@@ -46,9 +46,8 @@ export type AIConfiguration = {
  * Messages object type for form-specific translations.
  * Uses a recursive structure to support nested keys.
  */
-export type Messages = {
-  [key: string]: string | Messages;
-};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Messages = Record<string, any>;
 
 /**
  * Complete form definition with schema and AI configuration.

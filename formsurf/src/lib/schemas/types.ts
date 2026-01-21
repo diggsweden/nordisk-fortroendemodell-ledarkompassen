@@ -77,6 +77,68 @@ export type FieldMeta =
 export type InputType = FieldMeta['inputType'];
 
 // =============================================================================
+// Resolved metadata (translation keys resolved to strings)
+// =============================================================================
+
+/**
+ * Option with resolved label (translation key resolved to string).
+ */
+export type ResolvedSelectOption = {
+  value: string;
+  label: string;
+};
+
+/**
+ * Base resolved metadata - translation keys replaced with resolved strings.
+ */
+type BaseResolvedFieldMeta = {
+  label: string;
+  description?: string;
+  placeholder?: string;
+  aiHint?: string;
+  dependencies?: string[];
+  condition?: FieldCondition;
+};
+
+type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
+  inputType: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea';
+};
+
+type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
+  inputType: 'select';
+  options: ResolvedSelectOption[];
+};
+
+type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
+  inputType: 'radio';
+  options: ResolvedSelectOption[];
+};
+
+type ResolvedCheckboxInputMeta = BaseResolvedFieldMeta & {
+  inputType: 'checkbox';
+};
+
+/**
+ * Resolved field metadata - same discriminated union as FieldMeta,
+ * but with translation keys resolved to actual strings.
+ */
+export type ResolvedFieldMeta =
+  | ResolvedTextInputMeta
+  | ResolvedSelectInputMeta
+  | ResolvedRadioInputMeta
+  | ResolvedCheckboxInputMeta;
+
+/**
+ * Complete resolved field configuration including name and required status
+ * derived from schema introspection. This is serializable and can be passed
+ * from Server to Client Components.
+ */
+export type ResolvedFieldConfig = ResolvedFieldMeta & {
+  name: string;
+  required: boolean;
+};
+
+// =============================================================================
 // Form registry
 // =============================================================================
 

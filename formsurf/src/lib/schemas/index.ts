@@ -38,6 +38,9 @@ export type {
   ConditionOperator,
   FieldCondition,
   FieldMeta,
+  ResolvedSelectOption,
+  ResolvedFieldMeta,
+  ResolvedFieldConfig,
 } from './types';
 
 export { formRegistry, getFieldMeta, getSchemaFieldMeta } from './types';
