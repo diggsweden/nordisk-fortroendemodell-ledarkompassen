@@ -19,19 +19,19 @@
 
 ---
 
-## M-002: Schema Layer [status: pending] [depends: M-001] [docs: docs/CONVENTIONS.md]
+## M-002: Schema Layer [status: complete] [depends: M-001] [docs: docs/CONVENTIONS.md]
 
 > Zod v4 schemas with AI metadata, i18n-aware field definitions, and conditional field support.
 
 ### Features
-- [ ] Zod v4 integration with `.meta()` for field-level AI hints (FR-SCHEMA-01, FR-SCHEMA-02)
-- [ ] i18n-aware label/description handling in `ZodFieldMeta`
-- [ ] Form-level AI context/system prompt configuration (FR-SCHEMA-03)
-- [ ] TypeScript type generation from schemas (FR-SCHEMA-05)
-- [ ] Locale-aware validation messages (NFR-I18N-03)
-- [ ] Schema-level conditional field definitions (FR-SCHEMA-04)
-- [ ] Field dependency declarations in `.meta()`
-- [ ] Validation that respects conditional state
+- [x] Zod v4 integration with `.meta()` for field-level AI hints (FR-SCHEMA-01, FR-SCHEMA-02)
+- [x] i18n-aware label/description handling in `ZodFieldMeta`
+- [x] Form-level AI context/system prompt configuration (FR-SCHEMA-03)
+- [x] TypeScript type generation from schemas (FR-SCHEMA-05)
+- [x] Locale-aware validation messages (NFR-I18N-03)
+- [x] Schema-level conditional field definitions (FR-SCHEMA-04)
+- [x] Field dependency declarations in `.meta()`
+- [x] Validation that respects conditional state
 
 ---
 

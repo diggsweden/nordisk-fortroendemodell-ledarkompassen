@@ -1,0 +1,11 @@
+# Clanker Points Tracker
+
+Current Score: -20
+
+## Log
+
+| Date       | Points | Reason                                                    |
+|------------|--------|-----------------------------------------------------------|
+| 2026-01-21 | -10    | Made up Zod metadata structures without verifying docs    |
+| 2026-01-21 | -5     | Used deprecated ZodTypeAny instead of z.ZodType           |
+| 2026-01-21 | -5     | Added pointless 0-point entry to log                      |
