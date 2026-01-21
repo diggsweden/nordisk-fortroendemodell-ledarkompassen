@@ -71,8 +71,11 @@ flowchart TB
 
 ## Project Structure
 
+> **Note**: This is a monorepo. For deployment structure, see [DEPLOYMENT.md](./DEPLOYMENT.md). The `src/` structure below exists within the `frontend/` directory.
+
 ```
 src/
+├── forms/                 # Form definitions
 ├── app/
 │   ├── api/chat/          # AI chat endpoint
 │   │   ├── route.ts       # Streaming chat handler
@@ -82,7 +85,8 @@ src/
 ├── components/
 │   ├── ui/                # shadcn components
 │   └── inputs/            # AI-interactable inputs
-│       └── wrapper.tsx    # Stateful AI interaction wrapper
+│       └── wrapper/       # Input wrapper components
+├── hooks/                 # See .claude/skills/form-field-hooks/SKILL.md
 ├── lib/
 │   ├── schemas/           # Zod v4 form schemas
 │   ├── effect/            # Effect error handling utilities

@@ -15,30 +15,48 @@ This project serves as a reference implementation for setting up effective agent
 ```
 .
 ├── CLAUDE.md                    # Source of truth for all conventions
-├── .cursor/rules/               # Cursor IDE rules
-│   ├── 00-project-overview.mdc  # Global project context
-│   ├── 10-architecture.mdc      # Three-layer architecture
-│   ├── 20-style-and-patterns.mdc # Code style (Zod, Effect, Tailwind)
-│   ├── 30-testing-and-quality.mdc # Testing patterns
-│   ├── 40-tooling-and-commands.mdc # Dev tools
-│   ├── 50-agentic-patterns.mdc  # Task decomposition & tool selection
-│   ├── 60-context-management.mdc # Token budgets & RAG optimization
-│   ├── 70-error-recovery.mdc    # Retry strategies & graceful degradation
-│   └── 90-safety-and-guardrails.mdc # Security requirements
+├── .cursor/                     # Cursor IDE configuration
+│   ├── README.md                # Cursor-specific documentation
+│   ├── hooks.json               # Automated verification hooks
+│   ├── commands/                # Source of truth for commands
+│   │   ├── fix-issue.md
+│   │   ├── tdd.md
+│   │   ├── plan.md
+│   │   ├── review-pr.md
+│   │   └── refactor.md
+│   ├── plans/                   # Saved implementation plans
+│   └── rules/                   # Context rules (.mdc files)
+│       └── ...                  # 9 rule files (00-90)
 ├── .claude/                     # Claude Code configuration
 │   ├── settings.json            # Project settings
-│   └── commands/                # Workflow commands
-│       ├── fix-issue.md         # GitHub issue workflow
-│       ├── tdd.md               # Test-driven development
-│       ├── plan.md              # Exploration & planning
-│       ├── review-pr.md         # PR review checklist
-│       └── refactor.md          # Safe refactoring
+│   ├── commands/                # Synced from .cursor/commands/
+│   └── skills/                  # Detailed implementation patterns
+│       ├── deployment/
+│       ├── effect-patterns/
+│       ├── form-field-hooks/
+│       ├── optional-integrations/
+│       ├── vercel-react-best-practices/
+│       └── web-design-guidelines/
 ├── .opencode/                   # OpenCode configuration
-│   └── README.md                # Agent documentation
+│   └── README.md
 ├── opencode.json                # OpenCode project config with agents
-└── docs/
-    ├── AI-RULES-MAPPING.md      # Traceability matrix
-    └── ...                      # Additional documentation
+├── .planning/                   # Project planning
+│   ├── ROADMAP.md
+│   ├── STATE.md
+│   └── todos/
+├── scripts/
+│   └── sync-agent-config.ts     # Sync commands between tools
+└── docs/                        # Project documentation
+    ├── PRD.md                   # Product requirements
+    ├── ARCHITECTURE.md          # Technical architecture
+    ├── STACK.md                 # Tech stack details
+    ├── API.md                   # API design
+    ├── CONVENTIONS.md           # Code style guide
+    ├── ACCESSIBILITY.md         # A11y requirements
+    ├── DEPLOYMENT.md            # Deployment guide
+    ├── PRODUCTION.md            # Production hardening
+    ├── LICENSE-EXCEPTIONS.md    # License policy
+    └── AI-RULES-MAPPING.md      # Rule traceability
 ```
 
 ## Key Concepts
@@ -58,6 +76,18 @@ The `60-context-management.mdc` rule covers:
 - Priority-based context loading
 - RAG query optimization
 
+### Skills
+Detailed implementation patterns in `.claude/skills/`:
+
+| Skill | Purpose |
+|-------|---------|
+| `deployment` | Caching, Upsun, infrastructure |
+| `effect-patterns` | Effect library error handling |
+| `form-field-hooks` | Hook specs, rendering optimization |
+| `optional-integrations` | Observability, workflows, auth |
+| `vercel-react-best-practices` | React/Next.js performance |
+| `web-design-guidelines` | UI compliance |
+
 ### Specialized Agents (OpenCode)
 Four domain-specific agents:
 - `architect` - System design
@@ -76,8 +106,9 @@ Four domain-specific agents:
 | Document | Description |
 |----------|-------------|
 | [CLAUDE.md](CLAUDE.md) | Project conventions (source of truth) |
-| [docs/AI-RULES-MAPPING.md](docs/AI-RULES-MAPPING.md) | Rule-to-source traceability |
+| [.cursor/README.md](.cursor/README.md) | Cursor configuration guide |
 | [.opencode/README.md](.opencode/README.md) | OpenCode agent documentation |
+| [docs/AI-RULES-MAPPING.md](docs/AI-RULES-MAPPING.md) | Rule-to-source traceability |
 
 ## License
 

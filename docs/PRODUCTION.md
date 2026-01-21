@@ -1,6 +1,8 @@
 # Production Hardening Guide
 
 > Source of truth: [CLAUDE.md](../CLAUDE.md) sections "Security & Hardening", "Environment Validation", "Scaling & Caching"
+>
+> See also: `.claude/skills/deployment/SKILL.md` for infrastructure patterns
 
 ---
 

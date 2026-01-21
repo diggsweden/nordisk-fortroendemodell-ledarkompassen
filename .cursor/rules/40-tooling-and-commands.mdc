@@ -5,7 +5,7 @@ globs: ["package.json", "docker-compose*.yml", ".upsun/**/*", "pyproject.toml"]
 
 # Tooling and Commands
 
-> Reference: CLAUDE.md sections "Common Commands", "Local Development & Deployment Parity", "Use CLI Commands"
+> Reference: CLAUDE.md, `.claude/skills/deployment/SKILL.md` for infrastructure patterns
 
 ## Development Commands
 
@@ -79,3 +79,9 @@ When editing package.json, Docker configs, or deployment files.
 - Use `latest` Docker tags
 - Manually write config files that CLIs can generate
 - Add dependencies without checking license compatibility
+
+## Related Rules
+
+- [30-testing-and-quality](30-testing-and-quality.mdc) - Test commands
+- [50-agentic-patterns](50-agentic-patterns.mdc) - Verification commands
+- [90-safety-and-guardrails](90-safety-and-guardrails.mdc) - Environment validation

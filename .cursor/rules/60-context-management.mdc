@@ -146,3 +146,9 @@ function constructRAGQuery(
 - Use raw user queries for RAG (construct enhanced queries)
 - Ignore token limits when building prompts
 - Cache AI responses (they should be fresh)
+
+## Related Rules
+
+- [10-architecture](10-architecture.mdc) - Context management layers
+- [50-agentic-patterns](50-agentic-patterns.mdc) - Task decomposition for context efficiency
+- [90-safety-and-guardrails](90-safety-and-guardrails.mdc) - Rate limiting for AI requests

@@ -5,7 +5,7 @@ globs: ["src/**/*", "frontend/**/*"]
 
 # Architecture Rules
 
-> Reference: CLAUDE.md sections "Architecture Overview", "Project Structure", "Context Management", "Context Window Strategy"
+> Reference: CLAUDE.md, `.claude/skills/form-field-hooks/SKILL.md` for hook specifications
 
 ## Layer Boundaries
 
@@ -71,3 +71,10 @@ When editing files in `src/` or `frontend/` directories.
 - Bypass the API layer for AI interactions
 - Store conversation state in React component state (use proper state management)
 - Ignore context prioritization for large forms
+
+## Related Rules
+
+- [00-project-overview](00-project-overview.mdc) - Global project context
+- [20-style-and-patterns](20-style-and-patterns.mdc) - Component and schema patterns
+- [60-context-management](60-context-management.mdc) - Context window strategies
+- [70-error-recovery](70-error-recovery.mdc) - Cross-layer error handling

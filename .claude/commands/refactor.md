@@ -1,4 +1,4 @@
-# Safe Refactoring Workflow
+# /project:refactor — Safe Refactoring Workflow
 
 <!-- Source: CLAUDE.md: Key Conventions, Error Handling (Effect) -->
 

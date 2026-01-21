@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "pnpm run typecheck && pnpm run lint",
+        "description": "Verify TypeScript and linting after agent edits"
+      }
+    ]
+  }
+}

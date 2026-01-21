@@ -8,7 +8,7 @@ This directory contains OpenCode project configuration that maps to CLAUDE.md co
 
 | Setting | Value | CLAUDE.md Reference |
 |---------|-------|---------------------|
-| Model | claude-sonnet-4-20250514 (TODO: confirm) | PRD Open Question #1 |
+| Model | claude-opus-4-5-20251101 | PRD Open Question #1 |
 | Instructions | CLAUDE.md | Source of truth |
 | Context | `src/**`, `docs/**`, `CLAUDE.md` | Project Structure |
 | Priority | CLAUDE.md, PRODUCTION.md, ACCESSIBILITY.md | Critical docs first |
@@ -150,7 +150,7 @@ All commands use pnpm as per CLAUDE.md conventions:
 
 ## Notes
 
-- The model is set to Claude Sonnet but marked as TODO pending confirmation
+- The model is set to Claude 4.5 Opus
 - All commands reference pnpm as per CLAUDE.md conventions
 - Context excludes build artifacts, dependencies, and test files
 - Priority files are loaded first when context is constrained

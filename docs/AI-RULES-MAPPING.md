@@ -41,20 +41,34 @@ This document maps all AI development rules to their source in CLAUDE.md and doc
 | `a11y-auditor` | docs/ACCESSIBILITY.md | WCAG 2.1 AA compliance |
 | `form-designer` | CLAUDE.md: Form management | Zod schema design with AI metadata |
 
+## Claude Skills
+
+Skills provide detailed implementation patterns for specific domains. Located in `.claude/skills/`.
+
+| Skill | Source Section | Purpose |
+|-------|---------------|---------|
+| `deployment` | docs/DEPLOYMENT.md | Upsun, Docker, caching strategies |
+| `effect-patterns` | CLAUDE.md: Error Handling | Effect library patterns, typed errors |
+| `form-field-hooks` | CLAUDE.md: Main Deliverables | Hook architecture, render optimization |
+| `optional-integrations` | CLAUDE.md: Skills Reference | Observability, workflows, auth |
+| `vercel-react-best-practices` | Vercel Engineering | 45 React/Next.js optimization rules |
+| `web-design-guidelines` | Vercel Labs | UI compliance checks |
+
 ## Cross-Reference: CLAUDE.md Sections
 
-| CLAUDE.md Section | Cursor Rules | Claude Commands | OpenCode |
-|-------------------|--------------|-----------------|----------|
-| Quick Reference | 00-project-overview | - | project config |
-| Architecture Overview | 10-architecture | - | architect agent |
-| Key Conventions | 20-style-and-patterns | refactor | instructions |
-| Context Management | 60-context-management | - | context config |
-| Error Handling (Effect) | 70-error-recovery | refactor | - |
-| Security & Hardening | 90-safety-and-guardrails | review-pr | security-reviewer agent |
-| Common Commands | 30-testing, 40-tooling | fix-issue, tdd | commands |
-| Testing Philosophy | 30-testing-and-quality | tdd | - |
-| Form management | 20-style-and-patterns | - | form-designer agent |
-| Accessibility | 30-testing-and-quality | review-pr | a11y-auditor agent |
+| CLAUDE.md Section | Cursor Rules | Claude Commands | OpenCode | Skills |
+|-------------------|--------------|-----------------|----------|--------|
+| Quick Reference | 00-project-overview | - | project config | - |
+| Architecture Overview | 10-architecture | - | architect agent | - |
+| Key Conventions | 20-style-and-patterns | refactor | instructions | effect-patterns |
+| Context Management | 60-context-management | - | context config | - |
+| Error Handling (Effect) | 70-error-recovery | refactor | - | effect-patterns |
+| Security & Hardening | 90-safety-and-guardrails | review-pr | security-reviewer | deployment |
+| Common Commands | 30-testing, 40-tooling | fix-issue, tdd | commands | - |
+| Testing Philosophy | 30-testing-and-quality | tdd | - | - |
+| Form management | 20-style-and-patterns | - | form-designer | form-field-hooks |
+| Accessibility | 30-testing-and-quality | review-pr | a11y-auditor | - |
+| Skills Reference | - | - | - | all skills |
 
 ## Verification Checklist
 
@@ -93,11 +107,17 @@ cat .claude/settings.json | jq .
 
 | Rule | Last Updated | CLAUDE.md Version |
 |------|--------------|-------------------|
-| 50-agentic-patterns.mdc | 2025-01-15 | Initial |
-| 60-context-management.mdc | 2025-01-15 | Initial |
-| 70-error-recovery.mdc | 2025-01-15 | Initial |
-| review-pr.md | 2025-01-15 | Initial |
-| refactor.md | 2025-01-15 | Initial |
+| 50-agentic-patterns.mdc | 2026-01-20 | 1.0 |
+| 60-context-management.mdc | 2026-01-20 | 1.0 |
+| 70-error-recovery.mdc | 2026-01-20 | 1.0 |
+| review-pr.md | 2026-01-20 | 1.0 |
+| refactor.md | 2026-01-20 | 1.0 |
+| deployment (skill) | 2026-01-20 | 1.0 |
+| effect-patterns (skill) | 2026-01-20 | 1.0 |
+| form-field-hooks (skill) | 2026-01-20 | 1.0 |
+| optional-integrations (skill) | 2026-01-20 | 1.0 |
+| vercel-react-best-practices (skill) | 2026-01-20 | 1.0 |
+| web-design-guidelines (skill) | 2026-01-20 | 1.0 |
 
 ## Adding New Rules
 

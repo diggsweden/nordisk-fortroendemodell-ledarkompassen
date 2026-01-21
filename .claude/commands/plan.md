@@ -1,5 +1,7 @@
 # /project:plan — Explore and Plan
 
+<!-- Source: CLAUDE.md -->
+
 > Explore the codebase and create a plan. **No code edits allowed.**
 
 ## Workflow

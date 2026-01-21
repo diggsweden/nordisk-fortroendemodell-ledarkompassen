@@ -1,6 +1,8 @@
 # Code Conventions
 
 > Source of truth: [CLAUDE.md](../CLAUDE.md) sections "Key Conventions", "Do NOT"
+>
+> See also: `.claude/skills/effect-patterns/SKILL.md` for Effect library patterns
 
 ---
 
