@@ -3,8 +3,13 @@
 /**
  * FormField - Renders the appropriate input component based on field type.
  * Handles conditional visibility based on other field values.
+ *
+ * Performance: Only subscribes to the specific dependency field needed for
+ * conditional visibility, not all form values. Non-conditional fields have
+ * no useWatch subscription at all.
  */
 
+import { memo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
 import { evaluateCondition } from '@/lib/schemas/conditional';
@@ -19,15 +24,24 @@ type FormFieldProps = {
   config: ResolvedFieldConfig;
 };
 
-export function FormField({ config }: FormFieldProps) {
+function FormFieldInner({ config }: FormFieldProps) {
   const { control } = useFormContext();
-  
-  // Watch all form values for conditional visibility
-  const formValues = useWatch({ control });
+
+  // Only watch the specific dependency field, if any.
+  // When disabled=true, useWatch returns undefined and creates no subscription.
+  // Type assertion is safe: when dependsOn is undefined, disabled is true and name isn't used.
+  const dependsOn = config.condition?.dependsOn;
+  const dependencyValue = useWatch({
+    control,
+    name: dependsOn as string,
+    disabled: !dependsOn,
+  });
 
   // Check if field should be visible
   if (config.condition) {
-    const isVisible = evaluateCondition(config.condition, formValues as Record<string, unknown>);
+    const isVisible = evaluateCondition(config.condition, {
+      [config.condition.dependsOn]: dependencyValue,
+    });
     if (!isVisible) {
       return null;
     }
@@ -53,8 +67,18 @@ export function FormField({ config }: FormFieldProps) {
     case 'radio':
       return <FormRadioGroup config={config} />;
 
-    default:
-      console.warn(`Unknown input type: ${config.inputType}`);
+    default: {
+      // Exhaustive check - this should never be reached if all inputTypes are handled
+      const _exhaustive: never = config;
+      console.warn(`Unknown input type: ${(_exhaustive as ResolvedFieldConfig).inputType}`);
       return null;
+    }
   }
 }
+
+/**
+ * Memoized FormField to prevent re-renders from parent component.
+ * Combined with targeted useWatch, this ensures fields only re-render
+ * when their specific dependencies change.
+ */
+export const FormField = memo(FormFieldInner);
