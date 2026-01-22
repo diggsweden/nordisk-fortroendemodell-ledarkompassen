@@ -3,7 +3,7 @@
  * and colocated translation loading.
  */
 
-import type { Form, Messages } from '../types';
+import type { Form } from '../types';
 import { registrationSchema } from './schema';
 
 export const registrationForm: Form<typeof registrationSchema> = {
@@ -29,10 +29,8 @@ Use highlightField to draw attention, editField to suggest corrections.`,
     maxTokens: 500,
     temperature: 0.7,
   },
-
-  getMessages: async (locale: string): Promise<Messages> => {
-    // Dynamic import of colocated translations
-    const mod = await import(`./messages/${locale}.json`) as unknown as { default: Messages };
-    return mod.default;
+  messages: {
+    en: () => import('./messages/en.json'),
+    sv: () => import('./messages/sv.json'),
   },
 };

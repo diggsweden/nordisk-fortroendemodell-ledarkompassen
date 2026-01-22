@@ -1,6 +1,6 @@
 # Clanker Points Tracker
 
-Current Score: -40
+Current Score: -45
 
 ## Log
 
@@ -12,3 +12,4 @@ Current Score: -40
 | 2026-01-21 | +5     | Form i18n split - API-compatible with next-intl/use-intl  |
 | 2026-01-21 | -5     | Guessed RHF+Server Action pattern instead of asking for context |
 | 2026-01-21 | -20    | Created unnecessary barrel files (index.ts) in directories |
+| 2026-01-21 | -5     | Always creates barrel exports, "convenience" re-exports everywhere |

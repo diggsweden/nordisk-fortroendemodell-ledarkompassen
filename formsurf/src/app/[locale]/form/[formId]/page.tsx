@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { FormRenderer } from '@/components/form/form-renderer';
-import { getFormById } from '@/forms';
+import { getFormById, getForms } from '@/forms';
 import { createFormTranslator } from '@/i18n/translator';
 import { prepareFieldConfigs } from '@/lib/form-utils';
 
@@ -19,9 +19,22 @@ type Props = {
   params: Promise<{ locale: string; formId: string }>;
 };
 
+/**
+ * Generate static params for all form + locale combinations.
+ * Enables static generation of form pages at build time.
+ */
+export function generateStaticParams() {
+  return getForms().flatMap(form =>
+    Object.keys(form.messages).map(locale => ({
+      formId: form.id,
+      locale,
+    }))
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, formId } = await params;
-  const form = getFormById(formId);
+  const form = getFormById(formId, locale);
 
   if (!form) {
     return { title: 'Form Not Found' };
@@ -38,9 +51,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function FormPage({ params }: Props) {
   const { locale, formId } = await params;
-  const form = getFormById(formId);
+  const form = getFormById(formId, locale);
 
   if (!form) {
+    // 404 if form doesn't exist or doesn't support this locale
     notFound();
   }
 

@@ -144,6 +144,8 @@ The system manages context at multiple levels:
 - Test external library internals
 - Ignore TypeScript errors with `@ts-ignore`
 - Create only an index.ts(x) in a subdirectory, use named files
+- Create barrel exports (index.ts files that re-export from other files) — hurts tree-shaking and bundling
+- Re-export types/functions from local files for "convenience" — import from the source
 - Use accessibility attributes when a native HTML element exists for the role
 - Skip accessibility attributes on interactive elements
 - Use inline styles — use Tailwind classes

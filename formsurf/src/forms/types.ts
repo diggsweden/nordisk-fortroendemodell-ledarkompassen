@@ -6,6 +6,7 @@
  */
 
 import type { z } from 'zod';
+import type { SupportedLocale } from '@/i18n/routing';
 
 /**
  * Shared value type for all form fields.
@@ -50,31 +51,34 @@ export type AIConfiguration = {
 export type Messages = Record<string, any>;
 
 /**
+ * Loader function for form messages.
+ */
+export type MessageLoader = () => Promise<{ default: Messages }>;
+
+/**
  * Complete form definition with schema and AI configuration.
  *
- * @template T - The Zod object schema type
+ * @template TSchema - The Zod object schema type
  *
  * @example
  * ```typescript
  * const registrationForm: Form<typeof registrationSchema> = {
  *   id: 'user-registration',
  *   nameKey: 'registration.name',
- *   descriptionKey: 'registration.description',
  *   schema: registrationSchema,
- *   aiConfiguration: {
- *     systemPrompt: 'Help users complete the registration form...',
- *     tools: [
- *       { name: 'editField', enabled: true },
- *       { name: 'highlightField', enabled: true },
- *     ],
- *   },
- *   getMessages: async (locale) => {
- *     return (await import(`./messages/${locale}.json`)).default;
+ *   aiConfiguration: { systemPrompt: '...' },
+ *   // Only SupportedLocale keys allowed, but not all required
+ *   messages: {
+ *     en: () => import('./messages/en.json'),
+ *     sv: () => import('./messages/sv.json'),
+ *     // es: () => ...  // Error: 'es' not in SupportedLocale
  *   },
  * };
  * ```
  */
-export type Form<T extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>> = {
+export type Form<
+  TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>
+> = {
   /** Unique form identifier (used in API routes) */
   id: string;
   /** i18n key for the form name */
@@ -82,18 +86,41 @@ export type Form<T extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShap
   /** i18n key for the form description */
   descriptionKey?: string;
   /** Zod schema defining the form fields */
-  schema: T;
+  schema: TSchema;
   /** AI assistant configuration */
   aiConfiguration: AIConfiguration;
   /**
-   * Load form-specific translations for a locale.
-   * These get merged with base messages at runtime.
-   *
-   * @param locale - The locale code (e.g., 'en', 'sv')
-   * @returns Promise resolving to the form's translation messages
+   * Message loaders keyed by locale.
+   * Only global SupportedLocale keys are allowed, but not all are required.
+   * Supported locales for this form are inferred from the keys present.
    */
-  getMessages: (locale: string) => Promise<Messages>;
+  messages: Partial<Record<SupportedLocale, MessageLoader>>;
 };
+
+/**
+ * Get the supported locales from a form definition.
+ */
+export function getFormLocales(form: Form): string[] {
+  return Object.keys(form.messages);
+}
+
+/**
+ * Load messages for a specific locale from a form.
+ * 
+ * @throws Error if the locale is not supported by the form
+ */
+export async function getMessages(
+  form: Form,
+  locale: string
+): Promise<Messages> {
+  const loaders = form.messages as Record<string, MessageLoader | undefined>;
+  const loader = loaders[locale];
+  if (!loader) {
+    throw new Error(`Form "${form.id}" does not support locale "${locale}"`);
+  }
+  const result = await loader();
+  return result.default;
+}
 
 /**
  * Infer the data type from a Form definition.
@@ -104,9 +131,7 @@ export type Form<T extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShap
  * // { email: string; password: string; ... }
  * ```
  */
-export type FormData<F extends Form> = F extends Form<infer T>
-  ? z.infer<T>
-  : never;
+export type FormData<F extends Form> = F extends Form<infer T> ? z.infer<T> : never;
 
 /**
  * Form state for tracking field values and AI interactions.

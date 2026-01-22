@@ -5,6 +5,7 @@
 import { createTranslator } from 'next-intl';
 
 import type { Form, Messages } from '@/forms/types';
+import { getMessages } from '@/forms/types';
 
 /**
  * Load base/global messages for a locale.
@@ -23,7 +24,7 @@ async function getBaseMessages(locale: string): Promise<Messages> {
  * allowing forms to override common translations if needed.
  *
  * @param locale - The locale code (e.g., 'en', 'sv')
- * @param form - The form definition with getMessages()
+ * @param form - The form definition
  * @returns A translator function compatible with next-intl/use-intl
  *
  * @example
@@ -41,7 +42,7 @@ async function getBaseMessages(locale: string): Promise<Messages> {
 export async function createFormTranslator(locale: string, form: Form) {
   const [baseMessages, formMessages] = await Promise.all([
     getBaseMessages(locale),
-    form.getMessages(locale),
+    getMessages(form, locale),
   ]);
 
   // Merge messages - form messages override base messages
@@ -63,12 +64,12 @@ export async function createFormTranslator(locale: string, form: Form) {
  * or other contexts that expect raw message objects.
  *
  * @param locale - The locale code (e.g., 'en', 'sv')
- * @param form - The form definition with getMessages()
+ * @param form - The form definition
  * @returns Merged messages object
  *
  * @example
  * ```typescript
- * const messages = await getFormMessages('en', registrationForm);
+ * const messages = await getMergedFormMessages('en', registrationForm);
  *
  * return (
  *   <NextIntlClientProvider messages={messages} locale={locale}>
@@ -77,10 +78,10 @@ export async function createFormTranslator(locale: string, form: Form) {
  * );
  * ```
  */
-export async function getFormMessages(locale: string, form: Form): Promise<Messages> {
+export async function getMergedFormMessages(locale: string, form: Form): Promise<Messages> {
   const [baseMessages, formMessages] = await Promise.all([
     getBaseMessages(locale),
-    form.getMessages(locale),
+    getMessages(form, locale),
   ]);
 
   return {

@@ -55,6 +55,11 @@
   - `WrappedText`, `WrappedSelect`, `WrappedCheckbox`, `WrappedRadio` field components
   - `FieldWrapper` shared component (label, description, error - ready for AI state)
   - `useFieldIds` hook for DRY ID generation
+- [x] Static generation support via `generateStaticParams()`:
+  - Forms declare `messages: { en: () => import(...), sv: () => import(...) }`
+  - Locales inferred from `messages` keys (no separate array)
+  - `getMessages(form, locale)` utility to load messages
+  - `getForms()` function for iterating all forms
 
 ### TODO
 - [ ] Review RHF + Server Action pattern - `trigger()` + `requestSubmit()` + `useActionState` works but uses `isValidatedRef` workaround. See `form-renderer.tsx`.
