@@ -100,21 +100,33 @@ type BaseResolvedFieldMeta = {
   condition?: FieldCondition;
 };
 
-type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
+/**
+ * Resolved text input metadata (text, email, password, etc.)
+ */
+export type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
   inputType: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea';
 };
 
-type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
+/**
+ * Resolved select input metadata with options.
+ */
+export type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
   inputType: 'select';
   options: ResolvedSelectOption[];
 };
 
-type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
+/**
+ * Resolved radio input metadata with options.
+ */
+export type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
   inputType: 'radio';
   options: ResolvedSelectOption[];
 };
 
-type ResolvedCheckboxInputMeta = BaseResolvedFieldMeta & {
+/**
+ * Resolved checkbox input metadata.
+ */
+export type ResolvedCheckboxInputMeta = BaseResolvedFieldMeta & {
   inputType: 'checkbox';
 };
 
@@ -134,6 +146,46 @@ export type ResolvedFieldMeta =
  * from Server to Client Components.
  */
 export type ResolvedFieldConfig = ResolvedFieldMeta & {
+  name: string;
+  required: boolean;
+};
+
+// =============================================================================
+// Specific resolved config types for wrapped components
+// =============================================================================
+
+/**
+ * Resolved config for text-based inputs (text, email, password, etc.)
+ * Use this type in WrappedText component props.
+ */
+export type ResolvedTextConfig = ResolvedTextInputMeta & {
+  name: string;
+  required: boolean;
+};
+
+/**
+ * Resolved config for select inputs with options.
+ * Use this type in WrappedSelect component props.
+ */
+export type ResolvedSelectConfig = ResolvedSelectInputMeta & {
+  name: string;
+  required: boolean;
+};
+
+/**
+ * Resolved config for radio inputs with options.
+ * Use this type in WrappedRadio component props.
+ */
+export type ResolvedRadioConfig = ResolvedRadioInputMeta & {
+  name: string;
+  required: boolean;
+};
+
+/**
+ * Resolved config for checkbox inputs.
+ * Use this type in WrappedCheckbox component props.
+ */
+export type ResolvedCheckboxConfig = ResolvedCheckboxInputMeta & {
   name: string;
   required: boolean;
 };

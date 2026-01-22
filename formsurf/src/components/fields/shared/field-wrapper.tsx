@@ -7,21 +7,41 @@
  */
 
 import type { ReactNode } from 'react';
-import type { FieldError } from 'react-hook-form';
+import type { FieldError, FieldErrorsImpl, Merge } from 'react-hook-form';
 
 import { Label } from '@/components/ui/label';
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
 
 import { FieldError as FieldErrorDisplay } from './field-error';
-import type { FieldIds } from './use-field-ids';
+import type { FieldIds } from '@/hooks/use-field-ids';
+
+/**
+ * RHF error type - matches what formState.errors[fieldName] returns.
+ * This union handles both simple field errors and nested object/array errors.
+ */
+type RHFFieldError =
+  | FieldError
+  | Merge<FieldError, FieldErrorsImpl<Record<string, unknown>>>
+  | undefined;
+
+/**
+ * Safely extract error message string from RHF error.
+ * Handles the union type where message could be string or nested.
+ */
+function getErrorMessage(error: RHFFieldError): string | undefined {
+  if (!error) return undefined;
+  // For simple field errors, message is a string
+  // For nested errors, we fall back to undefined (shouldn't happen for flat fields)
+  return typeof error.message === 'string' ? error.message : undefined;
+}
 
 export type FieldWrapperProps = {
   /** Field configuration from schema */
   config: ResolvedFieldConfig;
   /** Generated IDs from useFieldIds */
   ids: FieldIds;
-  /** RHF field error */
-  error?: FieldError;
+  /** RHF field error - accepts the full union type from formState.errors */
+  error?: RHFFieldError;
   /** The input element(s) */
   children: ReactNode;
   /**
@@ -95,7 +115,7 @@ export function FieldWrapper({
         {children}
 
         {hasError && (
-          <FieldErrorDisplay id={ids.errorId} message={error.message} />
+          <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
         )}
       </fieldset>
     );
@@ -129,7 +149,7 @@ export function FieldWrapper({
         </div>
 
         {hasError && (
-          <FieldErrorDisplay id={ids.errorId} message={error.message} />
+          <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
         )}
       </div>
     );
@@ -159,7 +179,7 @@ export function FieldWrapper({
       {children}
 
       {hasError && (
-        <FieldErrorDisplay id={ids.errorId} message={error.message} />
+        <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
       )}
     </div>
   );

@@ -8,12 +8,13 @@
 import { useFormContext, useController } from 'react-hook-form';
 
 import { Label } from '@/components/ui/label';
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { ResolvedRadioConfig } from '@/lib/schemas/types';
 
-import { FieldWrapper, useFieldIds } from './shared';
+import { FieldWrapper } from './shared/field-wrapper';
+import { useFieldIds } from '@/hooks/use-field-ids';
 
 type WrappedRadioProps = {
-  config: ResolvedFieldConfig;
+  config: ResolvedRadioConfig;
 };
 
 export function WrappedRadio({ config }: WrappedRadioProps) {
@@ -33,7 +34,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
   return (
     <FieldWrapper config={config} ids={ids} error={error} variant="fieldset">
       <div className="space-y-2" role="radiogroup" aria-invalid={hasError}>
-        {config.options?.map(option => {
+        {config.options.map(option => {
           const optionId = `${ids.inputId}-${option.value}`;
           return (
             <div key={option.value} className="flex items-center gap-3">
@@ -43,7 +44,9 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
                 name={config.name}
                 value={option.value}
                 checked={field.value === option.value}
-                onChange={() => field.onChange(option.value)}
+                onChange={() => {
+                  field.onChange(option.value);
+                }}
                 className="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-600 dark:text-zinc-100 dark:focus:ring-zinc-100"
               />
               <Label htmlFor={optionId} className="cursor-pointer font-normal">

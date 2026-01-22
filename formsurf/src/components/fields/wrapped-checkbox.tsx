@@ -8,12 +8,13 @@
 import { useFormContext, useController } from 'react-hook-form';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { ResolvedCheckboxConfig } from '@/lib/schemas/types';
 
-import { FieldWrapper, getAriaProps, useFieldIds } from './shared';
+import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
+import { useFieldIds } from '@/hooks/use-field-ids';
 
 type WrappedCheckboxProps = {
-  config: ResolvedFieldConfig;
+  config: ResolvedCheckboxConfig;
 };
 
 export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
@@ -36,7 +37,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
     <FieldWrapper config={config} ids={ids} error={error} variant="inline">
       <Checkbox
         id={ids.inputId}
-        checked={field.value}
+        checked={!!field.value}
         onCheckedChange={field.onChange}
         {...ariaProps}
         className={hasError ? 'border-destructive' : ''}

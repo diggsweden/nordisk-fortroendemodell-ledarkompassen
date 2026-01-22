@@ -8,12 +8,13 @@
 import { useFormContext } from 'react-hook-form';
 
 import { Input } from '@/components/ui/input';
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { ResolvedTextConfig } from '@/lib/schemas/types';
 
-import { FieldWrapper, getAriaProps, useFieldIds } from './shared';
+import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
+import { useFieldIds } from '@/hooks/use-field-ids';
 
 type WrappedTextProps = {
-  config: ResolvedFieldConfig;
+  config: ResolvedTextConfig;
 };
 
 export function WrappedText({ config }: WrappedTextProps) {

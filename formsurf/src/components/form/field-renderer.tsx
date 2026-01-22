@@ -14,12 +14,10 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { evaluateCondition } from '@/lib/schemas/conditional';
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
-import {
-  WrappedText,
-  WrappedSelect,
-  WrappedCheckbox,
-  WrappedRadio,
-} from '@/components/fields';
+import { WrappedText } from '@/components/fields/wrapped-text';
+import { WrappedSelect } from '@/components/fields/wrapped-select';
+import { WrappedCheckbox } from '@/components/fields/wrapped-checkbox';
+import { WrappedRadio } from '@/components/fields/wrapped-radio';
 
 type FieldRendererProps = {
   config: ResolvedFieldConfig;
@@ -32,7 +30,7 @@ function FieldRendererInner({ config }: FieldRendererProps) {
   // When disabled=true, useWatch returns undefined and creates no subscription.
   // Type assertion is safe: when dependsOn is undefined, disabled is true and name isn't used.
   const dependsOn = config.condition?.dependsOn;
-  const dependencyValue = useWatch({
+  const dependencyValue: unknown = useWatch({
     control,
     name: dependsOn as string,
     disabled: !dependsOn,
@@ -40,9 +38,10 @@ function FieldRendererInner({ config }: FieldRendererProps) {
 
   // Check if field should be visible
   if (config.condition) {
-    const isVisible = evaluateCondition(config.condition, {
+    const conditionValues: Record<string, unknown> = {
       [config.condition.dependsOn]: dependencyValue,
-    });
+    };
+    const isVisible = evaluateCondition(config.condition, conditionValues);
     if (!isVisible) {
       return null;
     }

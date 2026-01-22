@@ -14,12 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { ResolvedSelectConfig } from '@/lib/schemas/types';
 
-import { FieldWrapper, getAriaProps, useFieldIds } from './shared';
+import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
+import { useFieldIds } from '@/hooks/use-field-ids';
 
 type WrappedSelectProps = {
-  config: ResolvedFieldConfig;
+  config: ResolvedSelectConfig;
 };
 
 export function WrappedSelect({ config }: WrappedSelectProps) {
@@ -37,9 +38,12 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
   const hasError = !!error;
   const ariaProps = getAriaProps(ids, config, hasError);
 
+  // Select values are always strings
+  const value = field.value as string | undefined;
+
   return (
     <FieldWrapper config={config} ids={ids} error={error}>
-      <Select value={field.value} onValueChange={field.onChange}>
+      <Select value={value} onValueChange={field.onChange}>
         <SelectTrigger
           id={ids.inputId}
           {...ariaProps}
@@ -48,7 +52,7 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
           <SelectValue placeholder={config.placeholder || 'Select an option'} />
         </SelectTrigger>
         <SelectContent>
-          {config.options?.map(option => (
+          {config.options.map(option => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>

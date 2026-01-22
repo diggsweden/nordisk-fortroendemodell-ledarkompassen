@@ -25,15 +25,13 @@ import { useFieldHandlers } from './use-field-handlers';
 
 export type ClientToolRefs = {
   /** Highlight a field to draw user attention */
-  highlightField: React.MutableRefObject<(fieldId: string) => string>;
+  highlightField: React.RefObject<(fieldId: string) => string>;
   /** Suggest a value for a field */
-  suggestEdit: React.MutableRefObject<
+  suggestEdit: React.RefObject<
     (fieldId: string, value: FieldValue, reasoning?: string) => string
   >;
   /** Navigate multi-step forms */
-  navigateForm: React.MutableRefObject<
-    (direction: 'next' | 'previous') => string
-  >;
+  navigateForm: React.RefObject<(direction: 'next' | 'previous') => string>;
 };
 
 /**
