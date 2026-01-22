@@ -43,15 +43,21 @@
 
 ### Features
 - [x] Dynamic route which loads the correct schema, translations et.c by matching the form id to a form object. (FR-RENDER-06)
-- [ ] React Hook Form integration (FR-RENDER-01)
+- [x] React Hook Form integration (FR-RENDER-01)
 - [x] Base input components (text, select, checkbox, radio)
 - [x] Error state visualization with proper a11y (FR-RENDER-04)
 - [ ] Loading/streaming state components (FR-RENDER-05)
 - [ ] Form-level and field-level validation display
 - [x] Runtime conditional field visibility logic
+- [x] Fixed re-render issue: `useWatch` now only subscribes to specific dependency fields
+- [x] Refactored component architecture for M-005 preparation:
+  - `FormRenderer` (orchestrator) + `FieldRenderer` (routes to field types)
+  - `WrappedText`, `WrappedSelect`, `WrappedCheckbox`, `WrappedRadio` field components
+  - `FieldWrapper` shared component (label, description, error - ready for AI state)
+  - `useFieldIds` hook for DRY ID generation
 
 ### TODO
-- [ ] **Fix RHF + Server Action integration** - Current pattern using `trigger()` + `requestSubmit()` + `useActionState` needs review and testing. See `form-client.tsx`.
+- [ ] Review RHF + Server Action pattern - `trigger()` + `requestSubmit()` + `useActionState` works but uses `isValidatedRef` workaround. See `form-renderer.tsx`.
 
 ---
 
@@ -77,7 +83,17 @@
 >
 > **Design spec**: [milestones/M-005-ai-wrapped-inputs.md](milestones/M-005-ai-wrapped-inputs.md)
 
+### Preparation (done in M-003)
+- [x] Hook skeletons created in `src/hooks/`:
+  - `types.ts` - FieldValue, EditSuggestion, FieldHandler types
+  - `use-field-handlers.tsx` - FieldHandlersProvider context + registry
+  - `use-field-state.tsx` - Per-field state hook (skeleton)
+  - `use-client-tools.tsx` - AI tool execution bridge
+- [x] `FieldWrapper` component ready to accept `isHighlighted`, `editSuggestion` props
+- [x] Wrapped field components (`wrapped-*.tsx`) structured for AI state integration
+
 ### Features
+- [ ] Implement `useFieldState` hook (currently throws "not implemented")
 - [ ] AIInputWrapper component with highlight/suggestion states (FR-RENDER-02)
 - [ ] Visual feedback for AI actions (FR-RENDER-03)
 - [ ] `useClientTools` hook for client-side tool execution
