@@ -6,99 +6,53 @@
  * Receives pre-translated field configurations from the server
  * and handles form state and submission via Server Action.
  *
- * Uses useActionState for Server Action state management (React 19).
- * Pattern from: https://github.com/react-hook-form/react-hook-form/issues/10391
+ * Uses useHookFormActionState for RHF + useActionState integration.
+ * Server handles validation, RHF displays errors and manages state.
  */
 
-import { useActionState, useEffect, useRef } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { FormProvider } from 'react-hook-form';
 
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import {
+  useHookFormActionState,
+  type ActionState,
+} from '@/hooks/use-hook-form-action-state';
 
 import { FieldRenderer } from './field-renderer';
-
-type ActionState = {
-  success: boolean;
-  errors?: Record<string, string[] | undefined>;
-  message?: string;
-};
+import { useCallback, type FormEventHandler } from 'react';
 
 type FormRendererProps = {
-  formId: string;
   fieldConfigs: ResolvedFieldConfig[];
   submitLabel: string;
-  submitAction: (formId: string, data: Record<string, unknown>) => Promise<ActionState>;
+  submitAction: (
+    prevState: ActionState,
+    data: FormData
+  ) => Promise<ActionState>;
 };
 
 const initialState: ActionState = { success: false };
 
 export function FormRenderer({
-  formId,
   fieldConfigs,
   submitLabel,
   submitAction,
 }: FormRendererProps) {
-  const methods = useForm({
-    mode: 'all',
-  });
+  const { runAction, state, isPending, form, formRef } =
+    useHookFormActionState<ActionState>({
+      action: submitAction,
+      initialState,
+    });
 
-  // Track if form has been validated (to prevent infinite loop from requestSubmit)
-  const isValidatedRef = useRef(false);
-
-  // Wrap the server action to work with FormData
-  const boundAction = async (
-    _prevState: ActionState,
-    formData: FormData
-  ): Promise<ActionState> => {
-    const data = Object.fromEntries(formData);
-    return submitAction(formId, data);
-  };
-
-  const [state, formAction, isPending] = useActionState(boundAction, initialState);
-
-  // Sync server errors back to RHF fields
-  useEffect(() => {
-    if (state.errors) {
-      for (const [field, messages] of Object.entries(state.errors)) {
-        if (messages && messages[0]) {
-          methods.setError(field, { message: messages[0] });
-        }
-      }
-    }
-    if (state.success) {
-      methods.reset();
-    }
-  }, [state, methods]);
-
-  // RHF validation gate - if valid, trigger native form submission
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    // If already validated, let the form action handle it
-    if (isValidatedRef.current) {
-      isValidatedRef.current = false;
-      return;
-    }
-
-    // Prevent default to run async validation
-    e.preventDefault();
-
-    const isValid = await methods.trigger();
-
-    if (!isValid) {
-      return;
-    }
-
-    // Valid - mark as validated and trigger native form submission
-    isValidatedRef.current = true;
-    e.currentTarget.requestSubmit();
-  };
+  const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>((e) => {
+    void form.handleSubmit(runAction)(e);
+  }, [form, runAction]);
 
   return (
-    <FormProvider {...methods}>
+    <FormProvider {...form}>
       <form
-        action={formAction}
-        onSubmit={(e) => void handleSubmit(e)}
+        ref={formRef}
+        onSubmit={doSubmit}
         className="space-y-6"
-        noValidate
       >
         {fieldConfigs.map((config) => (
           <FieldRenderer key={config.name} config={config} />

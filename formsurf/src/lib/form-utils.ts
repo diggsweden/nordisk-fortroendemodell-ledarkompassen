@@ -22,15 +22,65 @@ function isOptionalField(field: z.ZodType): boolean {
   // Check if it's directly optional
   if (field instanceof z.ZodOptional) return true;
   if (field instanceof z.ZodNullable) return true;
-  
+
   // Check if it has a default
   if (field instanceof z.ZodDefault) return true;
-  
+
   // Check _def for optional flag (Zod v4 pattern)
   const def = (field as { _def?: { optional?: boolean } })._def;
   if (def?.optional) return true;
-  
+
   return false;
+}
+
+/**
+ * Zod check structure for string constraints.
+ */
+interface ZodStringCheck {
+  kind: string;
+  value?: number;
+  message?: string;
+}
+
+/**
+ * Extract HTML5 validation constraints from a Zod string schema.
+ * Looks at the internal checks array to find min/max constraints.
+ */
+function extractStringConstraints(field: z.ZodType): {
+  minLength?: number;
+  maxLength?: number;
+} {
+  // Unwrap optional/default wrappers to get the inner type
+  let innerField: z.ZodType = field;
+  if (field instanceof z.ZodOptional || field instanceof z.ZodDefault) {
+    const def = field as unknown as { _def: { innerType: z.ZodType } };
+    innerField = def._def.innerType;
+  }
+
+  // Check if it's a string type with checks
+  const def = innerField as unknown as {
+    _def?: {
+      checks?: ZodStringCheck[];
+    };
+  };
+
+  const checks = def._def?.checks;
+  if (!checks || !Array.isArray(checks)) {
+    return {};
+  }
+
+  const result: { minLength?: number; maxLength?: number } = {};
+
+  for (const check of checks) {
+    if (check.kind === 'min' && typeof check.value === 'number') {
+      result.minLength = check.value;
+    }
+    if (check.kind === 'max' && typeof check.value === 'number') {
+      result.maxLength = check.value;
+    }
+  }
+
+  return result;
 }
 
 /**
@@ -85,15 +135,23 @@ export function prepareFieldConfigs(
       config = {
         ...baseConfig,
         inputType: meta.inputType,
-        options: meta.options.map(opt => ({
+        options: meta.options.map((opt) => ({
           value: opt.value,
           label: t(opt.labelKey),
         })),
       };
-    } else {
+    } else if (meta.inputType === 'checkbox') {
       config = {
         ...baseConfig,
         inputType: meta.inputType,
+      };
+    } else {
+      // Text-like inputs - extract HTML5 validation constraints
+      const constraints = extractStringConstraints(field as z.ZodType);
+      config = {
+        ...baseConfig,
+        inputType: meta.inputType,
+        ...constraints,
       };
     }
 

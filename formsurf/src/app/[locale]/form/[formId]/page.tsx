@@ -80,10 +80,9 @@ export default async function FormPage({ params }: Props) {
         </header>
 
         <FormRenderer
-          formId={form.id}
           fieldConfigs={fieldConfigs}
           submitLabel={submitLabel}
-          submitAction={submitForm}
+          submitAction={submitForm.bind(null, form.id)}
         />
       </main>
     </div>

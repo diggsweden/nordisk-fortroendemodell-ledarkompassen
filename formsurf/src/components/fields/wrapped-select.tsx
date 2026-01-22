@@ -43,7 +43,7 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
 
   return (
     <FieldWrapper config={config} ids={ids} error={error}>
-      <Select value={value} onValueChange={field.onChange}>
+      <Select name={config.name} value={value} onValueChange={field.onChange} required={config.required}>
         <SelectTrigger
           id={ids.inputId}
           {...ariaProps}

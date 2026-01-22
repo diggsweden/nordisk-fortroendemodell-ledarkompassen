@@ -16,12 +16,13 @@ export type FormSubmitResult = {
 /**
  * Deserialize form data from FormData string values.
  * Converts 'true'/'false' strings back to booleans.
+ * Handles checkbox 'on' value.
  */
 function deserializeFormData(data: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
-  
+
   for (const [key, value] of Object.entries(data)) {
-    if (value === 'true') {
+    if (value === 'true' || value === 'on') {
       result[key] = true;
     } else if (value === 'false') {
       result[key] = false;
@@ -29,20 +30,22 @@ function deserializeFormData(data: Record<string, unknown>): Record<string, unkn
       result[key] = value;
     }
   }
-  
+
   return result;
 }
 
 /**
  * Submit form data with server-side validation.
- * 
+ *
  * @param formId - The form identifier
- * @param data - The form data to submit (values may be strings from FormData)
+ * @param prevState - Previous action state (for useActionState)
+ * @param formData - The FormData from form submission
  * @returns Result indicating success or validation errors
  */
 export async function submitForm(
   formId: string,
-  data: Record<string, unknown>
+  prevState: FormSubmitResult,
+  formData: FormData
 ): Promise<FormSubmitResult> {
   const form = getFormById(formId);
 
@@ -53,11 +56,12 @@ export async function submitForm(
     };
   }
 
-  // Deserialize string values back to proper types
-  const deserializedData = deserializeFormData(data);
+  // Convert FormData to object and deserialize string values
+  const rawData = Object.fromEntries(formData);
+  const data = deserializeFormData(rawData);
 
   // Server-side validation using the Zod schema
-  const result = form.schema.safeParse(deserializedData);
+  const result = form.schema.safeParse(data);
 
   if (!result.success) {
     // Transform Zod errors to a simple format

@@ -46,8 +46,6 @@
 - [x] React Hook Form integration (FR-RENDER-01)
 - [x] Base input components (text, select, checkbox, radio)
 - [x] Error state visualization with proper a11y (FR-RENDER-04)
-- [ ] Loading/streaming state components (FR-RENDER-05)
-- [ ] Form-level and field-level validation display
 - [x] Runtime conditional field visibility logic
 - [x] Fixed re-render issue: `useWatch` now only subscribes to specific dependency fields
 - [x] Refactored component architecture for M-005 preparation:
@@ -60,6 +58,10 @@
   - Locales inferred from `messages` keys (no separate array)
   - `getMessages(form, locale)` utility to load messages
   - `getForms()` function for iterating all forms
+
+### Deferred
+- ~~Loading/streaming state components (FR-RENDER-05)~~ → Moved to M-005 (needed for AI streaming)
+- ~~Form-level and field-level validation display~~ → Future consideration: schema serialization for client-side validation (see research notes on TypeBox/JSON Schema approach)
 
 ### TODO
 - [ ] Review RHF + Server Action pattern - `trigger()` + `requestSubmit()` + `useActionState` works but uses `isValidatedRef` workaround. See `form-renderer.tsx`.

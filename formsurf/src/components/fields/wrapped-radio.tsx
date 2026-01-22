@@ -34,7 +34,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
   return (
     <FieldWrapper config={config} ids={ids} error={error} variant="fieldset">
       <div className="space-y-2" role="radiogroup" aria-invalid={hasError}>
-        {config.options.map(option => {
+        {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;
           return (
             <div key={option.value} className="flex items-center gap-3">
@@ -47,6 +47,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
                 onChange={() => {
                   field.onChange(option.value);
                 }}
+                required={config.required}
                 className="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-600 dark:text-zinc-100 dark:focus:ring-zinc-100"
               />
               <Label htmlFor={optionId} className="cursor-pointer font-normal">

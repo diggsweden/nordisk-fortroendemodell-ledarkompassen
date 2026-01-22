@@ -102,9 +102,16 @@ type BaseResolvedFieldMeta = {
 
 /**
  * Resolved text input metadata (text, email, password, etc.)
+ * Includes HTML5 validation attributes extracted from Zod schema.
  */
 export type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
   inputType: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea';
+  /** HTML minlength attribute - extracted from z.string().min() */
+  minLength?: number;
+  /** HTML maxlength attribute - extracted from z.string().max() */
+  maxLength?: number;
+  /** HTML pattern attribute - for regex validation */
+  pattern?: string;
 };
 
 /**

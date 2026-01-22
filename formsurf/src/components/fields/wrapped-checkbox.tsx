@@ -39,6 +39,8 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
         id={ids.inputId}
         checked={!!field.value}
         onCheckedChange={field.onChange}
+        required={config.required}
+        name={config.name}
         {...ariaProps}
         className={hasError ? 'border-destructive' : ''}
       />
