@@ -8,7 +8,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { FormClient } from '@/components/form/form-client';
+import { FormRenderer } from '@/components/form/form-renderer';
 import { getFormById } from '@/forms';
 import { createFormTranslator } from '@/i18n/translator';
 import { prepareFieldConfigs } from '@/lib/form-utils';
@@ -65,7 +65,7 @@ export default async function FormPage({ params }: Props) {
           )}
         </header>
 
-        <FormClient
+        <FormRenderer
           formId={form.id}
           fieldConfigs={fieldConfigs}
           submitLabel={submitLabel}

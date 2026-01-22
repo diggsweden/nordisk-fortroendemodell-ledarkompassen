@@ -1,13 +1,13 @@
 /**
- * FormError - Accessible error message component.
+ * FieldError - Accessible error message component for form fields.
  */
 
-type FormErrorProps = {
+type FieldErrorProps = {
   id: string;
   message?: string;
 };
 
-export function FormError({ id, message }: FormErrorProps) {
+export function FieldError({ id, message }: FieldErrorProps) {
   if (!message) return null;
 
   return (

@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * Client-side form component with React Hook Form integration.
- * 
+ * FormRenderer - Main form orchestrator with React Hook Form integration.
+ *
  * Receives pre-translated field configurations from the server
  * and handles form state and submission via Server Action.
- * 
+ *
  * Uses useActionState for Server Action state management (React 19).
  * Pattern from: https://github.com/react-hook-form/react-hook-form/issues/10391
  */
@@ -15,15 +15,15 @@ import { useForm, FormProvider } from 'react-hook-form';
 
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
 
-import { FormField } from './form-field';
+import { FieldRenderer } from './field-renderer';
 
 type ActionState = {
   success: boolean;
-  errors?: Record<string, string[]>;
+  errors?: Record<string, string[] | undefined>;
   message?: string;
 };
 
-type FormClientProps = {
+type FormRendererProps = {
   formId: string;
   fieldConfigs: ResolvedFieldConfig[];
   submitLabel: string;
@@ -32,16 +32,24 @@ type FormClientProps = {
 
 const initialState: ActionState = { success: false };
 
-export function FormClient({ formId, fieldConfigs, submitLabel, submitAction }: FormClientProps) {
+export function FormRenderer({
+  formId,
+  fieldConfigs,
+  submitLabel,
+  submitAction,
+}: FormRendererProps) {
   const methods = useForm({
     mode: 'all',
   });
-  
+
   // Track if form has been validated (to prevent infinite loop from requestSubmit)
   const isValidatedRef = useRef(false);
 
   // Wrap the server action to work with FormData
-  const boundAction = async (_prevState: ActionState, formData: FormData): Promise<ActionState> => {
+  const boundAction = async (
+    _prevState: ActionState,
+    formData: FormData
+  ): Promise<ActionState> => {
     const data = Object.fromEntries(formData);
     return submitAction(formId, data);
   };
@@ -52,7 +60,9 @@ export function FormClient({ formId, fieldConfigs, submitLabel, submitAction }: 
   useEffect(() => {
     if (state.errors) {
       for (const [field, messages] of Object.entries(state.errors)) {
-        methods.setError(field, { message: messages[0] });
+        if (messages && messages[0]) {
+          methods.setError(field, { message: messages[0] });
+        }
       }
     }
     if (state.success) {
@@ -70,7 +80,7 @@ export function FormClient({ formId, fieldConfigs, submitLabel, submitAction }: 
 
     // Prevent default to run async validation
     e.preventDefault();
-    
+
     const isValid = await methods.trigger();
 
     if (!isValid) {
@@ -90,8 +100,8 @@ export function FormClient({ formId, fieldConfigs, submitLabel, submitAction }: 
         className="space-y-6"
         noValidate
       >
-        {fieldConfigs.map(config => (
-          <FormField key={config.name} config={config} />
+        {fieldConfigs.map((config) => (
+          <FieldRenderer key={config.name} config={config} />
         ))}
 
         {state.message && (

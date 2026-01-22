@@ -1,23 +1,22 @@
 'use client';
 
 /**
- * FormRadioGroup - Radio button group component.
- * Connects to React Hook Form and displays validation errors.
+ * WrappedRadio - Radio button group component.
+ * Uses FieldWrapper with 'fieldset' variant for proper accessibility.
  */
 
 import { useFormContext, useController } from 'react-hook-form';
-import { useId } from 'react';
 
 import { Label } from '@/components/ui/label';
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
 
-import { FormError } from './form-error';
+import { FieldWrapper, useFieldIds } from './shared';
 
-type FormRadioGroupProps = {
+type WrappedRadioProps = {
   config: ResolvedFieldConfig;
 };
 
-export function FormRadioGroup({ config }: FormRadioGroupProps) {
+export function WrappedRadio({ config }: WrappedRadioProps) {
   const { control } = useFormContext();
 
   const {
@@ -28,40 +27,14 @@ export function FormRadioGroup({ config }: FormRadioGroupProps) {
     control,
   });
 
-  const id = useId();
-  const groupId = `${config.name}-${id}`;
-  const errorId = `${config.name}-error-${id}`;
-  const descriptionId = `${config.name}-desc-${id}`;
-
+  const ids = useFieldIds(config.name);
   const hasError = !!error;
 
-  const describedBy = [
-    config.description ? descriptionId : null,
-    hasError ? errorId : null,
-  ]
-    .filter(Boolean)
-    .join(' ') || undefined;
-
   return (
-    <fieldset className="space-y-3" aria-describedby={describedBy}>
-      <legend className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
-        {config.label}
-        {config.required && (
-          <span className="text-red-500 ml-1" aria-hidden="true">
-            *
-          </span>
-        )}
-      </legend>
-
-      {config.description && (
-        <p id={descriptionId} className="text-sm text-zinc-500 dark:text-zinc-400">
-          {config.description}
-        </p>
-      )}
-
+    <FieldWrapper config={config} ids={ids} error={error} variant="fieldset">
       <div className="space-y-2" role="radiogroup" aria-invalid={hasError}>
         {config.options?.map(option => {
-          const optionId = `${groupId}-${option.value}`;
+          const optionId = `${ids.inputId}-${option.value}`;
           return (
             <div key={option.value} className="flex items-center gap-3">
               <input
@@ -80,10 +53,6 @@ export function FormRadioGroup({ config }: FormRadioGroupProps) {
           );
         })}
       </div>
-
-      {hasError && (
-        <FormError id={errorId} message={error.message as string} />
-      )}
-    </fieldset>
+    </FieldWrapper>
   );
 }

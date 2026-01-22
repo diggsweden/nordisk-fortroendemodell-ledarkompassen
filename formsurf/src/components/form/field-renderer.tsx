@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * FormField - Renders the appropriate input component based on field type.
+ * FieldRenderer - Routes to the appropriate wrapped field component based on type.
  * Handles conditional visibility based on other field values.
  *
  * Performance: Only subscribes to the specific dependency field needed for
@@ -14,17 +14,18 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { evaluateCondition } from '@/lib/schemas/conditional';
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import {
+  WrappedText,
+  WrappedSelect,
+  WrappedCheckbox,
+  WrappedRadio,
+} from '@/components/fields';
 
-import { FormTextInput } from './form-text-input';
-import { FormSelect } from './form-select';
-import { FormCheckbox } from './form-checkbox';
-import { FormRadioGroup } from './form-radio-group';
-
-type FormFieldProps = {
+type FieldRendererProps = {
   config: ResolvedFieldConfig;
 };
 
-function FormFieldInner({ config }: FormFieldProps) {
+function FieldRendererInner({ config }: FieldRendererProps) {
   const { control } = useFormContext();
 
   // Only watch the specific dependency field, if any.
@@ -47,7 +48,7 @@ function FormFieldInner({ config }: FormFieldProps) {
     }
   }
 
-  // Render appropriate input component based on type
+  // Render appropriate wrapped field component based on type
   switch (config.inputType) {
     case 'text':
     case 'email':
@@ -56,29 +57,31 @@ function FormFieldInner({ config }: FormFieldProps) {
     case 'url':
     case 'number':
     case 'textarea':
-      return <FormTextInput config={config} />;
+      return <WrappedText config={config} />;
 
     case 'select':
-      return <FormSelect config={config} />;
+      return <WrappedSelect config={config} />;
 
     case 'checkbox':
-      return <FormCheckbox config={config} />;
+      return <WrappedCheckbox config={config} />;
 
     case 'radio':
-      return <FormRadioGroup config={config} />;
+      return <WrappedRadio config={config} />;
 
     default: {
       // Exhaustive check - this should never be reached if all inputTypes are handled
       const _exhaustive: never = config;
-      console.warn(`Unknown input type: ${(_exhaustive as ResolvedFieldConfig).inputType}`);
+      console.warn(
+        `Unknown input type: ${(_exhaustive as ResolvedFieldConfig).inputType}`
+      );
       return null;
     }
   }
 }
 
 /**
- * Memoized FormField to prevent re-renders from parent component.
+ * Memoized FieldRenderer to prevent re-renders from parent component.
  * Combined with targeted useWatch, this ensures fields only re-render
  * when their specific dependencies change.
  */
-export const FormField = memo(FormFieldInner);
+export const FieldRenderer = memo(FieldRendererInner);

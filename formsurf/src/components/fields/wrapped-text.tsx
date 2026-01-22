@@ -1,0 +1,53 @@
+'use client';
+
+/**
+ * WrappedText - Text-based input component (text, email, password, etc.)
+ * Uses FieldWrapper for consistent structure and shared utilities.
+ */
+
+import { useFormContext } from 'react-hook-form';
+
+import { Input } from '@/components/ui/input';
+import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+
+import { FieldWrapper, getAriaProps, useFieldIds } from './shared';
+
+type WrappedTextProps = {
+  config: ResolvedFieldConfig;
+};
+
+export function WrappedText({ config }: WrappedTextProps) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext();
+
+  const ids = useFieldIds(config.name);
+  const error = errors[config.name];
+  const hasError = !!error;
+  const ariaProps = getAriaProps(ids, config, hasError);
+
+  const inputType = config.inputType === 'textarea' ? 'text' : config.inputType;
+
+  return (
+    <FieldWrapper config={config} ids={ids} error={error}>
+      {config.inputType === 'textarea' ? (
+        <textarea
+          id={ids.inputId}
+          {...register(config.name)}
+          placeholder={config.placeholder}
+          {...ariaProps}
+          className="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:bg-input/30 flex min-h-[80px] w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs outline-none transition-[color,box-shadow] focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+        />
+      ) : (
+        <Input
+          id={ids.inputId}
+          type={inputType}
+          {...register(config.name)}
+          placeholder={config.placeholder}
+          {...ariaProps}
+        />
+      )}
+    </FieldWrapper>
+  );
+}
