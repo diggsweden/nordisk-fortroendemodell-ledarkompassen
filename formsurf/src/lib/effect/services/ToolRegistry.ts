@@ -11,8 +11,9 @@
 
 import { Context, Layer } from 'effect';
 
-import { allTools, type ToolName, type ToolsRecord } from './tools';
+import { tools, type ToolName } from './tools';
 import type { AIToolConfiguration } from './types';
+import { ToolSet } from 'ai';
 
 // =============================================================================
 // Tool Registry Service Interface
@@ -25,7 +26,7 @@ export interface ToolRegistryService {
   /**
    * All available tools in this registry.
    */
-  readonly tools: ToolsRecord;
+  readonly tools: ToolSet;
 
   /**
    * Get enabled tools based on AI configuration.
@@ -38,7 +39,7 @@ export interface ToolRegistryService {
    */
   getEnabledTools(
     toolConfigs?: AIToolConfiguration[]
-  ): Record<string, ToolsRecord[ToolName]>;
+  ): ToolName[];
 }
 
 // =============================================================================
@@ -67,23 +68,23 @@ export class ToolRegistry extends Context.Tag('ToolRegistry')<
  * @param tools - The tools to include in the registry
  * @returns Tool registry service implementation
  */
-function createToolRegistryService(tools: ToolsRecord): ToolRegistryService {
+function createToolRegistryService(tools: ToolSet): ToolRegistryService {
   return {
     tools,
 
     getEnabledTools(toolConfigs?: AIToolConfiguration[]) {
       // If no config, return all tools
       if (!toolConfigs || toolConfigs.length === 0) {
-        return { ...tools };
+        return Object.keys(tools);
       }
 
       // Build enabled tools object
-      const enabledTools: Record<string, ToolsRecord[ToolName]> = {};
+      const enabledTools: ToolName[] = [];
 
       for (const config of toolConfigs) {
         if (config.enabled && config.name in tools) {
-          const toolName = config.name as ToolName;
-          enabledTools[toolName] = tools[toolName];
+          const toolName = config.name;
+          enabledTools.push(toolName);
         }
       }
 
@@ -121,5 +122,5 @@ function createToolRegistryService(tools: ToolsRecord): ToolRegistryService {
  */
 export const ToolRegistryLayer = Layer.succeed(
   ToolRegistry,
-  createToolRegistryService(allTools)
+  createToolRegistryService(tools)
 );

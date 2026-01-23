@@ -64,3 +64,7 @@ export function getFormIds(): string[] {
 export function getForms(): Form[] {
   return Array.from(formRegistry.values());
 }
+
+export function getFormLocales(form: Form): string[] {
+  return Object.keys(form.messages);
+}

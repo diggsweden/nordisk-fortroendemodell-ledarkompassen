@@ -2,16 +2,15 @@
 
 /**
  * WrappedText - Text-based input component (text, email, password, etc.)
- * Uses FieldWrapper for consistent structure and shared utilities.
+ * Uses FieldWrapper for consistent structure and useFieldState for AI integration.
  */
-
-import { useFormContext } from 'react-hook-form';
 
 import { Input } from '@/components/ui/input';
 import type { ResolvedTextConfig } from '@/lib/schemas/types';
 
 import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
 import { useFieldIds } from '@/hooks/use-field-ids';
+import { useFieldState } from '@/hooks/use-field-state';
 
 type WrappedTextProps = {
   config: ResolvedTextConfig;
@@ -20,13 +19,17 @@ type WrappedTextProps = {
 export function WrappedText({ config }: WrappedTextProps) {
   const {
     register,
-    formState: { errors },
-  } = useFormContext();
+    error,
+    isHighlighted,
+    editSuggestion,
+    confirmEditSuggestion,
+    rejectEditSuggestion,
+  } = useFieldState(config.name);
 
   const ids = useFieldIds(config.name);
-  const error = errors[config.name];
   const hasError = !!error;
-  const ariaProps = getAriaProps(ids, config, hasError);
+  const hasSuggestion = editSuggestion?.status === 'pending';
+  const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
   const inputType = config.inputType === 'textarea' ? 'text' : config.inputType;
 
@@ -38,7 +41,15 @@ export function WrappedText({ config }: WrappedTextProps) {
   };
 
   return (
-    <FieldWrapper config={config} ids={ids} error={error}>
+    <FieldWrapper
+      config={config}
+      ids={ids}
+      error={error}
+      isHighlighted={isHighlighted}
+      editSuggestion={editSuggestion}
+      onAcceptSuggestion={confirmEditSuggestion}
+      onRejectSuggestion={rejectEditSuggestion}
+    >
       {config.inputType === 'textarea' ? (
         <textarea
           id={ids.inputId}

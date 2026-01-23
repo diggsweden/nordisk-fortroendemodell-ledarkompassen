@@ -5,6 +5,7 @@
  * Tool calls are executed on the client via the useClientTools hook.
  */
 
+import { InferUITools, ToolSet } from 'ai';
 import { editFieldTool } from './editField';
 import { highlightFieldTool } from './highlightField';
 import { navigateFormTool } from './navigateForm';
@@ -20,19 +21,16 @@ import { searchKnowledgeTool } from './searchKnowledge';
  * This registry is provided to AIService via the ToolRegistry layer.
  * Forms can enable/disable specific tools via aiConfiguration.tools.
  */
-export const allTools = {
+export const tools = {
   editField: editFieldTool,
   highlightField: highlightFieldTool,
   navigateForm: navigateFormTool,
   searchKnowledge: searchKnowledgeTool,
-} as const;
+} satisfies ToolSet;
+
+export type FormSurfTools = InferUITools<typeof tools>;
 
 /**
  * Tool name type derived from the registry.
  */
-export type ToolName = keyof typeof allTools;
-
-/**
- * Type for the tools record.
- */
-export type ToolsRecord = typeof allTools;
+export type ToolName = keyof typeof tools;

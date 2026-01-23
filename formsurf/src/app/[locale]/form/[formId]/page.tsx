@@ -1,15 +1,17 @@
 /**
  * Dynamic form page - Server Component.
- * 
+ *
  * Loads form by ID, resolves translations server-side,
- * and passes pre-translated field configs to the client form.
+ * and renders the form with AI chat assistant.
  */
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { FormRenderer } from '@/components/form/form-renderer';
-import { getFormById, getForms } from '@/forms';
+import { FormPageClient } from '@/components/form/form-page-client';
+import { ChatWidgetShell } from '@/components/chat/chat-widget-shell';
+import { ChatWidget } from '@/components/chat/chat-widget';
+import { getFormById, getForms, getFormLocales } from '@/forms';
 import { createFormTranslator } from '@/i18n/translator';
 import { prepareFieldConfigs } from '@/lib/form-utils';
 
@@ -24,8 +26,8 @@ type Props = {
  * Enables static generation of form pages at build time.
  */
 export function generateStaticParams() {
-  return getForms().flatMap(form =>
-    Object.keys(form.messages).map(locale => ({
+  return getForms().flatMap((form) =>
+    getFormLocales(form).map((locale) => ({
       formId: form.id,
       locale,
     }))
@@ -62,13 +64,16 @@ export default async function FormPage({ params }: Props) {
   const t = await createFormTranslator(locale, form);
   const fieldConfigs = prepareFieldConfigs(form.schema, t);
   const formTitle = t(form.nameKey);
-  const formDescription = form.descriptionKey ? t(form.descriptionKey) : undefined;
+  const formDescription = form.descriptionKey
+    ? t(form.descriptionKey)
+    : undefined;
   const submitLabel = t('common.submit');
 
   return (
-    <div className="flex min-h-screen items-start justify-center bg-zinc-50 py-12 px-4 dark:bg-black">
-      <main className="w-full max-w-xl">
-        <header className="mb-8">
+    <div className="min-h-screen bg-zinc-50 py-12 px-4 dark:bg-black">
+      <div className="mx-auto max-w-5xl">
+        {/* Header */}
+        <header className="mb-8 lg:max-w-xl">
           <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
             {formTitle}
           </h1>
@@ -79,12 +84,19 @@ export default async function FormPage({ params }: Props) {
           )}
         </header>
 
-        <FormRenderer
+        {/* Form with chat */}
+        <FormPageClient
+          formId={form.id}
+          locale={locale}
           fieldConfigs={fieldConfigs}
           submitLabel={submitLabel}
           submitAction={submitForm.bind(null, form.id)}
-        />
-      </main>
+        >
+          <ChatWidgetShell>
+            <ChatWidget />
+          </ChatWidgetShell>
+        </FormPageClient>
+      </div>
     </div>
   );
 }

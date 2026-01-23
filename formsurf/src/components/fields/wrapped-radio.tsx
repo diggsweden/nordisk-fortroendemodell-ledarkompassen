@@ -2,37 +2,44 @@
 
 /**
  * WrappedRadio - Radio button group component.
- * Uses FieldWrapper with 'fieldset' variant for proper accessibility.
+ * Uses FieldWrapper with 'fieldset' variant and useFieldState for AI integration.
  */
-
-import { useFormContext, useController } from 'react-hook-form';
 
 import { Label } from '@/components/ui/label';
 import type { ResolvedRadioConfig } from '@/lib/schemas/types';
 
 import { FieldWrapper } from './shared/field-wrapper';
 import { useFieldIds } from '@/hooks/use-field-ids';
+import { useFieldState } from '@/hooks/use-field-state';
 
 type WrappedRadioProps = {
   config: ResolvedRadioConfig;
 };
 
 export function WrappedRadio({ config }: WrappedRadioProps) {
-  const { control } = useFormContext();
-
   const {
-    field,
-    fieldState: { error },
-  } = useController({
-    name: config.name,
-    control,
-  });
+    register,
+    error,
+    isHighlighted,
+    editSuggestion,
+    confirmEditSuggestion,
+    rejectEditSuggestion,
+  } = useFieldState(config.name);
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
 
   return (
-    <FieldWrapper config={config} ids={ids} error={error} variant="fieldset">
+    <FieldWrapper
+      config={config}
+      ids={ids}
+      error={error}
+      variant="fieldset"
+      isHighlighted={isHighlighted}
+      editSuggestion={editSuggestion}
+      onAcceptSuggestion={confirmEditSuggestion}
+      onRejectSuggestion={rejectEditSuggestion}
+    >
       <div className="space-y-2" role="radiogroup" aria-invalid={hasError}>
         {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;
@@ -41,12 +48,8 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
               <input
                 type="radio"
                 id={optionId}
-                name={config.name}
                 value={option.value}
-                checked={field.value === option.value}
-                onChange={() => {
-                  field.onChange(option.value);
-                }}
+                {...register(config.name)}
                 required={config.required}
                 className="h-4 w-4 border-zinc-300 text-zinc-900 focus:ring-zinc-900 dark:border-zinc-600 dark:text-zinc-100 dark:focus:ring-zinc-100"
               />

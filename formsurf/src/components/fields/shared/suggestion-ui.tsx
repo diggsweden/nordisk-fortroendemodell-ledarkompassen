@@ -1,0 +1,147 @@
+'use client';
+
+/**
+ * SuggestionUI - Displays AI edit suggestions with accept/reject buttons.
+ *
+ * Provides accessible controls for users to accept or reject AI-suggested
+ * values for form fields.
+ */
+
+import { useEffect, useRef } from 'react';
+
+import type { EditSuggestion, FieldValue } from '@/hooks/types';
+
+type SuggestionUIProps = {
+  /** ID for aria-describedby linking */
+  id: string;
+  /** The current suggestion */
+  suggestion: EditSuggestion;
+  /** Callback when user accepts the suggestion */
+  onAccept?: () => void;
+  /** Callback when user rejects the suggestion */
+  onReject?: () => void;
+};
+
+/**
+ * Format a field value for display.
+ */
+function formatValue(value: FieldValue): string {
+  if (Array.isArray(value)) {
+    return value.join(', ');
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No';
+  }
+  return String(value);
+}
+
+/**
+ * Renders an AI suggestion with accept/reject controls.
+ *
+ * Features:
+ * - Displays the suggested value and reasoning
+ * - Accept/reject buttons with keyboard shortcuts (Enter/Escape)
+ * - aria-live for screen reader announcements
+ * - Focus management to accept button
+ */
+export function SuggestionUI({
+  id,
+  suggestion,
+  onAccept,
+  onReject,
+}: SuggestionUIProps) {
+  const acceptButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Focus accept button when suggestion appears
+  useEffect(() => {
+    acceptButtonRef.current?.focus();
+  }, []);
+
+  // Handle keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Only handle if this suggestion UI is focused
+      const activeElement = document.activeElement;
+      const container = document.getElementById(id);
+      if (!container?.contains(activeElement)) return;
+
+      if (e.key === 'Enter' && onAccept) {
+        e.preventDefault();
+        onAccept();
+      } else if (e.key === 'Escape' && onReject) {
+        e.preventDefault();
+        onReject();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => { document.removeEventListener('keydown', handleKeyDown); }
+  }, [id, onAccept, onReject]);
+
+  const suggestedDisplay = formatValue(suggestion.suggestedValue);
+
+  return (
+    <div
+      id={id}
+      role="alert"
+      aria-live="polite"
+      className="rounded-md border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20"
+    >
+      <div className="flex flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <svg
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"
+            />
+          </svg>
+          <div className="flex-1 space-y-1">
+            <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+              AI suggests:{' '}
+              <span className="font-semibold">{suggestedDisplay}</span>
+            </p>
+            {suggestion.reasoning && (
+              <p className="text-xs text-blue-700 dark:text-blue-300">
+                {suggestion.reasoning}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex gap-2">
+          <button
+            ref={acceptButtonRef}
+            type="button"
+            onClick={onAccept}
+            className="flex-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-500 dark:hover:bg-blue-600"
+            aria-label="Accept suggestion"
+          >
+            Accept
+            <span className="ml-1 text-blue-200" aria-hidden="true">
+              ↵
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onReject}
+            className="flex-1 rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-blue-700 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-900/30"
+            aria-label="Reject suggestion"
+          >
+            Reject
+            <span className="ml-1 text-blue-400" aria-hidden="true">
+              Esc
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -23,10 +23,5 @@ const highlightFieldSchema = z.object({
  */
 export const highlightFieldTool = tool({
   description: 'Highlight a field to draw user attention',
-  inputSchema: highlightFieldSchema,
-  execute: (input) => ({
-    action: 'highlight' as const,
-    fieldName: input.fieldName,
-    message: input.message,
-  }),
+  inputSchema: highlightFieldSchema
 });

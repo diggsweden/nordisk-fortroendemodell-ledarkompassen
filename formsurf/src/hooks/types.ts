@@ -3,21 +3,14 @@
  * These types are used by the hooks and field components for M-005.
  */
 
-/**
- * Shared value type for all form fields.
- */
-export type FieldValue = string | string[] | boolean | number;
+// Re-export types from schema (single source of truth)
+export type {
+  FieldValue,
+  EditSuggestion,
+  FieldState,
+} from '@/lib/schemas/field-state';
 
-/**
- * AI suggestion state for a field.
- */
-export type EditSuggestion = {
-  status: 'pending' | 'confirmed' | 'rejected';
-  originalValue: FieldValue;
-  suggestedValue: FieldValue;
-  /** Optional reasoning from the AI for the suggestion */
-  reasoning?: string;
-};
+import type { EditSuggestion, FieldValue } from '@/lib/schemas/field-state';
 
 /**
  * Internal hook state returned by getMetadata.
@@ -26,16 +19,6 @@ export type EditSuggestion = {
 export type FieldMetadata = {
   isHighlighted: boolean;
   editSuggestion: EditSuggestion | null;
-};
-
-/**
- * API payload structure for field state (sent to /api/chat).
- */
-export type FieldState = {
-  value: FieldValue;
-  isHighlighted?: boolean;
-  editSuggestion?: string;
-  fieldError?: string;
 };
 
 /**

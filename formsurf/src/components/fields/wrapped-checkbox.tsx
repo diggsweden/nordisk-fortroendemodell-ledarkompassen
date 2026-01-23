@@ -2,45 +2,60 @@
 
 /**
  * WrappedCheckbox - Checkbox input component.
- * Uses FieldWrapper with 'inline' variant for label-beside-input layout.
+ * Uses FieldWrapper with 'inline' variant and useFieldState for AI integration.
+ *
+ * Uses useController for controlled checked binding (shadcn Checkbox requires this).
  */
 
-import { useFormContext, useController } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import type { ResolvedCheckboxConfig } from '@/lib/schemas/types';
 
 import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
 import { useFieldIds } from '@/hooks/use-field-ids';
+import { useFieldState } from '@/hooks/use-field-state';
 
 type WrappedCheckboxProps = {
   config: ResolvedCheckboxConfig;
 };
 
 export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
-  const { control } = useFormContext();
-
   const {
-    field,
-    fieldState: { error },
-  } = useController({
-    name: config.name,
-    control,
-    defaultValue: false,
-  });
+    error,
+    isHighlighted,
+    editSuggestion,
+    confirmEditSuggestion,
+    rejectEditSuggestion,
+  } = useFieldState(config.name);
+
+  // useController for controlled component - scoped re-renders
+  const { control } = useFormContext();
+  const { field } = useController({ name: config.name, control });
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
-  const ariaProps = getAriaProps(ids, config, hasError);
+  const hasSuggestion = editSuggestion?.status === 'pending';
+  const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
   return (
-    <FieldWrapper config={config} ids={ids} error={error} variant="inline">
+    <FieldWrapper
+      config={config}
+      ids={ids}
+      error={error}
+      variant="inline"
+      isHighlighted={isHighlighted}
+      editSuggestion={editSuggestion}
+      onAcceptSuggestion={confirmEditSuggestion}
+      onRejectSuggestion={rejectEditSuggestion}
+    >
       <Checkbox
         id={ids.inputId}
+        ref={field.ref}
         checked={!!field.value}
         onCheckedChange={field.onChange}
+        onBlur={field.onBlur}
         required={config.required}
-        name={config.name}
         {...ariaProps}
         className={hasError ? 'border-destructive' : ''}
       />

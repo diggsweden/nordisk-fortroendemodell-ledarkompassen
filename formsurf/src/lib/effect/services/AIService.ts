@@ -15,7 +15,7 @@
  */
 
 import { Effect } from 'effect';
-import { streamText } from 'ai';
+import { smoothStream, streamText } from 'ai';
 
 import { AIError } from '../errors';
 import { OpenAiProvider } from './OpenAiProvider';
@@ -67,14 +67,17 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
         Effect.try({
           try: () => {
             // Get enabled tools from registry based on form's AI configuration
-            const enabledTools = registry.getEnabledTools(params.aiConfig.tools);
+            const activeTools = registry.getEnabledTools(params.aiConfig.tools);
+            const tools = registry.tools;
 
             return streamText({
               // Use provider with model ID (defaults to gpt-4o-mini)
               model: provider(params.modelId ?? 'gpt-4o-mini'),
               system: params.systemPrompt,
               messages: params.messages,
-              tools: enabledTools,
+              activeTools,
+              experimental_transform: smoothStream({ chunking: "word" }),
+              tools,
             });
           },
           catch: (cause) =>

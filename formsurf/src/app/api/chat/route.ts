@@ -5,8 +5,7 @@
 import { Effect, Layer, Tracer } from 'effect';
 import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
-import type { ModelMessage } from 'ai';
-
+import { convertToModelMessages, UIMessage } from "ai";
 import { FormService, AIService, AppLayer } from '@/lib/effect/services';
 import { TracingLayer } from '@/lib/effect/tracing';
 import {
@@ -15,23 +14,21 @@ import {
   ValidationError,
   SchemaError,
 } from '@/lib/effect/errors';
+import { FieldStateSchema } from '@/lib/schemas/field-state';
+import { FormSurfUIMessage } from '@/lib/ai/types';
 
-const FieldStateSchema = z.object({
-  value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]),
-  isHighlighted: z.boolean().optional(),
-  editSuggestion: z.string().optional(),
-  fieldError: z.string().optional(),
+// For tool approval flows, we accept all messages (more permissive schema)
+const messageSchema = z.object({
+  id: z.string(),
+  role: z.string(),
+  parts: z.array(z.any()),
 });
 
-const MessageSchema = z.object({
-  role: z.enum(['user', 'assistant', 'system']),
-  content: z.string(),
-});
 
 const ChatRequestSchema = z.object({
   formId: z.string().min(1, 'formId is required'),
   fieldState: z.record(z.string(), FieldStateSchema),
-  messages: z.array(MessageSchema).min(1, 'At least one message is required'),
+  messages: z.array(messageSchema).min(1, 'At least one message is required'),
   currentStep: z.number().optional(),
   locale: z.string().optional(),
 });
@@ -98,15 +95,23 @@ function requestHandler(request: Request) {
       locale: body.locale,
     }).pipe(Effect.withSpan('chat.buildPrompt'));
 
+    const messages = yield* Effect.tryPromise({
+      try: () => convertToModelMessages(body.messages as UIMessage[]),
+      catch: (error) => new AIError({
+        message: 'Failed to convert messages to model messages',
+        cause: error,
+      }),
+    });
+
     const streamResult = yield* AIService.streamChat({
-      messages: body.messages as ModelMessage[],
+      messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,
     }).pipe(Effect.withSpan('chat.streamAI'));
 
     yield* Effect.logInfo('Chat response streaming started');
 
-    return streamResult.toTextStreamResponse();
+    return streamResult.toUIMessageStreamResponse<FormSurfUIMessage>();
   }).pipe(
     Effect.withSpan('chat.request', {
       attributes: { method: 'POST', path: '/api/chat' },

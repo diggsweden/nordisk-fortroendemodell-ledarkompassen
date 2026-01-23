@@ -1,44 +1,42 @@
 'use client';
 
 /**
- * useFieldState - Per-field hook combining RHF state with AI state.
+ * useFieldState - Per-field hook combining RHF registration with AI state.
  *
- * This hook will be used by wrapped field components to:
- * 1. Connect to React Hook Form via useController
- * 2. Manage local AI state (isHighlighted, editSuggestion)
- * 3. Register handlers with FieldHandlersProvider
+ * This hook:
+ * 1. Provides RHF register function for input binding
+ * 2. Manages local AI state (isHighlighted, editSuggestion)
+ * 3. Registers handlers with FieldHandlersProvider for AI tool targeting
  *
- * Key principle: RHF handles values via refs (no re-render on keystroke),
- * while AI state is isolated per-field via local state.
- *
- * TODO: Implement in M-005
+ * Key principle: Components call register() themselves to bind inputs.
+ * AI operations use setValue/getValues for programmatic access.
  *
  * @example
  * ```tsx
  * const {
- *   // RHF field props
- *   value, onChange, onBlur, ref, error,
- *   // AI state
- *   isHighlighted, editSuggestion,
- *   confirmEditSuggestion, rejectEditSuggestion, clearHighlight,
+ *   register,
+ *   error,
+ *   isHighlighted,
+ *   editSuggestion,
+ *   confirmEditSuggestion,
+ *   rejectEditSuggestion,
  * } = useFieldState<string>('email');
+ *
+ * return <input {...register('email')} />;
  * ```
  */
 
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useFormContext } from 'react-hook-form';
+
 import type { FieldValue, EditSuggestion, FieldMetadata } from './types';
+import { useFieldHandlers } from './use-field-handlers';
 
-export type UseFieldStateOptions<T extends FieldValue = FieldValue> = {
-  /** Default value for the field */
-  defaultValue?: T;
-};
-
-export type UseFieldStateReturn<T extends FieldValue = FieldValue> = {
-  // RHF field props (will come from useController)
-  value: T;
-  onChange: (value: T) => void;
-  onBlur: () => void;
-  ref: React.RefCallback<HTMLElement>;
-  error?: { message?: string };
+export type UseFieldStateReturn = {
+  /** RHF register function - spread on input */
+  register: ReturnType<typeof useFormContext>['register'];
+  /** Field error from RHF */
+  error: { message?: string } | undefined;
 
   // AI state
   isHighlighted: boolean;
@@ -48,21 +46,117 @@ export type UseFieldStateReturn<T extends FieldValue = FieldValue> = {
   confirmEditSuggestion: () => void;
   rejectEditSuggestion: () => void;
   clearHighlight: () => void;
-
-  // Metadata for context building
-  getMetadata: () => FieldMetadata;
 };
 
 /**
  * Per-field state hook for AI-interactive form fields.
  *
- * TODO: Implement in M-005. Currently throws to prevent accidental usage.
+ * Returns RHF's register function for input binding, plus AI state.
+ * Components spread register() on their inputs.
  */
-export function useFieldState<T extends FieldValue = FieldValue>(
-  _fieldId: string,
-  _options?: UseFieldStateOptions<T>
-): UseFieldStateReturn<T> {
-  throw new Error(
-    'useFieldState is not implemented yet. This hook will be available in M-005.'
+export function useFieldState(fieldId: string): UseFieldStateReturn {
+  const { formState, setValue, getValues, register } = useFormContext();
+  const { registerHandler, unregisterHandler } = useFieldHandlers();
+
+  // Access error directly via path to scope subscription
+  const fieldError = formState.errors[fieldId];
+  const error = fieldError?.message
+    // TODO: fix this
+    ? { message: fieldError.message as string }
+    : undefined;
+
+  // Local AI state - isolated per-field
+  const [isHighlighted, setIsHighlighted] = useState(false);
+  const [editSuggestion, setEditSuggestion] = useState<EditSuggestion | null>(
+    null
   );
+
+  // Ref to track current metadata without causing re-renders
+  const metadataRef = useRef<FieldMetadata>({
+    isHighlighted: false,
+    editSuggestion: null,
+  });
+
+  // Keep metadata ref in sync
+  useEffect(() => {
+    metadataRef.current = { isHighlighted, editSuggestion };
+  }, [isHighlighted, editSuggestion]);
+
+  // Confirm the AI suggestion - apply the suggested value
+  const confirmEditSuggestion = useCallback(() => {
+    if (editSuggestion && editSuggestion.status === 'pending') {
+      // Value is already set, just mark as confirmed
+      setEditSuggestion({
+        ...editSuggestion,
+        status: 'confirmed',
+      });
+      setIsHighlighted(false);
+    }
+  }, [editSuggestion]);
+
+  // Reject the AI suggestion - restore original value
+  const rejectEditSuggestion = useCallback(() => {
+    if (editSuggestion && editSuggestion.status === 'pending') {
+      // Restore original value
+      setValue(fieldId, editSuggestion.originalValue);
+      setEditSuggestion({
+        ...editSuggestion,
+        status: 'rejected',
+      });
+      setIsHighlighted(false);
+    }
+  }, [editSuggestion, fieldId, setValue]);
+
+  // Clear highlight state
+  const clearHighlight = useCallback(() => {
+    setIsHighlighted(false);
+  }, []);
+
+  // Register handler with FieldHandlersProvider on mount
+  useEffect(() => {
+    registerHandler(fieldId, {
+      suggestEdit: (value: FieldValue, reasoning?: string) => {
+        // Store original value before applying suggestion
+        const originalValue = getValues(fieldId) as FieldValue;
+
+        // Set the suggested value in RHF
+        setValue(fieldId, value);
+
+        // Set suggestion state for UI
+        setEditSuggestion({
+          status: 'pending',
+          originalValue,
+          suggestedValue: value,
+          reasoning,
+        });
+
+        // Highlight the field
+        setIsHighlighted(true);
+      },
+
+      highlight: () => {
+        setIsHighlighted(true);
+      },
+
+      clearHighlight: () => {
+        setIsHighlighted(false);
+      },
+
+      getMetadata: () => metadataRef.current,
+    });
+
+    return () => {
+      unregisterHandler(fieldId);
+    };
+  }, [fieldId, registerHandler, unregisterHandler, getValues, setValue]);
+
+  return {
+    register,
+    error,
+    isHighlighted,
+    editSuggestion,
+    confirmEditSuggestion,
+    rejectEditSuggestion,
+    clearHighlight,
+  };
 }

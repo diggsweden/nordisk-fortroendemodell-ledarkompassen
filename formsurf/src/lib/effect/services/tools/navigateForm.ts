@@ -27,9 +27,4 @@ const navigateFormSchema = z.object({
 export const navigateFormTool = tool({
   description: 'Navigate to a specific step in a multi-step form',
   inputSchema: navigateFormSchema,
-  execute: (input) => ({
-    action: 'navigate' as const,
-    step: input.step,
-    direction: input.direction ?? 'goto',
-  }),
 });

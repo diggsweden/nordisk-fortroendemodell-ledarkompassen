@@ -37,7 +37,7 @@
 
 ---
 
-## M-003: Form Routing & Rendering Layer [status: in_progress] [depends: M-002] [docs: docs/CONVENTIONS.md]
+## M-003: Form Routing & Rendering Layer [status: complete] [depends: M-002] [docs: docs/CONVENTIONS.md]
 
 > React Hook Form integration with base input components and validation.
 
@@ -63,9 +63,6 @@
 - ~~Loading/streaming state components (FR-RENDER-05)~~ → Moved to M-005 (needed for AI streaming)
 - ~~Form-level and field-level validation display~~ → Future consideration: schema serialization for client-side validation (see research notes on TypeBox/JSON Schema approach)
 
-### TODO
-- [ ] Review RHF + Server Action pattern - `trigger()` + `requestSubmit()` + `useActionState` works but uses `isValidatedRef` workaround. See `form-renderer.tsx`.
-
 ---
 
 ## M-004: AI Chat API [status: complete] [depends: M-002] [docs: docs/API.md, docs/ARCHITECTURE.md]
@@ -88,7 +85,7 @@
 
 ---
 
-## M-005: AI-Wrapped Input Components [status: pending] [depends: M-003, M-004] [docs: docs/CONVENTIONS.md, docs/ACCESSIBILITY.md]
+## M-005: AI-Wrapped Input Components [status: complete] [depends: M-003, M-004] [docs: docs/CONVENTIONS.md, docs/ACCESSIBILITY.md]
 
 > AIInputWrapper pattern connecting form inputs to AI tool responses.
 >
@@ -104,15 +101,19 @@
 - [x] Wrapped field components (`wrapped-*.tsx`) structured for AI state integration
 
 ### Features
-- [ ] useChat() results in a React context, for modular implementation.
-- [ ] Smart client/server component composition pattern, keeping static HTML as server components.
-- [ ] Implement `useFieldState` hook (currently throws "not implemented")
-- [ ] AIInputWrapper component with highlight/suggestion states (FR-RENDER-02)
-- [ ] Visual feedback for AI actions (FR-RENDER-03)
-- [ ] `useClientTools` hook for client-side tool execution
-- [ ] Field handler registry for AI targeting
-- [ ] AI suggestion accept/reject UI
-- [ ] Proper ARIA attributes for AI announcements
+- [x] useChat() results in a React context (`ChatProvider`), for modular implementation
+- [x] Smart client/server component composition pattern (`FormPageClient`, `ChatWidgetShell`)
+- [x] Implement `useFieldState` hook with RHF useController + local AI state
+- [x] FieldWrapper extended with highlight/suggestion states (FR-RENDER-02)
+- [x] Visual feedback for AI actions: highlight ring, suggestion UI (FR-RENDER-03)
+- [x] `useClientTools` hook for client-side tool execution, wired to ChatProvider
+- [x] Field handler registry via `FieldHandlersProvider` for AI targeting
+- [x] AI suggestion accept/reject UI (`SuggestionUI` component)
+- [x] Proper ARIA attributes for AI announcements (aria-live regions, roles
+
+### Issues
+- [ ] Chat stuck in streaming state after tool call
+- [ ] Sort out renders in chat widget, both in input and messages components.
 
 ---
 

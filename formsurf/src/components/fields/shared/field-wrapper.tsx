@@ -2,36 +2,30 @@
 
 /**
  * FieldWrapper - Shared wrapper for form fields.
- * Handles label, description, error display, and aria attributes.
- * Designed to be extended with AI state (isHighlighted, editSuggestion) in M-005.
+ * Handles label, description, error display, AI state visualization, and aria attributes.
  */
 
 import type { ReactNode } from 'react';
-import type { FieldError, FieldErrorsImpl, Merge } from 'react-hook-form';
-
 import { Label } from '@/components/ui/label';
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { EditSuggestion } from '@/hooks/types';
 
 import { FieldError as FieldErrorDisplay } from './field-error';
+import { SuggestionUI } from './suggestion-ui';
 import type { FieldIds } from '@/hooks/use-field-ids';
+import { cn } from '@/lib/utils';
 
 /**
- * RHF error type - matches what formState.errors[fieldName] returns.
- * This union handles both simple field errors and nested object/array errors.
+ * Simple error type for field wrapper.
+ * Accepts either a simple { message?: string } object or undefined.
  */
-type RHFFieldError =
-  | FieldError
-  | Merge<FieldError, FieldErrorsImpl<Record<string, unknown>>>
-  | undefined;
+type FieldWrapperError = { message?: string } | undefined;
 
 /**
- * Safely extract error message string from RHF error.
- * Handles the union type where message could be string or nested.
+ * Safely extract error message string from error object.
  */
-function getErrorMessage(error: RHFFieldError): string | undefined {
+function getErrorMessage(error: FieldWrapperError): string | undefined {
   if (!error) return undefined;
-  // For simple field errors, message is a string
-  // For nested errors, we fall back to undefined (shouldn't happen for flat fields)
   return typeof error.message === 'string' ? error.message : undefined;
 }
 
@@ -40,8 +34,8 @@ export type FieldWrapperProps = {
   config: ResolvedFieldConfig;
   /** Generated IDs from useFieldIds */
   ids: FieldIds;
-  /** RHF field error - accepts the full union type from formState.errors */
-  error?: RHFFieldError;
+  /** Field error with message */
+  error?: FieldWrapperError;
   /** The input element(s) */
   children: ReactNode;
   /**
@@ -51,6 +45,14 @@ export type FieldWrapperProps = {
    * - 'fieldset': Uses fieldset/legend (for radio groups)
    */
   variant?: 'stacked' | 'inline' | 'fieldset';
+  /** Whether the field is highlighted by AI */
+  isHighlighted?: boolean;
+  /** Current AI suggestion for this field */
+  editSuggestion?: EditSuggestion | null;
+  /** Callback to accept the suggestion */
+  onAcceptSuggestion?: () => void;
+  /** Callback to reject the suggestion */
+  onRejectSuggestion?: () => void;
 };
 
 /**
@@ -59,19 +61,26 @@ export type FieldWrapperProps = {
 function buildDescribedBy(
   descriptionId: string | undefined,
   errorId: string | undefined,
+  suggestionId: string | undefined,
   hasDescription: boolean,
-  hasError: boolean
+  hasError: boolean,
+  hasSuggestion: boolean
 ): string | undefined {
   const parts = [
     hasDescription ? descriptionId : null,
     hasError ? errorId : null,
+    hasSuggestion ? suggestionId : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(' ') : undefined;
 }
 
+  // Highlight ring classes
+  const highlightClasses = 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-zinc-950';
+
+
 /**
  * Shared field wrapper component.
- * Provides consistent structure for label, description, and error display.
+ * Provides consistent structure for label, description, error, and AI state display.
  */
 export function FieldWrapper({
   config,
@@ -79,21 +88,33 @@ export function FieldWrapper({
   error,
   children,
   variant = 'stacked',
+  isHighlighted = false,
+  editSuggestion,
+  onAcceptSuggestion,
+  onRejectSuggestion,
 }: FieldWrapperProps) {
   const hasError = !!error;
   const hasDescription = !!config.description;
+  const hasPendingSuggestion =
+    editSuggestion && editSuggestion.status === 'pending';
+  const suggestionId = `${ids.inputId}-suggestion`;
 
   const describedBy = buildDescribedBy(
     ids.descriptionId,
     ids.errorId,
+    suggestionId,
     hasDescription,
-    hasError
+    hasError,
+    !!hasPendingSuggestion
   );
 
   // Fieldset variant for radio groups
   if (variant === 'fieldset') {
     return (
-      <fieldset className="space-y-3" aria-describedby={describedBy}>
+      <fieldset
+        className={cn("space-y-3 rounded-md", isHighlighted && highlightClasses)}
+        aria-describedby={describedBy}
+      >
         <legend className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
           {config.label}
           {config.required && (
@@ -114,6 +135,15 @@ export function FieldWrapper({
 
         {children}
 
+        {hasPendingSuggestion && (
+          <SuggestionUI
+            id={suggestionId}
+            suggestion={editSuggestion}
+            onAccept={onAcceptSuggestion}
+            onReject={onRejectSuggestion}
+          />
+        )}
+
         {hasError && (
           <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
         )}
@@ -124,7 +154,7 @@ export function FieldWrapper({
   // Inline variant for checkboxes
   if (variant === 'inline') {
     return (
-      <div className="space-y-2">
+      <div className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}>
         <div className="flex items-start gap-3">
           {children}
           <div className="space-y-1">
@@ -148,6 +178,15 @@ export function FieldWrapper({
           </div>
         </div>
 
+        {hasPendingSuggestion && (
+          <SuggestionUI
+            id={suggestionId}
+            suggestion={editSuggestion}
+            onAccept={onAcceptSuggestion}
+            onReject={onRejectSuggestion}
+          />
+        )}
+
         {hasError && (
           <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
         )}
@@ -157,7 +196,7 @@ export function FieldWrapper({
 
   // Default stacked variant
   return (
-    <div className="space-y-2">
+    <div className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}>
       <Label htmlFor={ids.inputId}>
         {config.label}
         {config.required && (
@@ -178,6 +217,15 @@ export function FieldWrapper({
 
       {children}
 
+      {hasPendingSuggestion && (
+        <SuggestionUI
+          id={suggestionId}
+          suggestion={editSuggestion}
+          onAccept={onAcceptSuggestion}
+          onReject={onRejectSuggestion}
+        />
+      )}
+
       {hasError && (
         <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
       )}
@@ -192,14 +240,18 @@ export function FieldWrapper({
 export function getAriaProps(
   ids: FieldIds,
   config: ResolvedFieldConfig,
-  hasError: boolean
+  hasError: boolean,
+  hasSuggestion: boolean = false
 ) {
   const hasDescription = !!config.description;
+  const suggestionId = `${ids.inputId}-suggestion`;
   const describedBy = buildDescribedBy(
     ids.descriptionId,
     ids.errorId,
+    suggestionId,
     hasDescription,
-    hasError
+    hasError,
+    hasSuggestion
   );
 
   return {

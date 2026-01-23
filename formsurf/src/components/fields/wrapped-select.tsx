@@ -2,10 +2,12 @@
 
 /**
  * WrappedSelect - Select dropdown component.
- * Uses FieldWrapper for consistent structure and shared utilities.
+ * Uses FieldWrapper for consistent structure and useFieldState for AI integration.
+ *
+ * Uses useController for controlled value binding (shadcn Select requires this).
  */
 
-import { useFormContext, useController } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 
 import {
   Select,
@@ -18,41 +20,57 @@ import type { ResolvedSelectConfig } from '@/lib/schemas/types';
 
 import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
 import { useFieldIds } from '@/hooks/use-field-ids';
+import { useFieldState } from '@/hooks/use-field-state';
 
 type WrappedSelectProps = {
   config: ResolvedSelectConfig;
 };
 
 export function WrappedSelect({ config }: WrappedSelectProps) {
-  const { control } = useFormContext();
-
   const {
-    field,
-    fieldState: { error },
-  } = useController({
-    name: config.name,
-    control,
-  });
+    error,
+    isHighlighted,
+    editSuggestion,
+    confirmEditSuggestion,
+    rejectEditSuggestion,
+  } = useFieldState(config.name);
+
+  // useController for controlled component - scoped re-renders
+  const { control } = useFormContext();
+  const { field } = useController({ name: config.name, control });
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
-  const ariaProps = getAriaProps(ids, config, hasError);
-
-  // Select values are always strings
-  const value = field.value as string | undefined;
+  const hasSuggestion = editSuggestion?.status === 'pending';
+  const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
   return (
-    <FieldWrapper config={config} ids={ids} error={error}>
-      <Select name={config.name} value={value} onValueChange={field.onChange} required={config.required}>
+    <FieldWrapper
+      config={config}
+      ids={ids}
+      error={error}
+      isHighlighted={isHighlighted}
+      editSuggestion={editSuggestion}
+      onAcceptSuggestion={confirmEditSuggestion}
+      onRejectSuggestion={rejectEditSuggestion}
+    >
+      <Select
+        name={config.name}
+        value={field.value as string | undefined}
+        onValueChange={field.onChange}
+        required={config.required}
+      >
         <SelectTrigger
           id={ids.inputId}
           {...ariaProps}
           className={hasError ? 'border-destructive' : ''}
+          ref={field.ref}
+          onBlur={field.onBlur}
         >
           <SelectValue placeholder={config.placeholder || 'Select an option'} />
         </SelectTrigger>
         <SelectContent>
-          {config.options.map(option => (
+          {config.options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>

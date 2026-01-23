@@ -4,7 +4,7 @@
  * Allows the AI to suggest values for form fields with reasoning.
  */
 
-import { z } from 'zod';
+import z from 'zod';
 import { tool } from 'ai';
 
 /**
@@ -26,11 +26,5 @@ const editFieldSchema = z.object({
  */
 export const editFieldTool = tool({
   description: 'Suggest a value for a form field with reasoning',
-  inputSchema: editFieldSchema,
-  execute: (input) => ({
-    action: 'editSuggestion' as const,
-    fieldName: input.fieldName,
-    suggestedValue: input.suggestedValue,
-    reasoning: input.reasoning,
-  }),
+  inputSchema: editFieldSchema
 });

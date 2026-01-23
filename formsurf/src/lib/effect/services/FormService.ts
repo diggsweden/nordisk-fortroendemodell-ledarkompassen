@@ -13,7 +13,7 @@ import type { SystemModelMessage } from 'ai';
 import { getFormById } from '@/forms';
 import type { Form, AIToolConfiguration } from '@/forms/types';
 import { getSchemaFieldMeta, type FieldMeta } from '@/lib/schemas/types';
-import { allTools } from './tools';
+import { tools } from './tools';
 import { NotFoundError } from '../errors';
 import type { PromptContext, FieldStateRecord } from './types';
 
@@ -197,7 +197,7 @@ function buildFieldContext(fieldState: FieldStateRecord): string {
       }
 
       if (state.editSuggestion) {
-        parts.push(`  [PENDING SUGGESTION: ${state.editSuggestion}]`);
+        parts.push(`  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`);
       }
 
       return parts.join('\n');
@@ -210,7 +210,7 @@ function buildFieldContext(fieldState: FieldStateRecord): string {
  * Derives available tools dynamically from allTools registry.
  */
 function buildToolsContext(toolConfigs?: AIToolConfiguration[]): string {
-  const allToolNames = Object.keys(allTools).join(', ');
+  const allToolNames = Object.keys(tools).join(', ');
 
   if (!toolConfigs || toolConfigs.length === 0) {
     return `All tools available: ${allToolNames}`;

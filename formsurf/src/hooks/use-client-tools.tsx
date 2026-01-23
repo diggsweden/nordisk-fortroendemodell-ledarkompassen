@@ -31,7 +31,7 @@ export type ClientToolRefs = {
     (fieldId: string, value: FieldValue, reasoning?: string) => string
   >;
   /** Navigate multi-step forms */
-  navigateForm: React.RefObject<(direction: 'next' | 'previous') => string>;
+  navigateForm: React.RefObject<(direction: 'next' | 'previous' | 'goto', step?: number) => string>;
 };
 
 /**
@@ -55,7 +55,7 @@ export function useClientTools(): ClientToolRefs {
     throw new Error('suggestEdit not initialized');
   });
 
-  const navigateFormRef = useRef<(direction: 'next' | 'previous') => string>(
+  const navigateFormRef = useRef<(direction: 'next' | 'previous' | 'goto', step?: number) => string>(
     () => {
       throw new Error('navigateForm not initialized');
     }
@@ -94,7 +94,8 @@ export function useClientTools(): ClientToolRefs {
       return 'success';
     };
 
-    navigateFormRef.current = (_direction: 'next' | 'previous') => {
+    // TODO: Need proper typing.
+    navigateFormRef.current = (_direction: 'next' | 'previous' | 'goto', _step?: number) => {
       // TODO: Implement form navigation in M-005
       return 'navigateForm not implemented yet';
     };
