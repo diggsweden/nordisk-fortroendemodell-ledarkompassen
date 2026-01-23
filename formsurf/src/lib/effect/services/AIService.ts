@@ -1,0 +1,89 @@
+/**
+ * AI service for chat streaming.
+ *
+ * IMPORTANT: SERVER-SIDE USE ONLY.
+ * - Use in API routes (src/app/api/)
+ * - Use in Server Actions ('use server')
+ * - Do NOT import in React components or client-side code
+ *
+ * Dependencies:
+ * - OpenAiProvider: Configured AI provider instance
+ * - ToolRegistry: Available tools for AI interactions
+ *
+ * Configuration errors are handled at the provider layer boundary, not here.
+ * Tool filtering is delegated to ToolRegistry.
+ */
+
+import { Effect } from 'effect';
+import { streamText } from 'ai';
+
+import { AIError } from '../errors';
+import { OpenAiProvider } from './OpenAiProvider';
+import { ToolRegistry } from './ToolRegistry';
+import type { StreamChatParams } from './types';
+
+// =============================================================================
+// AI Service
+// =============================================================================
+
+/**
+ * Service for AI chat streaming.
+ *
+ * Wraps Vercel AI SDK's streamText with typed error handling.
+ * Tools are automatically filtered based on form's aiConfiguration.
+ *
+ * Dependencies:
+ * - OpenAiProvider: For the configured AI provider instance
+ * - ToolRegistry: For available tools and filtering
+ *
+ * @example
+ * ```typescript
+ * const stream = yield* AIService.streamChat({
+ *   messages,
+ *   systemPrompt,
+ *   aiConfig: form.aiConfiguration,
+ * });
+ * return stream.toDataStreamResponse();
+ * ```
+ */
+export class AIService extends Effect.Service<AIService>()('AIService', {
+  accessors: true,
+  effect: Effect.gen(function* () {
+    // Get dependencies from context
+    const provider = yield* OpenAiProvider;
+    const registry = yield* ToolRegistry;
+
+    return {
+      /**
+       * Stream a chat response with the configured AI model.
+       *
+       * Tools are automatically filtered based on aiConfig.tools.
+       * If no tool configuration is provided, all tools are available.
+       *
+       * @param params - Chat streaming parameters
+       * @returns Effect that yields a StreamTextResult or fails with AIError
+       */
+      streamChat: (params: StreamChatParams) =>
+        Effect.try({
+          try: () => {
+            // Get enabled tools from registry based on form's AI configuration
+            const enabledTools = registry.getEnabledTools(params.aiConfig.tools);
+
+            return streamText({
+              // Use provider with model ID (defaults to gpt-4o-mini)
+              model: provider(params.modelId ?? 'gpt-4o-mini'),
+              system: params.systemPrompt,
+              messages: params.messages,
+              tools: enabledTools,
+            });
+          },
+          catch: (cause) =>
+            new AIError({
+              cause,
+              message: cause instanceof Error ? cause.message : 'AI streaming failed',
+              provider: 'openai',
+            }),
+        }),
+    };
+  }),
+}) {}

@@ -33,7 +33,7 @@ export class SchemaError extends Data.TaggedError('SchemaError')<{
 
 export class AIError extends Data.TaggedError('AIError')<{
   readonly cause: unknown;
-  readonly message?: string;
+  readonly message: string;
   readonly provider?: string;
 }> {}
 

@@ -12,7 +12,10 @@ export const registrationForm: Form<typeof registrationSchema> = {
   descriptionKey: 'registration.description',
   schema: registrationSchema,
   aiConfiguration: {
-    systemPrompt: `You are a helpful assistant guiding users through registration.
+    systemPrompt: [
+      {
+        role: 'system',
+        content: `You are a helpful assistant guiding users through registration.
 
 Your role:
 - Help users understand field requirements
@@ -21,6 +24,8 @@ Your role:
 - Respect privacy preferences
 
 Use highlightField to draw attention, editField to suggest corrections.`,
+      },
+    ],
     tools: [
       { name: 'editField', enabled: true },
       { name: 'highlightField', enabled: true },

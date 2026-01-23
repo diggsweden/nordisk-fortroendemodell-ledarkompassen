@@ -2,7 +2,7 @@
 
 > Source of truth: [CLAUDE.md](../CLAUDE.md) sections "Key Conventions", "Do NOT"
 >
-> See also: `.claude/skills/effect-patterns/SKILL.md` for Effect library patterns
+> See also: `.claude/skills/effect-ts/SKILL.md` for Effect library patterns
 
 ---
 

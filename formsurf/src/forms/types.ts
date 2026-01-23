@@ -6,6 +6,7 @@
  */
 
 import type { z } from 'zod';
+import type { SystemModelMessage } from 'ai';
 import type { SupportedLocale } from '@/i18n/routing';
 
 /**
@@ -33,8 +34,13 @@ export type AIToolConfiguration = {
  * fill out this form.
  */
 export type AIConfiguration = {
-  /** System prompt for the AI assistant */
-  systemPrompt: string;
+  /**
+   * System prompt messages for the AI assistant.
+   *
+   * Each message represents a logical section of the system context.
+   * The AI SDK supports multiple system messages for structured prompts.
+   */
+  systemPrompt: SystemModelMessage[];
   /** Available AI tools and their configuration */
   tools?: AIToolConfiguration[];
   /** Maximum tokens for AI responses */
@@ -66,7 +72,9 @@ export type MessageLoader = () => Promise<{ default: Messages }>;
  *   id: 'user-registration',
  *   nameKey: 'registration.name',
  *   schema: registrationSchema,
- *   aiConfiguration: { systemPrompt: '...' },
+ *   aiConfiguration: {
+ *     systemPrompt: [{ role: 'system', content: 'You are a helpful assistant.' }],
+ *   },
  *   // Only SupportedLocale keys allowed, but not all required
  *   messages: {
  *     en: () => import('./messages/en.json'),

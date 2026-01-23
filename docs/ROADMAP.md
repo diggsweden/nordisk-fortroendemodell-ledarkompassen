@@ -68,19 +68,23 @@
 
 ---
 
-## M-004: AI Chat API [status: pending] [depends: M-002] [docs: docs/API.md, docs/ARCHITECTURE.md]
+## M-004: AI Chat API [status: complete] [depends: M-002] [docs: docs/API.md, docs/ARCHITECTURE.md]
 
 > Core AI endpoint with streaming responses and tool definitions.
 
 ### Features
-- [ ] `/api/chat/:form-id` route handler with streaming (Vercel AI SDK v6)
-- [ ] FormContext assembly from server-side schema + client field state
-- [ ] `editField` tool - suggest values with reasoning (FR-AI-01)
-- [ ] `highlightField` tool - visual focus direction (FR-AI-02)
-- [ ] `navigateForm` tool - multi-step form navigation
-- [ ] System prompt construction from form configuration
-- [ ] AI responses in user's language (NFR-I18N-04)
-- [ ] AI context awareness of field dependencies and conditional state
+- [x] Effect-driven API endpoint.
+- [x] Effect pipelines with error handling, logging, and tracing spans (observability foundation for M-010)
+- [x] `/api/chat` route handler with streaming (Vercel AI SDK v6)
+- [x] FormContext assembly from server-side schema + client field state
+- [x] `editField` tool - suggest values with reasoning (FR-AI-01)
+- [x] `highlightField` tool - visual focus direction (FR-AI-02)
+- [x] `navigateForm` tool - multi-step form navigation
+- [x] System prompt construction from form configuration
+- [x] AI responses in user's language (NFR-I18N-04) - locale passed to prompt with instruction
+- [x] AI context awareness of field dependencies and conditional state
+- [x] OpenTelemetry instrumentation setup (`instrumentation.ts`, `@vercel/otel`)
+- [x] Effect spans nested under Next.js automatic spans via `Tracer.withSpanContext`
 
 ---
 
@@ -100,6 +104,8 @@
 - [x] Wrapped field components (`wrapped-*.tsx`) structured for AI state integration
 
 ### Features
+- [ ] useChat() results in a React context, for modular implementation.
+- [ ] Smart client/server component composition pattern, keeping static HTML as server components.
 - [ ] Implement `useFieldState` hook (currently throws "not implemented")
 - [ ] AIInputWrapper component with highlight/suggestion states (FR-RENDER-02)
 - [ ] Visual feedback for AI actions (FR-RENDER-03)
@@ -172,11 +178,17 @@
 
 > OpenTelemetry tracing and metrics for production monitoring.
 
+### Preparation (done in M-004)
+- [x] OpenTelemetry instrumentation setup (`instrumentation.ts`, `@vercel/otel`)
+- [x] Effect spans and structured logging in API routes
+- [x] Effect spans nested under Next.js automatic spans
+
 ### Features
-- [ ] OpenTelemetry integration (@vercel/otel) (NFR-OBS-01)
-- [ ] AI interaction tracing (NFR-OBS-02)
+- [ ] OTLP exporter configuration (endpoint, authentication)
+- [ ] AI interaction tracing visualization (NFR-OBS-02)
 - [ ] Performance metrics collection (NFR-OBS-03)
 - [ ] Wide events via OTEL attributes and Effect (NFR-OBS-04)
+- [ ] Trace backend setup (Jaeger, Tempo, or cloud provider)
 
 ---
 

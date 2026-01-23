@@ -48,7 +48,7 @@ Skills provide detailed implementation patterns for specific domains. Located in
 | Skill | Source Section | Purpose |
 |-------|---------------|---------|
 | `deployment` | docs/DEPLOYMENT.md | Upsun, Docker, caching strategies |
-| `effect-patterns` | CLAUDE.md: Error Handling | Effect library patterns, typed errors |
+| `effect-ts` | CLAUDE.md: Error Handling | Effect library patterns, typed errors |
 | `vercel-react-best-practices` | Vercel Engineering | 45 React/Next.js optimization rules |
 | `web-design-guidelines` | Vercel Labs | UI compliance checks |
 
@@ -58,9 +58,9 @@ Skills provide detailed implementation patterns for specific domains. Located in
 |-------------------|--------------|-----------------|----------|--------|
 | Quick Reference | 00-project-overview | - | project config | - |
 | Architecture Overview | 10-architecture | - | architect agent | - |
-| Key Conventions | 20-style-and-patterns | refactor | instructions | effect-patterns |
+| Key Conventions | 20-style-and-patterns | refactor | instructions | effect-ts |
 | Context Management | 60-context-management | - | context config | - |
-| Error Handling (Effect) | 70-error-recovery | refactor | - | effect-patterns |
+| Error Handling (Effect) | 70-error-recovery | refactor | - | effect-ts |
 | Security & Hardening | 90-safety-and-guardrails | review-pr | security-reviewer | deployment |
 | Common Commands | 30-testing, 40-tooling | fix-issue, tdd | commands | - |
 | Testing Philosophy | 30-testing-and-quality | tdd | - | - |
@@ -111,7 +111,7 @@ cat .claude/settings.json | jq .
 | review-pr.md | 2026-01-20 | 1.0 |
 | refactor.md | 2026-01-20 | 1.0 |
 | deployment (skill) | 2026-01-20 | 1.0 |
-| effect-patterns (skill) | 2026-01-20 | 1.0 |
+| effect-ts (skill) | 2026-01-20 | 1.0 |
 | vercel-react-best-practices (skill) | 2026-01-20 | 1.0 |
 | web-design-guidelines (skill) | 2026-01-20 | 1.0 |
 
