@@ -11,6 +11,7 @@ import { Effect } from 'effect';
 import type { SystemModelMessage } from 'ai';
 
 import { getFormById } from '@/forms';
+import { getKnowledgeCollection } from '@/forms/types';
 import type { Form, AIToolConfiguration } from '@/forms/types';
 import { getSchemaFieldMeta, type FieldMeta } from '@/lib/schemas/types';
 import { tools } from './ToolRegistry';
@@ -79,7 +80,12 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
         // Build context sections
         const schemaContext = buildSchemaContext(fieldMeta);
         const fieldContext = buildFieldContext(fieldState);
-        const toolsContext = buildToolsContext(form.aiConfiguration.tools);
+        // Derive knowledge collection from form ID (single source of truth)
+        const knowledgeCollection = getKnowledgeCollection(form.id);
+        const toolsContext = buildToolsContext(
+          form.aiConfiguration.tools,
+          knowledgeCollection
+        );
 
         // Build form info content
         const formInfoParts = [`Form ID: ${form.id}`];
@@ -208,25 +214,39 @@ function buildFieldContext(fieldState: FieldStateRecord): string {
 /**
  * Build tools context from configuration.
  * Derives available tools dynamically from allTools registry.
+ * Includes knowledge collection info for searchKnowledge tool.
  */
-function buildToolsContext(toolConfigs?: AIToolConfiguration[]): string {
+function buildToolsContext(
+  toolConfigs?: AIToolConfiguration[],
+  knowledgeCollection?: string
+): string {
   const allToolNames = Object.keys(tools).join(', ');
-
-  if (!toolConfigs || toolConfigs.length === 0) {
-    return `All tools available: ${allToolNames}`;
-  }
-
-  const enabledTools = toolConfigs.filter((t) => t.enabled).map((t) => t.name);
-  const disabledTools = toolConfigs.filter((t) => !t.enabled).map((t) => t.name);
-
   const parts: string[] = [];
 
-  if (enabledTools.length > 0) {
-    parts.push(`Enabled: ${enabledTools.join(', ')}`);
+  if (!toolConfigs || toolConfigs.length === 0) {
+    parts.push(`All tools available: ${allToolNames}`);
+  } else {
+    const enabledTools = toolConfigs.filter((t) => t.enabled).map((t) => t.name);
+    const disabledTools = toolConfigs.filter((t) => !t.enabled).map((t) => t.name);
+
+    if (enabledTools.length > 0) {
+      parts.push(`Enabled: ${enabledTools.join(', ')}`);
+    }
+
+    if (disabledTools.length > 0) {
+      parts.push(`Disabled: ${disabledTools.join(', ')}`);
+    }
   }
 
-  if (disabledTools.length > 0) {
-    parts.push(`Disabled: ${disabledTools.join(', ')}`);
+  // Add knowledge collection instructions if configured
+  if (knowledgeCollection) {
+    parts.push('');
+    parts.push('### Knowledge Base');
+    parts.push(`Collection: "${knowledgeCollection}"`);
+    parts.push(
+      'Use the searchKnowledge tool to find relevant information from this knowledge base. ' +
+      'When searching, always pass the collection name exactly as shown above.'
+    );
   }
 
   return parts.join('\n');

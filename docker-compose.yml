@@ -1,0 +1,29 @@
+# Local development services for AI-Core
+#
+# Usage:
+#   docker compose up chroma      # Start ChromaDB server
+#   docker compose up -d          # Start all services in background
+#   docker compose down           # Stop all services
+#   docker compose logs -f chroma # Follow ChromaDB logs
+
+services:
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+    driver: local

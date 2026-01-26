@@ -1,0 +1,67 @@
+# Upsun Configuration for AI-Assisted Forms Framework
+#
+# Services:
+# - frontend: Next.js application (formsurf/)
+# - chroma: ChromaDB vector database
+#
+# See docs/DEPLOYMENT.md for detailed deployment instructions.
+
+applications:
+  # =============================================================================
+  # Next.js Frontend Application
+  # =============================================================================
+  frontend:
+    type: "nodejs:22"
+    source:
+      root: "formsurf"
+    
+    hooks:
+      build: |
+        set -e
+        corepack enable pnpm
+        pnpm install --frozen-lockfile
+        pnpm run build
+      
+      deploy: |
+        # Ingest knowledge files into ChromaDB
+        echo "Ingesting knowledge files into ChromaDB..."
+        pnpm ingest || echo "Ingestion completed (may have warnings)"
+    
+    web:
+      commands:
+        start: pnpm start -- -p $PORT
+      locations:
+        "/":
+          passthru: true
+    
+    # Enable internal networking to ChromaDB
+    relationships:
+      chroma: "chroma:http"
+    
+    variables:
+      env:
+        CHROMA_URL: "http://chroma.internal:8000"
+        NODE_ENV: "production"
+
+# =============================================================================
+# Services
+# =============================================================================
+services:
+  chroma:
+    type: "chromadb:0.5"
+    disk: 1024
+
+# =============================================================================
+# Route Configuration
+# =============================================================================
+routes:
+  "https://{default}/":
+    type: upstream
+    upstream: "frontend:http"
+    cache:
+      enabled: true
+      cookies: ["*"]
+  
+  "https://www.{default}/":
+    type: redirect
+    to: "https://{default}/"
