@@ -75,7 +75,7 @@ function buildDescribedBy(
 }
 
   // Highlight ring classes
-  const highlightClasses = 'ring-2 ring-blue-500 ring-offset-2 dark:ring-offset-zinc-950';
+  const highlightClasses = 'outline-2 outline-blue-500 dark:outline-zinc-950 outline-offset-4';
 
 
 /**

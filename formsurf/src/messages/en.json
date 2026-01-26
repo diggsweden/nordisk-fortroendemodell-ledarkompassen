@@ -6,7 +6,69 @@
     "delete": "Delete",
     "edit": "Edit",
     "close": "Close",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "suggestion": {
+    "aiSuggests": "AI suggests:",
+    "accept": "Accept",
+    "acceptAriaLabel": "Accept suggestion",
+    "reject": "Reject",
+    "rejectAriaLabel": "Reject suggestion"
+  },
+  "chat": {
+    "chainOfThought": {
+      "title": "Chain of Thought"
+    },
+    "promptInput": {
+      "placeholder": "What would you like to know?",
+      "uploadFiles": "Upload files",
+      "addPhotosOrFiles": "Add photos or files",
+      "submit": "Submit",
+      "stop": "Stop"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "No files match the accepted types.",
+      "allFilesExceedSize": "All files exceed the maximum size.",
+      "tooManyFiles": "Too many files. Some were not added."
+    },
+    "sources": {
+      "usedSources": "Used {count} sources"
+    },
+    "reasoning": {
+      "thinking": "Thinking...",
+      "thoughtForFewSeconds": "Thought for a few seconds",
+      "thoughtForSeconds": "Thought for {duration} seconds"
+    },
+    "tool": {
+      "statusPending": "Pending",
+      "statusRunning": "Running",
+      "statusAwaitingApproval": "Awaiting Approval",
+      "statusResponded": "Responded",
+      "statusCompleted": "Completed",
+      "statusError": "Error",
+      "statusDenied": "Denied",
+      "parameters": "Parameters",
+      "result": "Result",
+      "error": "Error"
+    },
+    "message": {
+      "previousBranch": "Previous branch",
+      "nextBranch": "Next branch",
+      "branchPosition": "{current} of {total}"
+    },
+    "attachments": {
+      "source": "Source",
+      "image": "Image",
+      "attachment": "Attachment",
+      "remove": "Remove",
+      "noAttachments": "No attachments"
+    },
+    "conversation": {
+      "noMessagesTitle": "No messages yet",
+      "noMessagesDescription": "Start a conversation to see messages here"
+    }
   },
   "forms": {
     "validation": {

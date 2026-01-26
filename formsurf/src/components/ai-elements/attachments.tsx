@@ -17,6 +17,7 @@ import {
   VideoIcon,
   XIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
 
@@ -67,13 +68,17 @@ export const getMediaCategory = (
   return "unknown";
 };
 
-export const getAttachmentLabel = (data: AttachmentData): string => {
-  if (data.type === "source-document") {
-    return data.title || data.filename || "Source";
-  }
+export const useAttachmentLabel = () => {
+  const t = useTranslations("chat.attachments");
 
-  const category = getMediaCategory(data);
-  return data.filename || (category === "image" ? "Image" : "Attachment");
+  return (data: AttachmentData): string => {
+    if (data.type === "source-document") {
+      return data.title || data.filename || t("source");
+    }
+
+    const category = getMediaCategory(data);
+    return data.filename || (category === "image" ? t("image") : t("attachment"));
+  };
 };
 
 // ============================================================================
@@ -289,7 +294,8 @@ export const AttachmentInfo = ({
   ...props
 }: AttachmentInfoProps) => {
   const { data, variant } = useAttachmentContext();
-  const label = getAttachmentLabel(data);
+  const getLabel = useAttachmentLabel();
+  const label = getLabel(data);
 
   if (variant === "grid") {
     return null;
@@ -311,17 +317,15 @@ export const AttachmentInfo = ({
 // AttachmentRemove - Remove button
 // ============================================================================
 
-export type AttachmentRemoveProps = ComponentProps<typeof Button> & {
-  label?: string;
-};
+export type AttachmentRemoveProps = ComponentProps<typeof Button>;
 
 export const AttachmentRemove = ({
-  label = "Remove",
   className,
   children,
   ...props
 }: AttachmentRemoveProps) => {
   const { onRemove, variant } = useAttachmentContext();
+  const t = useTranslations("chat.attachments");
 
   if (!onRemove) {
     return null;
@@ -329,7 +333,7 @@ export const AttachmentRemove = ({
 
   return (
     <Button
-      aria-label={label}
+      aria-label={t("remove")}
       className={cn(
         variant === "grid" && [
           "absolute top-2 right-2 size-6 rounded-full p-0",
@@ -355,7 +359,7 @@ export const AttachmentRemove = ({
       {...props}
     >
       {children ?? <XIcon />}
-      <span className="sr-only">{label}</span>
+      <span className="sr-only">{t("remove")}</span>
     </Button>
   );
 };
@@ -408,14 +412,18 @@ export const AttachmentEmpty = ({
   className,
   children,
   ...props
-}: AttachmentEmptyProps) => (
-  <div
-    className={cn(
-      "flex items-center justify-center p-4 text-muted-foreground text-sm",
-      className
-    )}
-    {...props}
-  >
-    {children ?? "No attachments"}
-  </div>
-);
+}: AttachmentEmptyProps) => {
+  const t = useTranslations("chat.attachments");
+
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-center p-4 text-muted-foreground text-sm",
+        className
+      )}
+      {...props}
+    >
+      {children ?? t("noAttachments")}
+    </div>
+  );
+};

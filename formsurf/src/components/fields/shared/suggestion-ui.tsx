@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 
 import type { EditSuggestion, FieldValue } from '@/hooks/types';
 
@@ -25,12 +26,16 @@ type SuggestionUIProps = {
 /**
  * Format a field value for display.
  */
-function formatValue(value: FieldValue): string {
+function formatValue(
+  value: FieldValue,
+  booleanYes: string,
+  booleanNo: string
+): string {
   if (Array.isArray(value)) {
     return value.join(', ');
   }
   if (typeof value === 'boolean') {
-    return value ? 'Yes' : 'No';
+    return value ? booleanYes : booleanNo;
   }
   return String(value);
 }
@@ -50,6 +55,8 @@ export function SuggestionUI({
   onAccept,
   onReject,
 }: SuggestionUIProps) {
+  const t = useTranslations('suggestion');
+  const tCommon = useTranslations('common');
   const acceptButtonRef = useRef<HTMLButtonElement>(null);
 
   // Focus accept button when suggestion appears
@@ -78,7 +85,11 @@ export function SuggestionUI({
     return () => { document.removeEventListener('keydown', handleKeyDown); }
   }, [id, onAccept, onReject]);
 
-  const suggestedDisplay = formatValue(suggestion.suggestedValue);
+  const suggestedDisplay = formatValue(
+    suggestion.suggestedValue,
+    tCommon('yes'),
+    tCommon('no')
+  );
 
   return (
     <div
@@ -105,7 +116,7 @@ export function SuggestionUI({
           </svg>
           <div className="flex-1 space-y-1">
             <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-              AI suggests:{' '}
+              {t('aiSuggests')}{' '}
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
             {suggestion.reasoning && (
@@ -122,9 +133,9 @@ export function SuggestionUI({
             type="button"
             onClick={onAccept}
             className="flex-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-500 dark:hover:bg-blue-600"
-            aria-label="Accept suggestion"
+            aria-label={t('acceptAriaLabel')}
           >
-            Accept
+            {t('accept')}
             <span className="ml-1 text-blue-200" aria-hidden="true">
               ↵
             </span>
@@ -133,9 +144,9 @@ export function SuggestionUI({
             type="button"
             onClick={onReject}
             className="flex-1 rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-blue-700 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-900/30"
-            aria-label="Reject suggestion"
+            aria-label={t('rejectAriaLabel')}
           >
-            Reject
+            {t('reject')}
             <span className="ml-1 text-blue-400" aria-hidden="true">
               Esc
             </span>

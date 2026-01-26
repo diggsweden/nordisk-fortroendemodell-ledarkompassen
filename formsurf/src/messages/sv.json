@@ -6,7 +6,69 @@
     "delete": "Radera",
     "edit": "Redigera",
     "close": "Stäng",
-    "loading": "Laddar..."
+    "loading": "Laddar...",
+    "yes": "Ja",
+    "no": "Nej"
+  },
+  "suggestion": {
+    "aiSuggests": "AI föreslår:",
+    "accept": "Acceptera",
+    "acceptAriaLabel": "Acceptera förslag",
+    "reject": "Avvisa",
+    "rejectAriaLabel": "Avvisa förslag"
+  },
+  "chat": {
+    "chainOfThought": {
+      "title": "Tankekedja"
+    },
+    "promptInput": {
+      "placeholder": "Vad vill du veta?",
+      "uploadFiles": "Ladda upp filer",
+      "addPhotosOrFiles": "Lägg till bilder eller filer",
+      "submit": "Skicka",
+      "stop": "Stoppa"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Inga filer matchar de accepterade typerna.",
+      "allFilesExceedSize": "Alla filer överskrider maxstorleken.",
+      "tooManyFiles": "För många filer. Några lades inte till."
+    },
+    "sources": {
+      "usedSources": "Använde {count} källor"
+    },
+    "reasoning": {
+      "thinking": "Tänker...",
+      "thoughtForFewSeconds": "Tänkte i några sekunder",
+      "thoughtForSeconds": "Tänkte i {duration} sekunder"
+    },
+    "tool": {
+      "statusPending": "Väntar",
+      "statusRunning": "Körs",
+      "statusAwaitingApproval": "Inväntar godkännande",
+      "statusResponded": "Besvarad",
+      "statusCompleted": "Slutförd",
+      "statusError": "Fel",
+      "statusDenied": "Nekad",
+      "parameters": "Parametrar",
+      "result": "Resultat",
+      "error": "Fel"
+    },
+    "message": {
+      "previousBranch": "Föregående gren",
+      "nextBranch": "Nästa gren",
+      "branchPosition": "{current} av {total}"
+    },
+    "attachments": {
+      "source": "Källa",
+      "image": "Bild",
+      "attachment": "Bilaga",
+      "remove": "Ta bort",
+      "noAttachments": "Inga bilagor"
+    },
+    "conversation": {
+      "noMessagesTitle": "Inga meddelanden än",
+      "noMessagesDescription": "Starta en konversation för att se meddelanden här"
+    }
   },
   "forms": {
     "validation": {

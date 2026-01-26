@@ -14,6 +14,7 @@ import {
   DotIcon,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
 import { createContext, memo, useContext, useMemo } from "react";
 
@@ -82,6 +83,7 @@ export type ChainOfThoughtHeaderProps = ComponentProps<
 export const ChainOfThoughtHeader = memo(
   ({ className, children, ...props }: ChainOfThoughtHeaderProps) => {
     const { isOpen, setIsOpen } = useChainOfThought();
+    const t = useTranslations("chat.chainOfThought");
 
     return (
       <Collapsible onOpenChange={setIsOpen} open={isOpen}>
@@ -93,9 +95,7 @@ export const ChainOfThoughtHeader = memo(
           {...props}
         >
           <BrainIcon className="size-4" />
-          <span className="flex-1 text-left">
-            {children ?? "Chain of Thought"}
-          </span>
+          <span className="flex-1 text-left">{children ?? t("title")}</span>
           <ChevronDownIcon
             className={cn(
               "size-4 transition-transform",
