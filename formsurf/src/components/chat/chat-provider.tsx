@@ -15,6 +15,7 @@ import {
 } from "react";
 import { useChat, type UIMessage } from "@ai-sdk/react";
 import {
+  ChatRequestOptions,
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
@@ -30,35 +31,8 @@ import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 /** Static transport - created once, reused across renders */
 const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
 
-/**
- * Tool result types from AI tool execution.
- */
-// type EditSuggestionResult = {
-//   action: "editSuggestion";
-//   fieldName: string;
-//   suggestedValue: FieldValue;
-//   reasoning: string;
-// };
-
-// type HighlightResult = {
-//   action: "highlight";
-//   fieldName: string;
-//   message: string;
-// };
-
-// type NavigateResult = {
-//   action: "navigate";
-//   step: number;
-//   direction: "next" | "previous" | "goto";
-// };
-
-// type ToolResult = EditSuggestionResult | HighlightResult | NavigateResult;
-
 /** Context value - useChat return type with curried sendMessage */
-type ChatContextValue = Omit<ReturnType<typeof useChat<FormSurfUIMessage>>, "sendMessage"> & {
-  /** Send a message with form context included */
-  sendMessage: (text: string) => Promise<void>;
-};
+type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>>;
 
 const ChatContext = createContext<ChatContextValue | null>(null);
 
@@ -70,18 +44,6 @@ type ChatProviderProps = {
   /** Children components */
   children: ReactNode;
 };
-
-/**
- * Extract text content from a UIMessage.
- */
-function getMessageText(message: UIMessage): string {
-  return message.parts
-    .filter(
-      (part): part is { type: "text"; text: string } => part.type === "text",
-    )
-    .map((part) => part.text)
-    .join("");
-}
 
 /**
  * Provider that wraps useChat() and exposes chat functionality via context.
@@ -116,8 +78,8 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
   }, [getAllMetadata, getAllFieldIds, getValues]);
 
   const {
-    sendMessage: chatSendMessage,
     addToolOutput,
+    sendMessage,
     ...chat
   } = useChat<FormSurfUIMessage>({
     transport: chatTransport,
@@ -176,26 +138,23 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
-  // Curried sendMessage - adds form context to each message
-  const sendMessage = useCallback(
-    (text: string) =>
-      chatSendMessage(
-        { text },
-        {
-          body: {
-            formId,
-            locale,
-            fieldState: getFieldState(),
-          },
-        },
-      ),
-    [chatSendMessage, formId, locale, getFieldState],
-  );
+  const sendMessageBound = useCallback((...args: Parameters<typeof sendMessage>) => {
+    const [message, options] = args;
+    const requestOptions: ChatRequestOptions = options ?? {};
+    const body: Record<string, unknown> = (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+    requestOptions.body = requestOptions.body ?? {};
+    body.formId = formId;
+    body.locale = locale;
+    body.fieldState = getFieldState();
+    requestOptions.body = body;
+    console.log("calling sendMessage with", message, requestOptions);
+    return sendMessage(message, requestOptions);
+  }, [sendMessage, getFieldState, formId, locale]);
 
   const value: ChatContextValue = {
     ...chat,
     addToolOutput,
-    sendMessage,
+    sendMessage: sendMessageBound,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
@@ -214,6 +173,3 @@ export function useFormChat(): ChatContextValue {
 
   return context;
 }
-
-// Re-export utilities for message rendering
-export { getMessageText };

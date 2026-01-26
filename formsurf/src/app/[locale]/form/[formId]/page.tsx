@@ -10,7 +10,7 @@ import { notFound } from 'next/navigation';
 
 import { FormPageClient } from '@/components/form/form-page-client';
 import { ChatWidgetShell } from '@/components/chat/chat-widget-shell';
-import { ChatWidget } from '@/components/chat/chat-widget';
+import ChatWidget from '@/components/chat/chat-widget';
 import { getFormById, getForms, getFormLocales } from '@/forms';
 import { createFormTranslator } from '@/i18n/translator';
 import { prepareFieldConfigs } from '@/lib/form-utils';

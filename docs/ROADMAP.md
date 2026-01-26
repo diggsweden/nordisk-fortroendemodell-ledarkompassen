@@ -112,8 +112,7 @@
 - [x] Proper ARIA attributes for AI announcements (aria-live regions, roles
 
 ### Issues
-- [ ] Chat stuck in streaming state after tool call
-- [ ] Sort out renders in chat widget, both in input and messages components.
+- [x] Chat stuck in streaming state after tool call (awaiting addToolOutput seems to cause this.)
 
 ---
 
