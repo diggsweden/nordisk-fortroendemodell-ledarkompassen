@@ -1,39 +1,28 @@
 'use client';
 
 /**
- * FormContent - Form content without FormProvider wrapper.
+ * FormContent - Form fields and submit button.
  *
- * Renders the form fields and submit button.
- * FormProvider is managed by the parent component.
+ * Gets form action state from FormContextProviders via hook.
  */
 
-import { useCallback, type FormEventHandler, type RefObject } from 'react';
-import type { UseFormReturn, FieldValues } from 'react-hook-form';
+import { useCallback, type FormEventHandler } from 'react';
 
 import type { ResolvedFieldConfig } from '@/lib/schemas/types';
-import type { ActionState } from '@/hooks/use-hook-form-action-state';
-
+import { useFormActionState } from './form-context-providers';
 import { FieldRenderer } from './field-renderer';
 
 type FormContentProps = {
-  formRef: RefObject<HTMLFormElement | null>;
-  form: UseFormReturn;
-  runAction: (data: FieldValues) => void;
-  state: ActionState;
-  isPending: boolean;
   fieldConfigs: ResolvedFieldConfig[];
   submitLabel: string;
 };
 
 export function FormContent({
-  formRef,
-  form,
-  runAction,
-  state,
-  isPending,
   fieldConfigs,
   submitLabel,
 }: FormContentProps) {
+  const { formRef, form, runAction, state, isPending } = useFormActionState();
+
   const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
     (e) => {
       void form.handleSubmit(runAction)(e);

@@ -1,8 +1,16 @@
 import { getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/routing';
 
-export default async function Home() {
+import { FormNavigation } from '@/components/navigation/form-navigation';
+import { LanguageSelector } from '@/components/navigation/language-selector';
+
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function Home({ params }: Props) {
+  const { locale } = await params;
   const t = await getTranslations('home');
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-center gap-8 py-32 px-16 bg-white dark:bg-black">
@@ -15,23 +23,11 @@ export default async function Home() {
           </p>
         </div>
 
+        {/* Form navigation */}
+        <FormNavigation locale={locale} />
+
         {/* Language switcher */}
-        <div className="flex gap-4 text-sm">
-          <Link
-            href="/"
-            locale="en"
-            className="px-3 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            English
-          </Link>
-          <Link
-            href="/"
-            locale="sv"
-            className="px-3 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            Svenska
-          </Link>
-        </div>
+        <LanguageSelector />
       </main>
     </div>
   );

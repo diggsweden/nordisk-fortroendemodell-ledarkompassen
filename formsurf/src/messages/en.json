@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Reject suggestion"
   },
   "chat": {
+    "title": "AI Assistant",
     "chainOfThought": {
       "title": "Chain of Thought"
     },
@@ -96,6 +97,13 @@
       "dateMax": "Date must be before {max}",
       "acceptTerms": "You must accept the terms and conditions"
     }
+  },
+  "navigation": {
+    "availableForms": "Available Forms"
+  },
+  "localeSwitcher": {
+    "label": "Change language",
+    "locale": "{locale, select, en {English} sv {Svenska} other {Unknown}}"
   },
   "home": {
     "title": "AI-Assisted Forms",

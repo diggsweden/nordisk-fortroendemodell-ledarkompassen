@@ -32,7 +32,7 @@ import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
 
 /** Context value - useChat return type with curried sendMessage */
-type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>>;
+type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & { suggestions?: string[] };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
 
@@ -53,7 +53,7 @@ type ChatProviderProps = {
  * - highlight -> highlight()
  * - navigate -> navigateForm()
  */
-export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
+export function ChatProvider({ formId, locale, children, suggestions }: ChatProviderProps) {
   const { highlightField, suggestEdit, navigateForm } = useClientTools();
   const { getAllMetadata, getAllFieldIds } = useFieldHandlers();
   const { getValues } = useFormContext();
@@ -155,6 +155,7 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
     ...chat,
     addToolOutput,
     sendMessage: sendMessageBound,
+    suggestions,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

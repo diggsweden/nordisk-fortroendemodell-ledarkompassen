@@ -3,6 +3,7 @@
 import {
   Conversation,
   ConversationContent,
+  ConversationEmptyState,
   ConversationScrollButton,
 } from '@/components/ai-elements/conversation';
 import {
@@ -32,9 +33,10 @@ import {
   PromptInputFooter,
   PromptInputTools,
   usePromptInputAttachments,
+  PromptInputButton,
 } from '@/components/ai-elements/prompt-input';
 import { useState } from 'react';
-import { CopyIcon, RefreshCcwIcon } from 'lucide-react';
+import { CopyIcon, MicIcon, RefreshCcwIcon } from 'lucide-react';
 import {
   Source,
   Sources,
@@ -48,6 +50,7 @@ import {
 } from '@/components/ai-elements/reasoning';
 import { useFormChat } from './chat-provider';
 import { ThinkingMessage } from './thinking-message';
+import { Suggestion, Suggestions } from '../ai-elements/suggestion';
 
 const PromptInputAttachmentsDisplay = () => {
   const attachments = usePromptInputAttachments();
@@ -69,9 +72,11 @@ const PromptInputAttachmentsDisplay = () => {
     </Attachments>
   );
 };
+
 const ChatWidget = () => {
   const [input, setInput] = useState('');
-  const { messages, sendMessage, status, regenerate } = useFormChat();
+  const [useMicrophone, setUseMicrophone] = useState(false);
+  const { messages, sendMessage, status, regenerate, suggestions } = useFormChat();
   const handleSubmit = (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files.length);
@@ -87,10 +92,12 @@ const ChatWidget = () => {
     setInput('');
   };
   return (
-    <div className="max-w-4xl mx-auto p-6 relative size-full h-screen">
-      <div className="flex flex-col h-full">
-        <Conversation className="h-full">
+    <div className="relative flex size-full flex-col divide-y overflow-hidden">
+        <Conversation>
           <ConversationContent>
+            {messages.length === 0 && (
+              <ConversationEmptyState />
+            )}
             {messages.map((message) => (
               <div key={message.id}>
                 {message.role === 'assistant' && message.parts.filter((part) => part.type === 'source-url').length > 0 && (
@@ -162,7 +169,20 @@ const ChatWidget = () => {
           </ConversationContent>
           <ConversationScrollButton />
         </Conversation>
-        <PromptInput onSubmit={handleSubmit} className="mt-4" globalDrop multiple>
+        <div className="grid shrink-0 gap-4 pt-4">
+          {suggestions?.length > 0 && (
+            <Suggestions className="px-4">
+              {suggestions.map((suggestion) => (
+                <Suggestion
+                  key={suggestion}
+                  onClick={() => { void sendMessage({ text: suggestion }); }}
+                  suggestion={suggestion}
+                />
+              ))}
+            </Suggestions>
+          )}
+          <div className="w-full px-4 pb-4">
+        <PromptInput onSubmit={handleSubmit} globalDrop multiple>
           <PromptInputHeader>
             <PromptInputAttachmentsDisplay />
           </PromptInputHeader>
@@ -180,12 +200,21 @@ const ChatWidget = () => {
                   <PromptInputActionAddAttachments />
                 </PromptInputActionMenuContent>
               </PromptInputActionMenu>
+              <PromptInputButton
+                  onClick={() => setUseMicrophone(!useMicrophone)}
+                  variant={useMicrophone ? "default" : "ghost"}
+                >
+                  <MicIcon size={16} />
+                  <span className="sr-only">Microphone</span>
+                </PromptInputButton>
+
             </PromptInputTools>
             <PromptInputSubmit disabled={!input && !status} status={status} />
           </PromptInputFooter>
         </PromptInput>
+        </div>
+        </div>
       </div>
-    </div>
   );
 };
 

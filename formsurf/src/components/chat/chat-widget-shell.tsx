@@ -20,16 +20,15 @@ export function ChatWidgetShell({
   children,
 }: ChatWidgetShellProps) {
   return (
-    <aside
-      className="flex h-[600px] flex-col rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950"
-      aria-label="AI chat assistant"
-    >
-      <header className="flex-shrink-0 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+    <div className="flex h-full flex-col">
+      <header className="shrink-0 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
           {title}
         </h2>
       </header>
-      {children}
-    </aside>
+      <div className="flex-1 overflow-hidden">
+        {children}
+      </div>
+    </div>
   );
 }

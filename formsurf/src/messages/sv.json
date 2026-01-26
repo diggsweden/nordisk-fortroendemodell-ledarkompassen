@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Avvisa förslag"
   },
   "chat": {
+    "title": "AI-assistent",
     "chainOfThought": {
       "title": "Tankekedja"
     },
@@ -96,6 +97,13 @@
       "dateMax": "Datum måste vara före {max}",
       "acceptTerms": "Du måste acceptera villkoren"
     }
+  },
+  "navigation": {
+    "availableForms": "Tillgängliga formulär"
+  },
+  "localeSwitcher": {
+    "label": "Byt språk",
+    "locale": "{locale, select, en {English} sv {Svenska} other {Okänt}}"
   },
   "home": {
     "title": "AI-assisterade formulär",
