@@ -13,7 +13,7 @@ import type { SystemModelMessage } from 'ai';
 import { getFormById } from '@/forms';
 import type { Form, AIToolConfiguration } from '@/forms/types';
 import { getSchemaFieldMeta, type FieldMeta } from '@/lib/schemas/types';
-import { tools } from './tools';
+import { tools } from './ToolRegistry';
 import { NotFoundError } from '../errors';
 import type { PromptContext, FieldStateRecord } from './types';
 

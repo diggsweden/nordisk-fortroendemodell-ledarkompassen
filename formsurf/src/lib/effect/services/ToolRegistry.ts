@@ -10,10 +10,37 @@
  */
 
 import { Context, Layer } from 'effect';
+import { InferUITools, ToolSet } from 'ai';
 
-import { tools, type ToolName } from './tools';
+import { editFieldTool } from '@/lib/ai/tools/editField';
+import { highlightFieldTool } from '@/lib/ai/tools/highlightField';
+import { navigateFormTool } from '@/lib/ai/tools/navigateForm';
+import { searchKnowledgeTool } from '@/lib/ai/tools/searchKnowledge';
 import type { AIToolConfiguration } from './types';
-import { ToolSet } from 'ai';
+
+// =============================================================================
+// Tool Registry
+// =============================================================================
+
+/**
+ * All available AI tools.
+ *
+ * This registry is provided to AIService via the ToolRegistry layer.
+ * Forms can enable/disable specific tools via aiConfiguration.tools.
+ */
+export const tools = {
+  editField: editFieldTool,
+  highlightField: highlightFieldTool,
+  navigateForm: navigateFormTool,
+  searchKnowledge: searchKnowledgeTool,
+} satisfies ToolSet;
+
+export type FormSurfTools = InferUITools<typeof tools>;
+
+/**
+ * Tool name type derived from the registry.
+ */
+export type ToolName = keyof typeof tools;
 
 // =============================================================================
 // Tool Registry Service Interface
@@ -75,7 +102,7 @@ function createToolRegistryService(tools: ToolSet): ToolRegistryService {
     getEnabledTools(toolConfigs?: AIToolConfiguration[]) {
       // If no config, return all tools
       if (!toolConfigs || toolConfigs.length === 0) {
-        return Object.keys(tools);
+        return Object.keys(tools) as ToolName[];
       }
 
       // Build enabled tools object
@@ -83,7 +110,7 @@ function createToolRegistryService(tools: ToolSet): ToolRegistryService {
 
       for (const config of toolConfigs) {
         if (config.enabled && config.name in tools) {
-          const toolName = config.name;
+          const toolName = config.name as ToolName;
           enabledTools.push(toolName);
         }
       }

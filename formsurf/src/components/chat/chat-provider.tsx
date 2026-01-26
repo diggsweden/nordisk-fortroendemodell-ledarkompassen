@@ -25,7 +25,7 @@ import { useFieldHandlers } from "@/hooks/use-field-handlers";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
-import type { FormSurfTools } from "@/lib/effect/services/tools";
+import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 
 /** Static transport - created once, reused across renders */
 const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
@@ -121,6 +121,7 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
     ...chat
   } = useChat<FormSurfUIMessage>({
     transport: chatTransport,
+    // eslint-disable-next-line @typescript-eslint/require-await
     async onToolCall({ toolCall }) {
       if (toolCall.dynamic) {
         return;
@@ -138,17 +139,12 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
             // https://github.com/vercel/ai/issues/10995
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
           } = toolCall as any as FormSurfTools["editField"];
-          suggestEdit.current(fieldName, suggestedValue, reasoning);
-          await addToolOutput({
+          
+          // TODO: Should we void the promise? Examples in docs don't await it.
+          void addToolOutput({
             tool: toolCall.toolName,
             toolCallId: toolCall.toolCallId,
-            // errorText: undefined,
-            // state: "output-available",
-            output: {
-              fieldName,
-              suggestedValue,
-              reasoning,
-            }
+            output: suggestEdit.current(fieldName, suggestedValue, reasoning),
           });
           break;
         }
@@ -156,13 +152,10 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
         case "highlightField": {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { input: { fieldName } } = toolCall as any as FormSurfTools["highlightField"];
-          highlightField.current(fieldName);
-          await addToolOutput({
+          void addToolOutput({
             tool: toolCall.toolName,
             toolCallId: toolCall.toolCallId,
-            // errorText: undefined,
-            // state: "output-available",
-            output: { fieldName },
+            output: highlightField.current(fieldName),
           });
           break;
         }
@@ -170,17 +163,11 @@ export function ChatProvider({ formId, locale, children }: ChatProviderProps) {
         case "navigateForm": {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { input: { direction, step } } = toolCall as any as FormSurfTools["navigateForm"];
-          if (direction === "goto") {
-            navigateForm.current("goto", step);
-          } else {
-            navigateForm.current(direction === "next" ? "next" : "previous");
-          }
-          await addToolOutput({
+          const output = direction === "goto" ? navigateForm.current("goto", step) : navigateForm.current(direction === "next" ? "next" : "previous")
+          void addToolOutput({
             tool: toolCall.toolName,
             toolCallId: toolCall.toolCallId,
-            // errorText: undefined,
-            // state: "output-available",
-            output: { direction, step },
+            output,
           });
           break;
         }
