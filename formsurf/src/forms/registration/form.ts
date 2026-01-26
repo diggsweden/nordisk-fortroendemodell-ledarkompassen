@@ -38,4 +38,16 @@ Use highlightField to draw attention, editField to suggest corrections.`,
     en: () => import('./messages/en.json'),
     sv: () => import('./messages/sv.json'),
   },
+  suggestions: {
+    en: [
+      'What is the minimum password length?',
+      'Can I use a company email address?',
+      'How do I reset my password?',
+    ],
+    sv: [
+      'Vad är minsta längd för lösenord?',
+      'Kan jag använda företags-e-postadress?',
+      'Hur gör jag för att återställa mitt lösenord?',
+    ],
+  },
 };

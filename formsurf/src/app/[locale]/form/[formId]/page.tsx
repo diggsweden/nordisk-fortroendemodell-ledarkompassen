@@ -17,6 +17,8 @@ import { createFormTranslator } from "@/i18n/translator";
 import { prepareFieldConfigs } from "@/lib/form-utils";
 
 import { submitForm } from "./actions";
+import { Form } from "@/forms/types";
+import { SupportedLocale } from "@/i18n/routing";
 
 type Props = {
   params: Promise<{ locale: string; formId: string }>;
@@ -52,6 +54,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+function getFormSuggestions(form: Form, locale: string) {
+  if (form.suggestions && locale in form.suggestions) {
+    const suggestions = form.suggestions[locale as SupportedLocale];
+    if (suggestions?.length) {
+      return suggestions;
+    }
+  }
+  return undefined;
+}
+
 export default async function FormPage({ params }: Props) {
   const { locale, formId } = await params;
   const form = getFormById(formId, locale);
@@ -75,6 +87,7 @@ export default async function FormPage({ params }: Props) {
       formId={form.id}
       locale={locale}
       submitAction={submitForm.bind(null, form.id)}
+      suggestions={getFormSuggestions(form, locale)}
     >
       <div className="flex flex-col lg:flex-row h-screen bg-zinc-50 dark:bg-black">
         {/* Form section - scrollable */}

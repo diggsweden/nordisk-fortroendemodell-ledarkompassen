@@ -103,6 +103,11 @@ export type Form<
    * Supported locales for this form are inferred from the keys present.
    */
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
+  /**
+   * Suggested prompts for the AI chat, keyed by locale.
+   * Common questions users might ask about this form.
+   */
+  suggestions?: Partial<Record<SupportedLocale, string[]>>;
 };
 
 /**

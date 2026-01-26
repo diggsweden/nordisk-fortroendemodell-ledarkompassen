@@ -44,6 +44,7 @@ type FormContextProvidersProps = {
   locale: string;
   submitAction: (prevState: ActionState, data: FormData) => Promise<ActionState>;
   children: ReactNode;
+  suggestions?: string[];
 };
 
 const initialState: ActionState = { success: false };
@@ -52,6 +53,7 @@ export function FormContextProviders({
   formId,
   locale,
   submitAction,
+  suggestions,
   children,
 }: FormContextProvidersProps) {
   const { runAction, state, isPending, form, formRef } =
@@ -64,7 +66,7 @@ export function FormContextProviders({
     <FormActionStateContext.Provider value={{ formRef, form, runAction, state, isPending }}>
       <FormProvider {...form}>
         <FieldHandlersProvider>
-          <ChatProvider formId={formId} locale={locale}>
+          <ChatProvider formId={formId} locale={locale} suggestions={suggestions}>
             {children}
           </ChatProvider>
         </FieldHandlersProvider>

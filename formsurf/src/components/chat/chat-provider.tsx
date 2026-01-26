@@ -43,6 +43,8 @@ type ChatProviderProps = {
   locale: string;
   /** Children components */
   children: ReactNode;
+  /** Suggestions to display in the chat widget */
+  suggestions?: string[];
 };
 
 /**
