@@ -2,20 +2,22 @@
  * POST /api/chat - AI-assisted form interactions with streaming responses.
  */
 
-import { Effect, Layer, Tracer } from 'effect';
+import { Effect, Tracer } from 'effect';
 import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
-import { convertToModelMessages, UIMessage } from "ai";
-import { FormService, AIService, AppLayer } from '@/lib/effect/services';
-import { TracingLayer } from '@/lib/effect/tracing';
+import { convertToModelMessages, type UIMessage } from "ai";
+import { appRuntime } from '@/lib/effect/runtime';
 import {
   NotFoundError,
   AIError,
   ValidationError,
   SchemaError,
 } from '@/lib/effect/errors';
+import { FormService } from '@/lib/effect/services/FormService';
+import { AIService } from '@/lib/effect/services/AIService';
 import { FieldStateSchema } from '@/lib/schemas/field-state';
-import { FormSurfUIMessage } from '@/lib/ai/types';
+import type { FormSurfUIMessage } from '@/lib/ai/types';
+import { getKnowledgeCollection } from '@/forms/types';
 
 // For tool approval flows, we accept all messages (more permissive schema)
 const messageSchema = z.object({
@@ -34,8 +36,6 @@ const ChatRequestSchema = z.object({
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
-
-const AppLayerWithTracing = Layer.mergeAll(AppLayer, TracingLayer);
 
 const parseRequestBody = (
   request: Request
@@ -107,8 +107,10 @@ function requestHandler(request: Request) {
       messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,
+      context: { knowledgeCollection: getKnowledgeCollection(form.id) },
     }).pipe(Effect.withSpan('chat.streamAI'));
 
+    yield* Effect.logInfo(streamResult.sources)
     yield* Effect.logInfo('Chat response streaming started');
 
     return streamResult.toUIMessageStreamResponse<FormSurfUIMessage>();
@@ -178,7 +180,7 @@ export async function POST(request: Request): Promise<Response> {
   const handler = requestHandler(request);
 
   const spanContext = trace.getActiveSpan()?.spanContext();
-  const withContext = spanContext
+  const program = spanContext
     ? handler.pipe(
         Effect.withParentSpan(
           Tracer.externalSpan({
@@ -190,9 +192,7 @@ export async function POST(request: Request): Promise<Response> {
       )
     : handler;
 
-  const program = withContext.pipe(Effect.provide(AppLayerWithTracing));
-
-  return Effect.runPromise(program);
+  return appRuntime.runPromise(program);
 }
 
 export const dynamic = 'force-dynamic';

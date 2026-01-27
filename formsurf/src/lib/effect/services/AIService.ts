@@ -18,8 +18,8 @@ import { Effect } from 'effect';
 import { smoothStream, streamText } from 'ai';
 
 import { AIError } from '../errors';
-import { OpenAiProvider } from './OpenAiProvider';
-import { ToolRegistry } from './ToolRegistry';
+import { OpenAiProvider, OpenAiProviderLayer } from './OpenAiProvider';
+import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
 import type { StreamChatParams } from './types';
 
 // =============================================================================
@@ -48,6 +48,7 @@ import type { StreamChatParams } from './types';
  */
 export class AIService extends Effect.Service<AIService>()('AIService', {
   accessors: true,
+  dependencies: [OpenAiProviderLayer, ToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* OpenAiProvider;
@@ -78,6 +79,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
               activeTools,
               experimental_transform: smoothStream({ chunking: "word" }),
               tools,
+              experimental_context: params.context,
             });
           },
           catch: (cause) =>

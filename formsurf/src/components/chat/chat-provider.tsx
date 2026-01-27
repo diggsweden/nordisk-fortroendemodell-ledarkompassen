@@ -13,9 +13,9 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { useChat, type UIMessage } from "@ai-sdk/react";
+import { useChat } from "@ai-sdk/react";
 import {
-  ChatRequestOptions,
+  type ChatRequestOptions,
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";

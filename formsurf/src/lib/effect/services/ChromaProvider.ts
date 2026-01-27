@@ -1,44 +1,23 @@
 /**
  * ChromaDB provider service.
  *
- * INTERNAL MODULE - Provided to FormKnowledgeService via Layer.provide.
+ * Provides a configured ChromaDB client and embedding function.
  *
- * This module provides a configured ChromaDB client and embedding function.
- * It does not contain business logic — just client instantiation with
- * config validation.
+ * Dependencies:
+ * - EmbeddingProvider: For vector embeddings
  *
- * Configuration is read from environment variables using Effect's Config module:
- *
+ * Configuration is read from environment variables:
  * - CHROMA_HOST (optional) - ChromaDB hostname, defaults to localhost
  * - CHROMA_PORT (optional) - ChromaDB port, defaults to 8000
  * - CHROMA_SSL (optional) - Use HTTPS if 'true', defaults to false
  * - CHROMA_AUTH_TOKEN (optional) - Bearer token for authentication
  */
 
-import { Config, Context, Effect, Layer, Redacted } from 'effect';
+import { Config, Effect, Redacted } from 'effect';
 import { ChromaClient } from 'chromadb';
 import type { EmbeddingFunction } from 'chromadb';
 
 import { EmbeddingProvider, OpenAiEmbeddingLayer } from './EmbeddingProvider';
-
-// =============================================================================
-// ChromaProvider Context Tag
-// =============================================================================
-
-/**
- * Context tag for the configured ChromaDB client.
- *
- * This is an internal service - consumers should use FormKnowledgeService instead.
- * The client is created with configuration from environment variables
- * and injected into services via Effect's dependency injection.
- */
-export class ChromaProvider extends Context.Tag('ChromaProvider')<
-  ChromaProvider,
-  {
-    readonly client: ChromaClient;
-    readonly embeddingFunction: EmbeddingFunction;
-  }
->() {}
 
 // =============================================================================
 // Configuration
@@ -52,37 +31,18 @@ const ChromaConfig = Config.all({
 });
 
 // =============================================================================
-// ChromaProvider Layer
+// ChromaProvider Service
 // =============================================================================
 
 /**
- * Layer that creates the ChromaDB client from Effect Config.
+ * Service providing configured ChromaDB client and embedding function.
  *
- * Requires EmbeddingProvider to be provided via Layer.provide.
- *
- * Reads configuration from environment variables:
- * - CHROMA_HOST (optional, defaults to localhost)
- * - CHROMA_PORT (optional, defaults to 8000)
- * - CHROMA_SSL (optional, defaults to false)
- * - CHROMA_AUTH_TOKEN (optional, for bearer token auth)
- *
- * @example Usage with default OpenAI embeddings
- * ```typescript
- * const ChromaProviderLayer = ChromaProviderLive.pipe(
- *   Layer.provide(OpenAiEmbeddingLayer)
- * );
- * ```
- *
- * @example Usage with custom embedding provider
- * ```typescript
- * const CustomChromaLayer = ChromaProviderLive.pipe(
- *   Layer.provide(CohereEmbeddingLayer)
- * );
- * ```
+ * Dependencies:
+ * - EmbeddingProvider: For vector embeddings (OpenAI, Cohere, etc.)
  */
-export const ChromaProviderLive = Layer.effect(
-  ChromaProvider,
-  Effect.gen(function* () {
+export class ChromaProvider extends Effect.Service<ChromaProvider>()('ChromaProvider', {
+  dependencies: [OpenAiEmbeddingLayer],
+  effect: Effect.gen(function* () {
     // Read config
     const config = yield* ChromaConfig;
     const protocol = config.ssl ? 'https' : 'http';
@@ -94,31 +54,18 @@ export const ChromaProviderLive = Layer.effect(
       : undefined;
 
     // Dependency injection: get embedding function from context
-    const embeddingFunction = yield* EmbeddingProvider;
+    const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
 
     // Initialize client
     const client = new ChromaClient({
       ssl: config.ssl,
       host: config.host,
       port: config.port,
-      auth
-     });
+      auth,
+    });
 
     yield* Effect.log(`ChromaProvider: ${chromaUrl}`);
 
     return { client, embeddingFunction };
-  })
-);
-
-// =============================================================================
-// Composed Layer (with default OpenAI embeddings)
-// =============================================================================
-
-/**
- * ChromaProvider layer with default OpenAI embeddings.
- *
- * Use ChromaProviderLive directly if you need a custom embedding provider.
- */
-export const ChromaProviderLayer = ChromaProviderLive.pipe(
-  Layer.provide(OpenAiEmbeddingLayer)
-);
+  }),
+}) {}

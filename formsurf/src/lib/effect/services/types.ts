@@ -47,6 +47,8 @@ export type StreamChatParams = {
   aiConfig: AIConfiguration;
   /** Optional model ID override (defaults to gpt-4o-mini) */
   modelId?: string;
+  /** Context for the AI service */
+  context?: Record<string, string>;
 };
 
 // Re-export types that are commonly used with services

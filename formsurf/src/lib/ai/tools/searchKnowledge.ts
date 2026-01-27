@@ -11,10 +11,8 @@ import { z } from 'zod';
 import { tool } from 'ai';
 import { Effect } from 'effect';
 
-import {
-  FormKnowledgeService,
-  FormKnowledgeServiceLayer,
-} from '@/lib/effect/services/FormKnowledgeService';
+import { FormKnowledgeService } from '@/lib/effect/services/FormKnowledgeService';
+import { toolRuntime } from '@/lib/effect/toolRuntime';
 
 // =============================================================================
 // Tool Schema
@@ -22,13 +20,22 @@ import {
 
 const searchKnowledgeSchema = z.object({
   query: z.string().describe('Search query for the knowledge base'),
-  collection: z.string().describe('Name of the knowledge collection to search'),
-  maxResults: z.number().optional().default(3).describe('Maximum results to return (1-10)'),
 });
 
 // =============================================================================
 // Tool Definition
 // =============================================================================
+
+const contextSchema = z.object({
+  knowledgeCollection: z.string().describe('Name of the knowledge collection to search'),
+});
+
+const outputSchema = z.object({
+  sources: z.array(z.any()),
+  documents: z.array(z.object({
+    content: z.string().describe('Content of the document'),
+  })),
+});
 
 /**
  * Tool for searching the ChromaDB knowledge base (RAG).
@@ -41,28 +48,29 @@ const searchKnowledgeSchema = z.object({
  */
 export const searchKnowledgeTool = tool({
   description:
-    'Search the knowledge base for relevant information to help the user. ' +
-    'Use the collection specified in your instructions.',
+    'Search the knowledge base for relevant information to help the user.',
   inputSchema: searchKnowledgeSchema,
-  execute: async (input) => {
+  outputSchema: outputSchema,
+  execute: async (input, { experimental_context: context }) => {
     const program = Effect.gen(function* () {
+      const parsedContext = yield* Effect.try(() => contextSchema.parse(context));
       const fk = yield* FormKnowledgeService;
 
       const result = yield* fk.searchKnowledge({
         query: input.query,
-        collection: input.collection,
-        maxResults: input.maxResults,
+        maxResults: 3,
+        collection: parsedContext.knowledgeCollection,
       });
 
       return {
-        action: 'knowledgeResult' as const,
-        query: result.query,
-        collection: result.collection,
         documents: result.documents,
-        message:
-          result.documents.length > 0
-            ? `Found ${String(result.documents.length)} relevant document(s)`
-            : 'No relevant documents found',
+        sources: result.documents.filter((document) => document.url).map((document, i) => ({
+          type: 'source',
+          sourceType: 'url',
+          id: `source-${i.toString()}`,
+          url: document.url,
+          title: document.title,
+        })),
       };
     });
 
@@ -72,13 +80,11 @@ export const searchKnowledgeTool = tool({
         Effect.succeed({
           action: 'knowledgeResult' as const,
           query: input.query,
-          collection: input.collection,
           documents: [] as const,
           error: '_tag' in error ? error._tag : 'Knowledge base is temporarily unavailable',
         })
       ),
-      Effect.provide(FormKnowledgeServiceLayer),
-      Effect.runPromise
+      toolRuntime.runPromise
     );
   },
 });

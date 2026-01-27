@@ -20,10 +20,7 @@ import { NodeRuntime } from '@effect/platform-node';
 import { Console, Effect } from 'effect';
 
 import { ChromaConnectionError, IngestionError } from '../src/lib/effect/errors';
-import {
-  FormKnowledgeService,
-  FormKnowledgeServiceLayer,
-} from '../src/lib/effect/services/FormKnowledgeService';
+import { FormKnowledgeService } from '../src/lib/effect/services/FormKnowledgeService';
 
 // =============================================================================
 // Main Program
@@ -54,6 +51,6 @@ const main = Effect.gen(function* () {
 // =============================================================================
 
 main.pipe(
-  Effect.provide(FormKnowledgeServiceLayer),
+  Effect.provide(FormKnowledgeService.Default),
   NodeRuntime.runMain
 );

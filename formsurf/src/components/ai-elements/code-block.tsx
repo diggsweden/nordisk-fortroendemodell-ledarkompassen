@@ -205,8 +205,8 @@ export function highlightCode(
 
       const tokenized: TokenizedCode = {
         tokens: result.tokens,
-        fg: result.fg,
-        bg: result.bg,
+        fg: result.fg ?? "inherit",
+        bg: result.bg ?? "transparent",
       };
 
       // Cache the result
@@ -221,7 +221,7 @@ export function highlightCode(
         subscribers.delete(tokensCacheKey);
       }
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.error("Failed to highlight code:", error);
       subscribers.delete(tokensCacheKey);
     });
@@ -296,6 +296,7 @@ const CodeBlockBody = memo(
     prevProps.showLineNumbers === nextProps.showLineNumbers &&
     prevProps.className === nextProps.className
 );
+CodeBlockBody.displayName = "CodeBlockBody";
 
 export const CodeBlockContainer = ({
   className,

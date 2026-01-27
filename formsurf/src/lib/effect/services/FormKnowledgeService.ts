@@ -13,7 +13,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { Context, Effect, Layer } from 'effect';
+import { Effect } from 'effect';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import matter from 'gray-matter';
 import type { Metadata, Where } from 'chromadb';
@@ -27,7 +27,7 @@ import {
   ChromaQueryError,
   ChromaIngestError,
 } from '../errors';
-import { ChromaProvider, ChromaProviderLayer } from './ChromaProvider';
+import { ChromaProvider } from './ChromaProvider';
 
 // =============================================================================
 // Configuration
@@ -44,22 +44,18 @@ const textSplitter = new RecursiveCharacterTextSplitter();
 /**
  * Metadata stored with each knowledge document chunk.
  */
-export interface KnowledgeMetadata extends Metadata {
-  /** Form ID this knowledge belongs to */
-  readonly form_id: string;
-  /** Source file path */
-  readonly source: string;
-  /** Source filename */
-  readonly filename: string;
-  /** Document title (from frontmatter, first heading, or filename) */
-  readonly title: string;
-  /** External url to source document (from frontmatter) */
-  readonly url: string | null;
-  /** Chunk index within the document */
-  readonly chunk_index: string;
-  /** Total number of chunks in the document */
-  readonly total_chunks: string;
-}
+
+export type KnowledgeMetadata = Metadata & {
+    /** Chunk index within the document */
+    readonly chunk_index: string;
+    /** Total number of chunks in the document */
+    readonly total_chunks: string;  
+    /** Document title (from frontmatter, first heading, or filename) */
+    readonly title: string;
+} & (
+  | { url: string; }
+  | { url?: never; }
+)
 
 /**
  * Frontmatter fields supported in knowledge markdown files.
@@ -102,10 +98,9 @@ export interface SearchResult {
   readonly query: string;
   readonly collection: string;
   readonly documents: ReadonlyArray<{
-    readonly content: string | null;
-    readonly source?: string;
+    readonly content: string;
     readonly title?: string;
-    readonly link?: string;
+    readonly url?: string;
     readonly relevance?: number;
   }>;
 }
@@ -129,53 +124,6 @@ export interface IngestSummary {
   readonly results: ReadonlyArray<IngestResult | { formId: string; error: string }>;
 }
 
-// =============================================================================
-// Service Interface
-// =============================================================================
-
-export interface FormKnowledgeServiceImpl {
-  /**
-   * Get knowledge files for a form.
-   */
-  readonly getKnowledgeFiles: (
-    formId: string
-  ) => Effect.Effect<KnowledgeFile[], NotFoundError>;
-
-  /**
-   * Ingest knowledge for a single form.
-   *
-   * Handles text splitting, upserting, and orphan cleanup.
-   */
-  readonly ingestFormKnowledge: (
-    formId: string
-  ) => Effect.Effect<IngestResult, NotFoundError | ChromaConnectionError | ChromaIngestError>;
-
-  /**
-   * Ingest knowledge for all registered forms.
-   */
-  readonly ingestAllForms: () => Effect.Effect<IngestSummary>;
-
-  /**
-   * Search the knowledge base.
-   */
-  readonly searchKnowledge: (
-    params: SearchKnowledgeParams
-  ) => Effect.Effect<SearchResult, ChromaConnectionError | ChromaQueryError>;
-
-  /**
-   * Check if ChromaDB is healthy.
-   */
-  readonly checkHealth: () => Effect.Effect<boolean>;
-}
-
-// =============================================================================
-// FormKnowledgeService Context Tag
-// =============================================================================
-
-export class FormKnowledgeService extends Context.Tag('FormKnowledgeService')<
-  FormKnowledgeService,
-  FormKnowledgeServiceImpl
->() {}
 
 // =============================================================================
 // Helper Functions
@@ -297,17 +245,20 @@ function loadKnowledgeFilesSync(formId: string, dirName: string): KnowledgeFile[
 }
 
 // =============================================================================
-// FormKnowledgeService Layer
+// FormKnowledgeService
 // =============================================================================
 
+const MIN_RELEVANCE = 0.3;
+
 /**
- * Layer that creates FormKnowledgeService.
+ * Service for RAG knowledge base operations.
  *
- * Requires ChromaProvider to be provided via Layer.provide.
+ * Dependencies:
+ * - ChromaProvider: For ChromaDB client and embeddings
  */
-export const FormKnowledgeServiceLive = Layer.effect(
-  FormKnowledgeService,
-  Effect.gen(function* () {
+export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()('FormKnowledgeService', {
+  dependencies: [ChromaProvider.Default],
+  effect: Effect.gen(function* () {
     const { client, embeddingFunction } = yield* ChromaProvider;
 
     // =========================================================================
@@ -366,15 +317,11 @@ export const FormKnowledgeServiceLive = Layer.effect(
           for (let i = 0; i < chunks.length; i++) {
             ids.push(`${hashString(file.filePath)}-${String(i)}`);
             documents.push(chunks[i]);
-            // @ts-expect-error - ChromaDB doesn't accept null/undefined.
             metadatas.push({
-              form_id: formId,
-              source: file.filePath,
-              filename: file.filename,
               title: file.title,
               chunk_index: String(i),
               total_chunks: String(chunks.length),
-              ...(file.url !== null && { url: file.url }),
+              ...(file.url && { url: file.url }),
             });
           }
 
@@ -489,22 +436,23 @@ export const FormKnowledgeServiceLive = Layer.effect(
           const metadata = metadatas[i];
           const distance = distances[i];
           return {
-            content: doc,
-            source: metadata?.source ?? undefined,
+            content: doc ?? "",
             title: metadata?.title ?? undefined,
             url: metadata?.url ?? undefined,
             relevance: distance != null ? 1 - distance : undefined,
           };
         });
 
+        const relevantDocuments = documents.filter((document) => document.relevance != null && document.relevance >= MIN_RELEVANCE);
+
         yield* Effect.log(
-          `FormKnowledgeService: found ${String(documents.length)} results for "${params.query.slice(0, 50)}..."`
+          `FormKnowledgeService: found ${String(relevantDocuments.length)} results for "${params.query.slice(0, 50)}..."`
         );
 
         return {
           query: params.query,
           collection: params.collection,
-          documents,
+          documents: relevantDocuments,
         };
       }).pipe(
         Effect.withSpan('formKnowledge.searchKnowledge', {
@@ -534,16 +482,5 @@ export const FormKnowledgeServiceLive = Layer.effect(
       searchKnowledge,
       checkHealth,
     };
-  })
-);
-
-// =============================================================================
-// Composed Layer (with ChromaProvider)
-// =============================================================================
-
-/**
- * FormKnowledgeService layer with default ChromaProvider (OpenAI embeddings).
- */
-export const FormKnowledgeServiceLayer = FormKnowledgeServiceLive.pipe(
-  Layer.provide(ChromaProviderLayer)
-);
+  }),
+}) {}

@@ -92,6 +92,8 @@ const ChatWidget = () => {
     });
     setInput("");
   };
+
+  console.log(messages, "Messages!");
   return (
     <div className="relative flex size-full flex-col divide-y overflow-hidden">
       <Conversation>
