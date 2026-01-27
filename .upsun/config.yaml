@@ -11,7 +11,7 @@ applications:
   # Next.js Frontend Application
   # =============================================================================
   frontend:
-    type: "nodejs:22"
+    type: "nodejs:24"
     source:
       root: "formsurf"
     
@@ -37,11 +37,40 @@ applications:
     # Enable internal networking to ChromaDB
     relationships:
       chroma: "chroma:http"
-    
+
+  chroma:
+    type: "python:3.12"
+    container_profile: HIGH_MEMORY
+    source:
+      root: "chroma"
+    dependencies:
+      python3:
+        uv: "*"
+
+    hooks:
+      build: |
+        uv init
+        uv add chromadb        
+
+    web:
+      commands:
+        start: "uv run --no-sync chroma run --host 0.0.0.0 --port $PORT --path /app/.db"
+
+    mounts:
+      ".db":
+        source: "storage"
+        source_path: "db"
+      ".chroma":
+        source: "storage"
+        source_path: "chroma"
+
     variables:
       env:
-        CHROMA_URL: "http://chroma.internal:8000"
-        NODE_ENV: "production"
+        uv_CACHE_DIR: "/tmp/uv-cache"
+        PYTHONPATH: "."
+        CHROMA_SEGMENT_CACHE_POLICY: "LRU"
+        CHROMA_MEMORY_LIMIT_BYTES: 10000000000  # ~10GB
+
 
 # =============================================================================
 # Services
