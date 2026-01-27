@@ -1,3 +1,8 @@
+---
+title: Frequently Asked Questions
+url: https://example.com/help/registration-faq
+---
+
 # Frequently Asked Questions
 
 ## Account Creation

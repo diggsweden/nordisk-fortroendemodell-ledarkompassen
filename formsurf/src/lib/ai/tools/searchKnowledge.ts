@@ -4,13 +4,17 @@
  * Allows the AI to search the ChromaDB knowledge base (RAG) for
  * contextual information to help users fill out forms.
  *
- * Uses the chromadb client directly with OpenAI embeddings.
+ * Uses FormKnowledgeService with Effect for error handling and tracing.
  */
 
 import { z } from 'zod';
 import { tool } from 'ai';
+import { Effect } from 'effect';
 
-import { getCollection } from '@/lib/chroma/client';
+import {
+  FormKnowledgeService,
+  FormKnowledgeServiceLayer,
+} from '@/lib/effect/services/FormKnowledgeService';
 
 // =============================================================================
 // Tool Schema
@@ -31,6 +35,9 @@ const searchKnowledgeSchema = z.object({
  *
  * This tool is executed server-side during AI streaming.
  * It queries ChromaDB for relevant documents based on semantic similarity.
+ *
+ * Uses Effect internally for error handling, tracing, and logging.
+ * Errors are caught and returned as graceful fallbacks.
  */
 export const searchKnowledgeTool = tool({
   description:
@@ -38,48 +45,40 @@ export const searchKnowledgeTool = tool({
     'Use the collection specified in your instructions.',
   inputSchema: searchKnowledgeSchema,
   execute: async (input) => {
-    try {
-      const collection = await getCollection(input.collection);
-      
-      const results = await collection.query({
-        queryTexts: [input.query],
-        nResults: Math.min(input.maxResults ?? 3, 10),
+    const program = Effect.gen(function* () {
+      const fk = yield* FormKnowledgeService;
+
+      const result = yield* fk.searchKnowledge({
+        query: input.query,
+        collection: input.collection,
+        maxResults: input.maxResults,
       });
 
-      // Transform results into AI-friendly format
-      const documents = (results.documents[0] ?? []).map((doc, i) => ({
-        content: doc,
-        source: results.metadatas?.[0]?.[i]?.source as string | undefined,
-        title: results.metadatas?.[0]?.[i]?.title as string | undefined,
-        relevance: results.distances?.[0]?.[i] 
-          ? 1 - (results.distances[0][i] ?? 0) 
-          : undefined,
-      }));
-
       return {
         action: 'knowledgeResult' as const,
-        query: input.query,
-        collection: input.collection,
-        documents,
+        query: result.query,
+        collection: result.collection,
+        documents: result.documents,
         message:
-          documents.length > 0
-            ? `Found ${documents.length} relevant document(s)`
+          result.documents.length > 0
+            ? `Found ${String(result.documents.length)} relevant document(s)`
             : 'No relevant documents found',
       };
-    } catch (error) {
-      console.error('ChromaDB query error:', error);
+    });
 
-      // Graceful fallback
-      return {
-        action: 'knowledgeResult' as const,
-        query: input.query,
-        collection: input.collection,
-        documents: [],
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Knowledge base is temporarily unavailable',
-      };
-    }
+    return program.pipe(
+      // Graceful fallback on any error
+      Effect.catchAll((error) =>
+        Effect.succeed({
+          action: 'knowledgeResult' as const,
+          query: input.query,
+          collection: input.collection,
+          documents: [] as const,
+          error: '_tag' in error ? error._tag : 'Knowledge base is temporarily unavailable',
+        })
+      ),
+      Effect.provide(FormKnowledgeServiceLayer),
+      Effect.runPromise
+    );
   },
 });
