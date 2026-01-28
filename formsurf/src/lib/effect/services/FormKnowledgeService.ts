@@ -46,6 +46,7 @@ const textSplitter = new RecursiveCharacterTextSplitter();
  */
 
 export type KnowledgeMetadata = Metadata & {
+    readonly filename: string;
     /** Chunk index within the document */
     readonly chunk_index: string;
     /** Total number of chunks in the document */
@@ -317,17 +318,18 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           for (let i = 0; i < chunks.length; i++) {
             ids.push(`${hashString(file.filePath)}-${String(i)}`);
             documents.push(chunks[i]);
-            metadatas.push({
-              title: file.title,
-              chunk_index: String(i),
-              total_chunks: String(chunks.length),
-              ...(file.url && { url: file.url }),
-            });
+          metadatas.push({
+            filename: file.filename,
+            title: file.title,
+            chunk_index: String(i),
+            total_chunks: String(chunks.length),
+            ...(file.url && { url: file.url }),
+          });
           }
 
           // Delete existing chunks for this source file (orphan cleanup)
           yield* Effect.tryPromise({
-            try: () => collection.delete({ where: { source: file.filePath } as Where }),
+            try: () => collection.delete({ where: { filename: file.filename } }),
             catch: (cause) => new ChromaIngestError({
               collection: collectionName,
               documentCount: chunks.length,
@@ -443,7 +445,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           };
         });
 
-        const relevantDocuments = documents.filter((document) => document.relevance != null && document.relevance >= MIN_RELEVANCE);
+        const relevantDocuments = documents.filter((document) => document.relevance !== undefined && document.relevance >= MIN_RELEVANCE);
 
         yield* Effect.log(
           `FormKnowledgeService: found ${String(relevantDocuments.length)} results for "${params.query.slice(0, 50)}..."`

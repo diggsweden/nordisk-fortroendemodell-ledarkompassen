@@ -31,7 +31,6 @@ const contextSchema = z.object({
 });
 
 const outputSchema = z.object({
-  sources: z.array(z.any()),
   documents: z.array(z.object({
     content: z.string().describe('Content of the document'),
   })),
@@ -48,7 +47,7 @@ const outputSchema = z.object({
  */
 export const searchKnowledgeTool = tool({
   description:
-    'Search the knowledge base for relevant information to help the user.',
+    "Search the knowledge base for relevant information to help the user.",
   inputSchema: searchKnowledgeSchema,
   outputSchema: outputSchema,
   execute: async (input, { experimental_context: context }) => {
@@ -64,13 +63,6 @@ export const searchKnowledgeTool = tool({
 
       return {
         documents: result.documents,
-        sources: result.documents.filter((document) => document.url).map((document, i) => ({
-          type: 'source',
-          sourceType: 'url',
-          id: `source-${i.toString()}`,
-          url: document.url,
-          title: document.title,
-        })),
       };
     });
 

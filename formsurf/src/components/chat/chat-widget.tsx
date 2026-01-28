@@ -38,12 +38,6 @@ import {
 import { useState } from "react";
 import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
 import {
-  Source,
-  Sources,
-  SourcesContent,
-  SourcesTrigger,
-} from "@/components/ai-elements/sources";
-import {
   Reasoning,
   ReasoningContent,
   ReasoningTrigger,
@@ -51,6 +45,8 @@ import {
 import { useFormChat } from "./chat-provider";
 import { ThinkingMessage } from "./thinking-message";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
+import { Tool, ToolHeader } from "../ai-elements/tool";
+import { useTranslations } from "next-intl";
 
 const PromptInputAttachmentsDisplay = () => {
   const attachments = usePromptInputAttachments();
@@ -77,6 +73,7 @@ const PromptInputAttachmentsDisplay = () => {
 
 const ChatWidget = () => {
   const [input, setInput] = useState("");
+  const tTools = useTranslations("chat.tools");
   const [useMicrophone, setUseMicrophone] = useState(false);
   const { messages, sendMessage, status, regenerate, suggestions } =
     useFormChat();
@@ -93,7 +90,6 @@ const ChatWidget = () => {
     setInput("");
   };
 
-  console.log(messages, "Messages!");
   return (
     <div className="relative flex size-full flex-col divide-y overflow-hidden">
       <Conversation>
@@ -101,32 +97,21 @@ const ChatWidget = () => {
           {messages.length === 0 && <ConversationEmptyState />}
           {messages.map((message) => (
             <div key={message.id}>
-              {message.role === "assistant" &&
-                message.parts.filter((part) => part.type === "source-url")
-                  .length > 0 && (
-                  <Sources>
-                    <SourcesTrigger
-                      count={
-                        message.parts.filter(
-                          (part) => part.type === "source-url",
-                        ).length
-                      }
-                    />
-                    {message.parts
-                      .filter((part) => part.type === "source-url")
-                      .map((part, i) => (
-                        <SourcesContent key={`${message.id}-${i.toString()}`}>
-                          <Source
-                            key={`${message.id}-${i.toString()}`}
-                            href={part.url}
-                            title={part.url}
-                          />
-                        </SourcesContent>
-                      ))}
-                  </Sources>
-                )}
               {message.parts.map((part, i) => {
                 switch (part.type) {
+                  case "tool-searchKnowledge":
+                  case "tool-editField":
+                  case "tool-highlightField":
+                  case "tool-navigateForm":
+                    return (
+                      <Tool>
+                        <ToolHeader
+                          title={tTools(part.type.slice(5))}
+                          type={part.type}
+                          state={part.state}
+                        />
+                      </Tool>
+                    )
                   case "text":
                     return (
                       <Message

@@ -20,7 +20,7 @@ import { smoothStream, streamText } from 'ai';
 import { AIError } from '../errors';
 import { OpenAiProvider, OpenAiProviderLayer } from './OpenAiProvider';
 import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
-import type { StreamChatParams } from './types';
+import type { StreamTextParams } from './types';
 
 // =============================================================================
 // AI Service
@@ -38,7 +38,7 @@ import type { StreamChatParams } from './types';
  *
  * @example
  * ```typescript
- * const stream = yield* AIService.streamChat({
+ * const stream = yield* AIService.streamText({
  *   messages,
  *   systemPrompt,
  *   aiConfig: form.aiConfiguration,
@@ -64,7 +64,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
        * @param params - Chat streaming parameters
        * @returns Effect that yields a StreamTextResult or fails with AIError
        */
-      streamChat: (params: StreamChatParams) =>
+      streamText: (params: StreamTextParams) =>
         Effect.try({
           try: () => {
             // Get enabled tools from registry based on form's AI configuration

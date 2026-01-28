@@ -103,17 +103,14 @@ function requestHandler(request: Request) {
       }),
     });
 
-    const streamResult = yield* AIService.streamChat({
+    const result = yield* AIService.streamText({
       messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,
       context: { knowledgeCollection: getKnowledgeCollection(form.id) },
     }).pipe(Effect.withSpan('chat.streamAI'));
 
-    yield* Effect.logInfo(streamResult.sources)
-    yield* Effect.logInfo('Chat response streaming started');
-
-    return streamResult.toUIMessageStreamResponse<FormSurfUIMessage>();
+    return result.toUIMessageStreamResponse<FormSurfUIMessage>();
   }).pipe(
     Effect.withSpan('chat.request', {
       attributes: { method: 'POST', path: '/api/chat' },

@@ -42,6 +42,12 @@
       "thoughtForFewSeconds": "Thought for a few seconds",
       "thoughtForSeconds": "Thought for {duration} seconds"
     },
+    "tools": {
+      "editField": "Edit Field",
+      "highlightField": "Highlight Field",
+      "navigateForm": "Navigate Form",
+      "searchKnowledge": "Search Knowledge"
+    },
     "tool": {
       "statusPending": "Pending",
       "statusRunning": "Running",
