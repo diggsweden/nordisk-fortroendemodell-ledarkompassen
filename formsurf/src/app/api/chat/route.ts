@@ -5,7 +5,7 @@
 import { Effect, Tracer } from 'effect';
 import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
-import { convertToModelMessages, type UIMessage } from "ai";
+import { convertToModelMessages, createUIMessageStreamResponse, type UIMessage } from "ai";
 import { appRuntime } from '@/lib/effect/runtime';
 import {
   NotFoundError,
@@ -33,6 +33,7 @@ const ChatRequestSchema = z.object({
   messages: z.array(messageSchema).min(1, 'At least one message is required'),
   currentStep: z.number().optional(),
   locale: z.string().optional(),
+  messageId: z.string().optional(),
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
@@ -70,19 +71,8 @@ const parseRequestBody = (
 
 function requestHandler(request: Request) {
   return Effect.gen(function* () {
-    yield* Effect.logInfo('Chat request received');
 
-    const body = yield* parseRequestBody(request).pipe(
-      Effect.withSpan('chat.parseRequest'),
-      Effect.tapError((e) =>
-        Effect.logWarning('Request validation failed', { error: e.message })
-      )
-    );
-
-    yield* Effect.logDebug('Request parsed', {
-      formId: body.formId,
-      messageCount: body.messages.length,
-    });
+    const body = yield* parseRequestBody(request).pipe(Effect.withSpan('chat.parseRequest'));
 
     const form = yield* FormService.getById(body.formId).pipe(
       Effect.withSpan('chat.loadForm', { attributes: { formId: body.formId } })
@@ -105,6 +95,7 @@ function requestHandler(request: Request) {
 
     const result = yield* AIService.streamText({
       messages,
+      messageId: body.messageId,
       systemPrompt,
       aiConfig: form.aiConfiguration,
       context: { knowledgeCollection: getKnowledgeCollection(form.id) },

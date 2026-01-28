@@ -1,3 +1,7 @@
+---
+title: Terms of Service and Privacy
+---
+
 # Terms of Service and Privacy
 
 ## What You're Agreeing To

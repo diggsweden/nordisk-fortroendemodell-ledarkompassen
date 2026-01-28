@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import { Effect } from 'effect';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import matter from 'gray-matter';
-import type { Metadata, Where } from 'chromadb';
+import type { Metadata } from 'chromadb';
 
 import { getForms } from '@/forms';
 import { getKnowledgeCollection } from '@/forms/types';
@@ -51,7 +51,7 @@ export type KnowledgeMetadata = Metadata & {
     readonly chunk_index: string;
     /** Total number of chunks in the document */
     readonly total_chunks: string;  
-    /** Document title (from frontmatter, first heading, or filename) */
+    /** Document title (required in frontmatter) */
     readonly title: string;
 } & (
   | { url: string; }
@@ -77,7 +77,7 @@ export interface KnowledgeFile {
   readonly filename: string;
   /** Content without frontmatter */
   readonly content: string;
-  /** Title from frontmatter, first heading, or filename stem */
+  /** Title (required in frontmatter) */
   readonly title: string;
   /** External link to source document (from frontmatter) */
   readonly url: string | null;
@@ -93,17 +93,25 @@ export interface SearchKnowledgeParams {
 }
 
 /**
+ * A source document returned from knowledge search.
+ * Discriminated union: either a linkable URL or a file reference.
+ */
+export type SourceDocument = {
+  readonly content: string;
+  readonly title: string;
+  readonly relevance?: number;
+} & (
+  | { readonly mediaType: 'url'; readonly url: string; }
+  | { readonly mediaType: 'file'; readonly filename: string; }
+);
+
+/**
  * Search result from knowledge base.
  */
 export interface SearchResult {
   readonly query: string;
   readonly collection: string;
-  readonly documents: ReadonlyArray<{
-    readonly content: string;
-    readonly title?: string;
-    readonly url?: string;
-    readonly relevance?: number;
-  }>;
+  readonly documents: ReadonlyArray<SourceDocument>;
 }
 
 /**
@@ -144,50 +152,27 @@ function hashString(str: string): string {
 }
 
 /**
- * Extract the first H1 heading from markdown content.
- */
-function extractFirstHeading(content: string): string | null {
-  for (const line of content.split('\n')) {
-    if (line.startsWith('# ')) {
-      return line.slice(2).trim();
-    }
-  }
-  return null;
-}
-
-/**
- * Convert filename to title (remove extension, replace hyphens/underscores with spaces).
- */
-function filenameToTitle(filename: string): string {
-  return filename
-    .replace(/\.md$/i, '')
-    .replace(/[-_]/g, ' ')
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
-/**
  * Parse a markdown file and extract frontmatter, content, and title.
  *
- * Title resolution order:
- * 1. frontmatter.title
- * 2. First H1 heading in content
- * 3. Filename converted to title case
+ * Title is required in frontmatter. Returns null if missing (logs warning).
  */
 function parseKnowledgeFile(
   rawContent: string,
   filename: string
-): { content: string; title: string; url: string | null } {
+): { content: string; title: string; url: string | null } | null {
   const { data, content } = matter(rawContent);
   const frontmatter = data as KnowledgeFrontmatter;
 
-  const title =
-    frontmatter.title ??
-    extractFirstHeading(content) ??
-    filenameToTitle(filename);
+  if (!frontmatter.title) {
+    console.warn(`[FormKnowledgeService] Skipping ${filename}: missing required 'title' in frontmatter`);
+    return null;
+  }
 
-  const url = frontmatter.url ?? null;
-
-  return { content, title, url };
+  return { 
+    content, 
+    title: frontmatter.title, 
+    url: frontmatter.url ?? null,
+  };
 }
 
 /**
@@ -219,6 +204,7 @@ function findFormDirectory(formId: string): string | undefined {
 
 /**
  * Load knowledge files from a form's knowledge directory.
+ * Files without required frontmatter title are skipped (with warning).
  */
 function loadKnowledgeFilesSync(formId: string, dirName: string): KnowledgeFile[] {
   const knowledgeDir = path.join(FORMS_DIR, dirName, 'knowledge');
@@ -229,20 +215,29 @@ function loadKnowledgeFilesSync(formId: string, dirName: string): KnowledgeFile[
 
   const files = fs.readdirSync(knowledgeDir).filter(f => f.endsWith('.md'));
 
-  return files.map(filename => {
+  const knowledgeFiles: KnowledgeFile[] = [];
+
+  for (const filename of files) {
     const filePath = path.join(knowledgeDir, filename);
     const rawContent = fs.readFileSync(filePath, 'utf-8');
-    const { content, title, url } = parseKnowledgeFile(rawContent, filename);
+    const parsed = parseKnowledgeFile(rawContent, filename);
 
-    return {
+    if (parsed === null) {
+      // File was skipped (missing title), warning already logged
+      continue;
+    }
+
+    knowledgeFiles.push({
       formId,
       filePath,
       filename,
-      content,
-      title,
-      url,
-    };
-  });
+      content: parsed.content,
+      title: parsed.title,
+      url: parsed.url,
+    });
+  }
+
+  return knowledgeFiles;
 }
 
 // =============================================================================
@@ -434,21 +429,33 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
         const metadatas = results.metadatas[0];
         const distances = results.distances[0];
 
-        const documents = (results.documents[0] ?? []).map((doc, i) => {
+        const documents: SourceDocument[] = [];
+
+        for (let i = 0; i < (results.documents[0] ?? []).length; i++) {
+          const doc = results.documents[0][i];
           const metadata = metadatas[i];
           const distance = distances[i];
-          return {
+
+          // Skip documents without required metadata (shouldn't happen if ingested properly)
+          if (!metadata || !metadata.title || !metadata.filename) {
+            continue;
+          }
+
+          const base = {
             content: doc ?? "",
-            title: metadata?.title ?? undefined,
-            url: metadata?.url ?? undefined,
+            title: metadata.title,
             relevance: distance != null ? 1 - distance : undefined,
-          };
-        });
+          } as const;
 
-        const relevantDocuments = documents.filter((document) => document.relevance !== undefined && document.relevance >= MIN_RELEVANCE);
+          if (metadata.url) {
+            documents.push({ ...base, mediaType: 'url' as const, url: metadata.url });
+          } else {
+            documents.push({ ...base, mediaType: 'file' as const, filename: metadata.filename });
+          }
+        }
 
-        yield* Effect.log(
-          `FormKnowledgeService: found ${String(relevantDocuments.length)} results for "${params.query.slice(0, 50)}..."`
+        const relevantDocuments = documents.filter(
+          (document) => document.relevance !== undefined && document.relevance >= MIN_RELEVANCE
         );
 
         return {
@@ -471,9 +478,6 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
         catch: () => false,
       }).pipe(
         Effect.orElseSucceed(() => false),
-        Effect.tap((healthy) =>
-          Effect.log(`FormKnowledgeService: health check ${healthy ? 'ok' : 'failed'}`)
-        ),
         Effect.withSpan('formKnowledge.checkHealth')
       );
 

@@ -30,10 +30,26 @@ const contextSchema = z.object({
   knowledgeCollection: z.string().describe('Name of the knowledge collection to search'),
 });
 
-const outputSchema = z.object({
-  documents: z.array(z.object({
+/**
+ * Source document schema - discriminated union for url vs file sources.
+ */
+const sourceDocumentSchema = z.discriminatedUnion('mediaType', [
+  z.object({
     content: z.string().describe('Content of the document'),
-  })),
+    title: z.string().describe('Document title'),
+    mediaType: z.literal('url'),
+    url: z.string().describe('External URL to the source'),
+  }),
+  z.object({
+    content: z.string().describe('Content of the document'),
+    title: z.string().describe('Document title'),
+    mediaType: z.literal('file'),
+    filename: z.string().describe('Source filename'),
+  }),
+]);
+
+const outputSchema = z.object({
+  documents: z.array(sourceDocumentSchema),
 });
 
 /**

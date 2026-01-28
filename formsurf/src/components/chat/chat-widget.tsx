@@ -43,6 +43,7 @@ import {
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
 import { useFormChat } from "./chat-provider";
+import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { Tool, ToolHeader } from "../ai-elements/tool";
@@ -97,14 +98,16 @@ const ChatWidget = () => {
           {messages.length === 0 && <ConversationEmptyState />}
           {messages.map((message) => (
             <div key={message.id}>
+              {message.role === "assistant" && (
+                <MessageSources parts={message.parts} />
+              )}
               {message.parts.map((part, i) => {
                 switch (part.type) {
-                  case "tool-searchKnowledge":
                   case "tool-editField":
                   case "tool-highlightField":
                   case "tool-navigateForm":
                     return (
-                      <Tool>
+                      <Tool key={`${message.id}-${i.toString()}`}>
                         <ToolHeader
                           title={tTools(part.type.slice(5))}
                           type={part.type}

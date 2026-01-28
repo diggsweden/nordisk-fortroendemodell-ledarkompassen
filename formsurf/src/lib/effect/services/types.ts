@@ -39,6 +39,8 @@ export type PromptContext = {
  * Parameters for streaming AI chat responses.
  */
 export type StreamTextParams = {
+  /** Message ID for the request */
+  messageId?: string;
   /** Conversation messages */
   messages: ModelMessage[];
   /** System prompt messages with form context */

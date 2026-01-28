@@ -1,3 +1,8 @@
+---
+title: Account Types
+url: https://example.com/help/getting-started
+---
+
 # Account Types
 
 ## Personal Account

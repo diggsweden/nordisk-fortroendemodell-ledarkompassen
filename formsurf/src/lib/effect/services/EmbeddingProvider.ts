@@ -67,8 +67,6 @@ export const OpenAiEmbeddingLayer = Layer.effect(
       Config.withDefault('text-embedding-3-small')
     );
 
-    yield* Effect.log(`EmbeddingProvider: OpenAI ${modelName}`);
-
     // Create and return the configured embedding function
     return new OpenAIEmbeddingFunction({
       modelName,

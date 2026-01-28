@@ -45,8 +45,6 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()('ChromaProv
   effect: Effect.gen(function* () {
     // Read config
     const config = yield* ChromaConfig;
-    const protocol = config.ssl ? 'https' : 'http';
-    const chromaUrl = `${protocol}://${config.host}:${String(config.port)}`;
 
     // Build auth config if token is provided
     const auth = config.authToken._tag === 'Some'
@@ -63,8 +61,6 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()('ChromaProv
       port: config.port,
       auth,
     });
-
-    yield* Effect.log(`ChromaProvider: ${chromaUrl}`);
 
     return { client, embeddingFunction };
   }),

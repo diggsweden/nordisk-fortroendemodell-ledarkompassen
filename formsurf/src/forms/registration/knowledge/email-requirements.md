@@ -1,3 +1,8 @@
+---
+title: Email Address Requirements
+url: https://example.com/help/getting-started
+---
+
 # Email Address Requirements
 
 ## Valid Email Formats

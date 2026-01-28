@@ -6,7 +6,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { BookIcon, ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, FileTextIcon, LinkIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 
@@ -62,21 +62,31 @@ export const SourcesContent = ({
   />
 );
 
-export type SourceProps = ComponentProps<"a">;
+export type SourceProps = 
+  | { mediaType: 'url'; title: string; url: string; }
+  | { mediaType: 'file'; title: string; filename: string; };
 
-export const Source = ({ href, title, children, ...props }: SourceProps) => (
-  <a
-    className="flex items-center gap-2"
-    href={href}
-    rel="noreferrer"
-    target="_blank"
-    {...props}
-  >
-    {children ?? (
-      <>
-        <BookIcon className="h-4 w-4" />
-        <span className="block font-medium">{title}</span>
-      </>
-    )}
-  </a>
-);
+export const Source = (props: SourceProps) => {
+  const Icon = props.mediaType === 'url' ? LinkIcon : FileTextIcon;
+
+  if (props.mediaType === 'url') {
+    return (
+      <a
+        className="flex items-center gap-2"
+        href={props.url}
+        rel="noreferrer"
+        target="_blank"
+      >
+        <Icon className="h-4 w-4" />
+        <span className="block font-medium">{props.title}</span>
+      </a>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="h-4 w-4" />
+      <span className="block font-medium">{props.title}</span>
+    </div>
+  );
+};
