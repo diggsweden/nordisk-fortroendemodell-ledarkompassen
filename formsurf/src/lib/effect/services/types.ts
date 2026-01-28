@@ -38,7 +38,9 @@ export type PromptContext = {
 /**
  * Parameters for streaming AI chat responses.
  */
-export type StreamChatParams = {
+export type StreamTextParams = {
+  /** Message ID for the request */
+  messageId?: string;
   /** Conversation messages */
   messages: ModelMessage[];
   /** System prompt messages with form context */
@@ -47,6 +49,8 @@ export type StreamChatParams = {
   aiConfig: AIConfiguration;
   /** Optional model ID override (defaults to gpt-4o-mini) */
   modelId?: string;
+  /** Context for the AI service */
+  context?: Record<string, string>;
 };
 
 // Re-export types that are commonly used with services

@@ -73,6 +73,34 @@ export class FormSubmissionError extends Data.TaggedError('FormSubmissionError')
 }> {}
 
 // =============================================================================
+// Knowledge/RAG Errors
+// =============================================================================
+
+export class ChromaConnectionError extends Data.TaggedError('ChromaConnectionError')<{
+  readonly url: string;
+  readonly cause?: unknown;
+}> {}
+
+export class ChromaQueryError extends Data.TaggedError('ChromaQueryError')<{
+  readonly collection: string;
+  readonly query: string;
+  readonly cause?: unknown;
+}> {}
+
+export class ChromaIngestError extends Data.TaggedError('ChromaIngestError')<{
+  readonly collection: string;
+  readonly documentCount: number;
+  readonly cause?: unknown;
+}> {}
+
+export class IngestionError extends Data.TaggedError('IngestionError')<{
+  readonly succeeded: number;
+  readonly failed: number;
+}> {}
+
+export type KnowledgeError = ChromaConnectionError | ChromaQueryError | ChromaIngestError | IngestionError;
+
+// =============================================================================
 // Union Types for Error Handling
 // =============================================================================
 
@@ -84,4 +112,7 @@ export type AppError =
   | GuardrailError
   | NotFoundError
   | ConfigurationError
-  | FormSubmissionError;
+  | FormSubmissionError
+  | ChromaConnectionError
+  | ChromaQueryError
+  | ChromaIngestError;

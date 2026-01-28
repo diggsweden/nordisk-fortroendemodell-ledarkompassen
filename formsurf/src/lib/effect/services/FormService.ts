@@ -11,9 +11,10 @@ import { Effect } from 'effect';
 import type { SystemModelMessage } from 'ai';
 
 import { getFormById } from '@/forms';
+import { getKnowledgeCollection } from '@/forms/types';
 import type { Form, AIToolConfiguration } from '@/forms/types';
 import { getSchemaFieldMeta, type FieldMeta } from '@/lib/schemas/types';
-import { tools } from './ToolRegistry';
+import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
 import { NotFoundError } from '../errors';
 import type { PromptContext, FieldStateRecord } from './types';
 
@@ -28,247 +29,270 @@ import type { PromptContext, FieldStateRecord } from './types';
  */
 export class FormService extends Effect.Service<FormService>()('FormService', {
   accessors: true,
-  succeed: {
-    /**
-     * Get a form by its ID.
-     *
-     * @param formId - The unique form identifier
-     * @returns Effect that yields the form or fails with NotFoundError
-     */
-    getById: (formId: string): Effect.Effect<Form, NotFoundError> =>
-      Effect.gen(function* () {
-        const form = getFormById(formId);
-        if (!form) {
-          return yield* new NotFoundError({ resource: 'Form', id: formId });
-        }
-        return form;
-      }),
+  dependencies: [ToolRegistryLayer],
+  effect: Effect.gen(function* () {
+    const registry = yield* ToolRegistry;
+
+    const availableTools = Object.keys(registry.tools);
 
     /**
-     * Extract field metadata from a form using the schema registry.
-     *
-     * Uses the existing formRegistry pattern instead of hacky _zod.meta access.
-     *
-     * @param form - The form definition
-     * @returns Map of field names to their metadata
+     * Build schema context from field metadata.
      */
-    getFieldMeta: (form: Form): Map<string, FieldMeta> => getSchemaFieldMeta(form.schema),
-
-    /**
-     * Build the system prompt with full form context.
-     *
-     * Assembles context from:
-     * - Form's base system prompt messages
-     * - Form information (ID, step, locale)
-     * - Current field values and errors
-     * - Field metadata from registry
-     * - Available tools configuration
-     * - Default instructions
-     *
-     * @param context - The prompt building context
-     * @returns Effect yielding an array of SystemModelMessage
-     */
-    buildPromptContext: (context: PromptContext): Effect.Effect<SystemModelMessage[]> =>
-      Effect.gen(function* () {
-        const { form, fieldState, currentStep, locale } = context;
-        const basePromptMessages: SystemModelMessage[] = form.aiConfiguration.systemPrompt;
-
-        // Get field metadata from registry
-        const fieldMeta = getSchemaFieldMeta(form.schema);
-
-        // Build context sections
-        const schemaContext = buildSchemaContext(fieldMeta);
-        const fieldContext = buildFieldContext(fieldState);
-        const toolsContext = buildToolsContext(form.aiConfiguration.tools);
-
-        // Build form info content
-        const formInfoParts = [`Form ID: ${form.id}`];
-        if (currentStep !== undefined) {
-          formInfoParts.push(`Current Step: ${String(currentStep)}`);
-        }
-        if (locale) {
-          formInfoParts.push(`User Locale: ${locale}`);
-        }
-
-        // Assemble system messages array
-        const systemMessages: SystemModelMessage[] = [
-          // Include all base prompt messages from form configuration
-          ...basePromptMessages,
-
-          // Form Information
-          {
-            role: 'system',
-            content: `## Form Information\n${formInfoParts.join('\n')}`,
-          },
-
-          // Available Fields
-          {
-            role: 'system',
-            content: `## Available Fields\n${schemaContext}`,
-          },
-
-          // Current Field State
-          {
-            role: 'system',
-            content: `## Current Field State\n${fieldContext}`,
-          },
-
-          // Available Tools
-          {
-            role: 'system',
-            content: `## Available Tools\n${toolsContext}`,
-          },
-
-          // Default Instructions
-          {
-            role: 'system',
-            content: `## Instructions
-- When suggesting field values, always provide reasoning
-- Use the highlightField tool to draw attention to fields that need user attention
-- Respond in the user's language when possible
-- Be concise but helpful
-- If a field has an error, acknowledge it and offer guidance`,
-          },
-        ];
-
-        return yield* Effect.succeed(systemMessages);
-      }),
-  },
-}) {}
-
-// =============================================================================
-// Private Helper Functions
-// =============================================================================
-
-/**
- * Build schema context from field metadata.
- */
-function buildSchemaContext(fieldMeta: Map<string, FieldMeta>): string {
-  if (fieldMeta.size === 0) {
-    return 'No fields defined.';
-  }
-
-  const lines: string[] = [];
-
-  for (const [fieldName, meta] of fieldMeta) {
-    const parts = [`- ${fieldName}`];
-    parts.push(`  Type: ${meta.inputType}`);
-
-    if (meta.aiHint) {
-      parts.push(`  AI Hint: ${meta.aiHint}`);
-    }
-
-    if (meta.dependencies && meta.dependencies.length > 0) {
-      parts.push(`  Depends on: ${meta.dependencies.join(', ')}`);
-    }
-
-    // Handle options for select/radio types
-    if ('options' in meta) {
-      const optionValues = meta.options.map((o) => o.value).join(', ');
-      parts.push(`  Options: ${optionValues}`);
-    }
-
-    lines.push(parts.join('\n'));
-  }
-
-  return lines.join('\n');
-}
-
-/**
- * Build field context from current state.
- */
-function buildFieldContext(fieldState: FieldStateRecord): string {
-  const entries = Object.entries(fieldState);
-
-  if (entries.length === 0) {
-    return 'No fields have been filled yet.';
-  }
-
-  return entries
-    .map(([fieldName, state]) => {
-      const parts = [`- ${fieldName}: ${formatValue(state.value)}`];
-
-      if (state.fieldError) {
-        parts.push(`  [ERROR: ${state.fieldError}]`);
+    function buildSchemaContext(fieldMeta: Map<string, FieldMeta>): string {
+      if (fieldMeta.size === 0) {
+        return 'No fields defined.';
       }
 
-      if (state.isHighlighted) {
-        parts.push(`  [HIGHLIGHTED]`);
+      const lines: string[] = [];
+
+      for (const [fieldName, meta] of fieldMeta) {
+        const parts = [`- ${fieldName}`];
+        parts.push(`  Type: ${meta.inputType}`);
+
+        if (meta.aiHint) {
+          parts.push(`  AI Hint: ${meta.aiHint}`);
+        }
+
+        if (meta.dependencies && meta.dependencies.length > 0) {
+          parts.push(`  Depends on: ${meta.dependencies.join(', ')}`);
+        }
+
+        // Handle options for select/radio types
+        if ('options' in meta) {
+          const optionValues = meta.options.map((o) => o.value).join(', ');
+          parts.push(`  Options: ${optionValues}`);
+        }
+
+        lines.push(parts.join('\n'));
       }
 
-      if (state.editSuggestion) {
-        parts.push(`  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`);
+      return lines.join('\n');
+    }
+
+    /**
+     * Build field context from current state.
+     */
+    function buildFieldContext(fieldState: FieldStateRecord): string {
+      const entries = Object.entries(fieldState);
+
+      if (entries.length === 0) {
+        return 'No fields have been filled yet.';
+      }
+
+      return entries
+        .map(([fieldName, state]) => {
+          const parts = [`- ${fieldName}: ${formatValue(state.value)}`];
+
+          if (state.fieldError) {
+            parts.push(`  [ERROR: ${state.fieldError}]`);
+          }
+
+          if (state.isHighlighted) {
+            parts.push(`  [HIGHLIGHTED]`);
+          }
+
+          if (state.editSuggestion) {
+            parts.push(`  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`);
+          }
+
+          return parts.join('\n');
+        })
+        .join('\n');
+    }
+
+    /**
+     * Build tools context from configuration.
+     * Derives available tools dynamically from allTools registry.
+     * Includes knowledge collection info for searchKnowledge tool.
+     */
+    function buildToolsContext(
+      toolConfigs?: AIToolConfiguration[],
+      knowledgeCollection?: string
+    ): string {
+      const allToolNames = Object.keys(availableTools).join(', ');
+      const parts: string[] = [];
+
+      if (!toolConfigs || toolConfigs.length === 0) {
+        parts.push(`All tools available: ${allToolNames}`);
+      } else {
+        const enabledTools = toolConfigs.filter((t) => t.enabled).map((t) => t.name);
+        const disabledTools = toolConfigs.filter((t) => !t.enabled).map((t) => t.name);
+
+        if (enabledTools.length > 0) {
+          parts.push(`Enabled: ${enabledTools.join(', ')}`);
+        }
+
+        if (disabledTools.length > 0) {
+          parts.push(`Disabled: ${disabledTools.join(', ')}`);
+        }
+      }
+
+      // Add knowledge collection instructions if configured
+      if (knowledgeCollection) {
+        parts.push('');
+        parts.push('### Knowledge Base');
+        parts.push(`Collection: "${knowledgeCollection}"`);
+        parts.push(
+          'Use the searchKnowledge tool to find relevant information from this knowledge base. ' +
+          'When searching, always pass the collection name exactly as shown above.'
+        );
       }
 
       return parts.join('\n');
-    })
-    .join('\n');
-}
+    }
 
-/**
- * Build tools context from configuration.
- * Derives available tools dynamically from allTools registry.
- */
-function buildToolsContext(toolConfigs?: AIToolConfiguration[]): string {
-  const allToolNames = Object.keys(tools).join(', ');
+    /**
+     * Format a field value for display in the prompt.
+     */
+    function formatValue(value: unknown): string {
+      if (value === undefined || value === null || value === '') {
+        return '(empty)';
+      }
 
-  if (!toolConfigs || toolConfigs.length === 0) {
-    return `All tools available: ${allToolNames}`;
-  }
+      if (Array.isArray(value)) {
+        return value.length > 0 ? `[${value.join(', ')}]` : '(empty array)';
+      }
 
-  const enabledTools = toolConfigs.filter((t) => t.enabled).map((t) => t.name);
-  const disabledTools = toolConfigs.filter((t) => !t.enabled).map((t) => t.name);
+      if (typeof value === 'boolean') {
+        return value ? 'Yes' : 'No';
+      }
 
-  const parts: string[] = [];
+      if (typeof value === 'number') {
+        return String(value);
+      }
 
-  if (enabledTools.length > 0) {
-    parts.push(`Enabled: ${enabledTools.join(', ')}`);
-  }
+      if (typeof value === 'string') {
+        return value;
+      }
 
-  if (disabledTools.length > 0) {
-    parts.push(`Disabled: ${disabledTools.join(', ')}`);
-  }
+      if (typeof value === 'object') {
+        return JSON.stringify(value);
+      }
 
-  return parts.join('\n');
-}
+      // Handle remaining types (symbol, bigint, function, etc.)
+      if (typeof value === 'bigint') {
+        return String(value);
+      }
 
-/**
- * Format a field value for display in the prompt.
- */
-function formatValue(value: unknown): string {
-  if (value === undefined || value === null || value === '') {
-    return '(empty)';
-  }
+      // For any other types, use JSON.stringify to avoid [object Object]
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return '(unserializable value)';
+      }
+    }
 
-  if (Array.isArray(value)) {
-    return value.length > 0 ? `[${value.join(', ')}]` : '(empty array)';
-  }
 
-  if (typeof value === 'boolean') {
-    return value ? 'Yes' : 'No';
-  }
+    return {
+      /**
+       * Get a form by its ID.
+       *
+       * @param formId - The unique form identifier
+       * @returns Effect that yields the form or fails with NotFoundError
+       */
+      getById: (formId: string): Effect.Effect<Form, NotFoundError> =>
+        Effect.gen(function* () {
+          const form = getFormById(formId);
+          if (!form) {
+            return yield* new NotFoundError({ resource: 'Form', id: formId });
+          }
+          return form;
+        }),
 
-  if (typeof value === 'number') {
-    return String(value);
-  }
+      /**
+       * Extract field metadata from a form using the schema registry.
+       *
+       * Uses the existing formRegistry pattern instead of hacky _zod.meta access.
+       *
+       * @param form - The form definition
+       * @returns Map of field names to their metadata
+       */
+      getFieldMeta: (form: Form): Map<string, FieldMeta> => getSchemaFieldMeta(form.schema),
 
-  if (typeof value === 'string') {
-    return value;
-  }
+      /**
+       * Build the system prompt with full form context.
+       *
+       * Assembles context from:
+       * - Form's base system prompt messages
+       * - Form information (ID, step, locale)
+       * - Current field values and errors
+       * - Field metadata from registry
+       * - Available tools configuration
+       * - Default instructions
+       *
+       * @param context - The prompt building context
+       * @returns Effect yielding an array of SystemModelMessage
+       */
+      buildPromptContext: (context: PromptContext): Effect.Effect<SystemModelMessage[]> =>
+        Effect.gen(function* () {
+          const { form, fieldState, currentStep, locale } = context;
+          const basePromptMessages: SystemModelMessage[] = form.aiConfiguration.systemPrompt;
 
-  if (typeof value === 'object') {
-    return JSON.stringify(value);
-  }
+          // Get field metadata from registry
+          const fieldMeta = getSchemaFieldMeta(form.schema);
 
-  // Handle remaining types (symbol, bigint, function, etc.)
-  if (typeof value === 'bigint') {
-    return String(value);
-  }
+          // Build context sections
+          const schemaContext = buildSchemaContext(fieldMeta);
+          const fieldContext = buildFieldContext(fieldState);
+          // Derive knowledge collection from form ID (single source of truth)
+          const knowledgeCollection = getKnowledgeCollection(form.id);
+          const toolsContext = buildToolsContext(
+            form.aiConfiguration.tools,
+            knowledgeCollection
+          );
 
-  // For any other types, use JSON.stringify to avoid [object Object]
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return '(unserializable value)';
-  }
-}
+          // Build form info content
+          const formInfoParts = [`Form ID: ${form.id}`];
+          if (currentStep !== undefined) {
+            formInfoParts.push(`Current Step: ${String(currentStep)}`);
+          }
+          if (locale) {
+            formInfoParts.push(`User Locale: ${locale}`);
+          }
+
+          // Assemble system messages array
+          const systemMessages: SystemModelMessage[] = [
+            // Include all base prompt messages from form configuration
+            ...basePromptMessages,
+
+            // Form Information
+            {
+              role: 'system',
+              content: `## Form Information\n${formInfoParts.join('\n')}`,
+            },
+
+            // Available Fields
+            {
+              role: 'system',
+              content: `## Available Fields\n${schemaContext}`,
+            },
+
+            // Current Field State
+            {
+              role: 'system',
+              content: `## Current Field State\n${fieldContext}`,
+            },
+
+            // Available Tools
+            {
+              role: 'system',
+              content: `## Available Tools\n${toolsContext}`,
+            },
+
+            // Default Instructions
+            {
+              role: 'system',
+              content: `## Instructions
+  - When suggesting field values, always provide reasoning
+  - Use the highlightField tool to draw attention to fields that need user attention
+  - Respond in the user's language when possible
+  - Be concise but helpful
+  - If a field has an error, acknowledge it and offer guidance`,
+            },
+          ];
+
+          return yield* Effect.succeed(systemMessages);
+        }),
+    };
+  }),
+}) {}

@@ -10,7 +10,7 @@
  */
 
 import { Context, Layer } from 'effect';
-import { InferUITools, ToolSet } from 'ai';
+import type { InferUITools, ToolSet } from 'ai';
 
 import { editFieldTool } from '@/lib/ai/tools/editField';
 import { highlightFieldTool } from '@/lib/ai/tools/highlightField';

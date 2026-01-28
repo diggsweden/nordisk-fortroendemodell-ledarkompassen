@@ -2,20 +2,22 @@
  * POST /api/chat - AI-assisted form interactions with streaming responses.
  */
 
-import { Effect, Layer, Tracer } from 'effect';
+import { Effect, Tracer } from 'effect';
 import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
-import { convertToModelMessages, UIMessage } from "ai";
-import { FormService, AIService, AppLayer } from '@/lib/effect/services';
-import { TracingLayer } from '@/lib/effect/tracing';
+import { convertToModelMessages, createUIMessageStreamResponse, type UIMessage } from "ai";
+import { appRuntime } from '@/lib/effect/runtime';
 import {
   NotFoundError,
   AIError,
   ValidationError,
   SchemaError,
 } from '@/lib/effect/errors';
+import { FormService } from '@/lib/effect/services/FormService';
+import { AIService } from '@/lib/effect/services/AIService';
 import { FieldStateSchema } from '@/lib/schemas/field-state';
-import { FormSurfUIMessage } from '@/lib/ai/types';
+import type { FormSurfUIMessage } from '@/lib/ai/types';
+import { getKnowledgeCollection } from '@/forms/types';
 
 // For tool approval flows, we accept all messages (more permissive schema)
 const messageSchema = z.object({
@@ -31,11 +33,10 @@ const ChatRequestSchema = z.object({
   messages: z.array(messageSchema).min(1, 'At least one message is required'),
   currentStep: z.number().optional(),
   locale: z.string().optional(),
+  messageId: z.string().optional(),
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
-
-const AppLayerWithTracing = Layer.mergeAll(AppLayer, TracingLayer);
 
 const parseRequestBody = (
   request: Request
@@ -70,19 +71,8 @@ const parseRequestBody = (
 
 function requestHandler(request: Request) {
   return Effect.gen(function* () {
-    yield* Effect.logInfo('Chat request received');
 
-    const body = yield* parseRequestBody(request).pipe(
-      Effect.withSpan('chat.parseRequest'),
-      Effect.tapError((e) =>
-        Effect.logWarning('Request validation failed', { error: e.message })
-      )
-    );
-
-    yield* Effect.logDebug('Request parsed', {
-      formId: body.formId,
-      messageCount: body.messages.length,
-    });
+    const body = yield* parseRequestBody(request).pipe(Effect.withSpan('chat.parseRequest'));
 
     const form = yield* FormService.getById(body.formId).pipe(
       Effect.withSpan('chat.loadForm', { attributes: { formId: body.formId } })
@@ -103,15 +93,15 @@ function requestHandler(request: Request) {
       }),
     });
 
-    const streamResult = yield* AIService.streamChat({
+    const result = yield* AIService.streamText({
       messages,
+      messageId: body.messageId,
       systemPrompt,
       aiConfig: form.aiConfiguration,
+      context: { knowledgeCollection: getKnowledgeCollection(form.id) },
     }).pipe(Effect.withSpan('chat.streamAI'));
 
-    yield* Effect.logInfo('Chat response streaming started');
-
-    return streamResult.toUIMessageStreamResponse<FormSurfUIMessage>();
+    return result.toUIMessageStreamResponse<FormSurfUIMessage>();
   }).pipe(
     Effect.withSpan('chat.request', {
       attributes: { method: 'POST', path: '/api/chat' },
@@ -178,7 +168,7 @@ export async function POST(request: Request): Promise<Response> {
   const handler = requestHandler(request);
 
   const spanContext = trace.getActiveSpan()?.spanContext();
-  const withContext = spanContext
+  const program = spanContext
     ? handler.pipe(
         Effect.withParentSpan(
           Tracer.externalSpan({
@@ -190,9 +180,7 @@ export async function POST(request: Request): Promise<Response> {
       )
     : handler;
 
-  const program = withContext.pipe(Effect.provide(AppLayerWithTracing));
-
-  return Effect.runPromise(program);
+  return appRuntime.runPromise(program);
 }
 
 export const dynamic = 'force-dynamic';
