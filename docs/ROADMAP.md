@@ -171,11 +171,11 @@
 
 ### Features
 - [ ] Environment validation with @t3-oss/env-nextjs
-- [ ] Rate limiting on AI endpoints (@upstash/ratelimit)
+- [x] Rate limiting on AI endpoints
 - [ ] Bot protection middleware (Arcjet)
 - [ ] Input sanitization guardrails
 - [ ] PII redaction in AI outputs
-- [ ] Request fingerprinting for rate limits
+- [x] Rate limiting by IP address
 - [ ] Error tracking setup (NFR-OBS-03)
 
 ---

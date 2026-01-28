@@ -34,10 +34,10 @@ applications:
       locations:
         "/":
           passthru: true
-    
-    # Enable internal networking to ChromaDB
+
     relationships:
       chroma: "chroma:http"
+      valkey:
 
   chroma:
     type: "python:3.12"
@@ -71,6 +71,13 @@ applications:
         PYTHONPATH: "."
         CHROMA_SEGMENT_CACHE_POLICY: "LRU"
         CHROMA_MEMORY_LIMIT_BYTES: 1200000000  # ~1.2GB
+
+services:
+  # The name of the service container. Must be unique within a project.
+  valkey:
+    type: valkey:8.1
+
+
 
 
 # =============================================================================
