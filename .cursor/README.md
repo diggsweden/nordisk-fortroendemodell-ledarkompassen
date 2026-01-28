@@ -39,10 +39,8 @@ All skills live in `.claude/skills/` as the canonical location. Available skills
 
 | Skill | Purpose | Triggers |
 |-------|---------|----------|
-| `form-field-hooks` | Hook specs, rendering optimization | `src/hooks/*`, `src/components/inputs/*` |
 | `effect-patterns` | Effect library error handling | `src/lib/effect/*`, Effect imports |
 | `deployment` | Caching, Upsun, infrastructure | `docker-compose*.yml`, `.upsun/*` |
-| `optional-integrations` | Observability, workflows, auth | When adding these features |
 | `vercel-react-best-practices` | React/Next.js performance | React components, performance work |
 | `web-design-guidelines` | UI compliance | UI/design work |
 
@@ -51,12 +49,12 @@ All skills live in `.claude/skills/` as the canonical location. Available skills
 Cursor can access skills in `.claude/skills/` via:
 
 1. **Direct reference**: The agent can read `.claude/skills/<skill-name>/SKILL.md` when relevant
-2. **Rule references**: Rules point to skill files (e.g., "See `.claude/skills/form-field-hooks/SKILL.md`")
+2. **Rule references**: Rules point to skill files (e.g., "See `.claude/skills/effect-patterns/SKILL.md`")
 3. **Ask the agent**: Request specific skill context when needed
 
-Example: When working on hooks, tell the agent:
+Example: When working on Effect error handling, tell the agent:
 ```
-Read .claude/skills/form-field-hooks/SKILL.md for the hook specifications
+Read .claude/skills/effect-patterns/SKILL.md for error handling patterns
 ```
 
 ## Syncing Configuration

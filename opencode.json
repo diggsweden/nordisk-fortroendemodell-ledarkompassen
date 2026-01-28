@@ -37,7 +37,7 @@
         "write": false,
         "execute": false
       },
-      "instructions": "Check against PRODUCTION.md requirements: rate limiting (@upstash/ratelimit), bot protection (arcjet), PII redaction, env validation (@t3-oss/env-nextjs), input sanitization. Never approve code with hardcoded secrets. Load optional-integrations skill for observability patterns."
+      "instructions": "Check against PRODUCTION.md requirements: rate limiting (@upstash/ratelimit), bot protection (arcjet), PII redaction, env validation (@t3-oss/env-nextjs), input sanitization. Never approve code with hardcoded secrets."
     },
     "a11y-auditor": {
       "description": "Audit accessibility compliance",
@@ -51,7 +51,7 @@
     "form-designer": {
       "description": "Design Zod schemas with AI metadata",
       "model": "claude-opus-4-5-20251101",
-      "instructions": "Create Zod v4 schemas with .meta() for AI hints. Follow form patterns in CLAUDE.md. Include inputType, options, dependencies. Ensure AIInputWrapper compatibility. Load form-field-hooks skill for hook specifications."
+      "instructions": "Create Zod v4 schemas with .meta() for AI hints. Follow form patterns in CLAUDE.md. Include inputType, options, dependencies. Ensure AIInputWrapper compatibility."
     },
     "performance-reviewer": {
       "description": "Review code for React/Next.js performance issues",

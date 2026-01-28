@@ -9,7 +9,7 @@
 | **Stack** | Next.js 16, TypeScript, Tailwind, shadcn/ui |
 | **AI** | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice) |
 | **Forms** | Zod v4 + React Hook Form |
-| **Error Handling** | Effect library |
+| **Error Handling** | Effect library (server-side), React patterns + Server Actions (client) |
 | **i18n** | next-intl |
 | **Package Manager** | pnpm (preferred) |
 | **Testing** | Vitest + @testing-library/react (unit), Playwright (e2e) |
@@ -56,9 +56,9 @@ src/
 │   ├── ui/                # shadcn components
 │   └── inputs/            # AI-interactable inputs
 │       └── wrapper/       # Input wrapper components
-├── hooks/                 # See .claude/skills/form-field-hooks/SKILL.md
+├── hooks/                 # Form field hooks (useFieldState, useFieldHandlers, useClientTools)
 ├── lib/
-│   ├── effect/            # Effect error handling (see .claude/skills/effect-patterns/SKILL.md)
+│   ├── effect/            # Effect error handling for server-side (see .claude/skills/effect-patterns/SKILL.md)
 │   ├── ai/
 │   │   ├── guardrails.ts  # AI input/output guardrails
 │   │   └── cost-control.ts # LLM spend tracking
@@ -144,6 +144,8 @@ The system manages context at multiple levels:
 - Test external library internals
 - Ignore TypeScript errors with `@ts-ignore`
 - Create only an index.ts(x) in a subdirectory, use named files
+- Create barrel exports (index.ts files that re-export from other files) — hurts tree-shaking and bundling
+- Re-export types/functions from local files for "convenience" — import from the source
 - Use accessibility attributes when a native HTML element exists for the role
 - Skip accessibility attributes on interactive elements
 - Use inline styles — use Tailwind classes
@@ -171,10 +173,8 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 | Skill | When to Use |
 |-------|-------------|
-| `form-field-hooks` | Working on hooks or input components |
-| `effect-patterns` | Error handling, services, Effect library |
+| `effect-patterns` | Server-side error handling, services, Effect library |
 | `deployment` | Docker, Upsun, caching, infrastructure |
-| `optional-integrations` | Observability, workflows, authentication |
 | `vercel-react-best-practices` | React/Next.js performance optimization |
 | `web-design-guidelines` | UI review, accessibility audits, design compliance |
 

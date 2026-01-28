@@ -5,7 +5,7 @@ globs: ["src/**/*", "frontend/**/*"]
 
 # Architecture Rules
 
-> Reference: CLAUDE.md, `.claude/skills/form-field-hooks/SKILL.md` for hook specifications
+> Reference: CLAUDE.md
 
 ## Layer Boundaries
 

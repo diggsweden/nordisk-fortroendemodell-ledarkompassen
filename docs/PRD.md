@@ -117,6 +117,7 @@ An AI-powered form framework that:
 | FR-RENDER-03 | Visual feedback for AI actions | Must |
 | FR-RENDER-04 | Error state visualization | Must |
 | FR-RENDER-05 | Loading/streaming states | Must |
+| FR-RENDER-06 | Routing | Must |
 
 ### 3.5 RAG Integration (FR-RAG)
 

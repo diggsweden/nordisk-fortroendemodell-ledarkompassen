@@ -6,25 +6,28 @@
 
 ## Chat API Endpoint
 
-### `POST /api/chat/:form-id`
+### `POST /api/chat`
 
-The main AI chat endpoint for form assistance. The form ID in the URL determines which form configuration and AI tools to use.
+The main AI chat endpoint for form assistance. The form ID is provided in the request body, keeping all request data in a single location for easier extension.
 
 **Location**: `src/app/api/chat/route.ts`
+
+**Implementation**: Effect-driven with `@prb/effect-next` for typed error handling and streaming.
 
 ### Request
 
 ```typescript
 interface ChatRequest {
   formId: string;              // ID to look up server-side form definition
-  fieldState: FieldState;      // Current values + AI state per field
+  fieldState: FieldStateRecord; // Current values + AI state per field
   messages: Message[];         // Conversation history
   currentStep?: number;        // Active step (multi-step forms)
+  locale?: string;             // User's locale for AI response language
 }
 
-type FieldState = Record<string, Field>;
+type FieldStateRecord = Record<string, FieldState>;
 
-type Field = {
+type FieldState = {
   value: FieldValue;
   isHighlighted?: boolean;
   editSuggestion?: string;
@@ -55,7 +58,7 @@ Streaming response using Vercel AI SDK v6 format.
 ```typescript
 const formId = 'tax-declaration-2024';
 
-const response = await fetch(`/api/chat/${formId}`, {
+const response = await fetch('/api/chat', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
@@ -63,13 +66,19 @@ const response = await fetch(`/api/chat/${formId}`, {
     fieldState: {
       email: { value: '', fieldError: 'Email is required' },
       name: { value: 'John Doe' }
-    } satisfies FieldState,
-    messages: [{ role: 'user', content: 'Help me fill out the email field' }]
+    } satisfies FieldStateRecord,
+    messages: [{ role: 'user', content: 'Help me fill out the email field' }],
+    locale: 'en'
   })
 });
 
-// Handle streaming response
-const reader = response.body.getReader();
+// Handle streaming response with Vercel AI SDK
+import { useChat } from 'ai/react';
+
+const { messages, append } = useChat({
+  api: '/api/chat',
+  body: { formId, fieldState, locale }
+});
 ```
 
 ---

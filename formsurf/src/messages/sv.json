@@ -1,0 +1,118 @@
+{
+  "common": {
+    "submit": "Skicka",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "delete": "Radera",
+    "edit": "Redigera",
+    "close": "Stäng",
+    "loading": "Laddar...",
+    "yes": "Ja",
+    "no": "Nej"
+  },
+  "suggestion": {
+    "aiSuggests": "AI föreslår:",
+    "accept": "Acceptera",
+    "acceptAriaLabel": "Acceptera förslag",
+    "reject": "Avvisa",
+    "rejectAriaLabel": "Avvisa förslag"
+  },
+  "chat": {
+    "title": "AI-assistent",
+    "chainOfThought": {
+      "title": "Tankekedja"
+    },
+    "promptInput": {
+      "placeholder": "Vad vill du veta?",
+      "uploadFiles": "Ladda upp filer",
+      "addPhotosOrFiles": "Lägg till bilder eller filer",
+      "submit": "Skicka",
+      "stop": "Stoppa"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Inga filer matchar de accepterade typerna.",
+      "allFilesExceedSize": "Alla filer överskrider maxstorleken.",
+      "tooManyFiles": "För många filer. Några lades inte till."
+    },
+    "sources": {
+      "usedSources": "Använde {count} källor"
+    },
+    "reasoning": {
+      "thinking": "Tänker...",
+      "thoughtForFewSeconds": "Tänkte i några sekunder",
+      "thoughtForSeconds": "Tänkte i {duration} sekunder"
+    },
+    "tools": {
+      "editField": "Redigera fält",
+      "highlightField": "Markera fält",
+      "navigateForm": "Formulärnavigering",
+      "searchKnowledge": "Kunskapssökning"
+    },
+    "tool": {
+      "statusPending": "Väntar",
+      "statusRunning": "Körs",
+      "statusAwaitingApproval": "Inväntar godkännande",
+      "statusResponded": "Besvarad",
+      "statusCompleted": "Slutförd",
+      "statusError": "Fel",
+      "statusDenied": "Nekad",
+      "parameters": "Parametrar",
+      "result": "Resultat",
+      "error": "Fel"
+    },
+    "message": {
+      "previousBranch": "Föregående gren",
+      "nextBranch": "Nästa gren",
+      "branchPosition": "{current} av {total}"
+    },
+    "attachments": {
+      "source": "Källa",
+      "image": "Bild",
+      "attachment": "Bilaga",
+      "remove": "Ta bort",
+      "noAttachments": "Inga bilagor"
+    },
+    "conversation": {
+      "noMessagesTitle": "Inga meddelanden än",
+      "noMessagesDescription": "Starta en konversation för att se meddelanden här"
+    }
+  },
+  "forms": {
+    "validation": {
+      "required": "Detta fält är obligatoriskt",
+      "invalid": "Ogiltigt värde",
+      "invalidType": "Förväntade {expected}, fick {received}",
+      "invalidString": "Ogiltigt strängformat",
+      "invalidEnum": "Ogiltigt alternativ. Förväntade ett av: {options}",
+      "invalidLiteral": "Förväntade {expected}",
+      "invalidUnion": "Ogiltig inmatning",
+      "invalidIntersection": "Ogiltig inmatning",
+      "unrecognizedKeys": "Okända nycklar: {keys}",
+      "custom": "{message}",
+      "email": "Ange en giltig e-postadress",
+      "url": "Ange en giltig URL",
+      "uuid": "Ange ett giltigt UUID",
+      "regex": "Ogiltigt format",
+      "lengthMin": "Måste vara minst {min} tecken",
+      "lengthMax": "Får vara högst {max} tecken",
+      "arrayMin": "Måste ha minst {min} objekt",
+      "arrayMax": "Får ha högst {max} objekt",
+      "numberMin": "Måste vara minst {min}",
+      "numberMax": "Får vara högst {max}",
+      "dateMin": "Datum måste vara efter {min}",
+      "dateMax": "Datum måste vara före {max}",
+      "acceptTerms": "Du måste acceptera villkoren"
+    }
+  },
+  "navigation": {
+    "availableForms": "Tillgängliga formulär"
+  },
+  "localeSwitcher": {
+    "label": "Byt språk",
+    "locale": "{locale, select, en {English} sv {Svenska} other {Okänt}}"
+  },
+  "home": {
+    "title": "AI-assisterade formulär",
+    "description": "Bygg intelligenta formulär med AI-vägledning i realtid"
+  }
+}

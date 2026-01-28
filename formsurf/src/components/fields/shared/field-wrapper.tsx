@@ -1,0 +1,262 @@
+'use client';
+
+/**
+ * FieldWrapper - Shared wrapper for form fields.
+ * Handles label, description, error display, AI state visualization, and aria attributes.
+ */
+
+import type { ReactNode } from 'react';
+import { Label } from '@/components/ui/label';
+import type { ResolvedFieldConfig } from '@/lib/schemas/types';
+import type { EditSuggestion } from '@/hooks/types';
+
+import { FieldError as FieldErrorDisplay } from './field-error';
+import { SuggestionUI } from './suggestion-ui';
+import type { FieldIds } from '@/hooks/use-field-ids';
+import { cn } from '@/lib/utils';
+
+/**
+ * Simple error type for field wrapper.
+ * Accepts either a simple { message?: string } object or undefined.
+ */
+type FieldWrapperError = { message?: string } | undefined;
+
+/**
+ * Safely extract error message string from error object.
+ */
+function getErrorMessage(error: FieldWrapperError): string | undefined {
+  if (!error) return undefined;
+  return typeof error.message === 'string' ? error.message : undefined;
+}
+
+export type FieldWrapperProps = {
+  /** Field configuration from schema */
+  config: ResolvedFieldConfig;
+  /** Generated IDs from useFieldIds */
+  ids: FieldIds;
+  /** Field error with message */
+  error?: FieldWrapperError;
+  /** The input element(s) */
+  children: ReactNode;
+  /**
+   * Layout variant:
+   * - 'stacked': Label above input (default for text, select)
+   * - 'inline': Label beside input (for checkbox)
+   * - 'fieldset': Uses fieldset/legend (for radio groups)
+   */
+  variant?: 'stacked' | 'inline' | 'fieldset';
+  /** Whether the field is highlighted by AI */
+  isHighlighted?: boolean;
+  /** Current AI suggestion for this field */
+  editSuggestion?: EditSuggestion | null;
+  /** Callback to accept the suggestion */
+  onAcceptSuggestion?: () => void;
+  /** Callback to reject the suggestion */
+  onRejectSuggestion?: () => void;
+};
+
+/**
+ * Build aria-describedby from available IDs.
+ */
+function buildDescribedBy(
+  descriptionId: string | undefined,
+  errorId: string | undefined,
+  suggestionId: string | undefined,
+  hasDescription: boolean,
+  hasError: boolean,
+  hasSuggestion: boolean
+): string | undefined {
+  const parts = [
+    hasDescription ? descriptionId : null,
+    hasError ? errorId : null,
+    hasSuggestion ? suggestionId : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+  // Highlight ring classes
+  const highlightClasses = 'outline-2 outline-blue-500 dark:outline-zinc-950 outline-offset-4';
+
+
+/**
+ * Shared field wrapper component.
+ * Provides consistent structure for label, description, error, and AI state display.
+ */
+export function FieldWrapper({
+  config,
+  ids,
+  error,
+  children,
+  variant = 'stacked',
+  isHighlighted = false,
+  editSuggestion,
+  onAcceptSuggestion,
+  onRejectSuggestion,
+}: FieldWrapperProps) {
+  const hasError = !!error;
+  const hasDescription = !!config.description;
+  const hasPendingSuggestion =
+    editSuggestion && editSuggestion.status === 'pending';
+  const suggestionId = `${ids.inputId}-suggestion`;
+
+  const describedBy = buildDescribedBy(
+    ids.descriptionId,
+    ids.errorId,
+    suggestionId,
+    hasDescription,
+    hasError,
+    !!hasPendingSuggestion
+  );
+
+  // Fieldset variant for radio groups
+  if (variant === 'fieldset') {
+    return (
+      <fieldset
+        className={cn("space-y-3 rounded-md", isHighlighted && highlightClasses)}
+        aria-describedby={describedBy}
+      >
+        <legend className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
+          {config.label}
+          {config.required && (
+            <span className="text-red-500 ml-1" aria-hidden="true">
+              *
+            </span>
+          )}
+        </legend>
+
+        {hasDescription && (
+          <p
+            id={ids.descriptionId}
+            className="text-sm text-zinc-500 dark:text-zinc-400"
+          >
+            {config.description}
+          </p>
+        )}
+
+        {children}
+
+        {hasPendingSuggestion && (
+          <SuggestionUI
+            id={suggestionId}
+            suggestion={editSuggestion}
+            onAccept={onAcceptSuggestion}
+            onReject={onRejectSuggestion}
+          />
+        )}
+
+        {hasError && (
+          <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
+        )}
+      </fieldset>
+    );
+  }
+
+  // Inline variant for checkboxes
+  if (variant === 'inline') {
+    return (
+      <div className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}>
+        <div className="flex items-start gap-3">
+          {children}
+          <div className="space-y-1">
+            <Label htmlFor={ids.inputId} className="cursor-pointer">
+              {config.label}
+              {config.required && (
+                <span className="text-red-500 ml-1" aria-hidden="true">
+                  *
+                </span>
+              )}
+            </Label>
+
+            {hasDescription && (
+              <p
+                id={ids.descriptionId}
+                className="text-sm text-zinc-500 dark:text-zinc-400"
+              >
+                {config.description}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {hasPendingSuggestion && (
+          <SuggestionUI
+            id={suggestionId}
+            suggestion={editSuggestion}
+            onAccept={onAcceptSuggestion}
+            onReject={onRejectSuggestion}
+          />
+        )}
+
+        {hasError && (
+          <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
+        )}
+      </div>
+    );
+  }
+
+  // Default stacked variant
+  return (
+    <div className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}>
+      <Label htmlFor={ids.inputId}>
+        {config.label}
+        {config.required && (
+          <span className="text-red-500 ml-1" aria-hidden="true">
+            *
+          </span>
+        )}
+      </Label>
+
+      {hasDescription && (
+        <p
+          id={ids.descriptionId}
+          className="text-sm text-zinc-500 dark:text-zinc-400"
+        >
+          {config.description}
+        </p>
+      )}
+
+      {children}
+
+      {hasPendingSuggestion && (
+        <SuggestionUI
+          id={suggestionId}
+          suggestion={editSuggestion}
+          onAccept={onAcceptSuggestion}
+          onReject={onRejectSuggestion}
+        />
+      )}
+
+      {hasError && (
+        <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Helper to get aria props for the input element.
+ * Use this in wrapped field components.
+ */
+export function getAriaProps(
+  ids: FieldIds,
+  config: ResolvedFieldConfig,
+  hasError: boolean,
+  hasSuggestion: boolean = false
+) {
+  const hasDescription = !!config.description;
+  const suggestionId = `${ids.inputId}-suggestion`;
+  const describedBy = buildDescribedBy(
+    ids.descriptionId,
+    ids.errorId,
+    suggestionId,
+    hasDescription,
+    hasError,
+    hasSuggestion
+  );
+
+  return {
+    'aria-invalid': hasError,
+    'aria-describedby': describedBy,
+    'aria-required': config.required,
+  };
+}

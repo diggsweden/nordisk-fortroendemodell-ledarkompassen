@@ -1,0 +1,118 @@
+{
+  "common": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "loading": "Loading...",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "suggestion": {
+    "aiSuggests": "AI suggests:",
+    "accept": "Accept",
+    "acceptAriaLabel": "Accept suggestion",
+    "reject": "Reject",
+    "rejectAriaLabel": "Reject suggestion"
+  },
+  "chat": {
+    "title": "AI Assistant",
+    "chainOfThought": {
+      "title": "Chain of Thought"
+    },
+    "promptInput": {
+      "placeholder": "What would you like to know?",
+      "uploadFiles": "Upload files",
+      "addPhotosOrFiles": "Add photos or files",
+      "submit": "Submit",
+      "stop": "Stop"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "No files match the accepted types.",
+      "allFilesExceedSize": "All files exceed the maximum size.",
+      "tooManyFiles": "Too many files. Some were not added."
+    },
+    "sources": {
+      "usedSources": "Used {count} sources"
+    },
+    "reasoning": {
+      "thinking": "Thinking...",
+      "thoughtForFewSeconds": "Thought for a few seconds",
+      "thoughtForSeconds": "Thought for {duration} seconds"
+    },
+    "tools": {
+      "editField": "Edit Field",
+      "highlightField": "Highlight Field",
+      "navigateForm": "Navigate Form",
+      "searchKnowledge": "Search Knowledge"
+    },
+    "tool": {
+      "statusPending": "Pending",
+      "statusRunning": "Running",
+      "statusAwaitingApproval": "Awaiting Approval",
+      "statusResponded": "Responded",
+      "statusCompleted": "Completed",
+      "statusError": "Error",
+      "statusDenied": "Denied",
+      "parameters": "Parameters",
+      "result": "Result",
+      "error": "Error"
+    },
+    "message": {
+      "previousBranch": "Previous branch",
+      "nextBranch": "Next branch",
+      "branchPosition": "{current} of {total}"
+    },
+    "attachments": {
+      "source": "Source",
+      "image": "Image",
+      "attachment": "Attachment",
+      "remove": "Remove",
+      "noAttachments": "No attachments"
+    },
+    "conversation": {
+      "noMessagesTitle": "No messages yet",
+      "noMessagesDescription": "Start a conversation to see messages here"
+    }
+  },
+  "forms": {
+    "validation": {
+      "required": "This field is required",
+      "invalid": "Invalid value",
+      "invalidType": "Expected {expected}, received {received}",
+      "invalidString": "Invalid string format",
+      "invalidEnum": "Invalid option. Expected one of: {options}",
+      "invalidLiteral": "Expected {expected}",
+      "invalidUnion": "Invalid input",
+      "invalidIntersection": "Invalid input",
+      "unrecognizedKeys": "Unrecognized keys: {keys}",
+      "custom": "{message}",
+      "email": "Please enter a valid email address",
+      "url": "Please enter a valid URL",
+      "uuid": "Please enter a valid UUID",
+      "regex": "Invalid format",
+      "lengthMin": "Must be at least {min} characters",
+      "lengthMax": "Must be at most {max} characters",
+      "arrayMin": "Must have at least {min} items",
+      "arrayMax": "Must have at most {max} items",
+      "numberMin": "Must be at least {min}",
+      "numberMax": "Must be at most {max}",
+      "dateMin": "Date must be after {min}",
+      "dateMax": "Date must be before {max}",
+      "acceptTerms": "You must accept the terms and conditions"
+    }
+  },
+  "navigation": {
+    "availableForms": "Available Forms"
+  },
+  "localeSwitcher": {
+    "label": "Change language",
+    "locale": "{locale, select, en {English} sv {Svenska} other {Unknown}}"
+  },
+  "home": {
+    "title": "AI-Assisted Forms",
+    "description": "Build intelligent forms with real-time AI guidance"
+  }
+}
