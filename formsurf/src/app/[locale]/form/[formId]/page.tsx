@@ -10,8 +10,8 @@ import { notFound } from "next/navigation";
 
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { FormContent } from "@/components/form/form-content";
-import { ChatWidgetShell } from "@/components/chat/chat-widget-shell";
-import ChatWidget from "@/components/chat/chat-widget";
+import { FormLayout } from "@/components/form/form-layout";
+import { ChatDrawer, ChatDrawerProvider } from "@/components/chat/chat-drawer";
 import { getFormById, getForms, getFormLocales } from "@/forms";
 import { createFormTranslator } from "@/i18n/translator";
 import { prepareFieldConfigs } from "@/lib/form-utils";
@@ -82,6 +82,8 @@ export default async function FormPage({ params }: Props) {
     : undefined;
   const submitLabel = t("common.submit");
 
+  const chatTitle = t("chat.title");
+
   return (
     <FormContextProviders
       formId={form.id}
@@ -89,42 +91,34 @@ export default async function FormPage({ params }: Props) {
       submitAction={submitForm.bind(null, form.id)}
       suggestions={getFormSuggestions(form, locale)}
     >
-      <div className="flex flex-col lg:flex-row h-screen bg-zinc-50 dark:bg-black">
-        {/* Form section - scrollable */}
-        <main className="flex-1 overflow-y-auto px-4 py-12 lg:px-8">
-          <div className="mx-auto max-w-xl">
-            {/* Header */}
-            <header className="mb-8">
-              <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
-                {formTitle}
-              </h1>
-              {formDescription && (
-                <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
-                  {formDescription}
-                </p>
-              )}
-            </header>
+      <ChatDrawerProvider>
+        <FormLayout>
+          {/* Form section - scrollable */}
+          <main className="px-4 py-12 lg:px-8">
+            <div className="mx-auto max-w-xl">
+              {/* Header */}
+              <header className="mb-8">
+                <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                  {formTitle}
+                </h1>
+                {formDescription && (
+                  <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
+                    {formDescription}
+                  </p>
+                )}
+              </header>
 
-            <FormContent
-              fieldConfigs={fieldConfigs}
-              submitLabel={submitLabel}
-            />
-          </div>
-        </main>
-
-        <aside className="w-full border-t lg:border-t-0 lg:w-[400px] shrink-0 lg:border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 lg:-order-1">
-          <div className="flex h-full flex-col">
-            <header className="shrink-0 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-              <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                {t("chat.title")}
-              </h2>
-            </header>
-            <div className="flex-1 overflow-hidden">
-              <ChatWidget />
+              <FormContent
+                fieldConfigs={fieldConfigs}
+                submitLabel={submitLabel}
+              />
             </div>
-          </div>
-        </aside>
-      </div>
+          </main>
+        </FormLayout>
+
+        {/* Chat drawer with floating button */}
+        <ChatDrawer title={chatTitle} />
+      </ChatDrawerProvider>
     </FormContextProviders>
   );
 }
