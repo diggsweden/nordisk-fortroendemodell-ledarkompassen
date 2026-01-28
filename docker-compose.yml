@@ -5,8 +5,21 @@
 #   docker compose up -d          # Start all services in background
 #   docker compose down           # Stop all services
 #   docker compose logs -f chroma # Follow ChromaDB logs
+#
+# OpenTelemetry:
+#   To export traces to Jaeger, set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+#   View traces at http://localhost:16686
 
 services:
+  jaeger:
+    image: jaegertracing/jaeger:latest
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+    environment:
+      - LOG_LEVEL=debug
+
   chroma:
     image: chromadb/chroma:latest
     ports:
