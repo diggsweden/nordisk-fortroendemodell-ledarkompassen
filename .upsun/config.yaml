@@ -30,7 +30,7 @@ applications:
     
     web:
       commands:
-        start: corepack pnpm start -- -p $PORT
+        start: corepack pnpm start -p $PORT
       locations:
         "/":
           passthru: true
