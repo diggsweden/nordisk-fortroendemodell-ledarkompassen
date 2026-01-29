@@ -19,7 +19,10 @@ import './setup-env';
 import { NodeRuntime } from '@effect/platform-node';
 import { Console, Effect } from 'effect';
 
-import { ChromaConnectionError, IngestionError } from '../src/lib/effect/errors';
+import {
+  ChromaConnectionError,
+  IngestionError,
+} from '../src/lib/effect/errors';
 import { FormKnowledgeService } from '../src/lib/effect/services/FormKnowledgeService';
 
 // =============================================================================
@@ -39,7 +42,9 @@ const main = Effect.gen(function* () {
   // Ingest all forms
   const summary = yield* fk.ingestAllForms();
 
-  yield* Console.log(`\nDone: ${String(summary.succeeded)} succeeded, ${String(summary.failed)} failed`);
+  yield* Console.log(
+    `\nDone: ${String(summary.succeeded)} succeeded, ${String(summary.failed)} failed`,
+  );
 
   if (summary.failed > 0) {
     return yield* new IngestionError(summary);
@@ -50,7 +55,4 @@ const main = Effect.gen(function* () {
 // Entry Point
 // =============================================================================
 
-main.pipe(
-  Effect.provide(FormKnowledgeService.Default),
-  NodeRuntime.runMain
-);
+main.pipe(Effect.provide(FormKnowledgeService.Default), NodeRuntime.runMain);

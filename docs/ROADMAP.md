@@ -172,7 +172,7 @@
 ### Features
 - [ ] Environment validation with @t3-oss/env-nextjs
 - [x] Rate limiting on AI endpoints
-- [ ] Bot protection middleware (Arcjet)
+- [x] Bot protection middleware (naive user-agent parsing via `userAgent()`)
 - [ ] Input sanitization guardrails
 - [ ] PII redaction in AI outputs
 - [x] Rate limiting by IP address
@@ -209,3 +209,14 @@
 - [ ] Health check endpoints
 - [ ] Caching strategy implementation (Redis/Valkey)
 - [ ] Scaling configuration
+
+---
+
+## M-012: SaaS Integrations [status: future] [depends: M-009]
+
+> Third-party SaaS integrations for enhanced security and monitoring. Evaluate based on production needs.
+
+### Features
+- [ ] Arcjet bot protection (evaluate if naive user-agent parsing is insufficient)
+- [ ] Error tracking SaaS (Sentry, etc.)
+- [ ] Analytics integration

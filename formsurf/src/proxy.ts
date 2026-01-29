@@ -9,25 +9,23 @@
  * - Neither: Rate limiting disabled (default for development)
  */
 
-import {
-  RateLimiterValkey,
-  RateLimiterMemory,
-  type RateLimiterAbstract,
-  RateLimiterRes,
-} from 'rate-limiter-flexible';
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
 import { GlideClient } from "@valkey/valkey-glide";
+import { type NextRequest, NextResponse, userAgent } from "next/server";
+import {
+  type RateLimiterAbstract,
+  RateLimiterMemory,
+  RateLimiterRes,
+  RateLimiterValkey,
+} from "rate-limiter-flexible";
 
-// Rate limit config: 10 requests per 10 seconds
+// Rate limit config: 10 requests per 30 seconds
 const RATE_LIMIT_POINTS = 10;
-const RATE_LIMIT_DURATION = 10;
-
+const RATE_LIMIT_DURATION = 30;
 
 // Initialize rate limiter based on configuration
 async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
   // In-memory store for testing
-  if (process.env.NODE_ENV === 'test') {
+  if (process.env.NODE_ENV === "test") {
     return new RateLimiterMemory({
       points: RATE_LIMIT_POINTS,
       duration: RATE_LIMIT_DURATION,
@@ -35,15 +33,17 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
   }
 
   if (process.env.VALKEY_HOST) {
-
-    const valkeyAddress = {           
+    const valkeyAddress = {
       host: process.env.VALKEY_HOST,
-      port: parseInt(process.env.VALKEY_PORT ?? '6379'),
+      port: parseInt(process.env.VALKEY_PORT ?? "6379", 10),
     };
-    const credentials = process.env.VALKEY_USERNAME && process.env.VALKEY_PASSWORD ? {
-      username: process.env.VALKEY_USERNAME,
-      password: process.env.VALKEY_PASSWORD,
-    } : undefined;
+    const credentials =
+      process.env.VALKEY_USERNAME && process.env.VALKEY_PASSWORD
+        ? {
+            username: process.env.VALKEY_USERNAME,
+            password: process.env.VALKEY_PASSWORD,
+          }
+        : undefined;
 
     const valkeyClient = await GlideClient.createClient({
       addresses: [valkeyAddress],
@@ -52,13 +52,13 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
 
     return new RateLimiterValkey({
       storeClient: valkeyClient,
-      keyPrefix: 'ai-forms-rl',
+      keyPrefix: "ai-forms-rl",
       points: RATE_LIMIT_POINTS,
       duration: RATE_LIMIT_DURATION,
     });
   }
 
-  console.warn('Rate limiting disabled');
+  console.warn("Rate limiting disabled");
 
   // No rate limiting (development default)
   return null;
@@ -75,16 +75,22 @@ export default async function proxy(request: NextRequest) {
   // Only rate limit:
   // 1. API routes (/api/*)
   // 2. Server actions (POST with Next-Action header)
-  const isApiRoute = request.nextUrl.pathname.startsWith('/api/');
+  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
   const isServerAction =
-    request.method === 'POST' && request.headers.has('next-action');
+    request.method === "POST" && request.headers.has("next-action");
 
   if (!isApiRoute && !isServerAction) {
     return NextResponse.next();
   }
 
+  // Reject unparseable user agents (curl, node-fetch, random strings)
+  const ua = userAgent(request);
+  if (!ua.browser.name) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   // Get client identifier
-  const clientIp = request.headers.get('x-client-ip');
+  const clientIp = request.headers.get("x-client-ip");
 
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
@@ -95,14 +101,14 @@ export default async function proxy(request: NextRequest) {
 
     // Forward request with rate limit headers
     const response = NextResponse.next();
-    response.headers.set('X-RateLimit-Limit', RATE_LIMIT_POINTS.toString());
+    response.headers.set("X-RateLimit-Limit", RATE_LIMIT_POINTS.toString());
     response.headers.set(
-      'X-RateLimit-Remaining',
-      rateLimiterRes.remainingPoints.toString()
+      "X-RateLimit-Remaining",
+      rateLimiterRes.remainingPoints.toString(),
     );
     response.headers.set(
-      'X-RateLimit-Reset',
-      (Date.now() + rateLimiterRes.msBeforeNext).toString()
+      "X-RateLimit-Reset",
+      (Date.now() + rateLimiterRes.msBeforeNext).toString(),
     );
 
     return response;
@@ -110,25 +116,23 @@ export default async function proxy(request: NextRequest) {
     if (!(rateLimiterRes instanceof RateLimiterRes)) {
       throw rateLimiterRes;
     }
-    const retryAfter = Math.ceil(
-      rateLimiterRes.msBeforeNext / 1000
-    );
+    const retryAfter = Math.ceil(rateLimiterRes.msBeforeNext / 1000);
 
     return NextResponse.json(
-      { error: 'Rate limit exceeded' },
+      { error: "Rate limit exceeded" },
       {
         status: 429,
         headers: {
-          'X-RateLimit-Limit': '10',
-          'X-RateLimit-Remaining': '0',
-          'Retry-After': retryAfter.toString(),
+          "X-RateLimit-Limit": "10",
+          "X-RateLimit-Remaining": "0",
+          "Retry-After": retryAfter.toString(),
         },
-      }
+      },
     );
   }
 }
 
 export const config = {
   // Match all routes - filtering happens in the proxy function
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
