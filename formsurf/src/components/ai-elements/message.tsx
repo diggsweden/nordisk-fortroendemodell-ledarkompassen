@@ -18,7 +18,6 @@ import { math } from "@streamdown/math";
 import { mermaid } from "@streamdown/mermaid";
 import type { UIMessage } from "ai";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
 import type { ComponentProps, HTMLAttributes, ReactElement } from "react";
 import { createContext, memo, useContext, useEffect, useState } from "react";
 import { Streamdown } from "streamdown";
@@ -243,11 +242,10 @@ export const MessageBranchPrevious = ({
   ...props
 }: MessageBranchPreviousProps) => {
   const { goToPrevious, totalBranches } = useMessageBranch();
-  const t = useTranslations("chat.message");
 
   return (
     <Button
-      aria-label={t("previousBranch")}
+      aria-label="Previous branch"
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon-sm"
@@ -264,15 +262,13 @@ export type MessageBranchNextProps = ComponentProps<typeof Button>;
 
 export const MessageBranchNext = ({
   children,
-  className,
   ...props
 }: MessageBranchNextProps) => {
   const { goToNext, totalBranches } = useMessageBranch();
-  const t = useTranslations("chat.message");
 
   return (
     <Button
-      aria-label={t("nextBranch")}
+      aria-label="Next branch"
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon-sm"
@@ -292,7 +288,6 @@ export const MessageBranchPage = ({
   ...props
 }: MessageBranchPageProps) => {
   const { currentBranch, totalBranches } = useMessageBranch();
-  const t = useTranslations("chat.message");
 
   return (
     <ButtonGroupText
@@ -302,7 +297,7 @@ export const MessageBranchPage = ({
       )}
       {...props}
     >
-      {t("branchPosition", { current: currentBranch + 1, total: totalBranches })}
+      {currentBranch + 1} of {totalBranches}
     </ButtonGroupText>
   );
 };
