@@ -32,7 +32,7 @@ export function LanguageSelector() {
       router.replace(
         // @ts-expect-error -- pathname and params always match for current route
         { pathname, params },
-        { locale: nextLocale as Locale }
+        { locale: nextLocale }
       );
     });
   }

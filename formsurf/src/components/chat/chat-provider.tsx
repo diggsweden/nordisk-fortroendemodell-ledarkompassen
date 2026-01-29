@@ -13,9 +13,9 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { useChat, type UIMessage } from "@ai-sdk/react";
+import { useChat } from "@ai-sdk/react";
 import {
-  ChatRequestOptions,
+  type ChatRequestOptions,
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
@@ -149,7 +149,6 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
     body.locale = locale;
     body.fieldState = getFieldState();
     requestOptions.body = body;
-    console.log("calling sendMessage with", message, requestOptions);
     return sendMessage(message, requestOptions);
   }, [sendMessage, getFieldState, formId, locale]);
 

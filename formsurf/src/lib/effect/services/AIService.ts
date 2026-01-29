@@ -18,9 +18,9 @@ import { Effect } from 'effect';
 import { smoothStream, streamText } from 'ai';
 
 import { AIError } from '../errors';
-import { OpenAiProvider } from './OpenAiProvider';
-import { ToolRegistry } from './ToolRegistry';
-import type { StreamChatParams } from './types';
+import { OpenAiProvider, OpenAiProviderLayer } from './OpenAiProvider';
+import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
+import type { StreamTextParams } from './types';
 
 // =============================================================================
 // AI Service
@@ -38,7 +38,7 @@ import type { StreamChatParams } from './types';
  *
  * @example
  * ```typescript
- * const stream = yield* AIService.streamChat({
+ * const stream = yield* AIService.streamText({
  *   messages,
  *   systemPrompt,
  *   aiConfig: form.aiConfiguration,
@@ -48,6 +48,7 @@ import type { StreamChatParams } from './types';
  */
 export class AIService extends Effect.Service<AIService>()('AIService', {
   accessors: true,
+  dependencies: [OpenAiProviderLayer, ToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* OpenAiProvider;
@@ -63,7 +64,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
        * @param params - Chat streaming parameters
        * @returns Effect that yields a StreamTextResult or fails with AIError
        */
-      streamChat: (params: StreamChatParams) =>
+      streamText: (params: StreamTextParams) =>
         Effect.try({
           try: () => {
             // Get enabled tools from registry based on form's AI configuration
@@ -78,6 +79,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
               activeTools,
               experimental_transform: smoothStream({ chunking: "word" }),
               tools,
+              experimental_context: params.context,
             });
           },
           catch: (cause) =>

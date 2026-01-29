@@ -12,13 +12,14 @@ import { FormContextProviders } from "@/components/form/form-context-providers";
 import { FormContent } from "@/components/form/form-content";
 import { FormLayout } from "@/components/form/form-layout";
 import { ChatDrawer, ChatDrawerProvider } from "@/components/chat/chat-drawer";
+import ChatWidget from "@/components/chat/chat-widget";
 import { getFormById, getForms, getFormLocales } from "@/forms";
 import { createFormTranslator } from "@/i18n/translator";
 import { prepareFieldConfigs } from "@/lib/form-utils";
 
 import { submitForm } from "./actions";
-import { Form } from "@/forms/types";
-import { SupportedLocale } from "@/i18n/routing";
+import type { Form } from "@/forms/types";
+import type { SupportedLocale } from "@/i18n/routing";
 
 type Props = {
   params: Promise<{ locale: string; formId: string }>;

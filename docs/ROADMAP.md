@@ -116,16 +116,22 @@
 
 ---
 
-## M-006: RAG Integration [status: pending] [depends: M-004] [docs: docs/DEPLOYMENT.md]
+## M-006: RAG Integration [status: complete] [depends: M-004] [docs: docs/DEPLOYMENT.md]
 
 > ChromaDB vector database for contextual knowledge retrieval.
 
 ### Features
-- [ ] ChromaDB service setup (Python/FastAPI wrapper)
-- [ ] Document ingestion pipeline (FR-RAG-02)
-- [ ] `searchKnowledge` tool implementation (FR-RAG-03)
-- [ ] Query-based retrieval with context injection (FR-RAG-04)
-- [ ] RAG result caching (LRU, 1h TTL)
+- [x] ChromaDB service setup (Python/FastAPI wrapper) - `chroma/main.py`
+- [x] Document ingestion pipeline (FR-RAG-02) - `chroma/ingest.py`
+- [x] `searchKnowledge` tool implementation (FR-RAG-03) - queries ChromaDB via HTTP
+- [x] Query-based retrieval with context injection (FR-RAG-04) - system prompt includes collection name
+- [x] RAG result caching (LRU, 1h TTL) - `ChromaService` with built-in LRU cache
+
+### Infrastructure
+- [x] Docker Compose for local development (`docker-compose.yml`)
+- [x] Upsun deployment configuration (`.upsun/config.yaml`)
+- [x] Knowledge collection config in `AIConfiguration.knowledgeCollection`
+- [x] Registration form knowledge files (`formsurf/src/forms/registration/knowledge/`)
 
 ---
 

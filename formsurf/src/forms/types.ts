@@ -118,6 +118,25 @@ export function getFormLocales(form: Form): string[] {
 }
 
 /**
+ * Collection name suffix for RAG knowledge collections.
+ * Must match the COLLECTION_SUFFIX in chroma/ingest.py
+ */
+const COLLECTION_SUFFIX = '-docs';
+
+/**
+ * Derive the ChromaDB collection name from a form ID.
+ * 
+ * This is the single source of truth for collection naming.
+ * The Python ingest script uses the same convention: {formId}-docs
+ * 
+ * @param formId - The form's unique identifier
+ * @returns The collection name for ChromaDB queries
+ */
+export function getKnowledgeCollection(formId: string): string {
+  return `${formId}${COLLECTION_SUFFIX}`;
+}
+
+/**
  * Load messages for a specific locale from a form.
  * 
  * @throws Error if the locale is not supported by the form

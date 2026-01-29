@@ -42,6 +42,12 @@
       "thoughtForFewSeconds": "Tänkte i några sekunder",
       "thoughtForSeconds": "Tänkte i {duration} sekunder"
     },
+    "tools": {
+      "editField": "Redigera fält",
+      "highlightField": "Markera fält",
+      "navigateForm": "Formulärnavigering",
+      "searchKnowledge": "Kunskapssökning"
+    },
     "tool": {
       "statusPending": "Väntar",
       "statusRunning": "Körs",
