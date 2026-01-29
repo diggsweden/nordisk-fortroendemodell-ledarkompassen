@@ -2,6 +2,7 @@
 #
 # Usage:
 #   docker compose up chroma      # Start ChromaDB server
+#   docker compose up livekit     # Start LiveKit server
 #   docker compose up -d          # Start all services in background
 #   docker compose down           # Stop all services
 #   docker compose logs -f chroma # Follow ChromaDB logs
@@ -9,8 +10,39 @@
 # OpenTelemetry:
 #   To export traces to Jaeger, set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 #   View traces at http://localhost:16686
+#
+# LiveKit (local dev):
+#   URL: ws://localhost:7880
+#   API Key: devkey
+#   API Secret: secret
 
 services:
+  # =============================================================================
+  # LiveKit - WebRTC SFU for voice/video
+  # =============================================================================
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880"   # WebSocket signaling
+      - "7881:7881"   # WebRTC over TCP
+      - "7882:7882/udp"  # WebRTC over UDP (simplified for local dev)
+    environment:
+      - "LIVEKIT_KEYS=devkey: secret"
+    restart: unless-stopped
+
+  # Redis - uncomment if you need multi-node LiveKit or state persistence
+  # redis:
+  #   image: redis:7-alpine
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   restart: unless-stopped
+
+  # =============================================================================
+  # Observability
+  # =============================================================================
   jaeger:
     image: jaegertracing/jaeger:latest
     ports:
@@ -40,3 +72,5 @@ services:
 volumes:
   chroma_data:
     driver: local
+  # redis_data:
+  #   driver: local
