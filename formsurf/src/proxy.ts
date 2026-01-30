@@ -11,12 +11,14 @@
 
 import { GlideClient } from "@valkey/valkey-glide";
 import { type NextRequest, NextResponse, userAgent } from "next/server";
+import createMiddleware from "next-intl/middleware";
 import {
   type RateLimiterAbstract,
   RateLimiterMemory,
   RateLimiterRes,
   RateLimiterValkey,
 } from "rate-limiter-flexible";
+import { routing } from "./i18n/routing";
 
 // Rate limit config: 10 requests per 30 seconds
 const RATE_LIMIT_POINTS = 10;
@@ -66,24 +68,7 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
 
 const rateLimiter = await createRateLimiter();
 
-export default async function proxy(request: NextRequest) {
-  // Skip rate limiting if not configured
-  if (!rateLimiter) {
-    return NextResponse.next();
-  }
-
-  // Only rate limit:
-  // 1. API routes (/api/*)
-  // 2. Server actions (POST with Next-Action header)
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
-  const isServerAction =
-    request.method === "POST" && request.headers.has("next-action");
-
-  if (!isApiRoute && !isServerAction) {
-    return NextResponse.next();
-  }
-
-  // Reject unparseable user agents (curl, node-fetch, random strings)
+async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
   const ua = userAgent(request);
   if (!ua.browser.name) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -94,6 +79,11 @@ export default async function proxy(request: NextRequest) {
 
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
+
+  // Skip rate limiting if not configured
+  if (!rateLimiter) {
+    return NextResponse.next();
+  }
 
   try {
     // Consume 1 point per request
@@ -130,6 +120,23 @@ export default async function proxy(request: NextRequest) {
       },
     );
   }
+}
+
+const handleI18nRouting = createMiddleware(routing);
+
+export default async function proxy(request: NextRequest) {
+  // Only rate limit:
+  // 1. API routes (/api/*)
+  // 2. Server actions (POST with Next-Action header)
+  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
+  const isServerAction =
+    request.method === "POST" && request.headers.has("next-action");
+
+  if (isApiRoute || isServerAction) {
+    return handleApiRequest(request);
+  }
+
+  return handleI18nRouting(request);
 }
 
 export const config = {

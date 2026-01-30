@@ -1,3 +1,5 @@
+"use cache";
+
 /**
  * Dynamic form page - Server Component.
  *
@@ -8,7 +10,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { ChatDrawer, ChatDrawerProvider } from "@/components/chat/chat-drawer";
+import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { FormLayout } from "@/components/form/form-layout";
@@ -27,7 +31,7 @@ type Props = {
  * Generate static params for all form + locale combinations.
  * Enables static generation of form pages at build time.
  */
-export function generateStaticParams() {
+export async function generateStaticParams() {
   return getForms().flatMap((form) =>
     getFormLocales(form).map((locale) => ({
       formId: form.id,
@@ -86,12 +90,7 @@ export default async function FormPage({ params }: Props) {
   const chatDescription = t("chat.description");
 
   return (
-    <FormContextProviders
-      formId={form.id}
-      locale={locale}
-      submitAction={submitForm.bind(null, form.id)}
-      suggestions={getFormSuggestions(form, locale)}
-    >
+    <FormContextProviders submitAction={submitForm.bind(null, form.id)}>
       <ChatDrawerProvider>
         <FormLayout>
           {/* Form section - scrollable */}
@@ -118,7 +117,15 @@ export default async function FormPage({ params }: Props) {
         </FormLayout>
 
         {/* Chat drawer with floating button */}
-        <ChatDrawer title={chatTitle} closeLabel={chatCloseLabel} description={chatDescription} />
+        <Suspense fallback={<div>Loading...</div>}>
+          <ChatProvider
+            formId={formId}
+            locale={locale}
+            suggestions={getFormSuggestions(form, locale)}
+          >
+            <ChatDrawer title={chatTitle} closeLabel={chatCloseLabel} description={chatDescription} />
+          </ChatProvider>
+        </Suspense>
       </ChatDrawerProvider>
     </FormContextProviders>
   );

@@ -1,3 +1,5 @@
+"use cache";
+
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FormNavigation } from "@/components/navigation/form-navigation";
 import { LanguageSelector } from "@/components/navigation/language-selector";

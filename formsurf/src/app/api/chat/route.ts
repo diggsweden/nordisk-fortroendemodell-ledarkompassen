@@ -236,5 +236,3 @@ export async function POST(request: Request): Promise<Response> {
 
   return appRuntime.runPromise(program);
 }
-
-export const dynamic = "force-dynamic";
