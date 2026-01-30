@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { ChatDrawer, ChatDrawerProvider } from "@/components/chat/chat-drawer";
+import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
@@ -90,43 +91,50 @@ export default async function FormPage({ params }: Props) {
   const chatDescription = t("chat.description");
 
   return (
-    <FormContextProviders submitAction={submitForm.bind(null, form.id)}>
-      <ChatDrawerProvider>
-        <FormLayout>
-          {/* Form section - scrollable */}
-          <main className="px-4 py-12 lg:px-8">
-            <div className="mx-auto max-w-xl">
-              {/* Header */}
-              <header className="mb-8">
-                <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
-                  {formTitle}
-                </h1>
-                {formDescription && (
-                  <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
-                    {formDescription}
-                  </p>
-                )}
-              </header>
+    // biome-ignore lint/complexity/noUselessFragments: top-level must be some element React can key.
+    <>
+      <FormContextProviders submitAction={submitForm.bind(null, form.id)}>
+        <ChatDrawerProvider>
+          <FormLayout>
+            {/* Form section - scrollable */}
+            <main className="px-4 py-12 lg:px-8">
+              <div className="mx-auto max-w-xl">
+                {/* Header */}
+                <header className="mb-8">
+                  <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                    {formTitle}
+                  </h1>
+                  {formDescription && (
+                    <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
+                      {formDescription}
+                    </p>
+                  )}
+                </header>
 
-              <FormContent
-                fieldConfigs={fieldConfigs}
-                submitLabel={submitLabel}
+                <FormContent
+                  fieldConfigs={fieldConfigs}
+                  submitLabel={submitLabel}
+                />
+              </div>
+            </main>
+          </FormLayout>
+
+          {/* Chat drawer with floating button */}
+          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
+            <ChatProvider
+              formId={formId}
+              locale={locale}
+              suggestions={getFormSuggestions(form, locale)}
+            >
+              <ChatDrawer
+                title={chatTitle}
+                closeLabel={chatCloseLabel}
+                description={chatDescription}
               />
-            </div>
-          </main>
-        </FormLayout>
-
-        {/* Chat drawer with floating button */}
-        <Suspense fallback={<div>Loading...</div>}>
-          <ChatProvider
-            formId={formId}
-            locale={locale}
-            suggestions={getFormSuggestions(form, locale)}
-          >
-            <ChatDrawer title={chatTitle} closeLabel={chatCloseLabel} description={chatDescription} />
-          </ChatProvider>
-        </Suspense>
-      </ChatDrawerProvider>
-    </FormContextProviders>
+            </ChatProvider>
+          </Suspense>
+        </ChatDrawerProvider>
+      </FormContextProviders>
+    </>
   );
 }
