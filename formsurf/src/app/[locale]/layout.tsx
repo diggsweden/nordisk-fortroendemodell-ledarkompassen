@@ -1,3 +1,5 @@
+"use cache";
+
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -17,7 +19,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "FormSurf - AI-Assisted Forms",
+  title: {
+    default: "AI-Assisted Forms",
+    absolute: "FormSurf - AI-Assisted Forms",
+    template: "%s | FormSurf",
+  },
   description: "Build intelligent forms with real-time AI guidance",
 };
 
@@ -47,7 +53,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-50 dark:bg-black`}
       >
         <NextIntlClientProvider messages={messages}>
           {children}

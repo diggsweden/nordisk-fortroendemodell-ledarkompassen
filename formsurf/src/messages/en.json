@@ -19,6 +19,8 @@
   },
   "chat": {
     "title": "AI Assistant",
+    "closeLabel": "Close chat",
+    "description": "AI assistant to help you fill out the form",
     "chainOfThought": {
       "title": "Chain of Thought"
     },

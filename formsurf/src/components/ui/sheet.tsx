@@ -74,20 +74,17 @@ function SheetContent({
         data-slot="sheet-content"
         className={cn(
           // Base styles
-          "bg-background fixed z-50 flex flex-col border shadow-lg outline-none",
-          // Mobile: full width at bottom, slide up (using tw-animate-css)
-          "inset-x-0 bottom-0 w-full max-h-[80vh] h-[50vh] rounded-t-xl border-t",
+          "bg-background fixed z-50 flex flex-col gap-4 border p-6 shadow-lg outline-none",
+          // Slide in from right
+          "inset-y-0 right-0 h-full w-3/4 sm:max-w-sm",
+          // Animations
           "motion-safe:data-[state=open]:animate-in motion-safe:data-[state=closed]:animate-out",
+          "motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=open]:fade-in-0",
+          "motion-safe:data-[state=closed]:slide-out-to-right motion-safe:data-[state=open]:slide-in-from-right",
           "motion-safe:duration-300 motion-safe:ease-in-out",
-          "motion-safe:data-[state=closed]:slide-out-to-bottom motion-safe:data-[state=open]:slide-in-from-bottom",
-          // Desktop (lg+): full height on right edge
-          // Custom horizontal drawer animation is applied via globals.css
-          "lg:top-0 lg:bottom-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l",
           className,
         )}
-        // Prevent focus trap issues for non-modal
         onPointerDownOutside={(e) => {
-          // Allow interaction with elements outside when non-modal
           if (!showOverlay) {
             e.preventDefault();
           }

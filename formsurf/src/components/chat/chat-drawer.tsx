@@ -3,12 +3,10 @@
 /**
  * ChatDrawer - Slide-in chat drawer with toggle button.
  *
- * Renders a slide-in drawer from the right containing the chat widget.
+ * Plain fixed-position element (no portal/Radix overhead).
  * Opens by default. Non-modal so users can interact with the form simultaneously.
  * FAB appears when drawer is closed to re-open it.
- * On mobile: max-height 80vh at bottom. On desktop: full height, 400px width on right.
- *
- * Provides context for other components to respond to drawer state.
+ * On mobile: slides up from bottom. On desktop: slides in from right.
  */
 
 import { MessageSquareIcon, XIcon } from "lucide-react";
@@ -20,13 +18,6 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import ChatWidget from "./chat-widget";
 
 /** Chat drawer width constant for layout calculations */
@@ -72,6 +63,8 @@ export function ChatDrawerProvider({ children }: ChatDrawerProviderProps) {
 type ChatDrawerProps = {
   /** Title displayed in the drawer header */
   title: string;
+  /** Accessible label for the close button */
+  closeLabel?: string;
   /** Accessible description for screen readers */
   description?: string;
 };
@@ -79,35 +72,28 @@ type ChatDrawerProps = {
 export function ChatDrawer({
   title,
   description = "AI assistant to help you fill out the form",
+  closeLabel = "Close chat",
 }: ChatDrawerProps) {
   const { isOpen, setIsOpen } = useChatDrawer();
   const fabRef = useRef<HTMLButtonElement>(null);
 
-  const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
-    // Return focus to FAB when closing
-    if (!open) {
-      // Delay to allow animation to complete
-      setTimeout(() => {
-        fabRef.current?.focus();
-      }, 200);
-    }
+  const close = () => {
+    setIsOpen(false);
+    // Return focus to FAB after transition
+    setTimeout(() => {
+      fabRef.current?.focus();
+    }, 300);
   };
 
   return (
     <>
-      {/* Floating Action Button - always rendered, visibility controlled by CSS for smooth transition */}
+      {/* Floating Action Button */}
       <Button
         ref={fabRef}
-        onClick={() => {
-          setIsOpen(true);
-        }}
+        onClick={() => setIsOpen(true)}
+        data-open={isOpen}
         size="icon"
-        className="fixed bottom-6 right-6 z-40 size-14 rounded-full shadow-lg transition-opacity duration-200 motion-reduce:transition-none"
-        style={{
-          opacity: isOpen ? 0 : 1,
-          pointerEvents: isOpen ? "none" : "auto",
-        }}
+        className="fixed bottom-6 right-6 z-40 size-14 rounded-full shadow-lg transition-opacity duration-200 motion-reduce:transition-none data-[open=true]:opacity-0 data-[open=true]:pointer-events-none"
         aria-label="Open chat assistant"
         aria-expanded={isOpen}
         aria-controls="chat-drawer"
@@ -116,43 +102,41 @@ export function ChatDrawer({
         <MessageSquareIcon className="size-6" />
       </Button>
 
-      {/* Chat Drawer - non-modal for simultaneous form interaction */}
-      <Sheet open={isOpen} onOpenChange={handleOpenChange} modal={false}>
-        <SheetContent
-          id="chat-drawer"
-          role="complementary"
-          aria-label={title}
-          showCloseButton={false}
-          showOverlay={false}
-          className="p-0"
-        >
-          {/* Header with close button */}
-          <SheetHeader className="border-b border-zinc-200 dark:border-zinc-800">
-            <div className="flex items-center justify-between">
-              <SheetTitle>{title}</SheetTitle>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => {
-                  handleOpenChange(false);
-                }}
-                className="size-8"
-                aria-label="Close chat"
-              >
-                <XIcon className="size-4" />
-              </Button>
-            </div>
-            <SheetDescription className="sr-only">
-              {description}
-            </SheetDescription>
-          </SheetHeader>
+      {/* Chat Drawer - plain fixed element, no portal */}
+      <aside
+        id="chat-drawer"
+        aria-label={title}
+        aria-hidden={!isOpen}
+        data-open={isOpen}
+        className={`
+          bg-background fixed z-50 flex flex-col border shadow-lg
+          inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-xl border-t
+          lg:top-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l
+          motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out
+          data-[open=true]:translate-y-0 data-[open=true]:lg:translate-x-0 data-[open=false]:translate-y-full data-[open=false]:lg:translate-y-0 data-[open=false]:lg:translate-x-full
+        `}
+        inert={!isOpen || undefined}
+      >
+        {/* Header */}
+        <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+          <h2 className="text-sm font-medium">{title}</h2>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={close}
+            className="size-8"
+            aria-label={closeLabel}
+          >
+            <XIcon className="size-4" />
+          </Button>
+          <p className="sr-only">{description}</p>
+        </header>
 
-          {/* Chat content */}
-          <div className="flex-1 overflow-hidden">
-            <ChatWidget />
-          </div>
-        </SheetContent>
-      </Sheet>
+        {/* Chat content */}
+        <div className="flex-1 overflow-hidden">
+          <ChatWidget />
+        </div>
+      </aside>
     </>
   );
 }

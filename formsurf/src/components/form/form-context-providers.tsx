@@ -17,8 +17,6 @@ import {
   FormProvider,
   type UseFormReturn,
 } from "react-hook-form";
-
-import { ChatProvider } from "@/components/chat/chat-provider";
 import { FieldHandlersProvider } from "@/hooks/use-field-handlers";
 import {
   type ActionState,
@@ -46,23 +44,17 @@ export function useFormActionState() {
 }
 
 type FormContextProvidersProps = {
-  formId: string;
-  locale: string;
   submitAction: (
     prevState: ActionState,
     data: FormData,
   ) => Promise<ActionState>;
   children: ReactNode;
-  suggestions?: string[];
 };
 
 const initialState: ActionState = { success: false };
 
 export function FormContextProviders({
-  formId,
-  locale,
   submitAction,
-  suggestions,
   children,
 }: FormContextProvidersProps) {
   const { runAction, state, isPending, form, formRef } =
@@ -76,15 +68,7 @@ export function FormContextProviders({
       value={{ formRef, form, runAction, state, isPending }}
     >
       <FormProvider {...form}>
-        <FieldHandlersProvider>
-          <ChatProvider
-            formId={formId}
-            locale={locale}
-            suggestions={suggestions}
-          >
-            {children}
-          </ChatProvider>
-        </FieldHandlersProvider>
+        <FieldHandlersProvider>{children}</FieldHandlersProvider>
       </FormProvider>
     </FormActionStateContext.Provider>
   );

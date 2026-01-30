@@ -14,6 +14,7 @@ export type SupportedLocale = (typeof locales)[number];
 export const routing = defineRouting({
   locales,
   defaultLocale: "en" satisfies SupportedLocale,
+  localeCookie: false,
 });
 
 // Lightweight wrappers around Next.js' navigation APIs

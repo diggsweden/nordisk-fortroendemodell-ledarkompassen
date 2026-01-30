@@ -1,3 +1,5 @@
+"use cache";
+
 /**
  * Dynamic form page - Server Component.
  *
@@ -8,7 +10,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { Suspense } from "react";
 import { ChatDrawer, ChatDrawerProvider } from "@/components/chat/chat-drawer";
+import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
+import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { FormLayout } from "@/components/form/form-layout";
@@ -27,7 +32,7 @@ type Props = {
  * Generate static params for all form + locale combinations.
  * Enables static generation of form pages at build time.
  */
-export function generateStaticParams() {
+export async function generateStaticParams() {
   return getForms().flatMap((form) =>
     getFormLocales(form).map((locale) => ({
       formId: form.id,
@@ -46,10 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   setRequestLocale(locale);
   const t = await createFormTranslator(locale, form);
-  const title = t(form.nameKey);
 
   return {
-    title: `${title} | FormSurf`,
+    title: t(form.nameKey),
     description: form.descriptionKey ? t(form.descriptionKey) : undefined,
   };
 }
@@ -83,42 +87,54 @@ export default async function FormPage({ params }: Props) {
   const submitLabel = t("common.submit");
 
   const chatTitle = t("chat.title");
+  const chatCloseLabel = t("chat.closeLabel");
+  const chatDescription = t("chat.description");
 
   return (
-    <FormContextProviders
-      formId={form.id}
-      locale={locale}
-      submitAction={submitForm.bind(null, form.id)}
-      suggestions={getFormSuggestions(form, locale)}
-    >
-      <ChatDrawerProvider>
-        <FormLayout>
-          {/* Form section - scrollable */}
-          <main className="px-4 py-12 lg:px-8">
-            <div className="mx-auto max-w-4xl">
-              {/* Header */}
-              <header className="mb-8">
-                <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
-                  {formTitle}
-                </h1>
-                {formDescription && (
-                  <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
-                    {formDescription}
-                  </p>
-                )}
-              </header>
+    // biome-ignore lint/complexity/noUselessFragments: top-level must be some element React can key.
+    <>
+      <FormContextProviders submitAction={submitForm.bind(null, form.id)}>
+        <ChatDrawerProvider>
+          <FormLayout>
+            {/* Form section - scrollable */}
+            <main className="px-4 py-12 lg:px-8">
+              <div className="mx-auto max-w-xl">
+                {/* Header */}
+                <header className="mb-8">
+                  <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                    {formTitle}
+                  </h1>
+                  {formDescription && (
+                    <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
+                      {formDescription}
+                    </p>
+                  )}
+                </header>
 
-              <FormContent
-                fieldConfigs={fieldConfigs}
-                submitLabel={submitLabel}
+                <FormContent
+                  fieldConfigs={fieldConfigs}
+                  submitLabel={submitLabel}
+                />
+              </div>
+            </main>
+          </FormLayout>
+
+          {/* Chat drawer with floating button */}
+          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
+            <ChatProvider
+              formId={formId}
+              locale={locale}
+              suggestions={getFormSuggestions(form, locale)}
+            >
+              <ChatDrawer
+                title={chatTitle}
+                closeLabel={chatCloseLabel}
+                description={chatDescription}
               />
-            </div>
-          </main>
-        </FormLayout>
-
-        {/* Chat drawer with floating button */}
-        <ChatDrawer title={chatTitle} />
-      </ChatDrawerProvider>
-    </FormContextProviders>
+            </ChatProvider>
+          </Suspense>
+        </ChatDrawerProvider>
+      </FormContextProviders>
+    </>
   );
 }
