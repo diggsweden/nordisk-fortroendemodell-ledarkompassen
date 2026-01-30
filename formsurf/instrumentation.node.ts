@@ -10,8 +10,8 @@
  * - NEXT_OTEL_VERBOSE=1: Show all Next.js spans (not just top-level)
  */
 
-import { registerOTel } from '@vercel/otel';
+import { registerOTel } from "@vercel/otel";
 
 registerOTel({
-  serviceName: 'formsurf',
+  serviceName: "formsurf",
 });

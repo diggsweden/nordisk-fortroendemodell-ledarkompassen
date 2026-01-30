@@ -1,5 +1,6 @@
 "use client";
 
+import type { UIMessagePart } from "ai";
 import {
   Source,
   Sources,
@@ -7,7 +8,6 @@ import {
   SourcesTrigger,
 } from "@/components/ai-elements/sources";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import type { UIMessagePart } from "ai";
 import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 
 type MessagePart = UIMessagePart<never, FormSurfTools>;
@@ -31,17 +31,17 @@ export const MessageSources = ({ parts }: MessageSourcesProps) => {
   const allDocs: SourceDocument[] = parts
     .filter(
       (
-        part
+        part,
       ): part is typeof part & {
         type: "tool-searchKnowledge";
         output: { documents: SourceDocument[] };
-      } => part.type === "tool-searchKnowledge" && Boolean(part.output)
+      } => part.type === "tool-searchKnowledge" && Boolean(part.output),
     )
     .flatMap((part) => part.output.documents);
 
   // Dedupe by url or filename depending on mediaType
   const uniqueSources = Array.from(
-    new Map(allDocs.map((doc) => [getSourceId(doc), doc])).values()
+    new Map(allDocs.map((doc) => [getSourceId(doc), doc])).values(),
   );
 
   if (uniqueSources.length === 0) {

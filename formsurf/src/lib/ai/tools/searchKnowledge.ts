@@ -7,19 +7,19 @@
  * Uses FormKnowledgeService with Effect for error handling and tracing.
  */
 
-import { z } from 'zod';
-import { tool } from 'ai';
-import { Effect } from 'effect';
+import { tool } from "ai";
+import { Effect } from "effect";
+import { z } from "zod";
 
-import { FormKnowledgeService } from '@/lib/effect/services/FormKnowledgeService';
-import { toolRuntime } from '@/lib/effect/toolRuntime';
+import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
+import { toolRuntime } from "@/lib/effect/toolRuntime";
 
 // =============================================================================
 // Tool Schema
 // =============================================================================
 
 const searchKnowledgeSchema = z.object({
-  query: z.string().describe('Search query for the knowledge base'),
+  query: z.string().describe("Search query for the knowledge base"),
 });
 
 // =============================================================================
@@ -27,24 +27,26 @@ const searchKnowledgeSchema = z.object({
 // =============================================================================
 
 const contextSchema = z.object({
-  knowledgeCollection: z.string().describe('Name of the knowledge collection to search'),
+  knowledgeCollection: z
+    .string()
+    .describe("Name of the knowledge collection to search"),
 });
 
 /**
  * Source document schema - discriminated union for url vs file sources.
  */
-const sourceDocumentSchema = z.discriminatedUnion('mediaType', [
+const sourceDocumentSchema = z.discriminatedUnion("mediaType", [
   z.object({
-    content: z.string().describe('Content of the document'),
-    title: z.string().describe('Document title'),
-    mediaType: z.literal('url'),
-    url: z.string().describe('External URL to the source'),
+    content: z.string().describe("Content of the document"),
+    title: z.string().describe("Document title"),
+    mediaType: z.literal("url"),
+    url: z.string().describe("External URL to the source"),
   }),
   z.object({
-    content: z.string().describe('Content of the document'),
-    title: z.string().describe('Document title'),
-    mediaType: z.literal('file'),
-    filename: z.string().describe('Source filename'),
+    content: z.string().describe("Content of the document"),
+    title: z.string().describe("Document title"),
+    mediaType: z.literal("file"),
+    filename: z.string().describe("Source filename"),
   }),
 ]);
 
@@ -68,7 +70,9 @@ export const searchKnowledgeTool = tool({
   outputSchema: outputSchema,
   execute: async (input, { experimental_context: context }) => {
     const program = Effect.gen(function* () {
-      const parsedContext = yield* Effect.try(() => contextSchema.parse(context));
+      const parsedContext = yield* Effect.try(() =>
+        contextSchema.parse(context),
+      );
       const fk = yield* FormKnowledgeService;
 
       const result = yield* fk.searchKnowledge({
@@ -86,13 +90,16 @@ export const searchKnowledgeTool = tool({
       // Graceful fallback on any error
       Effect.catchAll((error) =>
         Effect.succeed({
-          action: 'knowledgeResult' as const,
+          action: "knowledgeResult" as const,
           query: input.query,
           documents: [] as const,
-          error: '_tag' in error ? error._tag : 'Knowledge base is temporarily unavailable',
-        })
+          error:
+            "_tag" in error
+              ? error._tag
+              : "Knowledge base is temporarily unavailable",
+        }),
       ),
-      toolRuntime.runPromise
+      toolRuntime.runPromise,
     );
   },
 });

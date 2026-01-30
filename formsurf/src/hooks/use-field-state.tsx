@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * useFieldState - Per-field hook combining RHF registration with AI state.
@@ -26,15 +26,15 @@
  * ```
  */
 
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFormContext } from "react-hook-form";
 
-import type { FieldValue, EditSuggestion, FieldMetadata } from './types';
-import { useFieldHandlers } from './use-field-handlers';
+import type { EditSuggestion, FieldMetadata, FieldValue } from "./types";
+import { useFieldHandlers } from "./use-field-handlers";
 
 export type UseFieldStateReturn = {
   /** RHF register function - spread on input */
-  register: ReturnType<typeof useFormContext>['register'];
+  register: ReturnType<typeof useFormContext>["register"];
   /** Field error from RHF */
   error: { message?: string } | undefined;
 
@@ -61,14 +61,14 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
   // Access error directly via path to scope subscription
   const fieldError = formState.errors[fieldId];
   const error = fieldError?.message
-    // TODO: fix this
-    ? { message: fieldError.message as string }
+    ? // TODO: fix this
+      { message: fieldError.message as string }
     : undefined;
 
   // Local AI state - isolated per-field
   const [isHighlighted, setIsHighlighted] = useState(false);
   const [editSuggestion, setEditSuggestion] = useState<EditSuggestion | null>(
-    null
+    null,
   );
 
   // Ref to track current metadata without causing re-renders
@@ -84,11 +84,11 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
 
   // Confirm the AI suggestion - apply the suggested value
   const confirmEditSuggestion = useCallback(() => {
-    if (editSuggestion && editSuggestion.status === 'pending') {
+    if (editSuggestion && editSuggestion.status === "pending") {
       // Value is already set, just mark as confirmed
       setEditSuggestion({
         ...editSuggestion,
-        status: 'confirmed',
+        status: "confirmed",
       });
       setIsHighlighted(false);
     }
@@ -96,12 +96,12 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
 
   // Reject the AI suggestion - restore original value
   const rejectEditSuggestion = useCallback(() => {
-    if (editSuggestion && editSuggestion.status === 'pending') {
+    if (editSuggestion && editSuggestion.status === "pending") {
       // Restore original value
       setValue(fieldId, editSuggestion.originalValue);
       setEditSuggestion({
         ...editSuggestion,
-        status: 'rejected',
+        status: "rejected",
       });
       setIsHighlighted(false);
     }
@@ -124,7 +124,7 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
 
         // Set suggestion state for UI
         setEditSuggestion({
-          status: 'pending',
+          status: "pending",
           originalValue,
           suggestedValue: value,
           reasoning,

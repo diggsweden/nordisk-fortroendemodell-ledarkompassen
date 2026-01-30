@@ -15,15 +15,15 @@
  *   CHROMA_HOST=chroma.internal CHROMA_PORT=8000 pnpm ingest
  */
 
-import './setup-env';
-import { NodeRuntime } from '@effect/platform-node';
-import { Console, Effect } from 'effect';
+import "./setup-env";
+import { NodeRuntime } from "@effect/platform-node";
+import { Console, Effect } from "effect";
 
 import {
   ChromaConnectionError,
   IngestionError,
-} from '../src/lib/effect/errors';
-import { FormKnowledgeService } from '../src/lib/effect/services/FormKnowledgeService';
+} from "../src/lib/effect/errors";
+import { FormKnowledgeService } from "../src/lib/effect/services/FormKnowledgeService";
 
 // =============================================================================
 // Main Program
@@ -35,8 +35,8 @@ const main = Effect.gen(function* () {
   // Health check
   const healthy = yield* fk.checkHealth();
   if (!healthy) {
-    yield* Console.error('ERROR: ChromaDB not available');
-    return yield* new ChromaConnectionError({ url: 'configured URL' });
+    yield* Console.error("ERROR: ChromaDB not available");
+    return yield* new ChromaConnectionError({ url: "configured URL" });
   }
 
   // Ingest all forms

@@ -3,7 +3,7 @@
  */
 
 import { trace } from "@opentelemetry/api";
-import { convertToModelMessages, type UIMessage } from "ai";
+import { convertToModelMessages, type TextPart, type UIMessage } from "ai";
 import { Effect, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
@@ -85,7 +85,7 @@ function requestHandler(request: Request) {
         // Check text content in message parts
         for (const part of message.parts) {
           if (part.type === "text" && typeof part.text === "string") {
-            if (!validateMessageContent(part.text)) {
+            if (!validateMessageContent((part as TextPart).text)) {
               return yield* new GuardrailError({
                 type: "input",
                 message: "Message contains prohibited content",

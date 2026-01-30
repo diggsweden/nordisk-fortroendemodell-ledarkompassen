@@ -13,13 +13,13 @@
  * - AppLayer: Composed layer for Effect.provide
  */
 
-import { Layer } from 'effect';
-import { FormService } from './FormService';
-import { AIService } from './AIService';
-import { FormKnowledgeService } from './FormKnowledgeService';
+import { Layer } from "effect";
+import { AIService } from "./AIService";
+import { FormKnowledgeService } from "./FormKnowledgeService";
+import { FormService } from "./FormService";
 
 export const AppLayer = Layer.mergeAll(
   FormService.Default,
   FormKnowledgeService.Default,
-  AIService.Default
+  AIService.Default,
 );

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * FieldRenderer - Routes to the appropriate wrapped field component based on type.
@@ -9,15 +9,14 @@
  * no useWatch subscription at all.
  */
 
-import { memo } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
-
-import { evaluateCondition } from '@/lib/schemas/conditional';
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
-import { WrappedText } from '@/components/fields/wrapped-text';
-import { WrappedSelect } from '@/components/fields/wrapped-select';
-import { WrappedCheckbox } from '@/components/fields/wrapped-checkbox';
-import { WrappedRadio } from '@/components/fields/wrapped-radio';
+import { memo } from "react";
+import { useFormContext, useWatch } from "react-hook-form";
+import { WrappedCheckbox } from "@/components/fields/wrapped-checkbox";
+import { WrappedRadio } from "@/components/fields/wrapped-radio";
+import { WrappedSelect } from "@/components/fields/wrapped-select";
+import { WrappedText } from "@/components/fields/wrapped-text";
+import { evaluateCondition } from "@/lib/schemas/conditional";
+import type { ResolvedFieldConfig } from "@/lib/schemas/types";
 
 type FieldRendererProps = {
   config: ResolvedFieldConfig;
@@ -49,29 +48,29 @@ function FieldRendererInner({ config }: FieldRendererProps) {
 
   // Render appropriate wrapped field component based on type
   switch (config.inputType) {
-    case 'text':
-    case 'email':
-    case 'password':
-    case 'tel':
-    case 'url':
-    case 'number':
-    case 'textarea':
+    case "text":
+    case "email":
+    case "password":
+    case "tel":
+    case "url":
+    case "number":
+    case "textarea":
       return <WrappedText config={config} />;
 
-    case 'select':
+    case "select":
       return <WrappedSelect config={config} />;
 
-    case 'checkbox':
+    case "checkbox":
       return <WrappedCheckbox config={config} />;
 
-    case 'radio':
+    case "radio":
       return <WrappedRadio config={config} />;
 
     default: {
       // Exhaustive check - this should never be reached if all inputTypes are handled
       const _exhaustive: never = config;
       console.warn(
-        `Unknown input type: ${(_exhaustive as ResolvedFieldConfig).inputType}`
+        `Unknown input type: ${(_exhaustive as ResolvedFieldConfig).inputType}`,
       );
       return null;
     }

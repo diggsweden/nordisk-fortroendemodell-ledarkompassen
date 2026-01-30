@@ -1,5 +1,14 @@
 "use client";
 
+import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import {
+  Attachment,
+  AttachmentPreview,
+  AttachmentRemove,
+  Attachments,
+} from "@/components/ai-elements/attachments";
 import {
   Conversation,
   ConversationContent,
@@ -8,17 +17,11 @@ import {
 } from "@/components/ai-elements/conversation";
 import {
   Message,
+  MessageAction,
+  MessageActions,
   MessageContent,
   MessageResponse,
-  MessageActions,
-  MessageAction,
 } from "@/components/ai-elements/message";
-import {
-  Attachment,
-  AttachmentPreview,
-  AttachmentRemove,
-  Attachments,
-} from "@/components/ai-elements/attachments";
 import {
   PromptInput,
   PromptInputActionAddAttachments,
@@ -26,28 +29,25 @@ import {
   PromptInputActionMenuContent,
   PromptInputActionMenuTrigger,
   PromptInputBody,
+  PromptInputButton,
+  PromptInputFooter,
   PromptInputHeader,
   type PromptInputMessage,
   PromptInputSubmit,
   PromptInputTextarea,
-  PromptInputFooter,
   PromptInputTools,
   usePromptInputAttachments,
-  PromptInputButton,
 } from "@/components/ai-elements/prompt-input";
-import { useState } from "react";
-import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
 import {
   Reasoning,
   ReasoningContent,
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
+import { Suggestion, Suggestions } from "../ai-elements/suggestion";
+import { Tool, ToolHeader } from "../ai-elements/tool";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
-import { Suggestion, Suggestions } from "../ai-elements/suggestion";
-import { Tool, ToolHeader } from "../ai-elements/tool";
-import { useTranslations } from "next-intl";
 
 const PromptInputAttachmentsDisplay = () => {
   const attachments = usePromptInputAttachments();
@@ -114,7 +114,7 @@ const ChatWidget = () => {
                           state={part.state}
                         />
                       </Tool>
-                    )
+                    );
                   case "text":
                     return (
                       <Message

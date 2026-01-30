@@ -3,18 +3,18 @@
  * and colocated translation loading.
  */
 
-import type { Form } from '../types';
-import { registrationSchema } from './schema';
+import type { Form } from "../types";
+import { registrationSchema } from "./schema";
 
 export const registrationForm: Form<typeof registrationSchema> = {
-  id: 'user-registration',
-  nameKey: 'registration.name',
-  descriptionKey: 'registration.description',
+  id: "user-registration",
+  nameKey: "registration.name",
+  descriptionKey: "registration.description",
   schema: registrationSchema,
   aiConfiguration: {
     systemPrompt: [
       {
-        role: 'system',
+        role: "system",
         content: `You are a helpful assistant guiding users through registration.
 
 Your role:
@@ -28,10 +28,10 @@ Use searchKnowledge to find relevant information when users have questions about
       },
     ],
     tools: [
-      { name: 'editField', enabled: true },
-      { name: 'highlightField', enabled: true },
-      { name: 'searchKnowledge', enabled: true },
-      { name: 'navigateForm', enabled: false },
+      { name: "editField", enabled: true },
+      { name: "highlightField", enabled: true },
+      { name: "searchKnowledge", enabled: true },
+      { name: "navigateForm", enabled: false },
     ],
     // Knowledge collection is derived automatically from form ID: 'user-registration-docs'
     // See getKnowledgeCollection() in types.ts
@@ -39,19 +39,19 @@ Use searchKnowledge to find relevant information when users have questions about
     temperature: 0.7,
   },
   messages: {
-    en: () => import('./messages/en.json'),
-    sv: () => import('./messages/sv.json'),
+    en: () => import("./messages/en.json"),
+    sv: () => import("./messages/sv.json"),
   },
   suggestions: {
     en: [
-      'What is the minimum password length?',
-      'Can I use a company email address?',
-      'How do I reset my password?',
+      "What is the minimum password length?",
+      "Can I use a company email address?",
+      "How do I reset my password?",
     ],
     sv: [
-      'Vad är minsta längd för lösenord?',
-      'Kan jag använda företags-e-postadress?',
-      'Hur gör jag för att återställa mitt lösenord?',
+      "Vad är minsta längd för lösenord?",
+      "Kan jag använda företags-e-postadress?",
+      "Hur gör jag för att återställa mitt lösenord?",
     ],
   },
 };

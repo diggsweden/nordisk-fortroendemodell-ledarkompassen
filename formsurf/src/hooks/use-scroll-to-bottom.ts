@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * useScrollToBottom - Smart auto-scroll hook for chat interfaces.
@@ -7,7 +7,7 @@
  * and auto-scroll only when the user is at the bottom.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type UseScrollToBottomReturn = {
   /** Ref to attach to the scroll container */
@@ -39,15 +39,15 @@ export function useScrollToBottom(): UseScrollToBottomReturn {
   // Check if scroll position is at bottom (with 100px threshold)
   const checkIfAtBottom = useCallback(() => {
     if (!containerRef.current) return true;
-    
+
     const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
     return scrollTop + clientHeight >= scrollHeight - 100;
   }, []);
 
   // Programmatic scroll to bottom
-  const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
     if (!containerRef.current) return;
-    
+
     containerRef.current.scrollTo({
       top: containerRef.current.scrollHeight,
       behavior,
@@ -77,9 +77,9 @@ export function useScrollToBottom(): UseScrollToBottomReturn {
       }, 150);
     };
 
-    container.addEventListener('scroll', handleScroll, { passive: true });
+    container.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
-      container.removeEventListener('scroll', handleScroll);
+      container.removeEventListener("scroll", handleScroll);
       clearTimeout(scrollTimeout);
     };
   }, [checkIfAtBottom]);
@@ -95,7 +95,7 @@ export function useScrollToBottom(): UseScrollToBottomReturn {
         requestAnimationFrame(() => {
           container.scrollTo({
             top: container.scrollHeight,
-            behavior: 'instant',
+            behavior: "instant",
           });
           setIsAtBottom(true);
           isAtBottomRef.current = true;

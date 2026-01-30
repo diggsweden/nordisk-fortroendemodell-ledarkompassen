@@ -2,10 +2,10 @@
  * Utility for creating translators with merged form and global messages.
  */
 
-import { createTranslator } from 'next-intl';
+import { createTranslator } from "next-intl";
 
-import type { Form, Messages } from '@/forms/types';
-import { getMessages } from '@/forms/types';
+import type { Form, Messages } from "@/forms/types";
+import { getMessages } from "@/forms/types";
 
 /**
  * Load base/global messages for a locale.
@@ -78,7 +78,10 @@ export async function createFormTranslator(locale: string, form: Form) {
  * );
  * ```
  */
-export async function getMergedFormMessages(locale: string, form: Form): Promise<Messages> {
+export async function getMergedFormMessages(
+  locale: string,
+  form: Form,
+): Promise<Messages> {
   const [baseMessages, formMessages] = await Promise.all([
     getBaseMessages(locale),
     getMessages(form, locale),

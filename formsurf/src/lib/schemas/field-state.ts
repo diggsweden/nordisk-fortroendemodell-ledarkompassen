@@ -2,7 +2,7 @@
  * Zod schemas for field state types used in AI chat.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 /** Schema for field values */
 export const FieldValueSchema = z.union([
@@ -14,7 +14,7 @@ export const FieldValueSchema = z.union([
 
 /** Schema for AI edit suggestions */
 export const EditSuggestionSchema = z.object({
-  status: z.enum(['pending', 'confirmed', 'rejected']),
+  status: z.enum(["pending", "confirmed", "rejected"]),
   originalValue: FieldValueSchema,
   suggestedValue: FieldValueSchema,
   reasoning: z.string().optional(),

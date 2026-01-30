@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
 /**
  * ThinkingMessage - Animated indicator shown while AI is processing.
  */
 
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from "lucide-react";
 
 export function ThinkingMessage() {
   return (

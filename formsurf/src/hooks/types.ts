@@ -5,12 +5,12 @@
 
 // Re-export types from schema (single source of truth)
 export type {
-  FieldValue,
   EditSuggestion,
   FieldState,
-} from '@/lib/schemas/field-state';
+  FieldValue,
+} from "@/lib/schemas/field-state";
 
-import type { EditSuggestion, FieldValue } from '@/lib/schemas/field-state';
+import type { EditSuggestion, FieldValue } from "@/lib/schemas/field-state";
 
 /**
  * Internal hook state returned by getMetadata.

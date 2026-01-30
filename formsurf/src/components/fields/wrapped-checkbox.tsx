@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * WrappedCheckbox - Checkbox input component.
@@ -7,14 +7,13 @@
  * Uses useController for controlled checked binding (shadcn Checkbox requires this).
  */
 
-import { useController, useFormContext } from 'react-hook-form';
+import { useController, useFormContext } from "react-hook-form";
 
-import { Checkbox } from '@/components/ui/checkbox';
-import type { ResolvedCheckboxConfig } from '@/lib/schemas/types';
-
-import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
-import { useFieldIds } from '@/hooks/use-field-ids';
-import { useFieldState } from '@/hooks/use-field-state';
+import { Checkbox } from "@/components/ui/checkbox";
+import { useFieldIds } from "@/hooks/use-field-ids";
+import { useFieldState } from "@/hooks/use-field-state";
+import type { ResolvedCheckboxConfig } from "@/lib/schemas/types";
+import { FieldWrapper, getAriaProps } from "./shared/field-wrapper";
 
 type WrappedCheckboxProps = {
   config: ResolvedCheckboxConfig;
@@ -35,7 +34,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
-  const hasSuggestion = editSuggestion?.status === 'pending';
+  const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
   return (
@@ -57,7 +56,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
         onBlur={field.onBlur}
         required={config.required}
         {...ariaProps}
-        className={hasError ? 'border-destructive' : ''}
+        className={hasError ? "border-destructive" : ""}
       />
     </FieldWrapper>
   );

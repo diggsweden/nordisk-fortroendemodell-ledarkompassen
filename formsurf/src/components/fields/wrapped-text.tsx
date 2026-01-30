@@ -1,16 +1,15 @@
-'use client';
+"use client";
 
 /**
  * WrappedText - Text-based input component (text, email, password, etc.)
  * Uses FieldWrapper for consistent structure and useFieldState for AI integration.
  */
 
-import { Input } from '@/components/ui/input';
-import type { ResolvedTextConfig } from '@/lib/schemas/types';
-
-import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
-import { useFieldIds } from '@/hooks/use-field-ids';
-import { useFieldState } from '@/hooks/use-field-state';
+import { Input } from "@/components/ui/input";
+import { useFieldIds } from "@/hooks/use-field-ids";
+import { useFieldState } from "@/hooks/use-field-state";
+import type { ResolvedTextConfig } from "@/lib/schemas/types";
+import { FieldWrapper, getAriaProps } from "./shared/field-wrapper";
 
 type WrappedTextProps = {
   config: ResolvedTextConfig;
@@ -28,10 +27,10 @@ export function WrappedText({ config }: WrappedTextProps) {
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
-  const hasSuggestion = editSuggestion?.status === 'pending';
+  const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
-  const inputType = config.inputType === 'textarea' ? 'text' : config.inputType;
+  const inputType = config.inputType === "textarea" ? "text" : config.inputType;
 
   // HTML5 validation attributes
   const validationAttrs = {
@@ -50,7 +49,7 @@ export function WrappedText({ config }: WrappedTextProps) {
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
     >
-      {config.inputType === 'textarea' ? (
+      {config.inputType === "textarea" ? (
         <textarea
           id={ids.inputId}
           {...register(config.name)}

@@ -13,21 +13,21 @@
  * - CHROMA_AUTH_TOKEN (optional) - Bearer token for authentication
  */
 
-import { Config, Effect, Redacted } from 'effect';
-import { ChromaClient } from 'chromadb';
-import type { EmbeddingFunction } from 'chromadb';
+import type { EmbeddingFunction } from "chromadb";
+import { ChromaClient } from "chromadb";
+import { Config, Effect, Redacted } from "effect";
 
-import { EmbeddingProvider, OpenAiEmbeddingLayer } from './EmbeddingProvider';
+import { EmbeddingProvider, OpenAiEmbeddingLayer } from "./EmbeddingProvider";
 
 // =============================================================================
 // Configuration
 // =============================================================================
 
 const ChromaConfig = Config.all({
-  host: Config.string('CHROMA_HOST').pipe(Config.withDefault('localhost')),
-  port: Config.number('CHROMA_PORT').pipe(Config.withDefault(8000)),
-  ssl: Config.boolean('CHROMA_SSL').pipe(Config.withDefault(false)),
-  authToken: Config.redacted('CHROMA_AUTH_TOKEN').pipe(Config.option),
+  host: Config.string("CHROMA_HOST").pipe(Config.withDefault("localhost")),
+  port: Config.number("CHROMA_PORT").pipe(Config.withDefault(8000)),
+  ssl: Config.boolean("CHROMA_SSL").pipe(Config.withDefault(false)),
+  authToken: Config.redacted("CHROMA_AUTH_TOKEN").pipe(Config.option),
 });
 
 // =============================================================================
@@ -40,28 +40,35 @@ const ChromaConfig = Config.all({
  * Dependencies:
  * - EmbeddingProvider: For vector embeddings (OpenAI, Cohere, etc.)
  */
-export class ChromaProvider extends Effect.Service<ChromaProvider>()('ChromaProvider', {
-  dependencies: [OpenAiEmbeddingLayer],
-  effect: Effect.gen(function* () {
-    // Read config
-    const config = yield* ChromaConfig;
+export class ChromaProvider extends Effect.Service<ChromaProvider>()(
+  "ChromaProvider",
+  {
+    dependencies: [OpenAiEmbeddingLayer],
+    effect: Effect.gen(function* () {
+      // Read config
+      const config = yield* ChromaConfig;
 
-    // Build auth config if token is provided
-    const auth = config.authToken._tag === 'Some'
-      ? { provider: 'token' as const, credentials: Redacted.value(config.authToken.value) }
-      : undefined;
+      // Build auth config if token is provided
+      const auth =
+        config.authToken._tag === "Some"
+          ? {
+              provider: "token" as const,
+              credentials: Redacted.value(config.authToken.value),
+            }
+          : undefined;
 
-    // Dependency injection: get embedding function from context
-    const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
+      // Dependency injection: get embedding function from context
+      const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
 
-    // Initialize client
-    const client = new ChromaClient({
-      ssl: config.ssl,
-      host: config.host,
-      port: config.port,
-      auth,
-    });
+      // Initialize client
+      const client = new ChromaClient({
+        ssl: config.ssl,
+        host: config.host,
+        port: config.port,
+        auth,
+      });
 
-    return { client, embeddingFunction };
-  }),
-}) {}
+      return { client, embeddingFunction };
+    }),
+  },
+) {}

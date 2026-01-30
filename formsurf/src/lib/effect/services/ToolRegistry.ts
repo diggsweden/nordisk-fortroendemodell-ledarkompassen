@@ -9,14 +9,14 @@
  * Future enhancement: Export createToolRegistry() factory for dynamic tool composition.
  */
 
-import { Context, Layer } from 'effect';
-import type { InferUITools, ToolSet } from 'ai';
+import type { InferUITools, ToolSet } from "ai";
+import { Context, Layer } from "effect";
 
-import { editFieldTool } from '@/lib/ai/tools/editField';
-import { highlightFieldTool } from '@/lib/ai/tools/highlightField';
-import { navigateFormTool } from '@/lib/ai/tools/navigateForm';
-import { searchKnowledgeTool } from '@/lib/ai/tools/searchKnowledge';
-import type { AIToolConfiguration } from './types';
+import { editFieldTool } from "@/lib/ai/tools/editField";
+import { highlightFieldTool } from "@/lib/ai/tools/highlightField";
+import { navigateFormTool } from "@/lib/ai/tools/navigateForm";
+import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge";
+import type { AIToolConfiguration } from "./types";
 
 // =============================================================================
 // Tool Registry
@@ -64,9 +64,7 @@ export interface ToolRegistryService {
    * @param toolConfigs - Tool configuration from form's aiConfiguration
    * @returns Record of enabled tools
    */
-  getEnabledTools(
-    toolConfigs?: AIToolConfiguration[]
-  ): ToolName[];
+  getEnabledTools(toolConfigs?: AIToolConfiguration[]): ToolName[];
 }
 
 // =============================================================================
@@ -80,7 +78,7 @@ export interface ToolRegistryService {
  * The registry provides available tools that AIService filters based on
  * form configuration.
  */
-export class ToolRegistry extends Context.Tag('ToolRegistry')<
+export class ToolRegistry extends Context.Tag("ToolRegistry")<
   ToolRegistry,
   ToolRegistryService
 >() {}
@@ -149,5 +147,5 @@ function createToolRegistryService(tools: ToolSet): ToolRegistryService {
  */
 export const ToolRegistryLayer = Layer.succeed(
   ToolRegistry,
-  createToolRegistryService(tools)
+  createToolRegistryService(tools),
 );

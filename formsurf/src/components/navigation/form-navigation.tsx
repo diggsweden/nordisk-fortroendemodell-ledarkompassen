@@ -1,8 +1,7 @@
-import { getTranslations } from 'next-intl/server';
-
-import { Link } from '@/i18n/routing';
-import { createFormTranslator } from '@/i18n/translator';
-import { getForms, getFormLocales } from '@/forms';
+import { getTranslations } from "next-intl/server";
+import { getFormLocales, getForms } from "@/forms";
+import { Link } from "@/i18n/routing";
+import { createFormTranslator } from "@/i18n/translator";
 
 type FormNavigationProps = {
   locale: string;
@@ -13,11 +12,11 @@ type FormNavigationProps = {
  * for the current locale.
  */
 export async function FormNavigation({ locale }: FormNavigationProps) {
-  const t = await getTranslations('navigation');
+  const t = await getTranslations("navigation");
 
   // Get forms that support the current locale
   const forms = getForms().filter((form) =>
-    getFormLocales(form).includes(locale)
+    getFormLocales(form).includes(locale),
   );
 
   // If no forms available for this locale, don't render anything
@@ -33,13 +32,13 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
         id: form.id,
         name: formT(form.nameKey),
       };
-    })
+    }),
   );
 
   return (
     <nav className="flex flex-col items-center gap-4">
       <h2 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
-        {t('availableForms')}
+        {t("availableForms")}
       </h2>
       <ul className="flex flex-wrap justify-center gap-3">
         {formLinks.map(({ id, name }) => (

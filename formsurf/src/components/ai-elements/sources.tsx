@@ -1,14 +1,14 @@
 "use client";
 
+import { ChevronDownIcon, FileTextIcon, LinkIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import type { ComponentProps } from "react";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
-import { ChevronDownIcon, FileTextIcon, LinkIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import type { ComponentProps } from "react";
 
 export type SourcesProps = ComponentProps<"div">;
 
@@ -56,20 +56,20 @@ export const SourcesContent = ({
     className={cn(
       "mt-3 flex w-fit flex-col gap-2",
       "data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
-      className
+      className,
     )}
     {...props}
   />
 );
 
-export type SourceProps = 
-  | { mediaType: 'url'; title: string; url: string; }
-  | { mediaType: 'file'; title: string; filename: string; };
+export type SourceProps =
+  | { mediaType: "url"; title: string; url: string }
+  | { mediaType: "file"; title: string; filename: string };
 
 export const Source = (props: SourceProps) => {
-  const Icon = props.mediaType === 'url' ? LinkIcon : FileTextIcon;
+  const Icon = props.mediaType === "url" ? LinkIcon : FileTextIcon;
 
-  if (props.mediaType === 'url') {
+  if (props.mediaType === "url") {
     return (
       <a
         className="flex items-center gap-2"

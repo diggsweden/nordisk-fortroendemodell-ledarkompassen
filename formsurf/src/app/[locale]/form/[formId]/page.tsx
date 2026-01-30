@@ -7,17 +7,15 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-
-import { FormContextProviders } from "@/components/form/form-context-providers";
-import { FormContent } from "@/components/form/form-content";
 import ChatWidget from "@/components/chat/chat-widget";
-import { getFormById, getForms, getFormLocales } from "@/forms";
-import { createFormTranslator } from "@/i18n/translator";
-import { prepareFieldConfigs } from "@/lib/form-utils";
-
-import { submitForm } from "./actions";
+import { FormContent } from "@/components/form/form-content";
+import { FormContextProviders } from "@/components/form/form-context-providers";
+import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
+import { createFormTranslator } from "@/i18n/translator";
+import { prepareFieldConfigs } from "@/lib/form-utils";
+import { submitForm } from "./actions";
 
 type Props = {
   params: Promise<{ locale: string; formId: string }>;

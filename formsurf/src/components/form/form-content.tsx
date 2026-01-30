@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * FormContent - Form fields and submit button.
@@ -6,28 +6,25 @@
  * Gets form action state from FormContextProviders via hook.
  */
 
-import { useCallback, type FormEventHandler } from 'react';
+import { type FormEventHandler, useCallback } from "react";
 
-import type { ResolvedFieldConfig } from '@/lib/schemas/types';
-import { useFormActionState } from './form-context-providers';
-import { FieldRenderer } from './field-renderer';
+import type { ResolvedFieldConfig } from "@/lib/schemas/types";
+import { FieldRenderer } from "./field-renderer";
+import { useFormActionState } from "./form-context-providers";
 
 type FormContentProps = {
   fieldConfigs: ResolvedFieldConfig[];
   submitLabel: string;
 };
 
-export function FormContent({
-  fieldConfigs,
-  submitLabel,
-}: FormContentProps) {
+export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
 
   const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction]
+    [form, runAction],
   );
 
   return (
@@ -41,8 +38,8 @@ export function FormContent({
           role="alert"
           className={`rounded-md p-4 text-sm ${
             state.success
-              ? 'bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-400'
-              : 'bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-400'
+              ? "bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-400"
+              : "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-400"
           }`}
         >
           {state.message}
@@ -55,7 +52,7 @@ export function FormContent({
           disabled={isPending}
           className="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
         >
-          {isPending ? 'Submitting...' : submitLabel}
+          {isPending ? "Submitting..." : submitLabel}
         </button>
       </div>
     </form>

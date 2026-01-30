@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * FormContextProviders - Thin client component for context providers.
@@ -8,18 +8,22 @@
 
 import {
   createContext,
-  useContext,
   type ReactNode,
   type RefObject,
-} from 'react';
-import { FormProvider, type UseFormReturn, type FieldValues } from 'react-hook-form';
-
-import { ChatProvider } from '@/components/chat/chat-provider';
-import { FieldHandlersProvider } from '@/hooks/use-field-handlers';
+  useContext,
+} from "react";
 import {
-  useHookFormActionState,
+  type FieldValues,
+  FormProvider,
+  type UseFormReturn,
+} from "react-hook-form";
+
+import { ChatProvider } from "@/components/chat/chat-provider";
+import { FieldHandlersProvider } from "@/hooks/use-field-handlers";
+import {
   type ActionState,
-} from '@/hooks/use-hook-form-action-state';
+  useHookFormActionState,
+} from "@/hooks/use-hook-form-action-state";
 
 type FormActionState = {
   formRef: RefObject<HTMLFormElement | null>;
@@ -34,7 +38,9 @@ const FormActionStateContext = createContext<FormActionState | null>(null);
 export function useFormActionState() {
   const ctx = useContext(FormActionStateContext);
   if (!ctx) {
-    throw new Error('useFormActionState must be used within FormContextProviders');
+    throw new Error(
+      "useFormActionState must be used within FormContextProviders",
+    );
   }
   return ctx;
 }
@@ -42,7 +48,10 @@ export function useFormActionState() {
 type FormContextProvidersProps = {
   formId: string;
   locale: string;
-  submitAction: (prevState: ActionState, data: FormData) => Promise<ActionState>;
+  submitAction: (
+    prevState: ActionState,
+    data: FormData,
+  ) => Promise<ActionState>;
   children: ReactNode;
   suggestions?: string[];
 };
@@ -63,10 +72,16 @@ export function FormContextProviders({
     });
 
   return (
-    <FormActionStateContext.Provider value={{ formRef, form, runAction, state, isPending }}>
+    <FormActionStateContext.Provider
+      value={{ formRef, form, runAction, state, isPending }}
+    >
       <FormProvider {...form}>
         <FieldHandlersProvider>
-          <ChatProvider formId={formId} locale={locale} suggestions={suggestions}>
+          <ChatProvider
+            formId={formId}
+            locale={locale}
+            suggestions={suggestions}
+          >
             {children}
           </ChatProvider>
         </FieldHandlersProvider>

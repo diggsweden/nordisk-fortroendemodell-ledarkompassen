@@ -65,7 +65,7 @@ export function hasInjectionPattern(text: string): boolean {
  * @returns Array of detected pattern types
  */
 export function detectInjectionPatterns(
-  text: string
+  text: string,
 ): Array<{ type: InjectionType; match: string }> {
   const detected: Array<{ type: InjectionType; match: string }> = [];
 
@@ -102,34 +102,34 @@ export function detectInjectionPatterns(
  */
 export function validateStringsForInjection(
   data: Record<string, unknown>,
-  parentKey = ''
+  parentKey = "",
 ): { valid: true } | { valid: false; field: string } {
   for (const [key, value] of Object.entries(data)) {
     const fieldPath = parentKey ? `${parentKey}.${key}` : key;
 
-    if (typeof value === 'string') {
+    if (typeof value === "string") {
       if (hasInjectionPattern(value)) {
         return { valid: false, field: fieldPath };
       }
     } else if (Array.isArray(value)) {
       for (let i = 0; i < value.length; i++) {
         const item = value[i];
-        if (typeof item === 'string') {
+        if (typeof item === "string") {
           if (hasInjectionPattern(item)) {
             return { valid: false, field: `${fieldPath}[${i}]` };
           }
-        } else if (typeof item === 'object' && item !== null) {
+        } else if (typeof item === "object" && item !== null) {
           const result = validateStringsForInjection(
             item as Record<string, unknown>,
-            `${fieldPath}[${i}]`
+            `${fieldPath}[${i}]`,
           );
           if (!result.valid) return result;
         }
       }
-    } else if (typeof value === 'object' && value !== null) {
+    } else if (typeof value === "object" && value !== null) {
       const result = validateStringsForInjection(
         value as Record<string, unknown>,
-        fieldPath
+        fieldPath,
       );
       if (!result.valid) return result;
     }
@@ -140,25 +140,14 @@ export function validateStringsForInjection(
 
 /**
  * Validate a single message content for injection patterns.
- * Handles both string content and multimodal content arrays.
  *
- * @param content - Message content (string or array with text parts)
- * @returns true if content is safe, false if injection detected
+ * @todo: handle multimodal content arrays.
+ *
+ * @param {string} content - Message content
+ * @returns {boolean} true if content is safe, false if injection detected
  */
 export function validateMessageContent(
-  content: string | Array<{ type: string; text?: string }>
+  content: string,
 ): boolean {
-  if (typeof content === 'string') {
-    return !hasInjectionPattern(content);
-  }
-
-  if (Array.isArray(content)) {
-    for (const part of content) {
-      if (part.type === 'text' && part.text && hasInjectionPattern(part.text)) {
-        return false;
-      }
-    }
-  }
-
-  return true;
+  return !hasInjectionPattern(content);
 }

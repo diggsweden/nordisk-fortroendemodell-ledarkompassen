@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
 /**
  * Hook for generating consistent field IDs for accessibility.
  * Extracts the common ID generation pattern used across all field components.
  */
 
-import { useId } from 'react';
+import { useId } from "react";
 
 export type FieldIds = {
   inputId: string;

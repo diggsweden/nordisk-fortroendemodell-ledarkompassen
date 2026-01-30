@@ -3,18 +3,18 @@
  * for type-safe input configurations.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 // =============================================================================
 // Conditional visibility
 // =============================================================================
 
 export type ConditionOperator =
-  | 'equals'
-  | 'notEquals'
-  | 'contains'
-  | 'isEmpty'
-  | 'isNotEmpty';
+  | "equals"
+  | "notEquals"
+  | "contains"
+  | "isEmpty"
+  | "isNotEmpty";
 
 export type FieldCondition = {
   dependsOn: string;
@@ -45,21 +45,28 @@ export type SelectOption = {
 };
 
 type TextInputMeta = BaseFieldMeta & {
-  inputType: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea';
+  inputType:
+    | "text"
+    | "email"
+    | "password"
+    | "tel"
+    | "url"
+    | "number"
+    | "textarea";
 };
 
 type SelectInputMeta = BaseFieldMeta & {
-  inputType: 'select';
+  inputType: "select";
   options: SelectOption[];
 };
 
 type RadioInputMeta = BaseFieldMeta & {
-  inputType: 'radio';
+  inputType: "radio";
   options: SelectOption[];
 };
 
 type CheckboxInputMeta = BaseFieldMeta & {
-  inputType: 'checkbox';
+  inputType: "checkbox";
 };
 
 /**
@@ -74,7 +81,7 @@ export type FieldMeta =
   | RadioInputMeta
   | CheckboxInputMeta;
 
-export type InputType = FieldMeta['inputType'];
+export type InputType = FieldMeta["inputType"];
 
 // =============================================================================
 // Resolved metadata (translation keys resolved to strings)
@@ -105,7 +112,14 @@ type BaseResolvedFieldMeta = {
  * Includes HTML5 validation attributes extracted from Zod schema.
  */
 export type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
-  inputType: 'text' | 'email' | 'password' | 'tel' | 'url' | 'number' | 'textarea';
+  inputType:
+    | "text"
+    | "email"
+    | "password"
+    | "tel"
+    | "url"
+    | "number"
+    | "textarea";
   /** HTML minlength attribute - extracted from z.string().min() */
   minLength?: number;
   /** HTML maxlength attribute - extracted from z.string().max() */
@@ -118,7 +132,7 @@ export type ResolvedTextInputMeta = BaseResolvedFieldMeta & {
  * Resolved select input metadata with options.
  */
 export type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
-  inputType: 'select';
+  inputType: "select";
   options: ResolvedSelectOption[];
 };
 
@@ -126,7 +140,7 @@ export type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
  * Resolved radio input metadata with options.
  */
 export type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
-  inputType: 'radio';
+  inputType: "radio";
   options: ResolvedSelectOption[];
 };
 
@@ -134,7 +148,7 @@ export type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
  * Resolved checkbox input metadata.
  */
 export type ResolvedCheckboxInputMeta = BaseResolvedFieldMeta & {
-  inputType: 'checkbox';
+  inputType: "checkbox";
 };
 
 /**
@@ -238,7 +252,7 @@ export function getFieldMeta(field: z.ZodType): FieldMeta | undefined {
  * Get all field metadata from a schema.
  */
 export function getSchemaFieldMeta(
-  schema: z.ZodObject<z.ZodRawShape>
+  schema: z.ZodObject<z.ZodRawShape>,
 ): Map<string, FieldMeta> {
   const result = new Map<string, FieldMeta>();
 

@@ -4,15 +4,15 @@
  * Allows the AI to draw user attention to specific form fields.
  */
 
-import { z } from 'zod';
-import { tool } from 'ai';
+import { tool } from "ai";
+import { z } from "zod";
 
 /**
  * Input schema for field highlighting.
  */
 const highlightFieldSchema = z.object({
-  fieldName: z.string().describe('Name of the field to highlight'),
-  message: z.string().describe('Message to display with the highlight'),
+  fieldName: z.string().describe("Name of the field to highlight"),
+  message: z.string().describe("Message to display with the highlight"),
 });
 
 /**
@@ -22,6 +22,6 @@ const highlightFieldSchema = z.object({
  * Returns a structured response for client-side execution.
  */
 export const highlightFieldTool = tool({
-  description: 'Highlight a field to draw user attention',
-  inputSchema: highlightFieldSchema
+  description: "Highlight a field to draw user attention",
+  inputSchema: highlightFieldSchema,
 });

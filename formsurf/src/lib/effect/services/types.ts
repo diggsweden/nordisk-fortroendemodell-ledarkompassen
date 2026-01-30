@@ -4,9 +4,9 @@
  * These types are used across FormService and AIService.
  */
 
-import type { ModelMessage, SystemModelMessage } from 'ai';
-import type { Form, AIConfiguration, AIToolConfiguration } from '@/forms/types';
-import type { FieldState } from '@/hooks/types';
+import type { ModelMessage, SystemModelMessage } from "ai";
+import type { AIConfiguration, AIToolConfiguration, Form } from "@/forms/types";
+import type { FieldState } from "@/hooks/types";
 
 // =============================================================================
 // Field State Types

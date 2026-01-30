@@ -3,12 +3,12 @@
  * with pre-resolved translations.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { formRegistry, type ResolvedFieldConfig } from './schemas/types';
+import { formRegistry, type ResolvedFieldConfig } from "./schemas/types";
 
 // Re-export for convenience
-export type { ResolvedFieldConfig } from './schemas/types';
+export type { ResolvedFieldConfig } from "./schemas/types";
 
 /**
  * Translator function type - compatible with next-intl's createTranslator return type.
@@ -72,10 +72,10 @@ function extractStringConstraints(field: z.ZodType): {
   const result: { minLength?: number; maxLength?: number } = {};
 
   for (const check of checks) {
-    if (check.kind === 'min' && typeof check.value === 'number') {
+    if (check.kind === "min" && typeof check.value === "number") {
       result.minLength = check.value;
     }
-    if (check.kind === 'max' && typeof check.value === 'number') {
+    if (check.kind === "max" && typeof check.value === "number") {
       result.maxLength = check.value;
     }
   }
@@ -85,32 +85,32 @@ function extractStringConstraints(field: z.ZodType): {
 
 /**
  * Prepare field configurations from a schema with all translations resolved.
- * 
+ *
  * This function runs on the server and resolves all translation keys
  * so that client components receive plain strings.
- * 
+ *
  * @param schema - The Zod object schema
  * @param t - Translator function from createFormTranslator
  * @returns Array of resolved field configurations
- * 
+ *
  * @example
  * ```typescript
  * // In a Server Component
  * const t = await createFormTranslator(locale, form);
  * const fieldConfigs = prepareFieldConfigs(form.schema, t);
- * 
+ *
  * return <FormClient fieldConfigs={fieldConfigs} />;
  * ```
  */
 export function prepareFieldConfigs(
   schema: z.ZodObject<z.ZodRawShape>,
-  t: TranslatorFn
+  t: TranslatorFn,
 ): ResolvedFieldConfig[] {
   const configs: ResolvedFieldConfig[] = [];
 
   for (const [name, field] of Object.entries(schema.shape)) {
     const meta = formRegistry.get(field as z.ZodType);
-    
+
     if (!meta) {
       console.warn(`No metadata found for field: ${name}`);
       continue;
@@ -131,7 +131,7 @@ export function prepareFieldConfigs(
     // Build config based on input type (preserves discriminated union)
     let config: ResolvedFieldConfig;
 
-    if (meta.inputType === 'select' || meta.inputType === 'radio') {
+    if (meta.inputType === "select" || meta.inputType === "radio") {
       config = {
         ...baseConfig,
         inputType: meta.inputType,
@@ -140,7 +140,7 @@ export function prepareFieldConfigs(
           label: t(opt.labelKey),
         })),
       };
-    } else if (meta.inputType === 'checkbox') {
+    } else if (meta.inputType === "checkbox") {
       config = {
         ...baseConfig,
         inputType: meta.inputType,
@@ -166,7 +166,7 @@ export function prepareFieldConfigs(
  */
 export function getResolvedFieldConfig(
   fieldConfigs: ResolvedFieldConfig[],
-  name: string
+  name: string,
 ): ResolvedFieldConfig | undefined {
-  return fieldConfigs.find(config => config.name === name);
+  return fieldConfigs.find((config) => config.name === name);
 }

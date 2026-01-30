@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * FieldHandlersProvider - Context provider for AI tool -> field communication.
@@ -22,20 +22,20 @@
 
 import {
   createContext,
+  type ReactNode,
+  useCallback,
   useContext,
   useRef,
-  useCallback,
-  type ReactNode,
-} from 'react';
+} from "react";
 
 import type {
   FieldHandler,
   FieldHandlersContextValue,
   FieldMetadata,
-} from './types';
+} from "./types";
 
 const FieldHandlersContext = createContext<FieldHandlersContextValue | null>(
-  null
+  null,
 );
 
 type FieldHandlersProviderProps = {
@@ -46,14 +46,19 @@ type FieldHandlersProviderProps = {
  * Provider for field handler registry.
  * Uses refs to avoid re-renders when handlers change.
  */
-export function FieldHandlersProvider({ children }: FieldHandlersProviderProps) {
+export function FieldHandlersProvider({
+  children,
+}: FieldHandlersProviderProps) {
   // Use ref to store handlers - NEVER useState
   // This ensures no re-renders when handlers are added/removed
   const handlersRef = useRef<Map<string, FieldHandler>>(new Map());
 
-  const registerHandler = useCallback((fieldId: string, handler: FieldHandler) => {
-    handlersRef.current.set(fieldId, handler);
-  }, []);
+  const registerHandler = useCallback(
+    (fieldId: string, handler: FieldHandler) => {
+      handlersRef.current.set(fieldId, handler);
+    },
+    [],
+  );
 
   const unregisterHandler = useCallback((fieldId: string) => {
     handlersRef.current.delete(fieldId);
@@ -99,7 +104,7 @@ export function useFieldHandlers(): FieldHandlersContextValue {
 
   if (!context) {
     throw new Error(
-      'useFieldHandlers must be used within a FieldHandlersProvider'
+      "useFieldHandlers must be used within a FieldHandlersProvider",
     );
   }
 

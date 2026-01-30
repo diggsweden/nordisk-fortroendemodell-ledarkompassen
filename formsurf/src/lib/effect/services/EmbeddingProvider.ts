@@ -12,9 +12,9 @@
  * - EMBEDDING_MODEL (optional) - Model name, defaults to text-embedding-3-small
  */
 
-import { Config, Context, Effect, Layer, Redacted } from 'effect';
-import { OpenAIEmbeddingFunction } from '@chroma-core/openai';
-import type { EmbeddingFunction } from 'chromadb';
+import { OpenAIEmbeddingFunction } from "@chroma-core/openai";
+import type { EmbeddingFunction } from "chromadb";
+import { Config, Context, Effect, Layer, Redacted } from "effect";
 
 // =============================================================================
 // Embedding Provider Context Tag
@@ -29,7 +29,7 @@ import type { EmbeddingFunction } from 'chromadb';
  *
  * The interface matches ChromaDB's EmbeddingFunction for compatibility.
  */
-export class EmbeddingProvider extends Context.Tag('EmbeddingProvider')<
+export class EmbeddingProvider extends Context.Tag("EmbeddingProvider")<
   EmbeddingProvider,
   EmbeddingFunction
 >() {}
@@ -60,11 +60,11 @@ export const OpenAiEmbeddingLayer = Layer.effect(
   EmbeddingProvider,
   Effect.gen(function* () {
     // Read required API key (redacted in logs for security)
-    const apiKey = yield* Config.redacted('OPENAI_API_KEY');
+    const apiKey = yield* Config.redacted("OPENAI_API_KEY");
 
     // Read optional model name with default
-    const modelName = yield* Config.string('EMBEDDING_MODEL').pipe(
-      Config.withDefault('text-embedding-3-small')
+    const modelName = yield* Config.string("EMBEDDING_MODEL").pipe(
+      Config.withDefault("text-embedding-3-small"),
     );
 
     // Create and return the configured embedding function
@@ -72,5 +72,5 @@ export const OpenAiEmbeddingLayer = Layer.effect(
       modelName,
       apiKey: Redacted.value(apiKey),
     });
-  })
+  }),
 );

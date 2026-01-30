@@ -2,13 +2,17 @@
  * Conditional field visibility utilities.
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
-import { formRegistry, type ConditionOperator, type FieldCondition } from './types';
+import {
+  type ConditionOperator,
+  type FieldCondition,
+  formRegistry,
+} from "./types";
 
 export function evaluateCondition(
   condition: FieldCondition,
-  formValues: Record<string, unknown>
+  formValues: Record<string, unknown>,
 ): boolean {
   const dependentValue = formValues[condition.dependsOn];
   return evaluateOperator(condition.operator, dependentValue, condition.value);
@@ -17,24 +21,27 @@ export function evaluateCondition(
 function evaluateOperator(
   operator: ConditionOperator,
   fieldValue: unknown,
-  conditionValue: unknown
+  conditionValue: unknown,
 ): boolean {
   switch (operator) {
-    case 'equals':
+    case "equals":
       return fieldValue === conditionValue;
-    case 'notEquals':
+    case "notEquals":
       return fieldValue !== conditionValue;
-    case 'contains':
-      if (typeof fieldValue === 'string' && typeof conditionValue === 'string') {
+    case "contains":
+      if (
+        typeof fieldValue === "string" &&
+        typeof conditionValue === "string"
+      ) {
         return fieldValue.includes(conditionValue);
       }
       if (Array.isArray(fieldValue)) {
         return fieldValue.includes(conditionValue);
       }
       return false;
-    case 'isEmpty':
+    case "isEmpty":
       return isEmpty(fieldValue);
-    case 'isNotEmpty':
+    case "isNotEmpty":
       return !isEmpty(fieldValue);
     default:
       return true;
@@ -43,14 +50,14 @@ function evaluateOperator(
 
 function isEmpty(value: unknown): boolean {
   if (value === undefined || value === null) return true;
-  if (typeof value === 'string') return value.trim() === '';
+  if (typeof value === "string") return value.trim() === "";
   if (Array.isArray(value)) return value.length === 0;
   return false;
 }
 
 export function getVisibleFields(
   schema: z.ZodObject<z.ZodRawShape>,
-  formValues: Record<string, unknown>
+  formValues: Record<string, unknown>,
 ): string[] {
   const visible: string[] = [];
 
@@ -68,7 +75,7 @@ export function getVisibleFields(
 
 export function isFieldVisible(
   field: z.ZodType,
-  formValues: Record<string, unknown>
+  formValues: Record<string, unknown>,
 ): boolean {
   const meta = formRegistry.get(field);
   const condition = meta?.condition;
@@ -77,7 +84,7 @@ export function isFieldVisible(
 
 export function getDependentFields(
   schema: z.ZodObject<z.ZodRawShape>,
-  fieldName: string
+  fieldName: string,
 ): string[] {
   const dependents: string[] = [];
 
@@ -101,7 +108,7 @@ export function getDependentFields(
 
 export function createConditionalSchema<T extends z.ZodRawShape>(
   schema: z.ZodObject<T>,
-  formValues: Record<string, unknown>
+  formValues: Record<string, unknown>,
 ): z.ZodObject<z.ZodRawShape> {
   const visible = new Set(getVisibleFields(schema, formValues));
 
@@ -109,7 +116,7 @@ export function createConditionalSchema<T extends z.ZodRawShape>(
     Object.entries(schema.shape).map(([name, field]) => [
       name,
       visible.has(name) ? field : (field as z.ZodType).optional(),
-    ])
+    ]),
   ) as z.ZodRawShape;
 
   return z.object(newShape);

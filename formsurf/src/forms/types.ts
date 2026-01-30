@@ -5,9 +5,9 @@
  * including AI configuration and tool settings.
  */
 
-import type { z } from 'zod';
-import type { SystemModelMessage } from 'ai';
-import type { SupportedLocale } from '@/i18n/routing';
+import type { SystemModelMessage } from "ai";
+import type { z } from "zod";
+import type { SupportedLocale } from "@/i18n/routing";
 
 /**
  * Shared value type for all form fields.
@@ -53,7 +53,8 @@ export type AIConfiguration = {
  * Messages object type for form-specific translations.
  * Uses a recursive structure to support nested keys.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+
+// biome-ignore lint/suspicious/noExplicitAny: Cba typing this right now.
 export type Messages = Record<string, any>;
 
 /**
@@ -85,7 +86,7 @@ export type MessageLoader = () => Promise<{ default: Messages }>;
  * ```
  */
 export type Form<
-  TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>
+  TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>,
 > = {
   /** Unique form identifier (used in API routes) */
   id: string;
@@ -121,14 +122,14 @@ export function getFormLocales(form: Form): string[] {
  * Collection name suffix for RAG knowledge collections.
  * Must match the COLLECTION_SUFFIX in chroma/ingest.py
  */
-const COLLECTION_SUFFIX = '-docs';
+const COLLECTION_SUFFIX = "-docs";
 
 /**
  * Derive the ChromaDB collection name from a form ID.
- * 
+ *
  * This is the single source of truth for collection naming.
  * The Python ingest script uses the same convention: {formId}-docs
- * 
+ *
  * @param formId - The form's unique identifier
  * @returns The collection name for ChromaDB queries
  */
@@ -138,12 +139,12 @@ export function getKnowledgeCollection(formId: string): string {
 
 /**
  * Load messages for a specific locale from a form.
- * 
+ *
  * @throws Error if the locale is not supported by the form
  */
 export async function getMessages(
   form: Form,
-  locale: string
+  locale: string,
 ): Promise<Messages> {
   const loaders = form.messages as Record<string, MessageLoader | undefined>;
   const loader = loaders[locale];
@@ -163,7 +164,8 @@ export async function getMessages(
  * // { email: string; password: string; ... }
  * ```
  */
-export type FormData<F extends Form> = F extends Form<infer T> ? z.infer<T> : never;
+export type FormData<F extends Form> =
+  F extends Form<infer T> ? z.infer<T> : never;
 
 /**
  * Form state for tracking field values and AI interactions.

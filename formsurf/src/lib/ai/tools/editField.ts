@@ -4,18 +4,18 @@
  * Allows the AI to suggest values for form fields with reasoning.
  */
 
-import z from 'zod';
-import { tool } from 'ai';
+import { tool } from "ai";
+import z from "zod";
 
 /**
  * Input schema for edit field suggestions.
  */
 const editFieldSchema = z.object({
-  fieldName: z.string().describe('Name of the field to edit'),
+  fieldName: z.string().describe("Name of the field to edit"),
   suggestedValue: z
     .union([z.string(), z.number(), z.boolean(), z.array(z.string())])
-    .describe('The suggested value for the field'),
-  reasoning: z.string().describe('Why this value is suggested'),
+    .describe("The suggested value for the field"),
+  reasoning: z.string().describe("Why this value is suggested"),
 });
 
 /**
@@ -25,6 +25,6 @@ const editFieldSchema = z.object({
  * Returns a structured response for client-side execution.
  */
 export const editFieldTool = tool({
-  description: 'Suggest a value for a form field with reasoning',
-  inputSchema: editFieldSchema
+  description: "Suggest a value for a form field with reasoning",
+  inputSchema: editFieldSchema,
 });

@@ -10,9 +10,9 @@
  * Add more services here as tools require them.
  */
 
-import { ManagedRuntime } from 'effect';
+import { ManagedRuntime } from "effect";
 
-import { FormKnowledgeService } from './services/FormKnowledgeService';
+import { FormKnowledgeService } from "./services/FormKnowledgeService";
 
 const ToolExecutionLayer = FormKnowledgeService.Default;
 

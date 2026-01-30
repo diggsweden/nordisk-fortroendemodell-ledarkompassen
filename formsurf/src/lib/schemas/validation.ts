@@ -4,11 +4,11 @@
  * @see https://zod.dev/error-customization
  */
 
-import { z } from 'zod';
+import type { z } from "zod";
 
 export type TranslationFunction = (
   key: string,
-  values?: Record<string, unknown>
+  values?: Record<string, unknown>,
 ) => string;
 
 export type ValidationMessageKey = {
@@ -16,7 +16,7 @@ export type ValidationMessageKey = {
   values?: Record<string, unknown>;
 };
 
-const PREFIX = 'forms.validation';
+const PREFIX = "forms.validation";
 
 interface ZodIssueBase {
   code: string;
@@ -26,27 +26,38 @@ interface ZodIssueBase {
   message?: string;
 }
 
-export function getValidationMessageKey(issue: ZodIssueBase): ValidationMessageKey {
+export function getValidationMessageKey(
+  issue: ZodIssueBase,
+): ValidationMessageKey {
   switch (issue.code) {
-    case 'invalid_type':
+    case "invalid_type":
       return issue.input === undefined
         ? { key: `${PREFIX}.required` }
         : { key: `${PREFIX}.invalidType` };
 
-    case 'too_small':
-      return { key: `${PREFIX}.lengthMin`, values: { min: Number(issue.minimum) } };
+    case "too_small":
+      return {
+        key: `${PREFIX}.lengthMin`,
+        values: { min: Number(issue.minimum) },
+      };
 
-    case 'too_big':
-      return { key: `${PREFIX}.lengthMax`, values: { max: Number(issue.maximum) } };
+    case "too_big":
+      return {
+        key: `${PREFIX}.lengthMax`,
+        values: { max: Number(issue.maximum) },
+      };
 
-    case 'invalid_string':
+    case "invalid_string":
       return { key: `${PREFIX}.email` };
 
-    case 'invalid_enum_value':
+    case "invalid_enum_value":
       return { key: `${PREFIX}.invalidEnum` };
 
-    case 'custom':
-      return { key: `${PREFIX}.custom`, values: { message: issue.message ?? '' } };
+    case "custom":
+      return {
+        key: `${PREFIX}.custom`,
+        values: { message: issue.message ?? "" },
+      };
 
     default:
       return { key: `${PREFIX}.invalid` };
@@ -79,12 +90,12 @@ export function createI18nErrorMap(t: TranslationFunction) {
  */
 export function formatValidationErrors(
   error: z.ZodError,
-  t: TranslationFunction
+  t: TranslationFunction,
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
   for (const issue of error.issues) {
-    const path = issue.path.map(String).join('.');
+    const path = issue.path.map(String).join(".");
     if (!errors[path]) {
       const { key, values } = getValidationMessageKey(issue);
       try {

@@ -7,24 +7,17 @@
  * by routing to field handlers via useClientTools.
  */
 
-import {
-  createContext,
-  useContext,
-  useCallback,
-  type ReactNode,
-} from "react";
 import { useChat } from "@ai-sdk/react";
 import {
   type ChatRequestOptions,
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
+import { createContext, type ReactNode, useCallback, useContext } from "react";
 import { useFormContext } from "react-hook-form";
-
+import type { FieldState, FieldValue } from "@/hooks/types";
 import { useClientTools } from "@/hooks/use-client-tools";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
-
-import type { FieldState, FieldValue } from "@/hooks/types";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 
@@ -32,7 +25,9 @@ import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
 
 /** Context value - useChat return type with curried sendMessage */
-type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & { suggestions?: string[] };
+type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
+  suggestions?: string[];
+};
 
 const ChatContext = createContext<ChatContextValue | null>(null);
 
@@ -55,7 +50,12 @@ type ChatProviderProps = {
  * - highlight -> highlight()
  * - navigate -> navigateForm()
  */
-export function ChatProvider({ formId, locale, children, suggestions }: ChatProviderProps) {
+export function ChatProvider({
+  formId,
+  locale,
+  children,
+  suggestions,
+}: ChatProviderProps) {
   const { highlightField, suggestEdit, navigateForm } = useClientTools();
   const { getAllMetadata, getAllFieldIds } = useFieldHandlers();
   const { getValues } = useFormContext();
@@ -79,13 +79,8 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
     return fieldState;
   }, [getAllMetadata, getAllFieldIds, getValues]);
 
-  const {
-    addToolOutput,
-    sendMessage,
-    ...chat
-  } = useChat<FormSurfUIMessage>({
+  const { addToolOutput, sendMessage, ...chat } = useChat<FormSurfUIMessage>({
     transport: chatTransport,
-    // eslint-disable-next-line @typescript-eslint/require-await
     async onToolCall({ toolCall }) {
       if (toolCall.dynamic) {
         return;
@@ -95,15 +90,10 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
       switch (toolCall.toolName) {
         case "editField": {
           const {
-            input: {
-              fieldName,
-              reasoning,
-              suggestedValue,
-            }
+            input: { fieldName, reasoning, suggestedValue },
             // https://github.com/vercel/ai/issues/10995
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          } = toolCall as any as FormSurfTools["editField"];
-          
+          } = toolCall as unknown as FormSurfTools["editField"];
+
           // TODO: Should we void the promise? Examples in docs don't await it.
           void addToolOutput({
             tool: toolCall.toolName,
@@ -114,8 +104,9 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
         }
 
         case "highlightField": {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { input: { fieldName } } = toolCall as any as FormSurfTools["highlightField"];
+          const {
+            input: { fieldName },
+          } = toolCall as unknown as FormSurfTools["highlightField"];
           void addToolOutput({
             tool: toolCall.toolName,
             toolCallId: toolCall.toolCallId,
@@ -125,9 +116,15 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
         }
 
         case "navigateForm": {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const { input: { direction, step } } = toolCall as any as FormSurfTools["navigateForm"];
-          const output = direction === "goto" ? navigateForm.current("goto", step) : navigateForm.current(direction === "next" ? "next" : "previous")
+          const {
+            input: { direction, step },
+          } = toolCall as unknown as FormSurfTools["navigateForm"];
+          const output =
+            direction === "goto"
+              ? navigateForm.current("goto", step)
+              : navigateForm.current(
+                  direction === "next" ? "next" : "previous",
+                );
           void addToolOutput({
             tool: toolCall.toolName,
             toolCallId: toolCall.toolCallId,
@@ -140,17 +137,21 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
-  const sendMessageBound = useCallback((...args: Parameters<typeof sendMessage>) => {
-    const [message, options] = args;
-    const requestOptions: ChatRequestOptions = options ?? {};
-    const body: Record<string, unknown> = (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-    requestOptions.body = requestOptions.body ?? {};
-    body.formId = formId;
-    body.locale = locale;
-    body.fieldState = getFieldState();
-    requestOptions.body = body;
-    return sendMessage(message, requestOptions);
-  }, [sendMessage, getFieldState, formId, locale]);
+  const sendMessageBound = useCallback(
+    (...args: Parameters<typeof sendMessage>) => {
+      const [message, options] = args;
+      const requestOptions: ChatRequestOptions = options ?? {};
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      requestOptions.body = requestOptions.body ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+      return sendMessage(message, requestOptions);
+    },
+    [sendMessage, getFieldState, formId, locale],
+  );
 
   const value: ChatContextValue = {
     ...chat,

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * useClientTools - Ref-based callbacks for AI tool execution.
@@ -18,10 +18,10 @@
  * ```
  */
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useRef } from "react";
 
-import type { FieldValue } from './types';
-import { useFieldHandlers } from './use-field-handlers';
+import type { FieldValue } from "./types";
+import { useFieldHandlers } from "./use-field-handlers";
 
 export type ClientToolRefs = {
   /** Highlight a field to draw user attention */
@@ -31,7 +31,9 @@ export type ClientToolRefs = {
     (fieldId: string, value: FieldValue, reasoning?: string) => string
   >;
   /** Navigate multi-step forms */
-  navigateForm: React.RefObject<(direction: 'next' | 'previous' | 'goto', step?: number) => string>;
+  navigateForm: React.RefObject<
+    (direction: "next" | "previous" | "goto", step?: number) => string
+  >;
 };
 
 /**
@@ -46,28 +48,28 @@ export function useClientTools(): ClientToolRefs {
 
   // Create stable refs for tool callbacks
   const highlightFieldRef = useRef<(fieldId: string) => string>(() => {
-    throw new Error('highlightField not initialized');
+    throw new Error("highlightField not initialized");
   });
 
   const suggestEditRef = useRef<
     (fieldId: string, value: FieldValue, reasoning?: string) => string
   >(() => {
-    throw new Error('suggestEdit not initialized');
+    throw new Error("suggestEdit not initialized");
   });
 
-  const navigateFormRef = useRef<(direction: 'next' | 'previous' | 'goto', step?: number) => string>(
-    () => {
-      throw new Error('navigateForm not initialized');
-    }
-  );
+  const navigateFormRef = useRef<
+    (direction: "next" | "previous" | "goto", step?: number) => string
+  >(() => {
+    throw new Error("navigateForm not initialized");
+  });
 
   // Build error message with available fields
   const fieldNotFoundError = useCallback(
     (fieldId: string) => {
-      const available = getAllFieldIds().join(', ');
-      return `fieldId "${fieldId}" not found. Available fields: ${available || 'none'}`;
+      const available = getAllFieldIds().join(", ");
+      return `fieldId "${fieldId}" not found. Available fields: ${available || "none"}`;
     },
-    [getAllFieldIds]
+    [getAllFieldIds],
   );
 
   // Update refs with latest implementations
@@ -78,26 +80,29 @@ export function useClientTools(): ClientToolRefs {
         return fieldNotFoundError(fieldId);
       }
       handler.highlight();
-      return 'success';
+      return "success";
     };
 
     suggestEditRef.current = (
       fieldId: string,
       value: FieldValue,
-      reasoning?: string
+      reasoning?: string,
     ) => {
       const handler = getHandler(fieldId);
       if (!handler) {
         return fieldNotFoundError(fieldId);
       }
       handler.suggestEdit(value, reasoning);
-      return 'success';
+      return "success";
     };
 
     // TODO: Need proper typing.
-    navigateFormRef.current = (_direction: 'next' | 'previous' | 'goto', _step?: number) => {
+    navigateFormRef.current = (
+      _direction: "next" | "previous" | "goto",
+      _step?: number,
+    ) => {
       // TODO: Implement form navigation in M-005
-      return 'navigateForm not implemented yet';
+      return "navigateForm not implemented yet";
     };
   }, [getHandler, fieldNotFoundError]);
 

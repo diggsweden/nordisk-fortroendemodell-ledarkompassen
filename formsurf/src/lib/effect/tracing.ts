@@ -3,9 +3,9 @@
  * Spans only export if OTEL_EXPORTER_OTLP_ENDPOINT is set.
  */
 
-import { Tracer, Resource } from '@effect/opentelemetry';
-import { Layer } from 'effect';
+import { Resource, Tracer } from "@effect/opentelemetry";
+import { Layer } from "effect";
 
 export const TracingLayer = Tracer.layerGlobal.pipe(
-  Layer.provide(Resource.layer({ serviceName: 'formsurf' }))
+  Layer.provide(Resource.layer({ serviceName: "formsurf" })),
 );

@@ -5,9 +5,8 @@
  * configuration, and colocated translations.
  */
 
-import type { Form } from './types';
-import { registrationForm } from './registration';
-
+import { registrationForm } from "./registration";
+import type { Form } from "./types";
 
 /**
  * Registry of all available forms, keyed by form ID.
@@ -27,7 +26,7 @@ const formRegistry = new Map<string, Form>([
  * ```typescript
  * // Get form without locale check
  * const form = getFormById('user-registration');
- * 
+ *
  * // Get form only if it supports the locale
  * const form = getFormById('user-registration', 'sv');
  * if (!form) {
@@ -37,16 +36,16 @@ const formRegistry = new Map<string, Form>([
  */
 export function getFormById(formId: string, locale?: string): Form | undefined {
   const form = formRegistry.get(formId);
-  
+
   if (!form) {
     return undefined;
   }
-  
+
   // If locale specified, check if form supports it
   if (locale && !(locale in form.messages)) {
     return undefined;
   }
-  
+
   return form;
 }
 

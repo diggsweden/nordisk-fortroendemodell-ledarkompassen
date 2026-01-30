@@ -1,16 +1,15 @@
-'use client';
+"use client";
 
 /**
  * WrappedRadio - Radio button group component.
  * Uses FieldWrapper with 'fieldset' variant and useFieldState for AI integration.
  */
 
-import { Label } from '@/components/ui/label';
-import type { ResolvedRadioConfig } from '@/lib/schemas/types';
-
-import { FieldWrapper } from './shared/field-wrapper';
-import { useFieldIds } from '@/hooks/use-field-ids';
-import { useFieldState } from '@/hooks/use-field-state';
+import { Label } from "@/components/ui/label";
+import { useFieldIds } from "@/hooks/use-field-ids";
+import { useFieldState } from "@/hooks/use-field-state";
+import type { ResolvedRadioConfig } from "@/lib/schemas/types";
+import { FieldWrapper } from "./shared/field-wrapper";
 
 type WrappedRadioProps = {
   config: ResolvedRadioConfig;

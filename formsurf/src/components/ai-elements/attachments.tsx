@@ -1,12 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
-import { cn } from "@/lib/utils";
 import type { FileUIPart, SourceDocumentUIPart } from "ai";
 import {
   FileTextIcon,
@@ -20,6 +13,13 @@ import {
 import { useTranslations } from "next-intl";
 import type { ComponentProps, HTMLAttributes, ReactNode } from "react";
 import { createContext, useContext, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import { cn } from "@/lib/utils";
 
 // ============================================================================
 // Types
@@ -44,7 +44,7 @@ export type AttachmentVariant = "grid" | "inline" | "list";
 // ============================================================================
 
 export const getMediaCategory = (
-  data: AttachmentData
+  data: AttachmentData,
 ): AttachmentMediaCategory => {
   if (data.type === "source-document") {
     return "source";
@@ -77,7 +77,9 @@ export const useAttachmentLabel = () => {
     }
 
     const category = getMediaCategory(data);
-    return data.filename || (category === "image" ? t("image") : t("attachment"));
+    return (
+      data.filename || (category === "image" ? t("image") : t("attachment"))
+    );
   };
 };
 
@@ -138,7 +140,7 @@ export const Attachments = ({
           "flex items-start",
           variant === "list" ? "flex-col gap-2" : "flex-wrap gap-2",
           variant === "grid" && "ml-auto w-fit",
-          className
+          className,
         )}
         {...props}
       >
@@ -169,7 +171,7 @@ export const Attachment = ({
 
   const contextValue = useMemo<AttachmentContextValue>(
     () => ({ data, mediaCategory, onRemove, variant }),
-    [data, mediaCategory, onRemove, variant]
+    [data, mediaCategory, onRemove, variant],
   );
 
   return (
@@ -188,7 +190,7 @@ export const Attachment = ({
             "flex w-full items-center gap-3 rounded-lg border p-3",
             "hover:bg-accent/50",
           ],
-          className
+          className,
         )}
         {...props}
       >
@@ -218,9 +220,10 @@ export const AttachmentPreview = ({
   const renderImage = (
     url: string,
     filename: string | undefined,
-    isGrid: boolean
+    isGrid: boolean,
   ) =>
     isGrid ? (
+      // biome-ignore lint/performance/noImgElement: this is boilerplate, replace it later.
       <img
         alt={filename || "Image"}
         className="size-full object-cover"
@@ -229,6 +232,7 @@ export const AttachmentPreview = ({
         width={96}
       />
     ) : (
+      // biome-ignore lint/performance/noImgElement: this is boilerplate, replace it later.
       <img
         alt={filename || "Image"}
         className="size-full rounded object-cover"
@@ -271,7 +275,7 @@ export const AttachmentPreview = ({
         variant === "grid" && "size-full bg-muted",
         variant === "inline" && "size-5 rounded bg-background",
         variant === "list" && "size-12 rounded bg-muted",
-        className
+        className,
       )}
       {...props}
     >
@@ -348,7 +352,7 @@ export const AttachmentRemove = ({
           "[&>svg]:size-2.5",
         ],
         variant === "list" && ["size-8 shrink-0 rounded p-0", "[&>svg]:size-4"],
-        className
+        className,
       )}
       onClick={(e) => {
         e.stopPropagation();
@@ -383,7 +387,7 @@ export type AttachmentHoverCardTriggerProps = ComponentProps<
 >;
 
 export const AttachmentHoverCardTrigger = (
-  props: AttachmentHoverCardTriggerProps
+  props: AttachmentHoverCardTriggerProps,
 ) => <HoverCardTrigger {...props} />;
 
 export type AttachmentHoverCardContentProps = ComponentProps<
@@ -419,7 +423,7 @@ export const AttachmentEmpty = ({
     <div
       className={cn(
         "flex items-center justify-center p-4 text-muted-foreground text-sm",
-        className
+        className,
       )}
       {...props}
     >

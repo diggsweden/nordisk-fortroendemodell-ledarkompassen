@@ -1,7 +1,13 @@
-'use client';
+"use client";
 
-import { useActionState, useRef, startTransition, useCallback, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import {
+  startTransition,
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
+import { useForm } from "react-hook-form";
 
 /**
  * Standard action state shape for form submissions.
@@ -46,7 +52,7 @@ export function useHookFormActionState<TState extends ActionState>({
 }: Props<TState>) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, actionFn, isPending] = useActionState(action, initialState);
-  const form = useForm({ mode: 'onBlur' });
+  const form = useForm({ mode: "onBlur" });
 
   // Sync server errors to RHF for field-level display
   useEffect(() => {

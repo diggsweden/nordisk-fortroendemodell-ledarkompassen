@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * WrappedSelect - Select dropdown component.
@@ -7,7 +7,7 @@
  * Uses useController for controlled value binding (shadcn Select requires this).
  */
 
-import { useController, useFormContext } from 'react-hook-form';
+import { useController, useFormContext } from "react-hook-form";
 
 import {
   Select,
@@ -15,12 +15,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import type { ResolvedSelectConfig } from '@/lib/schemas/types';
-
-import { FieldWrapper, getAriaProps } from './shared/field-wrapper';
-import { useFieldIds } from '@/hooks/use-field-ids';
-import { useFieldState } from '@/hooks/use-field-state';
+} from "@/components/ui/select";
+import { useFieldIds } from "@/hooks/use-field-ids";
+import { useFieldState } from "@/hooks/use-field-state";
+import type { ResolvedSelectConfig } from "@/lib/schemas/types";
+import { FieldWrapper, getAriaProps } from "./shared/field-wrapper";
 
 type WrappedSelectProps = {
   config: ResolvedSelectConfig;
@@ -41,7 +40,7 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
 
   const ids = useFieldIds(config.name);
   const hasError = !!error;
-  const hasSuggestion = editSuggestion?.status === 'pending';
+  const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
 
   return (
@@ -63,11 +62,11 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
         <SelectTrigger
           id={ids.inputId}
           {...ariaProps}
-          className={hasError ? 'border-destructive' : ''}
+          className={hasError ? "border-destructive" : ""}
           ref={field.ref}
           onBlur={field.onBlur}
         >
-          <SelectValue placeholder={config.placeholder || 'Select an option'} />
+          <SelectValue placeholder={config.placeholder || "Select an option"} />
         </SelectTrigger>
         <SelectContent>
           {config.options.map((option) => (

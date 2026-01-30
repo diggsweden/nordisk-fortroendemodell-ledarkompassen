@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * SuggestionUI - Displays AI edit suggestions with accept/reject buttons.
@@ -7,10 +7,10 @@
  * values for form fields.
  */
 
-import { useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
-import type { EditSuggestion, FieldValue } from '@/hooks/types';
+import type { EditSuggestion, FieldValue } from "@/hooks/types";
 
 type SuggestionUIProps = {
   /** ID for aria-describedby linking */
@@ -29,12 +29,12 @@ type SuggestionUIProps = {
 function formatValue(
   value: FieldValue,
   booleanYes: string,
-  booleanNo: string
+  booleanNo: string,
 ): string {
   if (Array.isArray(value)) {
-    return value.join(', ');
+    return value.join(", ");
   }
-  if (typeof value === 'boolean') {
+  if (typeof value === "boolean") {
     return value ? booleanYes : booleanNo;
   }
   return String(value);
@@ -55,8 +55,8 @@ export function SuggestionUI({
   onAccept,
   onReject,
 }: SuggestionUIProps) {
-  const t = useTranslations('suggestion');
-  const tCommon = useTranslations('common');
+  const t = useTranslations("suggestion");
+  const tCommon = useTranslations("common");
   const acceptButtonRef = useRef<HTMLButtonElement>(null);
 
   // Focus accept button when suggestion appears
@@ -72,23 +72,25 @@ export function SuggestionUI({
       const container = document.getElementById(id);
       if (!container?.contains(activeElement)) return;
 
-      if (e.key === 'Enter' && onAccept) {
+      if (e.key === "Enter" && onAccept) {
         e.preventDefault();
         onAccept();
-      } else if (e.key === 'Escape' && onReject) {
+      } else if (e.key === "Escape" && onReject) {
         e.preventDefault();
         onReject();
       }
     };
 
-    document.addEventListener('keydown', handleKeyDown);
-    return () => { document.removeEventListener('keydown', handleKeyDown); }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [id, onAccept, onReject]);
 
   const suggestedDisplay = formatValue(
     suggestion.suggestedValue,
-    tCommon('yes'),
-    tCommon('no')
+    tCommon("yes"),
+    tCommon("no"),
   );
 
   return (
@@ -116,7 +118,7 @@ export function SuggestionUI({
           </svg>
           <div className="flex-1 space-y-1">
             <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
-              {t('aiSuggests')}{' '}
+              {t("aiSuggests")}{" "}
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
             {suggestion.reasoning && (
@@ -133,9 +135,9 @@ export function SuggestionUI({
             type="button"
             onClick={onAccept}
             className="flex-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-500 dark:hover:bg-blue-600"
-            aria-label={t('acceptAriaLabel')}
+            aria-label={t("acceptAriaLabel")}
           >
-            {t('accept')}
+            {t("accept")}
             <span className="ml-1 text-blue-200" aria-hidden="true">
               ↵
             </span>
@@ -144,9 +146,9 @@ export function SuggestionUI({
             type="button"
             onClick={onReject}
             className="flex-1 rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-blue-700 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-900/30"
-            aria-label={t('rejectAriaLabel')}
+            aria-label={t("rejectAriaLabel")}
           >
-            {t('reject')}
+            {t("reject")}
             <span className="ml-1 text-blue-400" aria-hidden="true">
               Esc
             </span>
