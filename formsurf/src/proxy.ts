@@ -16,7 +16,7 @@ import {
   type RateLimiterAbstract,
   RateLimiterMemory,
   RateLimiterRes,
-  RateLimiterValkey,
+  RateLimiterValkeyGlide,
 } from "rate-limiter-flexible";
 import { routing } from "./i18n/routing";
 
@@ -52,7 +52,7 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
       credentials,
     });
 
-    return new RateLimiterValkey({
+    return new RateLimiterValkeyGlide({
       storeClient: valkeyClient,
       keyPrefix: "ai-forms-rl",
       points: RATE_LIMIT_POINTS,
@@ -76,6 +76,10 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
   // Get client identifier
   const clientIp = request.headers.get("x-client-ip");
+
+  console.log("---REQUEST HEADERS BEGIN---");
+  console.log(Object.fromEntries(request.headers.entries()));
+  console.log("---REQUEST HEADERS END---");
 
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
