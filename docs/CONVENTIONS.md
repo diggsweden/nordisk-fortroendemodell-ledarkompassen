@@ -42,27 +42,99 @@ src/components/inputs/
 
 ## Zod v4 Schema Patterns
 
-Schemas have two typed metadata registries:
+Schemas use `formRegistry.register()` for typed metadata:
 
 ### Field-Specific Metadata
 
 ```typescript
+import { formRegistry } from "@/lib/schemas";
+
 const formSchema = z.object({
-  email: z.email().meta({
+  email: z.email().register(formRegistry, {
     inputType: 'email',
+    labelKey: 'fields.email.label',
+    placeholderKey: 'fields.email.placeholder',
     aiHint: 'Validate format and suggest corrections',
-    dependencies: ['firstName', 'lastName']  // Field depends on these
+    dependencies: ['firstName', 'lastName']
   }),
   
-  role: z.enum(['admin', 'user', 'guest']).meta({
+  role: z.enum(['admin', 'user', 'guest']).register(formRegistry, {
     inputType: 'select',
+    labelKey: 'fields.role.label',
     options: [
-      { value: 'admin', label: 'Administrator' },
-      { value: 'user', label: 'Regular User' },
-      { value: 'guest', label: 'Guest' }
+      { value: 'admin', labelKey: 'fields.role.options.admin' },
+      { value: 'user', labelKey: 'fields.role.options.user' },
     ]
   })
 });
+```
+
+### Input Types
+
+| Type | Description | Options Required |
+|------|-------------|------------------|
+| `text`, `email`, `password`, `tel`, `url`, `number`, `textarea` | Text-based inputs | No |
+| `select` | Single-select dropdown | Yes |
+| `radio` | Single-select button group | Yes |
+| `checkbox` | Boolean toggle | No |
+| `checkbox-group` | Multi-select checkboxes | Yes |
+
+### Form Layout Options
+
+Control field positioning with `gridColumn`:
+
+```typescript
+"first-name": z.string().register(formRegistry, {
+  inputType: "text",
+  labelKey: "fields.first-name.label",
+  gridColumn: "half",  // Side-by-side with another "half" field
+}),
+"last-name": z.string().register(formRegistry, {
+  inputType: "text",
+  labelKey: "fields.last-name.label",
+  gridColumn: "half",  // Next to first-name
+}),
+```
+
+| `gridColumn` | Behavior |
+|--------------|----------|
+| `"full"` (default) | Spans both columns |
+| `"half"` | Takes one column (side-by-side) |
+| `"start"` | First column only |
+| `"end"` | Second column only |
+
+### Section Headers
+
+Group fields under section headers using `sectionKey`:
+
+```typescript
+"organization-number": z.string().register(formRegistry, {
+  inputType: "text",
+  labelKey: "fields.organization-number.label",
+  sectionKey: "sections.organization",  // Renders "Organization" header above
+}),
+```
+
+Add section translations to messages:
+```json
+{
+  "sections": {
+    "organization": "Organization Details"
+  }
+}
+```
+
+### Multi-Column Options
+
+For radio and checkbox-group, display options in columns:
+
+```typescript
+"affected-groups": z.array(z.string()).register(formRegistry, {
+  inputType: "checkbox-group",
+  labelKey: "fields.affected-groups.label",
+  optionsColumns: 2,  // Display options in 2 columns
+  options: [...]
+}),
 ```
 
 ### Form-Global Metadata

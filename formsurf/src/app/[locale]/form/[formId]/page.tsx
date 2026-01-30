@@ -32,7 +32,7 @@ export function generateStaticParams() {
     getFormLocales(form).map((locale) => ({
       formId: form.id,
       locale,
-    })),
+    }))
   );
 }
 
@@ -95,7 +95,7 @@ export default async function FormPage({ params }: Props) {
         <FormLayout>
           {/* Form section - scrollable */}
           <main className="px-4 py-12 lg:px-8">
-            <div className="mx-auto max-w-xl">
+            <div className="mx-auto max-w-4xl">
               {/* Header */}
               <header className="mb-8">
                 <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">

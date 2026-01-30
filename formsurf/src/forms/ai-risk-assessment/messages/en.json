@@ -1,0 +1,321 @@
+{
+  "ai-risk-assessment": {
+    "name": "Trust Model",
+    "description": "Assess your AI system according to regulatory requirements"
+  },
+  "sections": {
+    "system": "System",
+    "legal-ethics": "Legal and ethics",
+    "data-security-1": "Data and information security",
+    "system-info": "System information",
+    "data-security-2": "Data and information security",
+    "model-performance": "Model and performance",
+    "transparency-control": "Transparency and control"
+  },
+  "fields": {
+    "organization-number": {
+      "label": "Organization number",
+      "placeholder": "xxxxxx-xxxx"
+    },
+    "organization-name": {
+      "label": "Organization name"
+    },
+    "ai-system-name": {
+      "label": "AI system name"
+    },
+    "ai-system-url": {
+      "label": "AI system information URL",
+      "placeholder": "https://www.ai-system.com"
+    },
+    "ai-system-type": {
+      "label": "Type of AI system",
+      "options": {
+        "question-answering": "Question-answering models",
+        "image-recognition": "Image recognition models",
+        "nlp": "Natural language processing (NLP) models",
+        "sentiment-analysis": "Sentiment analysis models",
+        "image-generation": "Image generation models",
+        "speech-recognition": "Speech recognition models",
+        "reinforcement-learning": "Reinforcement learning models",
+        "gans": "Generative adversarial networks (GANs)",
+        "machine-translation": "Machine translation models",
+        "object-detection": "Object detection models",
+        "none": "None of the above"
+      }
+    },
+    "affected-groups": {
+      "label": "Which groups will be affected by the AI system?",
+      "options": {
+        "general-public": "General public",
+        "children": "Children and young people (under 18)",
+        "elderly": "Older adults (65+)",
+        "disabilities": "People with disabilities",
+        "minorities": "Ethnic minorities",
+        "low-income": "Individuals with low income",
+        "public-sector": "Public sector (e.g., municipality, authority)",
+        "private-sector": "Private sector (companies)",
+        "sensitive-professional": "Sensitive professions (e.g., healthcare workers, teachers)",
+        "law-enforcement": "Law enforcement authorities",
+        "employees": "Employees within the organization",
+        "students": "Students or pupils",
+        "job-seekers": "Job seekers",
+        "housing-applicants": "Individuals applying for housing or social services",
+        "migration": "Individuals in migration administration",
+        "none": "No specific groups",
+        "adults": "Adults"
+      }
+    },
+    "manipulation-used": {
+      "label": "Is the AI system used to manipulate the target audience?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "users-informed": {
+      "label": "Will individuals and companies be informed about how the AI system works?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "data-usage-lawful": {
+      "label": "Is it legally established that you can use the data for development, training or use of your AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "sensitive-data-processed": {
+      "label": "Do you process sensitive personal data during development, training or use of your AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "discrimination-analysis": {
+      "label": "Have you conducted a risk analysis of discrimination?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "social-scoring": {
+      "label": "Does the AI system involve social scoring (ranking individuals based on behavior, attributes, or traits)?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "biometric-identification": {
+      "label": "Does the AI system use biometric identification in public spaces for real-time surveillance?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "system-used-in": {
+      "label": "The AI system is used within:",
+      "options": {
+        "infrastructure": "Critical infrastructure (e.g., energy, water) where failure can endanger life/health",
+        "education": "Education or vocational programs affecting access to education or jobs",
+        "employment": "Employment, HR, or determining access to essential services (e.g., banking, housing)",
+        "law-enforcement": "Law enforcement, justice, or migration",
+        "healthcare": "Healthcare",
+        "none": "None of the above"
+      }
+    },
+    "security-analysis": {
+      "label": "Have you conducted an information security analysis of the AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "documentation-requirements": {
+      "label": "Have you clarified and documented requirements for planning, documentation, measurements, testing, verification, and traceability?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "other-components": {
+      "label": "Are there other components/regulations in IT systems interacting with the AI system that affect the final outcome?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "data-sharing-third-party": {
+      "label": "Will collected data be shared with third parties?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "data-sharing-misuse": {
+      "label": "Can you ensure data is not misused when shared with third parties?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "data-availability": {
+      "label": "What is the availability of useful data?",
+      "options": {
+        "continuous": "Continuously available and unlimited",
+        "limited-time": "Available but only for a limited time",
+        "changing": "There is a risk that the data source content changes over time",
+        "incomplete": "Data is incomplete or not representative",
+        "none": "None of the above"
+      }
+    },
+    "data-storage": {
+      "label": "How is data stored?",
+      "options": {
+        "own-servers": "Own servers",
+        "third-parties": "From third parties",
+        "user-device": "On the user's device",
+        "no-storage": "We store no data",
+        "other": "Other"
+      }
+    },
+    "data-storage-misuse": {
+      "label": "Can you ensure data is not misused with third-party storage?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "data-protection-methods": {
+      "label": "Which methods are used to protect data?",
+      "options": {
+        "encryption": "Encryption at rest and in transit",
+        "access-control": "Access control and authorization",
+        "anonymization": "Anonymization or pseudonymization",
+        "audits": "Regular security audits and monitoring",
+        "none": "No methods used",
+        "other": "Other methods"
+      }
+    },
+    "data-retention": {
+      "label": "Are there requirements to delete data?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "collection-bias": {
+      "label": "Is there bias in the collection of training or test data that needs attention?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "automatic-updates": {
+      "label": "Are AI system updates automatic?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "reproducible-results": {
+      "label": "Are results from the AI system reproducible?",
+      "options": {
+        "yes": "Yes",
+        "no": "No",
+        "not-applicable": "Not applicable"
+      }
+    },
+    "training-measurements": {
+      "label": "Which model performance measurements are used during training?",
+      "options": {
+        "confusion-matrix": "Confusion matrix",
+        "lift-curve": "Lift curve",
+        "roc-curve": "ROC curve",
+        "accuracy-score": "Accuracy score",
+        "other": "Other",
+        "none": "No measurement in place"
+      }
+    },
+    "user-testing": {
+      "label": "Have you tested the AI system with real users?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "traceability-monitoring": {
+      "label": "Do you have traceability and monitoring of the AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "system-licenses": {
+      "label": "Are relevant licenses in place for the AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "malfunction-planning": {
+      "label": "Do you have routines to handle malfunctions or failures?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "system-optimization": {
+      "label": "Do you optimize the AI system based on performance data?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "ai-interaction-notification": {
+      "label": "Are users informed that they are interacting with an AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "ai-content-notification": {
+      "label": "Are users informed when content is generated by an AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "system-explainability": {
+      "label": "Can you explain how the AI system produces its results?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "decision-making": {
+      "label": "What level of human involvement exists in decision-making processes?",
+      "options": {
+        "automated": "Fully automated decision-making",
+        "assisted": "AI-assisted human decision-making",
+        "human": "Human decision-making with AI support",
+        "manual": "Manual decision-making without AI"
+      }
+    },
+    "decision-notification": {
+      "label": "Are affected individuals informed about automated decision-making?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "human-oversight": {
+      "label": "Is there human oversight of the AI system?",
+      "options": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    }
+  }
+}
