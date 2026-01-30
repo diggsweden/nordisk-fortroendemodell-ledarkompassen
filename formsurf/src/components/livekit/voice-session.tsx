@@ -10,17 +10,29 @@
 import {
     useVoiceAssistant,
     useSessionContext,
+    useSessionMessages,
 } from "@livekit/components-react";
 import { ConnectionState } from "livekit-client";
+import { useTranslations } from "next-intl";
 import { AgentAudioVisualizerBar } from "@/components/agents-ui/agent-audio-visualizer-bar";
 import { AgentControlBar } from "@/components/agents-ui/agent-control-bar";
 import { AgentChatTranscript } from "@/components/agents-ui/agent-chat-transcript";
 import { useLiveKitTools } from "@/hooks/use-livekit-tools";
+import { useLiveKitMessageSync } from "@/hooks/use-livekit-message-sync";
 import { cn } from "@/lib/utils";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 type VoiceSessionProps = {
     /** Form ID for RPC context */
     formId?: string;
+    /** AI SDK messages for syncing */
+    messages: FormSurfUIMessage[];
+    /** AI SDK setMessages for syncing */
+    setMessages: (
+        messages:
+            | FormSurfUIMessage[]
+            | ((messages: FormSurfUIMessage[]) => FormSurfUIMessage[])
+    ) => void;
     /** Callback when user disconnects */
     onDisconnect?: () => void;
     /** Additional CSS classes */
@@ -39,11 +51,15 @@ type VoiceSessionProps = {
  */
 export function VoiceSession({
     formId,
+    messages,
+    setMessages,
     onDisconnect,
     className,
     showTranscript = true,
     visualizerSize = "md",
 }: VoiceSessionProps) {
+    const t = useTranslations("voiceMode.status");
+
     // Register RPC handlers for voice agent tool execution
     useLiveKitTools(formId);
 
@@ -53,31 +69,41 @@ export function VoiceSession({
     // Get voice assistant state (only works when connected)
     const { audioTrack, state } = useVoiceAssistant();
 
+    // Get LiveKit session messages (voice transcripts + chat)
+    const { messages: sessionMessages } = useSessionMessages(session);
+
+    // Sync LiveKit messages to AI SDK state
+    useLiveKitMessageSync({
+        messages,
+        setMessages,
+        enabled: session.connectionState === ConnectionState.Connected,
+    });
+
     const isConnected = session.connectionState === ConnectionState.Connected;
 
     // Map connection and agent state to user-friendly status
     const statusText = (() => {
         // Show connection state first
         if (session.connectionState === ConnectionState.Connecting) {
-            return "Connecting...";
+            return t("connecting");
         }
         if (session.connectionState === ConnectionState.Disconnected) {
-            return "Disconnected";
+            return t("disconnected");
         }
         // Once connected, show agent state
         switch (state) {
             case "connecting":
-                return "Connecting to agent...";
+                return t("connectingToAgent");
             case "initializing":
-                return "Initializing...";
+                return t("initializing");
             case "listening":
-                return "Listening";
+                return t("listening");
             case "thinking":
-                return "Thinking...";
+                return t("thinking");
             case "speaking":
-                return "Speaking";
+                return t("speaking");
             default:
-                return "Ready";
+                return t("ready");
         }
     })();
 
@@ -96,7 +122,6 @@ export function VoiceSession({
                     {statusText}
                 </span>
             </div>
-
             {/* Transcript Section */}
             {showTranscript && (
                 <div className="max-h-48 overflow-y-auto rounded-lg border bg-muted/50 p-3">
@@ -113,7 +138,7 @@ export function VoiceSession({
                     microphone: true,
                     camera: false,
                     screenShare: false,
-                    chat: true,
+                    chat: false,
                     leave: true,
                 }}
             />

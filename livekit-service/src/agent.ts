@@ -20,6 +20,32 @@ import { z } from 'zod';
 dotenv.config({ path: '.env.local' });
 
 /**
+ * Metadata passed from the frontend via participant token.
+ * Contains form context and configuration for the agent.
+ */
+type ParticipantMetadata = {
+  formId: string;
+  locale: string;
+  availableFields: string[];
+  systemPromptExtension?: string;
+};
+
+/**
+ * Parse participant metadata from JSON string.
+ */
+function parseParticipantMetadata(metadataJson: string | undefined): ParticipantMetadata | null {
+  if (!metadataJson) {
+    return null;
+  }
+  try {
+    return JSON.parse(metadataJson) as ParticipantMetadata;
+  } catch (error) {
+    console.error('[FormAssistant] Failed to parse participant metadata:', error);
+    return null;
+  }
+}
+
+/**
  * Helper function to get the first remote participant (the user) from the room.
  */
 function getRemoteParticipant() {
@@ -62,9 +88,12 @@ async function callFrontendRpc(method: string, payload: unknown): Promise<string
  * - Getting current form context
  */
 class FormAssistant extends voice.Agent {
-  constructor() {
-    super({
-      instructions: `You are a helpful voice AI assistant helping users fill out a form. The user is interacting with you via voice.
+  /** Metadata from the participant (form context) */
+  private metadata: ParticipantMetadata | null;
+
+  constructor(metadata: ParticipantMetadata | null = null) {
+    // Build dynamic instructions based on metadata
+    const baseInstructions = `You are a helpful voice AI assistant helping users fill out a form. The user is interacting with you via voice.
 
 Your primary role is to:
 1. Help users understand form fields and what information is needed
@@ -86,7 +115,18 @@ Your responses should be:
 - Without complex formatting, emojis, or special characters
 - Helpful and patient
 
-If you need to understand the current state of the form, use the getFormContext tool.`,
+If you need to understand the current state of the form, use the getFormContext tool.`;
+
+    // Add form context to instructions if available
+    const formContext = metadata
+      ? `\n\nFORM CONTEXT:
+- Form ID: ${metadata.formId}
+- User locale: ${metadata.locale}
+- Available fields: ${metadata.availableFields.join(', ')}${metadata.systemPromptExtension ? `\n\nADDITIONAL INSTRUCTIONS:\n${metadata.systemPromptExtension}` : ''}`
+      : '';
+
+    super({
+      instructions: baseInstructions + formContext,
 
       tools: {
         /**
@@ -199,6 +239,9 @@ If you need to understand the current state of the form, use the getFormContext 
         }),
       },
     });
+
+    // Store metadata for potential later use
+    this.metadata = metadata;
   }
 }
 
@@ -207,6 +250,26 @@ export default defineAgent({
     proc.userData.vad = await silero.VAD.load();
   },
   entry: async (ctx: JobContext) => {
+    // Wait for a participant to join and read their metadata
+    // The first remote participant is the user with form context
+    let participantMetadata: ParticipantMetadata | null = null;
+
+    // Check for existing participants
+    const existingParticipants = Array.from(ctx.room.remoteParticipants.values());
+    const firstParticipant = existingParticipants[0];
+    if (firstParticipant) {
+      participantMetadata = parseParticipantMetadata(firstParticipant.metadata);
+      console.log('[FormAssistant] Received participant metadata:', participantMetadata);
+    }
+
+    // Listen for new participants joining
+    ctx.room.on('participantConnected', (participant) => {
+      if (!participantMetadata) {
+        participantMetadata = parseParticipantMetadata(participant.metadata);
+        console.log('[FormAssistant] Received participant metadata on connect:', participantMetadata);
+      }
+    });
+
     // Self-hosted voice AI pipeline using model plugins
     // Each plugin requires its own API key - see .env.example
     const session = new voice.AgentSession({
@@ -270,7 +333,7 @@ export default defineAgent({
     // Start the session, which initializes the voice pipeline and warms up the models
     // Note: noiseCancellation is omitted for self-hosted (LiveKit Cloud feature)
     await session.start({
-      agent: new FormAssistant(),
+      agent: new FormAssistant(participantMetadata),
       room: ctx.room,
     });
 

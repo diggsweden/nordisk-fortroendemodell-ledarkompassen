@@ -11,13 +11,24 @@ import { useState, useMemo, useEffect, type ReactNode } from "react";
 import { useSession } from "@livekit/components-react";
 import { TokenSource, ConnectionState } from "livekit-client";
 import { AgentSessionProvider } from "@/components/agents-ui/agent-session-provider";
-import { generateLiveKitToken } from "@/lib/livekit/actions";
+import {
+    generateLiveKitToken,
+    type ParticipantMetadata,
+} from "@/lib/livekit/actions";
 
 type LiveKitProviderProps = {
     /** Name of the room to join (typically formId) */
     roomName: string;
     /** Identity of the participant */
     participantName: string;
+    /** Form ID for metadata */
+    formId: string;
+    /** User locale for metadata */
+    locale: string;
+    /** Available field names for metadata */
+    availableFields: string[];
+    /** Optional system prompt extension */
+    systemPromptExtension?: string;
     /** Children components that need LiveKit context */
     children: ReactNode;
 };
@@ -31,19 +42,35 @@ type LiveKitProviderProps = {
 export function LiveKitProvider({
     roomName,
     participantName,
+    formId,
+    locale,
+    availableFields,
+    systemPromptExtension,
     children,
 }: LiveKitProviderProps) {
     const [error, setError] = useState<string | null>(null);
+
+    // Build metadata for the agent
+    const metadata: ParticipantMetadata = useMemo(
+        () => ({
+            formId,
+            locale,
+            availableFields,
+            systemPromptExtension,
+        }),
+        [formId, locale, availableFields, systemPromptExtension]
+    );
 
     // Create a token source that fetches tokens via our Server Action
     // TokenSource.custom returns a TokenSourceConfigurable which useSession accepts
     const tokenSource = useMemo(() => {
         return TokenSource.custom(async () => {
             try {
-                const result = await generateLiveKitToken(
+                const result = await generateLiveKitToken({
                     roomName,
                     participantName,
-                );
+                    metadata,
+                });
                 // Response format expected by LiveKit SDK
                 return {
                     participantToken: result.token,
@@ -57,7 +84,7 @@ export function LiveKitProvider({
                 throw err;
             }
         });
-    }, [roomName, participantName]);
+    }, [roomName, participantName, metadata]);
 
     // Create session using the token source
     // useSession handles connection, reconnection, and provides session context

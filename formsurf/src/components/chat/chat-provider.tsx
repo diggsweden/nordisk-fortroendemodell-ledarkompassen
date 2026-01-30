@@ -82,6 +82,7 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
   const {
     addToolOutput,
     sendMessage,
+    setMessages,
     ...chat
   } = useChat<FormSurfUIMessage>({
     transport: chatTransport,
@@ -156,6 +157,7 @@ export function ChatProvider({ formId, locale, children, suggestions }: ChatProv
     ...chat,
     addToolOutput,
     sendMessage: sendMessageBound,
+    setMessages,
     suggestions,
   };
 

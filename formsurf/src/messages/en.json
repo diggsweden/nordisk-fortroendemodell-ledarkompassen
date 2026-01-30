@@ -114,5 +114,19 @@
   "home": {
     "title": "AI-Assisted Forms",
     "description": "Build intelligent forms with real-time AI guidance"
+  },
+  "voiceMode": {
+    "endCall": "END CALL",
+    "end": "END",
+    "status": {
+      "connecting": "Connecting...",
+      "disconnected": "Disconnected",
+      "connectingToAgent": "Connecting to agent...",
+      "initializing": "Initializing...",
+      "listening": "Listening",
+      "thinking": "Thinking...",
+      "speaking": "Speaking",
+      "ready": "Ready"
+    }
   }
 }

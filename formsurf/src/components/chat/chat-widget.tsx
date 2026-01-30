@@ -47,9 +47,10 @@ import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { Tool, ToolHeader } from "../ai-elements/tool";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { VoiceSession } from "@/components/livekit/voice-session";
 import { LiveKitProvider } from "@/components/livekit/livekit-provider";
+import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { nanoid } from "nanoid";
 
 const PromptInputAttachmentsDisplay = () => {
@@ -83,12 +84,23 @@ type ChatWidgetProps = {
 const ChatWidget = ({ formId }: ChatWidgetProps) => {
     const [input, setInput] = useState("");
     const tTools = useTranslations("chat.tools");
+    const locale = useLocale();
     const [voiceMode, setVoiceMode] = useState(false);
     const [roomName] = useState(() => `form-${formId ?? nanoid(8)}`);
     const [participantName] = useState(() => `user-${nanoid(8)}`);
+    const { getAllFieldIds } = useFieldHandlers();
 
-    const { messages, sendMessage, status, regenerate, suggestions } =
-        useFormChat();
+    const {
+        messages,
+        sendMessage,
+        status,
+        regenerate,
+        suggestions,
+        setMessages,
+    } = useFormChat();
+
+    // Get available field IDs for voice agent metadata
+    const availableFields = getAllFieldIds();
 
     const handleSubmit = (message: PromptInputMessage) => {
         const hasText = Boolean(message.text);
@@ -124,11 +136,13 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                                     case "tool-navigateForm":
                                         return (
                                             <Tool
-                                                key={`${message.id}-${i.toString()}`}
+                                                key={`${
+                                                    message.id
+                                                }-${i.toString()}`}
                                             >
                                                 <ToolHeader
                                                     title={tTools(
-                                                        part.type.slice(5),
+                                                        part.type.slice(5)
                                                     )}
                                                     type={part.type}
                                                     state={part.state}
@@ -138,7 +152,9 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                                     case "text":
                                         return (
                                             <Message
-                                                key={`${message.id}-${i.toString()}`}
+                                                key={`${
+                                                    message.id
+                                                }-${i.toString()}`}
                                                 from={message.role}
                                             >
                                                 <MessageContent>
@@ -161,7 +177,7 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                                                             <MessageAction
                                                                 onClick={() =>
                                                                     void navigator.clipboard.writeText(
-                                                                        part.text,
+                                                                        part.text
                                                                     )
                                                                 }
                                                                 label="Copy"
@@ -175,7 +191,9 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                                     case "reasoning":
                                         return (
                                             <Reasoning
-                                                key={`${message.id}-${i.toString()}`}
+                                                key={`${
+                                                    message.id
+                                                }-${i.toString()}`}
                                                 className="w-full"
                                                 isStreaming={
                                                     status === "streaming" &&
@@ -224,24 +242,19 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                         <LiveKitProvider
                             roomName={roomName}
                             participantName={participantName}
-                            autoConnect
+                            formId={formId ?? "unknown"}
+                            locale={locale}
+                            availableFields={availableFields}
                         >
                             <VoiceSession
                                 formId={formId}
+                                messages={messages}
+                                setMessages={setMessages}
                                 onDisconnect={handleVoiceDisconnect}
-                                showTranscript
+                                showTranscript={false}
                                 visualizerSize="sm"
                             />
                         </LiveKitProvider>
-                        {/* Button to switch back to text mode */}
-                        <button
-                            type="button"
-                            onClick={() => setVoiceMode(false)}
-                            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border bg-muted/50 px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted"
-                        >
-                            <KeyboardIcon size={16} />
-                            Switch to text input
-                        </button>
                     </div>
                 ) : (
                     /* Text Mode */
