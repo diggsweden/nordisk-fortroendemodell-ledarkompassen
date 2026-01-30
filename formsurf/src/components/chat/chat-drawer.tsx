@@ -13,7 +13,6 @@ import { MessageSquareIcon, XIcon } from "lucide-react";
 import {
   createContext,
   type ReactNode,
-  Suspense,
   useContext,
   useRef,
   useState,

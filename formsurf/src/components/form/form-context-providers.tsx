@@ -68,9 +68,7 @@ export function FormContextProviders({
       value={{ formRef, form, runAction, state, isPending }}
     >
       <FormProvider {...form}>
-        <FieldHandlersProvider>
-          {children}
-        </FieldHandlersProvider>
+        <FieldHandlersProvider>{children}</FieldHandlersProvider>
       </FormProvider>
     </FormActionStateContext.Provider>
   );
