@@ -12,24 +12,25 @@ applications:
   # =============================================================================
   frontend:
     type: "nodejs:24"
+    build:
+      flavor: none
     source:
       root: "formsurf"
     
     hooks:
       build: |
         set -e
-        corepack enable pnpm
-        pnpm install --frozen-lockfile
-        pnpm run build
+        corepack pnpm install --frozen-lockfile
+        corepack pnpm build
       
       deploy: |
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
-        pnpm ingest || echo "Ingestion completed (may have warnings)"
+        corepack pnpm ingest || echo "Ingestion completed (may have warnings)"
     
     web:
       commands:
-        start: pnpm start -- -p $PORT
+        start: corepack pnpm start -p $PORT
       locations:
         "/":
           passthru: true
@@ -69,7 +70,7 @@ applications:
         uv_CACHE_DIR: "/tmp/uv-cache"
         PYTHONPATH: "."
         CHROMA_SEGMENT_CACHE_POLICY: "LRU"
-        CHROMA_MEMORY_LIMIT_BYTES: 10000000000  # ~10GB
+        CHROMA_MEMORY_LIMIT_BYTES: 1200000000  # ~1.2GB
 
 
 # =============================================================================
