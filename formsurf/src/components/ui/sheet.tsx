@@ -82,7 +82,7 @@ function SheetContent({
           "motion-safe:data-[state=closed]:slide-out-to-bottom motion-safe:data-[state=open]:slide-in-from-bottom",
           // Desktop (lg+): full height on right edge
           // Custom horizontal drawer animation is applied via globals.css
-          "lg:top-0 lg:bottom-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-[400px] lg:rounded-none lg:border-t-0 lg:border-l",
+          "lg:top-0 lg:bottom-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l",
           className,
         )}
         // Prevent focus trap issues for non-modal
