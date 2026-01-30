@@ -33,6 +33,11 @@ applications:
       commands:
         start: corepack pnpm start -p $PORT
       locations:
+        "/_next/static":
+          root: ".next/static"
+          passthru: false
+          expires: 1y
+          allow: true
         "/":
           passthru: true
 

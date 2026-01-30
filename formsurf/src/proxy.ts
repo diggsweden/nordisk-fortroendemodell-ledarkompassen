@@ -77,10 +77,6 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
   // Get client identifier
   const clientIp = request.headers.get("x-client-ip");
 
-  console.log("---REQUEST HEADERS BEGIN---");
-  console.log(Object.fromEntries(request.headers.entries()));
-  console.log("---REQUEST HEADERS END---");
-
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
 
@@ -128,6 +124,7 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
 const handleI18nRouting = createMiddleware(routing);
 
+// TODO: Could kill all incoming requests outside of our expected visitors using the 'client-country' request header that Upsun sets.
 export default async function proxy(request: NextRequest) {
   // Only rate limit:
   // 1. API routes (/api/*)
