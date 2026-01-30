@@ -50,6 +50,9 @@ applications:
           passthru: false
           expires: 1y
           allow: true
+          headers:
+            Cache-Control: "public, max-age=31536000, immutable"
+
         "/":
           passthru: true
 
