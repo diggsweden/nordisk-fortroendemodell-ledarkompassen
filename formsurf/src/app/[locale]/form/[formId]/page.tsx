@@ -7,6 +7,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
 import ChatWidget from "@/components/chat/chat-widget";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Form Not Found" };
   }
 
+  setRequestLocale(locale);
   const t = await createFormTranslator(locale, form);
   const title = t(form.nameKey);
 

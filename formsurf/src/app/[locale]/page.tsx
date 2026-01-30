@@ -1,5 +1,4 @@
-import { getTranslations } from "next-intl/server";
-
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FormNavigation } from "@/components/navigation/form-navigation";
 import { LanguageSelector } from "@/components/navigation/language-selector";
 
@@ -9,6 +8,10 @@ type Props = {
 
 export default async function Home({ params }: Props) {
   const { locale } = await params;
+
+  // Enable static rendering
+  setRequestLocale(locale);
+
   const t = await getTranslations("home");
 
   return (

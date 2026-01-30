@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "biome check && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "biome check --write",
     "test": "vitest",

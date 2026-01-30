@@ -16,18 +16,19 @@ applications:
       flavor: none
     source:
       root: "formsurf"
-    
+
     hooks:
       build: |
         set -e
         corepack pnpm install --frozen-lockfile
+        corepack pnpm biome check
         corepack pnpm build
-      
+
       deploy: |
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
         corepack pnpm ingest || echo "Ingestion completed (may have warnings)"
-    
+
     web:
       commands:
         start: corepack pnpm start -p $PORT
@@ -51,7 +52,7 @@ applications:
     hooks:
       build: |
         uv init
-        uv add chromadb        
+        uv add chromadb
 
     web:
       commands:
@@ -90,7 +91,7 @@ routes:
     cache:
       enabled: true
       cookies: ["*"]
-  
+
   "https://www.{default}/":
     type: redirect
     to: "https://{default}/"

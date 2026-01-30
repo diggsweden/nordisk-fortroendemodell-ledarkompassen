@@ -146,8 +146,6 @@ export function validateStringsForInjection(
  * @param {string} content - Message content
  * @returns {boolean} true if content is safe, false if injection detected
  */
-export function validateMessageContent(
-  content: string,
-): boolean {
+export function validateMessageContent(content: string): boolean {
   return !hasInjectionPattern(content);
 }
