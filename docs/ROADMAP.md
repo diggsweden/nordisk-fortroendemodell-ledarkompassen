@@ -135,16 +135,22 @@
 
 ---
 
-## M-007: Accessibility & Mobile [status: pending] [depends: M-005] [docs: docs/ACCESSIBILITY.md]
+## M-007: Accessibility & Mobile [status: in_progress] [depends: M-005] [docs: docs/ACCESSIBILITY.md]
 
 > WCAG 2.1 AA compliance and mobile-first responsive design.
 
 ### Features
 - [ ] Full screen reader support with aria-live regions (NFR-A11Y-02)
+  - [x] Chat drawer: `aria-label`, `aria-expanded`, `aria-controls`, `SheetDescription` with `sr-only`
 - [ ] Keyboard navigation for all interactive elements (NFR-A11Y-03)
+  - [x] Chat drawer: Escape to close, proper focus management (focus returns to FAB on close)
 - [ ] High contrast mode support (NFR-A11Y-04)
-- [ ] Reduced motion support (NFR-A11Y-05)
+- [x] Reduced motion support (NFR-A11Y-05)
+  - [x] Chat drawer: `prefers-reduced-motion` disables animations
+  - [x] Form layout: `motion-reduce:transition-none` on margin transition
 - [ ] Mobile-first responsive design (NFR-MOBILE-01)
+  - [x] Chat drawer: Bottom sheet on mobile (80vh max), right drawer on desktop (400px)
+  - [x] Form layout: Full width on mobile, responsive margin on desktop
 - [ ] Touch-optimized inputs (NFR-MOBILE-02)
 - [ ] Mobile keyboard optimization (NFR-MOBILE-03)
 - [ ] RTL language support (NFR-I18N-02)
