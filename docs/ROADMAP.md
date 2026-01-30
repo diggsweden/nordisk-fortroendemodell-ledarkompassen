@@ -173,8 +173,8 @@
 - [ ] Environment validation with @t3-oss/env-nextjs
 - [x] Rate limiting on AI endpoints
 - [x] Bot protection middleware (naive user-agent parsing via `userAgent()`)
-- [ ] Input sanitization guardrails
-- [ ] PII redaction in AI outputs
+- [x] Input validation guardrails (prompt injection detection on messages + form fields)
+- [x] Global system prompt security rules (scope restriction, manipulation resistance)
 - [x] Rate limiting by IP address
 - [ ] Error tracking setup (NFR-OBS-03)
 
@@ -218,5 +218,7 @@
 
 ### Features
 - [ ] Arcjet bot protection (evaluate if naive user-agent parsing is insufficient)
+- [ ] LLM-based prompt injection detection (multilingual semantic analysis, replaces regex patterns)
+- [ ] OpenAI Moderation API for content policy enforcement (adds 200-500ms latency, consider for non-streaming or post-hoc validation only)
 - [ ] Error tracking SaaS (Sentry, etc.)
 - [ ] Analytics integration

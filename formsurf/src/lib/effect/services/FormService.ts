@@ -7,16 +7,17 @@
  * - Do NOT import in React components or client-side code
  */
 
-import { Effect } from 'effect';
-import type { SystemModelMessage } from 'ai';
+import type { SystemModelMessage } from "ai";
+import { Effect } from "effect";
 
-import { getFormById } from '@/forms';
-import { getKnowledgeCollection } from '@/forms/types';
-import type { Form, AIToolConfiguration } from '@/forms/types';
-import { getSchemaFieldMeta, type FieldMeta } from '@/lib/schemas/types';
-import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
-import { NotFoundError } from '../errors';
-import type { PromptContext, FieldStateRecord } from './types';
+import { getFormById } from "@/forms";
+import type { AIToolConfiguration, Form } from "@/forms/types";
+import { getKnowledgeCollection } from "@/forms/types";
+import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
+import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
+import { NotFoundError } from "../errors";
+import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
+import type { FieldStateRecord, PromptContext } from "./types";
 
 // =============================================================================
 // Form Service
@@ -27,7 +28,7 @@ import type { PromptContext, FieldStateRecord } from './types';
  *
  * Provides typed access to form schemas, field metadata, and prompt building.
  */
-export class FormService extends Effect.Service<FormService>()('FormService', {
+export class FormService extends Effect.Service<FormService>()("FormService", {
   accessors: true,
   dependencies: [ToolRegistryLayer],
   effect: Effect.gen(function* () {
@@ -40,7 +41,7 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
      */
     function buildSchemaContext(fieldMeta: Map<string, FieldMeta>): string {
       if (fieldMeta.size === 0) {
-        return 'No fields defined.';
+        return "No fields defined.";
       }
 
       const lines: string[] = [];
@@ -54,19 +55,19 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
         }
 
         if (meta.dependencies && meta.dependencies.length > 0) {
-          parts.push(`  Depends on: ${meta.dependencies.join(', ')}`);
+          parts.push(`  Depends on: ${meta.dependencies.join(", ")}`);
         }
 
         // Handle options for select/radio types
-        if ('options' in meta) {
-          const optionValues = meta.options.map((o) => o.value).join(', ');
+        if ("options" in meta) {
+          const optionValues = meta.options.map((o) => o.value).join(", ");
           parts.push(`  Options: ${optionValues}`);
         }
 
-        lines.push(parts.join('\n'));
+        lines.push(parts.join("\n"));
       }
 
-      return lines.join('\n');
+      return lines.join("\n");
     }
 
     /**
@@ -76,7 +77,7 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
       const entries = Object.entries(fieldState);
 
       if (entries.length === 0) {
-        return 'No fields have been filled yet.';
+        return "No fields have been filled yet.";
       }
 
       return entries
@@ -92,12 +93,14 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
           }
 
           if (state.editSuggestion) {
-            parts.push(`  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`);
+            parts.push(
+              `  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`,
+            );
           }
 
-          return parts.join('\n');
+          return parts.join("\n");
         })
-        .join('\n');
+        .join("\n");
     }
 
     /**
@@ -107,70 +110,74 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
      */
     function buildToolsContext(
       toolConfigs?: AIToolConfiguration[],
-      knowledgeCollection?: string
+      knowledgeCollection?: string,
     ): string {
-      const allToolNames = Object.keys(availableTools).join(', ');
+      const allToolNames = Object.keys(availableTools).join(", ");
       const parts: string[] = [];
 
       if (!toolConfigs || toolConfigs.length === 0) {
         parts.push(`All tools available: ${allToolNames}`);
       } else {
-        const enabledTools = toolConfigs.filter((t) => t.enabled).map((t) => t.name);
-        const disabledTools = toolConfigs.filter((t) => !t.enabled).map((t) => t.name);
+        const enabledTools = toolConfigs
+          .filter((t) => t.enabled)
+          .map((t) => t.name);
+        const disabledTools = toolConfigs
+          .filter((t) => !t.enabled)
+          .map((t) => t.name);
 
         if (enabledTools.length > 0) {
-          parts.push(`Enabled: ${enabledTools.join(', ')}`);
+          parts.push(`Enabled: ${enabledTools.join(", ")}`);
         }
 
         if (disabledTools.length > 0) {
-          parts.push(`Disabled: ${disabledTools.join(', ')}`);
+          parts.push(`Disabled: ${disabledTools.join(", ")}`);
         }
       }
 
       // Add knowledge collection instructions if configured
       if (knowledgeCollection) {
-        parts.push('');
-        parts.push('### Knowledge Base');
+        parts.push("");
+        parts.push("### Knowledge Base");
         parts.push(`Collection: "${knowledgeCollection}"`);
         parts.push(
-          'Use the searchKnowledge tool to find relevant information from this knowledge base. ' +
-          'When searching, always pass the collection name exactly as shown above.'
+          "Use the searchKnowledge tool to find relevant information from this knowledge base. " +
+            "When searching, always pass the collection name exactly as shown above.",
         );
       }
 
-      return parts.join('\n');
+      return parts.join("\n");
     }
 
     /**
      * Format a field value for display in the prompt.
      */
     function formatValue(value: unknown): string {
-      if (value === undefined || value === null || value === '') {
-        return '(empty)';
+      if (value === undefined || value === null || value === "") {
+        return "(empty)";
       }
 
       if (Array.isArray(value)) {
-        return value.length > 0 ? `[${value.join(', ')}]` : '(empty array)';
+        return value.length > 0 ? `[${value.join(", ")}]` : "(empty array)";
       }
 
-      if (typeof value === 'boolean') {
-        return value ? 'Yes' : 'No';
+      if (typeof value === "boolean") {
+        return value ? "Yes" : "No";
       }
 
-      if (typeof value === 'number') {
+      if (typeof value === "number") {
         return String(value);
       }
 
-      if (typeof value === 'string') {
+      if (typeof value === "string") {
         return value;
       }
 
-      if (typeof value === 'object') {
+      if (typeof value === "object") {
         return JSON.stringify(value);
       }
 
       // Handle remaining types (symbol, bigint, function, etc.)
-      if (typeof value === 'bigint') {
+      if (typeof value === "bigint") {
         return String(value);
       }
 
@@ -178,10 +185,9 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
       try {
         return JSON.stringify(value);
       } catch {
-        return '(unserializable value)';
+        return "(unserializable value)";
       }
     }
-
 
     return {
       /**
@@ -194,7 +200,7 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
         Effect.gen(function* () {
           const form = getFormById(formId);
           if (!form) {
-            return yield* new NotFoundError({ resource: 'Form', id: formId });
+            return yield* new NotFoundError({ resource: "Form", id: formId });
           }
           return form;
         }),
@@ -207,7 +213,8 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
        * @param form - The form definition
        * @returns Map of field names to their metadata
        */
-      getFieldMeta: (form: Form): Map<string, FieldMeta> => getSchemaFieldMeta(form.schema),
+      getFieldMeta: (form: Form): Map<string, FieldMeta> =>
+        getSchemaFieldMeta(form.schema),
 
       /**
        * Build the system prompt with full form context.
@@ -223,10 +230,14 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
        * @param context - The prompt building context
        * @returns Effect yielding an array of SystemModelMessage
        */
-      buildPromptContext: (context: PromptContext): Effect.Effect<SystemModelMessage[]> =>
+      buildPromptContext: (
+        context: PromptContext,
+      ): Effect.Effect<SystemModelMessage[]> =>
         Effect.gen(function* () {
           const { form, fieldState, currentStep, locale } = context;
-          const basePromptMessages: SystemModelMessage[] = form.aiConfiguration.systemPrompt;
+          // Merge global security rules with form-specific prompt
+          const basePromptMessages: SystemModelMessage[] =
+            mergeWithGlobalPrompt(form.aiConfiguration.systemPrompt);
 
           // Get field metadata from registry
           const fieldMeta = getSchemaFieldMeta(form.schema);
@@ -238,7 +249,7 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
           const knowledgeCollection = getKnowledgeCollection(form.id);
           const toolsContext = buildToolsContext(
             form.aiConfiguration.tools,
-            knowledgeCollection
+            knowledgeCollection,
           );
 
           // Build form info content
@@ -257,31 +268,31 @@ export class FormService extends Effect.Service<FormService>()('FormService', {
 
             // Form Information
             {
-              role: 'system',
-              content: `## Form Information\n${formInfoParts.join('\n')}`,
+              role: "system",
+              content: `## Form Information\n${formInfoParts.join("\n")}`,
             },
 
             // Available Fields
             {
-              role: 'system',
+              role: "system",
               content: `## Available Fields\n${schemaContext}`,
             },
 
             // Current Field State
             {
-              role: 'system',
+              role: "system",
               content: `## Current Field State\n${fieldContext}`,
             },
 
             // Available Tools
             {
-              role: 'system',
+              role: "system",
               content: `## Available Tools\n${toolsContext}`,
             },
 
             // Default Instructions
             {
-              role: 'system',
+              role: "system",
               content: `## Instructions
   - When suggesting field values, always provide reasoning
   - Use the highlightField tool to draw attention to fields that need user attention

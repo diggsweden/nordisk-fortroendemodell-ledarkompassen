@@ -15,8 +15,8 @@
  * not within AIService, keeping error concerns separated.
  */
 
-import { Config, Context, Effect, Layer, Option, Redacted } from 'effect';
-import { createOpenAI, type OpenAIProvider } from '@ai-sdk/openai';
+import { createOpenAI, type OpenAIProvider } from "@ai-sdk/openai";
+import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 
 // =============================================================================
 // OpenAI Provider Context Tag
@@ -29,7 +29,7 @@ import { createOpenAI, type OpenAIProvider } from '@ai-sdk/openai';
  * The provider is created with configuration from environment variables
  * and injected into AIService via Effect's dependency injection.
  */
-export class OpenAiProvider extends Context.Tag('OpenAiProvider')<
+export class OpenAiProvider extends Context.Tag("OpenAiProvider")<
   OpenAiProvider,
   OpenAIProvider
 >() {}
@@ -62,21 +62,25 @@ export const OpenAiProviderLayer = Layer.effect(
   OpenAiProvider,
   Effect.gen(function* () {
     // Read required API key (redacted in logs for security)
-    const apiKey = yield* Config.redacted('OPENAI_API_KEY');
+    const apiKey = yield* Config.redacted("OPENAI_API_KEY");
 
     // Read optional base URL with default
-    const baseURL = yield* Config.string('OPENAI_BASE_URL').pipe(
-      Config.withDefault('https://api.openai.com/v1')
+    const baseURL = yield* Config.string("OPENAI_BASE_URL").pipe(
+      Config.withDefault("https://api.openai.com/v1"),
     );
 
     // Read optional organization ID
-    const organization = yield* Config.string('OPENAI_ORGANIZATION').pipe(Config.option);
+    const organization = yield* Config.string("OPENAI_ORGANIZATION").pipe(
+      Config.option,
+    );
 
     // Create and return the configured provider instance
     return createOpenAI({
       apiKey: Redacted.value(apiKey),
       baseURL,
-      organization: Option.isSome(organization) ? organization.value : undefined,
+      organization: Option.isSome(organization)
+        ? organization.value
+        : undefined,
     });
-  })
+  }),
 );

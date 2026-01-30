@@ -14,13 +14,13 @@
  * Tool filtering is delegated to ToolRegistry.
  */
 
-import { Effect } from 'effect';
-import { smoothStream, streamText } from 'ai';
+import { smoothStream, streamText } from "ai";
+import { Effect } from "effect";
 
-import { AIError } from '../errors';
-import { OpenAiProvider, OpenAiProviderLayer } from './OpenAiProvider';
-import { ToolRegistry, ToolRegistryLayer } from './ToolRegistry';
-import type { StreamTextParams } from './types';
+import { AIError } from "../errors";
+import { OpenAiProvider, OpenAiProviderLayer } from "./OpenAiProvider";
+import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
+import type { StreamTextParams } from "./types";
 
 // =============================================================================
 // AI Service
@@ -46,7 +46,7 @@ import type { StreamTextParams } from './types';
  * return stream.toDataStreamResponse();
  * ```
  */
-export class AIService extends Effect.Service<AIService>()('AIService', {
+export class AIService extends Effect.Service<AIService>()("AIService", {
   accessors: true,
   dependencies: [OpenAiProviderLayer, ToolRegistryLayer],
   effect: Effect.gen(function* () {
@@ -73,7 +73,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
 
             return streamText({
               // Use provider with model ID (defaults to gpt-4o-mini)
-              model: provider(params.modelId ?? 'gpt-4o-mini'),
+              model: provider(params.modelId ?? "gpt-4o-mini"),
               system: params.systemPrompt,
               messages: params.messages,
               activeTools,
@@ -85,8 +85,9 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
           catch: (cause) =>
             new AIError({
               cause,
-              message: cause instanceof Error ? cause.message : 'AI streaming failed',
-              provider: 'openai',
+              message:
+                cause instanceof Error ? cause.message : "AI streaming failed",
+              provider: "openai",
             }),
         }),
     };

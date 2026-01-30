@@ -1,11 +1,12 @@
-'use server';
+"use server";
 
 /**
  * Server Actions for form submission.
  */
 
-import { getFormById } from '@/forms';
-import { flattenError } from 'zod';
+import { flattenError } from "zod";
+import { getFormById } from "@/forms";
+import { validateStringsForInjection } from "@/lib/ai/guardrails";
 
 export type FormSubmitResult = {
   success: boolean;
@@ -18,13 +19,15 @@ export type FormSubmitResult = {
  * Converts 'true'/'false' strings back to booleans.
  * Handles checkbox 'on' value.
  */
-function deserializeFormData(data: Record<string, unknown>): Record<string, unknown> {
+function deserializeFormData(
+  data: Record<string, unknown>,
+): Record<string, unknown> {
   const result: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(data)) {
-    if (value === 'true' || value === 'on') {
+    if (value === "true" || value === "on") {
       result[key] = true;
-    } else if (value === 'false') {
+    } else if (value === "false") {
       result[key] = false;
     } else {
       result[key] = value;
@@ -44,15 +47,15 @@ function deserializeFormData(data: Record<string, unknown>): Record<string, unkn
  */
 export async function submitForm(
   formId: string,
-  prevState: FormSubmitResult,
-  formData: FormData
+  _prevState: FormSubmitResult,
+  formData: FormData,
 ): Promise<FormSubmitResult> {
   const form = getFormById(formId);
 
   if (!form) {
     return {
       success: false,
-      message: 'Form not found',
+      message: "Form not found",
     };
   }
 
@@ -70,20 +73,32 @@ export async function submitForm(
     return {
       success: false,
       errors: fieldErrors,
-      message: 'Validation failed',
+      message: "Validation failed",
+    };
+  }
+
+  // Check for injection patterns in validated data
+  const injectionCheck = validateStringsForInjection(
+    result.data as Record<string, unknown>,
+  );
+  if (!injectionCheck.valid) {
+    return {
+      success: false,
+      errors: { [injectionCheck.field]: ["Invalid content detected"] },
+      message: "Security validation failed",
     };
   }
 
   await new Promise((resolve) => setTimeout(resolve, 1000));
 
   // TODO: Process the validated data (save to database, send email, etc.)
-  console.log('Form submitted successfully:', {
+  console.log("Form submitted successfully:", {
     formId,
     data: result.data,
   });
 
   return {
     success: true,
-    message: 'Form submitted successfully',
+    message: "Form submitted successfully",
   };
 }
