@@ -20,7 +20,7 @@ export function FormLayout({ children }: FormLayoutProps) {
 
   return (
     <div
-      className="min-h-screen bg-zinc-50 dark:bg-black"
+      className="min-h-screen"
       data-slot="form-layout"
       data-chat-open={isOpen}
     >

@@ -19,6 +19,8 @@
   },
   "chat": {
     "title": "AI-assistent",
+    "closeLabel": "Stäng chatt",
+    "description": "AI-assistent för att hjälpa dig fylla ut formuläret",
     "chainOfThought": {
       "title": "Tankekedja"
     },

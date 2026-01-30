@@ -46,10 +46,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   setRequestLocale(locale);
   const t = await createFormTranslator(locale, form);
-  const title = t(form.nameKey);
 
   return {
-    title: `${title} | FormSurf`,
+    title: t(form.nameKey),
     description: form.descriptionKey ? t(form.descriptionKey) : undefined,
   };
 }
@@ -83,6 +82,8 @@ export default async function FormPage({ params }: Props) {
   const submitLabel = t("common.submit");
 
   const chatTitle = t("chat.title");
+  const chatCloseLabel = t("chat.closeLabel");
+  const chatDescription = t("chat.description");
 
   return (
     <FormContextProviders
@@ -117,7 +118,7 @@ export default async function FormPage({ params }: Props) {
         </FormLayout>
 
         {/* Chat drawer with floating button */}
-        <ChatDrawer title={chatTitle} />
+        <ChatDrawer title={chatTitle} closeLabel={chatCloseLabel} description={chatDescription} />
       </ChatDrawerProvider>
     </FormContextProviders>
   );
