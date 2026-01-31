@@ -46,9 +46,9 @@ type ChatProviderProps = {
  * Provider that wraps useChat() and exposes chat functionality via context.
  *
  * Processes tool invocations from messages and routes them to field handlers:
- * - editSuggestion -> suggestEdit()
- * - highlight -> highlight()
- * - navigate -> navigateForm()
+ * - editFields -> suggestEdit() for each edit (batch)
+ * - highlightFields -> highlightField() for each highlight (batch)
+ * - navigateForm -> navigateForm()
  */
 export function ChatProvider({
   formId,
@@ -86,50 +86,97 @@ export function ChatProvider({
         return;
       }
 
-      // Execute the appropriate client-side action
+      // Execute the appropriate client-side action with error handling
       switch (toolCall.toolName) {
-        case "editField": {
-          const {
-            input: { fieldName, reasoning, suggestedValue },
-            // https://github.com/vercel/ai/issues/10995
-          } = toolCall as unknown as FormSurfTools["editField"];
+        case "editFields": {
+          try {
+            const {
+              input: { edits },
+              // https://github.com/vercel/ai/issues/10995
+            } = toolCall as unknown as FormSurfTools["editFields"];
 
-          // TODO: Should we void the promise? Examples in docs don't await it.
-          void addToolOutput({
-            tool: toolCall.toolName,
-            toolCallId: toolCall.toolCallId,
-            output: suggestEdit.current(fieldName, suggestedValue, reasoning),
-          });
+            // Process each edit and collect results
+            const results = edits.map((edit) =>
+              suggestEdit.current(
+                edit.fieldName,
+                edit.suggestedValue,
+                edit.reasoning,
+              ),
+            );
+
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-available" as const,
+              output: { results },
+            });
+          } catch (error) {
+            // Unexpected failure - tool couldn't execute at all
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-error" as const,
+              errorText: String(error),
+            });
+          }
           break;
         }
 
-        case "highlightField": {
-          const {
-            input: { fieldName },
-          } = toolCall as unknown as FormSurfTools["highlightField"];
-          void addToolOutput({
-            tool: toolCall.toolName,
-            toolCallId: toolCall.toolCallId,
-            output: highlightField.current(fieldName),
-          });
+        case "highlightFields": {
+          try {
+            const {
+              input: { highlights },
+            } = toolCall as unknown as FormSurfTools["highlightFields"];
+
+            // Process each highlight and collect results
+            const results = highlights.map((highlight) =>
+              highlightField.current(highlight.fieldName, highlight.message),
+            );
+
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-available" as const,
+              output: { results },
+            });
+          } catch (error) {
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-error" as const,
+              errorText: String(error),
+            });
+          }
           break;
         }
 
         case "navigateForm": {
-          const {
-            input: { direction, step },
-          } = toolCall as unknown as FormSurfTools["navigateForm"];
-          const output =
-            direction === "goto"
-              ? navigateForm.current("goto", step)
-              : navigateForm.current(
-                  direction === "next" ? "next" : "previous",
-                );
-          void addToolOutput({
-            tool: toolCall.toolName,
-            toolCallId: toolCall.toolCallId,
-            output,
-          });
+          try {
+            const {
+              input: { direction, step },
+            } = toolCall as unknown as FormSurfTools["navigateForm"];
+
+            const output =
+              direction === "goto"
+                ? navigateForm.current("goto", step)
+                : navigateForm.current(
+                    direction === "next" ? "next" : "previous",
+                  );
+
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-available" as const,
+              output,
+            });
+          } catch (error) {
+            void addToolOutput({
+              tool: toolCall.toolName,
+              toolCallId: toolCall.toolCallId,
+              state: "output-error" as const,
+              errorText: String(error),
+            });
+          }
           break;
         }
       }

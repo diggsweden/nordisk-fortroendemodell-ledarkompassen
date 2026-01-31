@@ -6,7 +6,7 @@
  * This hook provides stable function refs that can be passed to AI SDK
  * tool handlers without causing re-renders.
  *
- * TODO: Implement in M-005
+ * Returns structured FieldResult objects for consistent error handling.
  *
  * @example
  * ```tsx
@@ -14,7 +14,8 @@
  *
  * // In AI tool handler
  * const result = highlightField.current('email');
- * // Returns 'success' or 'fieldId "email" not found. Available fields: ...'
+ * // Returns { fieldName: 'email', status: 'success' }
+ * // Or { fieldName: 'email', status: 'error', error: 'fieldId "email" not found...' }
  * ```
  */
 
@@ -23,18 +24,47 @@ import { useCallback, useEffect, useRef } from "react";
 import type { FieldValue } from "./types";
 import { useFieldHandlers } from "./use-field-handlers";
 
+// =============================================================================
+// Result Types (matches tool output schemas)
+// =============================================================================
+
+/**
+ * Discriminated union for field operation results.
+ * When status is "error", the error field is required.
+ */
+export type FieldResult =
+  | { fieldName: string; status: "success" }
+  | { fieldName: string; status: "error"; error: string };
+
+/**
+ * Navigation result - simpler since it's not a batch operation.
+ */
+export type NavigateResult =
+  | { status: "success"; step: number }
+  | { status: "error"; error: string };
+
+// =============================================================================
+// Client Tool Refs Type
+// =============================================================================
+
 export type ClientToolRefs = {
   /** Highlight a field to draw user attention */
-  highlightField: React.RefObject<(fieldId: string) => string>;
+  highlightField: React.RefObject<
+    (fieldId: string, message: string) => FieldResult
+  >;
   /** Suggest a value for a field */
   suggestEdit: React.RefObject<
-    (fieldId: string, value: FieldValue, reasoning?: string) => string
+    (fieldId: string, value: FieldValue, reasoning: string) => FieldResult
   >;
   /** Navigate multi-step forms */
   navigateForm: React.RefObject<
-    (direction: "next" | "previous" | "goto", step?: number) => string
+    (direction: "next" | "previous" | "goto", step?: number) => NavigateResult
   >;
 };
+
+// =============================================================================
+// Hook Implementation
+// =============================================================================
 
 /**
  * Hook providing ref-based callbacks for AI tool execution.
@@ -47,18 +77,20 @@ export function useClientTools(): ClientToolRefs {
   const { getHandler, getAllFieldIds } = useFieldHandlers();
 
   // Create stable refs for tool callbacks
-  const highlightFieldRef = useRef<(fieldId: string) => string>(() => {
+  const highlightFieldRef = useRef<
+    (fieldId: string, message: string) => FieldResult
+  >(() => {
     throw new Error("highlightField not initialized");
   });
 
   const suggestEditRef = useRef<
-    (fieldId: string, value: FieldValue, reasoning?: string) => string
+    (fieldId: string, value: FieldValue, reasoning: string) => FieldResult
   >(() => {
     throw new Error("suggestEdit not initialized");
   });
 
   const navigateFormRef = useRef<
-    (direction: "next" | "previous" | "goto", step?: number) => string
+    (direction: "next" | "previous" | "goto", step?: number) => NavigateResult
   >(() => {
     throw new Error("navigateForm not initialized");
   });
@@ -74,35 +106,45 @@ export function useClientTools(): ClientToolRefs {
 
   // Update refs with latest implementations
   useEffect(() => {
-    highlightFieldRef.current = (fieldId: string) => {
+    highlightFieldRef.current = (
+      fieldId: string,
+      _message: string,
+    ): FieldResult => {
       const handler = getHandler(fieldId);
       if (!handler) {
-        return fieldNotFoundError(fieldId);
+        return {
+          fieldName: fieldId,
+          status: "error",
+          error: fieldNotFoundError(fieldId),
+        };
       }
       handler.highlight();
-      return "success";
+      return { fieldName: fieldId, status: "success" };
     };
 
     suggestEditRef.current = (
       fieldId: string,
       value: FieldValue,
-      reasoning?: string,
-    ) => {
+      reasoning: string,
+    ): FieldResult => {
       const handler = getHandler(fieldId);
       if (!handler) {
-        return fieldNotFoundError(fieldId);
+        return {
+          fieldName: fieldId,
+          status: "error",
+          error: fieldNotFoundError(fieldId),
+        };
       }
       handler.suggestEdit(value, reasoning);
-      return "success";
+      return { fieldName: fieldId, status: "success" };
     };
 
-    // TODO: Need proper typing.
     navigateFormRef.current = (
       _direction: "next" | "previous" | "goto",
       _step?: number,
-    ) => {
+    ): NavigateResult => {
       // TODO: Implement form navigation in M-005
-      return "navigateForm not implemented yet";
+      return { status: "error", error: "navigateForm not implemented yet" };
     };
   }, [getHandler, fieldNotFoundError]);
 

@@ -12,8 +12,8 @@
 import type { InferUITools, ToolSet } from "ai";
 import { Context, Layer } from "effect";
 
-import { editFieldTool } from "@/lib/ai/tools/editField";
-import { highlightFieldTool } from "@/lib/ai/tools/highlightField";
+import { editFieldsTool } from "@/lib/ai/tools/editFields";
+import { highlightFieldsTool } from "@/lib/ai/tools/highlightFields";
 import { navigateFormTool } from "@/lib/ai/tools/navigateForm";
 import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge";
 import type { AIToolConfiguration } from "./types";
@@ -29,8 +29,8 @@ import type { AIToolConfiguration } from "./types";
  * Forms can enable/disable specific tools via aiConfiguration.tools.
  */
 export const tools = {
-  editField: editFieldTool,
-  highlightField: highlightFieldTool,
+  editFields: editFieldsTool,
+  highlightFields: highlightFieldsTool,
   navigateForm: navigateFormTool,
   searchKnowledge: searchKnowledgeTool,
 } satisfies ToolSet;
@@ -126,8 +126,8 @@ function createToolRegistryService(tools: ToolSet): ToolRegistryService {
  * Layer that provides the default tool registry.
  *
  * Includes all standard form interaction tools:
- * - editField: Suggest field values
- * - highlightField: Draw attention to fields
+ * - editFields: Suggest values for one or more fields (batch)
+ * - highlightFields: Draw attention to one or more fields (batch)
  * - navigateForm: Navigate multi-step forms
  * - searchKnowledge: Query knowledge base (RAG)
  *
