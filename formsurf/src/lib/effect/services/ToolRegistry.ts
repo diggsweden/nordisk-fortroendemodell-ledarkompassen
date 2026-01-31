@@ -12,10 +12,10 @@
 import type { InferUITools, ToolSet } from "ai";
 import { Context, Layer } from "effect";
 
-import { editFieldsTool } from "@/lib/ai/tools/editFields";
-import { highlightFieldsTool } from "@/lib/ai/tools/highlightFields";
-import { navigateFormTool } from "@/lib/ai/tools/navigateForm";
-import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge";
+import { editFieldsTool } from "@/lib/ai/tools/editFields/server";
+import { highlightFieldsTool } from "@/lib/ai/tools/highlightFields/server";
+import { navigateFormTool } from "@/lib/ai/tools/navigateForm/server";
+import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge/server";
 import type { AIToolConfiguration } from "./types";
 
 // =============================================================================

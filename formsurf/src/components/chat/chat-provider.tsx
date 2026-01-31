@@ -4,7 +4,7 @@
  * ChatProvider - React context wrapping Vercel AI SDK's useChat().
  *
  * Provides chat state to children and handles AI tool call execution
- * by routing to field handlers via useClientTools.
+ * by routing to client tool executors via the clientRegistry.
  */
 
 import { useChat } from "@ai-sdk/react";
@@ -15,11 +15,14 @@ import {
 } from "ai";
 import { createContext, type ReactNode, useCallback, useContext } from "react";
 import { useFormContext } from "react-hook-form";
+
 import type { FieldState, FieldValue } from "@/hooks/types";
-import { useClientTools } from "@/hooks/use-client-tools";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import {
+  getClientToolExecutor,
+  isClientTool,
+} from "@/lib/ai/tools/clientRegistry";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
-import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 
 /** Static transport - created once, reused across renders */
 const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
@@ -45,10 +48,9 @@ type ChatProviderProps = {
 /**
  * Provider that wraps useChat() and exposes chat functionality via context.
  *
- * Processes tool invocations from messages and routes them to field handlers:
- * - editFields -> suggestEdit() for each edit (batch)
- * - highlightFields -> highlightField() for each highlight (batch)
- * - navigateForm -> navigateForm()
+ * Processes tool invocations from messages and routes them to client executors:
+ * - Client tools (editFields, highlightFields, navigateForm) are executed via clientRegistry
+ * - Server-only tools (searchKnowledge) are skipped - they execute server-side
  */
 export function ChatProvider({
   formId,
@@ -56,15 +58,14 @@ export function ChatProvider({
   children,
   suggestions,
 }: ChatProviderProps) {
-  const { highlightField, suggestEdit, navigateForm } = useClientTools();
-  const { getAllMetadata, getAllFieldIds } = useFieldHandlers();
+  const fieldHandlers = useFieldHandlers();
   const { getValues } = useFormContext();
 
   // Build field state for API request body
   const getFieldState = useCallback((): Record<string, FieldState> => {
-    const metadata = getAllMetadata();
+    const metadata = fieldHandlers.getAllMetadata();
     const formValues = getValues(undefined, { dirtyFields: true });
-    const fieldIds = getAllFieldIds();
+    const fieldIds = fieldHandlers.getAllFieldIds();
     const fieldState: Record<string, FieldState> = {};
 
     for (const fieldId of fieldIds) {
@@ -77,108 +78,45 @@ export function ChatProvider({
     }
 
     return fieldState;
-  }, [getAllMetadata, getAllFieldIds, getValues]);
+  }, [fieldHandlers, getValues]);
 
   const { addToolOutput, sendMessage, ...chat } = useChat<FormSurfUIMessage>({
     transport: chatTransport,
     async onToolCall({ toolCall }) {
+      // Skip dynamic tools
       if (toolCall.dynamic) {
         return;
       }
 
-      // Execute the appropriate client-side action with error handling
-      switch (toolCall.toolName) {
-        case "editFields": {
-          try {
-            const {
-              input: { edits },
-              // https://github.com/vercel/ai/issues/10995
-            } = toolCall as unknown as FormSurfTools["editFields"];
+      const executor = getClientToolExecutor(toolCall.toolName);
+      if (!executor) {
+        return;
+      }
 
-            // Process each edit and collect results
-            const results = edits.map((edit) =>
-              suggestEdit.current(
-                edit.fieldName,
-                edit.suggestedValue,
-                edit.reasoning,
-              ),
-            );
+      try {
+        // Get the executor from the registry and bind it with field handlers
+        const boundExecutor = executor({
+          getHandler: fieldHandlers.getHandler,
+          getAllFieldIds: fieldHandlers.getAllFieldIds,
+        });
 
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-available" as const,
-              output: { results },
-            });
-          } catch (error) {
-            // Unexpected failure - tool couldn't execute at all
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-error" as const,
-              errorText: String(error),
-            });
-          }
-          break;
-        }
+        // Execute and get the output
+        const output = boundExecutor(toolCall.input as never);
 
-        case "highlightFields": {
-          try {
-            const {
-              input: { highlights },
-            } = toolCall as unknown as FormSurfTools["highlightFields"];
-
-            // Process each highlight and collect results
-            const results = highlights.map((highlight) =>
-              highlightField.current(highlight.fieldName, highlight.message),
-            );
-
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-available" as const,
-              output: { results },
-            });
-          } catch (error) {
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-error" as const,
-              errorText: String(error),
-            });
-          }
-          break;
-        }
-
-        case "navigateForm": {
-          try {
-            const {
-              input: { direction, step },
-            } = toolCall as unknown as FormSurfTools["navigateForm"];
-
-            const output =
-              direction === "goto"
-                ? navigateForm.current("goto", step)
-                : navigateForm.current(
-                    direction === "next" ? "next" : "previous",
-                  );
-
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-available" as const,
-              output,
-            });
-          } catch (error) {
-            void addToolOutput({
-              tool: toolCall.toolName,
-              toolCallId: toolCall.toolCallId,
-              state: "output-error" as const,
-              errorText: String(error),
-            });
-          }
-          break;
-        }
+        void addToolOutput({
+          tool: toolCall.toolName,
+          toolCallId: toolCall.toolCallId,
+          state: "output-available" as const,
+          output,
+        });
+      } catch (error) {
+        // Unexpected failure - tool couldn't execute at all
+        void addToolOutput({
+          tool: toolCall.toolName,
+          toolCallId: toolCall.toolCallId,
+          state: "output-error" as const,
+          errorText: String(error),
+        });
       }
     },
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
