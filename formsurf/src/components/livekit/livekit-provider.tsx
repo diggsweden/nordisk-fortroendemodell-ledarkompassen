@@ -17,15 +17,13 @@ import {
 } from "@/lib/livekit/actions";
 
 type LiveKitProviderProps = {
-    /** Name of the room to join (typically formId) */
-    roomName: string;
-    /** Identity of the participant */
-    participantName: string;
-    /** Form ID for metadata */
+    /** Identity of the participant (unique per user session) */
+    participantIdentity: string;
+    /** Form ID - used for room name and agent context */
     formId: string;
-    /** User locale for metadata */
+    /** User locale for agent context */
     locale: string;
-    /** Available field names for metadata */
+    /** Available field names for agent context */
     availableFields: string[];
     /** Optional system prompt extension */
     systemPromptExtension?: string;
@@ -37,11 +35,12 @@ type LiveKitProviderProps = {
  * Provider component that manages LiveKit connection lifecycle.
  *
  * Uses the Server Action to generate tokens and establishes a room connection.
+ * Room name is unique per session: `voice-${formId}-${participantIdentity}`.
+ * This ensures each user has an isolated voice session with their own agent.
  * Children components can use LiveKit hooks like useVoiceAssistant, useRoomContext, etc.
  */
 export function LiveKitProvider({
-    roomName,
-    participantName,
+    participantIdentity,
     formId,
     locale,
     availableFields,
@@ -67,8 +66,7 @@ export function LiveKitProvider({
         return TokenSource.custom(async () => {
             try {
                 const result = await generateLiveKitToken({
-                    roomName,
-                    participantName,
+                    participantIdentity,
                     metadata,
                 });
                 // Response format expected by LiveKit SDK
@@ -84,7 +82,7 @@ export function LiveKitProvider({
                 throw err;
             }
         });
-    }, [roomName, participantName, metadata]);
+    }, [participantIdentity, metadata]);
 
     // Create session using the token source
     // useSession handles connection, reconnection, and provides session context

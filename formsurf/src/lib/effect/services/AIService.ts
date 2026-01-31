@@ -15,7 +15,7 @@
  */
 
 import { Effect } from 'effect';
-import { smoothStream, streamText } from 'ai';
+import { smoothStream, stepCountIs, streamText } from 'ai';
 
 import { AIError } from '../errors';
 import { OpenAiProvider, OpenAiProviderLayer } from './OpenAiProvider';
@@ -76,6 +76,7 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
               model: provider(params.modelId ?? 'gpt-4o-mini'),
               system: params.systemPrompt,
               messages: params.messages,
+              stopWhen: stepCountIs(5),
               activeTools,
               experimental_transform: smoothStream({ chunking: "word" }),
               tools,
@@ -91,4 +92,4 @@ export class AIService extends Effect.Service<AIService>()('AIService', {
         }),
     };
   }),
-}) {}
+}) { }

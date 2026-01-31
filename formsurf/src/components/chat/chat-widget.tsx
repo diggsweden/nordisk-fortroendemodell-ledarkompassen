@@ -86,8 +86,7 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
     const tTools = useTranslations("chat.tools");
     const locale = useLocale();
     const [voiceMode, setVoiceMode] = useState(false);
-    const [roomName] = useState(() => `form-${formId ?? nanoid(8)}`);
-    const [participantName] = useState(() => `user-${nanoid(8)}`);
+    const [participantIdentity] = useState(() => `user-${nanoid(8)}`);
     const { getAllFieldIds } = useFieldHandlers();
 
     const {
@@ -240,14 +239,14 @@ const ChatWidget = ({ formId }: ChatWidgetProps) => {
                 {voiceMode ? (
                     <div className="w-full px-4 pb-4">
                         <LiveKitProvider
-                            roomName={roomName}
-                            participantName={participantName}
+                            participantIdentity={participantIdentity}
                             formId={formId ?? "unknown"}
                             locale={locale}
                             availableFields={availableFields}
                         >
                             <VoiceSession
                                 formId={formId}
+                                locale={locale}
                                 messages={messages}
                                 setMessages={setMessages}
                                 onDisconnect={handleVoiceDisconnect}

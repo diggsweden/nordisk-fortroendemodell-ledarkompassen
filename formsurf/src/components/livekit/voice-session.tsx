@@ -25,6 +25,8 @@ import type { FormSurfUIMessage } from "@/lib/ai/types";
 type VoiceSessionProps = {
     /** Form ID for RPC context */
     formId?: string;
+    /** Locale for RPC context (used by voice API) */
+    locale?: string;
     /** AI SDK messages for syncing */
     messages: FormSurfUIMessage[];
     /** AI SDK setMessages for syncing */
@@ -51,6 +53,7 @@ type VoiceSessionProps = {
  */
 export function VoiceSession({
     formId,
+    locale,
     messages,
     setMessages,
     onDisconnect,
@@ -61,7 +64,7 @@ export function VoiceSession({
     const t = useTranslations("voiceMode.status");
 
     // Register RPC handlers for voice agent tool execution
-    useLiveKitTools(formId);
+    useLiveKitTools({ formId, locale });
 
     // Get session context for connection state
     const session = useSessionContext();
