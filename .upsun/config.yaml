@@ -24,7 +24,7 @@ applications:
         # Restore Next.js build cache from previous build
         if [ -d "$PLATFORM_CACHE_DIR/next-build-cache" ]; then
           mkdir -p .next/cache
-          rsync -av "$PLATFORM_CACHE_DIR/next-build-cache/" .next/cache/
+          rsync -a "$PLATFORM_CACHE_DIR/next-build-cache/" .next/cache/
         fi
 
         corepack pnpm install --frozen-lockfile
@@ -33,7 +33,7 @@ applications:
 
         # Persist Next.js build cache for next build
         if [ -d ".next/cache" ]; then
-          rsync -av --delete .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
+          rsync -a --delete .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
         fi
 
       deploy: |
