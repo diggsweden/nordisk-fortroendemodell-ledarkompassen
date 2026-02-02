@@ -240,7 +240,7 @@ class FormAssistant extends voice.Agent {
    *
    * This replaces the default LLM behavior with an API call that:
    * - Uses the same AI logic as the text chat
-   * - Has access to all tools (editField, highlightField, navigateForm, searchKnowledge)
+   * - Has access to all tools (editFields, highlightFields, navigateForm, searchKnowledge)
    * - Receives full form context and field metadata
    * - Loops on client-side tool calls until the AI produces a final text response
    */
@@ -633,33 +633,22 @@ export default defineAgent({
     console.log(`${LOG_PREFIX} Agent entry - initializing voice pipeline`);
     console.log(`${LOG_PREFIX} Formsurf API URL: ${FORMSURF_API_URL}`);
 
-    // Wait for a participant to join and read their metadata
-    // The first remote participant is the user with form context
-    let participantMetadata: ParticipantMetadata | null = null;
+    // Connect to room first (required for waitForParticipant)
+    await ctx.connect();
+    console.log(`${LOG_PREFIX} Connected to room, waiting for participant...`);
 
-    // Check for existing participants
-    const existingParticipants = Array.from(
-      ctx.room.remoteParticipants.values(),
+    // Wait for a participant to join using built-in method
+    // This rejects if the room disconnects, cleanly ending the agent
+    const participant = await ctx.waitForParticipant();
+    const participantMetadata = parseParticipantMetadata(participant.metadata);
+    console.log(`${LOG_PREFIX} Participant joined with metadata:`, participantMetadata);
+
+    // Extract language code from locale (e.g., "sv-SE" → "sv", "en" → "en")
+    // OpenAI Whisper uses ISO-639-1 language codes
+    const language = participantMetadata?.locale?.split("-")[0] ?? "en";
+    console.log(
+      `${LOG_PREFIX} Using language: ${language} (from locale: ${participantMetadata?.locale ?? "default"})`,
     );
-    const firstParticipant = existingParticipants[0];
-    if (firstParticipant) {
-      participantMetadata = parseParticipantMetadata(firstParticipant.metadata);
-      console.log(
-        `${LOG_PREFIX} Received participant metadata:`,
-        participantMetadata,
-      );
-    }
-
-    // Listen for new participants joining
-    ctx.room.on("participantConnected", (participant) => {
-      if (!participantMetadata) {
-        participantMetadata = parseParticipantMetadata(participant.metadata);
-        console.log(
-          `${LOG_PREFIX} Received participant metadata on connect:`,
-          participantMetadata,
-        );
-      }
-    });
 
     // Voice AI pipeline configuration
     // - STT and TTS are handled locally
@@ -667,9 +656,10 @@ export default defineAgent({
     const session = new voice.AgentSession({
       // Speech-to-text (STT) - OpenAI Whisper
       // Requires OPENAI_API_KEY environment variable
+      // Language is derived from participant metadata locale
       stt: new openai.STT({
         model: "whisper-1",
-        language: "en",
+        language,
       }),
 
       // LLM placeholder - actual inference is handled by llmNode() override
@@ -681,6 +671,7 @@ export default defineAgent({
       // Text-to-speech (TTS) - ElevenLabs
       // Requires ELEVEN_API_KEY environment variable
       tts: new elevenlabs.TTS({
+        language,
         voice: {
           id: "JBFqnCBsd6RMkjVDRZzb",
           name: "George",
@@ -717,9 +708,7 @@ export default defineAgent({
       room: ctx.room,
     });
 
-    // Join the room and connect to the user
-    await ctx.connect();
-    console.log(`${LOG_PREFIX} Connected to room, ready for voice interaction`);
+    console.log(`${LOG_PREFIX} Voice session started, ready for interaction`);
   },
 });
 
