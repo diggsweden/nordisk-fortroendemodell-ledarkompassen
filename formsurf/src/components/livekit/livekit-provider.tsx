@@ -10,7 +10,8 @@
 import { useSession } from "@livekit/components-react";
 import { ConnectionState, TokenSource } from "livekit-client";
 import { useLocale } from "next-intl";
-import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+
 import { AgentSessionProvider } from "@/components/agents-ui/agent-session-provider";
 import {
   generateLiveKitToken,
@@ -43,7 +44,7 @@ export function LiveKitProvider({
   const [error, setError] = useState<string | null>(null);
   const formId = useFormId();
   const locale = useLocale();
-  const participantIdentity = useId();
+  const [participantIdentity] = useState(() => crypto.randomUUID());
 
   // Build metadata for the agent
   const metadata: ParticipantMetadata = useMemo(

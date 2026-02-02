@@ -29,7 +29,7 @@ export type ParticipantMetadata = {
 };
 
 type GenerateTokenOptions = {
-  /** The identity of the participant (unique per user) */
+  /** The identity of the participant (unique per voice session) */
   participantIdentity: string;
   /** Metadata to pass to the agent (formId is used for room name) */
   metadata: ParticipantMetadata;
