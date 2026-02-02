@@ -35,12 +35,7 @@ Be particularly careful with:
 - Transparency obligations (user notification, explainability)`,
       },
     ],
-    tools: [
-      { name: "editField", enabled: true },
-      { name: "highlightField", enabled: true },
-      { name: "searchKnowledge", enabled: true },
-      { name: "navigateForm", enabled: false },
-    ],
+    tools: ["editFields", "highlightFields", "searchKnowledge"],
     maxTokens: 800,
     temperature: 0.5,
   },
