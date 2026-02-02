@@ -24,6 +24,10 @@
     "chainOfThought": {
       "title": "Tankekedja"
     },
+    "voiceMode": {
+      "title": "Byt till röstläge",
+      "ariaLabel": "Röstläge"
+    },
     "promptInput": {
       "placeholder": "Vad vill du veta?",
       "uploadFiles": "Ladda upp filer",
@@ -116,5 +120,19 @@
   "home": {
     "title": "AI-assisterade formulär",
     "description": "Bygg intelligenta formulär med AI-vägledning i realtid"
+  },
+  "voiceMode": {
+    "endCall": "AVSLUTA SAMTAL",
+    "end": "AVSLUTA",
+    "status": {
+      "connecting": "Ansluter...",
+      "disconnected": "Frånkopplad",
+      "connectingToAgent": "Ansluter till agent...",
+      "initializing": "Initialiserar...",
+      "listening": "Lyssnar",
+      "thinking": "Tänker...",
+      "speaking": "Talar",
+      "ready": "Redo"
+    }
   }
 }

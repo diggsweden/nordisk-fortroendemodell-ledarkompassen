@@ -93,7 +93,7 @@ export default async function FormPage({ params }: Props) {
   return (
     // biome-ignore lint/complexity/noUselessFragments: top-level must be some element React can key.
     <>
-      <FormContextProviders submitAction={submitForm.bind(null, form.id)}>
+      <FormContextProviders submitAction={submitForm.bind(null, form.id)} formId={form.id}>
         <ChatDrawerProvider>
           <FormLayout>
             {/* Form section - scrollable */}
