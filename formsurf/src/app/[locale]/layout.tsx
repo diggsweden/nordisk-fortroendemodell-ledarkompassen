@@ -7,6 +7,8 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
+import Link from "next/link";
+import Image from "next/image";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +57,51 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-50 dark:bg-black`}
       >
+        <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-md py-5 md:px-10">
+          <Link
+            aria-label="Dataportal logga länk till startsida"
+            className="forced-colors-visible"
+            href="https://www.dataportal.se/"
+          >
+            <Image
+              src="/dataportal.svg"
+              alt="Dataportal logo"
+              width={248}
+              height={100}
+            />
+          </Link>
+
+          {locale === "en" && (
+            <a
+              href="/sv"
+              className="text-sm text-brown-600 flex items-center gap-2"
+            >
+              <Image
+                src="/globe.svg"
+                className="text-brown-600"
+                alt="language selector"
+                width={24}
+                height={24}
+              />
+              Svenska
+            </a>
+          )}
+          {locale === "sv" && (
+            <a
+              href="/en"
+              className="text-sm text-brown-600 flex items-center gap-2"
+            >
+              <Image
+                src="/globe.svg"
+                className="text-brown-600"
+                alt="language selector"
+                width={24}
+                height={24}
+              />
+              English
+            </a>
+          )}
+        </header>
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>

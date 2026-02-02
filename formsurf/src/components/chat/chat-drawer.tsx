@@ -109,7 +109,7 @@ export function ChatDrawer({
         aria-hidden={!isOpen}
         data-open={isOpen}
         className={`
-          bg-background fixed z-50 flex flex-col border shadow-lg
+          bg-chat-background fixed z-50 flex flex-col border shadow-lg
           inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-xl border-t
           lg:top-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l
           motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out
