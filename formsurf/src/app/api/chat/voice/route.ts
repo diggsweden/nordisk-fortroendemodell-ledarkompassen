@@ -1,0 +1,503 @@
+/**
+ * POST /api/chat/voice - Voice-optimized AI chat endpoint for LiveKit voice agent.
+ *
+ * Returns a newline-delimited JSON stream (NDJSON) with:
+ * - Text chunks for TTS: { type: "text", content: "..." }
+ * - Tool calls to forward: { type: "tool_call", name: "...", arguments: {...} }
+ * - Completion signal: { type: "done" }
+ *
+ * This endpoint reuses the same AI logic as /api/chat but returns a simpler
+ * format that the voice agent can parse and forward to the frontend.
+ */
+
+import { convertToModelMessages, type UIMessage } from "ai";
+import { Effect } from "effect";
+import { z } from "zod";
+import { getKnowledgeCollection } from "@/forms/types";
+import {
+  AIError,
+  type NotFoundError,
+  SchemaError,
+  ValidationError,
+} from "@/lib/effect/errors";
+import { appRuntime } from "@/lib/effect/runtime";
+import { AIService } from "@/lib/effect/services/AIService";
+import { FormService } from "@/lib/effect/services/FormService";
+import { FieldStateSchema } from "@/lib/schemas/field-state";
+
+// =============================================================================
+// Request Schema - Supports both simple and full message formats
+// =============================================================================
+
+/**
+ * Simple text message format for initial voice requests.
+ */
+const SimpleMessageSchema = z.object({
+  role: z.enum(["user", "assistant", "system"]),
+  content: z.string(),
+});
+
+/**
+ * Text part schema for messages with parts array.
+ */
+const TextPartSchema = z.object({
+  type: z.literal("text"),
+  text: z.string(),
+});
+
+/**
+ * ToolUIPart schema - combines tool call and result in one part.
+ * Format: type is 'tool-${toolName}' (e.g., 'tool-editField')
+ *
+ * The type field starts with 'tool-' prefix, followed by the tool name.
+ * This matches the AI SDK's ToolUIPart format.
+ */
+const ToolUIPartSchema = z.object({
+  type: z.string().startsWith("tool-"), // e.g., 'tool-editField', 'tool-highlightField'
+  toolCallId: z.string(),
+  state: z.enum([
+    "input-streaming",
+    "input-available",
+    "output-available",
+    "output-error",
+  ]),
+  input: z.record(z.string(), z.unknown()).optional(),
+  output: z.unknown().optional(),
+});
+
+/**
+ * Full message format with parts array (compatible with UIMessage).
+ * Used when voice agent resubmits with tool results.
+ *
+ * Note: UIMessage roles are only 'user', 'assistant', 'system' - NOT 'tool'.
+ * Tool results are represented as ToolUIPart within assistant messages.
+ */
+const FullMessageSchema = z.object({
+  id: z.string(),
+  role: z.enum(["user", "assistant", "system"]),
+  parts: z.array(z.union([TextPartSchema, ToolUIPartSchema])),
+});
+
+/**
+ * Voice messages can be either simple format (initial) or full format (resubmission with tool results).
+ */
+const VoiceMessageSchema = z.union([SimpleMessageSchema, FullMessageSchema]);
+
+const VoiceChatRequestSchema = z.object({
+  formId: z.string().min(1, "formId is required"),
+  fieldState: z.record(z.string(), FieldStateSchema),
+  messages: z
+    .array(VoiceMessageSchema)
+    .min(1, "At least one message is required"),
+  currentStep: z.number().optional(),
+  locale: z.string().optional(),
+});
+
+type VoiceChatRequest = z.infer<typeof VoiceChatRequestSchema>;
+
+/**
+ * Convert voice messages to UIMessage format for AI SDK.
+ * Handles both simple text messages and full messages with parts.
+ */
+function convertVoiceMessagesToUIMessages(
+  messages: VoiceChatRequest["messages"],
+): UIMessage[] {
+  return messages.map((msg, index) => {
+    // Check if it's a full message with parts
+    if ("parts" in msg && "id" in msg) {
+      return msg as UIMessage;
+    }
+
+    // Simple message - convert to UIMessage format (msg is SimpleMessage after the guard above)
+    return {
+      id: `voice-msg-${String(index)}`,
+      role: msg.role,
+      parts: [{ type: "text" as const, text: msg.content }],
+    };
+  });
+}
+
+// =============================================================================
+// Response Types (NDJSON stream)
+// =============================================================================
+
+/**
+ * NDJSON stream chunk types.
+ *
+ * Tool execution is determined by the presence of tool_result:
+ * - If tool_call is followed by tool_result (same toolCallId), it was executed server-side
+ * - If tool_call has no matching tool_result, it's a client-side tool to be forwarded
+ */
+type VoiceStreamChunk =
+  | { type: "text"; content: string }
+  | {
+      type: "tool_call";
+      name: string;
+      arguments: Record<string, unknown>;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_result";
+      toolCallId: string;
+      toolName: string;
+      result: unknown;
+    }
+  | { type: "error"; message: string; code?: string }
+  | {
+      type: "done";
+      totalTextLength: number;
+      clientToolCount: number;
+      serverToolCount: number;
+    };
+
+// =============================================================================
+// Request Parsing
+// =============================================================================
+
+const parseRequestBody = (
+  request: Request,
+): Effect.Effect<VoiceChatRequest, ValidationError | SchemaError> =>
+  Effect.gen(function* () {
+    const json: unknown = yield* Effect.tryPromise({
+      try: () => request.json() as Promise<unknown>,
+      catch: () =>
+        new ValidationError({
+          field: "body",
+          message: "Invalid JSON in request body",
+        }),
+    });
+
+    const result = VoiceChatRequestSchema.safeParse(json);
+
+    if (!result.success) {
+      const issues = result.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+
+      return yield* new SchemaError({
+        schema: "VoiceChatRequest",
+        message: "Invalid request body",
+        issues,
+      });
+    }
+
+    return result.data;
+  });
+
+// =============================================================================
+// Stream Builder
+// =============================================================================
+
+/**
+ * Create a ReadableStream that emits NDJSON chunks from the AI response.
+ */
+function createVoiceStream(
+  aiStream: AsyncIterable<unknown>,
+  onToolCall: (
+    name: string,
+    args: Record<string, unknown>,
+    toolCallId: string,
+  ) => void,
+): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+
+  let totalTextLength = 0;
+  let partCount = 0;
+
+  // Track tool calls and which ones received results (server-side executed)
+  const toolCalls = new Map<
+    string,
+    { name: string; args: Record<string, unknown> }
+  >();
+  const executedToolCallIds = new Set<string>();
+
+  const writeChunk = (
+    controller: ReadableStreamDefaultController<Uint8Array>,
+    chunk: VoiceStreamChunk,
+  ) => {
+    const encoded = encoder.encode(JSON.stringify(chunk) + "\n");
+    controller.enqueue(encoded);
+  };
+
+  return new ReadableStream({
+    async start(controller) {
+      try {
+        for await (const part of aiStream) {
+          // Type guard for different stream parts from AI SDK v6 fullStream
+          // See: https://sdk.vercel.ai/docs/reference/ai-sdk-core/stream-text
+          const typedPart = part as {
+            type: string;
+            text?: string; // For type: 'text' / 'text-delta'
+            toolCallId?: string; // For type: 'tool-call'
+            toolName?: string; // For type: 'tool-call'
+            input?: Record<string, unknown>; // For type: 'tool-call' (v6 uses 'input', not 'args')
+            error?: unknown; // For type: 'error'
+          };
+
+          partCount++;
+
+          // Log first few parts and part types for debugging
+          if (partCount <= 5) {
+            console.log(`[VoiceAPI] Stream part #${String(partCount)}`, {
+              type: typedPart.type,
+              hasText: !!typedPart.text,
+              hasToolName: !!typedPart.toolName,
+            });
+          }
+
+          if (
+            (typedPart.type === "text" || typedPart.type === "text-delta") &&
+            typedPart.text
+          ) {
+            // Text chunk for TTS
+            // AI SDK may send 'text' or 'text-delta' depending on version/context
+            totalTextLength += typedPart.text.length;
+            writeChunk(controller, {
+              type: "text",
+              content: typedPart.text,
+            });
+          } else if (typedPart.type === "tool-call" && typedPart.toolName) {
+            // Emit all tool calls - the voice agent will use tool_result events
+            // to determine which were executed server-side vs client-side
+            const toolCallId =
+              typedPart.toolCallId ?? `tool-${String(toolCalls.size + 1)}`;
+            const args = typedPart.input ?? {};
+
+            // Track this tool call
+            toolCalls.set(toolCallId, { name: typedPart.toolName, args });
+
+            // Emit the tool call
+            writeChunk(controller, {
+              type: "tool_call",
+              name: typedPart.toolName,
+              arguments: args,
+              toolCallId,
+            });
+            onToolCall(typedPart.toolName, args, toolCallId);
+          } else if (typedPart.type === "tool-result" && typedPart.toolCallId) {
+            // Tool was executed server-side - emit result so voice agent knows
+            // not to forward this tool call to the client
+            executedToolCallIds.add(typedPart.toolCallId);
+
+            writeChunk(controller, {
+              type: "tool_result",
+              toolCallId: typedPart.toolCallId,
+              toolName:
+                (typedPart as { toolName?: string }).toolName ?? "unknown",
+              result: (typedPart as { result?: unknown }).result,
+            });
+
+            console.log(`[VoiceAPI] Server-side tool executed`, {
+              tool: (typedPart as { toolName?: string }).toolName,
+              toolCallId: typedPart.toolCallId,
+            });
+          } else if (
+            typedPart.type === "error" &&
+            typedPart.error !== undefined
+          ) {
+            // Forward errors to client for display
+            const errorMessage =
+              typedPart.error instanceof Error
+                ? typedPart.error.message
+                : typeof typedPart.error === "string"
+                  ? typedPart.error
+                  : JSON.stringify(typedPart.error);
+            console.error("[VoiceAPI] Stream error", { error: errorMessage });
+            writeChunk(controller, {
+              type: "error",
+              message: errorMessage,
+              code: "STREAM_ERROR",
+            });
+          }
+          // Ignore other stream parts (start, finish, start-step, finish-step, reasoning, etc.)
+        }
+
+        // Calculate client vs server tool counts
+        const serverToolCount = executedToolCallIds.size;
+        const clientToolCount = toolCalls.size - serverToolCount;
+
+        console.log(`[VoiceAPI] Stream finished`, {
+          totalParts: partCount,
+          totalTextLength,
+          totalToolCalls: toolCalls.size,
+          serverToolCount,
+          clientToolCount,
+        });
+
+        // Send completion signal
+        writeChunk(controller, {
+          type: "done",
+          totalTextLength,
+          clientToolCount,
+          serverToolCount,
+        });
+
+        controller.close();
+      } catch (error) {
+        console.error("[VoiceAPI] Stream error:", error);
+        controller.error(error);
+      }
+    },
+  });
+}
+
+// =============================================================================
+// Request Handler
+// =============================================================================
+
+function requestHandler(request: Request) {
+  return Effect.gen(function* () {
+    // Parse request
+    const body = yield* parseRequestBody(request).pipe(
+      Effect.withSpan("voice.parseRequest"),
+    );
+
+    yield* Effect.logInfo("Voice chat request received").pipe(
+      Effect.annotateLogs({
+        formId: body.formId,
+        locale: body.locale ?? "default",
+        messageCount: body.messages.length,
+      }),
+    );
+
+    // Load form
+    const form = yield* FormService.getById(body.formId).pipe(
+      Effect.withSpan("voice.loadForm", {
+        attributes: { formId: body.formId },
+      }),
+    );
+
+    // Build system prompt with full context
+    const systemPrompt = yield* FormService.buildPromptContext({
+      form,
+      fieldState: body.fieldState,
+      currentStep: body.currentStep,
+      locale: body.locale,
+    }).pipe(Effect.withSpan("voice.buildPrompt"));
+
+    // Convert voice messages to UIMessage format, then to model messages
+    // This handles both simple text messages and full messages with tool results
+    const uiMessages = convertVoiceMessagesToUIMessages(body.messages);
+    const messages = yield* Effect.tryPromise({
+      try: () => convertToModelMessages(uiMessages),
+      catch: (error) =>
+        new AIError({
+          message: "Failed to convert messages to model messages",
+          cause: error,
+        }),
+    });
+
+    yield* Effect.logDebug("Voice chat - calling AIService").pipe(
+      Effect.annotateLogs({
+        formId: body.formId,
+        messageCount: messages.length,
+        hasToolResults: uiMessages.some((m) =>
+          m.parts.some((p: { type: string }) => p.type === "tool-result"),
+        ),
+      }),
+    );
+
+    // Create AI stream using AIService (same as text chat)
+    const result = yield* AIService.streamText({
+      messages,
+      systemPrompt,
+      aiConfig: form.aiConfiguration,
+      context: { knowledgeCollection: getKnowledgeCollection(form.id) },
+    }).pipe(Effect.withSpan("voice.streamAI"));
+
+    // Track tool calls for logging
+    const toolCalls: Array<{ name: string; args: Record<string, unknown> }> =
+      [];
+
+    // Create voice-optimized stream
+    const voiceStream = createVoiceStream(result.fullStream, (name, args) => {
+      toolCalls.push({ name, args });
+    });
+
+    yield* Effect.logInfo("Voice stream created").pipe(
+      Effect.annotateLogs({
+        formId: body.formId,
+      }),
+    );
+
+    // Return NDJSON stream response
+    return new Response(voiceStream, {
+      headers: {
+        "Content-Type": "application/x-ndjson",
+        "Cache-Control": "no-cache",
+        Connection: "keep-alive",
+      },
+    });
+  }).pipe(
+    Effect.withSpan("voice.request", {
+      attributes: { method: "POST", path: "/api/chat/voice" },
+    }),
+    Effect.annotateLogs({ endpoint: "/api/chat/voice" }),
+    Effect.catchTags({
+      NotFoundError: (e: NotFoundError) =>
+        Effect.logWarning("Resource not found", {
+          resource: e.resource,
+          id: e.id,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: `${e.resource} not found: ${e.id}` },
+              { status: 404 },
+            ),
+          ),
+        ),
+      AIError: (e: AIError) =>
+        Effect.logError("AI service error", {
+          message: e.message,
+          provider: e.provider,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: e.message || "AI service error", provider: e.provider },
+              { status: 500 },
+            ),
+          ),
+        ),
+      ValidationError: (e: ValidationError) =>
+        Effect.logWarning("Validation error", {
+          field: e.field,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: e.message, field: e.field },
+              { status: 400 },
+            ),
+          ),
+        ),
+      SchemaError: (e: SchemaError) =>
+        Effect.logWarning("Schema validation error", {
+          schema: e.schema,
+          issues: e.issues,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: e.message, issues: e.issues },
+              { status: 400 },
+            ),
+          ),
+        ),
+    }),
+    Effect.catchAllDefect((defect) =>
+      Effect.logError("Unexpected error", { defect: String(defect) }).pipe(
+        Effect.as(
+          Response.json({ error: "Internal server error" }, { status: 500 }),
+        ),
+      ),
+    ),
+  );
+}
+
+// =============================================================================
+// Route Handler
+// =============================================================================
+
+export async function POST(request: Request): Promise<Response> {
+  return appRuntime.runPromise(requestHandler(request));
+}

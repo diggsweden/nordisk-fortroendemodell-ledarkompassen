@@ -28,7 +28,7 @@ import { TOOL_ID as NAVIGATE_FORM_ID } from "./navigateForm/shared";
  * Maps tool IDs to their executor functions.
  * Server-only tools (like searchKnowledge) are not included.
  */
-const clientTools = {
+export const clientTools = {
   [EDIT_FIELDS_ID]: editFieldsExecutor,
   [HIGHLIGHT_FIELDS_ID]: highlightFieldsExecutor,
   [NAVIGATE_FORM_ID]: navigateFormExecutor,

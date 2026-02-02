@@ -1,8 +1,8 @@
 "use client";
 
 import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useId, useMemo, useState } from "react";
 import {
   Attachment,
   AttachmentPreview,
@@ -43,8 +43,11 @@ import {
   ReasoningContent,
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
+import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { Tool, ToolHeader } from "../ai-elements/tool";
+import { LiveKitProvider } from "../livekit/livekit-provider";
+import { VoiceSession } from "../livekit/voice-session";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
@@ -72,12 +75,25 @@ const PromptInputAttachmentsDisplay = () => {
   );
 };
 
+
 const ChatWidget = () => {
   const [input, setInput] = useState("");
   const tTools = useTranslations("chat.tools");
-  const [useMicrophone, setUseMicrophone] = useState(false);
-  const { messages, sendMessage, status, regenerate, suggestions } =
-    useFormChat();
+  const tVoiceMode = useTranslations("chat.voiceMode");
+  const [voiceMode, setVoiceMode] = useState(false);
+  const {
+    messages,
+    sendMessage,
+    setMessages,
+    status,
+    regenerate,
+    suggestions,
+  } = useFormChat();
+  const { getAllFieldIds } = useFieldHandlers();
+
+  // TODO: This will be a stable ref forever, so i dunno how we handle changes.
+  const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
+
   const handleSubmit = (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
     const hasAttachments = Boolean(message.files.length);
@@ -90,6 +106,10 @@ const ChatWidget = () => {
     });
     setInput("");
   };
+
+  const handleVoiceDisconnect = useCallback(() => {
+    setVoiceMode(false);
+  }, []);
 
   return (
     <div className="relative flex size-full flex-col divide-y overflow-hidden">
@@ -171,52 +191,72 @@ const ChatWidget = () => {
         <ConversationScrollButton />
       </Conversation>
       <div className="grid shrink-0 gap-4 pt-4">
-        {suggestions && suggestions.length > 0 && (
-          <Suggestions className="px-4">
-            {suggestions.map((suggestion) => (
-              <Suggestion
-                key={suggestion}
-                onClick={() => {
-                  void sendMessage({ text: suggestion });
-                }}
-                suggestion={suggestion}
+        {voiceMode ? (
+          <div className="w-full px-4 pb-4">
+            <LiveKitProvider availableFields={availableFields}>
+              <VoiceSession
+                messages={messages}
+                setMessages={setMessages}
+                onDisconnect={handleVoiceDisconnect}
+                showTranscript={false}
+                visualizerSize="sm"
               />
-            ))}
-          </Suggestions>
+            </LiveKitProvider>
+          </div>
+        ) : (
+          <>
+            {suggestions && suggestions.length > 0 && (
+              <Suggestions className="px-4">
+                {suggestions.map((suggestion) => (
+                  <Suggestion
+                    key={suggestion}
+                    onClick={() => {
+                      void sendMessage({ text: suggestion });
+                    }}
+                    suggestion={suggestion}
+                  />
+                ))}
+              </Suggestions>
+            )}
+            <div className="w-full px-4 pb-4">
+              <PromptInput onSubmit={handleSubmit} globalDrop multiple>
+                <PromptInputHeader>
+                  <PromptInputAttachmentsDisplay />
+                </PromptInputHeader>
+                <PromptInputBody>
+                  <PromptInputTextarea
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                    }}
+                    value={input}
+                  />
+                </PromptInputBody>
+                <PromptInputFooter>
+                  <PromptInputTools>
+                    <PromptInputActionMenu>
+                      <PromptInputActionMenuTrigger />
+                      <PromptInputActionMenuContent>
+                        <PromptInputActionAddAttachments />
+                      </PromptInputActionMenuContent>
+                    </PromptInputActionMenu>
+                    <PromptInputButton
+                      onClick={() => setVoiceMode(!voiceMode)}
+                      variant={voiceMode ? "default" : "ghost"}
+                      title={tVoiceMode("title")}
+                    >
+                      <MicIcon size={16} />
+                      <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
+                    </PromptInputButton>
+                  </PromptInputTools>
+                  <PromptInputSubmit
+                    disabled={!input && !status}
+                    status={status}
+                  />
+                </PromptInputFooter>
+              </PromptInput>
+            </div>
+          </>
         )}
-        <div className="w-full px-4 pb-4">
-          <PromptInput onSubmit={handleSubmit} globalDrop multiple>
-            <PromptInputHeader>
-              <PromptInputAttachmentsDisplay />
-            </PromptInputHeader>
-            <PromptInputBody>
-              <PromptInputTextarea
-                onChange={(e) => {
-                  setInput(e.target.value);
-                }}
-                value={input}
-              />
-            </PromptInputBody>
-            <PromptInputFooter>
-              <PromptInputTools>
-                <PromptInputActionMenu>
-                  <PromptInputActionMenuTrigger />
-                  <PromptInputActionMenuContent>
-                    <PromptInputActionAddAttachments />
-                  </PromptInputActionMenuContent>
-                </PromptInputActionMenu>
-                <PromptInputButton
-                  onClick={() => setUseMicrophone(!useMicrophone)}
-                  variant={useMicrophone ? "default" : "ghost"}
-                >
-                  <MicIcon size={16} />
-                  <span className="sr-only">Microphone</span>
-                </PromptInputButton>
-              </PromptInputTools>
-              <PromptInputSubmit disabled={!input && !status} status={status} />
-            </PromptInputFooter>
-          </PromptInput>
-        </div>
       </div>
     </div>
   );
