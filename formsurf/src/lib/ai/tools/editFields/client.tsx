@@ -1,0 +1,44 @@
+"use client";
+
+/**
+ * Edit fields tool - client executor.
+ *
+ * Executes editFields tool calls by applying suggested values to form fields.
+ */
+
+import type { ClientToolExecutor, FieldHandlers, FieldResult } from "../types";
+import type { EditFieldsInput, EditFieldsOutput } from "./shared";
+
+/**
+ * Build error message with available fields for better AI feedback.
+ */
+function fieldNotFoundError(fieldId: string, handlers: FieldHandlers): string {
+  const available = handlers.getAllFieldIds().join(", ");
+  return `fieldId "${fieldId}" not found. Available fields: ${available || "none"}`;
+}
+
+/**
+ * Client executor for the editFields tool.
+ *
+ * Takes field handlers and returns a function that processes edit requests.
+ * Each edit is applied independently, allowing partial success.
+ */
+export const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
+  (handlers) => (input) => {
+    const results: FieldResult[] = input.edits.map((edit) => {
+      const handler = handlers.getHandler(edit.fieldName);
+
+      if (!handler) {
+        return {
+          fieldName: edit.fieldName,
+          status: "error" as const,
+          error: fieldNotFoundError(edit.fieldName, handlers),
+        };
+      }
+
+      handler.suggestEdit(edit.suggestedValue, edit.reasoning);
+      return { fieldName: edit.fieldName, status: "success" as const };
+    });
+
+    return { results };
+  };

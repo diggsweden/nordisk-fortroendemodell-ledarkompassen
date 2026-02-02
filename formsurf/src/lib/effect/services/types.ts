@@ -5,7 +5,7 @@
  */
 
 import type { ModelMessage, SystemModelMessage } from "ai";
-import type { AIConfiguration, AIToolConfiguration, Form } from "@/forms/types";
+import type { AIConfiguration, Form } from "@/forms/types";
 import type { FieldState } from "@/hooks/types";
 
 // =============================================================================
@@ -54,4 +54,4 @@ export type StreamTextParams = {
 };
 
 // Re-export types that are commonly used with services
-export type { Form, AIConfiguration, AIToolConfiguration };
+export type { Form, AIConfiguration };

@@ -103,8 +103,8 @@ const ChatWidget = () => {
               )}
               {message.parts.map((part, i) => {
                 switch (part.type) {
-                  case "tool-editField":
-                  case "tool-highlightField":
+                  case "tool-editFields":
+                  case "tool-highlightFields":
                   case "tool-navigateForm":
                     return (
                       <Tool key={`${message.id}-${i.toString()}`}>

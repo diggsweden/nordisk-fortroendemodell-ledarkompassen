@@ -11,12 +11,10 @@ import type { SystemModelMessage } from "ai";
 import { Effect } from "effect";
 
 import { getFormById } from "@/forms";
-import type { AIToolConfiguration, Form } from "@/forms/types";
-import { getKnowledgeCollection } from "@/forms/types";
+import type { Form } from "@/forms/types";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError } from "../errors";
-import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type { FieldStateRecord, PromptContext } from "./types";
 
 // =============================================================================
@@ -30,12 +28,7 @@ import type { FieldStateRecord, PromptContext } from "./types";
  */
 export class FormService extends Effect.Service<FormService>()("FormService", {
   accessors: true,
-  dependencies: [ToolRegistryLayer],
   effect: Effect.gen(function* () {
-    const registry = yield* ToolRegistry;
-
-    const availableTools = Object.keys(registry.tools);
-
     /**
      * Build schema context from field metadata.
      */
@@ -101,51 +94,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           return parts.join("\n");
         })
         .join("\n");
-    }
-
-    /**
-     * Build tools context from configuration.
-     * Derives available tools dynamically from allTools registry.
-     * Includes knowledge collection info for searchKnowledge tool.
-     */
-    function buildToolsContext(
-      toolConfigs?: AIToolConfiguration[],
-      knowledgeCollection?: string,
-    ): string {
-      const allToolNames = Object.keys(availableTools).join(", ");
-      const parts: string[] = [];
-
-      if (!toolConfigs || toolConfigs.length === 0) {
-        parts.push(`All tools available: ${allToolNames}`);
-      } else {
-        const enabledTools = toolConfigs
-          .filter((t) => t.enabled)
-          .map((t) => t.name);
-        const disabledTools = toolConfigs
-          .filter((t) => !t.enabled)
-          .map((t) => t.name);
-
-        if (enabledTools.length > 0) {
-          parts.push(`Enabled: ${enabledTools.join(", ")}`);
-        }
-
-        if (disabledTools.length > 0) {
-          parts.push(`Disabled: ${disabledTools.join(", ")}`);
-        }
-      }
-
-      // Add knowledge collection instructions if configured
-      if (knowledgeCollection) {
-        parts.push("");
-        parts.push("### Knowledge Base");
-        parts.push(`Collection: "${knowledgeCollection}"`);
-        parts.push(
-          "Use the searchKnowledge tool to find relevant information from this knowledge base. " +
-            "When searching, always pass the collection name exactly as shown above.",
-        );
-      }
-
-      return parts.join("\n");
     }
 
     /**
@@ -223,9 +171,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
        * - Form's base system prompt messages
        * - Form information (ID, step, locale)
        * - Current field values and errors
-       * - Field metadata from registry
-       * - Available tools configuration
+       * - Field metadata from schema
        * - Default instructions
+       *
+       * Note: Tool descriptions are passed to the LLM automatically by the AI SDK.
        *
        * @param context - The prompt building context
        * @returns Effect yielding an array of SystemModelMessage
@@ -245,12 +194,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           // Build context sections
           const schemaContext = buildSchemaContext(fieldMeta);
           const fieldContext = buildFieldContext(fieldState);
-          // Derive knowledge collection from form ID (single source of truth)
-          const knowledgeCollection = getKnowledgeCollection(form.id);
-          const toolsContext = buildToolsContext(
-            form.aiConfiguration.tools,
-            knowledgeCollection,
-          );
 
           // Build form info content
           const formInfoParts = [`Form ID: ${form.id}`];
@@ -284,18 +227,11 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               content: `## Current Field State\n${fieldContext}`,
             },
 
-            // Available Tools
-            {
-              role: "system",
-              content: `## Available Tools\n${toolsContext}`,
-            },
-
             // Default Instructions
             {
               role: "system",
               content: `## Instructions
   - When suggesting field values, always provide reasoning
-  - Use the highlightField tool to draw attention to fields that need user attention
   - Respond in the user's language when possible
   - Be concise but helpful
   - If a field has an error, acknowledge it and offer guidance`,

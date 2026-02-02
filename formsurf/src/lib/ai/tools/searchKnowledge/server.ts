@@ -1,58 +1,22 @@
 /**
- * Search knowledge tool definition.
+ * Search knowledge tool - server definition.
  *
  * Allows the AI to search the ChromaDB knowledge base (RAG) for
  * contextual information to help users fill out forms.
+ *
+ * This is a SERVER-ONLY tool - it has an execute function that runs
+ * on the server during AI streaming. No client executor needed.
  *
  * Uses FormKnowledgeService with Effect for error handling and tracing.
  */
 
 import { tool } from "ai";
 import { Effect } from "effect";
-import { z } from "zod";
 
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 import { toolRuntime } from "@/lib/effect/toolRuntime";
 
-// =============================================================================
-// Tool Schema
-// =============================================================================
-
-const searchKnowledgeSchema = z.object({
-  query: z.string().describe("Search query for the knowledge base"),
-});
-
-// =============================================================================
-// Tool Definition
-// =============================================================================
-
-const contextSchema = z.object({
-  knowledgeCollection: z
-    .string()
-    .describe("Name of the knowledge collection to search"),
-});
-
-/**
- * Source document schema - discriminated union for url vs file sources.
- */
-const sourceDocumentSchema = z.discriminatedUnion("mediaType", [
-  z.object({
-    content: z.string().describe("Content of the document"),
-    title: z.string().describe("Document title"),
-    mediaType: z.literal("url"),
-    url: z.string().describe("External URL to the source"),
-  }),
-  z.object({
-    content: z.string().describe("Content of the document"),
-    title: z.string().describe("Document title"),
-    mediaType: z.literal("file"),
-    filename: z.string().describe("Source filename"),
-  }),
-]);
-
-const outputSchema = z.object({
-  documents: z.array(sourceDocumentSchema),
-});
+import { contextSchema, inputSchema, outputSchema } from "./shared";
 
 /**
  * Tool for searching the ChromaDB knowledge base (RAG).
@@ -66,8 +30,8 @@ const outputSchema = z.object({
 export const searchKnowledgeTool = tool({
   description:
     "Search the knowledge base for relevant information to help the user.",
-  inputSchema: searchKnowledgeSchema,
-  outputSchema: outputSchema,
+  inputSchema,
+  outputSchema,
   execute: async (input, { experimental_context: context }) => {
     const program = Effect.gen(function* () {
       const parsedContext = yield* Effect.try(() =>

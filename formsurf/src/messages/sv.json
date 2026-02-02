@@ -45,8 +45,8 @@
       "thoughtForSeconds": "Tänkte i {duration} sekunder"
     },
     "tools": {
-      "editField": "Redigera fält",
-      "highlightField": "Markera fält",
+      "editFields": "Redigera fält",
+      "highlightFields": "Markera fält",
       "navigateForm": "Formulärnavigering",
       "searchKnowledge": "Kunskapssökning"
     },

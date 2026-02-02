@@ -44,13 +44,13 @@
 ### Features
 - [x] Dynamic route which loads the correct schema, translations et.c by matching the form id to a form object. (FR-RENDER-06)
 - [x] React Hook Form integration (FR-RENDER-01)
-- [x] Base input components (text, select, checkbox, radio)
+- [x] Base input components (text, select, checkbox, radio, checkbox-group)
 - [x] Error state visualization with proper a11y (FR-RENDER-04)
 - [x] Runtime conditional field visibility logic
 - [x] Fixed re-render issue: `useWatch` now only subscribes to specific dependency fields
 - [x] Refactored component architecture for M-005 preparation:
   - `FormRenderer` (orchestrator) + `FieldRenderer` (routes to field types)
-  - `WrappedText`, `WrappedSelect`, `WrappedCheckbox`, `WrappedRadio` field components
+  - `WrappedText`, `WrappedSelect`, `WrappedCheckbox`, `WrappedRadio`, `WrappedCheckboxGroup` field components
   - `FieldWrapper` shared component (label, description, error - ready for AI state)
   - `useFieldIds` hook for DRY ID generation
 - [x] Static generation support via `generateStaticParams()`:
@@ -58,6 +58,10 @@
   - Locales inferred from `messages` keys (no separate array)
   - `getMessages(form, locale)` utility to load messages
   - `getForms()` function for iterating all forms
+- [x] Form layout features:
+  - 2-column grid layout with `gridColumn` property ("full", "half", "start", "end")
+  - Section headers via `sectionKey` property
+  - Multi-column options for radio/checkbox-group via `optionsColumns` property
 
 ### Deferred
 - ~~Loading/streaming state components (FR-RENDER-05)~~ → Moved to M-005 (needed for AI streaming)

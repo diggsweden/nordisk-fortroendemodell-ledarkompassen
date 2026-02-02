@@ -12,11 +12,10 @@
 import type { InferUITools, ToolSet } from "ai";
 import { Context, Layer } from "effect";
 
-import { editFieldTool } from "@/lib/ai/tools/editField";
-import { highlightFieldTool } from "@/lib/ai/tools/highlightField";
-import { navigateFormTool } from "@/lib/ai/tools/navigateForm";
-import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge";
-import type { AIToolConfiguration } from "./types";
+import { editFieldsTool } from "@/lib/ai/tools/editFields/server";
+import { highlightFieldsTool } from "@/lib/ai/tools/highlightFields/server";
+import { navigateFormTool } from "@/lib/ai/tools/navigateForm/server";
+import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge/server";
 
 // =============================================================================
 // Tool Registry
@@ -29,8 +28,8 @@ import type { AIToolConfiguration } from "./types";
  * Forms can enable/disable specific tools via aiConfiguration.tools.
  */
 export const tools = {
-  editField: editFieldTool,
-  highlightField: highlightFieldTool,
+  editFields: editFieldsTool,
+  highlightFields: highlightFieldsTool,
   navigateForm: navigateFormTool,
   searchKnowledge: searchKnowledgeTool,
 } satisfies ToolSet;
@@ -56,15 +55,15 @@ export interface ToolRegistryService {
   readonly tools: ToolSet;
 
   /**
-   * Get enabled tools based on AI configuration.
+   * Get enabled tool names based on AI configuration.
    *
    * Filters tools based on the form's aiConfiguration.tools array.
-   * If no tools are configured, returns all tools.
+   * If no tools are configured, returns all tool names.
    *
-   * @param toolConfigs - Tool configuration from form's aiConfiguration
-   * @returns Record of enabled tools
+   * @param enabledToolNames - Array of tool names from form's aiConfiguration
+   * @returns Array of enabled tool names
    */
-  getEnabledTools(toolConfigs?: AIToolConfiguration[]): ToolName[];
+  getEnabledTools(enabledToolNames?: string[]): ToolName[];
 }
 
 // =============================================================================
@@ -90,30 +89,27 @@ export class ToolRegistry extends Context.Tag("ToolRegistry")<
 /**
  * Create a tool registry service implementation.
  *
- * @param tools - The tools to include in the registry
+ * @param registryTools - The tools to include in the registry
  * @returns Tool registry service implementation
  */
-function createToolRegistryService(tools: ToolSet): ToolRegistryService {
+function createToolRegistryService(
+  registryTools: ToolSet,
+): ToolRegistryService {
+  const allToolNames = Object.keys(registryTools) as ToolName[];
+
   return {
-    tools,
+    tools: registryTools,
 
-    getEnabledTools(toolConfigs?: AIToolConfiguration[]) {
+    getEnabledTools(enabledToolNames?: string[]) {
       // If no config, return all tools
-      if (!toolConfigs || toolConfigs.length === 0) {
-        return Object.keys(tools) as ToolName[];
+      if (!enabledToolNames || enabledToolNames.length === 0) {
+        return allToolNames;
       }
 
-      // Build enabled tools object
-      const enabledTools: ToolName[] = [];
-
-      for (const config of toolConfigs) {
-        if (config.enabled && config.name in tools) {
-          const toolName = config.name as ToolName;
-          enabledTools.push(toolName);
-        }
-      }
-
-      return enabledTools;
+      // Filter to only valid tool names that exist in registry
+      return enabledToolNames.filter(
+        (name): name is ToolName => name in registryTools,
+      );
     },
   };
 }
@@ -126,8 +122,8 @@ function createToolRegistryService(tools: ToolSet): ToolRegistryService {
  * Layer that provides the default tool registry.
  *
  * Includes all standard form interaction tools:
- * - editField: Suggest field values
- * - highlightField: Draw attention to fields
+ * - editFields: Suggest values for one or more fields (batch)
+ * - highlightFields: Draw attention to one or more fields (batch)
  * - navigateForm: Navigate multi-step forms
  * - searchKnowledge: Query knowledge base (RAG)
  *
