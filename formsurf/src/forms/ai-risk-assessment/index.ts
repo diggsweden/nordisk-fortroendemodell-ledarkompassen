@@ -3,4 +3,7 @@
  */
 
 export { aiRiskAssessmentForm } from "./form";
-export { aiRiskAssessmentSchema, type AIRiskAssessmentFormData } from "./schema";
+export {
+  type AIRiskAssessmentFormData,
+  aiRiskAssessmentSchema,
+} from "./schema";

@@ -8,9 +8,7 @@
  */
 
 import React, { type FormEventHandler, useCallback } from "react";
-
-import type { ResolvedFieldConfig } from "@/lib/schemas/types";
-import type { GridColumn } from "@/lib/schemas/types";
+import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState } from "./form-context-providers";
 
@@ -34,7 +32,6 @@ function getGridClass(gridColumn?: GridColumn): string {
       return "md:col-start-1 md:col-span-1";
     case "end":
       return "md:col-start-2 md:col-span-1";
-    case "full":
     default:
       return "md:col-span-2";
   }

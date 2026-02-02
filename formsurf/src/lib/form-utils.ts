@@ -104,7 +104,7 @@ function extractStringConstraints(field: z.ZodType): {
  */
 export function prepareFieldConfigs(
   schema: z.ZodObject<z.ZodRawShape>,
-  t: TranslatorFn
+  t: TranslatorFn,
 ): ResolvedFieldConfig[] {
   const configs: ResolvedFieldConfig[] = [];
 
@@ -181,7 +181,7 @@ export function prepareFieldConfigs(
  */
 export function getResolvedFieldConfig(
   fieldConfigs: ResolvedFieldConfig[],
-  name: string
+  name: string,
 ): ResolvedFieldConfig | undefined {
   return fieldConfigs.find((config) => config.name === name);
 }

@@ -4,7 +4,7 @@
  * Server Actions for form submission.
  */
 
-import { flattenError, z } from "zod";
+import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
 import { validateStringsForInjection } from "@/lib/ai/guardrails";
 import { getSchemaFieldMeta } from "@/lib/schemas";
@@ -24,7 +24,7 @@ export type FormSubmitResult = {
  */
 function formDataToSchemaInput(
   formData: FormData,
-  schema: z.ZodObject<z.ZodRawShape>
+  schema: z.ZodObject<z.ZodRawShape>,
 ): Record<string, unknown> {
   const metaByName = getSchemaFieldMeta(schema);
   const result: Record<string, unknown> = {};
@@ -67,7 +67,7 @@ function formDataToSchemaInput(
 export async function submitForm(
   formId: string,
   _prevState: FormSubmitResult,
-  formData: FormData
+  formData: FormData,
 ): Promise<FormSubmitResult> {
   const form = getFormById(formId);
 
@@ -81,7 +81,7 @@ export async function submitForm(
   // Convert FormData to a schema-aligned object
   const data = formDataToSchemaInput(
     formData,
-    form.schema as z.ZodObject<z.ZodRawShape>
+    form.schema as z.ZodObject<z.ZodRawShape>,
   );
 
   // Server-side validation using the Zod schema
@@ -100,7 +100,7 @@ export async function submitForm(
 
   // Check for injection patterns in validated data
   const injectionCheck = validateStringsForInjection(
-    result.data as Record<string, unknown>
+    result.data as Record<string, unknown>,
   );
   if (!injectionCheck.valid) {
     return {
