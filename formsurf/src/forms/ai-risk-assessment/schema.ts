@@ -37,8 +37,8 @@ export const aiRiskAssessmentSchema = z.object({
     gridColumn: "half",
   }),
 
-  "ai-system-url": z.string().url().optional().register(formRegistry, {
-    inputType: "url",
+  "ai-system-url": z.string().register(formRegistry, {
+    inputType: "text",
     labelKey: "fields.ai-system-url.label",
     placeholderKey: "fields.ai-system-url.placeholder",
     aiHint: "URL to documentation or information about the AI system",
@@ -600,40 +600,47 @@ export const aiRiskAssessmentSchema = z.object({
   // Transparency & Notification (Radio - Yes/No)
   // =============================================================================
 
-  "ai-interaction-notification": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.ai-interaction-notification.label",
-    aiHint: "Required under EU AI Act for certain AI systems",
-    sectionKey: "sections.transparency-control",
-    options: [
-      {
-        value: "yes",
-        labelKey: "fields.ai-interaction-notification.options.yes",
-      },
-      {
-        value: "no",
-        labelKey: "fields.ai-interaction-notification.options.no",
-      },
-      {
-        value: "not-applicable",
-        labelKey: "fields.ai-interaction-notification.options.not-applicable",
-      },
-    ],
-  }),
+  "ai-interaction-notification": z
+    .enum(["yes", "no", "not-applicable"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.ai-interaction-notification.label",
+      aiHint: "Required under EU AI Act for certain AI systems",
+      sectionKey: "sections.transparency-control",
+      options: [
+        {
+          value: "yes",
+          labelKey: "fields.ai-interaction-notification.options.yes",
+        },
+        {
+          value: "no",
+          labelKey: "fields.ai-interaction-notification.options.no",
+        },
+        {
+          value: "not-applicable",
+          labelKey: "fields.ai-interaction-notification.options.not-applicable",
+        },
+      ],
+    }),
 
-  "ai-content-notification": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.ai-content-notification.label",
-    aiHint: "Notification when content is AI-generated",
-    options: [
-      { value: "yes", labelKey: "fields.ai-content-notification.options.yes" },
-      { value: "no", labelKey: "fields.ai-content-notification.options.no" },
-      {
-        value: "not-applicable",
-        labelKey: "fields.ai-content-notification.options.not-applicable",
-      },
-    ],
-  }),
+  "ai-content-notification": z
+    .enum(["yes", "no", "not-applicable"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.ai-content-notification.label",
+      aiHint: "Notification when content is AI-generated",
+      options: [
+        {
+          value: "yes",
+          labelKey: "fields.ai-content-notification.options.yes",
+        },
+        { value: "no", labelKey: "fields.ai-content-notification.options.no" },
+        {
+          value: "not-applicable",
+          labelKey: "fields.ai-content-notification.options.not-applicable",
+        },
+      ],
+    }),
 
   "decision-making-used": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
@@ -645,26 +652,28 @@ export const aiRiskAssessmentSchema = z.object({
     ],
   }),
 
-  "system-explainability": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.system-explainability.label",
-    aiHint: "Ability to explain AI decisions to affected individuals",
-    options: [
-      { value: "yes", labelKey: "fields.system-explainability.options.yes" },
-      { value: "no", labelKey: "fields.system-explainability.options.no" },
-      {
-        value: "not-applicable",
-        labelKey: "fields.system-explainability.options.not-applicable",
-      },
-    ],
-  }),
+  "system-explainability": z
+    .enum(["yes", "no", "not-applicable"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.system-explainability.label",
+      aiHint: "Ability to explain AI decisions to affected individuals",
+      options: [
+        { value: "yes", labelKey: "fields.system-explainability.options.yes" },
+        { value: "no", labelKey: "fields.system-explainability.options.no" },
+        {
+          value: "not-applicable",
+          labelKey: "fields.system-explainability.options.not-applicable",
+        },
+      ],
+    }),
 
   // =============================================================================
   // Decision Making (Select)
   // =============================================================================
 
   "decision-making": z
-    .enum(["automated", "assisted", "human", "manual"])
+    .enum(["automated", "assisted", "human", "not-applicable"])
     .register(formRegistry, {
       inputType: "select",
       labelKey: "fields.decision-making.label",
