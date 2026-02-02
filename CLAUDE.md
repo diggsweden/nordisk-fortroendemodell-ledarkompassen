@@ -87,13 +87,21 @@ type AIConfiguration = {
   systemPrompt: string;
 };
 
-// Attached to Zod fields via .meta() for rendering configuration
-type ZodFieldMeta = {
-  inputType: "text" | "select";
-  options?: string[]; // Required for "select", "radios", etc.
-  label: string;
-  description?: string;
-  dependencies?: string[]; // Field names this field depends on
+// Attached to Zod fields via .register() for rendering configuration
+type FieldMeta = {
+  inputType: "text" | "email" | "password" | "tel" | "url" | "number" | "textarea" 
+           | "select" | "radio" | "checkbox" | "checkbox-group";
+  labelKey: string;           // i18n translation key
+  descriptionKey?: string;    // Optional description key
+  placeholderKey?: string;    // Optional placeholder key
+  options?: SelectOption[];   // Required for select, radio, checkbox-group
+  dependencies?: string[];    // Field names this field depends on
+  condition?: FieldCondition; // Conditional visibility
+  aiHint?: string;            // Hint for AI assistant
+  // Layout options
+  gridColumn?: "full" | "half" | "start" | "end";  // Form grid positioning
+  sectionKey?: string;        // Section header translation key
+  optionsColumns?: 1 | 2 | 3; // Multi-column options (radio/checkbox-group)
 };
 
 // Shared value type for all form fields

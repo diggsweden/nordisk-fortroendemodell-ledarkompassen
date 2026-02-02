@@ -12,6 +12,7 @@
 import { memo } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { WrappedCheckbox } from "@/components/fields/wrapped-checkbox";
+import { WrappedCheckboxGroup } from "@/components/fields/wrapped-checkbox-group";
 import { WrappedRadio } from "@/components/fields/wrapped-radio";
 import { WrappedSelect } from "@/components/fields/wrapped-select";
 import { WrappedText } from "@/components/fields/wrapped-text";
@@ -65,6 +66,9 @@ function FieldRendererInner({ config }: FieldRendererProps) {
 
     case "radio":
       return <WrappedRadio config={config} />;
+
+    case "checkbox-group":
+      return <WrappedCheckboxGroup config={config} />;
 
     default: {
       // Exhaustive check - this should never be reached if all inputTypes are handled
