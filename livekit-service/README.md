@@ -136,9 +136,65 @@ Once you've started your own project based on this repo, you should:
 
 2. **Remove the git tracking test**: Delete the "Check files not tracked in git" step from `.github/workflows/tests.yml` since you'll now want this file to be tracked. These are just there for development purposes in the template repo itself.
 
-## Deploying to production
+## Deploying to Production (Upsun)
 
-This project is production-ready and includes a working `Dockerfile`. To deploy it to LiveKit Cloud or another environment, see the [deploying to production](https://docs.livekit.io/agents/ops/deployment/) guide.
+This project deploys to Upsun as a worker alongside the main formsurf application. The LiveKit media server runs separately on a GCE VM (`livekit.stacken.ai`).
+
+### Architecture
+
+```
+┌─────────────┐      WebRTC       ┌──────────────────────┐
+│   Browser   │◄────────────────►│  LiveKit Server (VM) │
+└─────────────┘                   │  livekit.stacken.ai  │
+                                  └──────────┬───────────┘
+                                             │ WebSocket (TCP)
+                                             ▼
+                                  ┌──────────────────────┐
+                                  │   Voice Agent        │
+                                  │   (Upsun Worker)     │
+                                  └──────────────────────┘
+```
+
+The agent connects to the LiveKit server via WebSocket—no UDP required.
+
+### Configuration
+
+The agent is defined in `.upsun/config.yaml` as a worker application. Non-secret environment variables are set there.
+
+### Setting Variables
+
+Set environment variables via Upsun CLI:
+
+```bash
+# LiveKit connection
+upsun variable:create --name LIVEKIT_URL --value "wss://livekit.stacken.ai"
+upsun variable:create --name LIVEKIT_API_KEY --value "your-api-key"
+upsun variable:create --name LIVEKIT_API_SECRET --value "your-secret" --sensitive true
+
+# Model provider keys
+upsun variable:create --name OPENAI_API_KEY --value "sk-..." --sensitive true
+upsun variable:create --name ELEVEN_API_KEY --value "..." --sensitive true
+
+# Formsurf API connection (internal, no token needed)
+# Get the internal URL: upsun relationships -A livekit-agent
+upsun variable:create --name FORMSURF_API_URL --value "http://..."
+```
+
+### Deploying Updates
+
+The agent deploys automatically when you push:
+
+```bash
+git push
+```
+
+### Viewing Logs
+
+```bash
+upsun log --worker agent -A livekit-agent
+```
+
+For general LiveKit deployment info, see the [deploying to production](https://docs.livekit.io/agents/ops/deployment/) guide.
 
 ## Self-hosted vs LiveKit Cloud
 

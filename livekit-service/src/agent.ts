@@ -19,10 +19,6 @@ import dotenv from "dotenv";
 
 dotenv.config({ path: ".env.local" });
 
-if (!process.env.FORMSURF_API_ACCESS_TOKEN) {
-  throw new Error("FORMSURF_API_ACCESS_TOKEN is not set");
-}
-
 if (!process.env.FORMSURF_API_URL) {
   throw new Error("FORMSURF_API_URL is not set");
 }
@@ -380,8 +376,7 @@ class FormAssistant extends voice.Agent {
     const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
-        "X-Api-Access-Token": process.env.FORMSURF_API_ACCESS_TOKEN!,
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         formId: formContext.formId,
@@ -645,7 +640,7 @@ export default defineAgent({
 
     // Extract language code from locale (e.g., "sv-SE" → "sv", "en" → "en")
     // OpenAI Whisper uses ISO-639-1 language codes
-    const language = participantMetadata?.locale?.split("-")[0] ?? "en";
+    const language = participantMetadata?.locale?.split("-")[0] ?? "sv";
     console.log(
       `${LOG_PREFIX} Using language: ${language} (from locale: ${participantMetadata?.locale ?? "default"})`,
     );
