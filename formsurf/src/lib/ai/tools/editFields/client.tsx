@@ -6,11 +6,7 @@
  * Executes editFields tool calls by applying suggested values to form fields.
  */
 
-import type {
-  ClientToolExecutor,
-  FieldHandlers,
-  FieldResult,
-} from "../types";
+import type { ClientToolExecutor, FieldHandlers, FieldResult } from "../types";
 import type { EditFieldsInput, EditFieldsOutput } from "./shared";
 
 /**

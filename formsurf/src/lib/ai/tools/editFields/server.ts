@@ -30,8 +30,7 @@ import { inputSchema, outputSchema } from "./shared";
  * ```
  */
 export const editFieldsTool = tool({
-  description:
-    "Suggest values for one or more form fields.",
+  description: "Suggest values for one or more form fields.",
   inputSchema,
   outputSchema,
 });

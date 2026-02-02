@@ -34,7 +34,9 @@ export const searchKnowledgeTool = tool({
   outputSchema,
   execute: async (input, { experimental_context: context }) => {
     const program = Effect.gen(function* () {
-      const parsedContext = yield* Effect.try(() => contextSchema.parse(context));
+      const parsedContext = yield* Effect.try(() =>
+        contextSchema.parse(context),
+      );
       const fk = yield* FormKnowledgeService;
 
       const result = yield* fk.searchKnowledge({

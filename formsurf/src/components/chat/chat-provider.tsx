@@ -18,10 +18,7 @@ import { useFormContext } from "react-hook-form";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
-import {
-  getClientToolExecutor,
-  isClientTool,
-} from "@/lib/ai/tools/clientRegistry";
+import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 /** Static transport - created once, reused across renders */

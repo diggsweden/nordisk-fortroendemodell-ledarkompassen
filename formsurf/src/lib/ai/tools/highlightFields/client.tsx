@@ -6,11 +6,7 @@
  * Executes highlightFields tool calls by highlighting form fields.
  */
 
-import type {
-  ClientToolExecutor,
-  FieldHandlers,
-  FieldResult,
-} from "../types";
+import type { ClientToolExecutor, FieldHandlers, FieldResult } from "../types";
 import type { HighlightFieldsInput, HighlightFieldsOutput } from "./shared";
 
 /**

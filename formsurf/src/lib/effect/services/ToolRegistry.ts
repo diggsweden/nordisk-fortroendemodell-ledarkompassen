@@ -92,7 +92,9 @@ export class ToolRegistry extends Context.Tag("ToolRegistry")<
  * @param registryTools - The tools to include in the registry
  * @returns Tool registry service implementation
  */
-function createToolRegistryService(registryTools: ToolSet): ToolRegistryService {
+function createToolRegistryService(
+  registryTools: ToolSet,
+): ToolRegistryService {
   const allToolNames = Object.keys(registryTools) as ToolName[];
 
   return {

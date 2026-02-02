@@ -10,19 +10,13 @@
  */
 
 import { executor as editFieldsExecutor } from "./editFields/client";
-import {
-  TOOL_ID as EDIT_FIELDS_ID,
-} from "./editFields/shared";
+import { TOOL_ID as EDIT_FIELDS_ID } from "./editFields/shared";
 
 import { executor as highlightFieldsExecutor } from "./highlightFields/client";
-import {
-  TOOL_ID as HIGHLIGHT_FIELDS_ID,
-} from "./highlightFields/shared";
+import { TOOL_ID as HIGHLIGHT_FIELDS_ID } from "./highlightFields/shared";
 
 import { executor as navigateFormExecutor } from "./navigateForm/client";
-import {
-  TOOL_ID as NAVIGATE_FORM_ID,
-} from "./navigateForm/shared";
+import { TOOL_ID as NAVIGATE_FORM_ID } from "./navigateForm/shared";
 
 // =============================================================================
 // Client Tool Registry
