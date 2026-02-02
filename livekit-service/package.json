@@ -14,7 +14,7 @@
     "test": "node --test --import tsx",
     "test:watch": "node --test --watch --import tsx",
     "dev": "tsx src/agent.ts dev",
-    "download-files": "pnpm run build && node dist/agent.js download-files",
+    "download-files": "node dist/agent.js download-files",
     "start": "node dist/agent.js start"
   },
   "engines": {
