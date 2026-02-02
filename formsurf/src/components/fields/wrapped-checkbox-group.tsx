@@ -12,10 +12,10 @@ import { useController, useFormContext } from "react-hook-form";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
 import { useFieldIds } from "@/hooks/use-field-ids";
 import { useFieldState } from "@/hooks/use-field-state";
 import type { ResolvedCheckboxGroupConfig } from "@/lib/schemas/types";
+import { cn } from "@/lib/utils";
 import { FieldWrapper } from "./shared/field-wrapper";
 
 type WrappedCheckboxGroupProps = {
@@ -67,15 +67,14 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
     >
-      <div
+      <fieldset
         className={cn(
           "space-y-2",
           config.optionsColumns === 2 &&
             "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 space-y-0",
           config.optionsColumns === 3 &&
-            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0"
+            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0",
         )}
-        role="group"
         aria-invalid={hasError}
       >
         {config.options.map((option) => {
@@ -98,7 +97,7 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
             </div>
           );
         })}
-      </div>
+      </fieldset>
     </FieldWrapper>
   );
 }
