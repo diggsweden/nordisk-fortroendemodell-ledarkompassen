@@ -1,23 +1,24 @@
-'use client';
+// biome-ignore-all lint/suspicious/noArrayIndexKey: this is vendor code.
+"use client";
 
-import React, {
-  type ComponentProps,
-  type ReactNode,
-  type CSSProperties,
-  useMemo,
-  Children,
-  cloneElement,
-  isValidElement,
-} from 'react';
-import { type VariantProps, cva } from 'class-variance-authority';
-import { type LocalAudioTrack, type RemoteAudioTrack } from 'livekit-client';
 import {
   type AgentState,
   type TrackReferenceOrPlaceholder,
   useMultibandTrackVolume,
-} from '@livekit/components-react';
-import { useAgentAudioVisualizerBarAnimator } from '@/hooks/agents-ui/use-agent-audio-visualizer-bar';
-import { cn } from '@/lib/utils';
+} from "@livekit/components-react";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { LocalAudioTrack, RemoteAudioTrack } from "livekit-client";
+import React, {
+  Children,
+  type ComponentProps,
+  type CSSProperties,
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  useMemo,
+} from "react";
+import { useAgentAudioVisualizerBarAnimator } from "@/hooks/agents-ui/use-agent-audio-visualizer-bar";
+import { cn } from "@/lib/utils";
 
 function cloneSingleChild(
   children: ReactNode | ReactNode[],
@@ -31,13 +32,19 @@ function cloneSingleChild(
       if (childProps.className) {
         // make sure we retain classnames of both passed props and child
         props ??= {};
-        props.className = cn(childProps.className as string, props.className as string);
+        props.className = cn(
+          childProps.className as string,
+          props.className as string,
+        );
         props.style = {
           ...(childProps.style as CSSProperties),
           ...(props.style as CSSProperties),
         };
       }
-      return cloneElement(child, { ...props, key: key ? String(key) : undefined });
+      return cloneElement(child, {
+        ...props,
+        key: key ? String(key) : undefined,
+      });
     }
     return child;
   });
@@ -45,22 +52,22 @@ function cloneSingleChild(
 
 export const AgentAudioVisualizerBarVariants = cva(
   [
-    'relative flex items-center justify-center',
-    '*:rounded-full *:transition-colors *:duration-250 *:ease-linear',
-    '*:bg-transparent *:data-[lk-highlighted=true]:bg-current',
+    "relative flex items-center justify-center",
+    "*:rounded-full *:transition-colors *:duration-250 *:ease-linear",
+    "*:bg-transparent *:data-[lk-highlighted=true]:bg-current",
   ],
   {
     variants: {
       size: {
-        icon: ['h-[24px] gap-[2px]', '*:w-[4px] *:min-h-[4px]'],
-        sm: ['h-[56px] gap-[4px]', '*:w-[8px] *:min-h-[8px]'],
-        md: ['h-[112px] gap-[8px]', '*:w-[16px] *:min-h-[16px]'],
-        lg: ['h-[224px] gap-[16px]', '*:w-[32px] *:min-h-[32px]'],
-        xl: ['h-[448px] gap-[32px]', '*:w-[64px] *:min-h-[64px]'],
+        icon: ["h-[24px] gap-[2px]", "*:w-[4px] *:min-h-[4px]"],
+        sm: ["h-[56px] gap-[4px]", "*:w-[8px] *:min-h-[8px]"],
+        md: ["h-[112px] gap-[8px]", "*:w-[16px] *:min-h-[16px]"],
+        lg: ["h-[224px] gap-[16px]", "*:w-[32px] *:min-h-[32px]"],
+        xl: ["h-[448px] gap-[32px]", "*:w-[64px] *:min-h-[64px]"],
       },
     },
     defaultVariants: {
-      size: 'md',
+      size: "md",
     },
   },
 );
@@ -73,7 +80,7 @@ export interface AgentAudioVisualizerBarProps {
    * The size of the visualizer.
    * @defaultValue 'md'
    */
-  size?: 'icon' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: "icon" | "sm" | "md" | "lg" | "xl";
   /**
    * The current state of the agent. Determines the animation pattern.
    * @defaultValue 'connecting'
@@ -116,8 +123,8 @@ export interface AgentAudioVisualizerBarProps {
  * ```
  */
 export function AgentAudioVisualizerBar({
-  size = 'md',
-  state = 'connecting',
+  size = "md",
+  state = "connecting",
   barCount,
   audioTrack,
   className,
@@ -125,14 +132,14 @@ export function AgentAudioVisualizerBar({
   ...props
 }: AgentAudioVisualizerBarProps &
   VariantProps<typeof AgentAudioVisualizerBarVariants> &
-  ComponentProps<'div'>) {
+  ComponentProps<"div">) {
   const _barCount = useMemo(() => {
     if (barCount) {
       return barCount;
     }
     switch (size) {
-      case 'icon':
-      case 'sm':
+      case "icon":
+      case "sm":
         return 3;
       default:
         return 5;
@@ -147,13 +154,13 @@ export function AgentAudioVisualizerBar({
 
   const sequencerInterval = useMemo(() => {
     switch (state) {
-      case 'connecting':
+      case "connecting":
         return 2000 / _barCount;
-      case 'initializing':
+      case "initializing":
         return 2000;
-      case 'listening':
+      case "listening":
         return 500;
-      case 'thinking':
+      case "thinking":
         return 150;
       default:
         return 1000;
@@ -167,18 +174,21 @@ export function AgentAudioVisualizerBar({
   );
 
   const bands = useMemo(
-    () => (state === 'speaking' ? volumeBands : new Array(_barCount).fill(0)),
+    () => (state === "speaking" ? volumeBands : new Array(_barCount).fill(0)),
     [state, volumeBands, _barCount],
   );
 
   return (
-    <div className={cn(AgentAudioVisualizerBarVariants({ size }), className)} {...props}>
+    <div
+      className={cn(AgentAudioVisualizerBarVariants({ size }), className)}
+      {...props}
+    >
       {bands.map((band: number, idx: number) =>
         children ? (
           <React.Fragment key={idx}>
             {cloneSingleChild(children, {
-              'data-lk-index': idx,
-              'data-lk-highlighted': highlightedIndices.includes(idx),
+              "data-lk-index": idx,
+              "data-lk-highlighted": highlightedIndices.includes(idx),
               style: { height: `${band * 100}%` },
             })}
           </React.Fragment>

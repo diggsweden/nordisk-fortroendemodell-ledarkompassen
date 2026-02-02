@@ -1,14 +1,18 @@
-'use client';
+"use client";
 
-import { type AgentState, type ReceivedMessage } from '@livekit/components-react';
+import type { AgentState, ReceivedMessage } from "@livekit/components-react";
+import { AnimatePresence } from "motion/react";
+import { AgentChatIndicator } from "@/components/agents-ui/agent-chat-indicator";
 import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
-} from '@/components/ai-elements/conversation';
-import { Message, MessageContent, MessageResponse } from '@/components/ai-elements/message';
-import { AgentChatIndicator } from '@/components/agents-ui/agent-chat-indicator';
-import { AnimatePresence } from 'motion/react';
+} from "@/components/ai-elements/conversation";
+import {
+  Message,
+  MessageContent,
+  MessageResponse,
+} from "@/components/ai-elements/message";
 
 /**
  * Props for the AgentChatTranscript component.
@@ -55,10 +59,10 @@ export function AgentChatTranscript({
       <ConversationContent>
         {messages.map((receivedMessage) => {
           const { id, timestamp, from, message } = receivedMessage;
-          const locale = navigator?.language ?? 'en-US';
-          const messageOrigin = from?.isLocal ? 'user' : 'assistant';
+          const locale = navigator?.language ?? "en-US";
+          const messageOrigin = from?.isLocal ? "user" : "assistant";
           const time = new Date(timestamp);
-          const title = time.toLocaleTimeString(locale, { timeStyle: 'full' });
+          const title = time.toLocaleTimeString(locale, { timeStyle: "full" });
 
           return (
             <Message key={id} title={title} from={messageOrigin}>
@@ -69,7 +73,7 @@ export function AgentChatTranscript({
           );
         })}
         <AnimatePresence>
-          {agentState === 'thinking' && <AgentChatIndicator size="sm" />}
+          {agentState === "thinking" && <AgentChatIndicator size="sm" />}
         </AnimatePresence>
       </ConversationContent>
       <ConversationScrollButton />

@@ -1,11 +1,11 @@
 import {
-  SessionProvider,
-  type UseSessionReturn,
   RoomAudioRenderer,
-  type SessionProviderProps,
   type RoomAudioRendererProps,
-} from '@livekit/components-react';
-import { Room } from 'livekit-client';
+  SessionProvider,
+  type SessionProviderProps,
+  type UseSessionReturn,
+} from "@livekit/components-react";
+import type { Room } from "livekit-client";
 
 /**
  * Props for the AgentSessionProvider component.

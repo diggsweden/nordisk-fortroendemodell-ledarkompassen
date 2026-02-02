@@ -12,9 +12,12 @@
  * - Allow UI filtering if needed
  */
 
-import { useEffect, useRef } from "react";
-import { useSessionMessages, useSessionContext } from "@livekit/components-react";
 import type { ReceivedMessage } from "@livekit/components-react";
+import {
+  useSessionContext,
+  useSessionMessages,
+} from "@livekit/components-react";
+import { useEffect, useRef } from "react";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 /** Prefix for LiveKit-originated message IDs */
@@ -50,7 +53,9 @@ type UseLiveKitMessageSyncOptions = {
   messages: FormSurfUIMessage[];
   /** AI SDK setMessages function to update state */
   setMessages: (
-    messages: FormSurfUIMessage[] | ((messages: FormSurfUIMessage[]) => FormSurfUIMessage[])
+    messages:
+      | FormSurfUIMessage[]
+      | ((messages: FormSurfUIMessage[]) => FormSurfUIMessage[]),
   ) => void;
   /** Whether sync is enabled (e.g., when voice mode is active) */
   enabled?: boolean;
@@ -134,6 +139,7 @@ export function useLiveKitMessageSync({
             result.push(msg);
           } else if (updatedMessages.has(msg.id)) {
             // Replace with updated version
+            // biome-ignore lint/style/noNonNullAssertion: we know the message is in the map due to the if statement above
             result.push(updatedMessages.get(msg.id)!);
             updatedMessages.delete(msg.id);
           } else {

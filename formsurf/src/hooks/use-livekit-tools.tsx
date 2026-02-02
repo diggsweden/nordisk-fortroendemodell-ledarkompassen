@@ -28,8 +28,8 @@ import { useCallback, useEffect } from "react";
 import { useFormContext } from "react-hook-form";
 import { useFormId } from "@/components/form/form-context-providers";
 import {
-	clientTools,
-	getClientToolExecutor,
+  clientTools,
+  getClientToolExecutor,
 } from "@/lib/ai/tools/clientRegistry";
 import type { FieldState, FieldValue } from "./types";
 import { useFieldHandlers } from "./use-field-handlers";
@@ -40,32 +40,32 @@ const LOG_PREFIX = "[LiveKitRPC]";
  * RPC method payloads from voice agent
  */
 type EditFieldPayload = {
-	fieldName: string;
-	suggestedValue: string | number | boolean | string[];
-	reasoning: string;
+  fieldName: string;
+  suggestedValue: string | number | boolean | string[];
+  reasoning: string;
 };
 
 type HighlightFieldPayload = {
-	fieldName: string;
-	message?: string;
+  fieldName: string;
+  message?: string;
 };
 
 type NavigateFormPayload = {
-	direction: "next" | "previous" | "goto";
-	step?: number;
+  direction: "next" | "previous" | "goto";
+  step?: number;
 };
 
 type FormContextResponse = {
-	formId: string;
-	fieldIds: string[];
-	fieldState: Record<
-		string,
-		{
-			value: unknown;
-			isHighlighted: boolean;
-			editSuggestion: unknown;
-		}
-	>;
+  formId: string;
+  fieldIds: string[];
+  fieldState: Record<
+    string,
+    {
+      value: unknown;
+      isHighlighted: boolean;
+      editSuggestion: unknown;
+    }
+  >;
 };
 
 /**
@@ -73,9 +73,9 @@ type FormContextResponse = {
  * Mirrors the data sent by chat-provider.tsx sendMessage.
  */
 type FullFormContextResponse = {
-	formId: string;
-	locale: string;
-	fieldState: Record<string, FieldState>;
+  formId: string;
+  locale: string;
+  fieldState: Record<string, FieldState>;
 };
 
 /**
@@ -85,167 +85,167 @@ type FullFormContextResponse = {
  * Bridges RPC calls from the voice agent to the client-side tool handlers.
  */
 export function useLiveKitTools() {
-	const locale = useLocale();
-	const formId = useFormId();
-	const session = useSessionContext();
-	const room = session.room;
-	const { getHandler, getAllFieldIds, getAllMetadata } = useFieldHandlers();
-	const formContext = useFormContext();
+  const locale = useLocale();
+  const formId = useFormId();
+  const session = useSessionContext();
+  const room = session.room;
+  const { getHandler, getAllFieldIds, getAllMetadata } = useFieldHandlers();
+  const formContext = useFormContext();
 
-	// Build form context response for agent (legacy format)
-	const getFormContextHandler = useCallback(
-		async (_data: RpcInvocationData): Promise<string> => {
-			console.log(`${LOG_PREFIX} getFormContext called`);
+  // Build form context response for agent (legacy format)
+  const getFormContextHandler = useCallback(
+    async (_data: RpcInvocationData): Promise<string> => {
+      console.log(`${LOG_PREFIX} getFormContext called`);
 
-			const fieldIds = getAllFieldIds();
-			const metadata = getAllMetadata();
-			const formValues = formContext?.getValues?.() ?? {};
+      const fieldIds = getAllFieldIds();
+      const metadata = getAllMetadata();
+      const formValues = formContext?.getValues?.() ?? {};
 
-			const fieldState: FormContextResponse["fieldState"] = {};
-			for (const fieldId of fieldIds) {
-				const meta = metadata[fieldId];
-				fieldState[fieldId] = {
-					value: formValues[fieldId],
-					isHighlighted: meta?.isHighlighted ?? false,
-					editSuggestion: meta?.editSuggestion ?? null,
-				};
-			}
+      const fieldState: FormContextResponse["fieldState"] = {};
+      for (const fieldId of fieldIds) {
+        const meta = metadata[fieldId];
+        fieldState[fieldId] = {
+          value: formValues[fieldId],
+          isHighlighted: meta?.isHighlighted ?? false,
+          editSuggestion: meta?.editSuggestion ?? null,
+        };
+      }
 
-			const response: FormContextResponse = {
-				formId: formId ?? "unknown",
-				fieldIds,
-				fieldState,
-			};
+      const response: FormContextResponse = {
+        formId: formId ?? "unknown",
+        fieldIds,
+        fieldState,
+      };
 
-			console.log(`${LOG_PREFIX} Returning getFormContext`, {
-				formId: response.formId,
-				fieldCount: fieldIds.length,
-			});
+      console.log(`${LOG_PREFIX} Returning getFormContext`, {
+        formId: response.formId,
+        fieldCount: fieldIds.length,
+      });
 
-			return JSON.stringify(response);
-		},
-		[formId, getAllFieldIds, getAllMetadata, formContext],
-	);
+      return JSON.stringify(response);
+    },
+    [formId, getAllFieldIds, getAllMetadata, formContext],
+  );
 
-	/**
-	 * Build full form context response for API calls.
-	 * Mirrors the data sent by chat-provider.tsx sendMessage.
-	 */
-	const getFullFormContextHandler = useCallback(
-		async (_data: RpcInvocationData): Promise<string> => {
-			console.log(`${LOG_PREFIX} getFullFormContext called`);
+  /**
+   * Build full form context response for API calls.
+   * Mirrors the data sent by chat-provider.tsx sendMessage.
+   */
+  const getFullFormContextHandler = useCallback(
+    async (_data: RpcInvocationData): Promise<string> => {
+      console.log(`${LOG_PREFIX} getFullFormContext called`);
 
-			const fieldIds = getAllFieldIds();
-			const metadata = getAllMetadata();
-			const formValues = formContext?.getValues?.() ?? {};
+      const fieldIds = getAllFieldIds();
+      const metadata = getAllMetadata();
+      const formValues = formContext?.getValues?.() ?? {};
 
-			const fieldState: Record<string, FieldState> = {};
-			for (const fieldId of fieldIds) {
-				const meta = metadata[fieldId];
-				const rawValue = formValues[fieldId];
+      const fieldState: Record<string, FieldState> = {};
+      for (const fieldId of fieldIds) {
+        const meta = metadata[fieldId];
+        const rawValue = formValues[fieldId];
 
-				// Normalize value to match FieldValueSchema:
-				// - string, number, boolean, string[] are valid
-				// - undefined/null should be omitted (use undefined)
-				let value: FieldValue | undefined;
-				if (
-					typeof rawValue === "string" ||
-					typeof rawValue === "number" ||
-					typeof rawValue === "boolean" ||
-					(Array.isArray(rawValue) &&
-						rawValue.every((v) => typeof v === "string"))
-				) {
-					value = rawValue as FieldValue;
-				}
-				// If rawValue is undefined, null, or invalid, value stays undefined
+        // Normalize value to match FieldValueSchema:
+        // - string, number, boolean, string[] are valid
+        // - undefined/null should be omitted (use undefined)
+        let value: FieldValue | undefined;
+        if (
+          typeof rawValue === "string" ||
+          typeof rawValue === "number" ||
+          typeof rawValue === "boolean" ||
+          (Array.isArray(rawValue) &&
+            rawValue.every((v) => typeof v === "string"))
+        ) {
+          value = rawValue as FieldValue;
+        }
+        // If rawValue is undefined, null, or invalid, value stays undefined
 
-				fieldState[fieldId] = {
-					value,
-					isHighlighted: meta?.isHighlighted ?? false,
-					editSuggestion: meta?.editSuggestion,
-				};
-			}
+        fieldState[fieldId] = {
+          value,
+          isHighlighted: meta?.isHighlighted ?? false,
+          editSuggestion: meta?.editSuggestion,
+        };
+      }
 
-			const response: FullFormContextResponse = {
-				formId: formId ?? "unknown",
-				locale,
-				fieldState,
-			};
+      const response: FullFormContextResponse = {
+        formId: formId ?? "unknown",
+        locale,
+        fieldState,
+      };
 
-			console.log(`${LOG_PREFIX} Returning getFullFormContext`, {
-				formId: response.formId,
-				locale: response.locale,
-				fieldCount: Object.keys(fieldState).length,
-			});
+      console.log(`${LOG_PREFIX} Returning getFullFormContext`, {
+        formId: response.formId,
+        locale: response.locale,
+        fieldCount: Object.keys(fieldState).length,
+      });
 
-			return JSON.stringify(response);
-		},
-		[formId, locale, getAllFieldIds, getAllMetadata, formContext],
-	);
+      return JSON.stringify(response);
+    },
+    [formId, locale, getAllFieldIds, getAllMetadata, formContext],
+  );
 
-	// Register RPC handlers when connected
-	useEffect(() => {
-		// Only register when actually connected
-		if (session.connectionState !== ConnectionState.Connected) {
-			return;
-		}
+  // Register RPC handlers when connected
+  useEffect(() => {
+    // Only register when actually connected
+    if (session.connectionState !== ConnectionState.Connected) {
+      return;
+    }
 
-		console.log(`${LOG_PREFIX} Registering RPC handlers...`);
+    console.log(`${LOG_PREFIX} Registering RPC handlers...`);
 
-		const handlers: Map<string, (data: RpcInvocationData) => Promise<string>> =
-			new Map();
-		for (const toolId of Object.keys(clientTools)) {
-			const executor = getClientToolExecutor(toolId);
-			if (!executor) continue;
-			handlers.set(toolId, async (data: RpcInvocationData) => {
-				try {
-					const payload = JSON.parse(data.payload);
-					const boundExecutor = executor({
-						getHandler,
-						getAllFieldIds,
-					});
+    const handlers: Map<string, (data: RpcInvocationData) => Promise<string>> =
+      new Map();
+    for (const toolId of Object.keys(clientTools)) {
+      const executor = getClientToolExecutor(toolId);
+      if (!executor) continue;
+      handlers.set(toolId, async (data: RpcInvocationData) => {
+        try {
+          const payload = JSON.parse(data.payload);
+          const boundExecutor = executor({
+            getHandler,
+            getAllFieldIds,
+          });
 
-					boundExecutor(payload);
-					return "OK";
-				} catch (error) {
-					return error instanceof Error ? error.message : "Unknown error";
-				}
-			});
-		}
+          boundExecutor(payload);
+          return "OK";
+        } catch (error) {
+          return error instanceof Error ? error.message : "Unknown error";
+        }
+      });
+    }
 
-		for (const [toolId, handler] of handlers.entries()) {
-			room.registerRpcMethod(toolId, handler);
-		}
+    for (const [toolId, handler] of handlers.entries()) {
+      room.registerRpcMethod(toolId, handler);
+    }
 
-		// Register RPC methods on the room
-		room.registerRpcMethod("getFormContext", getFormContextHandler);
-		room.registerRpcMethod("getFullFormContext", getFullFormContextHandler);
+    // Register RPC methods on the room
+    room.registerRpcMethod("getFormContext", getFormContextHandler);
+    room.registerRpcMethod("getFullFormContext", getFullFormContextHandler);
 
-		console.log(`${LOG_PREFIX} RPC handlers registered`);
+    console.log(`${LOG_PREFIX} RPC handlers registered`);
 
-		// Cleanup: unregister on unmount or disconnect
-		return () => {
-			console.log(`${LOG_PREFIX} Unregistering RPC handlers...`);
-			room.unregisterRpcMethod("getFormContext");
-			room.unregisterRpcMethod("getFullFormContext");
-			for (const toolId of handlers.keys()) {
-				room.unregisterRpcMethod(toolId);
-			}
-		};
-	}, [
-		session.connectionState,
-		room,
-		getFormContextHandler,
-		getFullFormContextHandler,
-		getHandler,
-		getAllFieldIds,
-	]);
+    // Cleanup: unregister on unmount or disconnect
+    return () => {
+      console.log(`${LOG_PREFIX} Unregistering RPC handlers...`);
+      room.unregisterRpcMethod("getFormContext");
+      room.unregisterRpcMethod("getFullFormContext");
+      for (const toolId of handlers.keys()) {
+        room.unregisterRpcMethod(toolId);
+      }
+    };
+  }, [
+    session.connectionState,
+    room,
+    getFormContextHandler,
+    getFullFormContextHandler,
+    getHandler,
+    getAllFieldIds,
+  ]);
 }
 
 export type {
-	EditFieldPayload,
-	HighlightFieldPayload,
-	NavigateFormPayload,
-	FormContextResponse,
-	FullFormContextResponse,
+  EditFieldPayload,
+  HighlightFieldPayload,
+  NavigateFormPayload,
+  FormContextResponse,
+  FullFormContextResponse,
 };

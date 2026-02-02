@@ -1,12 +1,12 @@
-'use server';
+"use server";
 
 /**
  * LiveKit Server Actions
- * 
+ *
  * Server-side actions for LiveKit token generation and room management.
  */
 
-import { AccessToken } from 'livekit-server-sdk';
+import { AccessToken } from "livekit-server-sdk";
 
 type TokenResult = {
   token: string;
@@ -37,18 +37,18 @@ type GenerateTokenOptions = {
 
 /**
  * Generate a LiveKit access token for a participant to join a room.
- * 
+ *
  * Room name is unique per user session to ensure voice conversation isolation.
  * Format: `voice-${formId}-${participantIdentity}`
- * 
+ *
  * Each user gets their own room with a dedicated agent instance.
  * This prevents cross-talk between users and ensures privacy.
- * 
+ *
  * @param options - Token generation options
  * @returns Token and server URL for connecting to LiveKit
  */
 export async function generateLiveKitToken(
-  options: GenerateTokenOptions
+  options: GenerateTokenOptions,
 ): Promise<TokenResult> {
   const { participantIdentity, metadata } = options;
 
@@ -62,7 +62,7 @@ export async function generateLiveKitToken(
 
   if (!apiKey || !apiSecret || !livekitUrl) {
     throw new Error(
-      'Missing LiveKit environment variables. Please set LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and LIVEKIT_URL.'
+      "Missing LiveKit environment variables. Please set LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and LIVEKIT_URL.",
     );
   }
 

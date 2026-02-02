@@ -1,8 +1,8 @@
 "use client";
 
 import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useId, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useCallback, useMemo, useState } from "react";
 import {
   Attachment,
   AttachmentPreview,
@@ -74,7 +74,6 @@ const PromptInputAttachmentsDisplay = () => {
     </Attachments>
   );
 };
-
 
 const ChatWidget = () => {
   const [input, setInput] = useState("");

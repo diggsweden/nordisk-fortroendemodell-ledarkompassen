@@ -216,7 +216,7 @@ function createVoiceStream(
     controller: ReadableStreamDefaultController<Uint8Array>,
     chunk: VoiceStreamChunk,
   ) => {
-    const encoded = encoder.encode(JSON.stringify(chunk) + "\n");
+    const encoded = encoder.encode(`${JSON.stringify(chunk)}\n`);
     controller.enqueue(encoded);
   };
 
