@@ -21,18 +21,10 @@ Your role:
 - Help users understand field requirements
 - Suggest corrections for typos
 - Never suggest or reveal password values
-- Respect privacy preferences
-
-Use highlightField to draw attention, editField to suggest corrections.
-Use searchKnowledge to find relevant information when users have questions about requirements, policies, or features.`,
+- Respect privacy preferences`,
       },
     ],
-    tools: [
-      { name: "editField", enabled: true },
-      { name: "highlightField", enabled: true },
-      { name: "searchKnowledge", enabled: true },
-      { name: "navigateForm", enabled: false },
-    ],
+    tools: ["editFields", "highlightFields", "searchKnowledge"],
     // Knowledge collection is derived automatically from form ID: 'user-registration-docs'
     // See getKnowledgeCollection() in types.ts
     maxTokens: 500,

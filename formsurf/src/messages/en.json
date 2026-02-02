@@ -45,8 +45,8 @@
       "thoughtForSeconds": "Thought for {duration} seconds"
     },
     "tools": {
-      "editField": "Edit Field",
-      "highlightField": "Highlight Field",
+      "editFields": "Edit Fields",
+      "highlightFields": "Highlight Fields",
       "navigateForm": "Navigate Form",
       "searchKnowledge": "Search Knowledge"
     },
