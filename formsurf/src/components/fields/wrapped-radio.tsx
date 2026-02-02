@@ -3,9 +3,11 @@
 /**
  * WrappedRadio - Radio button group component.
  * Uses FieldWrapper with 'fieldset' variant and useFieldState for AI integration.
+ * Supports optionsColumns for multi-column option layout.
  */
 
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { useFieldIds } from "@/hooks/use-field-ids";
 import { useFieldState } from "@/hooks/use-field-state";
 import type { ResolvedRadioConfig } from "@/lib/schemas/types";
@@ -39,7 +41,17 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
     >
-      <div className="space-y-2" role="radiogroup" aria-invalid={hasError}>
+      <div
+        className={cn(
+          "space-y-2",
+          config.optionsColumns === 2 &&
+            "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 space-y-0",
+          config.optionsColumns === 3 &&
+            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0"
+        )}
+        role="radiogroup"
+        aria-invalid={hasError}
+      >
         {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;
           return (

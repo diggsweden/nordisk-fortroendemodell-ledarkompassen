@@ -5,6 +5,7 @@
  * configuration, and colocated translations.
  */
 
+import { aiRiskAssessmentForm } from "./ai-risk-assessment";
 import { registrationForm } from "./registration";
 import type { Form } from "./types";
 
@@ -13,6 +14,7 @@ import type { Form } from "./types";
  */
 const formRegistry = new Map<string, Form>([
   [registrationForm.id, registrationForm],
+  [aiRiskAssessmentForm.id, aiRiskAssessmentForm],
 ]);
 
 /**

@@ -1,0 +1,320 @@
+{
+  "ai-risk-assessment": {
+    "name": "Förtroendemodellen",
+    "description": "Bedöm ditt AI-system enligt regulatoriska krav"
+  },
+  "sections": {
+    "general": "Allmänt information",
+    "system": "System",
+    "legal-ethics": "Juridik och etik",
+    "data-security-1": "Data- och informationssäkerhet",
+    "system-info": "System information",
+    "data-security-2": "Data- och informationssäkerhet",
+    "model-performance": "Modell och utförande",
+    "transparency-control": "Transparens och kontroll"
+  },
+  "fields": {
+    "organization-number": {
+      "label": "Organisationsnummer",
+      "placeholder": "xxxxxx-xxxx"
+    },
+    "organization-name": {
+      "label": "Organisationsnamn"
+    },
+    "ai-system-name": {
+      "label": "AI-systemnamn"
+    },
+    "ai-system-url": {
+      "label": "AI-systeminformation",
+      "placeholder": "https://www.ai-system.se"
+    },
+    "ai-system-type": {
+      "label": "Typ av AI-system",
+      "options": {
+        "question-answering": "Frågesvarsmodeller",
+        "image-recognition": "Modeller för bildigenkänning",
+        "nlp": "Natural Language Processing (NLP) modeller",
+        "sentiment-analysis": "Sentimentanalysmodeller",
+        "image-generation": "Bildgenereringsmodeller",
+        "speech-recognition": "Taligenkänningsmodeller",
+        "reinforcement-learning": "Förstärkningsinlärningsmodeller",
+        "gans": "Generativa kontradiktoriska nätverk (GAN)",
+        "machine-translation": "Maskinöversättningsmodeller",
+        "object-detection": "Objektdetektionsmodeller",
+        "none": "Inget av ovanstående"
+      }
+    },
+    "affected-groups": {
+      "label": "Vilka grupper kommer att påverkas av AI-systemet?",
+      "options": {
+        "general-public": "Allmänheten",
+        "children": "Barn och ungdomar (under 18)",
+        "elderly": "Äldre vuxna (65+)",
+        "disabilities": "Personer med funktionshinder",
+        "minorities": "Etniska minoriteter",
+        "low-income": "Låginkomsttagare",
+        "public-sector": "Offentlig sektor (t.ex. kommun, myndighet)",
+        "private-sector": "Privat sektor (företag)",
+        "sensitive-professional": "Känsliga yrkesgrupper (t.ex. hälso- och sjukvårdspersonal, lärare)",
+        "law-enforcement": "Brottsbekämpande myndigheter",
+        "employees": "Anställda inom organisationen",
+        "students": "Studenter eller elever",
+        "job-seekers": "Privatpersoner som söker jobb",
+        "housing-applicants": "Personer som ansöker om bostad eller sociala tjänster",
+        "migration": "Personer som arbetar med migrationshantering",
+        "none": "Inga specifika grupper"
+      }
+    },
+    "users-informed": {
+      "label": "Kommer privatpersoner och företag att informeras om hur AI-systemet fungerar?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "data-usage-lawful": {
+      "label": "Är det juridiskt klarlagt att ni kan använda de data ni vill använda när ni utvecklar, tränar eller använder ert AI-system?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "sensitive-data-processed": {
+      "label": "Behandlar ni känsliga personuppgifter när ni utvecklar, utbildar eller använder ert AI-system?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "discrimination-analysis": {
+      "label": "Finns det en risk att utvecklare, AI-tränare eller annan personal som hanterar data kan påverkar AI-systemet så att resultat kan komma att diskriminera någon eller några utifrån diskrimineringslagens grunder?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "social-scoring": {
+      "label": "Omfattar AI-systemet och AI-tjänsten social poängsättning (”social scoring”, rangordning av individer baserat på deras beteende, egenskaper eller egenskaper)?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "biometric-identification": {
+      "label": "Använder AI-systemet biometrisk identifiering (t.ex. ansiktsigenkänning) på offentliga platser för övervakning i realtid?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "system-used-in": {
+      "label": "AI-systemet används inom:",
+      "options": {
+        "infrastructure": "Kritisk infrastruktur (t.ex. energi, vatten) där fel kan äventyra liv/hälsa",
+        "education": "Utbildning eller yrkesprogram som påverkar tillgången till utbildning eller jobb",
+        "employment": "Anställning, HR eller fastställande av tillgång till viktiga tjänster (t.ex. bank, bostäder)",
+        "law-enforcement": "Brottsbekämpning, rättvisa eller migration",
+        "healthcare": "Hälso- och sjukvård",
+        "none": "Inget av ovanstående"
+      }
+    },
+    "license-requirements": {
+      "label": "Finns det några licenser kopplade till de AI-system eller AI-modeller som ingår i IT-systemet?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "security-analysis": {
+      "label": "Vet ni vilken vilken data och information AI-systemet konsumerar och genererar ur ett informationssäkerhetsperspektiv?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "organization-responsibility": {
+      "label": "Är ni medvetna om er roll och ert ansvar som organisation för det givna AI-systemet, utifrån AI-förordningen?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "system-components": {
+      "label": "Finns det system och programvaraor i ert system som interager med AI-systemet och som påverkar det genererade resultatet?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "data-sharing-third-party": {
+      "label": "Kommer insamlad data och information och/eller generarade resultat att delas med tredje part?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "data-sharing-misuse": {
+      "label": "Finns processer och lösningar på plats för att hindra att data används eller missbrukas av andra?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "data-availability": {
+      "label": "Hur ser tillgången till användbar data ut?",
+      "options": {
+        "continuous": "Kontinuerligt tillgänglig och obegränsad",
+        "limited-time": "Tillgänglig men endast under en begränsad tid",
+        "changing": "Det finns en risk att datakällans innehåll förändras över tid",
+        "incomplete": "Data är ofullständig eller inte representativ",
+        "none": "Inget av ovanstående"
+      }
+    },
+    "data-storage": {
+      "label": "Hur lagras data?",
+      "options": {
+        "own-servers": "Egna servrar",
+        "third-parties-within-eu": "Från tredje part inom EU",
+        "third-parties-outside-eu": "Från tredje part utanför EU",
+        "user-device": "På användarens enhet",
+        "no-storage": "Vi lagrar ingen data",
+        "other": "Inget av ovanstående"
+      }
+    },
+    "data-storage-misuse": {
+      "label": "Finns lösningar för att hindra att information och data i och från AI-sysemet missbrukas?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "data-protection-methods": {
+      "label": "Vilka metoder används för att skydda data?",
+      "options": {
+        "encryption": "Kryptering under lagring och överföring",
+        "access-control": "Åtkomstkontroll och behörighetshantering",
+        "anonymization": "Anonymisering eller pseudonymisering av känsliga uppgifter",
+        "audits": "Regelbundna säkerhetsrevisioner och övervakning",
+        "other": "Inget av ovanstående",
+        "none": "Inga metoder används"
+      }
+    },
+    "data-retention": {
+      "label": "Finns processer och lösningar för att, vid behov, radera data?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "collection-bias": {
+      "label": "Finns det en risk att datan som samlats in och använts för AI-systemet har någon form av bias som kan riskera diskriminering eller orättvisa?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "automatic-updates": {
+      "label": "Uppdateras AI-systemet automatiskt genom ny data?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "reproducible-results": {
+      "label": "Ger den artificiella intelligensen samma resultat om den får exakt samma input?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej",
+        "not-applicable": "Ej tillämpligt"
+      }
+    },
+    "training-measurements": {
+      "label": "Hur mäter man att AI-systemet är tillräckligt bra tränat?",
+      "options": {
+        "confusion-matrix": "Confusion Matrix",
+        "lift-curve": "Lyft-kurva (Lift-curve)",
+        "roc-curve": "ROC-kurva (ROC-curve)",
+        "accuracy-score": "Accuracy score (Poäng för noggrannhet)",
+        "other": "Annat",
+        "not-applicable": "Eftersom det är ett system med lägre risk krävs inga av mätningarna",
+        "no-measurement": "Ingen mätning är tillämplig",
+        "none": "Ingen mätning på plats"
+      }
+    },
+    "user-testing": {
+      "label": "Är användartester med resultat gjorda?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "traceability-monitoring": {
+      "label": "Finns det ett systematiskt sätt att säkerställa spårbarhet, övervakning och resultat för AI-systemet?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "malfunction-planning": {
+      "label": "Finns det planering och processer för hur man ska agera när AI-systemet inte fungerar som det ska?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "system-optimization": {
+      "label": "Är AI-systemet optimerat efter den initiala träningen och testen?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "ai-interaction-notification": {
+      "label": "Informeras användare av AI-systemet att man interagerar med en AI?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej",
+        "not-applicable": "Interagerar inte"
+      }
+    },
+    "ai-content-notification": {
+      "label": "Informeras det om att genererat innehåll är skapat av ett AI-system?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej",
+        "not-applicable": "Genererat inte innehåll"
+      }
+    },
+    "decision-making-used": {
+      "label": "Används systemet för beslutsfattande?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    },
+    "system-explainability": {
+      "label": "Är AI-systemet utformat för att ge förklaringar till eventuella beslut?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej",
+        "not-applicable": "Genererat inte beslut"
+      }
+    },
+    "decision-making": {
+      "label": "Om systemet används för beslutsfattande, vad gäller?",
+      "options": {
+        "automated": "AI-systemet fattar självständigt beslut",
+        "assisted": "Viss systematisk kontroll av människa sker av besluten",
+        "human": "Beslut fattas av en människa",
+        "not-applicable": "Inget av ovanstående"
+      }
+    },
+    "decision-notification": {
+      "label": "Finns det en process för att informera användare eller berörda individer när AI används i beslutsfattandet?",
+      "options": {
+        "yes": "Ja",
+        "no": "Nej"
+      }
+    }
+  }
+}

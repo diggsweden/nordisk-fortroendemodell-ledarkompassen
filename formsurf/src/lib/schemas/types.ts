@@ -23,6 +23,25 @@ export type FieldCondition = {
 };
 
 // =============================================================================
+// Layout types
+// =============================================================================
+
+/**
+ * Grid column positioning for fields in a 2-column layout.
+ * - "full": Spans both columns (default)
+ * - "half": Takes one column (side-by-side with another half field)
+ * - "start": First column only
+ * - "end": Second column only
+ */
+export type GridColumn = "full" | "half" | "start" | "end";
+
+/**
+ * Number of columns for displaying options in radio/checkbox groups.
+ * Responsive: collapses to 1 column on small screens.
+ */
+export type OptionsColumns = 1 | 2 | 3;
+
+// =============================================================================
 // Base metadata (shared by all input types)
 // =============================================================================
 
@@ -33,6 +52,10 @@ type BaseFieldMeta = {
   aiHint?: string;
   dependencies?: string[];
   condition?: FieldCondition;
+  /** Grid column positioning for form layout */
+  gridColumn?: GridColumn;
+  /** Section header key - displays a section title before this field */
+  sectionKey?: string;
 };
 
 // =============================================================================
@@ -63,23 +86,33 @@ type SelectInputMeta = BaseFieldMeta & {
 type RadioInputMeta = BaseFieldMeta & {
   inputType: "radio";
   options: SelectOption[];
+  /** Number of columns for displaying options */
+  optionsColumns?: OptionsColumns;
 };
 
 type CheckboxInputMeta = BaseFieldMeta & {
   inputType: "checkbox";
 };
 
+type CheckboxGroupInputMeta = BaseFieldMeta & {
+  inputType: "checkbox-group";
+  options: SelectOption[];
+  /** Number of columns for displaying options */
+  optionsColumns?: OptionsColumns;
+};
+
 /**
  * Discriminated union of all field metadata types.
  * - Text-like inputs: no options allowed
- * - Select/Radio: options required
+ * - Select/Radio/CheckboxGroup: options required
  * - Checkbox: no options allowed
  */
 export type FieldMeta =
   | TextInputMeta
   | SelectInputMeta
   | RadioInputMeta
-  | CheckboxInputMeta;
+  | CheckboxInputMeta
+  | CheckboxGroupInputMeta;
 
 export type InputType = FieldMeta["inputType"];
 
@@ -105,6 +138,10 @@ type BaseResolvedFieldMeta = {
   aiHint?: string;
   dependencies?: string[];
   condition?: FieldCondition;
+  /** Grid column positioning for form layout */
+  gridColumn?: GridColumn;
+  /** Section header - displays a section title before this field */
+  section?: string;
 };
 
 /**
@@ -142,6 +179,8 @@ export type ResolvedSelectInputMeta = BaseResolvedFieldMeta & {
 export type ResolvedRadioInputMeta = BaseResolvedFieldMeta & {
   inputType: "radio";
   options: ResolvedSelectOption[];
+  /** Number of columns for displaying options */
+  optionsColumns?: OptionsColumns;
 };
 
 /**
@@ -152,6 +191,16 @@ export type ResolvedCheckboxInputMeta = BaseResolvedFieldMeta & {
 };
 
 /**
+ * Resolved checkbox group input metadata with options.
+ */
+export type ResolvedCheckboxGroupInputMeta = BaseResolvedFieldMeta & {
+  inputType: "checkbox-group";
+  options: ResolvedSelectOption[];
+  /** Number of columns for displaying options */
+  optionsColumns?: OptionsColumns;
+};
+
+/**
  * Resolved field metadata - same discriminated union as FieldMeta,
  * but with translation keys resolved to actual strings.
  */
@@ -159,7 +208,8 @@ export type ResolvedFieldMeta =
   | ResolvedTextInputMeta
   | ResolvedSelectInputMeta
   | ResolvedRadioInputMeta
-  | ResolvedCheckboxInputMeta;
+  | ResolvedCheckboxInputMeta
+  | ResolvedCheckboxGroupInputMeta;
 
 /**
  * Complete resolved field configuration including name and required status
@@ -207,6 +257,15 @@ export type ResolvedRadioConfig = ResolvedRadioInputMeta & {
  * Use this type in WrappedCheckbox component props.
  */
 export type ResolvedCheckboxConfig = ResolvedCheckboxInputMeta & {
+  name: string;
+  required: boolean;
+};
+
+/**
+ * Resolved config for checkbox group inputs with options.
+ * Use this type in WrappedCheckboxGroup component props.
+ */
+export type ResolvedCheckboxGroupConfig = ResolvedCheckboxGroupInputMeta & {
   name: string;
   required: boolean;
 };

@@ -37,7 +37,7 @@ export async function generateStaticParams() {
     getFormLocales(form).map((locale) => ({
       formId: form.id,
       locale,
-    })),
+    }))
   );
 }
 

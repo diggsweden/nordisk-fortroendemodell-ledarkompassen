@@ -104,7 +104,7 @@ function extractStringConstraints(field: z.ZodType): {
  */
 export function prepareFieldConfigs(
   schema: z.ZodObject<z.ZodRawShape>,
-  t: TranslatorFn,
+  t: TranslatorFn
 ): ResolvedFieldConfig[] {
   const configs: ResolvedFieldConfig[] = [];
 
@@ -126,12 +126,14 @@ export function prepareFieldConfigs(
       placeholder: meta.placeholderKey ? t(meta.placeholderKey) : undefined,
       condition: meta.condition,
       dependencies: meta.dependencies,
+      gridColumn: meta.gridColumn,
+      section: meta.sectionKey ? t(meta.sectionKey) : undefined,
     };
 
     // Build config based on input type (preserves discriminated union)
     let config: ResolvedFieldConfig;
 
-    if (meta.inputType === "select" || meta.inputType === "radio") {
+    if (meta.inputType === "select") {
       config = {
         ...baseConfig,
         inputType: meta.inputType,
@@ -139,6 +141,19 @@ export function prepareFieldConfigs(
           value: opt.value,
           label: t(opt.labelKey),
         })),
+      };
+    } else if (
+      meta.inputType === "radio" ||
+      meta.inputType === "checkbox-group"
+    ) {
+      config = {
+        ...baseConfig,
+        inputType: meta.inputType,
+        options: meta.options.map((opt) => ({
+          value: opt.value,
+          label: t(opt.labelKey),
+        })),
+        optionsColumns: meta.optionsColumns,
       };
     } else if (meta.inputType === "checkbox") {
       config = {
@@ -166,7 +181,7 @@ export function prepareFieldConfigs(
  */
 export function getResolvedFieldConfig(
   fieldConfigs: ResolvedFieldConfig[],
-  name: string,
+  name: string
 ): ResolvedFieldConfig | undefined {
   return fieldConfigs.find((config) => config.name === name);
 }
