@@ -16,16 +16,17 @@ import type { SupportedLocale } from "@/i18n/routing";
 export type FieldValue = string | string[] | boolean | number;
 
 /**
- * Configuration for an AI tool available to the form.
+ * Tool name for AI tools available to the form.
+ *
+ * This is a simple string identifier - tool metadata (descriptions, schemas)
+ * is loaded from the ToolRegistry service.
+ *
+ * @example
+ * ```typescript
+ * tools: ['editFields', 'highlightFields', 'searchKnowledge']
+ * ```
  */
-export type AIToolConfiguration = {
-  /** Tool identifier (e.g., 'editField', 'highlightField', 'searchKnowledge') */
-  name: string;
-  /** Whether this tool is enabled for this form */
-  enabled: boolean;
-  /** Tool-specific configuration options */
-  config?: Record<string, unknown>;
-};
+export type AIToolConfiguration = string;
 
 /**
  * AI configuration for a form.
@@ -41,7 +42,7 @@ export type AIConfiguration = {
    * The AI SDK supports multiple system messages for structured prompts.
    */
   systemPrompt: SystemModelMessage[];
-  /** Available AI tools and their configuration */
+  /** Available AI tools */
   tools?: AIToolConfiguration[];
   /** Maximum tokens for AI responses */
   maxTokens?: number;

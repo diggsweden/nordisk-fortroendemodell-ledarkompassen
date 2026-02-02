@@ -31,7 +31,7 @@ import { inputSchema, outputSchema } from "./shared";
  */
 export const highlightFieldsTool = tool({
   description:
-    "Highlight one or more form fields to draw user attention. Use this to highlight multiple fields efficiently in a single call.",
+    "Highlight one or more form fields to draw user attention.",
   inputSchema,
   outputSchema,
 });
