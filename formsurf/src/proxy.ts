@@ -124,8 +124,15 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
 const handleI18nRouting = createMiddleware(routing);
 
+function isTrustedRequest(request: NextRequest): boolean {
+  return !!process.env.API_ACCESS_TOKEN && request.headers.get("X-Api-Access-Token") === process.env.API_ACCESS_TOKEN;
+}
+
 // TODO: Could kill all incoming requests outside of our expected visitors using the 'client-country' request header that Upsun sets.
 export default async function proxy(request: NextRequest) {
+  if (isTrustedRequest(request)) {
+    return NextResponse.next();
+  }
   // Only rate limit:
   // 1. API routes (/api/*)
   // 2. Server actions (POST with Next-Action header)

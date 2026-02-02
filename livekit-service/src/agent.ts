@@ -1,35 +1,43 @@
+import { ReadableStream } from "node:stream/web";
+import { fileURLToPath } from "node:url";
 import {
-  type JobContext,
-  type JobProcess,
-  ServerOptions,
   cli,
   defineAgent,
   getJobContext,
-  llm,
+  type JobContext,
+  type JobProcess,
+  type llm,
   metrics,
+  ServerOptions,
   voice,
-} from '@livekit/agents';
-import * as silero from '@livekit/agents-plugin-silero';
+} from "@livekit/agents";
 // Model plugins for self-hosted deployment (replaces LiveKit Inference)
-import * as elevenlabs from '@livekit/agents-plugin-elevenlabs';
-import * as openai from '@livekit/agents-plugin-openai';
-import dotenv from 'dotenv';
-import { fileURLToPath } from 'node:url';
-import { ReadableStream } from 'node:stream/web';
+import * as elevenlabs from "@livekit/agents-plugin-elevenlabs";
+import * as openai from "@livekit/agents-plugin-openai";
+import * as silero from "@livekit/agents-plugin-silero";
+import dotenv from "dotenv";
 
-dotenv.config({ path: '.env.local' });
+dotenv.config({ path: ".env.local" });
+
+if (!process.env.FORMSURF_API_ACCESS_TOKEN) {
+  throw new Error("FORMSURF_API_ACCESS_TOKEN is not set");
+}
+
+if (!process.env.FORMSURF_API_URL) {
+  throw new Error("FORMSURF_API_URL is not set");
+}
 
 // =============================================================================
 // Configuration
 // =============================================================================
 
-const LOG_PREFIX = '[VoiceProxy]';
+const LOG_PREFIX = "[VoiceProxy]";
 
 /**
  * Formsurf API URL for the voice chat endpoint.
  * Set via FORMSURF_API_URL environment variable.
  */
-const FORMSURF_API_URL = process.env.FORMSURF_API_URL || 'http://localhost:3000';
+const FORMSURF_API_URL = process.env.FORMSURF_API_URL;
 
 // =============================================================================
 // Types
@@ -58,17 +66,32 @@ type FormContext = {
 
 /**
  * NDJSON stream chunk types from /api/chat/voice.
- * 
+ *
  * Tool execution is determined dynamically:
  * - If tool_call is followed by tool_result (same toolCallId), it was executed server-side
  * - If tool_call has no matching tool_result, it's a client-side tool to be forwarded via RPC
  */
 type VoiceStreamChunk =
-  | { type: 'text'; content: string }
-  | { type: 'tool_call'; name: string; arguments: Record<string, unknown>; toolCallId: string }
-  | { type: 'tool_result'; toolCallId: string; toolName: string; result: unknown }
-  | { type: 'error'; message: string; code?: string }
-  | { type: 'done'; totalTextLength: number; clientToolCount: number; serverToolCount: number };
+  | { type: "text"; content: string }
+  | {
+      type: "tool_call";
+      name: string;
+      arguments: Record<string, unknown>;
+      toolCallId: string;
+    }
+  | {
+      type: "tool_result";
+      toolCallId: string;
+      toolName: string;
+      result: unknown;
+    }
+  | { type: "error"; message: string; code?: string }
+  | {
+      type: "done";
+      totalTextLength: number;
+      clientToolCount: number;
+      serverToolCount: number;
+    };
 
 /**
  * Pending tool call that may need to be forwarded to the client.
@@ -85,7 +108,11 @@ type PendingToolCall = {
 type CollectedApiResponse = {
   textChunks: string[];
   clientToolCalls: PendingToolCall[];
-  serverToolResults: Array<{ toolCallId: string; toolName: string; result: unknown }>;
+  serverToolResults: Array<{
+    toolCallId: string;
+    toolName: string;
+    result: unknown;
+  }>;
   totalTextLength: number;
 };
 
@@ -102,7 +129,7 @@ type ToolResult = {
 /**
  * Message format for API resubmission with tool results.
  * Supports both simple text messages and full UIMessage format with parts.
- * 
+ *
  * Tool parts use the ToolUIPart format:
  * - type: 'tool-${toolName}' (dynamic based on tool name)
  * - state: indicates if output is available
@@ -110,16 +137,16 @@ type ToolResult = {
  * - output: tool execution result (when state is 'output-available')
  */
 type ApiMessage =
-  | { role: 'user' | 'assistant' | 'system'; content: string }
+  | { role: "user" | "assistant" | "system"; content: string }
   | {
       id: string;
-      role: 'user' | 'assistant' | 'system';
+      role: "user" | "assistant" | "system";
       parts: Array<
-        | { type: 'text'; text: string }
-        | { 
-            type: string;  // 'tool-${toolName}' e.g., 'tool-editField'
-            toolCallId: string; 
-            state: 'output-available';
+        | { type: "text"; text: string }
+        | {
+            type: string; // 'tool-${toolName}' e.g., 'tool-editField'
+            toolCallId: string;
+            state: "output-available";
             input: Record<string, unknown>;
             output: unknown;
           }
@@ -133,7 +160,9 @@ type ApiMessage =
 /**
  * Parse participant metadata from JSON string.
  */
-function parseParticipantMetadata(metadataJson: string | undefined): ParticipantMetadata | null {
+function parseParticipantMetadata(
+  metadataJson: string | undefined,
+): ParticipantMetadata | null {
   if (!metadataJson) {
     return null;
   }
@@ -152,7 +181,7 @@ function getRemoteParticipant() {
   const ctx = getJobContext();
   const participants = Array.from(ctx.room.remoteParticipants.values());
   if (participants.length === 0) {
-    throw new Error('No remote participants found');
+    throw new Error("No remote participants found");
   }
   return participants[0];
 }
@@ -160,12 +189,15 @@ function getRemoteParticipant() {
 /**
  * Helper function to perform RPC call to the frontend.
  */
-async function callFrontendRpc(method: string, payload: unknown): Promise<string> {
+async function callFrontendRpc(
+  method: string,
+  payload: unknown,
+): Promise<string> {
   const ctx = getJobContext();
   const participant = getRemoteParticipant();
 
   if (!participant) {
-    throw new Error('No remote participant available for RPC call');
+    throw new Error("No remote participant available for RPC call");
   }
 
   const response = await ctx.room.localParticipant!.performRpc({
@@ -197,7 +229,7 @@ class FormAssistant extends voice.Agent {
   constructor(metadata: ParticipantMetadata | null = null) {
     // Minimal instructions - the API provides the full system prompt
     super({
-      instructions: 'Voice assistant for form interactions.',
+      instructions: "Voice assistant for form interactions.",
     });
 
     this.metadata = metadata;
@@ -215,7 +247,7 @@ class FormAssistant extends voice.Agent {
   override async llmNode(
     chatCtx: llm.ChatContext,
     toolCtx: llm.ToolContext,
-    modelSettings: voice.ModelSettings
+    modelSettings: voice.ModelSettings,
   ): Promise<ReadableStream<llm.ChatChunk | string> | null> {
     // These parameters are part of the interface but not used in our proxy implementation
     void toolCtx;
@@ -225,7 +257,7 @@ class FormAssistant extends voice.Agent {
 
     // Extract messages from chatCtx.items (filter for ChatMessage type)
     const chatMessages = chatCtx.items.filter(
-      (item): item is llm.ChatMessage => item.type === 'message'
+      (item): item is llm.ChatMessage => item.type === "message",
     );
 
     console.log(`${LOG_PREFIX} llmNode called`, {
@@ -236,7 +268,7 @@ class FormAssistant extends voice.Agent {
     try {
       // 1. Get form context via RPC
       console.log(`${LOG_PREFIX} Fetching form context via RPC...`);
-      const formContextJson = await callFrontendRpc('getFullFormContext', {});
+      const formContextJson = await callFrontendRpc("getFullFormContext", {});
       const formContext: FormContext = JSON.parse(formContextJson);
 
       console.log(`${LOG_PREFIX} Form context received`, {
@@ -247,8 +279,8 @@ class FormAssistant extends voice.Agent {
 
       // 2. Convert chatCtx items to API message format (only ChatMessage items)
       let messages: ApiMessage[] = chatMessages.map((m) => ({
-        role: m.role as 'user' | 'assistant' | 'system',
-        content: m.textContent ?? '',
+        role: m.role as "user" | "assistant" | "system",
+        content: m.textContent ?? "",
       }));
 
       // 3. Iterative loop: call API, execute client tools, resubmit until done
@@ -261,29 +293,40 @@ class FormAssistant extends voice.Agent {
         console.log(`${LOG_PREFIX} Iteration ${String(iteration)}`);
 
         // Call API and collect response
-        const apiResponse = await this.callApiAndCollect(formContext, messages, startTime);
-        
+        const apiResponse = await this.callApiAndCollect(
+          formContext,
+          messages,
+          startTime,
+        );
+
         // Accumulate text chunks for TTS
         allTextChunks.push(...apiResponse.textChunks);
 
         // If no client-side tool calls, the AI is done
         if (apiResponse.clientToolCalls.length === 0) {
-          console.log(`${LOG_PREFIX} No client tool calls, conversation complete`, {
-            iteration,
-            totalTextChunks: allTextChunks.length,
-          });
+          console.log(
+            `${LOG_PREFIX} No client tool calls, conversation complete`,
+            {
+              iteration,
+              totalTextChunks: allTextChunks.length,
+            },
+          );
           break;
         }
 
         // Execute client tools via RPC and collect results
-        console.log(`${LOG_PREFIX} Executing ${String(apiResponse.clientToolCalls.length)} client tools...`);
-        const toolResults = await this.executeClientTools(apiResponse.clientToolCalls);
+        console.log(
+          `${LOG_PREFIX} Executing ${String(apiResponse.clientToolCalls.length)} client tools...`,
+        );
+        const toolResults = await this.executeClientTools(
+          apiResponse.clientToolCalls,
+        );
 
         // Append tool calls and results to messages for resubmission
         messages = this.appendToolResultsToMessages(
           messages,
           apiResponse.clientToolCalls,
-          toolResults
+          toolResults,
         );
 
         console.log(`${LOG_PREFIX} Resubmitting with tool results`, {
@@ -310,7 +353,9 @@ class FormAssistant extends voice.Agent {
       // Return error message as stream for TTS
       return new ReadableStream({
         start(controller) {
-          controller.enqueue('I apologize, but I encountered an error processing your request. Please try again.');
+          controller.enqueue(
+            "I apologize, but I encountered an error processing your request. Please try again.",
+          );
           controller.close();
         },
       });
@@ -324,7 +369,7 @@ class FormAssistant extends voice.Agent {
   private async callApiAndCollect(
     formContext: FormContext,
     messages: ApiMessage[],
-    startTime: number
+    startTime: number,
   ): Promise<CollectedApiResponse> {
     const apiUrl = `${FORMSURF_API_URL}/api/chat/voice`;
     console.log(`${LOG_PREFIX} Calling formsurf API`, {
@@ -333,8 +378,11 @@ class FormAssistant extends voice.Agent {
     });
 
     const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Api-Access-Token": process.env.FORMSURF_API_ACCESS_TOKEN!,
+      },
       body: JSON.stringify({
         formId: formContext.formId,
         locale: formContext.locale,
@@ -357,27 +405,33 @@ class FormAssistant extends voice.Agent {
     }
 
     if (!response.body) {
-      throw new Error('No response body from API');
+      throw new Error("No response body from API");
     }
 
     // Collect the stream into structured response
-    return this.collectStreamResponse(response.body as unknown as ReadableStream<Uint8Array>);
+    return this.collectStreamResponse(
+      response.body as unknown as ReadableStream<Uint8Array>,
+    );
   }
 
   /**
    * Collect NDJSON stream into structured response.
    */
   private async collectStreamResponse(
-    body: ReadableStream<Uint8Array>
+    body: ReadableStream<Uint8Array>,
   ): Promise<CollectedApiResponse> {
     const decoder = new TextDecoder();
     const reader = body.getReader();
-    let buffer = '';
+    let buffer = "";
 
     const textChunks: string[] = [];
     const toolCalls = new Map<string, PendingToolCall>();
     const executedToolCallIds = new Set<string>();
-    const serverToolResults: Array<{ toolCallId: string; toolName: string; result: unknown }> = [];
+    const serverToolResults: Array<{
+      toolCallId: string;
+      toolName: string;
+      result: unknown;
+    }> = [];
 
     try {
       while (true) {
@@ -385,8 +439,8 @@ class FormAssistant extends voice.Agent {
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
 
         for (const line of lines) {
           if (!line.trim()) continue;
@@ -394,15 +448,15 @@ class FormAssistant extends voice.Agent {
           try {
             const chunk: VoiceStreamChunk = JSON.parse(line.trim());
 
-            if (chunk.type === 'text') {
+            if (chunk.type === "text") {
               textChunks.push(chunk.content);
-            } else if (chunk.type === 'tool_call') {
+            } else if (chunk.type === "tool_call") {
               toolCalls.set(chunk.toolCallId, {
                 name: chunk.name,
                 arguments: chunk.arguments,
                 toolCallId: chunk.toolCallId,
               });
-            } else if (chunk.type === 'tool_result') {
+            } else if (chunk.type === "tool_result") {
               executedToolCallIds.add(chunk.toolCallId);
               serverToolResults.push({
                 toolCallId: chunk.toolCallId,
@@ -411,7 +465,11 @@ class FormAssistant extends voice.Agent {
               });
             }
           } catch (parseError) {
-            console.error(`${LOG_PREFIX} Failed to parse chunk:`, line, parseError);
+            console.error(
+              `${LOG_PREFIX} Failed to parse chunk:`,
+              line,
+              parseError,
+            );
           }
         }
       }
@@ -420,7 +478,7 @@ class FormAssistant extends voice.Agent {
       if (buffer.trim()) {
         try {
           const chunk: VoiceStreamChunk = JSON.parse(buffer.trim());
-          if (chunk.type === 'text') {
+          if (chunk.type === "text") {
             textChunks.push(chunk.content);
           }
         } catch {
@@ -433,7 +491,7 @@ class FormAssistant extends voice.Agent {
 
     // Filter client-side tool calls (those without server-side results)
     const clientToolCalls = Array.from(toolCalls.values()).filter(
-      (tc) => !executedToolCallIds.has(tc.toolCallId)
+      (tc) => !executedToolCallIds.has(tc.toolCallId),
     );
 
     console.log(`${LOG_PREFIX} Stream collected`, {
@@ -454,7 +512,9 @@ class FormAssistant extends voice.Agent {
   /**
    * Execute client-side tools via RPC and collect results.
    */
-  private async executeClientTools(toolCalls: PendingToolCall[]): Promise<ToolResult[]> {
+  private async executeClientTools(
+    toolCalls: PendingToolCall[],
+  ): Promise<ToolResult[]> {
     const results: ToolResult[] = [];
 
     // Execute tools in parallel for better performance
@@ -466,7 +526,10 @@ class FormAssistant extends voice.Agent {
       });
 
       try {
-        const rpcResult = await callFrontendRpc(toolCall.name, toolCall.arguments);
+        const rpcResult = await callFrontendRpc(
+          toolCall.name,
+          toolCall.arguments,
+        );
         console.log(`${LOG_PREFIX} Tool executed successfully`, {
           tool: toolCall.name,
           toolCallId: toolCall.toolCallId,
@@ -483,13 +546,14 @@ class FormAssistant extends voice.Agent {
         console.error(`${LOG_PREFIX} Tool execution failed`, {
           tool: toolCall.name,
           toolCallId: toolCall.toolCallId,
-          error: rpcError instanceof Error ? rpcError.message : String(rpcError),
+          error:
+            rpcError instanceof Error ? rpcError.message : String(rpcError),
         });
 
         return {
           toolCallId: toolCall.toolCallId,
           toolName: toolCall.name,
-          result: `Error: ${rpcError instanceof Error ? rpcError.message : 'Unknown error'}`,
+          result: `Error: ${rpcError instanceof Error ? rpcError.message : "Unknown error"}`,
           success: false,
         };
       }
@@ -503,7 +567,7 @@ class FormAssistant extends voice.Agent {
 
   /**
    * Append tool calls and results to messages for API resubmission.
-   * 
+   *
    * Uses the UIMessage ToolUIPart format:
    * - type: 'tool-${toolName}' (e.g., 'tool-editField')
    * - state: 'output-available' (indicates result is present)
@@ -513,7 +577,7 @@ class FormAssistant extends voice.Agent {
   private appendToolResultsToMessages(
     messages: ApiMessage[],
     toolCalls: PendingToolCall[],
-    toolResults: ToolResult[]
+    toolResults: ToolResult[],
   ): ApiMessage[] {
     // Generate a unique message ID
     const messageId = `voice-tool-${Date.now()}`;
@@ -528,7 +592,7 @@ class FormAssistant extends voice.Agent {
       return {
         type: `tool-${tc.name}` as const,
         toolCallId: tc.toolCallId,
-        state: 'output-available' as const,
+        state: "output-available" as const,
         input: tc.arguments,
         output: result?.result ?? null,
       };
@@ -536,7 +600,7 @@ class FormAssistant extends voice.Agent {
 
     const assistantMessage: ApiMessage = {
       id: messageId,
-      role: 'assistant',
+      role: "assistant",
       parts: toolParts,
     };
 
@@ -574,18 +638,26 @@ export default defineAgent({
     let participantMetadata: ParticipantMetadata | null = null;
 
     // Check for existing participants
-    const existingParticipants = Array.from(ctx.room.remoteParticipants.values());
+    const existingParticipants = Array.from(
+      ctx.room.remoteParticipants.values(),
+    );
     const firstParticipant = existingParticipants[0];
     if (firstParticipant) {
       participantMetadata = parseParticipantMetadata(firstParticipant.metadata);
-      console.log(`${LOG_PREFIX} Received participant metadata:`, participantMetadata);
+      console.log(
+        `${LOG_PREFIX} Received participant metadata:`,
+        participantMetadata,
+      );
     }
 
     // Listen for new participants joining
-    ctx.room.on('participantConnected', (participant) => {
+    ctx.room.on("participantConnected", (participant) => {
       if (!participantMetadata) {
         participantMetadata = parseParticipantMetadata(participant.metadata);
-        console.log(`${LOG_PREFIX} Received participant metadata on connect:`, participantMetadata);
+        console.log(
+          `${LOG_PREFIX} Received participant metadata on connect:`,
+          participantMetadata,
+        );
       }
     });
 
@@ -596,25 +668,25 @@ export default defineAgent({
       // Speech-to-text (STT) - OpenAI Whisper
       // Requires OPENAI_API_KEY environment variable
       stt: new openai.STT({
-        model: 'whisper-1',
-        language: 'en',
+        model: "whisper-1",
+        language: "en",
       }),
 
       // LLM placeholder - actual inference is handled by llmNode() override
       // which proxies to formsurf /api/chat/voice for consistent behavior
       llm: new openai.LLM({
-        model: 'gpt-5.2', // Fallback model (not used due to llmNode override)
+        model: "gpt-5.2", // Fallback model (not used due to llmNode override)
       }),
 
       // Text-to-speech (TTS) - ElevenLabs
       // Requires ELEVEN_API_KEY environment variable
       tts: new elevenlabs.TTS({
         voice: {
-          id: 'JBFqnCBsd6RMkjVDRZzb',
-          name: 'George',
-          category: 'premade',
+          id: "JBFqnCBsd6RMkjVDRZzb",
+          name: "George",
+          category: "premade",
         },
-        model: 'eleven_flash_v2_5',
+        model: "eleven_flash_v2_5",
       }),
 
       // VAD (Voice Activity Detection) - Silero VAD
