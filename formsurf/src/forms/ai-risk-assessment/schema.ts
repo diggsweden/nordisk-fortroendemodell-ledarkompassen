@@ -164,7 +164,6 @@ export const aiRiskAssessmentSchema = z.object({
         labelKey: "fields.affected-groups.options.migration",
       },
       { value: "none", labelKey: "fields.affected-groups.options.none" },
-      { value: "adults", labelKey: "fields.affected-groups.options.adults" },
     ],
   }),
 
