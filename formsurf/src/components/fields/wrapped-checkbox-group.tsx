@@ -73,7 +73,7 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
           config.optionsColumns === 2 &&
             "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 space-y-0",
           config.optionsColumns === 3 &&
-            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0",
+            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0"
         )}
         aria-invalid={hasError}
       >
@@ -81,7 +81,7 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
           const optionId = `${ids.inputId}-${option.value}`;
           const isChecked = selectedValues.includes(option.value);
           return (
-            <div key={option.value} className="flex items-center gap-3">
+            <div key={option.value} className="flex items-start gap-3">
               {/* Mirror selection into native inputs so FormData includes checkbox-group values. */}
               {isChecked ? (
                 <input type="hidden" name={config.name} value={option.value} />

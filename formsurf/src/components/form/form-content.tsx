@@ -11,6 +11,7 @@ import React, { type FormEventHandler, useCallback } from "react";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState } from "./form-context-providers";
+import { Button } from "../ui/button";
 
 type FormContentProps = {
   fieldConfigs: ResolvedFieldConfig[];
@@ -44,20 +45,20 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction],
+    [form, runAction]
   );
 
   return (
     <form
       ref={formRef}
       onSubmit={doSubmit}
-      className="grid grid-cols-1 md:grid-cols-2 gap-6"
+      className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       {fieldConfigs.map((config) => (
         <React.Fragment key={config.name}>
           {/* Render section header if field starts a new section */}
           {config.section && (
-            <h2 className="md:col-span-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100 mt-4 pb-2 border-b border-zinc-200 dark:border-zinc-700">
+            <h2 className="md:col-span-2 text-lg font-medium text-brown-800 dark:text-zinc-100 mt-4 pb-2 border-b border-brown-400 dark:border-zinc-700">
               {config.section}
             </h2>
           )}
@@ -81,13 +82,9 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
       )}
 
       <div className="md:col-span-2 pt-4">
-        <button
-          type="submit"
-          disabled={isPending}
-          className="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
+        <Button type="submit" disabled={isPending} className="align-self-end">
           {isPending ? "Submitting..." : submitLabel}
-        </button>
+        </Button>
       </div>
     </form>
   );
