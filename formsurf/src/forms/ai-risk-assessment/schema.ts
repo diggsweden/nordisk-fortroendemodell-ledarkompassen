@@ -37,8 +37,8 @@ export const aiRiskAssessmentSchema = z.object({
     gridColumn: "half",
   }),
 
-  "ai-system-url": z.string().url().optional().register(formRegistry, {
-    inputType: "url",
+  "ai-system-url": z.string().register(formRegistry, {
+    inputType: "text",
     labelKey: "fields.ai-system-url.label",
     placeholderKey: "fields.ai-system-url.placeholder",
     aiHint: "URL to documentation or information about the AI system",

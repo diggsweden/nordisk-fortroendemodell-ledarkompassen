@@ -4,9 +4,10 @@
  * Server Actions for form submission.
  */
 
-import { flattenError } from "zod";
+import { flattenError, z } from "zod";
 import { getFormById } from "@/forms";
 import { validateStringsForInjection } from "@/lib/ai/guardrails";
+import { getSchemaFieldMeta } from "@/lib/schemas";
 
 export type FormSubmitResult = {
   success: boolean;
@@ -15,22 +16,40 @@ export type FormSubmitResult = {
 };
 
 /**
- * Deserialize form data from FormData string values.
- * Converts 'true'/'false' strings back to booleans.
- * Handles checkbox 'on' value.
+ * Convert a submitted FormData into a plain object aligned with the form schema.
+ *
+ * Important:
+ * - `Object.fromEntries(formData)` drops repeated keys (checkbox groups).
+ * - Checkbox groups must always be arrays, even for 0/1 selections.
  */
-function deserializeFormData(
-  data: Record<string, unknown>,
+function formDataToSchemaInput(
+  formData: FormData,
+  schema: z.ZodObject<z.ZodRawShape>
 ): Record<string, unknown> {
+  const metaByName = getSchemaFieldMeta(schema);
   const result: Record<string, unknown> = {};
 
-  for (const [key, value] of Object.entries(data)) {
+  for (const name of Object.keys(schema.shape)) {
+    const meta = metaByName.get(name);
+
+    if (meta?.inputType === "checkbox-group") {
+      result[name] = formData.getAll(name).map(String);
+      continue;
+    }
+
+    const value = formData.get(name);
+    if (value === null) {
+      result[name] = undefined;
+      continue;
+    }
+
+    // Deserialize common primitive encodings from HTML forms.
     if (value === "true" || value === "on") {
-      result[key] = true;
+      result[name] = true;
     } else if (value === "false") {
-      result[key] = false;
+      result[name] = false;
     } else {
-      result[key] = value;
+      result[name] = value;
     }
   }
 
@@ -48,7 +67,7 @@ function deserializeFormData(
 export async function submitForm(
   formId: string,
   _prevState: FormSubmitResult,
-  formData: FormData,
+  formData: FormData
 ): Promise<FormSubmitResult> {
   const form = getFormById(formId);
 
@@ -59,9 +78,11 @@ export async function submitForm(
     };
   }
 
-  // Convert FormData to object and deserialize string values
-  const rawData = Object.fromEntries(formData);
-  const data = deserializeFormData(rawData);
+  // Convert FormData to a schema-aligned object
+  const data = formDataToSchemaInput(
+    formData,
+    form.schema as z.ZodObject<z.ZodRawShape>
+  );
 
   // Server-side validation using the Zod schema
   const result = form.schema.safeParse(data);
@@ -79,7 +100,7 @@ export async function submitForm(
 
   // Check for injection patterns in validated data
   const injectionCheck = validateStringsForInjection(
-    result.data as Record<string, unknown>,
+    result.data as Record<string, unknown>
   );
   if (!injectionCheck.valid) {
     return {

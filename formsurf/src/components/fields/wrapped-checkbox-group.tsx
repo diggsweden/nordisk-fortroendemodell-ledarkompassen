@@ -83,6 +83,10 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
           const isChecked = selectedValues.includes(option.value);
           return (
             <div key={option.value} className="flex items-center gap-3">
+              {/* Mirror selection into native inputs so FormData includes checkbox-group values. */}
+              {isChecked ? (
+                <input type="hidden" name={config.name} value={option.value} />
+              ) : null}
               <Checkbox
                 id={optionId}
                 checked={isChecked}

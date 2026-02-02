@@ -26,7 +26,7 @@
     },
     "ai-system-url": {
       "label": "AI-systeminformation",
-      "placeholder": "https://www.ai-system.se"
+      "placeholder": "www.ai-system.se"
     },
     "ai-system-type": {
       "label": "Typ av AI-system",
