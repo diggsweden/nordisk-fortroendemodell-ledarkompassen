@@ -16,7 +16,7 @@ import {
   type RateLimiterAbstract,
   RateLimiterMemory,
   RateLimiterRes,
-  RateLimiterValkey,
+  RateLimiterValkeyGlide,
 } from "rate-limiter-flexible";
 import { routing } from "./i18n/routing";
 
@@ -52,7 +52,7 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
       credentials,
     });
 
-    return new RateLimiterValkey({
+    return new RateLimiterValkeyGlide({
       storeClient: valkeyClient,
       keyPrefix: "ai-forms-rl",
       points: RATE_LIMIT_POINTS,
@@ -124,6 +124,7 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
 const handleI18nRouting = createMiddleware(routing);
 
+// TODO: Could kill all incoming requests outside of our expected visitors using the 'client-country' request header that Upsun sets.
 export default async function proxy(request: NextRequest) {
   // Only rate limit:
   // 1. API routes (/api/*)
