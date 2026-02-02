@@ -69,16 +69,17 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
 const rateLimiter = await createRateLimiter();
 
 async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
-  const ua = userAgent(request);
-  if (!ua.browser.name) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   // Get client identifier
   const clientIp = request.headers.get("x-client-ip");
 
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
+
+  // If a non-standard user-agent is used, (politely) tell the requester to fuck off.
+  const ua = userAgent(request);
+  if (!ua.browser.name) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   // Skip rate limiting if not configured
   if (!rateLimiter) {
