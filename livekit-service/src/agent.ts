@@ -621,11 +621,12 @@ export default defineAgent({
     proc.userData.vad = await silero.VAD.load();
   },
   entry: async (ctx: JobContext) => {
+    console.log(`${LOG_PREFIX} Agent entry - initializing voice pipeline`);
+
     if (!FORMSURF_API_URL) {
       throw new Error("FORMSURF_API_URL is not set");
     }
 
-    console.log(`${LOG_PREFIX} Agent entry - initializing voice pipeline`);
     console.log(`${LOG_PREFIX} Formsurf API URL: ${FORMSURF_API_URL}`);
 
     // Connect to room first (required for waitForParticipant)
