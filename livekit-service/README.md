@@ -174,10 +174,6 @@ upsun variable:create --name LIVEKIT_API_SECRET --value "your-secret" --sensitiv
 # Model provider keys
 upsun variable:create --name OPENAI_API_KEY --value "sk-..." --sensitive true
 upsun variable:create --name ELEVEN_API_KEY --value "..." --sensitive true
-
-# Formsurf API connection (internal, no token needed)
-# Get the internal URL: upsun relationships -A livekit-agent
-upsun variable:create --name FORMSURF_API_URL --value "http://..."
 ```
 
 ### Deploying Updates
