@@ -120,8 +120,6 @@ function AgentChatInput({
       )}
     >
       <textarea
-        // biome-ignore lint/a11y/noAutofocus: we want to focus the input when the chat is opened
-        autoFocus
         ref={inputRef}
         value={message}
         disabled={!chatOpen || isSending}
