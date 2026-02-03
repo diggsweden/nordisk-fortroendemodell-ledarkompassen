@@ -1,0 +1,131 @@
+"use client";
+
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import Image from "next/image";
+
+type TabId = "ask" | "highlight" | "fill-in" | "upload";
+
+type InfoDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
+  const [activeTab, setActiveTab] = useState<TabId>("ask");
+  const t = useTranslations("home.dialog");
+
+  const tabs: { id: TabId; labelKey: string }[] = [
+    { id: "ask", labelKey: "tabAsk" },
+    { id: "highlight", labelKey: "tabHighlight" },
+    { id: "fill-in", labelKey: "tabFillIn" },
+    { id: "upload", labelKey: "tabUpload" },
+  ];
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 w-full min-h-[500px]">
+          <div className="flex flex-col items-start justify-start gap-4 p-6">
+            <DialogTitle className="text-xl font-medium font-heading">
+              {t("title")}
+            </DialogTitle>
+            <p className="text-sm text-muted-foreground">{t("description")}</p>
+            <div className="flex flex-row md:flex-col items-start justify-start gap-2 w-full">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`text-sm text-left sm:w-full rounded-md px-4 py-2 transition-colors ${
+                    activeTab === tab.id ? "bg-muted" : "hover:bg-muted"
+                  }`}
+                >
+                  {t(tab.labelKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col items-start justify-start gap-4 bg-muted p-6 pt-10 rounded-r-lg">
+            {activeTab === "ask" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={t("ask.image")}
+                    alt={t("ask.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("ask.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("ask.description")}
+                </p>
+              </>
+            )}
+            {activeTab === "highlight" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={t("highlight.image")}
+                    alt={t("highlight.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("highlight.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("highlight.description")}
+                </p>
+              </>
+            )}
+            {activeTab === "fill-in" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={t("fillIn.image")}
+                    alt={t("fillIn.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("fillIn.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("fillIn.description")}
+                </p>
+              </>
+            )}
+            {activeTab === "upload" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={t("upload.image")}
+                    alt={t("upload.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("upload.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("upload.description")}
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

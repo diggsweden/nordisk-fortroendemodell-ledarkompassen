@@ -67,7 +67,7 @@ const selectVariants = cva(
       variant: "default",
       size: "default",
     },
-  },
+  }
 );
 
 /**
@@ -168,7 +168,7 @@ function TrackDeviceSelect({
 
   const filteredDevices = useMemo(
     () => devices.filter((d) => d.deviceId !== ""),
-    [devices],
+    [devices]
   );
 
   if (filteredDevices.length < 2) {
@@ -289,7 +289,7 @@ export function AgentTrackControl({
       className={cn(
         "flex items-center gap-0 rounded-md",
         variant === "outline" && "shadow-xs [&_button]:shadow-none",
-        className,
+        className
       )}
     >
       <AgentTrackToggle

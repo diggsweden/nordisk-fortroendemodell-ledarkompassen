@@ -110,16 +110,67 @@
       "acceptTerms": "Du måste acceptera villkoren"
     }
   },
-  "navigation": {
-    "availableForms": "Tillgängliga formulär"
-  },
   "localeSwitcher": {
     "label": "Byt språk",
     "locale": "{locale, select, en {English} sv {Svenska} other {Okänt}}"
   },
   "home": {
-    "title": "AI-assisterade formulär",
-    "description": "Bygg intelligenta formulär med AI-vägledning i realtid"
+    "badge": "BETA",
+    "title": "Förtroendemodell för AI-system",
+    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodell stöds främst verifiering med självskattning och analys.",
+    "howAiAssistantWorks": "Så fungerar AI-assistenten",
+    "startSelfAssessment": "Starta självskattningen",
+    "developedBy": "Modellen är framtagen av",
+    "diggName": "Svenska Digg, Myndigheten för digital förvaltning",
+    "digdirName": "Norska Digdir, Digitaliseringsdirektoratet",
+    "dvvName": "Finska DVV, Myndigheten för digitalisering och befolkningsdata.",
+    "fundedBy": "* Betaversionen är framtagen i ett projekt finansierat av Nordiska ministerrådet.",
+    "cards": {
+      "competence": {
+        "title": "Finns tillräcklig kompetens för AI?",
+        "description": "Bedöm förmågan att utveckla, upphandla och använda AI-tjänster samt identifiera eventuella kompetensgap."
+      },
+      "ethics": {
+        "title": "Används AI på ett etiskt och ansvarsfullt sätt?",
+        "description": "Identifiera brister och risker i AI-systemens etiska och ansvarsfulla användning samt få underlag för åtgärder."
+      },
+      "governance": {
+        "title": "Är ansvar och styrning tydligt definierade?",
+        "description": "Klargör roller, ansvar och styrningsstrukturer för AI-tjänster och relaterade beslut."
+      },
+      "transparency": {
+        "title": "Finns tillräcklig transparens kring AI-systemet?",
+        "description": "Öka transparensen och säkerställa tillgång till relevant information om AI-systemet och ansvarig organisation."
+      }
+    },
+    "dialog": {
+      "title": "Så fungerar AI-assistenten",
+      "description": "Självskattningen stöds av en AI-assistent som förklarar begrepp, ger vägledning och kan föreslå svar utifrån en uppladdad systembeskrivning, med möjlighet till röststyrning.",
+      "tabAsk": "Ställ frågor",
+      "tabHighlight": "Markera fält",
+      "tabFillIn": "Låt AI fylla i",
+      "tabUpload": "Ladda upp fil",
+      "ask": {
+        "image": "/ask.jpg",
+        "title": "Ställ förtydligande frågor",
+        "description": "Ställ förtydligande frågor till vår tränade AI-assistent. AI:n kan söka i kunskapsbasen för att ge relevanta svar och hjälpa dig förstå komplexa begrepp i självskattningen."
+      },
+      "highlight": {
+        "image": "/highlight.jpg",
+        "title": "Markera fält",
+        "description": "Låt AI:n markera relevanta fält i formuläret för att vägleda din uppmärksamhet. AI:n kan visuellt indikera vilka fält som är relaterade till din fråga eller behöver ditt fokus."
+      },
+      "fillIn": {
+        "image": "/suggestions.jpg",
+        "title": "Låt AI fylla i fält",
+        "description": "Klistra in text som beskriver ditt AI-system och låt AI:n analysera innehållet för att automatiskt fylla i relevanta formulärfält. Du kan granska och justera förslagen innan du accepterar dem."
+      },
+      "upload": {
+        "image": "/upload.jpg",
+        "title": "Ladda upp fil",
+        "description": "Ladda upp ett dokument som beskriver ditt AI-system (PDF, Word eller textfil) och låt AI:n extrahera relevant information för att automatiskt fylla i formulärfälten."
+      }
+    }
   },
   "voiceMode": {
     "endCall": "AVSLUTA SAMTAL",
