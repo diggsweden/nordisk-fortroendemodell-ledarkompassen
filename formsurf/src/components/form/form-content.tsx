@@ -45,13 +45,14 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction],
+    [form, runAction]
   );
 
   return (
     <form
       ref={formRef}
       onSubmit={doSubmit}
+      name="fortroendemodellen"
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       {fieldConfigs.map((config) => (
