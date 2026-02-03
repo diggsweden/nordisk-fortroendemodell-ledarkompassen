@@ -184,7 +184,7 @@
     transition: margin-right 300ms ease-in-out;
   }
 
-  [data-slot="form-layout"][data-chat-open="true"] {
+  [data-slot="form-layout"]:has(aside[data-open="true"]) {
     margin-right: var(--chat-drawer-width);
   }
 

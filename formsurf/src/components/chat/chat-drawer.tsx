@@ -69,6 +69,14 @@ type ChatDrawerProps = {
   description?: string;
 };
 
+const chatDrawerClasses = [
+  "bg-chat-background fixed z-50 flex flex-col border shadow-lg",
+  "inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-xl border-t",
+  "lg:top-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l",
+  "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out",
+  "data-[open=true]:translate-y-0 data-[open=true]:lg:translate-x-0 data-[open=false]:translate-y-full data-[open=false]:lg:translate-y-0 data-[open=false]:lg:translate-x-full",
+].join(" ");
+
 export function ChatDrawer({
   title,
   description = "AI assistant to help you fill out the form",
@@ -108,13 +116,7 @@ export function ChatDrawer({
         aria-label={title}
         aria-hidden={!isOpen}
         data-open={isOpen}
-        className={`
-          bg-chat-background fixed z-50 flex flex-col border shadow-lg
-          inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-xl border-t
-          lg:top-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-(--chat-drawer-width) lg:rounded-none lg:border-t-0 lg:border-l
-          motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out
-          data-[open=true]:translate-y-0 data-[open=true]:lg:translate-x-0 data-[open=false]:translate-y-full data-[open=false]:lg:translate-y-0 data-[open=false]:lg:translate-x-full
-        `}
+        className={chatDrawerClasses}
         inert={!isOpen || undefined}
       >
         {/* Header */}

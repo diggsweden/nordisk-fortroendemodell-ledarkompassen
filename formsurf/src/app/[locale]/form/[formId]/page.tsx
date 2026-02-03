@@ -16,7 +16,6 @@ import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
-import { FormLayout } from "@/components/form/form-layout";
 import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
@@ -98,7 +97,10 @@ export default async function FormPage({ params }: Props) {
         formId={form.id}
       >
         <ChatDrawerProvider>
-          <FormLayout className="px-4 py-12 lg:px-8 bg-form-background">
+          <main
+            data-slot="form-layout"
+            className="px-4 py-12 lg:px-8 bg-form-background grow"
+          >
             {/* Form section - scrollable */}
             <div className="mx-auto max-w-4xl">
               {/* Header */}
@@ -117,23 +119,22 @@ export default async function FormPage({ params }: Props) {
                 fieldConfigs={fieldConfigs}
                 submitLabel={submitLabel}
               />
+              {/* Chat drawer with floating button */}
+              <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
+                <ChatProvider
+                  formId={formId}
+                  locale={locale}
+                  suggestions={getFormSuggestions(form, locale)}
+                >
+                  <ChatDrawer
+                    title={chatTitle}
+                    closeLabel={chatCloseLabel}
+                    description={chatDescription}
+                  />
+                </ChatProvider>
+              </Suspense>
             </div>
-          </FormLayout>
-
-          {/* Chat drawer with floating button */}
-          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
-            <ChatProvider
-              formId={formId}
-              locale={locale}
-              suggestions={getFormSuggestions(form, locale)}
-            >
-              <ChatDrawer
-                title={chatTitle}
-                closeLabel={chatCloseLabel}
-                description={chatDescription}
-              />
-            </ChatProvider>
-          </Suspense>
+          </main>
         </ChatDrawerProvider>
       </FormContextProviders>
     </>
