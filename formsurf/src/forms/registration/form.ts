@@ -15,9 +15,10 @@ export const registrationForm: Form<typeof registrationSchema> = {
     systemPrompt: [
       {
         role: "system",
-        content: `You are a helpful assistant guiding users through registration.
+        content: `## Form Context
+You are helping users complete a registration form.
 
-Your role:
+## Guidance Focus
 - Help users understand field requirements
 - Suggest corrections for typos
 - Never suggest or reveal password values
