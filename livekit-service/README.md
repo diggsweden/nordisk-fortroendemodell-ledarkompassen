@@ -15,13 +15,13 @@ Based on the [LiveKit Agents Starter](https://github.com/livekit-examples/agent-
 
 ## Model Configuration
 
-| Component | Provider   | Model             | Plugin                              |
-| --------- | ---------- | ----------------- | ----------------------------------- |
-| **STT**   | OpenAI     | gpt-4o-transcribe | `@livekit/agents-plugin-openai`     |
-| **LLM**   | OpenAI     | gpt-5.2           | `@livekit/agents-plugin-openai`     |
-| **TTS**   | ElevenLabs | eleven_flash_v2_5 | `@livekit/agents-plugin-elevenlabs` |
+| Component | Provider   | Default Model     | Env Variable         | Plugin                              |
+| --------- | ---------- | ----------------- | -------------------- | ----------------------------------- |
+| **STT**   | OpenAI     | whisper-1         | `STT_MODEL`          | `@livekit/agents-plugin-openai`     |
+| **LLM**   | OpenAI     | gpt-4o-mini       | `LLM_FALLBACK_MODEL` | `@livekit/agents-plugin-openai`     |
+| **TTS**   | ElevenLabs | eleven_flash_v2_5 | `TTS_MODEL`          | `@livekit/agents-plugin-elevenlabs` |
 
-You can swap providers by modifying `src/agent.ts`. See [available plugins](https://docs.livekit.io/agents/models/#plugins).
+Models can be configured via environment variables without code changes. You can also swap providers by modifying `src/agent.ts`. See [available plugins](https://docs.livekit.io/agents/models/#plugins).
 
 This starter app is compatible with any [custom web/mobile frontend](https://docs.livekit.io/agents/start/frontend/) or [SIP-based telephony](https://docs.livekit.io/agents/start/telephony/).
 

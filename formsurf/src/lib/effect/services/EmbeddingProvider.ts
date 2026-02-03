@@ -4,15 +4,15 @@
  * INTERNAL MODULE - Provided to ChromaService via Layer.provide.
  *
  * This module abstracts the embedding function used by ChromaDB, allowing
- * different embedding providers to be swapped (OpenAI, Cohere, local models).
+ * different embedding providers to be swapped (OpenAI, Mistral, Cohere, local models).
  *
  * Configuration is read from environment variables using Effect's Config module:
  *
- * - OPENAI_API_KEY (required) - API key for OpenAI
- * - EMBEDDING_MODEL (optional) - Model name, defaults to text-embedding-3-small
+ * - MISTRAL_API_KEY (required) - API key for Mistral
+ * - EMBEDDING_MODEL (optional) - Model name, defaults to mistral-embed
  */
 
-import { OpenAIEmbeddingFunction } from "@chroma-core/openai";
+import { Mistral } from "@mistralai/mistralai";
 import type { EmbeddingFunction } from "chromadb";
 import { Config, Context, Effect, Layer, Redacted } from "effect";
 
@@ -35,42 +35,67 @@ export class EmbeddingProvider extends Context.Tag("EmbeddingProvider")<
 >() {}
 
 // =============================================================================
-// OpenAI Embedding Layer
+// Mistral Embedding Function
 // =============================================================================
 
 /**
- * Layer that creates an OpenAI embedding function from Effect Config.
+ * Custom embedding function for ChromaDB using Mistral's embedding API.
+ */
+class MistralEmbeddingFunction implements EmbeddingFunction {
+  private client: Mistral;
+  private modelName: string;
+
+  constructor(apiKey: string, modelName: string) {
+    this.client = new Mistral({ apiKey });
+    this.modelName = modelName;
+  }
+
+  async generate(texts: string[]): Promise<number[][]> {
+    const response = await this.client.embeddings.create({
+      model: this.modelName,
+      inputs: texts,
+    });
+
+    return response.data
+      .map((d) => d.embedding)
+      .filter((embedding): embedding is number[] => embedding !== undefined);
+  }
+}
+
+// =============================================================================
+// Mistral Embedding Layer
+// =============================================================================
+
+/**
+ * Layer that creates a Mistral embedding function from Effect Config.
  *
  * Reads configuration from environment variables:
- * - OPENAI_API_KEY (required, redacted in logs)
- * - EMBEDDING_MODEL (optional, defaults to text-embedding-3-small)
+ * - MISTRAL_API_KEY (required, redacted in logs)
+ * - EMBEDDING_MODEL (optional, defaults to mistral-embed)
  *
  * @example Usage in layer composition
  * ```typescript
  * const ChromaServiceLayer = ChromaServiceLive.pipe(
- *   Layer.provide(OpenAiEmbeddingLayer)
+ *   Layer.provide(MistralEmbeddingLayer)
  * );
  * ```
  *
  * @remarks
- * ConfigError is surfaced at this layer boundary if OPENAI_API_KEY is missing.
+ * ConfigError is surfaced at this layer boundary if MISTRAL_API_KEY is missing.
  * This keeps configuration concerns separate from ChromaService logic.
  */
-export const OpenAiEmbeddingLayer = Layer.effect(
+export const MistralEmbeddingLayer = Layer.effect(
   EmbeddingProvider,
   Effect.gen(function* () {
     // Read required API key (redacted in logs for security)
-    const apiKey = yield* Config.redacted("OPENAI_API_KEY");
+    const apiKey = yield* Config.redacted("MISTRAL_API_KEY");
 
     // Read optional model name with default
     const modelName = yield* Config.string("EMBEDDING_MODEL").pipe(
-      Config.withDefault("text-embedding-3-small"),
+      Config.withDefault("mistral-embed"),
     );
 
     // Create and return the configured embedding function
-    return new OpenAIEmbeddingFunction({
-      modelName,
-      apiKey: Redacted.value(apiKey),
-    });
+    return new MistralEmbeddingFunction(Redacted.value(apiKey), modelName);
   }),
 );

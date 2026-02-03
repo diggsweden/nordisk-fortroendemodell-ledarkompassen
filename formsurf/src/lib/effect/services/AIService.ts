@@ -7,8 +7,13 @@
  * - Do NOT import in React components or client-side code
  *
  * Dependencies:
- * - OpenAiProvider: Configured AI provider instance
+ * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
+ * - AIProviderConfig: Provider configuration (provider name, model ID)
  * - ToolRegistry: Available tools for AI interactions
+ *
+ * Configuration is read from environment variables:
+ * - AI_PROVIDER: "mistral" | "openai" (defaults to "mistral")
+ * - AI_MODEL_ID: Model ID (defaults based on provider)
  *
  * Configuration errors are handled at the provider layer boundary, not here.
  * Tool filtering is delegated to ToolRegistry.
@@ -18,7 +23,11 @@ import { smoothStream, streamText } from "ai";
 import { Effect } from "effect";
 
 import { AIError } from "../errors";
-import { OpenAiProvider, OpenAiProviderLayer } from "./OpenAiProvider";
+import {
+  AIProvider,
+  AIProviderConfig,
+  AIProviderFullLayer,
+} from "./AIProviderConfig";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type { StreamTextParams } from "./types";
 
@@ -33,7 +42,8 @@ import type { StreamTextParams } from "./types";
  * Tools are automatically filtered based on form's aiConfiguration.
  *
  * Dependencies:
- * - OpenAiProvider: For the configured AI provider instance
+ * - AIProvider: For the configured AI provider instance (Mistral or OpenAI)
+ * - AIProviderConfig: For provider configuration values
  * - ToolRegistry: For available tools and filtering
  *
  * @example
@@ -48,10 +58,11 @@ import type { StreamTextParams } from "./types";
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
   accessors: true,
-  dependencies: [OpenAiProviderLayer, ToolRegistryLayer],
+  dependencies: [AIProviderFullLayer, ToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
-    const provider = yield* OpenAiProvider;
+    const provider = yield* AIProvider;
+    const config = yield* AIProviderConfig;
     const registry = yield* ToolRegistry;
 
     return {
@@ -72,8 +83,8 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             const tools = registry.tools;
 
             return streamText({
-              // Use provider with model ID (defaults to gpt-4o-mini)
-              model: provider(params.modelId ?? "gpt-4o-mini"),
+              // Use provider with model ID from config (can be overridden per-request)
+              model: provider(params.modelId ?? config.modelId),
               system: params.systemPrompt,
               messages: params.messages,
               activeTools,
@@ -87,7 +98,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               cause,
               message:
                 cause instanceof Error ? cause.message : "AI streaming failed",
-              provider: "openai",
+              provider: config.providerName,
             }),
         }),
     };
