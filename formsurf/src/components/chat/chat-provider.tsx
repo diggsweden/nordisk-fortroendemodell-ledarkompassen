@@ -42,6 +42,21 @@ type ChatProviderProps = {
   suggestions?: string[];
 };
 
+function addExtraBodyFields(
+  requestOptions: ChatRequestOptions,
+  formId: string,
+  locale: string,
+  fieldState: Record<string, FieldState>,
+) {
+  const body: Record<string, unknown> =
+    (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+  requestOptions.body = requestOptions.body ?? {};
+  body.formId = formId;
+  body.locale = locale;
+  body.fieldState = fieldState;
+  return body;
+}
+
 /**
  * Provider that wraps useChat() and exposes chat functionality via context.
  *
@@ -77,68 +92,100 @@ export function ChatProvider({
     return fieldState;
   }, [fieldHandlers, getValues]);
 
-  const { addToolOutput, sendMessage, ...chat } = useChat<FormSurfUIMessage>({
-    transport: chatTransport,
-    async onToolCall({ toolCall }) {
-      // Skip dynamic tools
-      if (toolCall.dynamic) {
-        return;
-      }
+  const { addToolOutput, sendMessage, regenerate, resumeStream, ...chat } =
+    useChat<FormSurfUIMessage>({
+      transport: chatTransport,
+      async onToolCall({ toolCall }) {
+        // Skip dynamic tools
+        if (toolCall.dynamic) {
+          return;
+        }
 
-      const executor = getClientToolExecutor(toolCall.toolName);
-      if (!executor) {
-        return;
-      }
+        const executor = getClientToolExecutor(toolCall.toolName);
+        if (!executor) {
+          return;
+        }
 
-      try {
-        // Get the executor from the registry and bind it with field handlers
-        const boundExecutor = executor({
-          getHandler: fieldHandlers.getHandler,
-          getAllFieldIds: fieldHandlers.getAllFieldIds,
-        });
+        try {
+          // Get the executor from the registry and bind it with field handlers
+          const boundExecutor = executor({
+            getHandler: fieldHandlers.getHandler,
+            getAllFieldIds: fieldHandlers.getAllFieldIds,
+          });
 
-        // Execute and get the output
-        const output = boundExecutor(toolCall.input as never);
+          // Execute and get the output
+          const output = boundExecutor(toolCall.input as never);
 
-        void addToolOutput({
-          tool: toolCall.toolName,
-          toolCallId: toolCall.toolCallId,
-          state: "output-available" as const,
-          output,
-        });
-      } catch (error) {
-        // Unexpected failure - tool couldn't execute at all
-        void addToolOutput({
-          tool: toolCall.toolName,
-          toolCallId: toolCall.toolCallId,
-          state: "output-error" as const,
-          errorText: String(error),
-        });
-      }
-    },
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
-  });
+          void addToolOutput({
+            tool: toolCall.toolName,
+            toolCallId: toolCall.toolCallId,
+            state: "output-available" as const,
+            output,
+          });
+        } catch (error) {
+          // Unexpected failure - tool couldn't execute at all
+          void addToolOutput({
+            tool: toolCall.toolName,
+            toolCallId: toolCall.toolCallId,
+            state: "output-error" as const,
+            errorText: String(error),
+          });
+        }
+      },
+      sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    });
 
   const sendMessageBound = useCallback(
     (...args: Parameters<typeof sendMessage>) => {
       const [message, options] = args;
       const requestOptions: ChatRequestOptions = options ?? {};
-      const body: Record<string, unknown> =
-        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-      requestOptions.body = requestOptions.body ?? {};
-      body.formId = formId;
-      body.locale = locale;
-      body.fieldState = getFieldState();
-      requestOptions.body = body;
+      requestOptions.body = addExtraBodyFields(
+        requestOptions,
+        formId,
+        locale,
+        getFieldState(),
+      );
       return sendMessage(message, requestOptions);
     },
     [sendMessage, getFieldState, formId, locale],
+  );
+
+  const regenerateBound = useCallback(
+    (...args: Parameters<typeof regenerate>) => {
+      const [options] = args;
+      const requestOptions = options ?? {};
+      requestOptions.body = addExtraBodyFields(
+        requestOptions,
+        formId,
+        locale,
+        getFieldState(),
+      );
+      return regenerate(requestOptions);
+    },
+    [regenerate, getFieldState, formId, locale],
+  );
+
+  const resumeStreamBound = useCallback(
+    (...args: Parameters<typeof resumeStream>) => {
+      const [options] = args;
+      const requestOptions = options ?? {};
+      requestOptions.body = addExtraBodyFields(
+        requestOptions,
+        formId,
+        locale,
+        getFieldState(),
+      );
+      return resumeStream(requestOptions);
+    },
+    [resumeStream, getFieldState, formId, locale],
   );
 
   const value: ChatContextValue = {
     ...chat,
     addToolOutput,
     sendMessage: sendMessageBound,
+    regenerate: regenerateBound,
+    resumeStream: resumeStreamBound,
     suggestions,
   };
 
