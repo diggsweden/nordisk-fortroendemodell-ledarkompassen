@@ -391,26 +391,26 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             };
           }
 
-          // Try to get existing collection
-          const existingCollection = yield* Effect.tryPromise({
-            try: () =>
-              client.getCollection({
-                name: collectionName,
-                embeddingFunction,
-              }),
-            catch: () => null,
+          // Check if collection exists using listCollections (no embedding function needed)
+          const collections = yield* Effect.tryPromise({
+            try: () => client.listCollections(),
+            catch: (cause) =>
+              new ChromaConnectionError({ url: "ChromaDB", cause }),
           });
+          const existingCollectionInfo = collections.find(
+            (c) => c.name === collectionName,
+          );
 
           // Check if we need full reindex (no collection or provider changed)
-          const existingProvider = existingCollection?.metadata?.provider as
+          const existingProvider = existingCollectionInfo?.metadata?.provider as
             | string
             | undefined;
           const needsFullReindex =
-            !existingCollection || existingProvider !== providerName;
+            !existingCollectionInfo || existingProvider !== providerName;
 
           if (needsFullReindex) {
             // Delete existing collection if it exists
-            if (existingCollection) {
+            if (existingCollectionInfo) {
               yield* Effect.tryPromise({
                 try: () => client.deleteCollection({ name: collectionName }),
                 catch: () => undefined,
@@ -458,7 +458,16 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           }
 
           // Incremental update: same provider, check content hashes
-          const collection = existingCollection;
+          // Now we need the actual collection with embedding function
+          const collection = yield* Effect.tryPromise({
+            try: () =>
+              client.getCollection({
+                name: collectionName,
+                embeddingFunction,
+              }),
+            catch: (cause) =>
+              new ChromaConnectionError({ url: "ChromaDB", cause }),
+          });
 
           // Get existing chunks to check content hashes
           const existingChunks = yield* Effect.tryPromise({
