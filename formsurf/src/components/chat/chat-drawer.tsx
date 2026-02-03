@@ -88,7 +88,9 @@ export function ChatDrawer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    const textarea = document.querySelector('[data-slot="input-group-control"]');
+    const textarea = document.querySelector(
+      '[data-slot="input-group-control"]',
+    );
     if (textarea instanceof HTMLTextAreaElement) {
       textareaRef.current = textarea;
     }
@@ -97,8 +99,7 @@ export function ChatDrawer({
   useEffect(() => {
     if (isOpen) {
       textareaRef.current?.focus();
-    }
-    else {
+    } else {
       fabRef.current?.focus();
     }
   }, [isOpen]);
