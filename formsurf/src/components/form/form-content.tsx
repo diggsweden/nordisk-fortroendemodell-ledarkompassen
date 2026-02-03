@@ -9,9 +9,9 @@
 
 import React, { type FormEventHandler, useCallback } from "react";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
+import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState } from "./form-context-providers";
-import { Button } from "../ui/button";
 
 type FormContentProps = {
   fieldConfigs: ResolvedFieldConfig[];
@@ -45,7 +45,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction]
+    [form, runAction],
   );
 
   return (

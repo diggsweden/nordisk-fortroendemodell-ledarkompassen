@@ -16,7 +16,7 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
 
   // Get forms that support the current locale
   const forms = getForms().filter((form) =>
-    getFormLocales(form).includes(locale)
+    getFormLocales(form).includes(locale),
   );
 
   // If no forms available for this locale, don't render anything
@@ -32,7 +32,7 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
         id: form.id,
         name: formT(form.nameKey),
       };
-    })
+    }),
   );
 
   return (

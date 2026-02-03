@@ -29,7 +29,7 @@ type SuggestionUIProps = {
 function formatValue(
   value: FieldValue,
   booleanYes: string,
-  booleanNo: string
+  booleanNo: string,
 ): string {
   if (Array.isArray(value)) {
     return value.join(", ");
@@ -90,7 +90,7 @@ export function SuggestionUI({
   const suggestedDisplay = formatValue(
     suggestion.suggestedValue,
     tCommon("yes"),
-    tCommon("no")
+    tCommon("no"),
   );
 
   return (
