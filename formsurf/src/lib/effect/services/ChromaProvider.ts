@@ -13,11 +13,10 @@
  * - CHROMA_AUTH_TOKEN (optional) - Bearer token for authentication
  */
 
-import type { EmbeddingFunction } from "chromadb";
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
-import { EmbeddingProvider, OpenAiEmbeddingLayer } from "./EmbeddingProvider";
+import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 
 // =============================================================================
 // Configuration
@@ -38,12 +37,12 @@ const ChromaConfig = Config.all({
  * Service providing configured ChromaDB client and embedding function.
  *
  * Dependencies:
- * - EmbeddingProvider: For vector embeddings (OpenAI, Cohere, etc.)
+ * - EmbeddingProvider: For vector embeddings (selected by AI_PROVIDER)
  */
 export class ChromaProvider extends Effect.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [OpenAiEmbeddingLayer],
+    dependencies: [EmbeddingProviderLayer],
     effect: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;
@@ -58,7 +57,7 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
           : undefined;
 
       // Dependency injection: get embedding function from context
-      const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
+      const embeddingFunction = yield* EmbeddingProvider;
 
       // Initialize client
       const client = new ChromaClient({

@@ -298,10 +298,17 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
 
           const collectionName = getKnowledgeCollection(formId);
 
-          // Get or create collection
+          // Delete existing collection (ignore error if it doesn't exist)
+          // This handles embedding dimension changes between providers
+          yield* Effect.tryPromise({
+            try: () => client.deleteCollection({ name: collectionName }),
+            catch: () => undefined,
+          }).pipe(Effect.ignore);
+
+          // Create fresh collection
           const collection = yield* Effect.tryPromise({
             try: () =>
-              client.getOrCreateCollection({
+              client.createCollection({
                 name: collectionName,
                 embeddingFunction,
               }),
@@ -337,19 +344,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               });
             }
 
-            // Delete existing chunks for this source file (orphan cleanup)
-            yield* Effect.tryPromise({
-              try: () =>
-                collection.delete({ where: { filename: file.filename } }),
-              catch: (cause) =>
-                new ChromaIngestError({
-                  collection: collectionName,
-                  documentCount: chunks.length,
-                  cause,
-                }),
-            });
-
-            // Add new chunks
+            // Add chunks
             yield* Effect.tryPromise({
               try: () => collection.add({ ids, documents, metadatas }),
               catch: (cause) =>

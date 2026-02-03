@@ -24,7 +24,9 @@ export const TOOL_ID = "searchKnowledge" as const;
  * Input schema for knowledge search.
  */
 export const inputSchema = z.object({
-  query: z.string().describe("Search query for the knowledge base"),
+  query: z
+    .string()
+    .describe("Search query for the RAG knowledge base (ChromaDB) in English"),
 });
 
 // =============================================================================

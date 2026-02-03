@@ -41,7 +41,7 @@
       "tooManyFiles": "För många filer. Några lades inte till."
     },
     "sources": {
-      "usedSources": "Använde {count} källor"
+      "usedSources": "Använde {count, plural, =1 {1 källa} other {# källor}}"
     },
     "reasoning": {
       "thinking": "Tänker...",
