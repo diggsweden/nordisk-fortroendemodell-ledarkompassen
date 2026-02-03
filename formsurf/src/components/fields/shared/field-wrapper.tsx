@@ -63,7 +63,7 @@ function buildDescribedBy(
   suggestionId: string | undefined,
   hasDescription: boolean,
   hasError: boolean,
-  hasSuggestion: boolean,
+  hasSuggestion: boolean
 ): string | undefined {
   const parts = [
     hasDescription ? descriptionId : null,
@@ -75,7 +75,7 @@ function buildDescribedBy(
 
 // Highlight ring classes
 const highlightClasses =
-  "outline-2 outline-blue-500 dark:outline-zinc-950 outline-offset-4";
+  "outline-2 outline-digg-green dark:outline-zinc-950 p-4 rounded-md";
 
 /**
  * Shared field wrapper component.
@@ -104,7 +104,7 @@ export function FieldWrapper({
     suggestionId,
     hasDescription,
     hasError,
-    !!hasPendingSuggestion,
+    !!hasPendingSuggestion
   );
 
   // Fieldset variant for radio groups
@@ -113,11 +113,11 @@ export function FieldWrapper({
       <fieldset
         className={cn(
           "space-y-3 rounded-md",
-          isHighlighted && highlightClasses,
+          isHighlighted && highlightClasses
         )}
         aria-describedby={describedBy}
       >
-        <legend className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
+        <legend className="text-sm font-medium text-brown-800 dark:text-zinc-50">
           {config.label}
           {config.required && (
             <span className="text-red-500 ml-1" aria-hidden="true">
@@ -162,7 +162,7 @@ export function FieldWrapper({
       <div
         className={cn(
           "space-y-2 rounded-md",
-          isHighlighted && highlightClasses,
+          isHighlighted && highlightClasses
         )}
       >
         <div className="flex items-start gap-3">
@@ -256,7 +256,7 @@ export function getAriaProps(
   ids: FieldIds,
   config: ResolvedFieldConfig,
   hasError: boolean,
-  hasSuggestion: boolean = false,
+  hasSuggestion: boolean = false
 ) {
   const hasDescription = !!config.description;
   const suggestionId = `${ids.inputId}-suggestion`;
@@ -266,7 +266,7 @@ export function getAriaProps(
     suggestionId,
     hasDescription,
     hasError,
-    hasSuggestion,
+    hasSuggestion
   );
 
   return {

@@ -37,7 +37,7 @@ export async function generateStaticParams() {
     getFormLocales(form).map((locale) => ({
       formId: form.id,
       locale,
-    })),
+    }))
   );
 }
 
@@ -100,15 +100,15 @@ export default async function FormPage({ params }: Props) {
         <ChatDrawerProvider>
           <FormLayout>
             {/* Form section - scrollable */}
-            <main className="px-4 py-12 lg:px-8">
-              <div className="mx-auto max-w-xl">
+            <main className="px-4 py-12 lg:px-8 bg-form-background">
+              <div className="mx-auto max-w-4xl">
                 {/* Header */}
                 <header className="mb-8">
-                  <h1 className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
+                  <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
                     {formTitle}
                   </h1>
                   {formDescription && (
-                    <p className="mt-2 text-lg text-zinc-600 dark:text-zinc-400">
+                    <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
                       {formDescription}
                     </p>
                   )}

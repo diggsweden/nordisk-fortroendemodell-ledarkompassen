@@ -95,11 +95,11 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
     response.headers.set("X-RateLimit-Limit", RATE_LIMIT_POINTS.toString());
     response.headers.set(
       "X-RateLimit-Remaining",
-      rateLimiterRes.remainingPoints.toString(),
+      rateLimiterRes.remainingPoints.toString()
     );
     response.headers.set(
       "X-RateLimit-Reset",
-      (Date.now() + rateLimiterRes.msBeforeNext).toString(),
+      (Date.now() + rateLimiterRes.msBeforeNext).toString()
     );
 
     return response;
@@ -118,7 +118,7 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
           "X-RateLimit-Remaining": "0",
           "Retry-After": retryAfter.toString(),
         },
-      },
+      }
     );
   }
 }
@@ -152,6 +152,11 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Match all routes - filtering happens in the proxy function
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Match routes where we need either:
+  // 1) rate limiting (API routes), or
+  // 2) i18n routing (pages).
+  matcher: [
+    "/api/:path*",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)",
+  ],
 };

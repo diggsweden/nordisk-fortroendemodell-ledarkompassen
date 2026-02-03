@@ -29,7 +29,7 @@ type SuggestionUIProps = {
 function formatValue(
   value: FieldValue,
   booleanYes: string,
-  booleanNo: string,
+  booleanNo: string
 ): string {
   if (Array.isArray(value)) {
     return value.join(", ");
@@ -90,7 +90,7 @@ export function SuggestionUI({
   const suggestedDisplay = formatValue(
     suggestion.suggestedValue,
     tCommon("yes"),
-    tCommon("no"),
+    tCommon("no")
   );
 
   return (
@@ -98,12 +98,12 @@ export function SuggestionUI({
       id={id}
       role="alert"
       aria-live="polite"
-      className="rounded-md border border-blue-200 bg-blue-50 p-3 dark:border-blue-800 dark:bg-blue-900/20"
+      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3 dark:border-brown-800 dark:bg-brown-900/20"
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <svg
-            className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600 dark:text-blue-400"
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-brown-600 dark:text-brown-400"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -117,39 +117,39 @@ export function SuggestionUI({
             />
           </svg>
           <div className="flex-1 space-y-1">
-            <p className="text-sm font-medium text-blue-800 dark:text-blue-200">
+            <p className="text-sm font-medium text-brown-800 dark:text-brown-200 pb-2">
               {t("aiSuggests")}{" "}
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
             {suggestion.reasoning && (
-              <p className="text-xs text-blue-700 dark:text-blue-300">
+              <p className="text-sm text-brown-700 dark:text-brown-300 pb-1">
                 {suggestion.reasoning}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             ref={acceptButtonRef}
             type="button"
             onClick={onAccept}
-            className="flex-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:bg-blue-500 dark:hover:bg-blue-600"
+            className="flex-1 rounded-md bg-digg-green px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-digg-green/90 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2 dark:bg-digg-green dark:hover:bg-digg-green/90"
             aria-label={t("acceptAriaLabel")}
           >
             {t("accept")}
-            <span className="ml-1 text-blue-200" aria-hidden="true">
+            <span className="ml-1 text-white" aria-hidden="true">
               ↵
             </span>
           </button>
           <button
             type="button"
             onClick={onReject}
-            className="flex-1 rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-blue-700 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-900/30"
+            className="flex-1 rounded-md border border-brown-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-700 transition-colors hover:bg-brown-100 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2 dark:border-brown-700 dark:bg-transparent dark:text-brown-300 dark:hover:bg-brown-900/30"
             aria-label={t("rejectAriaLabel")}
           >
             {t("reject")}
-            <span className="ml-1 text-blue-400" aria-hidden="true">
+            <span className="ml-1 text-brown-800" aria-hidden="true">
               Esc
             </span>
           </button>

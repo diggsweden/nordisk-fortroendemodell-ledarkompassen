@@ -314,8 +314,8 @@ export const aiRiskAssessmentSchema = z.object({
     ],
   }),
 
-  "system-components": z.array(z.string()).register(formRegistry, {
-    inputType: "checkbox-group",
+  "system-components": z.enum(["yes", "no"]).register(formRegistry, {
+    inputType: "radio",
     labelKey: "fields.system-components.label",
     aiHint: "System components that may influence AI outcomes",
     options: [

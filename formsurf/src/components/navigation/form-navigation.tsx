@@ -16,7 +16,7 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
 
   // Get forms that support the current locale
   const forms = getForms().filter((form) =>
-    getFormLocales(form).includes(locale),
+    getFormLocales(form).includes(locale)
   );
 
   // If no forms available for this locale, don't render anything
@@ -32,7 +32,7 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
         id: form.id,
         name: formT(form.nameKey),
       };
-    }),
+    })
   );
 
   return (
@@ -45,7 +45,7 @@ export async function FormNavigation({ locale }: FormNavigationProps) {
           <li key={id}>
             <Link
               href={`/form/${id}`}
-              className="inline-flex items-center rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              className="inline-flex items-center rounded-md border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-brown-800 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >
               {name}
             </Link>
