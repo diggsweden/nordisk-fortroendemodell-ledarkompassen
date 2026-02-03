@@ -3,8 +3,11 @@
  * with pre-resolved translations.
  */
 
+import { cacheLife } from "next/cache";
 import { z } from "zod";
 
+import { getFormById } from "@/forms";
+import { createFormTranslator } from "@/i18n/translator";
 import { formRegistry, type ResolvedFieldConfig } from "./schemas/types";
 
 // Re-export for convenience
@@ -84,25 +87,10 @@ function extractStringConstraints(field: z.ZodType): {
 }
 
 /**
- * Prepare field configurations from a schema with all translations resolved.
- *
- * This function runs on the server and resolves all translation keys
- * so that client components receive plain strings.
- *
- * @param schema - The Zod object schema
- * @param t - Translator function from createFormTranslator
- * @returns Array of resolved field configurations
- *
- * @example
- * ```typescript
- * // In a Server Component
- * const t = await createFormTranslator(locale, form);
- * const fieldConfigs = prepareFieldConfigs(form.schema, t);
- *
- * return <FormClient fieldConfigs={fieldConfigs} />;
- * ```
+ * Build field configurations from a schema with a translator.
+ * Internal helper - use prepareFieldConfigs for the cached public API.
  */
-export function prepareFieldConfigs(
+function buildFieldConfigs(
   schema: z.ZodObject<z.ZodRawShape>,
   t: TranslatorFn,
 ): ResolvedFieldConfig[] {
@@ -174,6 +162,45 @@ export function prepareFieldConfigs(
   }
 
   return configs;
+}
+
+/**
+ * Prepare field configurations for a form with all translations resolved.
+ *
+ * This function runs on the server and resolves all translation keys
+ * so that client components receive plain strings.
+ *
+ * Results are cached by (formId, locale) using Next.js "use cache" directive.
+ *
+ * @param formId - The form identifier
+ * @param locale - The locale code (e.g., 'en', 'sv')
+ * @returns Promise of resolved field configurations
+ * @throws Error if form not found or doesn't support the locale
+ *
+ * @example
+ * ```typescript
+ * // In a Server Component
+ * const fieldConfigs = await prepareFieldConfigs('user-registration', 'en');
+ *
+ * return <FormClient fieldConfigs={fieldConfigs} />;
+ * ```
+ */
+export async function prepareFieldConfigs(
+  formId: string,
+  locale: string,
+): Promise<ResolvedFieldConfig[]> {
+  "use cache";
+  cacheLife("max");
+
+  const form = getFormById(formId, locale);
+  if (!form) {
+    throw new Error(
+      `Form "${formId}" not found or does not support locale "${locale}"`,
+    );
+  }
+
+  const t = await createFormTranslator(locale, formId);
+  return buildFieldConfigs(form.schema, t);
 }
 
 /**

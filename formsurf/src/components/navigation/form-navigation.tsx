@@ -7,33 +7,33 @@ type FormNavigationProps = {
   locale: string;
 };
 
-/**
- * Server component that displays navigation links to available forms
- * for the current locale.
- */
-export async function FormNavigation({ locale }: FormNavigationProps) {
-  const t = await getTranslations("navigation");
-
-  // Get forms that support the current locale
+async function getFormLinks(
+  locale: string,
+): Promise<{ id: string; name: string }[]> {
   const forms = getForms().filter((form) =>
     getFormLocales(form).includes(locale),
   );
-
-  // If no forms available for this locale, don't render anything
-  if (forms.length === 0) {
-    return null;
-  }
-
-  // Resolve translated names for each form
-  const formLinks = await Promise.all(
+  return Promise.all(
     forms.map(async (form) => {
-      const formT = await createFormTranslator(locale, form);
+      const formT = await createFormTranslator(locale, form.id);
       return {
         id: form.id,
         name: formT(form.nameKey),
       };
     }),
   );
+}
+
+/**
+ * Server component that displays navigation links to available forms
+ * for the current locale.
+ */
+export async function FormNavigation({ locale }: FormNavigationProps) {
+  const formLinks = await getFormLinks(locale);
+  if (formLinks.length === 0) {
+    return null;
+  }
+  const t = await getTranslations("navigation");
 
   return (
     <nav className="flex flex-col items-center gap-4">

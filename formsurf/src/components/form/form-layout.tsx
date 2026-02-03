@@ -13,18 +13,15 @@ import { useChatDrawer } from "@/components/chat/chat-drawer";
 
 type FormLayoutProps = {
   children: ReactNode;
+  className?: string;
 };
 
-export function FormLayout({ children }: FormLayoutProps) {
+export function FormLayout({ children, className }: FormLayoutProps) {
   const { isOpen } = useChatDrawer();
 
   return (
-    <div
-      className="min-h-screen"
-      data-slot="form-layout"
-      data-chat-open={isOpen}
-    >
+    <main data-slot="form-layout" data-chat-open={isOpen} className={className}>
       {children}
-    </div>
+    </main>
   );
 }

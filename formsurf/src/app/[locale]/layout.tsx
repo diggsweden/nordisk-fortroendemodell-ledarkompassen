@@ -52,7 +52,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <body
-        className={`${ubuntu.variable} antialiased bg-background dark:bg-black`}
+        className={`${ubuntu.variable} antialiased bg-background dark:bg-black min-h-screen flex flex-col`}
       >
         <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-md py-5 md:px-10">
           <Link

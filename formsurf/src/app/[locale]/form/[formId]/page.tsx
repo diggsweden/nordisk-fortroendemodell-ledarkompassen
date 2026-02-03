@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   setRequestLocale(locale);
-  const t = await createFormTranslator(locale, form);
+  const t = await createFormTranslator(locale, formId);
 
   return {
     title: t(form.nameKey),
@@ -77,9 +77,9 @@ export default async function FormPage({ params }: Props) {
     notFound();
   }
 
-  // Resolve all translations server-side
-  const t = await createFormTranslator(locale, form);
-  const fieldConfigs = prepareFieldConfigs(form.schema, t);
+  // Resolve all translations server-side (cached by formId + locale)
+  const t = await createFormTranslator(locale, formId);
+  const fieldConfigs = await prepareFieldConfigs(formId, locale);
   const formTitle = t(form.nameKey);
   const formDescription = form.descriptionKey
     ? t(form.descriptionKey)
@@ -98,28 +98,26 @@ export default async function FormPage({ params }: Props) {
         formId={form.id}
       >
         <ChatDrawerProvider>
-          <FormLayout>
+          <FormLayout className="px-4 py-12 lg:px-8 bg-form-background">
             {/* Form section - scrollable */}
-            <main className="px-4 py-12 lg:px-8 bg-form-background">
-              <div className="mx-auto max-w-4xl">
-                {/* Header */}
-                <header className="mb-8">
-                  <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-                    {formTitle}
-                  </h1>
-                  {formDescription && (
-                    <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
-                      {formDescription}
-                    </p>
-                  )}
-                </header>
+            <div className="mx-auto max-w-4xl">
+              {/* Header */}
+              <header className="mb-8">
+                <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
+                  {formTitle}
+                </h1>
+                {formDescription && (
+                  <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
+                    {formDescription}
+                  </p>
+                )}
+              </header>
 
-                <FormContent
-                  fieldConfigs={fieldConfigs}
-                  submitLabel={submitLabel}
-                />
-              </div>
-            </main>
+              <FormContent
+                fieldConfigs={fieldConfigs}
+                submitLabel={submitLabel}
+              />
+            </div>
           </FormLayout>
 
           {/* Chat drawer with floating button */}

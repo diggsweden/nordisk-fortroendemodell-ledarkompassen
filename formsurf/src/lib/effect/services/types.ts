@@ -28,7 +28,7 @@ export type PromptContext = {
   form: Form;
   fieldState: FieldStateRecord;
   currentStep?: number;
-  locale?: string;
+  locale: string;
 };
 
 // =============================================================================
