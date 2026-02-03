@@ -42,6 +42,7 @@ export const searchKnowledgeTool = tool({
         query: input.query,
         maxResults: 3,
         collection: parsedContext.knowledgeCollection,
+        locale: parsedContext.locale,
       });
 
       return {

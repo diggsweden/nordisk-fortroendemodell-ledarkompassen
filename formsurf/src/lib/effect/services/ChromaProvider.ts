@@ -16,6 +16,7 @@
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
+import { AIProviderConfig, AIProviderConfigLayer } from "./AIProviderConfig";
 import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 
 // =============================================================================
@@ -34,18 +35,20 @@ const ChromaConfig = Config.all({
 // =============================================================================
 
 /**
- * Service providing configured ChromaDB client and embedding function.
+ * Service providing configured ChromaDB client, embedding function, and provider name.
  *
  * Dependencies:
  * - EmbeddingProvider: For vector embeddings (selected by AI_PROVIDER)
+ * - AIProviderConfig: For provider name (used in collection metadata)
  */
 export class ChromaProvider extends Effect.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [EmbeddingProviderLayer],
+    dependencies: [EmbeddingProviderLayer, AIProviderConfigLayer],
     effect: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;
+      const { providerName } = yield* AIProviderConfig;
 
       // Build auth config if token is provided
       const auth =
@@ -67,7 +70,7 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
         auth,
       });
 
-      return { client, embeddingFunction };
+      return { client, embeddingFunction, providerName };
     }),
   },
 ) {}

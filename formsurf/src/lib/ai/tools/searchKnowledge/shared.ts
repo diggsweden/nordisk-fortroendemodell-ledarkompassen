@@ -40,6 +40,7 @@ export const contextSchema = z.object({
   knowledgeCollection: z
     .string()
     .describe("Name of the knowledge collection to search"),
+  locale: z.string().describe("User's locale for URL localization"),
 });
 
 // =============================================================================
