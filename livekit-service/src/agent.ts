@@ -39,7 +39,6 @@ const STT_MODEL = process.env.STT_MODEL ?? "whisper-1";
 const LLM_FALLBACK_MODEL = process.env.LLM_FALLBACK_MODEL ?? "gpt-4o-mini";
 const TTS_MODEL = process.env.TTS_MODEL ?? "eleven_flash_v2_5";
 const TTS_VOICE_ID = process.env.TTS_VOICE_ID ?? "JBFqnCBsd6RMkjVDRZzb";
-const TTS_VOICE_NAME = process.env.TTS_VOICE_NAME ?? "George";
 
 // =============================================================================
 // Types
@@ -681,11 +680,7 @@ export default defineAgent({
       // Model and voice configurable via TTS_MODEL, TTS_VOICE_ID, TTS_VOICE_NAME env vars
       tts: new elevenlabs.TTS({
         language,
-        voice: {
-          id: TTS_VOICE_ID,
-          name: TTS_VOICE_NAME,
-          category: "premade",
-        },
+        voiceId: TTS_VOICE_ID,
         model: TTS_MODEL,
       }),
 

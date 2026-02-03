@@ -8,12 +8,15 @@
  *
  * Dependencies:
  * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
- * - AIProviderConfig: Provider configuration (provider name, model ID)
+ * - AIProviderConfig: Provider configuration (provider name)
  * - ToolRegistry: Available tools for AI interactions
  *
  * Configuration is read from environment variables:
- * - AI_PROVIDER: "mistral" | "openai" (defaults to "mistral")
- * - AI_MODEL_ID: Model ID (defaults based on provider)
+ * - AI_PROVIDER: "mistral" | "openai" (required)
+ *
+ * Each provider reads its own model config:
+ * - Mistral: MISTRAL_API_KEY, MISTRAL_MODEL_NAME
+ * - OpenAI: OPENAI_API_KEY, OPENAI_MODEL_NAME
  *
  * Configuration errors are handled at the provider layer boundary, not here.
  * Tool filtering is delegated to ToolRegistry.
@@ -23,11 +26,8 @@ import { smoothStream, streamText } from "ai";
 import { Effect } from "effect";
 
 import { AIError } from "../errors";
-import {
-  AIProvider,
-  AIProviderConfig,
-  AIProviderFullLayer,
-} from "./AIProviderConfig";
+import { AIProvider, AIProviderFullLayer } from "./AIProvider";
+import { AIProviderConfig } from "./AIProviderConfig";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type { StreamTextParams } from "./types";
 
@@ -83,8 +83,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             const tools = registry.tools;
 
             return streamText({
-              // Use provider with model ID from config (can be overridden per-request)
-              model: provider(params.modelId ?? config.modelId),
+              model: provider.languageModel,
               system: params.systemPrompt,
               messages: params.messages,
               activeTools,

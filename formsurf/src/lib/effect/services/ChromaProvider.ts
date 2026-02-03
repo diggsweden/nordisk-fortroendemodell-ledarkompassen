@@ -17,7 +17,7 @@ import type { EmbeddingFunction } from "chromadb";
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
-import { EmbeddingProvider, MistralEmbeddingLayer } from "./EmbeddingProvider";
+import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 
 // =============================================================================
 // Configuration
@@ -38,12 +38,12 @@ const ChromaConfig = Config.all({
  * Service providing configured ChromaDB client and embedding function.
  *
  * Dependencies:
- * - EmbeddingProvider: For vector embeddings (Mistral, etc.)
+ * - EmbeddingProvider: For vector embeddings (selected by AI_PROVIDER)
  */
 export class ChromaProvider extends Effect.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [MistralEmbeddingLayer],
+    dependencies: [EmbeddingProviderLayer],
     effect: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;
