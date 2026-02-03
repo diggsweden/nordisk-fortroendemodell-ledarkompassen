@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 export function HeroSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -24,14 +24,14 @@ export function HeroSection() {
           </h1>
           <p className="text-base mt-4 text-digg-text">{t("description")}</p>
           <div className="flex flex-col md:flex-row gap-4 mt-8 flex-wrap">
-            <Button size="lg" variant="outline" asChild>
-              <button
-                onClick={() => setIsDialogOpen(true)}
-                aria-label={t("howAiAssistantWorks")}
-              >
-                <CircleHelpIcon className="w-6 h-6 text-primary" />
-                {t("howAiAssistantWorks")}
-              </button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setIsDialogOpen(true)}
+              aria-label={t("howAiAssistantWorks")}
+            >
+              <CircleHelpIcon className="w-6 h-6 text-primary" />
+              {t("howAiAssistantWorks")}
             </Button>
             <Button size="lg" variant="default" asChild>
               <Link

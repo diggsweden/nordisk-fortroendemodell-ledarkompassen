@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type TabId = "ask" | "highlight" | "fill-in" | "upload";
 
@@ -35,6 +35,7 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
             <div className="flex flex-row md:flex-col items-start justify-start gap-2 w-full">
               {tabs.map((tab) => (
                 <button
+                  type="button"
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`text-sm text-left sm:w-full rounded-md px-4 py-2 transition-colors ${

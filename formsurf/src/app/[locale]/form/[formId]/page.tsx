@@ -16,7 +16,6 @@ import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
-import { FormLayout } from "@/components/form/form-layout";
 import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
@@ -50,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   setRequestLocale(locale);
-  const t = await createFormTranslator(locale, form);
+  const t = await createFormTranslator(locale, formId);
 
   return {
     title: t(form.nameKey),
@@ -77,9 +76,9 @@ export default async function FormPage({ params }: Props) {
     notFound();
   }
 
-  // Resolve all translations server-side
-  const t = await createFormTranslator(locale, form);
-  const fieldConfigs = prepareFieldConfigs(form.schema, t);
+  // Resolve all translations server-side (cached by formId + locale)
+  const t = await createFormTranslator(locale, formId);
+  const fieldConfigs = await prepareFieldConfigs(formId, locale);
   const formTitle = t(form.nameKey);
   const formDescription = form.descriptionKey
     ? t(form.descriptionKey)
@@ -98,44 +97,44 @@ export default async function FormPage({ params }: Props) {
         formId={form.id}
       >
         <ChatDrawerProvider>
-          <FormLayout>
+          <main
+            data-slot="form-layout"
+            className="px-4 py-12 lg:px-8 bg-form-background grow"
+          >
             {/* Form section - scrollable */}
-            <main className="px-4 py-12 lg:px-8 bg-form-background">
-              <div className="mx-auto max-w-4xl">
-                {/* Header */}
-                <header className="mb-8">
-                  <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-                    {formTitle}
-                  </h1>
-                  {formDescription && (
-                    <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
-                      {formDescription}
-                    </p>
-                  )}
-                </header>
+            <div className="mx-auto max-w-4xl">
+              {/* Header */}
+              <header className="mb-8">
+                <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
+                  {formTitle}
+                </h1>
+                {formDescription && (
+                  <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
+                    {formDescription}
+                  </p>
+                )}
+              </header>
 
-                <FormContent
-                  fieldConfigs={fieldConfigs}
-                  submitLabel={submitLabel}
-                />
-              </div>
-            </main>
-          </FormLayout>
-
-          {/* Chat drawer with floating button */}
-          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
-            <ChatProvider
-              formId={formId}
-              locale={locale}
-              suggestions={getFormSuggestions(form, locale)}
-            >
-              <ChatDrawer
-                title={chatTitle}
-                closeLabel={chatCloseLabel}
-                description={chatDescription}
+              <FormContent
+                fieldConfigs={fieldConfigs}
+                submitLabel={submitLabel}
               />
-            </ChatProvider>
-          </Suspense>
+              {/* Chat drawer with floating button */}
+              <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
+                <ChatProvider
+                  formId={formId}
+                  locale={locale}
+                  suggestions={getFormSuggestions(form, locale)}
+                >
+                  <ChatDrawer
+                    title={chatTitle}
+                    closeLabel={chatCloseLabel}
+                    description={chatDescription}
+                  />
+                </ChatProvider>
+              </Suspense>
+            </div>
+          </main>
         </ChatDrawerProvider>
       </FormContextProviders>
     </>

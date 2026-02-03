@@ -1,10 +1,14 @@
 /**
  * Utility for creating translators with merged form and global messages.
+ *
+ * Functions in this module use "use cache" directive for optimal caching.
  */
 
+import { cacheLife } from "next/cache";
 import { createTranslator } from "next-intl";
 
-import type { Form, Messages } from "@/forms/types";
+import { getFormById } from "@/forms";
+import type { Messages } from "@/forms/types";
 import { getMessages } from "@/forms/types";
 
 /**
@@ -23,13 +27,16 @@ async function getBaseMessages(locale: string): Promise<Messages> {
  * Form messages take precedence over global messages when keys conflict,
  * allowing forms to override common translations if needed.
  *
+ * This function is cached with "use cache" - results are cached by (locale, formId).
+ *
  * @param locale - The locale code (e.g., 'en', 'sv')
- * @param form - The form definition
+ * @param formId - The form identifier
  * @returns A translator function compatible with next-intl/use-intl
+ * @throws Error if form not found or doesn't support the locale
  *
  * @example
  * ```typescript
- * const t = await createFormTranslator('en', registrationForm);
+ * const t = await createFormTranslator('en', 'user-registration');
  *
  * // Access form-specific translations
  * t('registration.firstName.label');  // "First Name"
@@ -39,21 +46,10 @@ async function getBaseMessages(locale: string): Promise<Messages> {
  * t('forms.validation.required');  // "This field is required"
  * ```
  */
-export async function createFormTranslator(locale: string, form: Form) {
-  const [baseMessages, formMessages] = await Promise.all([
-    getBaseMessages(locale),
-    getMessages(form, locale),
-  ]);
-
-  // Merge messages - form messages override base messages
-  const messages = {
-    ...baseMessages,
-    ...formMessages,
-  };
-
+export async function createFormTranslator(locale: string, formId: string) {
   return createTranslator({
     locale,
-    messages,
+    messages: await getMergedFormMessages(locale, formId),
   });
 }
 
@@ -63,25 +59,38 @@ export async function createFormTranslator(locale: string, form: Form) {
  * Useful when you need to pass messages to NextIntlClientProvider
  * or other contexts that expect raw message objects.
  *
+ * This function is cached with "use cache" - results are cached by (locale, formId).
+ *
  * @param locale - The locale code (e.g., 'en', 'sv')
- * @param form - The form definition
+ * @param formId - The form identifier
  * @returns Merged messages object
+ * @throws Error if form not found or doesn't support the locale
  *
  * @example
  * ```typescript
- * const messages = await getMergedFormMessages('en', registrationForm);
+ * const messages = await getMergedFormMessages('en', 'user-registration');
  *
  * return (
  *   <NextIntlClientProvider messages={messages} locale={locale}>
- *     <FormRenderer form={form} />
+ *     <FormRenderer formId={formId} />
  *   </NextIntlClientProvider>
  * );
  * ```
  */
 export async function getMergedFormMessages(
   locale: string,
-  form: Form,
+  formId: string,
 ): Promise<Messages> {
+  "use cache";
+  cacheLife("max");
+
+  const form = getFormById(formId, locale);
+  if (!form) {
+    throw new Error(
+      `Form "${formId}" not found or does not support locale "${locale}"`,
+    );
+  }
+
   const [baseMessages, formMessages] = await Promise.all([
     getBaseMessages(locale),
     getMessages(form, locale),

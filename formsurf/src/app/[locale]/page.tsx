@@ -1,5 +1,5 @@
-import { HeroSection } from "@/components/home/hero-section";
 import { FeatureCards } from "@/components/home/feature-cards";
+import { HeroSection } from "@/components/home/hero-section";
 
 export default async function HomePage() {
   return (

@@ -7,6 +7,7 @@ import { convertToModelMessages, type TextPart, type UIMessage } from "ai";
 import { Effect, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
+import { routing } from "@/i18n/routing";
 import {
   validateMessageContent,
   validateStringsForInjection,
@@ -35,8 +36,8 @@ const ChatRequestSchema = z.object({
   formId: z.string().min(1, "formId is required"),
   fieldState: z.record(z.string(), FieldStateSchema),
   messages: z.array(messageSchema).min(1, "At least one message is required"),
+  locale: z.enum(routing.locales),
   currentStep: z.number().optional(),
-  locale: z.string().optional(),
   messageId: z.string().optional(),
 });
 
@@ -105,7 +106,7 @@ function requestHandler(request: Request) {
       });
     }
 
-    const form = yield* FormService.getById(body.formId).pipe(
+    const form = yield* FormService.getById(body.formId, body.locale).pipe(
       Effect.withSpan("chat.loadForm", { attributes: { formId: body.formId } }),
     );
 

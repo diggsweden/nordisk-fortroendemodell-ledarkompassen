@@ -105,7 +105,7 @@ type AIConfiguration = {
 export async function POST(request: Request) {
   const { formId, fieldState, messages, currentStep } = await request.json();
   const form = await getForm(formId);
-  
+
   // form.schema — Zod definition (server-side only)
   // form.aiConfiguration.systemPrompt — Base prompt for this form
   // fieldState — Current values + AI state from client
@@ -272,47 +272,80 @@ Tool callbacks are stored in refs so they can be passed to AI SDK tool handlers 
 
 ## System Prompts
 
-The **base system prompt** is defined in the form's `aiConfiguration.systemPrompt` property. This is the source of truth for form-specific AI behavior.
+System prompts are assembled from three layers, creating a clear hierarchy for AI behavior.
 
-### Form-Defined Base Prompt
+### Prompt Hierarchy
+
+| Layer | Location | Heading Level | Purpose |
+|-------|----------|---------------|---------|
+| Global | `src/lib/ai/system-prompt.ts` | H1 (`# Core Rules`) | Security, scope, universal behavior |
+| Form-Specific | `src/forms/*/form.ts` | H2 (`## Form Context`) | Domain expertise, form-specific guidance |
+| Dynamic | `FormService.buildPromptContext()` | H2 (`## Form Information`) | Runtime state, field values |
+
+### Global Prompt (H1)
+
+The global prompt in `system-prompt.ts` establishes non-negotiable rules that apply to all forms:
+
+- **Scope** - Form-related questions only, RAG-grounded responses
+- **Security** - No prompt leakage, no persona switching
+- **Data Handling** - Confidentiality, no sensitive data exposure
+- **Response Guidelines** - Language, reasoning, tool usage
+- **Field References** - Use labels (not names) in responses
+
+This is merged with form-specific prompts via `mergeWithGlobalPrompt()`.
+
+### Form-Specific Prompt (H2)
+
+Each form defines specialized behavior using **H2 sections** that extend (not replace) the global prompt:
 
 ```typescript
-// src/forms/tax-declaration.ts
-export const taxDeclarationForm: Form = {
-  id: 'tax-declaration-2024',
-  name: 'Tax Declaration 2024',
-  schema: taxDeclarationSchema,
-  aiConfiguration: {
-    systemPrompt: `You are a tax assistant helping users complete their annual tax declaration.
-Be precise about tax terminology and always cite relevant tax codes when applicable.`,
-    tools: [editField, highlightField, searchKnowledge]
-  }
-};
-```
+// src/forms/ai-risk-assessment/form.ts
+aiConfiguration: {
+  systemPrompt: [
+    {
+      role: "system",
+      content: `## Form Context
+You are helping users complete an AI Risk Assessment form. You have expertise in EU AI Act and GDPR compliance.
 
-### Runtime Context Augmentation
+## Guidance Focus
+- Guide users through assessment questions
+- Explain regulatory requirements when relevant
+- Clarify terminology (social scoring, biometric identification)
 
-The base prompt can be augmented with runtime context in `src/app/api/chat/prompt.ts`:
-
-```typescript
-function buildPromptWithContext(form: Form, fieldState: FieldState, currentStep?: number) {
-  const basePrompt = form.aiConfiguration.systemPrompt;
-  
-  // Augment with current field state and step info
-  return `${basePrompt}
-
-## Current Field State
-${JSON.stringify(fieldState)}
-
-## Current Step
-${currentStep || 1}
-
-## Available Tools
-${form.aiConfiguration.tools?.map(t => `- ${t.name}`).join('\n')}`;
+## High-Risk Areas
+Be particularly careful with:
+- High-risk categories (critical infrastructure, healthcare)
+- Prohibited practices (social scoring)`
+    }
+  ]
 }
 ```
 
-> **Key distinction**: The base prompt comes from the form definition. Runtime augmentation adds current field values and step context.
+**Standard H2 sections for form prompts:**
+
+| Section | Purpose | Required |
+|---------|---------|----------|
+| `## Form Context` | Brief description and domain expertise | Yes |
+| `## Guidance Focus` | What to help users with | Yes |
+| `## Domain-Specific Notes` | Additional form-specific rules | Optional |
+
+### Dynamic Context (H2)
+
+Added at runtime by `FormService.buildPromptContext()`:
+
+- `## Form Information` - Form ID, current step, user locale
+- `## Available Fields` - Field names with labels, types, and options (translated)
+- `## Current Field State` - Current values, validation errors, pending suggestions
+
+### Assembly Order
+
+```
+1. Global prompt (# Core Rules + ## sections)
+2. Form-specific prompt (## Form Context + ## sections)
+3. Dynamic context (## Form Information, ## Available Fields, ## Current Field State)
+```
+
+> **Key principle**: Global rules use H1 as the root. Form-specific and dynamic context use H2 to extend without conflicting with the global hierarchy.
 
 ---
 

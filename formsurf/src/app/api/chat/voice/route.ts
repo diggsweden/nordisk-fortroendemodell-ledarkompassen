@@ -14,6 +14,7 @@ import { convertToModelMessages, type UIMessage } from "ai";
 import { Effect } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
+import { routing } from "@/i18n/routing";
 import {
   AIError,
   type NotFoundError,
@@ -90,7 +91,7 @@ const VoiceChatRequestSchema = z.object({
     .array(VoiceMessageSchema)
     .min(1, "At least one message is required"),
   currentStep: z.number().optional(),
-  locale: z.string().optional(),
+  locale: z.enum(routing.locales),
 });
 
 type VoiceChatRequest = z.infer<typeof VoiceChatRequestSchema>;
@@ -362,7 +363,7 @@ function requestHandler(request: Request) {
     );
 
     // Load form
-    const form = yield* FormService.getById(body.formId).pipe(
+    const form = yield* FormService.getById(body.formId, body.locale).pipe(
       Effect.withSpan("voice.loadForm", {
         attributes: { formId: body.formId },
       }),

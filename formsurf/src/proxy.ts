@@ -156,7 +156,6 @@ export const config = {
   // 1) rate limiting (API routes), or
   // 2) i18n routing (pages).
   matcher: [
-    "/api/:path*",
-    "/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.well-known|.*\\.svg$).*)",
   ],
 };

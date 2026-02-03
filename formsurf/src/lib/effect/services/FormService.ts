@@ -13,6 +13,10 @@ import { Effect } from "effect";
 import { getFormById } from "@/forms";
 import type { Form } from "@/forms/types";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
+import {
+  prepareFieldConfigs,
+  type ResolvedFieldConfig,
+} from "@/lib/form-utils";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError } from "../errors";
 import type { FieldStateRecord, PromptContext } from "./types";
@@ -30,31 +34,43 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
   accessors: true,
   effect: Effect.gen(function* () {
     /**
-     * Build schema context from field metadata.
+     * Build schema context from resolved field configs.
+     * Uses translated labels and option labels for AI context.
      */
-    function buildSchemaContext(fieldMeta: Map<string, FieldMeta>): string {
-      if (fieldMeta.size === 0) {
+    function buildSchemaContext(fieldConfigs: ResolvedFieldConfig[]): string {
+      if (fieldConfigs.length === 0) {
         return "No fields defined.";
       }
 
       const lines: string[] = [];
 
-      for (const [fieldName, meta] of fieldMeta) {
-        const parts = [`- ${fieldName}`];
-        parts.push(`  Type: ${meta.inputType}`);
+      for (const config of fieldConfigs) {
+        // Include both field name and translated label
+        const parts = [`- ${config.name} (${config.label})`];
+        parts.push(`  Type: ${config.inputType}`);
 
-        if (meta.aiHint) {
-          parts.push(`  AI Hint: ${meta.aiHint}`);
+        if (config.required) {
+          parts.push(`  Required: yes`);
         }
 
-        if (meta.dependencies && meta.dependencies.length > 0) {
-          parts.push(`  Depends on: ${meta.dependencies.join(", ")}`);
+        if (config.description) {
+          parts.push(`  Description: ${config.description}`);
         }
 
-        // Handle options for select/radio types
-        if ("options" in meta) {
-          const optionValues = meta.options.map((o) => o.value).join(", ");
-          parts.push(`  Options: ${optionValues}`);
+        if (config.aiHint) {
+          parts.push(`  AI Hint: ${config.aiHint}`);
+        }
+
+        if (config.dependencies && config.dependencies.length > 0) {
+          parts.push(`  Depends on: ${config.dependencies.join(", ")}`);
+        }
+
+        // Handle options for select/radio/checkbox-group types
+        if ("options" in config) {
+          const optionLabels = config.options
+            .map((o) => `${o.value}: ${o.label}`)
+            .join(", ");
+          parts.push(`  Options: ${optionLabels}`);
         }
 
         lines.push(parts.join("\n"));
@@ -144,9 +160,12 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
        * @param formId - The unique form identifier
        * @returns Effect that yields the form or fails with NotFoundError
        */
-      getById: (formId: string): Effect.Effect<Form, NotFoundError> =>
+      getById: (
+        formId: string,
+        locale: string,
+      ): Effect.Effect<Form, NotFoundError> =>
         Effect.gen(function* () {
-          const form = getFormById(formId);
+          const form = getFormById(formId, locale);
           if (!form) {
             return yield* new NotFoundError({ resource: "Form", id: formId });
           }
@@ -165,13 +184,30 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         getSchemaFieldMeta(form.schema),
 
       /**
+       * Get resolved field configs with translated labels for a form.
+       *
+       * Resolves all translation keys (labels, descriptions, options) to
+       * actual strings using the form's messages for the given locale.
+       * Results are cached via prepareFieldConfigs' "use cache" directive.
+       *
+       * @param formId - The form identifier
+       * @param locale - The locale to use for translations
+       * @returns Effect yielding resolved field configurations
+       */
+      getResolvedFieldConfigs: (
+        formId: string,
+        locale: string,
+      ): Effect.Effect<ResolvedFieldConfig[]> =>
+        Effect.promise(() => prepareFieldConfigs(formId, locale)),
+
+      /**
        * Build the system prompt with full form context.
        *
        * Assembles context from:
        * - Form's base system prompt messages
        * - Form information (ID, step, locale)
        * - Current field values and errors
-       * - Field metadata from schema
+       * - Field metadata from schema (with resolved translations)
        * - Default instructions
        *
        * Note: Tool descriptions are passed to the LLM automatically by the AI SDK.
@@ -188,11 +224,15 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           const basePromptMessages: SystemModelMessage[] =
             mergeWithGlobalPrompt(form.aiConfiguration.systemPrompt);
 
-          // Get field metadata from registry
-          const fieldMeta = getSchemaFieldMeta(form.schema);
+          // Get resolved field configs with translated labels (cached)
+          // Falls back to locale 'en' if not provided
+          const resolvedLocale = locale ?? "en";
+          const fieldConfigs = yield* Effect.promise(() =>
+            prepareFieldConfigs(form.id, resolvedLocale),
+          );
 
           // Build context sections
-          const schemaContext = buildSchemaContext(fieldMeta);
+          const schemaContext = buildSchemaContext(fieldConfigs);
           const fieldContext = buildFieldContext(fieldState);
 
           // Build form info content
@@ -225,16 +265,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             {
               role: "system",
               content: `## Current Field State\n${fieldContext}`,
-            },
-
-            // Default Instructions
-            {
-              role: "system",
-              content: `## Instructions
-  - When suggesting field values, always provide reasoning
-  - Respond in the user's language when possible
-  - Be concise but helpful
-  - If a field has an error, acknowledge it and offer guidance`,
             },
           ];
 
