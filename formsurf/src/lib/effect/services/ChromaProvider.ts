@@ -13,7 +13,6 @@
  * - CHROMA_AUTH_TOKEN (optional) - Bearer token for authentication
  */
 
-import type { EmbeddingFunction } from "chromadb";
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
@@ -58,7 +57,7 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
           : undefined;
 
       // Dependency injection: get embedding function from context
-      const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
+      const embeddingFunction = yield* EmbeddingProvider;
 
       // Initialize client
       const client = new ChromaClient({
