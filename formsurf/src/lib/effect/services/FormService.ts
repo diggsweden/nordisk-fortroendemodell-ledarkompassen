@@ -266,16 +266,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               role: "system",
               content: `## Current Field State\n${fieldContext}`,
             },
-
-            // Default Instructions
-            {
-              role: "system",
-              content: `## Instructions
-  - When suggesting field values, always provide reasoning
-  - Respond in the user's language when possible
-  - Be concise but helpful
-  - If a field has an error, acknowledge it and offer guidance`,
-            },
           ];
 
           return yield* Effect.succeed(systemMessages);
