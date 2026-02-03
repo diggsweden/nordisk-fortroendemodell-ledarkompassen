@@ -68,15 +68,14 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         Effect.try({
           try: () => {
             // Get enabled tools from registry based on form's AI configuration
-            const activeTools = registry.getEnabledTools(params.aiConfig.tools);
             const tools = registry.tools;
 
             return streamText({
               // Use provider with model ID (defaults to gpt-4o-mini)
-              model: provider(params.modelId ?? "gpt-4o-mini"),
+              model: provider(params.modelId ?? "gpt-4o"),
               system: params.systemPrompt,
               messages: params.messages,
-              activeTools,
+              activeTools: params.aiConfig.tools,
               experimental_transform: smoothStream({ chunking: "word" }),
               tools,
               experimental_context: params.context,

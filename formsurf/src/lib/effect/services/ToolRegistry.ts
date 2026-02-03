@@ -53,17 +53,6 @@ export interface ToolRegistryService {
    * All available tools in this registry.
    */
   readonly tools: ToolSet;
-
-  /**
-   * Get enabled tool names based on AI configuration.
-   *
-   * Filters tools based on the form's aiConfiguration.tools array.
-   * If no tools are configured, returns all tool names.
-   *
-   * @param enabledToolNames - Array of tool names from form's aiConfiguration
-   * @returns Array of enabled tool names
-   */
-  getEnabledTools(enabledToolNames?: string[]): ToolName[];
 }
 
 // =============================================================================
@@ -95,22 +84,8 @@ export class ToolRegistry extends Context.Tag("ToolRegistry")<
 function createToolRegistryService(
   registryTools: ToolSet,
 ): ToolRegistryService {
-  const allToolNames = Object.keys(registryTools) as ToolName[];
-
   return {
     tools: registryTools,
-
-    getEnabledTools(enabledToolNames?: string[]) {
-      // If no config, return all tools
-      if (!enabledToolNames || enabledToolNames.length === 0) {
-        return allToolNames;
-      }
-
-      // Filter to only valid tool names that exist in registry
-      return enabledToolNames.filter(
-        (name): name is ToolName => name in registryTools,
-      );
-    },
   };
 }
 
