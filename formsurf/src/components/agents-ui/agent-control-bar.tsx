@@ -64,15 +64,11 @@ const MOTION_PROPS: MotionProps = {
 
 interface AgentChatInputProps {
   chatOpen: boolean;
-  onSend?: (message: string) => void;
+  onSend: (message: string) => Promise<void>;
   className?: string;
 }
 
-function AgentChatInput({
-  chatOpen,
-  onSend = async () => {},
-  className,
-}: AgentChatInputProps) {
+function AgentChatInput({ chatOpen, onSend, className }: AgentChatInputProps) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [isSending, setIsSending] = useState(false);
   const [message, setMessage] = useState<string>("");
@@ -120,8 +116,6 @@ function AgentChatInput({
       )}
     >
       <textarea
-        // biome-ignore lint/a11y/noAutofocus: we want to focus the input when the chat is opened
-        autoFocus
         ref={inputRef}
         value={message}
         disabled={!chatOpen || isSending}
