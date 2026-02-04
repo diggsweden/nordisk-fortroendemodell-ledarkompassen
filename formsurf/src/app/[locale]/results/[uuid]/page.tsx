@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
+import Script from "next/script";
 import { Suspense } from "react";
 import { getFormById } from "@/forms";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
@@ -32,8 +33,8 @@ async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
   return appRuntime.runPromise(
     AnalysisStorageService.get(uuid).pipe(
       Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("StorageError", () => Effect.succeed(null)),
-    ),
+      Effect.catchTag("StorageError", () => Effect.succeed(null))
+    )
   );
 }
 
@@ -122,6 +123,14 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
         sources={result.sources}
         locale={locale}
       />
+
+      <div id="fortroendemodellen_feedback" />
+      <Script id="mtm-fortroendemodellen-submit" strategy="afterInteractive">
+        {`
+          window._mtm = window._mtm || [];
+          window._mtm.push({ event: "fortroendemodellen_submit" });
+        `}
+      </Script>
     </main>
   );
 }
