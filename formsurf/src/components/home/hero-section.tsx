@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link as IntlLink } from "@/i18n/routing";
-import Link from "next/link";
 
 export function HeroSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);

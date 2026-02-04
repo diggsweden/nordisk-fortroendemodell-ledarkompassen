@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import type { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
 export type SuggestionsProps = ComponentProps<typeof ScrollArea>;
@@ -42,7 +42,7 @@ export const Suggestion = ({
     <Button
       className={cn(
         "text-center cursor-pointer whitespace-normal wrap-break-word leading-snug! text-wrap max-w-full",
-        className
+        className,
       )}
       onClick={handleClick}
       size={size}

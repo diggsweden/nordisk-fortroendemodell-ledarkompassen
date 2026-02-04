@@ -224,49 +224,47 @@ const ChatWidget = () => {
             </LiveKitProvider>
           </div>
         ) : (
-          <>
-            <div className="w-full px-4 pb-4">
-              <PromptInput onSubmit={handleSubmit} globalDrop multiple>
-                <PromptInputHeader>
-                  <PromptInputAttachmentsDisplay />
-                </PromptInputHeader>
-                <PromptInputBody>
-                  <PromptInputTextarea
-                    onChange={(e) => {
-                      setInput(e.target.value);
-                    }}
-                    value={input}
-                  />
-                </PromptInputBody>
-                <PromptInputFooter>
-                  <PromptInputTools>
-                    <PromptInputActionMenu>
-                      <PromptInputActionMenuTrigger />
-                      <PromptInputActionMenuContent>
-                        <PromptInputActionAddAttachments />
-                      </PromptInputActionMenuContent>
-                    </PromptInputActionMenu>
-                    <PromptInputButton
-                      onClick={() => setVoiceMode(!voiceMode)}
-                      variant={voiceMode ? "default" : "ghost"}
-                      title={tVoiceMode("title")}
-                    >
-                      <MicIcon size={16} />
-                      <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
-                    </PromptInputButton>
-                  </PromptInputTools>
-                  <PromptInputSubmit
-                    onStop={() => void stop()}
-                    disabled={!input && !status}
-                    status={status}
-                  />
-                </PromptInputFooter>
-              </PromptInput>
-              <p className="text-[14px] text-center text-muted-foreground mt-2">
-                {t("aiDisclaimerText")}
-              </p>
-            </div>
-          </>
+          <div className="w-full px-4 pb-4">
+            <PromptInput onSubmit={handleSubmit} globalDrop multiple>
+              <PromptInputHeader>
+                <PromptInputAttachmentsDisplay />
+              </PromptInputHeader>
+              <PromptInputBody>
+                <PromptInputTextarea
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                  }}
+                  value={input}
+                />
+              </PromptInputBody>
+              <PromptInputFooter>
+                <PromptInputTools>
+                  <PromptInputActionMenu>
+                    <PromptInputActionMenuTrigger />
+                    <PromptInputActionMenuContent>
+                      <PromptInputActionAddAttachments />
+                    </PromptInputActionMenuContent>
+                  </PromptInputActionMenu>
+                  <PromptInputButton
+                    onClick={() => setVoiceMode(!voiceMode)}
+                    variant={voiceMode ? "default" : "ghost"}
+                    title={tVoiceMode("title")}
+                  >
+                    <MicIcon size={16} />
+                    <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
+                  </PromptInputButton>
+                </PromptInputTools>
+                <PromptInputSubmit
+                  onStop={() => void stop()}
+                  disabled={!input && !status}
+                  status={status}
+                />
+              </PromptInputFooter>
+            </PromptInput>
+            <p className="text-[14px] text-center text-muted-foreground mt-2">
+              {t("aiDisclaimerText")}
+            </p>
+          </div>
         )}
       </div>
     </div>

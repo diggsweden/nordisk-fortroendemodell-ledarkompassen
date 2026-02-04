@@ -45,7 +45,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction]
+    [form, runAction],
   );
 
   return (
