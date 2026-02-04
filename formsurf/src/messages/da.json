@@ -6,7 +6,7 @@
     "delete": "Slet",
     "edit": "Rediger",
     "close": "Luk",
-    "loading": "Indlæser...",
+    "loading": "Indlæser…",
     "yes": "Ja",
     "no": "Nej"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Brugte {count, plural, =1 {1 kilde} other {# kilder}}"
     },
     "reasoning": {
-      "thinking": "Tænker...",
+      "thinking": "Tænker",
       "thoughtForFewSeconds": "Tænkte i nogle sekunder",
       "thoughtForSeconds": "Tænkte i {duration} sekunder"
     },
@@ -250,12 +250,12 @@
     "endCall": "AFSLUT OPKALD",
     "end": "AFSLUT",
     "status": {
-      "connecting": "Forbinder...",
+      "connecting": "Forbinder…",
       "disconnected": "Afbrudt",
-      "connectingToAgent": "Forbinder til agent...",
-      "initializing": "Initialiserer...",
+      "connectingToAgent": "Forbinder til agent…",
+      "initializing": "Initialiserer…",
       "listening": "Lytter",
-      "thinking": "Tænker...",
+      "thinking": "Tænker…",
       "speaking": "Taler",
       "ready": "Klar"
     }

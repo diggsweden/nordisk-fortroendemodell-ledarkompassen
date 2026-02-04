@@ -133,7 +133,7 @@ export const ReasoningTrigger = memo(
       dur?: number,
     ): ReactNode => {
       if (streaming || dur === 0) {
-        return <Shimmer duration={1}>{t("thinking")}</Shimmer>;
+        return <Shimmer duration={1}>{`${t("thinking")}…`}</Shimmer>;
       }
       if (dur === undefined) {
         return <p>{t("thoughtForFewSeconds")}</p>;

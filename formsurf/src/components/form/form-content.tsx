@@ -8,12 +8,7 @@
  */
 
 import { useTranslations } from "next-intl";
-import React, {
-  type FormEventHandler,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import React, { type SubmitEventHandler, useCallback } from "react";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
@@ -49,7 +44,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const tCommon = useTranslations("common");
 
-  const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
+  const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
       void form.handleSubmit(runAction)(e);
     },

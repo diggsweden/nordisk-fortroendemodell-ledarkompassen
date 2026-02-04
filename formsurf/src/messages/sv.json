@@ -6,7 +6,7 @@
     "delete": "Radera",
     "edit": "Redigera",
     "close": "Stäng",
-    "loading": "Laddar...",
+    "loading": "Laddar…",
     "yes": "Ja",
     "no": "Nej"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Använde {count, plural, =1 {1 källa} other {# källor}}"
     },
     "reasoning": {
-      "thinking": "Tänker...",
+      "thinking": "Tänker",
       "thoughtForFewSeconds": "Tänkte i några sekunder",
       "thoughtForSeconds": "Tänkte i {duration} sekunder"
     },
@@ -250,12 +250,12 @@
     "endCall": "AVSLUTA SAMTAL",
     "end": "AVSLUTA",
     "status": {
-      "connecting": "Ansluter...",
+      "connecting": "Ansluter…",
       "disconnected": "Frånkopplad",
-      "connectingToAgent": "Ansluter till agent...",
-      "initializing": "Initialiserar...",
+      "connectingToAgent": "Ansluter till agent…",
+      "initializing": "Initialiserar…",
       "listening": "Lyssnar",
-      "thinking": "Tänker...",
+      "thinking": "Tänker…",
       "speaking": "Talar",
       "ready": "Redo"
     }

@@ -6,7 +6,7 @@
     "delete": "Eyða",
     "edit": "Breyta",
     "close": "Loka",
-    "loading": "Hleður...",
+    "loading": "Hleður…",
     "yes": "Já",
     "no": "Nei"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Notaði {count, plural, =1 {1 heimild} other {# heimildir}}"
     },
     "reasoning": {
-      "thinking": "Hugsar...",
+      "thinking": "Hugsar",
       "thoughtForFewSeconds": "Hugsaði í nokkrar sekúndur",
       "thoughtForSeconds": "Hugsaði í {duration} sekúndur"
     },
@@ -250,12 +250,12 @@
     "endCall": "LJÚKA SÍMTALI",
     "end": "LJÚKA",
     "status": {
-      "connecting": "Tengist...",
+      "connecting": "Tengist…",
       "disconnected": "Aftengdur",
-      "connectingToAgent": "Tengist aðstoð...",
-      "initializing": "Frumstillir...",
+      "connectingToAgent": "Tengist aðstoð…",
+      "initializing": "Frumstillir…",
       "listening": "Hlustar",
-      "thinking": "Hugsar...",
+      "thinking": "Hugsar…",
       "speaking": "Talar",
       "ready": "Tilbúinn"
     }

@@ -6,7 +6,7 @@
     "delete": "Poista",
     "edit": "Muokkaa",
     "close": "Sulje",
-    "loading": "Ladataan...",
+    "loading": "Ladataan…",
     "yes": "Kyllä",
     "no": "Ei"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Käytti {count, plural, =1 {1 lähteen} other {# lähdettä}}"
     },
     "reasoning": {
-      "thinking": "Ajattelee...",
+      "thinking": "Ajattelee",
       "thoughtForFewSeconds": "Ajatteli muutaman sekunnin",
       "thoughtForSeconds": "Ajatteli {duration} sekuntia"
     },
@@ -250,12 +250,12 @@
     "endCall": "LOPETA PUHELU",
     "end": "LOPETA",
     "status": {
-      "connecting": "Yhdistetään...",
+      "connecting": "Yhdistetään…",
       "disconnected": "Yhteys katkaistu",
-      "connectingToAgent": "Yhdistetään avustajaan...",
-      "initializing": "Alustetaan...",
+      "connectingToAgent": "Yhdistetään avustajaan…",
+      "initializing": "Alustetaan…",
       "listening": "Kuuntelee",
-      "thinking": "Ajattelee...",
+      "thinking": "Ajattelee…",
       "speaking": "Puhuu",
       "ready": "Valmis"
     }

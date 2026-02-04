@@ -6,7 +6,7 @@
     "delete": "Slett",
     "edit": "Rediger",
     "close": "Lukk",
-    "loading": "Laster...",
+    "loading": "Laster…",
     "yes": "Ja",
     "no": "Nei"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Brukte {count, plural, =1 {1 kilde} other {# kilder}}"
     },
     "reasoning": {
-      "thinking": "Tenker...",
+      "thinking": "Tenker",
       "thoughtForFewSeconds": "Tenkte i noen sekunder",
       "thoughtForSeconds": "Tenkte i {duration} sekunder"
     },
@@ -250,12 +250,12 @@
     "endCall": "AVSLUTT SAMTALE",
     "end": "AVSLUTT",
     "status": {
-      "connecting": "Kobler til...",
+      "connecting": "Kobler til…",
       "disconnected": "Frakoblet",
-      "connectingToAgent": "Kobler til agent...",
-      "initializing": "Initialiserer...",
+      "connectingToAgent": "Kobler til agent…",
+      "initializing": "Initialiserer…",
       "listening": "Lytter",
-      "thinking": "Tenker...",
+      "thinking": "Tenker…",
       "speaking": "Snakker",
       "ready": "Klar"
     }

@@ -33,8 +33,8 @@ async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
   return appRuntime.runPromise(
     AnalysisStorageService.get(uuid).pipe(
       Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("StorageError", () => Effect.succeed(null))
-    )
+      Effect.catchTag("StorageError", () => Effect.succeed(null)),
+    ),
   );
 }
 

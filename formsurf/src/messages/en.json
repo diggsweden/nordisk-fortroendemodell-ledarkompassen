@@ -6,7 +6,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "close": "Close",
-    "loading": "Loading...",
+    "loading": "Loading…",
     "yes": "Yes",
     "no": "No"
   },
@@ -44,7 +44,7 @@
       "usedSources": "Used {count, plural, =1 {1 source} other {# sources}}"
     },
     "reasoning": {
-      "thinking": "Thinking...",
+      "thinking": "Thinking",
       "thoughtForFewSeconds": "Thought for a few seconds",
       "thoughtForSeconds": "Thought for {duration} seconds"
     },
@@ -250,12 +250,12 @@
     "endCall": "END CALL",
     "end": "END",
     "status": {
-      "connecting": "Connecting...",
+      "connecting": "Connecting…",
       "disconnected": "Disconnected",
-      "connectingToAgent": "Connecting to agent...",
-      "initializing": "Initializing...",
+      "connectingToAgent": "Connecting to agent…",
+      "initializing": "Initializing…",
       "listening": "Listening",
-      "thinking": "Thinking...",
+      "thinking": "Thinking…",
       "speaking": "Speaking",
       "ready": "Ready"
     }

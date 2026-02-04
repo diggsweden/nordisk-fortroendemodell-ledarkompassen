@@ -119,7 +119,7 @@ function AgentChatInput({ chatOpen, onSend, className }: AgentChatInputProps) {
         ref={inputRef}
         value={message}
         disabled={!chatOpen || isSending}
-        placeholder="Type something..."
+        placeholder="Type something…"
         onKeyDown={handleKeyDown}
         onChange={(e) => setMessage(e.target.value)}
         className="field-sizing-content max-h-16 min-h-8 flex-1 resize-none py-2 [scrollbar-width:thin] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -129,7 +129,7 @@ function AgentChatInput({ chatOpen, onSend, className }: AgentChatInputProps) {
         type="button"
         disabled={isDisabled}
         variant={isDisabled ? "secondary" : "default"}
-        title={isSending ? "Sending..." : "Send"}
+        title={isSending ? "Sending…" : "Send"}
         onClick={handleButtonClick}
         className="self-end disabled:cursor-not-allowed"
       >
