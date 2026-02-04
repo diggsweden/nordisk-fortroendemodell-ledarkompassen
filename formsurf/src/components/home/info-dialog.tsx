@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
-type TabId = "ask" | "highlight" | "fill-in" | "upload";
+type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice";
 
 type InfoDialogProps = {
   open: boolean;
@@ -21,6 +21,7 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
     { id: "highlight", labelKey: "tabHighlight" },
     { id: "fill-in", labelKey: "tabFillIn" },
     { id: "upload", labelKey: "tabUpload" },
+    { id: "voice", labelKey: "tabVoice" },
   ];
 
   return (
@@ -121,6 +122,25 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   {t("upload.description")}
+                </p>
+              </>
+            )}
+            {activeTab === "voice" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={t("voice.image")}
+                    alt={t("voice.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("voice.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("voice.description")}
                 </p>
               </>
             )}

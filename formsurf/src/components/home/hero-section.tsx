@@ -1,12 +1,13 @@
 "use client";
 
 import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Link as IntlLink } from "@/i18n/routing";
+import Link from "next/link";
 
 export function HeroSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -34,14 +35,14 @@ export function HeroSection() {
               {t("howAiAssistantWorks")}
             </Button>
             <Button size="lg" variant="default" asChild>
-              <Link
+              <IntlLink
                 href="/form/ai-risk-assessment"
                 aria-label="Get Started"
                 className="relative pr-14 group"
               >
                 {t("startSelfAssessment")}
                 <ArrowRightIcon className="w-6 h-6 text-white" />
-              </Link>
+              </IntlLink>
             </Button>
           </div>
         </div>
@@ -77,6 +78,11 @@ export function HeroSection() {
             <br />
             <br />
             {t("fundedBy")}
+            <br />
+            <br />
+            <IntlLink href="/about" className="text-sm underline">
+              {t("about")}
+            </IntlLink>
           </p>
         </div>
       </div>
