@@ -212,12 +212,16 @@ export type ResolvedFieldMeta =
   | ResolvedCheckboxGroupInputMeta;
 
 /**
- * Complete resolved field configuration including name and required status
+ * Complete resolved field configuration including id and required status
  * derived from schema introspection. This is serializable and can be passed
  * from Server to Client Components.
+ *
+ * Note: `id` corresponds to the HTML input name attribute / React Hook Form field name.
+ * Named `id` (rather than `name`) to help AI understand this is an identifier,
+ * not a display value.
  */
 export type ResolvedFieldConfig = ResolvedFieldMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 
@@ -230,7 +234,7 @@ export type ResolvedFieldConfig = ResolvedFieldMeta & {
  * Use this type in WrappedText component props.
  */
 export type ResolvedTextConfig = ResolvedTextInputMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 
@@ -239,7 +243,7 @@ export type ResolvedTextConfig = ResolvedTextInputMeta & {
  * Use this type in WrappedSelect component props.
  */
 export type ResolvedSelectConfig = ResolvedSelectInputMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 
@@ -248,7 +252,7 @@ export type ResolvedSelectConfig = ResolvedSelectInputMeta & {
  * Use this type in WrappedRadio component props.
  */
 export type ResolvedRadioConfig = ResolvedRadioInputMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 
@@ -257,7 +261,7 @@ export type ResolvedRadioConfig = ResolvedRadioInputMeta & {
  * Use this type in WrappedCheckbox component props.
  */
 export type ResolvedCheckboxConfig = ResolvedCheckboxInputMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 
@@ -266,7 +270,7 @@ export type ResolvedCheckboxConfig = ResolvedCheckboxInputMeta & {
  * Use this type in WrappedCheckboxGroup component props.
  */
 export type ResolvedCheckboxGroupConfig = ResolvedCheckboxGroupInputMeta & {
-  name: string;
+  id: string;
   required: boolean;
 };
 

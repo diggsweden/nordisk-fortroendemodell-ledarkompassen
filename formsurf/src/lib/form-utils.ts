@@ -106,7 +106,7 @@ function buildFieldConfigs(
 
     // Base resolved fields common to all types
     const baseConfig = {
-      name,
+      id: name,
       label: t(meta.labelKey),
       required: !isOptionalField(field as z.ZodType),
       aiHint: meta.aiHint,
@@ -204,11 +204,11 @@ export async function prepareFieldConfigs(
 }
 
 /**
- * Get a single resolved field config by name.
+ * Get a single resolved field config by id.
  */
 export function getResolvedFieldConfig(
   fieldConfigs: ResolvedFieldConfig[],
-  name: string,
+  id: string,
 ): ResolvedFieldConfig | undefined {
-  return fieldConfigs.find((config) => config.name === name);
+  return fieldConfigs.find((config) => config.id === id);
 }

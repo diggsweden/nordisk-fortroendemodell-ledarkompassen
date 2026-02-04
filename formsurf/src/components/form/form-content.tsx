@@ -56,7 +56,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       {fieldConfigs.map((config) => (
-        <React.Fragment key={config.name}>
+        <React.Fragment key={config.id}>
           {/* Render section header if field starts a new section */}
           {config.section && (
             <h2 className="md:col-span-2 text-xl font-medium text-brown-800 dark:text-zinc-100 mt-4 pb-2 border-b border-brown-400 dark:border-zinc-700">

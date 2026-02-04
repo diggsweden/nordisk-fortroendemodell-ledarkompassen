@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   serverExternalPackages: ["@valkey/valkey-glide"],
   cacheComponents: true,
+  turbopack: {
+    root: __dirname,
+  },
 };
 
 export default withNextIntl(nextConfig);

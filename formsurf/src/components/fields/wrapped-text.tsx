@@ -23,9 +23,9 @@ export function WrappedText({ config }: WrappedTextProps) {
     editSuggestion,
     confirmEditSuggestion,
     rejectEditSuggestion,
-  } = useFieldState(config.name);
+  } = useFieldState(config.id);
 
-  const ids = useFieldIds(config.name);
+  const ids = useFieldIds(config.id);
   const hasError = !!error;
   const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
@@ -52,7 +52,7 @@ export function WrappedText({ config }: WrappedTextProps) {
       {config.inputType === "textarea" ? (
         <textarea
           id={ids.inputId}
-          {...register(config.name)}
+          {...register(config.id)}
           placeholder={config.placeholder}
           {...ariaProps}
           {...validationAttrs}
@@ -62,7 +62,7 @@ export function WrappedText({ config }: WrappedTextProps) {
         <Input
           id={ids.inputId}
           type={inputType}
-          {...register(config.name)}
+          {...register(config.id)}
           placeholder={config.placeholder}
           {...ariaProps}
           {...validationAttrs}

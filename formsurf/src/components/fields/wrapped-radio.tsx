@@ -25,9 +25,9 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
     editSuggestion,
     confirmEditSuggestion,
     rejectEditSuggestion,
-  } = useFieldState(config.name);
+  } = useFieldState(config.id);
 
-  const ids = useFieldIds(config.name);
+  const ids = useFieldIds(config.id);
   const hasError = !!error;
 
   return (
@@ -60,7 +60,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
                 type="radio"
                 id={optionId}
                 value={option.value}
-                {...register(config.name)}
+                {...register(config.id)}
                 required={config.required}
                 className="h-4 w-4 border-zinc-300 text-brown-800 focus:ring-zinc-900 dark:border-zinc-600 dark:text-zinc-100 dark:focus:ring-zinc-100"
               />

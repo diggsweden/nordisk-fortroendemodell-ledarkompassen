@@ -8,20 +8,41 @@
  */
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import type { EditSuggestion, FieldValue } from "@/hooks/types";
+import type {
+  ResolvedFieldConfig,
+  ResolvedSelectOption,
+} from "@/lib/schemas/types";
 
 type SuggestionUIProps = {
   /** ID for aria-describedby linking */
   id: string;
   /** The current suggestion */
   suggestion: EditSuggestion;
+  /** Field config for resolving option labels */
+  config: ResolvedFieldConfig;
   /** Callback when user accepts the suggestion */
   onAccept?: () => void;
   /** Callback when user rejects the suggestion */
   onReject?: () => void;
 };
+
+function buildOptionLabelMap(
+  options: ResolvedSelectOption[] | undefined,
+): Map<string, string> | null {
+  if (!options || options.length === 0) return null;
+  return new Map(options.map((option) => [option.value, option.label]));
+}
+
+function formatOptionValue(
+  value: string,
+  optionLabels: Map<string, string> | null,
+): string {
+  if (!optionLabels) return value;
+  return optionLabels.get(value) ?? value;
+}
 
 /**
  * Format a field value for display.
@@ -30,12 +51,18 @@ function formatValue(
   value: FieldValue,
   booleanYes: string,
   booleanNo: string,
+  optionLabels: Map<string, string> | null,
 ): string {
   if (Array.isArray(value)) {
-    return value.join(", ");
+    return value
+      .map((item) => formatOptionValue(item, optionLabels))
+      .join(", ");
   }
   if (typeof value === "boolean") {
     return value ? booleanYes : booleanNo;
+  }
+  if (typeof value === "string") {
+    return formatOptionValue(value, optionLabels);
   }
   return String(value);
 }
@@ -52,12 +79,18 @@ function formatValue(
 export function SuggestionUI({
   id,
   suggestion,
+  config,
   onAccept,
   onReject,
 }: SuggestionUIProps) {
   const t = useTranslations("suggestion");
   const tCommon = useTranslations("common");
   const acceptButtonRef = useRef<HTMLButtonElement>(null);
+
+  const optionLabels = useMemo(
+    () => ("options" in config ? buildOptionLabelMap(config.options) : null),
+    [config],
+  );
 
   // Focus accept button when suggestion appears
   useEffect(() => {
@@ -91,6 +124,7 @@ export function SuggestionUI({
     suggestion.suggestedValue,
     tCommon("yes"),
     tCommon("no"),
+    optionLabels,
   );
 
   return (
@@ -103,7 +137,7 @@ export function SuggestionUI({
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <svg
-            className="mt-0.5 h-4 w-4 flex-shrink-0 text-brown-600 dark:text-brown-400"
+            className="mt-0.5 h-4 w-4 shrink-0 text-brown-600 dark:text-brown-400"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}

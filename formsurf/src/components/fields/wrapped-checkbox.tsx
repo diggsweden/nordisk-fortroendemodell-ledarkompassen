@@ -26,13 +26,13 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
     editSuggestion,
     confirmEditSuggestion,
     rejectEditSuggestion,
-  } = useFieldState(config.name);
+  } = useFieldState(config.id);
 
   // useController for controlled component - scoped re-renders
   const { control } = useFormContext();
-  const { field } = useController({ name: config.name, control });
+  const { field } = useController({ name: config.id, control });
 
-  const ids = useFieldIds(config.name);
+  const ids = useFieldIds(config.id);
   const hasError = !!error;
   const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
@@ -51,7 +51,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
       {/* Radix Checkbox doesn't submit via native FormData; mirror value in a hidden input. */}
       <input
         type="hidden"
-        name={config.name}
+        name={config.id}
         value={field.value ? "true" : "false"}
       />
       <Checkbox
@@ -61,7 +61,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
         onCheckedChange={field.onChange}
         onBlur={field.onBlur}
         required={config.required}
-        name={config.name}
+        name={config.id}
         {...ariaProps}
         className={hasError ? "border-destructive" : ""}
       />

@@ -15,9 +15,8 @@
  */
 
 import { createMistral } from "@ai-sdk/mistral";
-import type { LanguageModel } from "ai";
 import { Config, Effect, Redacted } from "effect";
-
+import { wrapModelWithDevTools } from "@/lib/ai/utils";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -61,9 +60,14 @@ export class MistralAIProvider extends Effect.Service<MistralAIProvider>()(
         apiKey: Redacted.value(apiKey),
       });
 
+      const languageModel =
+        process.env.NODE_ENV === "development"
+          ? wrapModelWithDevTools(provider(modelId))
+          : provider(modelId);
+
       // Return the language model and model ID
       return {
-        languageModel: provider(modelId) as LanguageModel,
+        languageModel,
         modelId,
       } satisfies AIProviderService;
     }),

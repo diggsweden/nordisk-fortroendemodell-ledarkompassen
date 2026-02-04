@@ -32,13 +32,13 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
     editSuggestion,
     confirmEditSuggestion,
     rejectEditSuggestion,
-  } = useFieldState(config.name);
+  } = useFieldState(config.id);
 
   // useController for controlled component - scoped re-renders
   const { control } = useFormContext();
-  const { field } = useController({ name: config.name, control });
+  const { field } = useController({ name: config.id, control });
 
-  const ids = useFieldIds(config.name);
+  const ids = useFieldIds(config.id);
   const hasError = !!error;
   const hasSuggestion = editSuggestion?.status === "pending";
   const ariaProps = getAriaProps(ids, config, hasError, hasSuggestion);
@@ -54,7 +54,7 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
       onRejectSuggestion={rejectEditSuggestion}
     >
       <Select
-        name={config.name}
+        name={config.id}
         value={field.value as string | undefined}
         onValueChange={field.onChange}
         required={config.required}

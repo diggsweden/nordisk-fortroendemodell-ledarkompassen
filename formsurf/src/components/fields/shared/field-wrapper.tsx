@@ -141,6 +141,7 @@ export function FieldWrapper({
           <SuggestionUI
             id={suggestionId}
             suggestion={editSuggestion}
+            config={config}
             onAccept={onAcceptSuggestion}
             onReject={onRejectSuggestion}
           />
@@ -192,6 +193,7 @@ export function FieldWrapper({
           <SuggestionUI
             id={suggestionId}
             suggestion={editSuggestion}
+            config={config}
             onAccept={onAcceptSuggestion}
             onReject={onRejectSuggestion}
           />
@@ -236,6 +238,7 @@ export function FieldWrapper({
         <SuggestionUI
           id={suggestionId}
           suggestion={editSuggestion}
+          config={config}
           onAccept={onAcceptSuggestion}
           onReject={onRejectSuggestion}
         />

@@ -29,8 +29,14 @@ export const editSchema = z.object({
   fieldName: z.string().describe("Name of the field to edit"),
   suggestedValue: z
     .union([z.string(), z.number(), z.boolean(), z.array(z.string())])
-    .describe("The suggested value for the field"),
-  reasoning: z.string().describe("Why this value is suggested"),
+    .describe(
+      "The suggested value for the field. For select/radio/checkbox-group, return the option value (ID), not the label.",
+    ),
+  reasoning: z
+    .string()
+    .describe(
+      "Why this value is suggested. For select/radio/checkbox-group, explain using the option label, not the value (ID).",
+    ),
 });
 
 /**

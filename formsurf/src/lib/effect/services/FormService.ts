@@ -45,8 +45,9 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
       const lines: string[] = [];
 
       for (const config of fieldConfigs) {
-        // Include both field name and translated label
-        const parts = [`- ${config.name} (${config.label})`];
+        // Include both field id and translated label
+        const parts = [`- ${config.label}`];
+        parts.push(`  ID: ${config.id}`);
         parts.push(`  Type: ${config.inputType}`);
 
         if (config.required) {
@@ -160,7 +161,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
       data: Record<string, unknown>,
       fieldConfigs: ResolvedFieldConfig[],
     ): string {
-      const configMap = new Map(fieldConfigs.map((c) => [c.name, c]));
+      const configMap = new Map(fieldConfigs.map((c) => [c.id, c]));
 
       return Object.entries(data)
         .map(([name, value]) => {
