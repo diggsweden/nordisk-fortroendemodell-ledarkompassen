@@ -6,6 +6,7 @@
  */
 
 import type { SystemModelMessage } from "ai";
+import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
 
@@ -51,6 +52,62 @@ export type AIConfiguration = {
 };
 
 /**
+ * Analysis configuration for generating structured reports from form submissions.
+ *
+ * Forms with this configuration can generate AI-powered analysis reports
+ * that are stored temporarily and rendered with a form-specific component.
+ *
+ * @template TReport - The type of the analysis report (inferred from reportSchema)
+ *
+ * @example
+ * ```typescript
+ * analysisConfiguration: {
+ *   systemPrompt: "Analyze the following AI system data for compliance...",
+ *   reportSchema: analysisReportSchema,
+ *   ReportComponent: AIRiskAssessmentReport,
+ *   temperature: 0.3,
+ * }
+ * ```
+ */
+export type AnalysisConfiguration<TReport = unknown> = {
+  /**
+   * System prompt for analysis.
+   *
+   * This is a single string (not an array of messages) that instructs the AI
+   * on how to analyze the form data and generate the report.
+   */
+  systemPrompt: string;
+  /**
+   * Zod schema for the structured analysis output.
+   *
+   * The AI will generate output conforming to this schema.
+   * Use `.describe()` on fields to guide the AI's output.
+   */
+  reportSchema: z.ZodType<TReport>;
+  /**
+   * React component for rendering the analysis report.
+   *
+   * Should be a server component that receives the report as a prop.
+   * Each form provides its own renderer for domain-specific reports.
+   */
+  ReportComponent: React.ComponentType<{ report: TReport; locale?: string }>;
+  /**
+   * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
+   */
+  model?: string;
+  /**
+   * Temperature for analysis generation (0-1).
+   * Lower values (0.2-0.4) produce more consistent, structured output.
+   * @default 0.3
+   */
+  temperature?: number;
+  /**
+   * Maximum tokens for the analysis response.
+   */
+  maxTokens?: number;
+};
+
+/**
  * Messages object type for form-specific translations.
  * Uses a recursive structure to support nested keys.
  */
@@ -64,30 +121,25 @@ export type Messages = Record<string, any>;
 export type MessageLoader = () => Promise<{ default: Messages }>;
 
 /**
- * Complete form definition with schema and AI configuration.
+ * Complete form definition with schema, AI configuration, and analysis.
  *
  * @template TSchema - The Zod object schema type
+ * @template TReport - The analysis report type
  *
  * @example
  * ```typescript
- * const registrationForm: Form<typeof registrationSchema> = {
- *   id: 'user-registration',
- *   nameKey: 'registration.name',
- *   schema: registrationSchema,
- *   aiConfiguration: {
- *     systemPrompt: [{ role: 'system', content: 'You are a helpful assistant.' }],
- *   },
- *   // Only SupportedLocale keys allowed, but not all required
- *   messages: {
- *     en: () => import('./messages/en.json'),
- *     sv: () => import('./messages/sv.json'),
- *     // es: () => ...  // Error: 'es' not in SupportedLocale
+ * const assessmentForm: Form<typeof assessmentSchema, AnalysisReport> = {
+ *   schema: assessmentSchema,
+ *   analysisConfiguration: {
+ *     reportSchema: analysisReportSchema,
+ *     ReportComponent: MyReportComponent, // Properly typed!
  *   },
  * };
  * ```
  */
 export type Form<
   TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>,
+  TReport = unknown,
 > = {
   /** Unique form identifier (used in API routes) */
   id: string;
@@ -97,8 +149,10 @@ export type Form<
   descriptionKey?: string;
   /** Zod schema defining the form fields */
   schema: TSchema;
-  /** AI assistant configuration */
+  /** AI assistant configuration (for chat interactions) */
   aiConfiguration: AIConfiguration;
+  /** Analysis configuration for generating structured reports */
+  analysisConfiguration: AnalysisConfiguration<TReport>;
   /**
    * Message loaders keyed by locale.
    * Only global SupportedLocale keys are allowed, but not all are required.
@@ -161,12 +215,12 @@ export async function getMessages(
  *
  * @example
  * ```typescript
- * type RegistrationData = FormData<typeof registrationForm>;
- * // { email: string; password: string; ... }
+ * type AssessmentData = FormData<typeof assessmentForm>;
+ * // { systemName: string; systemDescription: string; ... }
  * ```
  */
 export type FormData<F extends Form> =
-  F extends Form<infer T> ? z.infer<T> : never;
+  F extends Form<infer T, infer _R> ? z.infer<T> : never;
 
 /**
  * Form state for tracking field values and AI interactions.

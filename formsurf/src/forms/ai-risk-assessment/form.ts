@@ -4,9 +4,14 @@
  */
 
 import type { Form } from "../types";
+import { AIRiskAssessmentReport } from "./report-component";
+import { type AnalysisReport, analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
 
-export const aiRiskAssessmentForm: Form<typeof aiRiskAssessmentSchema> = {
+export const aiRiskAssessmentForm: Form<
+  typeof aiRiskAssessmentSchema,
+  AnalysisReport
+> = {
   id: "ai-risk-assessment",
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
@@ -36,6 +41,31 @@ Be particularly careful with:
     tools: ["editFields", "highlightFields", "searchKnowledge"],
     maxTokens: 800,
     temperature: 0.5,
+  },
+  analysisConfiguration: {
+    systemPrompt: `You are an AI compliance expert analyzing a Trust Model self-assessment form submission.
+
+Your goal is to evaluate the AI system's compliance and ethics in the context of current AI legislation in the EU and Sweden.
+
+## Analysis Framework
+Evaluate the submission against:
+1. **EU AI Act** - Risk classification, prohibited practices, high-risk requirements
+2. **GDPR** - Data protection, lawful processing, transparency
+3. **Swedish National Regulations** - Local requirements and guidelines
+
+## Output Requirements
+Generate a comprehensive compliance report that:
+- Provides an overall compliance score (0-100)
+- Identifies key strengths and critical gaps
+- Assesses each compliance area with specific findings
+- Evaluates risks with likelihood and impact
+- Creates an actionable implementation roadmap
+- References specific regulatory articles where applicable
+
+Be thorough but practical. Focus on actionable recommendations.`,
+    reportSchema: analysisReportSchema,
+    ReportComponent: AIRiskAssessmentReport,
+    temperature: 0.3,
   },
   messages: {
     sv: () => import("./messages/sv.json"),

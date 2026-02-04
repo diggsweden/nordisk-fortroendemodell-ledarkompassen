@@ -1,0 +1,136 @@
+/**
+ * Valkey storage backend implementation.
+ *
+ * IMPORTANT: SERVER-SIDE USE ONLY.
+ *
+ * Provides a StorageBackend implementation backed by Valkey (Redis-compatible).
+ * The client is initialized at layer construction time, failing fast if
+ * configuration is missing or connection fails.
+ *
+ * Configuration via environment variables:
+ * - VALKEY_HOST: Server host (required)
+ * - VALKEY_PORT: Server port (default: 6379)
+ * - VALKEY_USERNAME: Optional authentication username
+ * - VALKEY_PASSWORD: Optional authentication password
+ */
+
+import { GlideClient, TimeUnit } from "@valkey/valkey-glide";
+import { Config, Effect, Layer } from "effect";
+
+import { StorageError } from "../errors";
+import { type SetOptions, StorageBackend } from "./StorageBackend";
+
+// =============================================================================
+// Valkey Storage Backend Layer
+// =============================================================================
+
+/**
+ * Create the Valkey client from configuration.
+ *
+ * Reads configuration from environment and establishes connection.
+ * Fails with ConfigError if required config is missing.
+ */
+const makeValkeyClient = Effect.gen(function* () {
+  const host = yield* Config.string("VALKEY_HOST");
+  const port = yield* Config.integer("VALKEY_PORT").pipe(
+    Config.withDefault(6379),
+  );
+  const username = yield* Config.string("VALKEY_USERNAME").pipe(Config.option);
+  const password = yield* Config.string("VALKEY_PASSWORD").pipe(Config.option);
+
+  const credentials =
+    username._tag === "Some" && password._tag === "Some"
+      ? { username: username.value, password: password.value }
+      : undefined;
+
+  const client = yield* Effect.tryPromise({
+    try: () =>
+      GlideClient.createClient({
+        addresses: [{ host, port }],
+        credentials,
+      }),
+    catch: (cause) =>
+      new StorageError({
+        operation: "get", // Using 'get' as closest match for connection
+        key: "connection",
+        message: `Failed to connect to Valkey at ${host}:${port}`,
+        cause,
+      }),
+  });
+
+  return client;
+});
+
+/**
+ * Create the StorageBackend service from a Valkey client.
+ */
+const makeService = (client: GlideClient) => ({
+  get: (key: string) =>
+    Effect.tryPromise({
+      try: async () => {
+        const result = await client.get(key);
+        if (result === null) return null;
+        // Handle GlideString (string | Buffer)
+        return typeof result === "string" ? result : result.toString();
+      },
+      catch: (cause) =>
+        new StorageError({
+          operation: "get",
+          key,
+          message: `Failed to get key: ${key}`,
+          cause,
+        }),
+    }),
+
+  set: (key: string, value: string, options?: SetOptions) =>
+    Effect.tryPromise({
+      try: async () => {
+        const expiry = options?.ttlSeconds
+          ? { type: TimeUnit.Seconds, count: options.ttlSeconds }
+          : undefined;
+        await client.set(key, value, { expiry });
+      },
+      catch: (cause) =>
+        new StorageError({
+          operation: "set",
+          key,
+          message: `Failed to set key: ${key}`,
+          cause,
+        }),
+    }),
+
+  delete: (key: string) =>
+    Effect.tryPromise({
+      try: async () => {
+        await client.del([key]);
+      },
+      catch: (cause) =>
+        new StorageError({
+          operation: "delete",
+          key,
+          message: `Failed to delete key: ${key}`,
+          cause,
+        }),
+    }),
+});
+
+/**
+ * Valkey storage backend layer.
+ *
+ * Initializes the Valkey client at construction time and provides
+ * the StorageBackend service. Fails if VALKEY_HOST is not configured
+ * or if connection fails.
+ *
+ * @example
+ * ```typescript
+ * // Use in layer composition
+ * const AppLayer = Layer.mergeAll(
+ *   ValkeyStorageBackendLayer,
+ *   // ... other layers
+ * );
+ * ```
+ */
+export const ValkeyStorageBackendLayer = Layer.effect(
+  StorageBackend,
+  Effect.map(makeValkeyClient, makeService),
+);

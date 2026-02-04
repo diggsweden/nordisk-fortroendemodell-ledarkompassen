@@ -22,14 +22,14 @@
  * Tool filtering is delegated to ToolRegistry.
  */
 
-import { smoothStream, streamText } from "ai";
+import { generateText, Output, smoothStream, streamText } from "ai";
 import { Effect } from "effect";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
-import type { StreamTextParams } from "./types";
+import type { GenerateObjectParams, StreamTextParams } from "./types";
 
 // =============================================================================
 // AI Service
@@ -98,6 +98,48 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 cause instanceof Error ? cause.message : "AI streaming failed",
               provider: config.providerName,
             }),
+        }),
+
+      /**
+       * Generate a structured object using the configured AI model.
+       *
+       * Uses Vercel AI SDK's generateText with Output.object() for typed structured output.
+       * Ideal for analysis reports where the full result is needed at once.
+       *
+       * @param params - Object generation parameters including schema
+       * @returns Effect that yields the generated object or fails with AIError
+       */
+      generateObject: <T>(params: GenerateObjectParams<T>) =>
+        Effect.tryPromise({
+          try: async () => {
+            const result = await generateText({
+              model: provider.languageModel,
+              output: Output.object({
+                schema: params.schema,
+              }),
+              providerOptions: {
+                mistral: {
+                  strictJsonSchema: true, // reject outputs that don't strictly match the schema
+                },
+              },
+              prompt: params.prompt,
+              system: params.systemPrompt,
+              temperature: params.temperature ?? 0.3,
+              maxOutputTokens: params.maxTokens,
+            });
+
+            return result.output as T;
+          },
+          catch: (cause) => {
+            return new AIError({
+              cause,
+              message:
+                cause instanceof Error
+                  ? cause.message
+                  : "Object generation failed",
+              provider: config.providerName,
+            });
+          },
         }),
     };
   }),

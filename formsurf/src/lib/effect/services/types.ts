@@ -5,6 +5,7 @@
  */
 
 import type { ModelMessage, SystemModelMessage } from "ai";
+import type { z } from "zod";
 import type { AIConfiguration, Form } from "@/forms/types";
 import type { FieldState } from "@/hooks/types";
 
@@ -51,6 +52,22 @@ export type StreamTextParams = {
   modelId?: string;
   /** Context for the AI service */
   context?: Record<string, string>;
+};
+
+/**
+ * Parameters for generating structured objects.
+ */
+export type GenerateObjectParams<T> = {
+  /** Zod schema for the output structure */
+  schema: z.ZodType<T>;
+  /** The prompt to generate from */
+  prompt: string;
+  /** Optional system prompt */
+  systemPrompt?: string;
+  /** Temperature (0-1), defaults to 0.3 for consistent structured output */
+  temperature?: number;
+  /** Maximum tokens for the response */
+  maxTokens?: number;
 };
 
 // Re-export types that are commonly used with services

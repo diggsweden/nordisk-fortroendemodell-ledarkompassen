@@ -109,6 +109,17 @@ export type KnowledgeError =
   | IngestionError;
 
 // =============================================================================
+// Storage Errors
+// =============================================================================
+
+export class StorageError extends Data.TaggedError("StorageError")<{
+  readonly operation: "get" | "set" | "delete";
+  readonly key: string;
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+// =============================================================================
 // Union Types for Error Handling
 // =============================================================================
 
@@ -123,4 +134,5 @@ export type AppError =
   | FormSubmissionError
   | ChromaConnectionError
   | ChromaQueryError
-  | ChromaIngestError;
+  | ChromaIngestError
+  | StorageError;

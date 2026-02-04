@@ -21,7 +21,7 @@ import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 import { prepareFieldConfigs } from "@/lib/form-utils";
-import { submitForm } from "./actions";
+import { submitAndAnalyze } from "./actions";
 
 type Props = {
   params: Promise<{ locale: string; formId: string }>;
@@ -93,7 +93,7 @@ export default async function FormPage({ params }: Props) {
     // biome-ignore lint/complexity/noUselessFragments: top-level must be some element React can key.
     <>
       <FormContextProviders
-        submitAction={submitForm.bind(null, form.id)}
+        submitAction={submitAndAnalyze.bind(null, form.id, locale)}
         formId={form.id}
       >
         <ChatDrawerProvider>
