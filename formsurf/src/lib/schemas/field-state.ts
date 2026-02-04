@@ -15,7 +15,8 @@ export const FieldValueSchema = z.union([
 /** Schema for AI edit suggestions */
 export const EditSuggestionSchema = z.object({
   status: z.enum(["pending", "confirmed", "rejected"]),
-  originalValue: FieldValueSchema,
+  /** Original field value before suggestion. Nullish (null or undefined) for empty/unfilled fields. */
+  originalValue: FieldValueSchema.nullish(),
   suggestedValue: FieldValueSchema,
   reasoning: z.string().optional(),
 });
