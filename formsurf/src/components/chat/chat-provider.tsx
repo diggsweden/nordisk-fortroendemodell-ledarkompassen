@@ -13,7 +13,14 @@ import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
-import { createContext, type ReactNode, useCallback, useContext } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from "react";
 import { useFormContext } from "react-hook-form";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
@@ -21,12 +28,11 @@ import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 
-/** Static transport - created once, reused across renders */
-const chatTransport = new DefaultChatTransport({ api: "/api/chat" });
-
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
   suggestions?: string[];
+  /** Current conversation ID from server */
+  conversationId: string | null;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -42,11 +48,18 @@ type ChatProviderProps = {
   suggestions?: string[];
 };
 
+/** Server-side conversation state for context management */
+type ConversationState = {
+  conversationId: string | null;
+  stateHash: string | null;
+};
+
 function addExtraBodyFields(
   requestOptions: ChatRequestOptions,
   formId: string,
   locale: string,
   fieldState: Record<string, FieldState>,
+  conversationState: ConversationState,
 ) {
   const body: Record<string, unknown> =
     (requestOptions.body as Record<string, unknown> | undefined) ?? {};
@@ -54,6 +67,13 @@ function addExtraBodyFields(
   body.formId = formId;
   body.locale = locale;
   body.fieldState = fieldState;
+  // Include conversation tracking fields if available
+  if (conversationState.conversationId) {
+    body.conversationId = conversationState.conversationId;
+  }
+  if (conversationState.stateHash) {
+    body.stateHash = conversationState.stateHash;
+  }
   return body;
 }
 
@@ -72,6 +92,34 @@ export function ChatProvider({
 }: ChatProviderProps) {
   const fieldHandlers = useFieldHandlers();
   const { getValues } = useFormContext();
+
+  // Track server-side conversation state (using ref to avoid re-renders)
+  const conversationStateRef = useRef<ConversationState>({
+    conversationId: null,
+    stateHash: null,
+  });
+
+  // Create transport with custom fetch to intercept response headers
+  const chatTransport = useMemo(() => {
+    const customFetch: typeof fetch = async (input, init) => {
+      const response = await fetch(input, init);
+
+      // Extract conversation management headers
+      const conversationId = response.headers.get("X-Conversation-Id");
+      const stateHash = response.headers.get("X-State-Hash");
+
+      if (conversationId) {
+        conversationStateRef.current.conversationId = conversationId;
+      }
+      if (stateHash) {
+        conversationStateRef.current.stateHash = stateHash;
+      }
+
+      return response;
+    };
+
+    return new DefaultChatTransport({ api: "/api/chat", fetch: customFetch });
+  }, []);
 
   // Build field state for API request body
   const getFieldState = useCallback((): Record<string, FieldState> => {
@@ -144,6 +192,7 @@ export function ChatProvider({
         formId,
         locale,
         getFieldState(),
+        conversationStateRef.current,
       );
       return sendMessage(message, requestOptions);
     },
@@ -159,6 +208,7 @@ export function ChatProvider({
         formId,
         locale,
         getFieldState(),
+        conversationStateRef.current,
       );
       return regenerate(requestOptions);
     },
@@ -174,6 +224,7 @@ export function ChatProvider({
         formId,
         locale,
         getFieldState(),
+        conversationStateRef.current,
       );
       return resumeStream(requestOptions);
     },
@@ -187,6 +238,7 @@ export function ChatProvider({
     regenerate: regenerateBound,
     resumeStream: resumeStreamBound,
     suggestions,
+    conversationId: conversationStateRef.current.conversationId,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

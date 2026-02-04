@@ -19,10 +19,14 @@ import {
   AIError,
   type NotFoundError,
   SchemaError,
+  type StateConflictError,
+  type StorageError,
   ValidationError,
 } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
+import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
+import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
 
@@ -92,6 +96,10 @@ const VoiceChatRequestSchema = z.object({
     .min(1, "At least one message is required"),
   currentStep: z.number().optional(),
   locale: z.enum(routing.locales),
+  /** Server-side conversation ID for context management */
+  conversationId: z.string().uuid().optional(),
+  /** SHA-256 hash of server-side message state for integrity validation */
+  stateHash: z.string().optional(),
 });
 
 type VoiceChatRequest = z.infer<typeof VoiceChatRequestSchema>;
@@ -362,6 +370,39 @@ function requestHandler(request: Request) {
       }),
     );
 
+    // Load or create conversation for server-side state management
+    const conversationService = yield* ConversationService;
+    const { conversation, isNew } = yield* conversationService
+      .loadOrCreate(body.conversationId, body.formId, body.stateHash)
+      .pipe(
+        Effect.withSpan("voice.loadConversation"),
+        // Fall back to stateless mode if storage unavailable
+        Effect.catchTag("StorageError", (e: StorageError) =>
+          Effect.logWarning("Storage unavailable, using stateless mode", {
+            error: e.message,
+          }).pipe(
+            Effect.as({
+              conversation: {
+                conversationId: crypto.randomUUID(),
+                formId: body.formId,
+                messages: [],
+                stateHash: "",
+                lastCitationIndex: -1,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              },
+              isNew: true,
+            }),
+          ),
+        ),
+      );
+
+    yield* Effect.logDebug("Conversation loaded", {
+      conversationId: conversation.conversationId,
+      isNew,
+      storedMessageCount: conversation.messages.length,
+    });
+
     // Load form
     const form = yield* FormService.getById(body.formId, body.locale).pipe(
       Effect.withSpan("voice.loadForm", {
@@ -377,11 +418,41 @@ function requestHandler(request: Request) {
       locale: body.locale,
     }).pipe(Effect.withSpan("voice.buildPrompt"));
 
-    // Convert voice messages to UIMessage format, then to model messages
-    // This handles both simple text messages and full messages with tool results
+    // Convert voice messages to UIMessage format
     const uiMessages = convertVoiceMessagesToUIMessages(body.messages);
+
+    // Determine which messages to use:
+    // - If we have server-side history, use it + new user message
+    // - Otherwise, use client-provided messages (backward compatible)
+    const newUserMessage = uiMessages.at(-1);
+    const messagesToBudget =
+      conversation.messages.length > 0 ? conversation.messages : uiMessages;
+
+    // Apply context budget to prevent overflow
+    const budgetService = yield* ContextBudgetService;
+    const budgetResult = yield* budgetService
+      .applyBudget({
+        messages: messagesToBudget,
+        systemPrompt,
+        newMessage: newUserMessage,
+        ragTokens: 15000, // Reserve space for RAG
+      })
+      .pipe(Effect.withSpan("voice.applyBudget"));
+
+    if (budgetResult.wasTruncated) {
+      yield* Effect.logInfo("Context truncated due to budget", {
+        truncatedCount: budgetResult.truncatedCount,
+        totalTokens: budgetResult.totalTokens,
+      });
+    }
+
+    // Combine budgeted history with new message
+    const finalMessages = newUserMessage
+      ? [...budgetResult.messages, newUserMessage]
+      : budgetResult.messages;
+
     const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(uiMessages),
+      try: () => convertToModelMessages(finalMessages),
       catch: (error) =>
         new AIError({
           message: "Failed to convert messages to model messages",
@@ -393,7 +464,7 @@ function requestHandler(request: Request) {
       Effect.annotateLogs({
         formId: body.formId,
         messageCount: messages.length,
-        hasToolResults: uiMessages.some((m) =>
+        hasToolResults: finalMessages.some((m) =>
           m.parts.some((p: { type: string }) => p.type === "tool-result"),
         ),
       }),
@@ -409,6 +480,8 @@ function requestHandler(request: Request) {
         context: {
           knowledgeCollection: getKnowledgeCollection(form.id),
           locale: body.locale,
+          // Pass lastCitationIndex for O(1) citation index lookup (optimization)
+          lastCitationIndex: conversation.lastCitationIndex,
         },
       })
       .pipe(Effect.withSpan("voice.streamAI"));
@@ -428,12 +501,14 @@ function requestHandler(request: Request) {
       }),
     );
 
-    // Return NDJSON stream response
+    // Return NDJSON stream response with conversation headers
     return new Response(voiceStream, {
       headers: {
         "Content-Type": "application/x-ndjson",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
+        "X-Conversation-Id": conversation.conversationId,
+        "X-State-Hash": conversation.stateHash,
       },
     });
   }).pipe(
@@ -487,6 +562,23 @@ function requestHandler(request: Request) {
             Response.json(
               { error: e.message, issues: e.issues },
               { status: 400 },
+            ),
+          ),
+        ),
+      StateConflictError: (e: StateConflictError) =>
+        Effect.logWarning("State conflict detected", {
+          conversationId: e.conversationId,
+          expected: e.expected.slice(0, 16),
+          received: e.received.slice(0, 16),
+        }).pipe(
+          Effect.as(
+            Response.json(
+              {
+                error: "Conversation state conflict. Please refresh and retry.",
+                code: "STATE_CONFLICT",
+                conversationId: e.conversationId,
+              },
+              { status: 409 },
             ),
           ),
         ),
