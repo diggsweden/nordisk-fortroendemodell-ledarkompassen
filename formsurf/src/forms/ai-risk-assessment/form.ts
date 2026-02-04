@@ -36,7 +36,6 @@ Be particularly careful with:
       },
     ],
     tools: ["editFields", "highlightFields", "searchKnowledge"],
-    maxTokens: 800,
     temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   analysisConfiguration: {
