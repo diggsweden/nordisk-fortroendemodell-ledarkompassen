@@ -23,18 +23,19 @@ export function HeroSection() {
           <h1 className="text-2xl font-bold mb-2 leading-tight font-heading text-digg-text">
             {t("title")}
           </h1>
-          <p className="text-base mt-4 text-digg-text">{t("description")}</p>
+          <p className="text-md mt-4 text-digg-text">{t("description")}</p>
           <div className="flex flex-col md:flex-row gap-4 mt-8 flex-wrap">
             <Button
               size="lg"
               variant="outline"
               onClick={() => setIsDialogOpen(true)}
               aria-label={t("howAiAssistantWorks")}
+              className="text-md"
             >
               <CircleHelpIcon className="w-6 h-6 text-primary" />
               {t("howAiAssistantWorks")}
             </Button>
-            <Button size="lg" variant="default" asChild>
+            <Button className="text-md" size="lg" variant="default" asChild>
               <IntlLink
                 href="/form/ai-risk-assessment"
                 aria-label="Get Started"

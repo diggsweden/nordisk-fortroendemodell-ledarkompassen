@@ -59,7 +59,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
         <React.Fragment key={config.name}>
           {/* Render section header if field starts a new section */}
           {config.section && (
-            <h2 className="md:col-span-2 text-lg font-medium text-brown-800 dark:text-zinc-100 mt-4 pb-2 border-b border-brown-400 dark:border-zinc-700">
+            <h2 className="md:col-span-2 text-xl font-medium text-brown-800 dark:text-zinc-100 mt-4 pb-2 border-b border-brown-400 dark:border-zinc-700">
               {config.section}
             </h2>
           )}

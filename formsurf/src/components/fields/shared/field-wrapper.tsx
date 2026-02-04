@@ -117,7 +117,7 @@ export function FieldWrapper({
         )}
         aria-describedby={describedBy}
       >
-        <legend className="text-sm font-medium text-brown-800 dark:text-zinc-50">
+        <legend className="text-md font-medium text-brown-800 dark:text-zinc-50">
           {config.label}
           {config.required && (
             <span className="text-red-500 ml-1" aria-hidden="true">

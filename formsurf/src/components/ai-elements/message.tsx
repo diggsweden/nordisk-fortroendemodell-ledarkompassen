@@ -317,6 +317,12 @@ export const MessageResponse = memo(
         className,
       )}
       plugins={{ code, mermaid, math, cjk }}
+      components={{
+        h1: ({ children }) => <h1 className="text-md">{children}</h1>,
+        h2: ({ children }) => <h2 className="text-md">{children}</h2>,
+        h3: ({ children }) => <h3 className="text-md">{children}</h3>,
+        h4: ({ children }) => <h4 className="text-md">{children}</h4>,
+      }}
       {...props}
     />
   ),

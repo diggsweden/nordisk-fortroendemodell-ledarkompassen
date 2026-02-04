@@ -23,7 +23,7 @@ export async function FeatureCards() {
               key={key}
               className="bg-brown-600 text-white rounded-lg p-4 w-72 min-h-72 flex flex-col items-start justify-start gap-2"
             >
-              <h2 className="text-md mt-2">{t(`${key}.title`)}</h2>
+              <h2 className="text-lg mt-2">{t(`${key}.title`)}</h2>
               <p className="text-sm mt-2">{t(`${key}.description`)}</p>
             </div>
           ))}
