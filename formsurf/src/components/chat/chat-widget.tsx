@@ -84,6 +84,7 @@ const ChatWidget = () => {
     messages,
     sendMessage,
     setMessages,
+    stop,
     status,
     regenerate,
     suggestions,
@@ -248,6 +249,7 @@ const ChatWidget = () => {
                     </PromptInputButton>
                   </PromptInputTools>
                   <PromptInputSubmit
+                    onStop={() => void stop()}
                     disabled={!input && !status}
                     status={status}
                   />

@@ -404,7 +404,10 @@ function requestHandler(request: Request) {
       messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,
-      context: { knowledgeCollection: getKnowledgeCollection(form.id) },
+      context: {
+        knowledgeCollection: getKnowledgeCollection(form.id),
+        locale: body.locale,
+      },
     }).pipe(Effect.withSpan("voice.streamAI"));
 
     // Track tool calls for logging

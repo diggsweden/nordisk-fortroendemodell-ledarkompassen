@@ -29,7 +29,7 @@ import { contextSchema, inputSchema, outputSchema } from "./shared";
  */
 export const searchKnowledgeTool = tool({
   description:
-    "Search the knowledge base for relevant information to help the user.",
+    "Search the knowledge base for relevant information to answer questions, clarify requirements, or provide additional context.",
   inputSchema,
   outputSchema,
   execute: async (input, { experimental_context: context }) => {
@@ -38,11 +38,11 @@ export const searchKnowledgeTool = tool({
         contextSchema.parse(context),
       );
       const fk = yield* FormKnowledgeService;
-
       const result = yield* fk.searchKnowledge({
         query: input.query,
         maxResults: 3,
         collection: parsedContext.knowledgeCollection,
+        locale: parsedContext.locale,
       });
 
       return {
@@ -53,15 +53,21 @@ export const searchKnowledgeTool = tool({
     return program.pipe(
       // Graceful fallback on any error
       Effect.catchAll((error) =>
-        Effect.succeed({
-          action: "knowledgeResult" as const,
-          query: input.query,
-          documents: [] as const,
-          error:
-            "_tag" in error
-              ? error._tag
-              : "Knowledge base is temporarily unavailable",
-        }),
+        Effect.sync(() => {
+          console.error("[searchKnowledgeTool] Error:", error);
+        }).pipe(
+          Effect.andThen(
+            Effect.succeed({
+              action: "knowledgeResult" as const,
+              query: input.query,
+              documents: [] as const,
+              error:
+                "_tag" in error
+                  ? error._tag
+                  : "Knowledge base is temporarily unavailable",
+            }),
+          ),
+        ),
       ),
       toolRuntime.runPromise,
     );

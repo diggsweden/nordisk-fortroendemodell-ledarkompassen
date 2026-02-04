@@ -31,6 +31,15 @@ const LOG_PREFIX = "[VoiceProxy]";
  */
 const FORMSURF_API_URL = process.env.FORMSURF_API_URL;
 
+/**
+ * Model configuration from environment variables.
+ * These allow runtime configuration without code changes.
+ */
+const STT_MODEL = process.env.STT_MODEL ?? "whisper-1";
+const LLM_FALLBACK_MODEL = process.env.LLM_FALLBACK_MODEL ?? "gpt-4o-mini";
+const TTS_MODEL = process.env.TTS_MODEL ?? "eleven_flash_v2_5";
+const TTS_VOICE_ID = process.env.TTS_VOICE_ID ?? "JBFqnCBsd6RMkjVDRZzb";
+
 // =============================================================================
 // Types
 // =============================================================================
@@ -653,27 +662,26 @@ export default defineAgent({
       // Speech-to-text (STT) - OpenAI Whisper
       // Requires OPENAI_API_KEY environment variable
       // Language is derived from participant metadata locale
+      // Model configurable via STT_MODEL env var (default: whisper-1)
       stt: new openai.STT({
-        model: "whisper-1",
+        model: STT_MODEL,
         language,
       }),
 
       // LLM placeholder - actual inference is handled by llmNode() override
       // which proxies to formsurf /api/chat/voice for consistent behavior
+      // Model configurable via LLM_FALLBACK_MODEL env var (not used due to override)
       llm: new openai.LLM({
-        model: "gpt-5.2", // Fallback model (not used due to llmNode override)
+        model: LLM_FALLBACK_MODEL,
       }),
 
       // Text-to-speech (TTS) - ElevenLabs
       // Requires ELEVEN_API_KEY environment variable
+      // Model and voice configurable via TTS_MODEL, TTS_VOICE_ID, TTS_VOICE_NAME env vars
       tts: new elevenlabs.TTS({
         language,
-        voice: {
-          id: "JBFqnCBsd6RMkjVDRZzb",
-          name: "George",
-          category: "premade",
-        },
-        model: "eleven_flash_v2_5",
+        voiceId: TTS_VOICE_ID,
+        model: TTS_MODEL,
       }),
 
       // VAD (Voice Activity Detection) - Silero VAD

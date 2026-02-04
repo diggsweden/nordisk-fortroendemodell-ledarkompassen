@@ -47,7 +47,7 @@ export type StreamTextParams = {
   systemPrompt: SystemModelMessage[];
   /** AI configuration from form */
   aiConfig: AIConfiguration;
-  /** Optional model ID override (defaults to gpt-4o-mini) */
+  /** Optional model ID override (defaults to AI_MODEL_ID env var or provider default) */
   modelId?: string;
   /** Context for the AI service */
   context?: Record<string, string>;

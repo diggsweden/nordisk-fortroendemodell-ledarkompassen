@@ -131,7 +131,10 @@ function requestHandler(request: Request) {
       messageId: body.messageId,
       systemPrompt,
       aiConfig: form.aiConfiguration,
-      context: { knowledgeCollection: getKnowledgeCollection(form.id) },
+      context: {
+        knowledgeCollection: getKnowledgeCollection(form.id),
+        locale: body.locale,
+      },
     }).pipe(Effect.withSpan("chat.streamAI"));
 
     return result.toUIMessageStreamResponse<FormSurfUIMessage>();

@@ -13,11 +13,11 @@
  * - CHROMA_AUTH_TOKEN (optional) - Bearer token for authentication
  */
 
-import type { EmbeddingFunction } from "chromadb";
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
-import { EmbeddingProvider, OpenAiEmbeddingLayer } from "./EmbeddingProvider";
+import { AIProviderConfig, AIProviderConfigLayer } from "./AIProviderConfig";
+import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 
 // =============================================================================
 // Configuration
@@ -35,18 +35,20 @@ const ChromaConfig = Config.all({
 // =============================================================================
 
 /**
- * Service providing configured ChromaDB client and embedding function.
+ * Service providing configured ChromaDB client, embedding function, and provider name.
  *
  * Dependencies:
- * - EmbeddingProvider: For vector embeddings (OpenAI, Cohere, etc.)
+ * - EmbeddingProvider: For vector embeddings (selected by AI_PROVIDER)
+ * - AIProviderConfig: For provider name (used in collection metadata)
  */
 export class ChromaProvider extends Effect.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [OpenAiEmbeddingLayer],
+    dependencies: [EmbeddingProviderLayer, AIProviderConfigLayer],
     effect: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;
+      const { providerName } = yield* AIProviderConfig;
 
       // Build auth config if token is provided
       const auth =
@@ -58,7 +60,7 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
           : undefined;
 
       // Dependency injection: get embedding function from context
-      const embeddingFunction: EmbeddingFunction = yield* EmbeddingProvider;
+      const embeddingFunction = yield* EmbeddingProvider;
 
       // Initialize client
       const client = new ChromaClient({
@@ -68,7 +70,7 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
         auth,
       });
 
-      return { client, embeddingFunction };
+      return { client, embeddingFunction, providerName };
     }),
   },
 ) {}

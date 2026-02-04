@@ -14,6 +14,7 @@ import {
   createContext,
   type ReactNode,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -84,6 +85,24 @@ export function ChatDrawer({
 }: ChatDrawerProps) {
   const { isOpen, setIsOpen } = useChatDrawer();
   const fabRef = useRef<HTMLButtonElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const textarea = document.querySelector(
+      '[data-slot="input-group-control"]',
+    );
+    if (textarea instanceof HTMLTextAreaElement) {
+      textareaRef.current = textarea;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      textareaRef.current?.focus();
+    } else {
+      fabRef.current?.focus();
+    }
+  }, [isOpen]);
 
   const close = () => {
     setIsOpen(false);

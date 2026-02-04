@@ -16,8 +16,10 @@
     "ingest": "tsx scripts/ingest-knowledge.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^3.0.23",
+    "@ai-sdk/mistral": "^3.0.18",
+    "@ai-sdk/openai": "^3.0.25",
     "@ai-sdk/react": "^3.0.64",
+    "@chroma-core/mistral": "^0.1.8",
     "@chroma-core/openai": "^0.1.9",
     "@effect/opentelemetry": "^0.61.0",
     "@effect/platform": "^0.94.2",

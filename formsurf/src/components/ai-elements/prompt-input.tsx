@@ -1051,9 +1051,9 @@ export const PromptInputSubmit = ({
   }
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (isGenerating && onStop) {
+    if (isGenerating) {
       e.preventDefault();
-      onStop();
+      if (onStop) onStop();
       return;
     }
     onClick?.(e);

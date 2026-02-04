@@ -41,7 +41,7 @@
       "tooManyFiles": "Too many files. Some were not added."
     },
     "sources": {
-      "usedSources": "Used {count} sources"
+      "usedSources": "Used {count, plural, =1 {1 source} other {# sources}}"
     },
     "reasoning": {
       "thinking": "Thinking...",

@@ -34,6 +34,9 @@ import { ChromaProvider } from "./ChromaProvider";
 
 const FORMS_DIR = path.resolve(process.cwd(), "src/forms");
 
+/** Maximum chunks per embedding API call to avoid token limits */
+const EMBEDDING_BATCH_SIZE = 20;
+
 const textSplitter = new RecursiveCharacterTextSplitter();
 
 // =============================================================================
@@ -52,6 +55,10 @@ export type KnowledgeMetadata = Metadata & {
   readonly total_chunks: string;
   /** Document title (required in frontmatter) */
   readonly title: string;
+  /** Hash of source file content for change detection */
+  readonly content_hash: string;
+  /** EUR-Lex URI for official EU documents */
+  readonly eurLexUri?: string;
 } & ({ url: string } | { url?: never });
 
 /**
@@ -62,6 +69,8 @@ export interface KnowledgeFrontmatter {
   readonly title?: string;
   /** External link to source document */
   readonly url?: string;
+  /** EUR-Lex URI for official EU documents (e.g., CELEX:32024R1689) */
+  readonly eurLexUri?: string;
 }
 
 /**
@@ -77,6 +86,8 @@ export interface KnowledgeFile {
   readonly title: string;
   /** External link to source document (from frontmatter) */
   readonly url: string | null;
+  /** EUR-Lex URI for official EU documents (from frontmatter) */
+  readonly eurLexUri: string | null;
 }
 
 /**
@@ -86,6 +97,8 @@ export interface SearchKnowledgeParams {
   readonly query: string;
   readonly collection: string;
   readonly maxResults?: number;
+  /** Locale for URL localization (e.g., EUR-Lex links) */
+  readonly locale?: string;
 }
 
 /**
@@ -118,6 +131,12 @@ export interface IngestResult {
   readonly collection: string;
   readonly chunkCount: number;
   readonly fileCount: number;
+  /** Number of files skipped (unchanged) */
+  readonly skipped: number;
+  /** Number of files reindexed (new or changed) */
+  readonly reindexed: number;
+  /** Number of orphaned files removed */
+  readonly removed: number;
 }
 
 /**
@@ -156,7 +175,12 @@ function hashString(str: string): string {
 function parseKnowledgeFile(
   rawContent: string,
   filename: string,
-): { content: string; title: string; url: string | null } | null {
+): {
+  content: string;
+  title: string;
+  url: string | null;
+  eurLexUri: string | null;
+} | null {
   const { data, content } = matter(rawContent);
   const frontmatter = data as KnowledgeFrontmatter;
 
@@ -171,6 +195,7 @@ function parseKnowledgeFile(
     content,
     title: frontmatter.title,
     url: frontmatter.url ?? null,
+    eurLexUri: frontmatter.eurLexUri ?? null,
   };
 }
 
@@ -240,6 +265,7 @@ function loadKnowledgeFilesSync(
       content: parsed.content,
       title: parsed.title,
       url: parsed.url,
+      eurLexUri: parsed.eurLexUri,
     });
   }
 
@@ -256,14 +282,14 @@ const MIN_RELEVANCE = 0.3;
  * Service for RAG knowledge base operations.
  *
  * Dependencies:
- * - ChromaProvider: For ChromaDB client and embeddings
+ * - ChromaProvider: For ChromaDB client, embeddings, and provider name
  */
 export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()(
   "FormKnowledgeService",
   {
     dependencies: [ChromaProvider.Default],
     effect: Effect.gen(function* () {
-      const { client, embeddingFunction } = yield* ChromaProvider;
+      const { client, embeddingFunction, providerName } = yield* ChromaProvider;
 
       // =========================================================================
       // Service Implementation
@@ -281,27 +307,161 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           return loadKnowledgeFilesSync(formId, dirName);
         });
 
-      const ingestFormKnowledge = (formId: string) =>
+      /**
+       * Add chunks for a single file to the collection.
+       */
+      const addFileChunks = (
+        file: KnowledgeFile,
+        contentHash: string,
+        collection: Awaited<ReturnType<typeof client.getCollection>>,
+        collectionName: string,
+      ) =>
         Effect.gen(function* () {
-          // Get knowledge files
-          const files = yield* getKnowledgeFiles(formId);
+          const chunks = yield* Effect.promise(() =>
+            textSplitter.splitText(file.content),
+          );
 
-          if (files.length === 0) {
-            const result: IngestResult = {
-              formId,
-              collection: getKnowledgeCollection(formId),
-              chunkCount: 0,
-              fileCount: 0,
-            };
-            return result;
+          if (chunks.length === 0) return 0;
+
+          const ids: string[] = [];
+          const documents: string[] = [];
+          const metadatas: KnowledgeMetadata[] = [];
+
+          for (let i = 0; i < chunks.length; i++) {
+            ids.push(`${hashString(file.filePath)}-${String(i)}`);
+            documents.push(chunks[i]);
+            metadatas.push({
+              filename: file.filename,
+              title: file.title,
+              chunk_index: String(i),
+              total_chunks: String(chunks.length),
+              content_hash: contentHash,
+              ...(file.url && { url: file.url }),
+              ...(file.eurLexUri && { eurLexUri: file.eurLexUri }),
+            });
           }
 
+          // Add chunks in batches to avoid embedding API token limits
+          for (
+            let batchStart = 0;
+            batchStart < ids.length;
+            batchStart += EMBEDDING_BATCH_SIZE
+          ) {
+            const batchEnd = Math.min(
+              batchStart + EMBEDDING_BATCH_SIZE,
+              ids.length,
+            );
+            const batchIds = ids.slice(batchStart, batchEnd);
+            const batchDocs = documents.slice(batchStart, batchEnd);
+            const batchMeta = metadatas.slice(batchStart, batchEnd);
+
+            yield* Effect.tryPromise({
+              try: () =>
+                collection.add({
+                  ids: batchIds,
+                  documents: batchDocs,
+                  metadatas: batchMeta,
+                }),
+              catch: (cause) =>
+                new ChromaIngestError({
+                  collection: collectionName,
+                  documentCount: batchDocs.length,
+                  cause,
+                }),
+            });
+          }
+
+          return chunks.length;
+        });
+
+      const ingestFormKnowledge = (formId: string) =>
+        Effect.gen(function* () {
+          const files = yield* getKnowledgeFiles(formId);
           const collectionName = getKnowledgeCollection(formId);
 
-          // Get or create collection
+          if (files.length === 0) {
+            return {
+              formId,
+              collection: collectionName,
+              chunkCount: 0,
+              fileCount: 0,
+              skipped: 0,
+              reindexed: 0,
+              removed: 0,
+            };
+          }
+
+          // Check if collection exists using listCollections (no embedding function needed)
+          const collections = yield* Effect.tryPromise({
+            try: () => client.listCollections(),
+            catch: (cause) =>
+              new ChromaConnectionError({ url: "ChromaDB", cause }),
+          });
+          const existingCollectionInfo = collections.find(
+            (c) => c.name === collectionName,
+          );
+
+          // Check if we need full reindex (no collection or provider changed)
+          const existingProvider = existingCollectionInfo?.metadata?.provider as
+            | string
+            | undefined;
+          const needsFullReindex =
+            !existingCollectionInfo || existingProvider !== providerName;
+
+          if (needsFullReindex) {
+            // Delete existing collection if it exists
+            if (existingCollectionInfo) {
+              yield* Effect.tryPromise({
+                try: () => client.deleteCollection({ name: collectionName }),
+                catch: () => undefined,
+              }).pipe(Effect.ignore);
+
+              yield* Effect.log(
+                `FormKnowledgeService: provider changed (${existingProvider ?? "none"} -> ${providerName}), full reindex`,
+              );
+            }
+
+            // Create fresh collection with provider metadata
+            const collection = yield* Effect.tryPromise({
+              try: () =>
+                client.createCollection({
+                  name: collectionName,
+                  embeddingFunction,
+                  metadata: { provider: providerName },
+                }),
+              catch: (cause) =>
+                new ChromaConnectionError({ url: "ChromaDB", cause }),
+            });
+
+            // Index all files
+            let totalChunks = 0;
+            for (const file of files) {
+              const contentHash = hashString(file.content);
+              const chunks = yield* addFileChunks(
+                file,
+                contentHash,
+                collection,
+                collectionName,
+              );
+              totalChunks += chunks;
+            }
+
+            return {
+              formId,
+              collection: collectionName,
+              chunkCount: totalChunks,
+              fileCount: files.length,
+              skipped: 0,
+              reindexed: files.length,
+              removed: 0,
+            };
+          }
+
+          // Incremental update: same provider, check content hashes
+          // Now we need the actual collection with embedding function
           const collection = yield* Effect.tryPromise({
             try: () =>
-              client.getOrCreateCollection({
+              client.getCollection({
                 name: collectionName,
                 embeddingFunction,
               }),
@@ -309,69 +469,94 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               new ChromaConnectionError({ url: "ChromaDB", cause }),
           });
 
-          // Process each file
-          let totalChunks = 0;
+          // Get existing chunks to check content hashes
+          const existingChunks = yield* Effect.tryPromise({
+            try: () =>
+              collection.get({
+                include: ["metadatas"],
+              }),
+            catch: (cause) =>
+              new ChromaConnectionError({ url: "ChromaDB", cause }),
+          });
 
-          for (const file of files) {
-            // Split content into chunks
-            const chunks = yield* Effect.promise(() =>
-              textSplitter.splitText(file.content),
-            );
-
-            if (chunks.length === 0) continue;
-
-            // Generate IDs and metadata
-            const ids: string[] = [];
-            const documents: string[] = [];
-            const metadatas: KnowledgeMetadata[] = [];
-
-            for (let i = 0; i < chunks.length; i++) {
-              ids.push(`${hashString(file.filePath)}-${String(i)}`);
-              documents.push(chunks[i]);
-              metadatas.push({
-                filename: file.filename,
-                title: file.title,
-                chunk_index: String(i),
-                total_chunks: String(chunks.length),
-                ...(file.url && { url: file.url }),
-              });
+          // Build map of filename -> content_hash (from first chunk of each file)
+          const existingHashes = new Map<string, string>();
+          const existingChunkCounts = new Map<string, number>();
+          for (const meta of existingChunks.metadatas) {
+            const m = meta as KnowledgeMetadata | null;
+            if (m?.filename && m.content_hash) {
+              if (!existingHashes.has(m.filename)) {
+                existingHashes.set(m.filename, m.content_hash);
+              }
+              existingChunkCounts.set(
+                m.filename,
+                (existingChunkCounts.get(m.filename) ?? 0) + 1,
+              );
             }
-
-            // Delete existing chunks for this source file (orphan cleanup)
-            yield* Effect.tryPromise({
-              try: () =>
-                collection.delete({ where: { filename: file.filename } }),
-              catch: (cause) =>
-                new ChromaIngestError({
-                  collection: collectionName,
-                  documentCount: chunks.length,
-                  cause,
-                }),
-            });
-
-            // Add new chunks
-            yield* Effect.tryPromise({
-              try: () => collection.add({ ids, documents, metadatas }),
-              catch: (cause) =>
-                new ChromaIngestError({
-                  collection: collectionName,
-                  documentCount: chunks.length,
-                  cause,
-                }),
-            });
-
-            totalChunks += chunks.length;
           }
 
-          yield* Effect.log(
-            `FormKnowledgeService: ingested ${String(totalChunks)} chunks from ${String(files.length)} files into "${collectionName}"`,
-          );
+          const currentFilenames = new Set(files.map((f) => f.filename));
+          let totalChunks = 0;
+          let skipped = 0;
+          let reindexed = 0;
+          let removed = 0;
+
+          // Process each current file
+          for (const file of files) {
+            const contentHash = hashString(file.content);
+            const existingHash = existingHashes.get(file.filename);
+
+            if (existingHash === contentHash) {
+              // Unchanged - skip
+              totalChunks += existingChunkCounts.get(file.filename) ?? 0;
+              skipped++;
+              continue;
+            }
+
+            // Changed or new - delete old chunks if they exist
+            if (existingHash) {
+              yield* Effect.tryPromise({
+                try: () =>
+                  collection.delete({
+                    where: { filename: file.filename },
+                  }),
+                catch: () => undefined,
+              }).pipe(Effect.ignore);
+            }
+
+            // Add new chunks
+            const chunks = yield* addFileChunks(
+              file,
+              contentHash,
+              collection,
+              collectionName,
+            );
+            totalChunks += chunks;
+            reindexed++;
+          }
+
+          // Remove orphaned files (deleted from disk)
+          for (const [filename] of existingHashes) {
+            if (!currentFilenames.has(filename)) {
+              yield* Effect.tryPromise({
+                try: () =>
+                  collection.delete({
+                    where: { filename },
+                  }),
+                catch: () => undefined,
+              }).pipe(Effect.ignore);
+              removed++;
+            }
+          }
 
           return {
             formId,
             collection: collectionName,
             chunkCount: totalChunks,
             fileCount: files.length,
+            skipped,
+            reindexed,
+            removed,
           };
         }).pipe(
           Effect.withSpan("formKnowledge.ingestFormKnowledge", {
@@ -400,12 +585,15 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               Effect.tapError((error) =>
                 Effect.logError("FormKnowledgeService: ingestion failed", {
                   formId: form.id,
-                  error: error._tag,
-                  cause: "cause" in error ? error.cause : undefined,
+                  error: error?._tag ?? "Unknown",
+                  cause: error && "cause" in error ? error.cause : undefined,
                 }),
               ),
               Effect.catchAll((error) =>
-                Effect.succeed({ formId: form.id, error: error._tag } as {
+                Effect.succeed({
+                  formId: form.id,
+                  error: error?._tag ?? "Unknown",
+                } as {
                   formId: string;
                   error: string;
                 }),
@@ -420,7 +608,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             } else {
               succeeded++;
               yield* Effect.log(
-                `FormKnowledgeService: ${form.id} - ${String(result.chunkCount)} chunks from ${String(result.fileCount)} files`,
+                `FormKnowledgeService: ${form.id} - ${String(result.chunkCount)} chunks, skipped ${String(result.skipped)}, reindexed ${String(result.reindexed)}, removed ${String(result.removed)}`,
               );
             }
 
@@ -489,6 +677,15 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
                 ...base,
                 mediaType: "url" as const,
                 url: metadata.url,
+              });
+            } else if (metadata.eurLexUri) {
+              // Build EUR-Lex URL from URI and locale
+              const eurLexLocale = (params.locale ?? "en").toUpperCase();
+              const eurLexUrl = `https://eur-lex.europa.eu/legal-content/${eurLexLocale}/TXT/?uri=${encodeURIComponent(metadata.eurLexUri)}`;
+              documents.push({
+                ...base,
+                mediaType: "url" as const,
+                url: eurLexUrl,
               });
             } else {
               documents.push({
