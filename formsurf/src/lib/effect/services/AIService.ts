@@ -181,6 +181,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               Object.keys(allTools),
             );
 
+            // Maximum number of searchKnowledge calls before forcing submitAnalysis
+            const MAX_SEARCH_CALLS = 5;
+
             const result = await generateText({
               model: provider.languageModel,
               tools: allTools,
@@ -192,6 +195,37 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               system: params.systemPrompt,
               temperature: params.temperature ?? 0.3,
               maxOutputTokens: params.maxTokens,
+              // Disable parallel tool calls to ensure sequential citation indexing
+              // Each searchKnowledge call needs to see previous results to assign unique indexes
+              providerOptions: {
+                mistral: { parallelToolCalls: false },
+                openai: { parallelToolCalls: false },
+              },
+              // Limit searchKnowledge calls and force submitAnalysis after max searches
+              prepareStep: ({ steps, stepNumber }) => {
+                // Count searchKnowledge calls from all previous steps
+                const searchCallCount = steps
+                  .flatMap((step) => step.toolCalls)
+                  .filter((tc) => tc.toolName === "searchKnowledge").length;
+
+                console.log(
+                  `[prepareStep] Step ${stepNumber}: ${searchCallCount} searchKnowledge calls so far`,
+                );
+
+                // After max searches, disable searchKnowledge and force submitAnalysis
+                if (searchCallCount >= MAX_SEARCH_CALLS) {
+                  console.log(
+                    `[prepareStep] Max searches (${MAX_SEARCH_CALLS}) reached, forcing submitAnalysis`,
+                  );
+                  return {
+                    activeTools: ["submitAnalysis"],
+                    toolChoice: { type: "tool", toolName: "submitAnalysis" },
+                  };
+                }
+
+                // Otherwise, keep all tools available
+                return {};
+              },
             });
 
             console.log("[generateAnalysisObject] Generation complete");

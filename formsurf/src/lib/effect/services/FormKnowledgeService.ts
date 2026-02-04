@@ -99,6 +99,8 @@ export interface SearchKnowledgeParams {
   readonly maxResults?: number;
   /** Locale for URL localization (e.g., EUR-Lex links) */
   readonly locale?: string;
+  /** Starting index for document numbering (for multi-call citation continuity) */
+  readonly startIndex?: number;
 }
 
 /**
@@ -668,8 +670,11 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               continue;
             }
 
+            // Compute index with offset for multi-call citation continuity
+            const computedIndex = (params.startIndex ?? 0) + i;
+
             const base = {
-              index: i,
+              index: computedIndex,
               content: doc ?? "",
               title: metadata.title,
               relevance: distance != null ? 1 - distance : undefined,

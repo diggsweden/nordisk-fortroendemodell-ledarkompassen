@@ -110,7 +110,7 @@ export function FieldWrapper({
   // Fieldset variant for radio groups
   if (variant === "fieldset") {
     return (
-      <fieldset
+      <div
         className={cn(
           "space-y-3 rounded-md",
           isHighlighted && highlightClasses,
@@ -152,7 +152,7 @@ export function FieldWrapper({
             message={getErrorMessage(error)}
           />
         )}
-      </fieldset>
+      </div>
     );
   }
 

@@ -55,7 +55,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
         {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;
           return (
-            <div key={option.value} className="flex items-start gap-3">
+            <div key={option.value} className="flex items-center gap-3">
               <input
                 type="radio"
                 id={optionId}

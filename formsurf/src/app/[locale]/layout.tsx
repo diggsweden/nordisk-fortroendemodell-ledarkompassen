@@ -11,6 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageSelector } from "@/components/navigation/language-selector";
+import Logo from "./logo";
 
 /**
  * Cached messages fetch - never revalidates.
@@ -88,11 +89,9 @@ export default async function LocaleLayout({ children, params }: Props) {
               className="forced-colors-visible"
               href="https://www.dataportal.se/"
             >
-              <Image
-                src="/dataportal.svg"
-                alt="Dataportal logo"
+              <Logo
                 width={248}
-                height={100}
+                height={44}
               />
             </Link>
 
