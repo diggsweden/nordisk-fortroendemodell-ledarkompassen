@@ -117,25 +117,30 @@ const ChatWidget = () => {
     <div className="relative flex size-full flex-col divide-y overflow-hidden">
       <Conversation>
         <ConversationContent>
-          {messages.length === 0 && <ConversationEmptyState />}
-          <div>
-            {suggestions && suggestions.length > 0 && (
-              <Suggestions>
-                <p className="text-center text-xs text-muted-foreground">
-                  {t("suggestedTitle")}
-                </p>
-                {suggestions.map((suggestion) => (
-                  <Suggestion
-                    key={suggestion}
-                    onClick={() => {
-                      void sendMessage({ text: suggestion });
-                    }}
-                    suggestion={suggestion}
-                  />
-                ))}
-              </Suggestions>
-            )}
-          </div>
+          {messages.length === 0 && (
+            <>
+              <ConversationEmptyState />
+              <div>
+                {suggestions && suggestions.length > 0 && (
+                  <Suggestions>
+                    <p className="text-center text-xs text-muted-foreground">
+                      {t("suggestedTitle")}
+                    </p>
+                    {suggestions.map((suggestion) => (
+                      <Suggestion
+                        key={suggestion}
+                        onClick={() => {
+                          void sendMessage({ text: suggestion });
+                        }}
+                        suggestion={suggestion}
+                      />
+                    ))}
+                  </Suggestions>
+                )}
+              </div>
+            </>
+          )}
+
           {messages.map((message) => (
             <div key={message.id}>
               {message.role === "assistant" && (
