@@ -13,9 +13,8 @@ import { Suspense } from "react";
 import { LanguageSelector } from "@/components/navigation/language-selector";
 
 /**
- * Cached messages fetch for next-intl.
- * Messages rarely change, so we cache aggressively.
- * The locale becomes part of the cache key automatically.
+ * Cached messages fetch - never revalidates.
+ * Locale becomes part of cache key automatically.
  */
 async function getCachedMessages(locale: string) {
   "use cache";
@@ -60,7 +59,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Fetch cached messages - translations rarely change
+  // Load messages - cached forever, never revalidates
   const messages = await getCachedMessages(locale);
 
   return (

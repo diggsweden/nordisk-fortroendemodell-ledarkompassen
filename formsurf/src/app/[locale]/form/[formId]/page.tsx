@@ -1,13 +1,16 @@
 "use cache";
 
 /**
- * Dynamic form page - Server Component.
+ * Form page - Server Component.
  *
  * Loads form by ID, resolves translations server-side,
  * and renders the form with AI chat assistant.
+ *
+ * Cached with max lifetime - all params known via generateStaticParams.
  */
 
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
@@ -68,6 +71,7 @@ function getFormSuggestions(form: Form, locale: string) {
 }
 
 export default async function FormPage({ params }: Props) {
+  cacheLife("max"); // Never revalidate - static content
   const { locale, formId } = await params;
   const form = getFormById(formId, locale);
 

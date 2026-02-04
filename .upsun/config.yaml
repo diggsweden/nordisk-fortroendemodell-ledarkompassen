@@ -32,12 +32,36 @@ applications:
         corepack pnpm biome check
         corepack pnpm build
 
-        # Persist Next.js build cache for next build
+        # Persist Next.js build cache for next build (skip runtime-only dirs)
         if [ -d ".next/cache" ]; then
-          rsync -a --delete .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
+          rsync -a --delete --exclude='images' --exclude='fetch-cache' .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
+        fi
+
+        # Move prerendered pages to backup (mounts overlay .next/server/app at runtime)
+        if [ -d ".next/server/app" ]; then
+          echo "Moving prerendered pages to backup..."
+          mv .next/server/app next-prerender-backup
+        fi
+
+        # Move cache to backup (mounts overlay .next/cache at runtime)
+        if [ -d ".next/cache" ]; then
+          echo "Moving cache to backup..."
+          mv .next/cache next-cache-backup
         fi
 
       deploy: |
+        # Restore prerendered pages from build backup to mount
+        if [ -d "next-prerender-backup" ]; then
+          echo "Restoring prerendered pages to mount..."
+          rsync -a next-prerender-backup/ .next/server/app/
+        fi
+
+        # Restore cache from build backup to mount
+        if [ -d "next-cache-backup" ]; then
+          echo "Restoring cache to mount..."
+          rsync -a next-cache-backup/ .next/cache/
+        fi
+
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
         corepack pnpm ingest || echo "Ingestion completed (may have warnings)"
@@ -60,6 +84,15 @@ applications:
     relationships:
       chroma: "chroma:http"
       valkey:
+
+    # Writable mounts for Next.js runtime caching (ISR, images)
+    mounts:
+      ".next/cache":
+        source: "storage"
+        source_path: "next-cache"
+      ".next/server/app":
+        source: "storage"
+        source_path: "next-prerender"
 
   chroma:
     type: "python:3.12"

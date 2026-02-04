@@ -1,5 +1,6 @@
 "use cache";
 
+import { cacheLife } from "next/cache";
 import { setRequestLocale } from "next-intl/server";
 import { FeatureCards } from "@/components/home/feature-cards";
 import { HeroSection } from "@/components/home/hero-section";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export default async function HomePage({ params }: Props) {
+  cacheLife("max");
   const { locale } = await params;
   setRequestLocale(locale);
 
