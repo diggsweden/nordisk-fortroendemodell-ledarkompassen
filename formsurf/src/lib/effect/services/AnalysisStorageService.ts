@@ -18,6 +18,7 @@
 import { Effect } from "effect";
 
 import { NotFoundError, type StorageError } from "../errors";
+import type { SourceDocument } from "./FormKnowledgeService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
 
 // =============================================================================
@@ -40,11 +41,16 @@ const ANALYSIS_TTL_SECONDS = 3600;
 
 /**
  * Data structure for stored analysis results.
+ *
+ * Includes sources array from searchKnowledge tool calls
+ * for citation correlation in the frontend.
  */
 export type StoredAnalysis = {
   uuid: string;
   formId: string;
   report: unknown;
+  /** Source documents from searchKnowledge tool calls for citation correlation */
+  sources: SourceDocument[];
   createdAt: string;
   expiresAt: string;
 };
@@ -55,6 +61,8 @@ export type StoredAnalysis = {
 export type StoreAnalysisInput = {
   formId: string;
   report: unknown;
+  /** Source documents from searchKnowledge tool calls */
+  sources: SourceDocument[];
 };
 
 // =============================================================================
@@ -85,16 +93,21 @@ const makeService = (storage: StorageBackendService) => ({
         uuid,
         formId: input.formId,
         report: input.report,
+        sources: input.sources,
         createdAt: now.toISOString(),
         expiresAt: expiresAt.toISOString(),
       };
 
       const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
 
+      console.log("[AnalysisStorageService.store] Storing with key:", key);
+      console.log("[AnalysisStorageService.store] Data size:", JSON.stringify(data).length, "bytes");
+
       yield* storage.set(key, JSON.stringify(data), {
         ttlSeconds: ANALYSIS_TTL_SECONDS,
       });
 
+      console.log("[AnalysisStorageService.store] Store complete");
       return uuid;
     }),
 
@@ -109,15 +122,20 @@ const makeService = (storage: StorageBackendService) => ({
   ): Effect.Effect<StoredAnalysis, NotFoundError | StorageError> =>
     Effect.gen(function* () {
       const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
+      console.log("[AnalysisStorageService.get] Fetching with key:", key);
+
       const result = yield* storage.get(key);
+      console.log("[AnalysisStorageService.get] Result:", result ? `${result.length} bytes` : "null");
 
       if (result === null) {
+        console.log("[AnalysisStorageService.get] Not found, returning NotFoundError");
         return yield* new NotFoundError({
           resource: "Analysis",
           id: uuid,
         });
       }
 
+      console.log("[AnalysisStorageService.get] Parsing and returning data");
       return JSON.parse(result) as StoredAnalysis;
     }),
 });
@@ -151,4 +169,4 @@ export class AnalysisStorageService extends Effect.Service<AnalysisStorageServic
       return makeService(storage);
     }),
   },
-) {}
+) { }

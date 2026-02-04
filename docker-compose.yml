@@ -2,6 +2,7 @@
 #
 # Usage:
 #   docker compose up chroma      # Start ChromaDB server
+#   docker compose up valkey      # Start Valkey (Redis-compatible) for analysis storage
 #   docker compose up livekit     # Start LiveKit server
 #   docker compose up -d          # Start all services in background
 #   docker compose down           # Stop all services
@@ -31,18 +32,26 @@ services:
       - "LIVEKIT_KEYS=devkey: secret"
     restart: unless-stopped
 
-  # Redis - uncomment if you need multi-node LiveKit or state persistence
-  # redis:
-  #   image: redis:7-alpine
-  #   ports:
-  #     - "6379:6379"
-  #   volumes:
-  #     - redis_data:/data
-  #   restart: unless-stopped
+  # =============================================================================
+  # Valkey - Redis-compatible key-value store for analysis storage
+  # =============================================================================
+  valkey:
+    image: valkey/valkey:8-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
 
   # =============================================================================
   # Observability
   # =============================================================================
+
   jaeger:
     image: jaegertracing/jaeger:latest
     ports:
@@ -86,5 +95,5 @@ services:
 volumes:
   chroma_data:
     driver: local
-  # redis_data:
-  #   driver: local
+  valkey_data:
+    driver: local

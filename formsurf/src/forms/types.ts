@@ -9,6 +9,8 @@ import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
+import type { AnalysisToolName } from "@/lib/effect/services/AnalysisToolRegistry";
+import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
 /**
  * Shared value type for all form fields.
@@ -87,14 +89,27 @@ export type AnalysisConfiguration<TReport = unknown> = {
   /**
    * React component for rendering the analysis report.
    *
-   * Should be a server component that receives the report as a prop.
+   * Should be a server component that receives the report and sources as props.
    * Each form provides its own renderer for domain-specific reports.
+   * Sources are the documents retrieved during analysis for citation correlation.
    */
-  ReportComponent: React.ComponentType<{ report: TReport; locale?: string }>;
+  ReportComponent: React.ComponentType<{
+    report: TReport;
+    sources: SourceDocument[];
+    locale?: string;
+  }>;
   /**
    * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
    */
   model?: string;
+  /**
+   * Analysis tools to enable during report generation.
+   *
+   * Tools can be called by the AI during structured output generation
+   * to gather information (e.g., searchKnowledge for citations).
+   * Type-safe: only tool names from AnalysisToolRegistry are valid.
+   */
+  tools?: AnalysisToolName[];
   /**
    * Temperature for analysis generation (0-1).
    * Lower values (0.2-0.4) produce more consistent, structured output.

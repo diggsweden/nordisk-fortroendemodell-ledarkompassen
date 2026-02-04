@@ -37,6 +37,13 @@ const StorageBackendLayer = process.env.VALKEY_HOST
   ? ValkeyStorageBackendLayer
   : InMemoryStorageBackendLayer;
 
+// Log which storage backend is being used
+console.log(
+  "[StorageBackend] Using:",
+  process.env.VALKEY_HOST ? "Valkey" : "InMemory",
+  process.env.VALKEY_HOST ? `(host: ${process.env.VALKEY_HOST})` : "",
+);
+
 /**
  * Analysis storage layer with backend dependency.
  */

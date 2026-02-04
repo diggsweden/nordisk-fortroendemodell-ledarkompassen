@@ -104,15 +104,17 @@ export interface SearchKnowledgeParams {
 /**
  * A source document returned from knowledge search.
  * Discriminated union: either a linkable URL or a file reference.
+ * Includes index for citation references in analysis reports.
  */
 export type SourceDocument = {
+  readonly index: number;
   readonly content: string;
   readonly title: string;
   readonly relevance?: number;
 } & (
-  | { readonly mediaType: "url"; readonly url: string }
-  | { readonly mediaType: "file"; readonly filename: string }
-);
+    | { readonly mediaType: "url"; readonly url: string }
+    | { readonly mediaType: "file"; readonly filename: string }
+  );
 
 /**
  * Search result from knowledge base.
@@ -667,6 +669,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             }
 
             const base = {
+              index: i,
               content: doc ?? "",
               title: metadata.title,
               relevance: distance != null ? 1 - distance : undefined,
@@ -734,4 +737,4 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
       };
     }),
   },
-) {}
+) { }

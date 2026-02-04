@@ -28,6 +28,32 @@ export type ComplianceStatus = z.infer<typeof complianceStatusSchema>;
 export const scoreSchema = z.number().min(0).max(100);
 
 // =============================================================================
+// Citation Schema
+// =============================================================================
+
+/**
+ * Citation reference from knowledge base.
+ *
+ * Uses document indexes from searchKnowledge tool results rather than
+ * duplicating source data. The actual source details are correlated
+ * post-generation from the tool results.
+ */
+export const citationSchema = z.object({
+  indexes: z
+    .array(z.number())
+    .describe("Document indexes from searchKnowledge tool results to cite"),
+  reasoning: z
+    .string()
+    .describe("Explanation of how and why these sources apply to the claim"),
+});
+export type Citation = z.infer<typeof citationSchema>;
+
+/** Array of citations for use in report sections */
+export const citationsSchema = z
+  .array(citationSchema)
+  .describe("Citations from knowledge base with reasoning for each");
+
+// =============================================================================
 // Recommendation Schema
 // =============================================================================
 
@@ -43,6 +69,9 @@ export const recommendationSchema = z.object({
   effort: z.enum(["minimal", "low", "medium", "high", "extensive"]),
   timeframe: z.enum(["immediate", "short-term", "medium-term", "long-term"]),
   category: z.string().describe("Category of the recommendation"),
+  citations: citationsSchema
+    .optional()
+    .describe("Citations from knowledge base supporting this recommendation"),
 });
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
@@ -65,6 +94,9 @@ export const complianceAreaSchema = z.object({
     .describe(
       "Relevant regulatory references (EU AI Act articles, GDPR articles, etc.)",
     ),
+  citations: citationsSchema
+    .optional()
+    .describe("Citations from knowledge base supporting findings in this area"),
 });
 export type ComplianceArea = z.infer<typeof complianceAreaSchema>;
 
@@ -86,6 +118,9 @@ export const riskItemSchema = z.object({
   timeframe: z
     .enum(["immediate", "short-term", "medium-term", "long-term"])
     .describe("Recommended timeframe for addressing this risk"),
+  citations: citationsSchema
+    .optional()
+    .describe("Citations from knowledge base supporting this risk assessment"),
 });
 
 export const riskAssessmentSchema = z.object({
@@ -174,6 +209,9 @@ export const analysisReportSchema = z.object({
     recommendationSummary: z
       .string()
       .describe("High-level summary of key recommendations"),
+    citations: citationsSchema
+      .optional()
+      .describe("Key citations from knowledge base informing the executive summary"),
   }),
 
   // Detailed compliance analysis by area

@@ -76,7 +76,11 @@ export default async function ResultsPage({ params }: Props) {
       </div>
 
       {/* Form-specific Report Component */}
-      <ReportComponent report={result.report} locale={locale} />
+      <ReportComponent
+        report={result.report}
+        sources={result.sources}
+        locale={locale}
+      />
     </main>
   );
 }

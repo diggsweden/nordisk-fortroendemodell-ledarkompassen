@@ -22,14 +22,23 @@
  * Tool filtering is delegated to ToolRegistry.
  */
 
-import { generateText, Output, smoothStream, streamText } from "ai";
+import { generateText, hasToolCall, smoothStream, stepCountIs, streamText, tool } from "ai";
 import { Effect } from "effect";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
+import {
+  AnalysisToolRegistry,
+  AnalysisToolRegistryLayer,
+} from "./AnalysisToolRegistry";
+import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
-import type { GenerateObjectParams, StreamTextParams } from "./types";
+import type {
+  GenerateAnalysisParams,
+  GenerateAnalysisResult,
+  StreamTextParams,
+} from "./types";
 
 // =============================================================================
 // AI Service
@@ -58,12 +67,13 @@ import type { GenerateObjectParams, StreamTextParams } from "./types";
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
   accessors: true,
-  dependencies: [AIProviderFullLayer, ToolRegistryLayer],
+  dependencies: [AIProviderFullLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
     const config = yield* AIProviderConfig;
     const registry = yield* ToolRegistry;
+    const analysisRegistry = yield* AnalysisToolRegistry;
 
     return {
       /**
@@ -101,46 +111,122 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }),
 
       /**
-       * Generate a structured object using the configured AI model.
+       * Generate a structured analysis object using a tool-based approach.
        *
-       * Uses Vercel AI SDK's generateText with Output.object() for typed structured output.
-       * Ideal for analysis reports where the full result is needed at once.
+       * Uses a two-phase flow:
+       * 1. Model calls searchKnowledge tool to gather sources for citations
+       * 2. Model calls submitAnalysis tool to output the structured report
        *
-       * @param params - Object generation parameters including schema
-       * @returns Effect that yields the generated object or fails with AIError
+       * This approach is more reliable than Output.object() when combining
+       * research tools with structured output generation.
+       *
+       * Returns both the generated report and collected source documents from
+       * searchKnowledge tool calls for citation correlation.
+       *
+       * @param params - Analysis generation parameters including schema
+       * @returns Effect that yields { output, sources } or fails with AIError
        */
-      generateObject: <T>(params: GenerateObjectParams<T>) =>
+      generateAnalysisObject: <T>(
+        params: GenerateAnalysisParams<T>,
+      ): Effect.Effect<GenerateAnalysisResult<T>, AIError> =>
         Effect.tryPromise({
           try: async () => {
+            console.log("[generateAnalysisObject] Starting analysis generation");
+            console.log("[generateAnalysisObject] Active tools:", params.activeTools);
+            console.log("[generateAnalysisObject] Context:", params.context);
+
+            const { tools: registryTools } = analysisRegistry;
+
+            // Create the submitAnalysis tool dynamically with the provided schema
+            const submitAnalysisTool = tool({
+              description:
+                "Submit the final analysis report after completing research. Call this tool ONLY after you have gathered all necessary information from searchKnowledge.",
+              inputSchema: params.schema,
+              // No execute - we extract the input from the tool call
+            });
+
+            // Combine registry tools with the dynamic submitAnalysis tool
+            const allTools = {
+              ...registryTools,
+              submitAnalysis: submitAnalysisTool,
+            };
+
+            console.log("[generateAnalysisObject] Available tools:", Object.keys(allTools));
+
             const result = await generateText({
               model: provider.languageModel,
-              output: Output.object({
-                schema: params.schema,
-              }),
-              providerOptions: {
-                mistral: {
-                  strictJsonSchema: true, // reject outputs that don't strictly match the schema
-                },
-              },
+              tools: allTools,
+              activeTools: [...(params.activeTools ?? []), "submitAnalysis"],
+              // Stop when submitAnalysis is called - that's our final output
+              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
+              experimental_context: params.context,
               prompt: params.prompt,
               system: params.systemPrompt,
               temperature: params.temperature ?? 0.3,
               maxOutputTokens: params.maxTokens,
             });
 
-            return result.output as T;
+            console.log("[generateAnalysisObject] Generation complete");
+            console.log("[generateAnalysisObject] Steps:", result.steps.length);
+            console.log("[generateAnalysisObject] Finish reason:", result.finishReason);
+
+            // Log each step's tool calls
+            result.steps.forEach((step, i) => {
+              console.log(`[generateAnalysisObject] Step ${i}:`, {
+                toolCalls: step.toolCalls.map((tc) => tc.toolName),
+                toolResults: step.toolResults.length,
+                text: step.text?.slice(0, 100),
+              });
+            });
+
+            // Extract the analysis from the submitAnalysis tool call
+            const submitCall = result.toolCalls.find(
+              (tc) => tc.toolName === "submitAnalysis",
+            );
+
+            if (!submitCall) {
+              console.error("[generateAnalysisObject] No submitAnalysis call found!");
+              console.error("[generateAnalysisObject] All tool calls:", result.toolCalls.map((tc) => tc.toolName));
+              throw new Error(
+                "Model did not call submitAnalysis tool. The analysis was not generated.",
+              );
+            }
+
+            console.log("[generateAnalysisObject] submitAnalysis call found");
+
+            // Collect all searchKnowledge results from steps for citation correlation
+            const sources: SourceDocument[] = result.steps
+              .flatMap((step) => step.toolResults)
+              .filter(
+                (toolResult): toolResult is typeof toolResult & { toolName: "searchKnowledge" } =>
+                  toolResult.toolName === "searchKnowledge",
+              )
+              .flatMap((toolResult) => {
+                const output = toolResult.output as { documents?: SourceDocument[] };
+                return output.documents ?? [];
+              });
+
+            console.log("[generateAnalysisObject] Sources collected:", sources.length);
+            console.log("[generateAnalysisObject] Source titles:", sources.map((s) => s.title));
+
+            // The tool's input is the structured report
+            const report = submitCall.input as T;
+            console.log("[generateAnalysisObject] Report generated successfully");
+
+            return { output: report, sources };
           },
           catch: (cause) => {
+            console.error("[generateAnalysisObject] Error:", cause);
             return new AIError({
               cause,
               message:
                 cause instanceof Error
                   ? cause.message
-                  : "Object generation failed",
+                  : "Analysis generation failed",
               provider: config.providerName,
             });
           },
         }),
     };
   }),
-}) {}
+}) { }

@@ -61,28 +61,39 @@ function isExpired(entry: StoredEntry): boolean {
 const makeService = () => ({
   get: (key: string) =>
     Effect.sync(() => {
+      console.log("[InMemoryStorage.get] Key:", key);
+      console.log("[InMemoryStorage.get] Store size:", store.size);
+      console.log("[InMemoryStorage.get] Store keys:", [...store.keys()]);
+
       // Lazy cleanup on read
       cleanupExpired();
 
       const entry = store.get(key);
       if (!entry || isExpired(entry)) {
+        console.log("[InMemoryStorage.get] Entry not found or expired");
         store.delete(key);
         return null;
       }
+      console.log("[InMemoryStorage.get] Found entry, size:", entry.value.length);
       return entry.value;
     }),
 
   set: (key: string, value: string, options?: SetOptions) =>
     Effect.sync(() => {
+      console.log("[InMemoryStorage.set] Key:", key);
+      console.log("[InMemoryStorage.set] Value size:", value.length);
+
       const expiresAt = options?.ttlSeconds
         ? Date.now() + options.ttlSeconds * 1000
         : null;
 
       store.set(key, { value, expiresAt });
+      console.log("[InMemoryStorage.set] Store size after:", store.size);
     }),
 
   delete: (key: string) =>
     Effect.sync(() => {
+      console.log("[InMemoryStorage.delete] Key:", key);
       store.delete(key);
     }),
 });
