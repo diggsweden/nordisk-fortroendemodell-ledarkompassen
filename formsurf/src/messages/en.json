@@ -155,27 +155,22 @@
       "tabUpload": "Upload File",
       "tabVoice": "Voice Mode",
       "ask": {
-        "image": "/ask.jpg",
         "title": "Ask Clarifying Questions",
         "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand complex concepts in the self-assessment."
       },
       "highlight": {
-        "image": "/highlight.jpg",
         "title": "Highlight Fields",
         "description": "Let the AI highlight relevant fields in the form to guide your attention. The AI can visually indicate which fields are related to your question or need your focus."
       },
       "fillIn": {
-        "image": "/suggestions.jpg",
         "title": "Let AI Fill In Fields",
         "description": "Paste text describing your AI system and let the AI analyze the content to automatically fill in relevant form fields. You can review and adjust the suggestions before accepting them."
       },
       "upload": {
-        "image": "/upload.jpg",
         "title": "Upload File",
         "description": "Upload a document describing your AI system (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
       },
       "voice": {
-        "image": "/voice.jpg",
         "title": "Voice Mode",
         "description": "Use voice to interact with the AI assistant. The AI can understand and fill in form fields using voice commands."
       }

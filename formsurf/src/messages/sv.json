@@ -155,27 +155,22 @@
       "tabUpload": "Ladda upp fil",
       "tabVoice": "Röstläge",
       "ask": {
-        "image": "/ask.jpg",
         "title": "Ställ förtydligande frågor",
         "description": "Ställ förtydligande frågor till vår tränade AI-assistent. AI:n kan söka i kunskapsbasen för att ge relevanta svar och hjälpa dig förstå komplexa begrepp i självskattningen."
       },
       "highlight": {
-        "image": "/highlight.jpg",
         "title": "Markera fält",
         "description": "Låt AI:n markera relevanta fält i formuläret för att vägleda din uppmärksamhet. AI:n kan visuellt indikera vilka fält som är relaterade till din fråga eller behöver ditt fokus."
       },
       "fillIn": {
-        "image": "/suggestions.jpg",
         "title": "Låt AI fylla i fält",
         "description": "Klistra in text som beskriver ditt AI-system och låt AI:n analysera innehållet för att automatiskt fylla i relevanta formulärfält. Du kan granska och justera förslagen innan du accepterar dem."
       },
       "upload": {
-        "image": "/upload.jpg",
         "title": "Ladda upp fil",
         "description": "Ladda upp ett dokument som beskriver ditt AI-system (PDF, Word eller textfil) och låt AI:n extrahera relevant information för att automatiskt fylla i formulärfälten."
       },
       "voice": {
-        "image": "/voice.jpg",
         "title": "Röstläge",
         "description": "Använd röst för att interagera med AI-assistenten. AI:n kan förstå och fylla i formulär med hjälp av röstkommandon."
       }

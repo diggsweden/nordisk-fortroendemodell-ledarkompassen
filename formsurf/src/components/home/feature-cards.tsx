@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import heroImage from "./assets/Hero.webp";
 
 type CardKey = "competence" | "ethics" | "governance" | "transparency";
 
@@ -30,7 +31,7 @@ export async function FeatureCards() {
 
         <Image
           className="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-2xl"
-          src="/Hero.webp"
+          src={heroImage}
           alt="FormSurf AI"
           fill
           priority
