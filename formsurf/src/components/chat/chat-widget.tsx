@@ -225,7 +225,15 @@ const ChatWidget = () => {
           </div>
         ) : (
           <div className="w-full px-4 pb-4">
-            <PromptInput onSubmit={handleSubmit} globalDrop multiple>
+            {/* TODO: Extend file support beyond images/PDFs using document text extraction
+                (e.g., officeparser for .docx/.xlsx) or RAG indexing for user uploads.
+                See: https://sdk.vercel.ai/docs/guides/multi-modal-chatbot */}
+            <PromptInput
+              onSubmit={handleSubmit}
+              globalDrop
+              multiple
+              accept="image/*,application/pdf"
+            >
               <PromptInputHeader>
                 <PromptInputAttachmentsDisplay />
               </PromptInputHeader>
