@@ -15,9 +15,11 @@ import {
 import * as elevenlabs from "@livekit/agents-plugin-elevenlabs";
 import * as openai from "@livekit/agents-plugin-openai";
 import * as silero from "@livekit/agents-plugin-silero";
-import dotenv from "dotenv";
+import { loadEnvConfig } from "@next/env";
 
-dotenv.config({ path: ".env.local" });
+// Load env files in Next.js priority order:
+// .env, .env.local, .env.{NODE_ENV}, .env.{NODE_ENV}.local
+loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
 
 // =============================================================================
 // Configuration
