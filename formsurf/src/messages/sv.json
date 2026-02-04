@@ -81,7 +81,9 @@
     "conversation": {
       "noMessagesTitle": "Inga meddelanden än",
       "noMessagesDescription": "Starta en konversation för att se meddelanden här"
-    }
+    },
+    "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultatet.",
+    "suggestedTitle": "Föreslagna frågor"
   },
   "forms": {
     "validation": {
@@ -110,16 +112,128 @@
       "acceptTerms": "Du måste acceptera villkoren"
     }
   },
-  "navigation": {
-    "availableForms": "Tillgängliga formulär"
-  },
   "localeSwitcher": {
     "label": "Byt språk",
     "locale": "{locale, select, en {English} sv {Svenska} other {Okänt}}"
   },
   "home": {
-    "title": "AI-assisterade formulär",
-    "description": "Bygg intelligenta formulär med AI-vägledning i realtid"
+    "badge": "BETA",
+    "title": "Förtroendemodell för AI-system",
+    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodell stöds främst verifiering med självskattning och analys.",
+    "howAiAssistantWorks": "Så fungerar AI-assistenten",
+    "startSelfAssessment": "Starta självskattningen",
+    "developedBy": "Modellen är framtagen av",
+    "diggName": "Svenska Digg, Myndigheten för digital förvaltning",
+    "digdirName": "Norska Digdir, Digitaliseringsdirektoratet",
+    "dvvName": "Finska DVV, Myndigheten för digitalisering och befolkningsdata.",
+    "fundedBy": "* Betaversionen är framtagen i ett projekt finansierat av Nordiska ministerrådet.",
+    "about": "Integritetspolicy och cookies",
+    "cards": {
+      "competence": {
+        "title": "Finns tillräcklig kompetens för AI?",
+        "description": "Bedöm förmågan att utveckla, upphandla och använda AI-tjänster samt identifiera eventuella kompetensgap."
+      },
+      "ethics": {
+        "title": "Används AI på ett etiskt och ansvarsfullt sätt?",
+        "description": "Identifiera brister och risker i AI-systemens etiska och ansvarsfulla användning samt få underlag för åtgärder."
+      },
+      "governance": {
+        "title": "Är ansvar och styrning tydligt definierade?",
+        "description": "Klargör roller, ansvar och styrningsstrukturer för AI-tjänster och relaterade beslut."
+      },
+      "transparency": {
+        "title": "Finns tillräcklig transparens kring AI-systemet?",
+        "description": "Öka transparensen och säkerställa tillgång till relevant information om AI-systemet och ansvarig organisation."
+      }
+    },
+    "dialog": {
+      "title": "Så fungerar AI-assistenten",
+      "description": "Självskattningen stöds av en AI-assistent som förklarar begrepp, ger vägledning och kan föreslå svar utifrån en uppladdad systembeskrivning.",
+      "tabAsk": "Ställ frågor",
+      "tabHighlight": "Markera fält",
+      "tabFillIn": "Låt AI fylla i",
+      "tabUpload": "Ladda upp fil",
+      "tabVoice": "Röstläge",
+      "ask": {
+        "title": "Ställ förtydligande frågor",
+        "description": "Ställ förtydligande frågor till vår tränade AI-assistent. AI:n kan söka i kunskapsbasen för att ge relevanta svar och hjälpa dig förstå komplexa begrepp i självskattningen."
+      },
+      "highlight": {
+        "title": "Markera fält",
+        "description": "Låt AI:n markera relevanta fält i formuläret för att vägleda din uppmärksamhet. AI:n kan visuellt indikera vilka fält som är relaterade till din fråga eller behöver ditt fokus."
+      },
+      "fillIn": {
+        "title": "Låt AI fylla i fält",
+        "description": "Klistra in text som beskriver ditt AI-system och låt AI:n analysera innehållet för att automatiskt fylla i relevanta formulärfält. Du kan granska och justera förslagen innan du accepterar dem."
+      },
+      "upload": {
+        "title": "Ladda upp fil",
+        "description": "Ladda upp ett dokument som beskriver ditt AI-system (PDF, Word eller textfil) och låt AI:n extrahera relevant information för att automatiskt fylla i formulärfälten."
+      },
+      "voice": {
+        "title": "Röstläge",
+        "description": "Använd röst för att interagera med AI-assistenten. AI:n kan förstå och fylla i formulär med hjälp av röstkommandon."
+      }
+    }
+  },
+  "aboutPage": {
+    "metaTitle": "Integritetspolicy och cookies",
+    "metaDescription": "Hur FormSurf behandlar data, använder cookies och samarbetar med tredjepartstjänster.",
+    "title": "Integritetspolicy och cookies",
+    "intro": "På den här sidan beskriver vi vilken information som behandlas när du använder självskattningen och AI-assistenten, vilka tjänster som kan vara inblandade och vilka cookies (om några) som används.",
+    "sections": {
+      "privacy": {
+        "title": "Integritetspolicy",
+        "body": "Tjänsten är utformad för att fungera utan användarkonton. Du styr själv vad du skriver in i formuläret och vad du delar med AI-assistenten. Undvik att ange känsliga personuppgifter om det inte är nödvändigt för din bedömning."
+      },
+      "terms": {
+        "title": "Användarvillkor",
+        "body": "Genom att använda tjänsten godkänner du att använda den ansvarsfullt. Tjänsten tillhandahålls som en betaversion och AI-assistenten kan göra fel.",
+        "items": {
+          "acceptableUse": "Använd tjänsten lagligt och försök inte störa, överbelasta eller missbruka den.",
+          "noSensitiveData": "Ange inte känsliga personuppgifter om det inte är nödvändigt för din självskattning.",
+          "aiLimitations": "AI-svar är vägledning och utgör inte juridisk rådgivning. Du ansvarar för hur du använder resultaten.",
+          "betaAsIs": "Tjänsten tillhandahålls i befintligt skick, kan förändras över tid och kan begränsas genom rate limiting för att förhindra missbruk."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Uppgifter vi behandlar",
+        "items": {
+          "formAnswers": "Formulärsvar och fritext som du anger i självskattningen.",
+          "chatMessages": "Chattmeddelanden som du skickar till AI-assistenten (inklusive verktygsinteraktioner som markering av fält och förslag).",
+          "uploads": "Filer eller bilder som du laddar upp för att hjälpa assistenten att svara eller föreslå ifyllnad.",
+          "analytics": "Analysdata om hur formuläret används (t.ex. stegbyten och interaktioner).",
+          "feedback": "Om du lämnar feedback via ett feedbackformulär behandlar vi den information du anger (t.ex. kommentarer och eventuella kontaktuppgifter).",
+          "technicalData": "Teknisk data som behövs för att driva och skydda tjänsten, såsom IP-adress (för rate limiting) och user-agent.",
+          "telemetry": "Driftloggar och prestandaspårning (OpenTelemetry). Spår exporteras bara om en OTLP-exportör är konfigurerad."
+        }
+      },
+      "thirdParties": {
+        "title": "Tredjepartstjänster",
+        "body": "Beroende på konfiguration kan AI-assistenten och semantisk sökning använda externa leverantörer. När du ställer en fråga eller laddar upp innehåll kan det du delar skickas till dessa tjänster för att generera ett svar.",
+        "items": {
+          "aiProvider": "AI-leverantör: den konfigurerade språkmodellsleverantören (Mistral eller OpenAI) behandlar chattmeddelanden och relevant formulärkontext.",
+          "embeddings": "Embeddings-leverantör: Mistral eller OpenAI kan användas för att skapa embeddings för sökning i kunskapsbasen.",
+          "chroma": "Kunskapsbas: ChromaDB används för att hämta relevanta dokument (RAG).",
+          "livekit": "Röstläge: om aktiverat används LiveKit för realtidsbaserade röstsamtal.",
+          "rateLimitStore": "Missbruksskydd: om aktiverat används Valkey för att lagra rate-limiting-räknare kopplade till IP-adress.",
+          "matomo": "Analys: Matomo används för att samla in användningsstatistik för formulärhändelser (kan konfigureras med cookies eller utan cookies)."
+        }
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "FormSurf sätter inte cookies för att komma ihåg språk (språk anges i URL:en) och använder inte marknadsföringscookies. Analys kan samlas in med Matomo; beroende på konfiguration kan Matomo använda förstapartscookies eller köras utan cookies. Vissa driftmiljöer kan också sätta strikt nödvändiga cookies för säkerhet eller leverans."
+      },
+      "retention": {
+        "title": "Lagringstid",
+        "body": "Chatt-svar strömmas och applikationen lagrar som standard ingen beständig chatthistorik i en databas. Formulärinlämningar valideras på servern; i betaversion kan inskickad data loggas för felsökning beroende på driftmiljö."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "body": "Om du har frågor om integritet eller cookies, mejla <email>{emailAddress}</email>."
+      }
+    },
+    "contactEmail": "privacy@example.com"
   },
   "voiceMode": {
     "endCall": "AVSLUTA SAMTAL",

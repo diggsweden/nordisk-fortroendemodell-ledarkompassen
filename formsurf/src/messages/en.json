@@ -81,7 +81,9 @@
     "conversation": {
       "noMessagesTitle": "No messages yet",
       "noMessagesDescription": "Start a conversation to see messages here"
-    }
+    },
+    "aiDisclaimerText": "AI may make mistakes. Always check results.",
+    "suggestedTitle": "Suggested questions"
   },
   "forms": {
     "validation": {
@@ -110,16 +112,128 @@
       "acceptTerms": "You must accept the terms and conditions"
     }
   },
-  "navigation": {
-    "availableForms": "Available Forms"
-  },
   "localeSwitcher": {
     "label": "Change language",
     "locale": "{locale, select, en {English} sv {Svenska} other {Unknown}}"
   },
   "home": {
-    "title": "AI-Assisted Forms",
-    "description": "Build intelligent forms with real-time AI guidance"
+    "badge": "BETA",
+    "title": "Trust Model for AI Systems",
+    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing AI services ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
+    "howAiAssistantWorks": "How the AI Assistant Works",
+    "startSelfAssessment": "Start the Self-Assessment",
+    "developedBy": "The model is developed by",
+    "diggName": "Swedish Digg, the Agency for Digital Government",
+    "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
+    "dvvName": "Finnish DVV, the Digital and Population Data Services Agency",
+    "fundedBy": "* The beta version was developed as part of a project funded by the Nordic Council of Ministers.",
+    "about": "Privacy Policy and Cookies",
+    "cards": {
+      "competence": {
+        "title": "Is there sufficient AI competence?",
+        "description": "Assess the ability to develop, procure, and use AI services, and identify any competence gaps."
+      },
+      "ethics": {
+        "title": "Is AI used ethically and responsibly?",
+        "description": "Identify deficiencies and risks in the ethical and responsible use of AI systems, and obtain a basis for action."
+      },
+      "governance": {
+        "title": "Are responsibility and governance clearly defined?",
+        "description": "Clarify roles, responsibilities, and governance structures for AI services and related decisions."
+      },
+      "transparency": {
+        "title": "Is there sufficient transparency about the AI system?",
+        "description": "Increase transparency and ensure access to relevant information about the AI system and the responsible organization."
+      }
+    },
+    "dialog": {
+      "title": "How the AI Assistant Works",
+      "description": "The self-assessment is supported by an AI assistant that explains concepts, provides guidance, and can suggest answers based on an uploaded system description.",
+      "tabAsk": "Ask Questions",
+      "tabHighlight": "Highlight Fields",
+      "tabFillIn": "Let AI Fill In",
+      "tabUpload": "Upload File",
+      "tabVoice": "Voice Mode",
+      "ask": {
+        "title": "Ask Clarifying Questions",
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand complex concepts in the self-assessment."
+      },
+      "highlight": {
+        "title": "Highlight Fields",
+        "description": "Let the AI highlight relevant fields in the form to guide your attention. The AI can visually indicate which fields are related to your question or need your focus."
+      },
+      "fillIn": {
+        "title": "Let AI Fill In Fields",
+        "description": "Paste text describing your AI system and let the AI analyze the content to automatically fill in relevant form fields. You can review and adjust the suggestions before accepting them."
+      },
+      "upload": {
+        "title": "Upload File",
+        "description": "Upload a document describing your AI system (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
+      },
+      "voice": {
+        "title": "Voice Mode",
+        "description": "Use voice to interact with the AI assistant. The AI can understand and fill in form fields using voice commands."
+      }
+    }
+  },
+  "aboutPage": {
+    "metaTitle": "Privacy policy and cookies",
+    "metaDescription": "How FormSurf processes data, uses cookies, and works with third-party services.",
+    "title": "Privacy policy and cookies",
+    "intro": "This page explains what information is processed when you use the self-assessment and the AI assistant, which services are involved, and what cookies (if any) are used.",
+    "sections": {
+      "privacy": {
+        "title": "Privacy policy",
+        "body": "The service is designed to work without user accounts. You control what you type into the form and what you share with the AI assistant. Avoid entering sensitive personal data unless it is necessary for your assessment."
+      },
+      "terms": {
+        "title": "Terms of use",
+        "body": "By using this service, you agree to use it responsibly. The service is provided as a beta, and the AI assistant may make mistakes.",
+        "items": {
+          "acceptableUse": "Use the service lawfully and do not attempt to disrupt, overload, or misuse it.",
+          "noSensitiveData": "Do not enter sensitive personal data unless it is necessary for your self-assessment.",
+          "aiLimitations": "AI output is guidance only and is not legal advice. You are responsible for how you use the results.",
+          "betaAsIs": "The service is provided “as is”, may change over time, and may be rate-limited for abuse prevention."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Data we process",
+        "items": {
+          "formAnswers": "Form answers and free-text you enter during the self-assessment.",
+          "chatMessages": "Chat messages you send to the AI assistant (including tool interactions like field highlighting and suggestions).",
+          "uploads": "Files or images you upload to help the assistant answer questions or suggest form entries.",
+          "analytics": "Analytics events about how the form is used (for example, step changes and interactions).",
+          "feedback": "If you submit feedback via a feedback form, we process the information you include (such as comments and optional contact details).",
+          "technicalData": "Technical data needed to run and protect the service, such as IP address (used for rate limiting) and user-agent.",
+          "telemetry": "Operational logs and performance traces (OpenTelemetry). Traces are only exported if an OTLP exporter endpoint is configured."
+        }
+      },
+      "thirdParties": {
+        "title": "Third-party services",
+        "body": "Depending on configuration, the AI assistant and semantic search may use external providers. When you ask the assistant a question or upload content, the content you provide may be sent to these services to generate an answer.",
+        "items": {
+          "aiProvider": "AI provider: the configured language model provider (Mistral or OpenAI) processes chat messages and relevant form context.",
+          "embeddings": "Embeddings provider: Mistral or OpenAI may be used to create embeddings for knowledge-base search.",
+          "chroma": "Knowledge base: ChromaDB is used for retrieval of relevant documents (RAG).",
+          "livekit": "Voice mode: if enabled, LiveKit is used for real-time voice sessions.",
+          "rateLimitStore": "Abuse prevention: if enabled, Valkey is used to store rate-limiting counters keyed by IP address.",
+          "matomo": "Analytics: Matomo is used to collect usage statistics for form events (configuration may be cookie-based or cookieless)."
+        }
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "FormSurf does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
+      },
+      "retention": {
+        "title": "Retention",
+        "body": "Chat responses are streamed and the application does not store a persistent chat history in a database by default. Form submissions are validated server-side; during beta, submitted data may be logged for debugging depending on the deployment."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "If you have questions about privacy or cookies, email <email>{emailAddress}</email>."
+      }
+    },
+    "contactEmail": "privacy@example.com"
   },
   "voiceMode": {
     "endCall": "END CALL",

@@ -1,38 +1,24 @@
-"use cache";
+import { setRequestLocale } from "next-intl/server";
+import { FeatureCards } from "@/components/home/feature-cards";
+import { HeroSection } from "@/components/home/hero-section";
+import { routing } from "@/i18n/routing";
 
-import { getTranslations, setRequestLocale } from "next-intl/server";
-
-import { FormNavigation } from "@/components/navigation/form-navigation";
-import { LanguageSelector } from "@/components/navigation/language-selector";
+export async function generateStaticParams() {
+	return routing.locales.map((locale) => ({ locale }));
+}
 
 type Props = {
-  params: Promise<{ locale: string }>;
+	params: Promise<{ locale: string }>;
 };
 
-export default async function Home({ params }: Props) {
-  const { locale } = await params;
+export default async function HomePage({ params }: Props) {
+	const { locale } = await params;
+	setRequestLocale(locale);
 
-  // Enable static rendering
-  setRequestLocale(locale);
-
-  const t = await getTranslations("home");
-
-  return (
-    <main className="flex w-full max-w-3xl flex-col items-center justify-center gap-8 py-32 px-16 bg-white dark:bg-black mx-auto grow">
-      <div className="flex flex-col items-center gap-4 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-brown-800 dark:text-zinc-50">
-          {t("title")}
-        </h1>
-        <p className="max-w-md text-lg leading-8 text-brown-600 dark:text-zinc-400">
-          {t("description")}
-        </p>
-      </div>
-
-      {/* Form navigation */}
-      <FormNavigation locale={locale} />
-
-      {/* Language switcher */}
-      <LanguageSelector />
-    </main>
-  );
+	return (
+		<main className="flex min-h-screen flex-col items-center justify-center bg-digg-background">
+			<HeroSection />
+			<FeatureCards />
+		</main>
+	);
 }

@@ -91,6 +91,8 @@ const ChatWidget = () => {
   } = useFormChat();
   const { getAllFieldIds } = useFieldHandlers();
 
+  const t = useTranslations("chat");
+
   // TODO: This will be a stable ref forever, so i dunno how we handle changes.
   const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
@@ -116,6 +118,24 @@ const ChatWidget = () => {
       <Conversation>
         <ConversationContent>
           {messages.length === 0 && <ConversationEmptyState />}
+          <div>
+            {suggestions && suggestions.length > 0 && (
+              <Suggestions>
+                <p className="text-center text-xs text-muted-foreground">
+                  {t("suggestedTitle")}
+                </p>
+                {suggestions.map((suggestion) => (
+                  <Suggestion
+                    key={suggestion}
+                    onClick={() => {
+                      void sendMessage({ text: suggestion });
+                    }}
+                    suggestion={suggestion}
+                  />
+                ))}
+              </Suggestions>
+            )}
+          </div>
           {messages.map((message) => (
             <div key={message.id}>
               {message.role === "assistant" && (
@@ -205,19 +225,6 @@ const ChatWidget = () => {
           </div>
         ) : (
           <>
-            {suggestions && suggestions.length > 0 && (
-              <Suggestions className="px-4">
-                {suggestions.map((suggestion) => (
-                  <Suggestion
-                    key={suggestion}
-                    onClick={() => {
-                      void sendMessage({ text: suggestion });
-                    }}
-                    suggestion={suggestion}
-                  />
-                ))}
-              </Suggestions>
-            )}
             <div className="w-full px-4 pb-4">
               <PromptInput onSubmit={handleSubmit} globalDrop multiple>
                 <PromptInputHeader>
@@ -255,6 +262,9 @@ const ChatWidget = () => {
                   />
                 </PromptInputFooter>
               </PromptInput>
+              <p className="text-[14px] text-center text-muted-foreground mt-2">
+                {t("aiDisclaimerText")}
+              </p>
             </div>
           </>
         )}

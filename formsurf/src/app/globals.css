@@ -68,6 +68,8 @@
   --text-sm--line-height: 1.5rem;
   --text-base: 1.5rem;
   --text-base--line-height: 2rem;
+  --text-md: 1.8rem;
+  --text-md--line-height: 2.5rem;
   --text-lg: 1.875rem;
   --text-lg--line-height: 2.5rem;
   --text-xl: 2.25rem;
@@ -82,6 +84,9 @@
   --text-5xl--line-height: 5.5rem;
   --text-6xl: 5.25rem;
   --text-6xl--line-height: 6.5rem;
+
+  --color-digg-text: var(--digg-text);
+  --color-digg-background: var(--digg-background);
 }
 
 :root {
@@ -130,6 +135,8 @@
   --digg-bg: oklch(0.9723 0.0077 27.23);
   --digg-green: rgb(85, 105, 81);
   --digg-highlight: rgb(214 217 211);
+  --digg-text: rgb(43, 42, 41);
+  --digg-background: #f3f3f3;
 }
 
 .dark {

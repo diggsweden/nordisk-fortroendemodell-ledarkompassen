@@ -1,5 +1,3 @@
-"use cache";
-
 import type { Metadata } from "next";
 import { Ubuntu } from "next/font/google";
 import Script from "next/script";
@@ -10,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Image from "next/image";
 import Link from "next/link";
+import { LanguageSelector } from "@/components/navigation/language-selector";
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -70,52 +69,23 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body
         className={`${ubuntu.variable} antialiased bg-background dark:bg-black min-h-screen flex flex-col`}
       >
-        <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-md py-5 md:px-10">
-          <Link
-            aria-label="Dataportal logga länk till startsida"
-            className="forced-colors-visible"
-            href="https://www.dataportal.se/"
-          >
-            <Image
-              src="/dataportal.svg"
-              alt="Dataportal logo"
-              width={248}
-              height={100}
-            />
-          </Link>
-
-          {locale === "en" && (
-            <a
-              href="/sv"
-              className="text-sm text-brown-600 flex items-center gap-2"
-            >
-              <Image
-                src="/globe.svg"
-                className="text-brown-600"
-                alt="language selector"
-                width={24}
-                height={24}
-              />
-              Svenska
-            </a>
-          )}
-          {locale === "sv" && (
-            <a
-              href="/en"
-              className="text-sm text-brown-600 flex items-center gap-2"
-            >
-              <Image
-                src="/globe.svg"
-                className="text-brown-600"
-                alt="language selector"
-                width={24}
-                height={24}
-              />
-              English
-            </a>
-          )}
-        </header>
         <NextIntlClientProvider messages={messages}>
+          <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-4 py-5 md:px-10">
+            <Link
+              aria-label="Dataportal logga länk till startsida"
+              className="forced-colors-visible"
+              href="https://www.dataportal.se/"
+            >
+              <Image
+                src="/dataportal.svg"
+                alt="Dataportal logo"
+                width={248}
+                height={100}
+              />
+            </Link>
+
+            <LanguageSelector />
+          </header>
           {children}
         </NextIntlClientProvider>
       </body>
