@@ -199,7 +199,7 @@ function SectionFootnotes({
                         <ExternalLink className="w-3 h-3" />
                         View source
                       </a>
-                    )
+                    ),
                 )}
               </div>
             </div>
@@ -407,7 +407,7 @@ function RegulatorySection({
           <div className="flex items-center gap-4 mb-4">
             <div
               className={`text-3xl font-bold ${scoreColor(
-                gdprCompliance.score
+                gdprCompliance.score,
               )}`}
             >
               {gdprCompliance.score}
@@ -738,7 +738,7 @@ function RoadmapSection({
                   ))}
                 </div>
               </div>
-            )
+            ),
         )}
       </div>
     </section>

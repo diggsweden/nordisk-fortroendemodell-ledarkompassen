@@ -15,7 +15,7 @@ export const Suggestions = ({
   <div
     className={cn(
       "flex flex-col items-center justify-center gap-2 mt-2 w-full",
-      className
+      className,
     )}
     {...props}
   >
@@ -45,7 +45,7 @@ export const Suggestion = ({
     <Button
       className={cn(
         "text-center cursor-pointer whitespace-normal wrap-break-word leading-snug! text-wrap max-w-full",
-        className
+        className,
       )}
       onClick={handleClick}
       size={size}

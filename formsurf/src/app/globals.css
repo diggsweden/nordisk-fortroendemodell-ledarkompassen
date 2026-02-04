@@ -180,13 +180,16 @@
   html {
     /* Prevent layout shift when modal/dropdown/select opens
        !important overrides Radix UI's scroll lock behavior */
+    /* biome-ignore lint: overwrite Radix */
     overflow-y: scroll !important;
     scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground font-sans;
     /* Prevent Radix scroll lock from adding padding compensation */
+    /* biome-ignore lint: overwrite Radix */
     padding-right: 0 !important;
+    /* biome-ignore lint: overwrite Radix */
     margin-right: 0 !important;
   }
 }
