@@ -3,7 +3,13 @@
  */
 
 import { trace } from "@opentelemetry/api";
-import { convertToModelMessages, type TextPart, type UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  type TextPart,
+  type UIMessage,
+} from "ai";
 import { Effect, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
@@ -183,6 +189,29 @@ function requestHandler(request: Request) {
         truncatedCount: budgetResult.truncatedCount,
         totalTokens: budgetResult.totalTokens,
       });
+
+      // Persist truncated messages to storage so next request uses trimmed history
+      // Skip if we're in stateless mode (empty stateHash)
+      if (conversation.stateHash !== "") {
+        yield* conversationService
+          .replaceMessages(conversation.conversationId, budgetResult.messages)
+          .pipe(
+            Effect.tap((newHash) =>
+              Effect.logDebug("Truncated messages persisted", {
+                conversationId: conversation.conversationId,
+                messageCount: budgetResult.messages.length,
+                newHash: newHash.slice(0, 16),
+              }),
+            ),
+            // Don't fail the request if truncation persistence fails
+            Effect.catchAll((e) =>
+              Effect.logWarning("Failed to persist truncated messages", {
+                error: String(e),
+                conversationId: conversation.conversationId,
+              }),
+            ),
+          );
+      }
     }
 
     // Combine budgeted history with new message
@@ -215,19 +244,114 @@ function requestHandler(request: Request) {
       })
       .pipe(Effect.withSpan("chat.streamAI"));
 
-    // Create response with conversation headers
-    const response = result.toUIMessageStreamResponse<FormSurfUIMessage>();
+    // Track conversation state for persistence in onFinish callback
+    const conversationId = conversation.conversationId;
+    const isStatelessMode = conversation.stateHash === "";
 
-    // Add conversation management headers
-    const headers = new Headers(response.headers);
-    headers.set("X-Conversation-Id", conversation.conversationId);
-    headers.set("X-State-Hash", conversation.stateHash);
+    // Create stream that wraps the AI response and sends state hash after persistence
+    const stream = createUIMessageStream<FormSurfUIMessage>({
+      originalMessages: finalMessages as FormSurfUIMessage[],
+      // execute must be async and wait for onFinish to complete,
+      // otherwise the stream closes before we can write the hash
+      execute: async ({ writer }) => {
+        // Promise that resolves when onFinish completes
+        let resolveOnFinish: () => void;
+        const onFinishComplete = new Promise<void>((resolve) => {
+          resolveOnFinish = resolve;
+        });
 
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
+        // Get the inner stream from the AI result
+        // sendFinish: false - we'll send finish after the hash is written
+        const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
+          originalMessages: finalMessages as FormSurfUIMessage[],
+          sendFinish: false,
+          onFinish: async ({ messages: completedMessages }) => {
+            try {
+              // Skip persistence in stateless mode
+              if (isStatelessMode) {
+                // Still send the hash (empty) and finish for stateless mode
+                writer.write({
+                  type: "data-state-update",
+                  transient: true,
+                  data: {
+                    conversationId,
+                    stateHash: "",
+                  },
+                });
+                writer.write({ type: "finish" });
+                return;
+              }
+
+              // The completedMessages includes all messages (originalMessages + AI response)
+              // We need to append only the new messages (user message + AI response)
+              // Since we passed budgeted messages as originalMessages, new messages are at the end
+              const newMessagesCount =
+                completedMessages.length - budgetResult.messages.length;
+              const newMessages = completedMessages.slice(-newMessagesCount);
+
+              if (newMessages.length === 0) {
+                writer.write({ type: "finish" });
+                return;
+              }
+
+              // Run the persistence effect and get the new hash
+              const persistEffect = conversationService
+                .appendMessages(conversationId, newMessages)
+                .pipe(
+                  Effect.tap((newHash) =>
+                    Effect.logInfo("Messages persisted after streaming", {
+                      conversationId,
+                      newMessagesCount: newMessages.length,
+                      newHash: newHash.slice(0, 16),
+                    }),
+                  ),
+                );
+
+              try {
+                const newHash = await appRuntime.runPromise(persistEffect);
+
+                // Send the updated hash as a transient data part
+                // This will be received by the client via onData callback
+                writer.write({
+                  type: "data-state-update",
+                  transient: true,
+                  data: {
+                    conversationId,
+                    stateHash: newHash,
+                  },
+                });
+              } catch {
+                // Persistence failed - stream will still complete without hash update
+                // Client will get a stale hash and may need to retry
+              }
+
+              // Send finish after hash is written
+              writer.write({ type: "finish" });
+            } finally {
+              // Signal that onFinish is complete so execute can return
+              resolveOnFinish();
+            }
+          },
+        });
+
+        // Merge the inner stream into the outer stream
+        writer.merge(innerStream);
+
+        // Wait for onFinish to complete before execute returns
+        // This keeps the stream open until we've written the hash
+        await onFinishComplete;
+      },
     });
+
+    // Create response with conversation ID header (hash is sent via stream)
+    const response = createUIMessageStreamResponse({
+      stream,
+      headers: {
+        "X-Conversation-Id": conversationId,
+      },
+    });
+
+    return response;
   }).pipe(
     Effect.withSpan("chat.request", {
       attributes: { method: "POST", path: "/api/chat" },

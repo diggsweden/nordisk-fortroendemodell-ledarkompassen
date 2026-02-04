@@ -208,11 +208,21 @@ function createVoiceStream(
     args: Record<string, unknown>,
     toolCallId: string,
   ) => void,
+  onFinish?: (result: {
+    text: string;
+    toolCalls: Array<{
+      name: string;
+      args: Record<string, unknown>;
+      toolCallId: string;
+    }>;
+  }) => void | Promise<void>,
 ): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
 
   let totalTextLength = 0;
   let partCount = 0;
+  // Accumulate full text for message persistence
+  let accumulatedText = "";
 
   // Track tool calls and which ones received results (server-side executed)
   const toolCalls = new Map<
@@ -262,6 +272,7 @@ function createVoiceStream(
             // Text chunk for TTS
             // AI SDK may send 'text' or 'text-delta' depending on version/context
             totalTextLength += typedPart.text.length;
+            accumulatedText += typedPart.text;
             writeChunk(controller, {
               type: "text",
               content: typedPart.text,
@@ -341,6 +352,21 @@ function createVoiceStream(
           clientToolCount,
           serverToolCount,
         });
+
+        // Call onFinish callback with accumulated data for message persistence
+        if (onFinish) {
+          const toolCallsArray = Array.from(toolCalls.entries()).map(
+            ([toolCallId, { name, args }]) => ({ name, args, toolCallId }),
+          );
+          try {
+            await onFinish({
+              text: accumulatedText,
+              toolCalls: toolCallsArray,
+            });
+          } catch (finishError) {
+            console.error("[VoiceAPI] onFinish callback error:", finishError);
+          }
+        }
 
         controller.close();
       } catch (error) {
@@ -444,6 +470,29 @@ function requestHandler(request: Request) {
         truncatedCount: budgetResult.truncatedCount,
         totalTokens: budgetResult.totalTokens,
       });
+
+      // Persist truncated messages to storage so next request uses trimmed history
+      // Skip if we're in stateless mode (empty stateHash)
+      if (conversation.stateHash !== "") {
+        yield* conversationService
+          .replaceMessages(conversation.conversationId, budgetResult.messages)
+          .pipe(
+            Effect.tap((newHash) =>
+              Effect.logDebug("Truncated messages persisted", {
+                conversationId: conversation.conversationId,
+                messageCount: budgetResult.messages.length,
+                newHash: newHash.slice(0, 16),
+              }),
+            ),
+            // Don't fail the request if truncation persistence fails
+            Effect.catchAll((e) =>
+              Effect.logWarning("Failed to persist truncated messages", {
+                error: String(e),
+                conversationId: conversation.conversationId,
+              }),
+            ),
+          );
+      }
     }
 
     // Combine budgeted history with new message
@@ -487,13 +536,94 @@ function requestHandler(request: Request) {
       .pipe(Effect.withSpan("voice.streamAI"));
 
     // Track tool calls for logging
-    const toolCalls: Array<{ name: string; args: Record<string, unknown> }> =
-      [];
+    const trackedToolCalls: Array<{
+      name: string;
+      args: Record<string, unknown>;
+    }> = [];
 
-    // Create voice-optimized stream
-    const voiceStream = createVoiceStream(result.fullStream, (name, args) => {
-      toolCalls.push({ name, args });
-    });
+    // Track conversation state for persistence in onFinish callback
+    const conversationId = conversation.conversationId;
+    const isStatelessMode = conversation.stateHash === "";
+
+    // Create voice-optimized stream with message persistence
+    const voiceStream = createVoiceStream(
+      result.fullStream,
+      (name, args) => {
+        trackedToolCalls.push({ name, args });
+      },
+      // onFinish callback for message persistence
+      async ({ text, toolCalls: streamToolCalls }) => {
+        // Skip persistence in stateless mode
+        if (isStatelessMode) {
+          console.log(
+            "[voice.onFinish] Skipping persistence - stateless mode",
+            { conversationId },
+          );
+          return;
+        }
+
+        // Build the new messages to append
+        const newMessages: UIMessage[] = [];
+
+        // Add the user message if it exists
+        if (newUserMessage) {
+          newMessages.push(newUserMessage);
+        }
+
+        // Build assistant message from accumulated text and tool calls
+        const assistantParts: UIMessage["parts"] = [];
+        if (text) {
+          assistantParts.push({ type: "text" as const, text });
+        }
+        // Note: Tool calls are part of the assistant's response but
+        // we don't include them in persistence as they're handled separately
+        // by the voice agent and frontend
+
+        if (assistantParts.length > 0) {
+          newMessages.push({
+            id: `voice-assistant-${Date.now()}`,
+            role: "assistant",
+            parts: assistantParts,
+          });
+        }
+
+        if (newMessages.length === 0) {
+          console.log("[voice.onFinish] No messages to persist");
+          return;
+        }
+
+        console.log("[voice.onFinish] Persisting messages", {
+          conversationId,
+          newMessagesCount: newMessages.length,
+          textLength: text.length,
+          toolCallCount: streamToolCalls.length,
+        });
+
+        // Run the persistence effect
+        const persistEffect = conversationService
+          .appendMessages(conversationId, newMessages)
+          .pipe(
+            Effect.tap((newHash) =>
+              Effect.logInfo("Messages persisted after voice streaming", {
+                conversationId,
+                newMessagesCount: newMessages.length,
+                newHash: newHash.slice(0, 16),
+              }),
+            ),
+            Effect.catchAll((e) =>
+              Effect.logError(
+                "Failed to persist messages after voice streaming",
+                {
+                  error: String(e),
+                  conversationId,
+                },
+              ),
+            ),
+          );
+
+        await appRuntime.runPromise(persistEffect);
+      },
+    );
 
     yield* Effect.logInfo("Voice stream created").pipe(
       Effect.annotateLogs({
@@ -507,7 +637,7 @@ function requestHandler(request: Request) {
         "Content-Type": "application/x-ndjson",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
-        "X-Conversation-Id": conversation.conversationId,
+        "X-Conversation-Id": conversationId,
         "X-State-Hash": conversation.stateHash,
       },
     });

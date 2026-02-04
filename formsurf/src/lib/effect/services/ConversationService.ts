@@ -349,6 +349,67 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
     }),
+
+  /**
+   * Replace all messages in a conversation (used for persisting truncated state).
+   *
+   * When context budget truncation occurs, this method saves the truncated
+   * messages back to storage so subsequent requests use the trimmed history
+   * instead of reloading the full untrimmed history.
+   *
+   * @param conversationId - Conversation to update
+   * @param messages - New message array to replace existing messages
+   * @param lastCitationIndex - Optional updated citation index
+   * @returns Effect yielding the new state hash
+   */
+  replaceMessages: (
+    conversationId: string,
+    messages: UIMessage[],
+    lastCitationIndex?: number,
+  ): Effect.Effect<string, StorageError | NotFoundError> =>
+    Effect.gen(function* () {
+      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+      const result = yield* storage.get(key);
+
+      if (result === null) {
+        return yield* new NotFoundError({
+          resource: "Conversation",
+          id: conversationId,
+        });
+      }
+
+      const conversation = JSON.parse(result) as StoredConversation;
+
+      // Replace messages entirely
+      conversation.messages = messages;
+      conversation.updatedAt = new Date().toISOString();
+
+      // Update citation index if provided
+      if (lastCitationIndex !== undefined) {
+        conversation.lastCitationIndex = lastCitationIndex;
+      }
+
+      // Compute new state hash
+      conversation.stateHash = yield* Effect.promise(() =>
+        computeStateHash(conversation.messages),
+      );
+
+      // Save updated conversation (refresh TTL)
+      yield* storage.set(key, JSON.stringify(conversation), {
+        ttlSeconds: CONVERSATION_TTL_SECONDS,
+      });
+
+      console.log(
+        "[ConversationService.replaceMessages] Replaced conversation messages:",
+        {
+          id: conversationId,
+          totalMessages: conversation.messages.length,
+          newHash: conversation.stateHash.slice(0, 16),
+        },
+      );
+
+      return conversation.stateHash;
+    }),
 });
 
 // =============================================================================

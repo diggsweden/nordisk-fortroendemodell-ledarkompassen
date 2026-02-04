@@ -132,6 +132,19 @@ export class StateConflictError extends Data.TaggedError("StateConflictError")<{
   readonly conversationId: string;
 }> {}
 
+export class ContextBudgetError extends Data.TaggedError("ContextBudgetError")<{
+  /** Total tokens required for fixed costs (system prompt, RAG, new message) */
+  readonly requiredTokens: number;
+  /** Total budget available */
+  readonly budgetLimit: number;
+  /** Breakdown of what consumed the budget */
+  readonly breakdown: {
+    systemPromptTokens: number;
+    ragTokens: number;
+    newMessageTokens: number;
+  };
+}> {}
+
 export class MessageTamperingError extends Data.TaggedError(
   "MessageTamperingError",
 )<{
@@ -161,4 +174,5 @@ export type AppError =
   | ChromaIngestError
   | StorageError
   | StateConflictError
+  | ContextBudgetError
   | MessageTamperingError;
