@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
 import { DiggSpinner } from "@/components/ai-elements/digg-spinner";
 import {
   Dialog,
@@ -50,7 +50,7 @@ export function SubmissionProgressModal({
 
   const statusLines = useMemo(() => {
     const raw = (t as unknown as { raw: (key: string) => unknown }).raw(
-      "statusLines"
+      "statusLines",
     );
     if (!Array.isArray(raw)) return [];
     return raw.map(String).filter(Boolean);
@@ -71,7 +71,9 @@ export function SubmissionProgressModal({
     const scheduleNext = () => {
       const delayMs = Math.floor(5000 + Math.random() * 10000); // 5s–15s
       timeoutId = window.setTimeout(() => {
-        setCurrentIndex((prev) => pickRandomNextIndex(prev, statusLines.length));
+        setCurrentIndex((prev) =>
+          pickRandomNextIndex(prev, statusLines.length),
+        );
         scheduleNext();
       }, delayMs);
     };
@@ -83,7 +85,7 @@ export function SubmissionProgressModal({
         window.clearTimeout(timeoutId);
       }
     };
-  }, [open, statusLinesKey, statusLines.length]);
+  }, [open, statusLines.length]);
 
   const currentLine = statusLines[currentIndex] ?? statusLines[0];
 
@@ -108,23 +110,19 @@ export function SubmissionProgressModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div
-          className="flex flex-col items-center gap-4"
-          aria-busy="true"
-          role="status"
-        >
+        <div className="flex flex-col items-center gap-4" aria-busy="true">
           <DiggSpinner size={100} />
-          <p
+          <output
             key={`${statusLinesKey}:${currentIndex.toString()}`}
             aria-live="polite"
             aria-atomic="true"
             className={cn(
               "text-sm text-muted-foreground animate-in fade-in duration-300",
-              "motion-reduce:animate-none motion-reduce:transition-none"
+              "motion-reduce:animate-none motion-reduce:transition-none",
             )}
           >
             {currentLine ?? t("description")}
-          </p>
+          </output>
         </div>
       </DialogContent>
     </Dialog>

@@ -7,13 +7,13 @@
  * Supports 2-column grid layout with per-field control via gridColumn property.
  */
 
+import { useTranslations } from "next-intl";
 import React, {
   type FormEventHandler,
   useCallback,
   useEffect,
   useState,
 } from "react";
-import { useTranslations } from "next-intl";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
@@ -65,7 +65,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction]
+    [form, runAction],
   );
 
   return (

@@ -29,18 +29,20 @@ export function DiggSpinner({
       {...props}
     >
       <svg
+        aria-hidden="true"
         width={size}
         height={size}
         viewBox="0 0 56 56"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
+        <title>Loading</title>
         {/* Outer ring (grey) */}
         <g
           className={cn(
             "origin-center transform-fill animate-spin",
             "motion-reduce:animate-none",
-            "animation-duration-[1600ms] [animation-timing-function:cubic-bezier(0.45,0.05,0.55,0.95)]"
+            "animation-duration-[1600ms] [animation-timing-function:cubic-bezier(0.45,0.05,0.55,0.95)]",
           )}
         >
           <circle
@@ -60,7 +62,7 @@ export function DiggSpinner({
           className={cn(
             "origin-center transform-fill animate-spin",
             "motion-reduce:animate-none",
-            "animation-duration-[1100ms] [animation-timing-function:cubic-bezier(0.4,0,0.2,1)]"
+            "animation-duration-[1100ms] [animation-timing-function:cubic-bezier(0.4,0,0.2,1)]",
           )}
         >
           <circle
@@ -76,12 +78,12 @@ export function DiggSpinner({
           />
         </g>
 
-        {/* Inner ring (beige) - same radius, reverse direction for contrast */}
+        {/* Inner ring (beige) - same radius */}
         <g
           className={cn(
             "origin-center transform-fill animate-spin",
             "motion-reduce:animate-none",
-            "animation-duration-[1900ms] [animation-timing-function:cubic-bezier(0.35,0.15,0.25,1)] direction-[reverse]"
+            "animation-duration-[1900ms] [animation-timing-function:cubic-bezier(0.35,0.15,0.25,1)]",
           )}
         >
           <circle
