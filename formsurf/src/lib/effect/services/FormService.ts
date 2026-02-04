@@ -18,7 +18,7 @@ import {
   type ResolvedFieldConfig,
 } from "@/lib/form-utils";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
-import { NotFoundError } from "../errors";
+import { NotFoundError, ValidationError } from "../errors";
 import type { FieldStateRecord, PromptContext } from "./types";
 
 // =============================================================================
@@ -153,6 +153,30 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
       }
     }
 
+    /**
+     * Format form data with translated field labels for analysis.
+     */
+    function formatDataWithLabels(
+      data: Record<string, unknown>,
+      fieldConfigs: ResolvedFieldConfig[],
+    ): string {
+      const configMap = new Map(fieldConfigs.map((c) => [c.name, c]));
+
+      return Object.entries(data)
+        .map(([name, value]) => {
+          const config = configMap.get(name);
+          const label = config?.label ?? name;
+          const formattedValue = formatValue(value);
+
+          const parts = [`**${label}**: ${formattedValue}`];
+          if (config?.description) {
+            parts.push(`  _${config.description}_`);
+          }
+          return parts.join("\n");
+        })
+        .join("\n\n");
+    }
+
     return {
       /**
        * Get a form by its ID.
@@ -269,6 +293,43 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           ];
 
           return yield* Effect.succeed(systemMessages);
+        }),
+
+      /**
+       * Build the analysis prompt with formatted form data.
+       *
+       * Formats the submitted data with translated field labels so the AI
+       * understands what each field represents.
+       *
+       * @param form - The form definition (must have analysisConfiguration)
+       * @param data - Validated form data
+       * @param locale - Locale for field label translations
+       * @returns Effect yielding the formatted prompt string
+       */
+      buildAnalysisPrompt: (
+        form: Form,
+        data: Record<string, unknown>,
+        locale: string,
+      ): Effect.Effect<string, ValidationError> =>
+        Effect.gen(function* () {
+          const config = form.analysisConfiguration;
+          if (!config) {
+            return yield* new ValidationError({
+              field: "form",
+              message: "Form does not support analysis",
+            });
+          }
+
+          // Get resolved field configs with translated labels
+          const fieldConfigs = yield* Effect.promise(() =>
+            prepareFieldConfigs(form.id, locale),
+          );
+
+          // Format data with field labels
+          const formattedData = formatDataWithLabels(data, fieldConfigs);
+
+          // Combine system prompt with formatted data
+          return `${config.systemPrompt}\n\n## Form Submission Data\n\n${formattedData}`;
         }),
     };
   }),

@@ -16,6 +16,7 @@ export interface ActionState {
   success: boolean;
   errors?: Record<string, string[] | undefined>;
   message?: string;
+  analysisError?: string;
 }
 
 interface Props<TState extends ActionState> {

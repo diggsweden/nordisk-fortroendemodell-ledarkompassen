@@ -15,19 +15,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pnpm run typecheck 2>&1 | head -20",
+            "command": "pnpm tsc --noEmit 2>&1 | head -20",
             "timeout": 30000
-          }
-        ]
-      }
-    ],
-    "PostSession": [
-      {
-        "hooks": [
+          },
           {
             "type": "command",
-            "command": "pnpm run typecheck && pnpm run lint",
-            "timeout": 60000
+            "command": "pnpm lint",
+            "timeout": 30000
           }
         ]
       }

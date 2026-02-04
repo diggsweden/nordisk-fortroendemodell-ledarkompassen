@@ -126,16 +126,19 @@ function requestHandler(request: Request) {
         }),
     });
 
-    const result = yield* AIService.streamText({
-      messages,
-      messageId: body.messageId,
-      systemPrompt,
-      aiConfig: form.aiConfiguration,
-      context: {
-        knowledgeCollection: getKnowledgeCollection(form.id),
-        locale: body.locale,
-      },
-    }).pipe(Effect.withSpan("chat.streamAI"));
+    const aiService = yield* AIService;
+    const result = yield* aiService
+      .streamText({
+        messages,
+        messageId: body.messageId,
+        systemPrompt,
+        aiConfig: form.aiConfiguration,
+        context: {
+          knowledgeCollection: getKnowledgeCollection(form.id),
+          locale: body.locale,
+        },
+      })
+      .pipe(Effect.withSpan("chat.streamAI"));
 
     return result.toUIMessageStreamResponse<FormSurfUIMessage>();
   }).pipe(

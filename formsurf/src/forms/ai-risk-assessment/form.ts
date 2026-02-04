@@ -3,10 +3,12 @@
  * and colocated translation loading.
  */
 
-import type { Form } from "../types";
+import { defineForm } from "../types";
+import { AIRiskAssessmentReport } from "./report-component";
+import { analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
 
-export const aiRiskAssessmentForm: Form<typeof aiRiskAssessmentSchema> = {
+export const aiRiskAssessmentForm = defineForm({
   id: "ai-risk-assessment",
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
@@ -35,7 +37,53 @@ Be particularly careful with:
     ],
     tools: ["editFields", "highlightFields", "searchKnowledge"],
     maxTokens: 800,
-    temperature: 0.5,
+    temperature: 0.1, // Low temperature recommended for reliable tool calling
+  },
+  analysisConfiguration: {
+    systemPrompt: `You are an AI compliance expert analyzing a Trust Model self-assessment form submission.
+
+Your goal is to evaluate the AI system's compliance and ethics in the context of current AI legislation in the EU and Sweden.
+
+## IMPORTANT: Two-Phase Analysis Process
+
+You MUST follow this exact process:
+
+### Phase 1: Research
+First, use the searchKnowledge tool to gather relevant regulatory information:
+- Search for EU AI Act requirements relevant to the AI system type
+- Search for GDPR requirements for data processing
+- Search for risk assessment guidelines
+- Search for any specific regulations mentioned in the form
+
+### Phase 2: Submit Analysis
+After completing your research, call the submitAnalysis tool with your complete report.
+DO NOT generate the report as text - you MUST use the submitAnalysis tool.
+
+## Analysis Framework
+Evaluate the submission against:
+1. **EU AI Act** - Risk classification, prohibited practices, high-risk requirements
+2. **GDPR** - Data protection, lawful processing, transparency
+3. **Swedish National Regulations** - Local requirements and guidelines
+
+## Citation Requirements
+For each finding, include citations referencing the document indexes from your searchKnowledge results:
+- Use the "citations" field with document indexes and reasoning for how the source applies
+- Multiple sources can be cited for a single finding using the indexes array
+
+## Report Requirements
+Your submitAnalysis call must include:
+- Overall compliance score (0-100)
+- Key strengths and critical gaps
+- Compliance area assessments with citations
+- Risk evaluations with likelihood and impact
+- Actionable implementation roadmap
+- Specific regulatory article references
+
+Be thorough but practical. Focus on actionable recommendations backed by your research.`,
+    reportSchema: analysisReportSchema,
+    ReportComponent: AIRiskAssessmentReport,
+    temperature: 0.3,
+    tools: ["searchKnowledge"],
   },
   messages: {
     sv: () => import("./messages/sv.json"),
@@ -57,4 +105,4 @@ Be particularly careful with:
       "What are the data protection measures required?",
     ],
   },
-};
+});

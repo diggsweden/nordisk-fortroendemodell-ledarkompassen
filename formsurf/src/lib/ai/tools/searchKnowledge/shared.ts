@@ -49,15 +49,18 @@ export const contextSchema = z.object({
 
 /**
  * Source document schema - discriminated union for url vs file sources.
+ * Includes index field for citation references.
  */
 export const sourceDocumentSchema = z.discriminatedUnion("mediaType", [
   z.object({
+    index: z.number().describe("Document index for citation reference"),
     content: z.string().describe("Content of the document"),
     title: z.string().describe("Document title"),
     mediaType: z.literal("url"),
     url: z.string().describe("External URL to the source"),
   }),
   z.object({
+    index: z.number().describe("Document index for citation reference"),
     content: z.string().describe("Content of the document"),
     title: z.string().describe("Document title"),
     mediaType: z.literal("file"),

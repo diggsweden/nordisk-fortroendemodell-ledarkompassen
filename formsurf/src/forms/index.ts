@@ -6,14 +6,12 @@
  */
 
 import { aiRiskAssessmentForm } from "./ai-risk-assessment";
-// import { registrationForm } from "./registration";
 import type { Form } from "./types";
 
 /**
  * Registry of all available forms, keyed by form ID.
  */
 const formRegistry = new Map<string, Form>([
-  // [registrationForm.id, registrationForm],
   [aiRiskAssessmentForm.id, aiRiskAssessmentForm],
 ]);
 
