@@ -285,7 +285,9 @@ function ExecutiveSummary({
         <div className="bg-white rounded-lg border border-brown-200 p-6 text-center">
           <Badge
             variant="outline"
-            className={`text-sm px-4 py-2 ${statusColors[data.complianceLevel]}`}
+            className={`text-sm px-4 py-2 ${
+              statusColors[data.complianceLevel]
+            }`}
           >
             {statusLabels[data.complianceLevel]}
           </Badge>
@@ -404,7 +406,9 @@ function RegulatorySection({
           <SubsectionTitle>GDPR Compliance</SubsectionTitle>
           <div className="flex items-center gap-4 mb-4">
             <div
-              className={`text-3xl font-bold ${scoreColor(gdprCompliance.score)}`}
+              className={`text-3xl font-bold ${scoreColor(
+                gdprCompliance.score,
+              )}`}
             >
               {gdprCompliance.score}
             </div>
@@ -672,7 +676,9 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
 
   return (
     <div
-      className={`rounded-lg border border-brown-200 border-l-4 p-4 ${priorityColors[item.priority]}`}
+      className={`rounded-lg border border-brown-200 border-l-4 p-4 ${
+        priorityColors[item.priority]
+      }`}
     >
       <div className="flex items-start justify-between mb-2">
         <h4 className="font-medium text-brown-800">{item.title}</h4>
