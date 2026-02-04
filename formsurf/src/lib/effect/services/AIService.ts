@@ -116,7 +116,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               providerOptions: {
                 mistral: {
                   parallelToolCalls: false,
-                  strictJsonSchema: true
+                  strictJsonSchema: true,
                 },
               },
             });
@@ -278,4 +278,4 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }),
     };
   }),
-}) { }
+}) {}
