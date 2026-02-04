@@ -399,8 +399,9 @@ function requestHandler(request: Request) {
       }),
     );
 
+    const aiService = yield* AIService;
     // Create AI stream using AIService (same as text chat)
-    const result = yield* AIService.streamText({
+    const result = yield* aiService.streamText({
       messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,

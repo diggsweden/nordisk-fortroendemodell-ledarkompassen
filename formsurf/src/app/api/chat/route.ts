@@ -126,7 +126,8 @@ function requestHandler(request: Request) {
         }),
     });
 
-    const result = yield* AIService.streamText({
+    const aiService = yield* AIService;
+    const result = yield* aiService.streamText({
       messages,
       messageId: body.messageId,
       systemPrompt,

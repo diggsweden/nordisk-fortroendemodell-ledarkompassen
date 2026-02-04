@@ -9,7 +9,6 @@ import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
-import type { AnalysisToolName } from "@/lib/effect/services/AnalysisToolRegistry";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
 /**
@@ -54,24 +53,12 @@ export type AIConfiguration = {
 };
 
 /**
- * Analysis configuration for generating structured reports from form submissions.
+ * Base analysis configuration used in the registry-compatible Form type.
  *
- * Forms with this configuration can generate AI-powered analysis reports
- * that are stored temporarily and rendered with a form-specific component.
- *
- * @template TReport - The type of the analysis report (inferred from reportSchema)
- *
- * @example
- * ```typescript
- * analysisConfiguration: {
- *   systemPrompt: "Analyze the following AI system data for compliance...",
- *   reportSchema: analysisReportSchema,
- *   ReportComponent: AIRiskAssessmentReport,
- *   temperature: 0.3,
- * }
- * ```
+ * Uses `unknown` for report types to avoid variance issues when storing
+ * different form types in a single registry.
  */
-export type AnalysisConfiguration<TReport = unknown> = {
+export type AnalysisConfigurationBase = {
   /**
    * System prompt for analysis.
    *
@@ -85,31 +72,19 @@ export type AnalysisConfiguration<TReport = unknown> = {
    * The AI will generate output conforming to this schema.
    * Use `.describe()` on fields to guide the AI's output.
    */
-  reportSchema: z.ZodType<TReport>;
+  reportSchema: z.ZodType<unknown>;
   /**
    * React component for rendering the analysis report.
    *
-   * Should be a server component that receives the report and sources as props.
-   * Each form provides its own renderer for domain-specific reports.
-   * Sources are the documents retrieved during analysis for citation correlation.
+   * At runtime, this receives the actual report type. The `unknown` typing
+   * here allows storing any form in registries without variance errors.
    */
-  ReportComponent: React.ComponentType<{
-    report: TReport;
-    sources: SourceDocument[];
-    locale?: string;
-  }>;
+  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
+  ReportComponent: React.ComponentType<{ report: any; locale?: string; sources: SourceDocument[] }>;
   /**
    * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
    */
   model?: string;
-  /**
-   * Analysis tools to enable during report generation.
-   *
-   * Tools can be called by the AI during structured output generation
-   * to gather information (e.g., searchKnowledge for citations).
-   * Type-safe: only tool names from AnalysisToolRegistry are valid.
-   */
-  tools?: AnalysisToolName[];
   /**
    * Temperature for analysis generation (0-1).
    * Lower values (0.2-0.4) produce more consistent, structured output.
@@ -119,6 +94,33 @@ export type AnalysisConfiguration<TReport = unknown> = {
   /**
    * Maximum tokens for the analysis response.
    */
+  maxTokens?: number;
+};
+
+/**
+ * Type-safe analysis configuration for use with `defineForm()`.
+ *
+ * This generic version validates that `ReportComponent` accepts props
+ * matching the `reportSchema` output type.
+ *
+ * @template TReport - The type of the analysis report (inferred from reportSchema)
+ *
+ * @example
+ * ```typescript
+ * analysisConfiguration: {
+ *   systemPrompt: "Analyze the following AI system data for compliance...",
+ *   reportSchema: analysisReportSchema,
+ *   ReportComponent: AIRiskAssessmentReport, // Must accept { report: AnalysisReport }
+ *   temperature: 0.3,
+ * }
+ * ```
+ */
+export type AnalysisConfiguration<TReport> = {
+  systemPrompt: string;
+  reportSchema: z.ZodType<TReport>;
+  ReportComponent: React.ComponentType<{ report: TReport; locale?: string }>;
+  model?: string;
+  temperature?: number;
   maxTokens?: number;
 };
 
@@ -138,23 +140,15 @@ export type MessageLoader = () => Promise<{ default: Messages }>;
 /**
  * Complete form definition with schema, AI configuration, and analysis.
  *
- * @template TSchema - The Zod object schema type
- * @template TReport - The analysis report type
+ * This is the base type used in registries and services. It uses `unknown` for
+ * the report type to allow storing any form without variance issues.
  *
- * @example
- * ```typescript
- * const assessmentForm: Form<typeof assessmentSchema, AnalysisReport> = {
- *   schema: assessmentSchema,
- *   analysisConfiguration: {
- *     reportSchema: analysisReportSchema,
- *     ReportComponent: MyReportComponent, // Properly typed!
- *   },
- * };
- * ```
+ * For type-safe form definitions, use the `defineForm()` helper function.
+ *
+ * @template TSchema - The Zod object schema type
  */
 export type Form<
   TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>,
-  TReport = unknown,
 > = {
   /** Unique form identifier (used in API routes) */
   id: string;
@@ -166,8 +160,13 @@ export type Form<
   schema: TSchema;
   /** AI assistant configuration (for chat interactions) */
   aiConfiguration: AIConfiguration;
-  /** Analysis configuration for generating structured reports */
-  analysisConfiguration: AnalysisConfiguration<TReport>;
+  /**
+   * Analysis configuration for generating structured reports.
+   *
+   * Note: The ReportComponent accepts `unknown` at this level for registry
+   * compatibility. Use `defineForm()` for type-safe component validation.
+   */
+  analysisConfiguration: AnalysisConfigurationBase;
   /**
    * Message loaders keyed by locale.
    * Only global SupportedLocale keys are allowed, but not all are required.
@@ -180,6 +179,64 @@ export type Form<
    */
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
 };
+
+/**
+ * Type-safe form definition input for the `defineForm()` helper.
+ *
+ * This type has the full generic parameter for TReport, allowing TypeScript
+ * to validate that `ReportComponent` matches `reportSchema`.
+ *
+ * @template TSchema - The Zod object schema type
+ * @template TReport - The analysis report type (inferred from reportSchema)
+ */
+export type FormDefinition<
+  TSchema extends z.ZodObject<z.ZodRawShape>,
+  TReport,
+> = {
+  id: string;
+  nameKey: string;
+  descriptionKey?: string;
+  schema: TSchema;
+  aiConfiguration: AIConfiguration;
+  /** Type-safe analysis configuration with validated ReportComponent */
+  analysisConfiguration: AnalysisConfiguration<TReport>;
+  messages: Partial<Record<SupportedLocale, MessageLoader>>;
+  suggestions?: Partial<Record<SupportedLocale, string[]>>;
+};
+
+/**
+ * Define a form with full type safety that is registry-compatible.
+ *
+ * This helper validates at compile time that:
+ * - `ReportComponent` accepts props matching `z.infer<typeof reportSchema>`
+ * - All required fields are present
+ *
+ * The returned form is compatible with registries and services that use the
+ * base `Form` type.
+ *
+ * @example
+ * ```typescript
+ * export const myForm = defineForm({
+ *   id: "my-form",
+ *   schema: mySchema,
+ *   analysisConfiguration: {
+ *     reportSchema: myReportSchema,
+ *     ReportComponent: MyReportComponent, // TypeScript validates this!
+ *     systemPrompt: "...",
+ *   },
+ *   // ...
+ * });
+ * ```
+ */
+export function defineForm<
+  TSchema extends z.ZodObject<z.ZodRawShape>,
+  TReport,
+>(definition: FormDefinition<TSchema, TReport>): Form<TSchema> {
+  // The cast is safe: at runtime the types are compatible.
+  // TypeScript's variance rules prevent direct assignment, but the structure
+  // is identical - we're just "erasing" the TReport generic for registry use.
+  return definition as unknown as Form<TSchema>;
+}
 
 /**
  * Get the supported locales from a form definition.
@@ -235,7 +292,7 @@ export async function getMessages(
  * ```
  */
 export type FormData<F extends Form> =
-  F extends Form<infer T, infer _R> ? z.infer<T> : never;
+  F extends Form<infer T> ? z.infer<T> : never;
 
 /**
  * Form state for tracking field values and AI interactions.

@@ -3,15 +3,12 @@
  * and colocated translation loading.
  */
 
-import type { Form } from "../types";
+import { defineForm } from "../types";
 import { AIRiskAssessmentReport } from "./report-component";
-import { type AnalysisReport, analysisReportSchema } from "./report-schema";
+import { analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
 
-export const aiRiskAssessmentForm: Form<
-  typeof aiRiskAssessmentSchema,
-  AnalysisReport
-> = {
+export const aiRiskAssessmentForm = defineForm({
   id: "ai-risk-assessment",
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
@@ -106,4 +103,4 @@ Be thorough but practical. Focus on actionable recommendations backed by your re
       "What data protection measures are required?",
     ],
   },
-};
+});

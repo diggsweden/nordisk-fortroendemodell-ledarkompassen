@@ -57,7 +57,8 @@ import type {
  *
  * @example
  * ```typescript
- * const stream = yield* AIService.streamText({
+ * const aiService = yield* AIService;
+ * const stream = yield* aiService.streamText({
  *   messages,
  *   systemPrompt,
  *   aiConfig: form.aiConfiguration,
@@ -66,7 +67,6 @@ import type {
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  accessors: true,
   dependencies: [AIProviderFullLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
