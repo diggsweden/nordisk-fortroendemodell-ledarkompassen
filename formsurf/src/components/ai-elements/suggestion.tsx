@@ -13,7 +13,10 @@ export const Suggestions = ({
   ...props
 }: SuggestionsProps) => (
   <div
-    className={cn("flex flex-wrap justify-center gap-2 mt-2", className)}
+    className={cn(
+      "flex flex-col items-center justify-center gap-2 mt-2 w-full",
+      className,
+    )}
     {...props}
   >
     {children}
