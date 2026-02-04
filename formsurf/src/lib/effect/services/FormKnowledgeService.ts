@@ -112,9 +112,9 @@ export type SourceDocument = {
   readonly title: string;
   readonly relevance?: number;
 } & (
-    | { readonly mediaType: "url"; readonly url: string }
-    | { readonly mediaType: "file"; readonly filename: string }
-  );
+  | { readonly mediaType: "url"; readonly url: string }
+  | { readonly mediaType: "file"; readonly filename: string }
+);
 
 /**
  * Search result from knowledge base.
@@ -737,4 +737,4 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
       };
     }),
   },
-) { }
+) {}

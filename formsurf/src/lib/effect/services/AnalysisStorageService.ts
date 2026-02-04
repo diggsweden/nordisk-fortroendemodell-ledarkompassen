@@ -101,7 +101,11 @@ const makeService = (storage: StorageBackendService) => ({
       const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
 
       console.log("[AnalysisStorageService.store] Storing with key:", key);
-      console.log("[AnalysisStorageService.store] Data size:", JSON.stringify(data).length, "bytes");
+      console.log(
+        "[AnalysisStorageService.store] Data size:",
+        JSON.stringify(data).length,
+        "bytes",
+      );
 
       yield* storage.set(key, JSON.stringify(data), {
         ttlSeconds: ANALYSIS_TTL_SECONDS,
@@ -125,10 +129,15 @@ const makeService = (storage: StorageBackendService) => ({
       console.log("[AnalysisStorageService.get] Fetching with key:", key);
 
       const result = yield* storage.get(key);
-      console.log("[AnalysisStorageService.get] Result:", result ? `${result.length} bytes` : "null");
+      console.log(
+        "[AnalysisStorageService.get] Result:",
+        result ? `${result.length} bytes` : "null",
+      );
 
       if (result === null) {
-        console.log("[AnalysisStorageService.get] Not found, returning NotFoundError");
+        console.log(
+          "[AnalysisStorageService.get] Not found, returning NotFoundError",
+        );
         return yield* new NotFoundError({
           resource: "Analysis",
           id: uuid,
@@ -169,4 +178,4 @@ export class AnalysisStorageService extends Effect.Service<AnalysisStorageServic
       return makeService(storage);
     }),
   },
-) { }
+) {}

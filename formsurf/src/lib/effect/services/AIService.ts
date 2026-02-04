@@ -22,7 +22,14 @@
  * Tool filtering is delegated to ToolRegistry.
  */
 
-import { generateText, hasToolCall, smoothStream, stepCountIs, streamText, tool } from "ai";
+import {
+  generateText,
+  hasToolCall,
+  smoothStream,
+  stepCountIs,
+  streamText,
+  tool,
+} from "ai";
 import { Effect } from "effect";
 
 import { AIError } from "../errors";
@@ -67,7 +74,11 @@ import type {
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [AIProviderFullLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
+  dependencies: [
+    AIProviderFullLayer,
+    ToolRegistryLayer,
+    AnalysisToolRegistryLayer,
+  ],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
@@ -131,8 +142,13 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
       ): Effect.Effect<GenerateAnalysisResult<T>, AIError> =>
         Effect.tryPromise({
           try: async () => {
-            console.log("[generateAnalysisObject] Starting analysis generation");
-            console.log("[generateAnalysisObject] Active tools:", params.activeTools);
+            console.log(
+              "[generateAnalysisObject] Starting analysis generation",
+            );
+            console.log(
+              "[generateAnalysisObject] Active tools:",
+              params.activeTools,
+            );
             console.log("[generateAnalysisObject] Context:", params.context);
 
             const { tools: registryTools } = analysisRegistry;
@@ -151,7 +167,10 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               submitAnalysis: submitAnalysisTool,
             };
 
-            console.log("[generateAnalysisObject] Available tools:", Object.keys(allTools));
+            console.log(
+              "[generateAnalysisObject] Available tools:",
+              Object.keys(allTools),
+            );
 
             const result = await generateText({
               model: provider.languageModel,
@@ -168,7 +187,10 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
 
             console.log("[generateAnalysisObject] Generation complete");
             console.log("[generateAnalysisObject] Steps:", result.steps.length);
-            console.log("[generateAnalysisObject] Finish reason:", result.finishReason);
+            console.log(
+              "[generateAnalysisObject] Finish reason:",
+              result.finishReason,
+            );
 
             // Log each step's tool calls
             result.steps.forEach((step, i) => {
@@ -185,8 +207,13 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             );
 
             if (!submitCall) {
-              console.error("[generateAnalysisObject] No submitAnalysis call found!");
-              console.error("[generateAnalysisObject] All tool calls:", result.toolCalls.map((tc) => tc.toolName));
+              console.error(
+                "[generateAnalysisObject] No submitAnalysis call found!",
+              );
+              console.error(
+                "[generateAnalysisObject] All tool calls:",
+                result.toolCalls.map((tc) => tc.toolName),
+              );
               throw new Error(
                 "Model did not call submitAnalysis tool. The analysis was not generated.",
               );
@@ -198,20 +225,33 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             const sources: SourceDocument[] = result.steps
               .flatMap((step) => step.toolResults)
               .filter(
-                (toolResult): toolResult is typeof toolResult & { toolName: "searchKnowledge" } =>
-                  toolResult.toolName === "searchKnowledge",
+                (
+                  toolResult,
+                ): toolResult is typeof toolResult & {
+                  toolName: "searchKnowledge";
+                } => toolResult.toolName === "searchKnowledge",
               )
               .flatMap((toolResult) => {
-                const output = toolResult.output as { documents?: SourceDocument[] };
+                const output = toolResult.output as {
+                  documents?: SourceDocument[];
+                };
                 return output.documents ?? [];
               });
 
-            console.log("[generateAnalysisObject] Sources collected:", sources.length);
-            console.log("[generateAnalysisObject] Source titles:", sources.map((s) => s.title));
+            console.log(
+              "[generateAnalysisObject] Sources collected:",
+              sources.length,
+            );
+            console.log(
+              "[generateAnalysisObject] Source titles:",
+              sources.map((s) => s.title),
+            );
 
             // The tool's input is the structured report
             const report = submitCall.input as T;
-            console.log("[generateAnalysisObject] Report generated successfully");
+            console.log(
+              "[generateAnalysisObject] Report generated successfully",
+            );
 
             return { output: report, sources };
           },
@@ -229,4 +269,4 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }),
     };
   }),
-}) { }
+}) {}

@@ -169,6 +169,7 @@ function SectionFootnotes({
       </div>
       <div className="space-y-3">
         {resolved.map((citation, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
           <div key={i} className="text-sm">
             <div className="flex items-start gap-2">
               <div className="shrink-0 text-brown-400">
@@ -268,7 +269,9 @@ function ExecutiveSummary({
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         {/* Overall Score */}
         <div className="bg-white rounded-lg border border-brown-200 p-6 text-center">
-          <div className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}>
+          <div
+            className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+          >
             {data.overallScore}
           </div>
           <div className="text-sm text-brown-500 mt-2">Overall Score</div>
@@ -383,7 +386,10 @@ function RegulatorySection({
               </div>
               <ul className="space-y-1">
                 {euAiAct.prohibitions.map((p) => (
-                  <li key={p} className="text-sm text-red-600 flex items-start gap-2">
+                  <li
+                    key={p}
+                    className="text-sm text-red-600 flex items-start gap-2"
+                  >
                     <span>⊘</span>
                     <span>{p}</span>
                   </li>
@@ -397,7 +403,9 @@ function RegulatorySection({
         <div className="bg-white rounded-lg border border-brown-200 p-6">
           <SubsectionTitle>GDPR Compliance</SubsectionTitle>
           <div className="flex items-center gap-4 mb-4">
-            <div className={`text-3xl font-bold ${scoreColor(gdprCompliance.score)}`}>
+            <div
+              className={`text-3xl font-bold ${scoreColor(gdprCompliance.score)}`}
+            >
               {gdprCompliance.score}
             </div>
             <Badge
@@ -590,7 +598,9 @@ function RiskSection({
                 className="bg-white rounded-lg border border-brown-200 p-6"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h4 className="font-medium text-brown-800">{risk.category}</h4>
+                  <h4 className="font-medium text-brown-800">
+                    {risk.category}
+                  </h4>
                   <Badge
                     variant="outline"
                     className={`text-xs ${riskColors[risk.overallRisk]}`}
@@ -600,7 +610,10 @@ function RiskSection({
                 </div>
                 <Paragraph>
                   {risk.description}
-                  <CitationMarkers citations={risk.citations} sources={sources} />
+                  <CitationMarkers
+                    citations={risk.citations}
+                    sources={sources}
+                  />
                 </Paragraph>
                 <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                   <div>
@@ -611,7 +624,9 @@ function RiskSection({
                   </div>
                   <div>
                     <span className="text-brown-500">Impact: </span>
-                    <span className="text-brown-700 capitalize">{risk.impact}</span>
+                    <span className="text-brown-700 capitalize">
+                      {risk.impact}
+                    </span>
                   </div>
                 </div>
                 {risk.mitigationStrategies.length > 0 && (
@@ -622,7 +637,10 @@ function RiskSection({
                     <BulletList items={risk.mitigationStrategies} />
                   </>
                 )}
-                <SectionFootnotes citations={risk.citations} sources={sources} />
+                <SectionFootnotes
+                  citations={risk.citations}
+                  sources={sources}
+                />
               </div>
             ))}
           </div>
@@ -685,8 +703,16 @@ function RoadmapSection({
 }) {
   const phases = [
     { key: "immediate", title: "Immediate (0-1 month)", items: data.immediate },
-    { key: "shortTerm", title: "Short-term (1-3 months)", items: data.shortTerm },
-    { key: "mediumTerm", title: "Medium-term (3-6 months)", items: data.mediumTerm },
+    {
+      key: "shortTerm",
+      title: "Short-term (1-3 months)",
+      items: data.shortTerm,
+    },
+    {
+      key: "mediumTerm",
+      title: "Medium-term (3-6 months)",
+      items: data.mediumTerm,
+    },
     { key: "longTerm", title: "Long-term (6+ months)", items: data.longTerm },
   ] as const;
 
@@ -771,7 +797,9 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                   {source.index + 1}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-brown-800">{formatted.title}</div>
+                  <div className="font-medium text-brown-800">
+                    {formatted.title}
+                  </div>
                   {formatted.type === "url" && formatted.link && (
                     <a
                       href={formatted.link}
@@ -814,7 +842,10 @@ export function AIRiskAssessmentReport({ report, sources, locale }: Props) {
       <ReportHeader metadata={report.metadata} locale={locale} />
       <ExecutiveSummary data={report.executiveSummary} sources={sources} />
       <RegulatorySection data={report.regulatoryAlignment} />
-      <ComplianceAreasSection areas={report.complianceAreas} sources={sources} />
+      <ComplianceAreasSection
+        areas={report.complianceAreas}
+        sources={sources}
+      />
       <RiskSection data={report.riskAssessment} sources={sources} />
       <RoadmapSection data={report.implementationRoadmap} />
       <AdditionalSection data={report.additionalConsiderations} />

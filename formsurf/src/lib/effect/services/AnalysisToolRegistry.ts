@@ -61,7 +61,7 @@ export interface AnalysisToolRegistryService {
 export class AnalysisToolRegistry extends Context.Tag("AnalysisToolRegistry")<
   AnalysisToolRegistry,
   AnalysisToolRegistryService
->() { }
+>() {}
 
 // =============================================================================
 // Analysis Tool Registry Layer

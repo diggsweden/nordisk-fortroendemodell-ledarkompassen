@@ -74,7 +74,10 @@ const makeService = () => ({
         store.delete(key);
         return null;
       }
-      console.log("[InMemoryStorage.get] Found entry, size:", entry.value.length);
+      console.log(
+        "[InMemoryStorage.get] Found entry, size:",
+        entry.value.length,
+      );
       return entry.value;
     }),
 

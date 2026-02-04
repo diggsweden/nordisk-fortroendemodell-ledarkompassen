@@ -211,7 +211,9 @@ export const analysisReportSchema = z.object({
       .describe("High-level summary of key recommendations"),
     citations: citationsSchema
       .optional()
-      .describe("Key citations from knowledge base informing the executive summary"),
+      .describe(
+        "Key citations from knowledge base informing the executive summary",
+      ),
   }),
 
   // Detailed compliance analysis by area

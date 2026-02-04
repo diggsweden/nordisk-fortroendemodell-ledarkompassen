@@ -9,7 +9,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
-import { getKnowledgeCollection, type Form } from "@/forms/types";
+import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { validateStringsForInjection } from "@/lib/ai/guardrails";
 import { GuardrailError, SchemaError } from "@/lib/effect/errors";
@@ -216,7 +216,6 @@ const analyzeFormProgram = (
       Effect.withSpan("analysis.loadForm"),
     );
 
-
     // Validate form data against schema
     const data = yield* validateFormData(formData, form).pipe(
       Effect.withSpan("analysis.validateFormData"),
@@ -241,7 +240,10 @@ const analyzeFormProgram = (
     // Get AIService instance and generate structured output with sources
     console.log("[analyzeFormProgram] Starting AI analysis generation");
     console.log("[analyzeFormProgram] Form ID:", formId);
-    console.log("[analyzeFormProgram] Tools:", form.analysisConfiguration.tools);
+    console.log(
+      "[analyzeFormProgram] Tools:",
+      form.analysisConfiguration.tools,
+    );
 
     const aiService = yield* AIService;
     const { output: report, sources } = yield* aiService
@@ -259,7 +261,10 @@ const analyzeFormProgram = (
 
     console.log("[analyzeFormProgram] Analysis complete");
     console.log("[analyzeFormProgram] Sources count:", sources.length);
-    console.log("[analyzeFormProgram] Report keys:", Object.keys(report as object));
+    console.log(
+      "[analyzeFormProgram] Report keys:",
+      Object.keys(report as object),
+    );
 
     // Store in Valkey with sources for citation correlation
     console.log("[analyzeFormProgram] Storing results...");
@@ -325,7 +330,10 @@ export async function submitAndAnalyze(
 
   console.log("[submitAndAnalyze] Running analysis program...");
   const outcome = await appRuntime.runPromise(program);
-  console.log("[submitAndAnalyze] Outcome:", JSON.stringify(outcome, null, 2).slice(0, 500));
+  console.log(
+    "[submitAndAnalyze] Outcome:",
+    JSON.stringify(outcome, null, 2).slice(0, 500),
+  );
 
   // Return error if validation/analysis failed
   if ("analysisError" in outcome || "errors" in outcome) {
@@ -334,7 +342,10 @@ export async function submitAndAnalyze(
   }
 
   // Success - revalidate and redirect (throws, never returns)
-  console.log("[submitAndAnalyze] Success! Redirecting to:", `/${outcome.locale}/results/${outcome.uuid}`);
+  console.log(
+    "[submitAndAnalyze] Success! Redirecting to:",
+    `/${outcome.locale}/results/${outcome.uuid}`,
+  );
   revalidatePath(`/${outcome.locale}/results/${outcome.uuid}`);
   redirect(`/${outcome.locale}/results/${outcome.uuid}`);
 }
