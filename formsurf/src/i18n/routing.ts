@@ -4,7 +4,7 @@ import { defineRouting } from "next-intl/routing";
 /**
  * Site-wide supported locales.
  */
-export const locales = ["en", "sv"] as const;
+export const locales = ["en", "sv", "da", "no", "is", "fi"] as const;
 
 /**
  * Union type of all supported locales.

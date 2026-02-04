@@ -87,6 +87,10 @@ Be thorough but practical. Focus on actionable recommendations backed by your re
   messages: {
     sv: () => import("./messages/sv.json"),
     en: () => import("./messages/en.json"),
+    da: () => import("./messages/da.json"),
+    no: () => import("./messages/no.json"),
+    is: () => import("./messages/is.json"),
+    fi: () => import("./messages/fi.json"),
   },
   suggestions: {
     sv: [
@@ -102,6 +106,34 @@ Be thorough but practical. Focus on actionable recommendations backed by your re
       "Which AI systems are considered high-risk?",
       "Do I need to inform users they are interacting with AI?",
       "What are the data protection measures required?",
+    ],
+    da: [
+      "Hvad er en AI-risikovurdering?",
+      "Hvad er social scoring?",
+      "Hvilke AI-systemer betragtes som højrisiko?",
+      "Skal jeg informere brugere om, at de interagerer med AI?",
+      "Hvad er de krævede databeskyttelsesforanstaltninger?",
+    ],
+    no: [
+      "Hva er en AI-risikovurdering?",
+      "Hva er sosial poenggivning?",
+      "Hvilke AI-systemer anses som høyrisiko?",
+      "Må jeg informere brukere om at de samhandler med AI?",
+      "Hva er de påkrevde databeskyttelsestiltakene?",
+    ],
+    is: [
+      "Hvað er gervigreindaráhættumat?",
+      "Hvað er félagsleg stigagjöf?",
+      "Hvaða gervigreindakerfi teljast áhættusöm?",
+      "Þarf ég að upplýsa notendur um að þeir séu í samskiptum við gervigreind?",
+      "Hvaða gagnaverndarsráðstafanir eru nauðsynlegar?",
+    ],
+    fi: [
+      "Mikä on tekoälyn riskiarviointi?",
+      "Mitä on sosiaalinen pisteytys?",
+      "Mitkä tekoälyjärjestelmät katsotaan korkean riskin järjestelmiksi?",
+      "Pitääkö minun ilmoittaa käyttäjille, että he ovat vuorovaikutuksessa tekoälyn kanssa?",
+      "Mitkä ovat vaaditut tietosuojatoimenpiteet?",
     ],
   },
 });

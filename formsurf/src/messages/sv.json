@@ -114,7 +114,7 @@
   },
   "localeSwitcher": {
     "label": "Byt språk",
-    "locale": "{locale, select, en {English} sv {Svenska} other {Okänt}}"
+    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Okänt}}"
   },
   "home": {
     "badge": "BETA",
