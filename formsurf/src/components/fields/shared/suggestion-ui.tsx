@@ -117,7 +117,7 @@ export function SuggestionUI({
             />
           </svg>
           <div className="flex-1 space-y-1">
-            <p className="text-sm font-medium text-brown-800 dark:text-brown-200 pb-2">
+            <p className="text-sm font-medium text-brown-800 dark:text-brown-200 pb-2 break-all">
               {t("aiSuggests")}{" "}
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
