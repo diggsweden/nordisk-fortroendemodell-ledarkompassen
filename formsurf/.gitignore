@@ -48,3 +48,5 @@ next-env.d.ts
 
 # ai sdk devtools
 .devtools
+# next-agents-md
+.next-docs/
