@@ -86,6 +86,17 @@
     "suggestedTitle": "Suggested questions"
   },
   "forms": {
+    "submitModal": {
+      "title": "Analyzing your self-assessment",
+      "description": "This may take a minute. You'll be redirected when the analysis is ready.",
+      "statusLines": [
+        "Analyzing your answers…",
+        "Searching the knowledge base for relevant sources…",
+        "Matching your answers to guidance and references…",
+        "Checking risk indicators and transparency requirements…",
+        "Compiling the analysis report…"
+      ]
+    },
     "validation": {
       "required": "This field is required",
       "invalid": "Invalid value",

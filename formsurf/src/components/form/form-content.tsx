@@ -7,11 +7,18 @@
  * Supports 2-column grid layout with per-field control via gridColumn property.
  */
 
-import React, { type FormEventHandler, useCallback } from "react";
+import React, {
+  type FormEventHandler,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+import { useTranslations } from "next-intl";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState } from "./form-context-providers";
+import { SubmissionProgressModal } from "./submission-progress-modal";
 
 type FormContentProps = {
   fieldConfigs: ResolvedFieldConfig[];
@@ -40,12 +47,25 @@ function getGridClass(gridColumn?: GridColumn): string {
 
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
+  const tCommon = useTranslations("common");
+  const [debugModalOpenRequested, setDebugModalOpenRequested] = useState(false);
+
+  useEffect(() => {
+    // Dev-only: show the modal without submitting by adding `?debugSubmitModal=1` to the URL.
+    if (process.env.NODE_ENV !== "development") return;
+    const params = new URLSearchParams(window.location.search);
+    const enabled =
+      params.get("debugSubmitModal") === "1" || params.has("debugSubmitModal");
+    if (enabled) {
+      setDebugModalOpenRequested(true);
+    }
+  }, []);
 
   const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
     (e) => {
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction],
+    [form, runAction]
   );
 
   return (
@@ -55,6 +75,10 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
       name="fortroendemodellen"
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
+      <SubmissionProgressModal
+        pendingOpen={isPending}
+        debugOpenRequested={debugModalOpenRequested}
+      />
       {fieldConfigs.map((config) => (
         <React.Fragment key={config.name}>
           {/* Render section header if field starts a new section */}
@@ -69,7 +93,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
         </React.Fragment>
       ))}
 
-      {state.message && (
+      {(state.message || state.analysisError) && (
         <div
           role="alert"
           className={`md:col-span-2 rounded-md p-4 text-sm ${
@@ -78,13 +102,13 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
               : "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-400"
           }`}
         >
-          {state.message}
+          {state.analysisError ?? state.message}
         </div>
       )}
 
       <div className="md:col-span-2 pt-4">
         <Button type="submit" disabled={isPending} className="align-self-end">
-          {isPending ? "Submitting..." : submitLabel}
+          {isPending ? tCommon("loading") : submitLabel}
         </Button>
       </div>
     </form>

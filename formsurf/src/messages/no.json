@@ -86,6 +86,17 @@
     "suggestedTitle": "Foreslåtte spørsmål"
   },
   "forms": {
+    "submitModal": {
+      "title": "Analyserer egenevalueringen",
+      "description": "Dette kan ta et minutt. Du blir sendt videre når analysen er klar.",
+      "statusLines": [
+        "Analyserer svarene dine…",
+        "Søker i kunnskapsbasen etter relevante kilder…",
+        "Matcher svarene dine mot veiledning og referanser…",
+        "Kontrollerer risikoindikatorer og krav til åpenhet…",
+        "Sammenstiller analyserapporten…"
+      ]
+    },
     "validation": {
       "required": "Dette feltet er påkrevd",
       "invalid": "Ugyldig verdi",

@@ -86,6 +86,17 @@
     "suggestedTitle": "Lagðar til spurningar"
   },
   "forms": {
+    "submitModal": {
+      "title": "Greinir sjálfsmatið",
+      "description": "Þetta getur tekið eina mínútu. Þú verður send áfram þegar greiningin er tilbúin.",
+      "statusLines": [
+        "Greinir svörin þín…",
+        "Leitar í þekkingargrunni að viðeigandi heimildum…",
+        "Ber svörin þín saman við leiðbeiningar og tilvísanir…",
+        "Athugar áhættuþætti og kröfur um gagnsæi…",
+        "Setur saman greiningarskýrslu…"
+      ]
+    },
     "validation": {
       "required": "Þessi reitur er nauðsynlegur",
       "invalid": "Ógilt gildi",
