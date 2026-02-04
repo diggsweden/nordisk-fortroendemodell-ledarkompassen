@@ -89,6 +89,15 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               experimental_transform: smoothStream({ chunking: "word" }),
               tools,
               experimental_context: params.context,
+              // Low temperature recommended for reliable tool calling
+              temperature: params.aiConfig.temperature ?? 0.1,
+              maxOutputTokens: params.aiConfig.maxTokens,
+              // Disable parallel tool calls for consistent sequential execution
+              providerOptions: {
+                mistral: {
+                  parallelToolCalls: false,
+                },
+              },
             });
           },
           catch: (cause) =>

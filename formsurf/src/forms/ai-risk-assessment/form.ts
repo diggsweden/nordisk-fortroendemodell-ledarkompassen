@@ -35,7 +35,7 @@ Be particularly careful with:
     ],
     tools: ["editFields", "highlightFields", "searchKnowledge"],
     maxTokens: 800,
-    temperature: 0.5,
+    temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   messages: {
     sv: () => import("./messages/sv.json"),

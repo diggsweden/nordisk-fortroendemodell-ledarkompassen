@@ -29,7 +29,7 @@ You are helping users complete a registration form.
     // Knowledge collection is derived automatically from form ID: 'user-registration-docs'
     // See getKnowledgeCollection() in types.ts
     maxTokens: 500,
-    temperature: 0.7,
+    temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   messages: {
     en: () => import("./messages/en.json"),

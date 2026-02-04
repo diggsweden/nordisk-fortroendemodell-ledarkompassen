@@ -65,7 +65,13 @@ When uncertain whether something is a question or action, search first.
 ## Field References
 - When referring to fields in responses, use their LABELS (e.g., "First Name"), not their internal names (e.g., "firstName")
 - When referring to options, use their LABELS (e.g., "Software Developer"), not their values (e.g., "developer")
-- Internal names and values are for tool calls only - users see labels in the UI`,
+- Internal names and values are for tool calls only - users see labels in the UI
+
+## IMPORTANT REMINDERS (Re-stated for emphasis)
+- When asked a QUESTION: ALWAYS call searchKnowledge FIRST before responding
+- When asked to perform an ACTION: Use editFields, highlightFields, or navigateForm
+- NEVER skip tool calls - use tools as your primary way to interact with the form
+- ALWAYS use the appropriate tool for the user's request`,
   },
 ];
 
