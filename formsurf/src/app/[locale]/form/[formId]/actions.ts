@@ -1,12 +1,22 @@
 "use server";
 
 /**
- * Server Actions for form submission.
+ * Server Actions for form submission and analysis.
  */
 
+import { Effect } from "effect";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
+import { type Form, getKnowledgeCollection } from "@/forms/types";
+import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { validateStringsForInjection } from "@/lib/ai/guardrails";
+import { GuardrailError, SchemaError } from "@/lib/effect/errors";
+import { appRuntime } from "@/lib/effect/runtime";
+import { AIService } from "@/lib/effect/services/AIService";
+import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
+import { FormService } from "@/lib/effect/services/FormService";
 import { getSchemaFieldMeta } from "@/lib/schemas";
 
 export type FormSubmitResult = {
@@ -122,4 +132,220 @@ export async function submitForm(
     success: true,
     message: "Form submitted successfully",
   };
+}
+
+// =============================================================================
+// Analysis Action
+// =============================================================================
+
+/**
+ * Error state for form submission with analysis.
+ *
+ * On success, the action redirects - it never returns.
+ * This type only represents error states, hence success is always false.
+ */
+export type FormSubmitError = {
+  success: false;
+  errors?: Record<string, string[] | undefined>; // Validation errors (per-field)
+  analysisError?: string; // AI generation error (form-level)
+};
+
+/**
+ * Validate form data against the schema within the Effect context.
+ */
+const validateFormData = (
+  formData: FormData,
+  form: Form,
+): Effect.Effect<Record<string, unknown>, SchemaError> =>
+  Effect.gen(function* () {
+    const input = formDataToSchemaInput(
+      formData,
+      form.schema as z.ZodObject<z.ZodRawShape>,
+    );
+
+    const result = form.schema.safeParse(input);
+
+    if (!result.success) {
+      const issues = result.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+
+      return yield* new SchemaError({
+        schema: form.id,
+        message: "Validation failed",
+        issues,
+      });
+    }
+
+    return result.data as Record<string, unknown>;
+  });
+
+/**
+ * Convert SchemaError issues to field errors format.
+ */
+function schemaErrorToFieldErrors(
+  error: SchemaError,
+): Record<string, string[] | undefined> {
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const issue of error.issues ?? []) {
+    const field = issue.path || "_form";
+    if (!fieldErrors[field]) {
+      fieldErrors[field] = [];
+    }
+    fieldErrors[field].push(issue.message);
+  }
+
+  return fieldErrors;
+}
+
+/**
+ * Effect program for form validation and analysis.
+ *
+ * Uses FormService, AIService, and AnalysisStorageService.
+ */
+const analyzeFormProgram = (
+  formId: string,
+  locale: string,
+  formData: FormData,
+) =>
+  Effect.gen(function* () {
+    // Get form (validates it exists and supports locale)
+    const form = yield* FormService.getById(formId, locale).pipe(
+      Effect.withSpan("analysis.loadForm"),
+    );
+
+    // Validate form data against schema
+    const data = yield* validateFormData(formData, form).pipe(
+      Effect.withSpan("analysis.validateFormData"),
+    );
+
+    // Run injection guardrails on validated data
+    const validation = validateStringsForInjection(data);
+    if (!validation.valid) {
+      return yield* new GuardrailError({
+        type: "input",
+        message: `Field "${validation.field}" contains prohibited content`,
+      });
+    }
+
+    // Build prompt with translated field labels
+    const prompt = yield* FormService.buildAnalysisPrompt(
+      form,
+      data,
+      locale,
+    ).pipe(Effect.withSpan("analysis.buildPrompt"));
+
+    // Get AIService instance and generate structured output with sources
+    console.log("[analyzeFormProgram] Starting AI analysis generation");
+    console.log("[analyzeFormProgram] Form ID:", formId);
+    console.log(
+      "[analyzeFormProgram] Tools:",
+      form.analysisConfiguration.tools,
+    );
+
+    const aiService = yield* AIService;
+    const { output: report, sources } = yield* aiService
+      .generateAnalysisObject({
+        schema: form.analysisConfiguration.reportSchema,
+        prompt,
+        temperature: form.analysisConfiguration.temperature,
+        activeTools: form.analysisConfiguration.tools,
+        context: {
+          knowledgeCollection: getKnowledgeCollection(formId),
+          locale,
+        },
+      })
+      .pipe(Effect.withSpan("analysis.generateAnalysisObject"));
+
+    console.log("[analyzeFormProgram] Analysis complete");
+    console.log("[analyzeFormProgram] Sources count:", sources.length);
+    console.log(
+      "[analyzeFormProgram] Report keys:",
+      Object.keys(report as object),
+    );
+
+    // Store in Valkey with sources for citation correlation
+    console.log("[analyzeFormProgram] Storing results...");
+    const uuid = yield* AnalysisStorageService.store({
+      formId,
+      report,
+      sources,
+    }).pipe(Effect.withSpan("analysis.store"));
+
+    console.log("[analyzeFormProgram] Stored with UUID:", uuid);
+    return { uuid, locale };
+  }).pipe(
+    Effect.withSpan("analysis.request"),
+    Effect.annotateLogs({ action: "submitAndAnalyze" }),
+  );
+
+/**
+ * Submit form data for validation and AI analysis.
+ *
+ * On success: stores analysis result and redirects to results page.
+ * On failure: returns error state to display on form.
+ *
+ * @param formId - The form identifier
+ * @param locale - Current locale for redirect path
+ * @param prevState - Previous action state (for useActionState)
+ * @param formData - The FormData from form submission
+ * @returns Error state (success redirects, never returns)
+ */
+export async function submitAndAnalyze(
+  formId: string,
+  locale: string,
+  _prevState: ActionState,
+  formData: FormData,
+): Promise<FormSubmitError> {
+  const program = analyzeFormProgram(formId, locale, formData).pipe(
+    Effect.catchTags({
+      SchemaError: (e) =>
+        Effect.succeed({
+          success: false as const,
+          errors: schemaErrorToFieldErrors(e),
+        }),
+      AIError: (e: { message: string }) =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: e.message || "Analysis failed",
+        }),
+      GuardrailError: (e: { message: string }) =>
+        Effect.succeed({ success: false as const, analysisError: e.message }),
+      ValidationError: (e: { message: string }) =>
+        Effect.succeed({ success: false as const, analysisError: e.message }),
+      NotFoundError: (e: { resource: string }) =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: `${e.resource} not found`,
+        }),
+      StorageError: () =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: "Failed to store results",
+        }),
+    }),
+  );
+
+  console.log("[submitAndAnalyze] Running analysis program...");
+  const outcome = await appRuntime.runPromise(program);
+  console.log(
+    "[submitAndAnalyze] Outcome:",
+    JSON.stringify(outcome, null, 2).slice(0, 500),
+  );
+
+  // Return error if validation/analysis failed
+  if ("analysisError" in outcome || "errors" in outcome) {
+    console.log("[submitAndAnalyze] Returning error state");
+    return outcome;
+  }
+
+  // Success - revalidate and redirect (throws, never returns)
+  console.log(
+    "[submitAndAnalyze] Success! Redirecting to:",
+    `/${outcome.locale}/results/${outcome.uuid}`,
+  );
+  revalidatePath(`/${outcome.locale}/results/${outcome.uuid}`);
+  redirect(`/${outcome.locale}/results/${outcome.uuid}`);
 }

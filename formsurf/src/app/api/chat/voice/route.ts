@@ -399,16 +399,19 @@ function requestHandler(request: Request) {
       }),
     );
 
+    const aiService = yield* AIService;
     // Create AI stream using AIService (same as text chat)
-    const result = yield* AIService.streamText({
-      messages,
-      systemPrompt,
-      aiConfig: form.aiConfiguration,
-      context: {
-        knowledgeCollection: getKnowledgeCollection(form.id),
-        locale: body.locale,
-      },
-    }).pipe(Effect.withSpan("voice.streamAI"));
+    const result = yield* aiService
+      .streamText({
+        messages,
+        systemPrompt,
+        aiConfig: form.aiConfiguration,
+        context: {
+          knowledgeCollection: getKnowledgeCollection(form.id),
+          locale: body.locale,
+        },
+      })
+      .pipe(Effect.withSpan("voice.streamAI"));
 
     // Track tool calls for logging
     const toolCalls: Array<{ name: string; args: Record<string, unknown> }> =
