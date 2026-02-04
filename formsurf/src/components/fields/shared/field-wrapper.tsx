@@ -63,7 +63,7 @@ function buildDescribedBy(
   suggestionId: string | undefined,
   hasDescription: boolean,
   hasError: boolean,
-  hasSuggestion: boolean,
+  hasSuggestion: boolean
 ): string | undefined {
   const parts = [
     hasDescription ? descriptionId : null,
@@ -104,16 +104,16 @@ export function FieldWrapper({
     suggestionId,
     hasDescription,
     hasError,
-    !!hasPendingSuggestion,
+    !!hasPendingSuggestion
   );
 
   // Fieldset variant for radio groups
   if (variant === "fieldset") {
     return (
-      <fieldset
+      <div
         className={cn(
           "space-y-3 rounded-md",
-          isHighlighted && highlightClasses,
+          isHighlighted && highlightClasses
         )}
         aria-describedby={describedBy}
       >
@@ -152,7 +152,7 @@ export function FieldWrapper({
             message={getErrorMessage(error)}
           />
         )}
-      </fieldset>
+      </div>
     );
   }
 
@@ -162,7 +162,7 @@ export function FieldWrapper({
       <div
         className={cn(
           "space-y-2 rounded-md",
-          isHighlighted && highlightClasses,
+          isHighlighted && highlightClasses
         )}
       >
         <div className="flex items-start gap-3">
@@ -256,7 +256,7 @@ export function getAriaProps(
   ids: FieldIds,
   config: ResolvedFieldConfig,
   hasError: boolean,
-  hasSuggestion: boolean = false,
+  hasSuggestion: boolean = false
 ) {
   const hasDescription = !!config.description;
   const suggestionId = `${ids.inputId}-suggestion`;
@@ -266,7 +266,7 @@ export function getAriaProps(
     suggestionId,
     hasDescription,
     hasError,
-    hasSuggestion,
+    hasSuggestion
   );
 
   return {

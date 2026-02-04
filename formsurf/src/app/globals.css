@@ -177,8 +177,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* Prevent layout shift when modal/dropdown/select opens
+       !important overrides Radix UI's scroll lock behavior */
+    overflow-y: scroll !important;
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground font-sans;
+    /* Prevent Radix scroll lock from adding padding compensation */
+    padding-right: 0 !important;
+    margin-right: 0 !important;
   }
 }
 
@@ -187,15 +196,18 @@
  * Applied via data attribute to avoid SSR hydration issues
  */
 @media (min-width: 1024px) {
+  body > header,
   [data-slot="form-layout"] {
-    transition: margin-right 300ms ease-in-out;
+    transition: padding-right 300ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 
+  body:has(aside[data-open="true"]) > header,
   [data-slot="form-layout"]:has(aside[data-open="true"]) {
-    margin-right: var(--chat-drawer-width);
+    padding-right: calc(var(--chat-drawer-width) + 1rem);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    body > header,
     [data-slot="form-layout"] {
       transition: none;
     }
