@@ -81,7 +81,9 @@
     "conversation": {
       "noMessagesTitle": "No messages yet",
       "noMessagesDescription": "Start a conversation to see messages here"
-    }
+    },
+    "aiDisclaimerText": "AI may make mistakes. Always check results.",
+    "suggestedTitle": "Suggested questions"
   },
   "forms": {
     "validation": {

@@ -81,7 +81,9 @@
     "conversation": {
       "noMessagesTitle": "Inga meddelanden än",
       "noMessagesDescription": "Starta en konversation för att se meddelanden här"
-    }
+    },
+    "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultatet.",
+    "suggestedTitle": "Föreslagna frågor"
   },
   "forms": {
     "validation": {

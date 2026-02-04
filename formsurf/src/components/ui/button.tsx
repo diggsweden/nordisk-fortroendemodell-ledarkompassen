@@ -29,6 +29,7 @@ const buttonVariants = cva(
         "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8 rounded-md",
         "icon-lg": "size-10 rounded-md",
+        message: "px-4 py-2 rounded-full text-xs",
       },
     },
     defaultVariants: {

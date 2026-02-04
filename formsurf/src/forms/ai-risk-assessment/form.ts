@@ -43,16 +43,18 @@ Be particularly careful with:
   },
   suggestions: {
     sv: [
+      "Vad är en AI-riskbedömning?",
       "Vad innebär social poängsättning?",
       "Vilka AI-system räknas som högrisksystem?",
       "Måste jag informera användare om att de interagerar med AI?",
       "Vilka dataskyddsåtgärder krävs?",
     ],
     en: [
-      "What does social scoring mean?",
+      "What is an AI risk assessment?",
+      "What is social scoring?",
       "Which AI systems are considered high-risk?",
       "Do I need to inform users they are interacting with AI?",
-      "What data protection measures are required?",
+      "What are the data protection measures required?",
     ],
   },
 };
