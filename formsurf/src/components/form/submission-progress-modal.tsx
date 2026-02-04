@@ -42,11 +42,9 @@ function pickRandomNextIndex(current: number, length: number) {
 
 export function SubmissionProgressModal({
   pendingOpen,
-  debugOpenRequested = false,
   className,
 }: SubmissionProgressModalProps) {
   const t = useTranslations("forms.submitModal");
-  const open = pendingOpen || debugOpenRequested;
 
   const statusLines = useMemo(() => {
     const raw = (t as unknown as { raw: (key: string) => unknown }).raw(
@@ -60,7 +58,7 @@ export function SubmissionProgressModal({
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
-    if (!open) return;
+    if (!pendingOpen) return;
     if (statusLines.length === 0) return;
 
     // Randomize the initial line per open.
@@ -85,12 +83,12 @@ export function SubmissionProgressModal({
         window.clearTimeout(timeoutId);
       }
     };
-  }, [open, statusLines.length]);
+  }, [pendingOpen, statusLines.length]);
 
   const currentLine = statusLines[currentIndex] ?? statusLines[0];
 
   return (
-    <Dialog open={open} onOpenChange={() => {}}>
+    <Dialog open={pendingOpen} onOpenChange={() => {}}>
       <DialogContent
         showCloseButton={false}
         className={cn("sm:max-w-lg", className)}

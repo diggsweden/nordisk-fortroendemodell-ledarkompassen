@@ -48,18 +48,6 @@ function getGridClass(gridColumn?: GridColumn): string {
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const tCommon = useTranslations("common");
-  const [debugModalOpenRequested, setDebugModalOpenRequested] = useState(false);
-
-  useEffect(() => {
-    // Dev-only: show the modal without submitting by adding `?debugSubmitModal=1` to the URL.
-    if (process.env.NODE_ENV !== "development") return;
-    const params = new URLSearchParams(window.location.search);
-    const enabled =
-      params.get("debugSubmitModal") === "1" || params.has("debugSubmitModal");
-    if (enabled) {
-      setDebugModalOpenRequested(true);
-    }
-  }, []);
 
   const doSubmit = useCallback<FormEventHandler<HTMLFormElement>>(
     (e) => {
@@ -75,10 +63,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
       name="fortroendemodellen"
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
-      <SubmissionProgressModal
-        pendingOpen={isPending}
-        debugOpenRequested={debugModalOpenRequested}
-      />
+      <SubmissionProgressModal pendingOpen={isPending} />
       {fieldConfigs.map((config) => (
         <React.Fragment key={config.id}>
           {/* Render section header if field starts a new section */}
