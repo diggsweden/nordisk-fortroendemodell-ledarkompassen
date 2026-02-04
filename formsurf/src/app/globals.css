@@ -62,28 +62,31 @@
 
   --font-sans: var(--font-ubuntu);
   --font-mono: var(--font-ubuntu);
-  --text-xs: 1rem;
+  /* DIGG TYPOGRAPHY SCALE (from design spec) */
+  /* Text-7: 14/20 */
+  --text-xs: 0.875rem;
   --text-xs--line-height: 1.25rem;
-  --text-sm: 1.2rem;
+  /* Text-6: 16/24 */
+  --text-sm: 1rem;
   --text-sm--line-height: 1.5rem;
-  --text-base: 1.5rem;
-  --text-base--line-height: 2rem;
-  --text-md: 1.8rem;
-  --text-md--line-height: 2.5rem;
-  --text-lg: 1.875rem;
-  --text-lg--line-height: 2.5rem;
-  --text-xl: 2.25rem;
-  --text-xl--line-height: 3rem;
-  --text-2xl: 2.625rem;
+  /* Text-5: 18/27 */
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6875rem;
+  /* Text-4: 20/28 */
+  --text-md: 1.25rem;
+  --text-md--line-height: 1.75rem;
+  /* Text-3: 24/32 */
+  --text-lg: 1.5rem;
+  --text-lg--line-height: 2rem;
+  /* Text-2: 32/40 */
+  --text-xl: 2rem;
+  --text-xl--line-height: 2.5rem;
+  /* Text-1: 48/56 */
+  --text-2xl: 3rem;
   --text-2xl--line-height: 3.5rem;
-  --text-3xl: 3rem;
-  --text-3xl--line-height: 4rem;
-  --text-4xl: 3.75rem;
-  --text-4xl--line-height: 4.5rem;
-  --text-5xl: 4.5rem;
-  --text-5xl--line-height: 5.5rem;
-  --text-6xl: 5.25rem;
-  --text-6xl--line-height: 6.5rem;
+  /* Text-0: 64/72 */
+  --text-3xl: 4rem;
+  --text-3xl--line-height: 4.5rem;
 
   --color-digg-text: var(--digg-text);
   --color-digg-background: var(--digg-background);
