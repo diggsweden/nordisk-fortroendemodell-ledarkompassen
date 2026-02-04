@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
@@ -8,7 +9,19 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { LanguageSelector } from "@/components/navigation/language-selector";
+
+/**
+ * Cached messages fetch for next-intl.
+ * Messages rarely change, so we cache aggressively.
+ * The locale becomes part of the cache key automatically.
+ */
+async function getCachedMessages(locale: string) {
+  "use cache";
+  cacheLife("max");
+  return getMessages({ locale });
+}
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -47,8 +60,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Providing all messages to the client side is the easiest way to get started
-  const messages = await getMessages();
+  // Fetch cached messages - translations rarely change
+  const messages = await getCachedMessages(locale);
 
   return (
     <html lang={locale}>
@@ -84,7 +97,9 @@ export default async function LocaleLayout({ children, params }: Props) {
               />
             </Link>
 
-            <LanguageSelector />
+            <Suspense fallback={null}>
+              <LanguageSelector />
+            </Suspense>
           </header>
           {children}
         </NextIntlClientProvider>

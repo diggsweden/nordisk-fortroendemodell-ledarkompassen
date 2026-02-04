@@ -1,9 +1,13 @@
 import { Effect } from "effect";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { Suspense } from "react";
 import { getFormById } from "@/forms";
 import { appRuntime } from "@/lib/effect/runtime";
-import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
+import {
+  AnalysisStorageService,
+  type StoredAnalysis,
+} from "@/lib/effect/services/AnalysisStorageService";
 
 type Props = {
   params: Promise<{
@@ -12,20 +16,65 @@ type Props = {
   }>;
 };
 
-export default async function ResultsPage({ params }: Props) {
-  // Signal that this page requires request-time data.
-  // This opts out of prerendering and ensures notFound() returns 404.
-  await connection();
+/**
+ * Cached data fetching for analysis results.
+ *
+ * Cache behavior:
+ * - Stale after 15 minutes (serve stale while revalidating)
+ * - Revalidate every 15 minutes in background
+ * - Expire after 1 hour (matches Valkey TTL)
+ *
+ * The uuid becomes part of the cache key automatically.
+ * When Valkey data expires, the next revalidation returns null,
+ * causing the page to 404.
+ */
+async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
+  "use cache";
+  cacheLife({
+    stale: 900, // 15 minutes - serve stale while revalidating
+    revalidate: 900, // 15 minutes - background revalidation interval
+    expire: 3600, // 1 hour - hard expiration (matches Valkey TTL)
+  });
+  cacheTag(`analysis-${uuid}`);
 
-  const { uuid, locale } = await params;
-
-  // Fetch from Valkey - returns null if not found or expired
-  const result = await appRuntime.runPromise(
+  return appRuntime.runPromise(
     AnalysisStorageService.get(uuid).pipe(
       Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
       Effect.catchTag("StorageError", () => Effect.succeed(null)),
     ),
   );
+}
+
+/**
+ * Loading skeleton for results page.
+ */
+function ResultsSkeleton() {
+  return (
+    <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+      <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="h-8 w-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2" />
+        <div className="space-y-1">
+          <div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+          <div className="h-4 w-56 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+        </div>
+      </div>
+      <div className="space-y-4">
+        <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+        <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+      </div>
+    </main>
+  );
+}
+
+/**
+ * Async content component that fetches cached data and handles not-found.
+ * Wrapped in Suspense to allow PPR - the shell renders immediately,
+ * then this streams in with the cached data.
+ */
+async function ResultsContent({ params }: { params: Props["params"] }) {
+  const { uuid, locale } = await params;
+  // Fetch from cached function
+  const result = await getAnalysisResult(uuid);
 
   // Handle not found / expired - renders not-found.tsx with 404 status
   if (!result) {
@@ -82,5 +131,13 @@ export default async function ResultsPage({ params }: Props) {
         locale={locale}
       />
     </main>
+  );
+}
+
+export default function ResultsPage({ params }: Props) {
+  return (
+    <Suspense fallback={<ResultsSkeleton />}>
+      <ResultsContent params={params} />
+    </Suspense>
   );
 }

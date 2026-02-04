@@ -1,3 +1,5 @@
+"use cache";
+
 import { setRequestLocale } from "next-intl/server";
 import { FeatureCards } from "@/components/home/feature-cards";
 import { HeroSection } from "@/components/home/hero-section";
