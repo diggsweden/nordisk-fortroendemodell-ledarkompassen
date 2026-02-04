@@ -14,6 +14,7 @@ import { Effect, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
+import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
 import {
   validateMessageContent,
   validateStringsForInjection,
@@ -219,8 +220,11 @@ function requestHandler(request: Request) {
       ? [...budgetResult.messages, newUserMessage]
       : budgetResult.messages;
 
+    // Deduplicate tool calls before sending to API (handles existing corrupted data)
+    const dedupedMessages = deduplicateToolCallParts(finalMessages);
+
     const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(finalMessages),
+      try: () => convertToModelMessages(dedupedMessages),
       catch: (error) =>
         new AIError({
           message: "Failed to convert messages to model messages",
@@ -250,7 +254,7 @@ function requestHandler(request: Request) {
 
     // Create stream that wraps the AI response and sends state hash after persistence
     const stream = createUIMessageStream<FormSurfUIMessage>({
-      originalMessages: finalMessages as FormSurfUIMessage[],
+      originalMessages: dedupedMessages as FormSurfUIMessage[],
       // execute must be async and wait for onFinish to complete,
       // otherwise the stream closes before we can write the hash
       execute: async ({ writer }) => {
@@ -263,7 +267,7 @@ function requestHandler(request: Request) {
         // Get the inner stream from the AI result
         // sendFinish: false - we'll send finish after the hash is written
         const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
-          originalMessages: finalMessages as FormSurfUIMessage[],
+          originalMessages: dedupedMessages as FormSurfUIMessage[],
           sendFinish: false,
           onFinish: async ({ messages: completedMessages }) => {
             try {
@@ -294,9 +298,12 @@ function requestHandler(request: Request) {
                 return;
               }
 
+              // Deduplicate tool calls before persisting (prevents future corruption)
+              const cleanNewMessages = deduplicateToolCallParts(newMessages);
+
               // Run the persistence effect and get the new hash
               const persistEffect = conversationService
-                .appendMessages(conversationId, newMessages)
+                .appendMessages(conversationId, cleanNewMessages)
                 .pipe(
                   Effect.tap((newHash) =>
                     Effect.logInfo("Messages persisted after streaming", {
