@@ -34,6 +34,7 @@ export async function FeatureCards() {
           src={heroImage}
           alt="FormSurf AI"
           fill
+          sizes="100vw"
           preload
         />
       </div>

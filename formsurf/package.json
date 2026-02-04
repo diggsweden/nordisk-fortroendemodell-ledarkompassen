@@ -13,7 +13,8 @@
     "chroma:up": "docker compose -f ../docker-compose.yml up chroma -d",
     "chroma:down": "docker compose -f ../docker-compose.yml down",
     "chroma:logs": "docker compose -f ../docker-compose.yml logs -f chroma",
-    "ingest": "tsx scripts/ingest-knowledge.ts"
+    "ingest": "tsx scripts/ingest-knowledge.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ai-sdk/mistral": "^3.0.18",

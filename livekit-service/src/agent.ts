@@ -203,6 +203,7 @@ async function callFrontendRpc(
     throw new Error("No remote participant available for RPC call");
   }
 
+  // biome-ignore lint/style/noNonNullAssertion: idk.
   const response = await ctx.room.localParticipant!.performRpc({
     destinationIdentity: participant.identity,
     method,
@@ -227,6 +228,7 @@ async function callFrontendRpc(
  */
 class FormAssistant extends voice.Agent {
   /** Metadata from the participant (form context) */
+  // biome-ignore lint/correctness/noUnusedPrivateClassMembers: boilerplate.
   private metadata: ParticipantMetadata | null;
 
   constructor(metadata: ParticipantMetadata | null = null) {
@@ -383,7 +385,7 @@ class FormAssistant extends voice.Agent {
     const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         formId: formContext.formId,
@@ -648,7 +650,10 @@ export default defineAgent({
     // This rejects if the room disconnects, cleanly ending the agent
     const participant = await ctx.waitForParticipant();
     const participantMetadata = parseParticipantMetadata(participant.metadata);
-    console.log(`${LOG_PREFIX} Participant joined with metadata:`, participantMetadata);
+    console.log(
+      `${LOG_PREFIX} Participant joined with metadata:`,
+      participantMetadata,
+    );
 
     // Extract language code from locale (e.g., "sv-SE" → "sv", "en" → "en")
     // OpenAI Whisper uses ISO-639-1 language codes
@@ -687,6 +692,7 @@ export default defineAgent({
       }),
 
       // VAD (Voice Activity Detection) - Silero VAD
+      // biome-ignore lint/style/noNonNullAssertion: idk.
       vad: ctx.proc.userData.vad! as silero.VAD,
       voiceOptions: {
         preemptiveGeneration: true,
