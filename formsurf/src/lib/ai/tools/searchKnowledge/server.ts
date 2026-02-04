@@ -111,7 +111,10 @@ export const searchKnowledgeTool = tool({
   inputSchema,
   outputSchema,
   execute: async (input, { experimental_context: context, messages }) => {
-    console.log("[searchKnowledgeTool] Execute called with query:", input.query);
+    console.log(
+      "[searchKnowledgeTool] Execute called with query:",
+      input.query,
+    );
     console.log("[searchKnowledgeTool] Messages count:", messages.length);
 
     // Calculate starting index to ensure continuous citation numbering

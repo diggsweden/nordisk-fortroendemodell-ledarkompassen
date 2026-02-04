@@ -178,12 +178,14 @@ function SectionFootnotes({
       <div className="space-y-3">
         {resolved.map((citation, i) => {
           // Deduplicate titles from same root document
-          const uniqueTitles = [...new Set(citation.sources.map((s) => s.title))];
-          
+          const uniqueTitles = [
+            ...new Set(citation.sources.map((s) => s.title)),
+          ];
+
           // Deduplicate URLs for view source links
           type UrlSource = Extract<SourceDocument, { mediaType: "url" }>;
           const urlSources = citation.sources.filter(
-            (s): s is UrlSource => s.mediaType === "url"
+            (s): s is UrlSource => s.mediaType === "url",
           );
           const uniqueUrls = new Map<string, UrlSource>();
           for (const source of urlSources) {
@@ -191,7 +193,7 @@ function SectionFootnotes({
               uniqueUrls.set(source.url, source);
             }
           }
-          
+
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
             <div key={i} className="text-sm">
