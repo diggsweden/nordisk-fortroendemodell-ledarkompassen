@@ -86,6 +86,17 @@
     "suggestedTitle": "Föreslagna frågor"
   },
   "forms": {
+    "submitModal": {
+      "title": "Analyserar självskattningen",
+      "description": "Detta kan ta någon minut. Du skickas vidare när analysen är klar.",
+      "statusLines": [
+        "Analyserar dina svar…",
+        "Söker i kunskapsbasen efter relevanta källor…",
+        "Matchar dina svar mot vägledning och referenser…",
+        "Kontrollerar riskindikatorer och krav på transparens…",
+        "Sammanställer analysrapporten…"
+      ]
+    },
     "validation": {
       "required": "Detta fält är obligatoriskt",
       "invalid": "Ogiltigt värde",

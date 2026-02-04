@@ -86,6 +86,17 @@
     "suggestedTitle": "Foreslåede spørgsmål"
   },
   "forms": {
+    "submitModal": {
+      "title": "Analyserer selvevalueringen",
+      "description": "Dette kan tage et minut. Du bliver videresendt, når analysen er klar.",
+      "statusLines": [
+        "Analyserer dine svar…",
+        "Søger i vidensbasen efter relevante kilder…",
+        "Matcher dine svar med vejledning og referencer…",
+        "Kontrollerer risikoindikatorer og krav til gennemsigtighed…",
+        "Sammenstiller analyserapporten…"
+      ]
+    },
     "validation": {
       "required": "Dette felt er påkrævet",
       "invalid": "Ugyldig værdi",

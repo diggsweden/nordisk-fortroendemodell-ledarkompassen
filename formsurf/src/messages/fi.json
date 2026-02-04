@@ -86,6 +86,17 @@
     "suggestedTitle": "Ehdotetut kysymykset"
   },
   "forms": {
+    "submitModal": {
+      "title": "Analysoidaan itsearviointia",
+      "description": "Tämä voi kestää hetken. Sinut ohjataan eteenpäin, kun analyysi on valmis.",
+      "statusLines": [
+        "Analysoidaan vastauksiasi…",
+        "Haetaan tietopohjasta asiaankuuluvia lähteitä…",
+        "Verrataan vastauksiasi ohjeistukseen ja viitteisiin…",
+        "Tarkistetaan riskitekijöitä ja läpinäkyvyysvaatimuksia…",
+        "Kootaan analyysiraporttia…"
+      ]
+    },
     "validation": {
       "required": "Tämä kenttä on pakollinen",
       "invalid": "Virheellinen arvo",
