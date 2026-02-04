@@ -125,12 +125,14 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
       />
 
       <div id="fortroendemodellen_feedback" />
-      <Script id="mtm-fortroendemodellen-submit" strategy="afterInteractive">
-        {`
-          window._mtm = window._mtm || [];
-          window._mtm.push({ event: "fortroendemodellen_submit" });
-        `}
-      </Script>
+      {process.env.NODE_ENV === "production" && (
+        <Script id="mtm-fortroendemodellen-submit" strategy="afterInteractive">
+          {`
+            window._mtm = window._mtm || [];
+            window._mtm.push({ event: "fortroendemodellen_submit" });
+          `}
+        </Script>
+      )}
     </main>
   );
 }
