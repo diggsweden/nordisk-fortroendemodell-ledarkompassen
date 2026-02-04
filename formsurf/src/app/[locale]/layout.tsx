@@ -7,7 +7,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LanguageSelector } from "@/components/navigation/language-selector";
@@ -89,10 +88,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               className="forced-colors-visible"
               href="https://www.dataportal.se/"
             >
-              <Logo
-                width={248}
-                height={44}
-              />
+              <Logo width={248} height={44} />
             </Link>
 
             <Suspense fallback={null}>
