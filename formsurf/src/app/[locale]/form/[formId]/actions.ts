@@ -5,13 +5,14 @@
  */
 
 import { Effect } from "effect";
-import { revalidatePath } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
 import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { validateStringsForInjection } from "@/lib/ai/guardrails";
+import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { GuardrailError, SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
@@ -274,6 +275,9 @@ const analyzeFormProgram = (
       sources,
     }).pipe(Effect.withSpan("analysis.store"));
 
+    // Invalidate any cached 404 for this UUID (defensive - UUID is fresh but costs nothing)
+    revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
+
     console.log("[analyzeFormProgram] Stored with UUID:", uuid);
     return { uuid, locale };
   }).pipe(
@@ -341,11 +345,11 @@ export async function submitAndAnalyze(
     return outcome;
   }
 
-  // Success - revalidate and redirect (throws, never returns)
+  // Success - redirect to results (throws, never returns)
+  // Note: revalidateTag is called after storing to clear any cached 404
   console.log(
     "[submitAndAnalyze] Success! Redirecting to:",
     `/${outcome.locale}/results/${outcome.uuid}`,
   );
-  revalidatePath(`/${outcome.locale}/results/${outcome.uuid}`);
   redirect(`/${outcome.locale}/results/${outcome.uuid}`);
 }

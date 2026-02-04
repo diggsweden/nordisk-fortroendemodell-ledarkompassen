@@ -3,67 +3,59 @@ import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getFormById } from "@/forms";
+import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { appRuntime } from "@/lib/effect/runtime";
 import {
-  AnalysisStorageService,
-  type StoredAnalysis,
+	AnalysisStorageService,
+	type StoredAnalysis,
 } from "@/lib/effect/services/AnalysisStorageService";
 
 type Props = {
-  params: Promise<{
-    locale: string;
-    uuid: string;
-  }>;
+	params: Promise<{
+		locale: string;
+		uuid: string;
+	}>;
 };
 
 /**
  * Cached data fetching for analysis results.
- *
- * Cache behavior:
- * - Stale after 15 minutes (serve stale while revalidating)
- * - Revalidate every 15 minutes in background
- * - Expire after 1 hour (matches Valkey TTL)
  *
  * The uuid becomes part of the cache key automatically.
  * When Valkey data expires, the next revalidation returns null,
  * causing the page to 404.
  */
 async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
-  "use cache";
-  cacheLife({
-    stale: 900, // 15 minutes - serve stale while revalidating
-    revalidate: 900, // 15 minutes - background revalidation interval
-    expire: 3600, // 1 hour - hard expiration (matches Valkey TTL)
-  });
-  cacheTag(`analysis-${uuid}`);
+	"use cache";
+	cacheLife(ANALYSIS_CACHE_PROFILE);
+	cacheTag(`analysis-${uuid}`);
 
-  return appRuntime.runPromise(
-    AnalysisStorageService.get(uuid).pipe(
-      Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("StorageError", () => Effect.succeed(null)),
-    ),
-  );
+	return appRuntime.runPromise(
+		AnalysisStorageService.get(uuid).pipe(
+			Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
+			Effect.catchTag("StorageError", () => Effect.succeed(null)),
+		),
+	);
 }
 
 /**
  * Loading skeleton for results page.
  */
 function ResultsSkeleton() {
-  return (
-    <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="h-8 w-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2" />
-        <div className="space-y-1">
-          <div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-          <div className="h-4 w-56 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-        </div>
-      </div>
-      <div className="space-y-4">
-        <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-        <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-      </div>
-    </main>
-  );
+	return (
+		<main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+			<div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
+				<div className="h-8 w-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2" />
+				<div className="space-y-1">
+					<div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+					<div className="h-4 w-56 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+				</div>
+			</div>
+			<div className="space-y-4">
+				<div className="h-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+				<div className="h-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+			</div>
+		</main>
+	);
 }
 
 /**
@@ -72,72 +64,72 @@ function ResultsSkeleton() {
  * then this streams in with the cached data.
  */
 async function ResultsContent({ params }: { params: Props["params"] }) {
-  const { uuid, locale } = await params;
-  // Fetch from cached function
-  const result = await getAnalysisResult(uuid);
+	const { uuid, locale } = await params;
+	// Fetch from cached function
+	const result = await getAnalysisResult(uuid);
 
-  // Handle not found / expired - renders not-found.tsx with 404 status
-  if (!result) {
-    notFound();
-  }
+	// Handle not found / expired - renders not-found.tsx with 404 status
+	if (!result) {
+		notFound();
+	}
 
-  // Get form to access ReportComponent
-  const form = getFormById(result.formId, locale);
-  if (!form?.analysisConfiguration) {
-    notFound();
-  }
+	// Get form to access ReportComponent
+	const form = getFormById(result.formId, locale);
+	if (!form?.analysisConfiguration) {
+		notFound();
+	}
 
-  const { ReportComponent } = form.analysisConfiguration;
+	const { ReportComponent } = form.analysisConfiguration;
 
-  // Parse dates for display
-  const createdAt = new Date(result.createdAt);
-  const expiresAt = new Date(result.expiresAt);
+	// Parse dates for display
+	const createdAt = new Date(result.createdAt);
+	const expiresAt = new Date(result.expiresAt);
 
-  return (
-    <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-      {/* Report Header */}
-      <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-          Analysis Report
-        </h1>
-        <div className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
-          <p>
-            Generated:{" "}
-            {createdAt.toLocaleDateString(locale, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-          <p className="text-amber-600 dark:text-amber-400">
-            This report expires:{" "}
-            {expiresAt.toLocaleDateString(locale, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-        </div>
-      </div>
+	return (
+		<main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
+			{/* Report Header */}
+			<div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
+				<h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+					Analysis Report
+				</h1>
+				<div className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
+					<p>
+						Generated:{" "}
+						{createdAt.toLocaleDateString(locale, {
+							year: "numeric",
+							month: "long",
+							day: "numeric",
+							hour: "2-digit",
+							minute: "2-digit",
+						})}
+					</p>
+					<p className="text-amber-600 dark:text-amber-400">
+						This report expires:{" "}
+						{expiresAt.toLocaleDateString(locale, {
+							year: "numeric",
+							month: "long",
+							day: "numeric",
+							hour: "2-digit",
+							minute: "2-digit",
+						})}
+					</p>
+				</div>
+			</div>
 
-      {/* Form-specific Report Component */}
-      <ReportComponent
-        report={result.report}
-        sources={result.sources}
-        locale={locale}
-      />
-    </main>
-  );
+			{/* Form-specific Report Component */}
+			<ReportComponent
+				report={result.report}
+				sources={result.sources}
+				locale={locale}
+			/>
+		</main>
+	);
 }
 
 export default function ResultsPage({ params }: Props) {
-  return (
-    <Suspense fallback={<ResultsSkeleton />}>
-      <ResultsContent params={params} />
-    </Suspense>
-  );
+	return (
+		<Suspense fallback={<ResultsSkeleton />}>
+			<ResultsContent params={params} />
+		</Suspense>
+	);
 }
