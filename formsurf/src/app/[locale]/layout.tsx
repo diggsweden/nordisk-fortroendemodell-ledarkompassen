@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import { Ubuntu } from "next/font/google";
+import Script from "next/script";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
@@ -37,6 +38,7 @@ export async function generateStaticParams() {
 
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
+  const matomoContainerUrl = process.env.NEXT_PUBLIC_MATOMO_CONTAINER_URL;
 
   // Validate that the incoming `locale` is valid
   if (!hasLocale(routing.locales, locale)) {
@@ -51,6 +53,20 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale}>
+      <head>
+        {matomoContainerUrl ? (
+          <Script id="matomo-tag-manager" strategy="afterInteractive">
+            {`
+              var _mtm = window._mtm = window._mtm || [];
+              _mtm.push({'mtm.startTime': (new Date().getTime()), 'event': 'mtm.Start'});
+              (function() {
+                var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+                g.async=true; g.src='https://webbanalys.digg.se/js/container_9DnF8wKu.js'; s.parentNode.insertBefore(g,s);
+              })();
+            `}
+          </Script>
+        ) : null}
+      </head>
       <body
         className={`${ubuntu.variable} antialiased bg-background dark:bg-black min-h-screen flex flex-col`}
       >
