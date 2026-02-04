@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Report component for AI Risk Assessment analysis results.
  *
@@ -7,6 +9,12 @@
  */
 
 import { ExternalLink, FileText } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -168,43 +176,57 @@ function SectionFootnotes({
         References
       </div>
       <div className="space-y-3">
-        {resolved.map((citation, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
-          <div key={i} className="text-sm">
-            <div className="flex items-start gap-2">
-              <div className="shrink-0 text-brown-400">
-                {citation.sources.map((s) => (
-                  <span key={s.index} className="mr-1">
-                    [{s.index + 1}]
-                  </span>
-                ))}
-              </div>
-              <div>
-                <div className="text-brown-600 font-medium">
-                  {citation.sources.map((s) => s.title).join(", ")}
+        {resolved.map((citation, i) => {
+          // Deduplicate titles from same root document
+          const uniqueTitles = [...new Set(citation.sources.map((s) => s.title))];
+          
+          // Deduplicate URLs for view source links
+          type UrlSource = Extract<SourceDocument, { mediaType: "url" }>;
+          const urlSources = citation.sources.filter(
+            (s): s is UrlSource => s.mediaType === "url"
+          );
+          const uniqueUrls = new Map<string, UrlSource>();
+          for (const source of urlSources) {
+            if (!uniqueUrls.has(source.url)) {
+              uniqueUrls.set(source.url, source);
+            }
+          }
+          
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
+            <div key={i} className="text-sm">
+              <div className="flex items-start gap-2">
+                <div className="shrink-0 text-brown-400">
+                  {citation.sources.map((s) => (
+                    <span key={s.index} className="mr-1">
+                      [{s.index + 1}]
+                    </span>
+                  ))}
                 </div>
-                <div className="text-brown-500 italic mt-1">
-                  "{citation.reasoning}"
+                <div>
+                  <div className="text-brown-600 font-medium">
+                    {uniqueTitles.join(", ")}
+                  </div>
+                  <div className="text-brown-500 italic mt-1">
+                    "{citation.reasoning}"
+                  </div>
+                  {[...uniqueUrls.values()].map((s) => (
+                    <a
+                      key={s.url}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-digg-green hover:underline mt-1 mr-2"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      View source
+                    </a>
+                  ))}
                 </div>
-                {citation.sources.map(
-                  (s) =>
-                    s.mediaType === "url" && (
-                      <a
-                        key={s.index}
-                        href={s.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-digg-green hover:underline mt-1"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        View source
-                      </a>
-                    ),
-                )}
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -787,46 +809,70 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
   return (
     <section className="mb-10">
       <SectionTitle>References</SectionTitle>
-      <div className="bg-white rounded-lg border border-brown-200 p-6">
-        <div className="space-y-4">
+      <div className="bg-white rounded-lg border border-brown-200">
+        <Accordion type="multiple" className="w-full">
           {allSources.map((source) => {
             const formatted = formatSource(source);
             return (
-              <div key={source.index} className="flex items-start gap-3">
-                <div className="shrink-0 w-8 h-8 rounded-full bg-brown-100 flex items-center justify-center text-sm font-medium text-brown-600">
-                  {source.index + 1}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-brown-800">
-                    {formatted.title}
-                  </div>
-                  {formatted.type === "url" && formatted.link && (
-                    <a
-                      href={formatted.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-digg-green hover:underline mt-1"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      {new URL(formatted.link).hostname}
-                    </a>
-                  )}
-                  {formatted.type === "file" && (
-                    <div className="inline-flex items-center gap-1 text-sm text-brown-500 mt-1">
-                      <FileText className="w-3 h-3" />
-                      Document
+              <AccordionItem
+                key={source.index}
+                value={`source-${source.index}`}
+                className="border-b border-brown-100 last:border-b-0"
+              >
+                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-brown-50/50">
+                  <div className="flex items-start gap-3 text-left">
+                    <div className="shrink-0 w-6 h-6 rounded-full bg-brown-100 flex items-center justify-center text-xs font-medium text-brown-600 mt-0.5">
+                      {source.index + 1}
                     </div>
-                  )}
-                  {source.content && (
-                    <p className="text-sm text-brown-500 mt-2 line-clamp-2">
-                      {source.content}
-                    </p>
-                  )}
-                </div>
-              </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-medium text-brown-800 text-sm">
+                        {formatted.title}
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        {formatted.type === "url" && formatted.link && (
+                          <span className="text-xs text-brown-400">
+                            {new URL(formatted.link).hostname}
+                          </span>
+                        )}
+                        {formatted.type === "file" && (
+                          <span className="inline-flex items-center gap-1 text-xs text-brown-400">
+                            <FileText className="w-3 h-3" />
+                            Document
+                          </span>
+                        )}
+                      </div>
+                      {source.content && (
+                        <p className="text-xs text-brown-400 mt-1.5 line-clamp-2">
+                          {source.content}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-3">
+                  <div className="pl-9">
+                    {source.content && (
+                      <p className="text-sm text-brown-500 whitespace-pre-wrap">
+                        {source.content}
+                      </p>
+                    )}
+                    {formatted.type === "url" && formatted.link && (
+                      <a
+                        href={formatted.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-sm text-digg-green hover:underline mt-3"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        View source
+                      </a>
+                    )}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
             );
           })}
-        </div>
+        </Accordion>
       </div>
     </section>
   );
