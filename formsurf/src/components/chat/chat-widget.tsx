@@ -1,6 +1,6 @@
 "use client";
 
-import { CopyIcon, MicIcon, RefreshCcwIcon } from "lucide-react";
+import { CopyIcon, MicIcon, RefreshCcwIcon, WrenchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import {
@@ -45,7 +45,7 @@ import {
 } from "@/components/ai-elements/reasoning";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
-import { Tool, ToolHeader } from "../ai-elements/tool";
+import { ToolStatusBadge } from "../ai-elements/tool";
 import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
 import { useFormChat } from "./chat-provider";
@@ -147,13 +147,14 @@ const ChatWidget = () => {
                   case "tool-highlightFields":
                   case "tool-navigateForm":
                     return (
-                      <Tool key={`${message.id}-${i.toString()}`}>
-                        <ToolHeader
-                          title={tTools(part.type.slice(5))}
-                          type={part.type}
-                          state={part.state}
-                        />
-                      </Tool>
+                      <div
+                        key={`${message.id}-${i.toString()}`}
+                        className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
+                      >
+                        <WrenchIcon className="size-4" />
+                        <span>{tTools(part.type.slice(5))}</span>
+                        <ToolStatusBadge status={part.state} />
+                      </div>
                     );
                   case "text":
                     return (
