@@ -9,6 +9,7 @@ import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
+import type { AnalysisToolName } from "@/lib/effect/services/AnalysisToolRegistry";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
 /**
@@ -79,8 +80,12 @@ export type AnalysisConfigurationBase = {
    * At runtime, this receives the actual report type. The `unknown` typing
    * here allows storing any form in registries without variance errors.
    */
-  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
-  ReportComponent: React.ComponentType<{ report: any; locale?: string; sources: SourceDocument[] }>;
+  ReportComponent: React.ComponentType<{
+    // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
+    report: any;
+    locale?: string;
+    sources: SourceDocument[];
+  }>;
   /**
    * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
    */
@@ -95,6 +100,10 @@ export type AnalysisConfigurationBase = {
    * Maximum tokens for the analysis response.
    */
   maxTokens?: number;
+  /**
+   * AI tools available during analysis (e.g., for RAG searches).
+   */
+  tools?: AnalysisToolName[];
 };
 
 /**
@@ -118,10 +127,16 @@ export type AnalysisConfigurationBase = {
 export type AnalysisConfiguration<TReport> = {
   systemPrompt: string;
   reportSchema: z.ZodType<TReport>;
-  ReportComponent: React.ComponentType<{ report: TReport; locale?: string }>;
+  ReportComponent: React.ComponentType<{
+    report: TReport;
+    locale?: string;
+    sources: SourceDocument[];
+  }>;
   model?: string;
   temperature?: number;
   maxTokens?: number;
+  /** AI tools available during analysis (e.g., for RAG searches). */
+  tools?: AnalysisToolName[];
 };
 
 /**
@@ -228,10 +243,9 @@ export type FormDefinition<
  * });
  * ```
  */
-export function defineForm<
-  TSchema extends z.ZodObject<z.ZodRawShape>,
-  TReport,
->(definition: FormDefinition<TSchema, TReport>): Form<TSchema> {
+export function defineForm<TSchema extends z.ZodObject<z.ZodRawShape>, TReport>(
+  definition: FormDefinition<TSchema, TReport>,
+): Form<TSchema> {
   // The cast is safe: at runtime the types are compatible.
   // TypeScript's variance rules prevent direct assignment, but the structure
   // is identical - we're just "erasing" the TReport generic for registry use.
