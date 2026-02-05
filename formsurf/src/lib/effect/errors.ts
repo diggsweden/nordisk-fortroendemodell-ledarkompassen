@@ -44,7 +44,8 @@ export class RateLimitError extends Data.TaggedError("RateLimitError")<{
 
 export class GuardrailError extends Data.TaggedError("GuardrailError")<{
   readonly message: string;
-  readonly type: "input" | "output";
+  /** Type of guardrail violation: input (user message), output (AI response), storage (poisoned stored data) */
+  readonly type: "input" | "output" | "storage";
   readonly content?: string;
 }> {}
 
@@ -120,6 +121,43 @@ export class StorageError extends Data.TaggedError("StorageError")<{
 }> {}
 
 // =============================================================================
+// Context Management Errors
+// =============================================================================
+
+export class StateConflictError extends Data.TaggedError("StateConflictError")<{
+  /** Expected state hash from server */
+  readonly expected: string;
+  /** State hash received from client */
+  readonly received: string;
+  /** Conversation ID */
+  readonly conversationId: string;
+}> {}
+
+export class ContextBudgetError extends Data.TaggedError("ContextBudgetError")<{
+  /** Total tokens required for fixed costs (system prompt, RAG, new message) */
+  readonly requiredTokens: number;
+  /** Total budget available */
+  readonly budgetLimit: number;
+  /** Breakdown of what consumed the budget */
+  readonly breakdown: {
+    systemPromptTokens: number;
+    ragTokens: number;
+    newMessageTokens: number;
+  };
+}> {}
+
+export class MessageTamperingError extends Data.TaggedError(
+  "MessageTamperingError",
+)<{
+  /** Message ID that was tampered with */
+  readonly messageId: string;
+  /** Field that was modified */
+  readonly field: string;
+  /** Conversation ID */
+  readonly conversationId: string;
+}> {}
+
+// =============================================================================
 // Union Types for Error Handling
 // =============================================================================
 
@@ -135,4 +173,7 @@ export type AppError =
   | ChromaConnectionError
   | ChromaQueryError
   | ChromaIngestError
-  | StorageError;
+  | StorageError
+  | StateConflictError
+  | ContextBudgetError
+  | MessageTamperingError;

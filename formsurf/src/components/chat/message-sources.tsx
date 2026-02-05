@@ -7,10 +7,11 @@ import {
   SourcesContent,
   SourcesTrigger,
 } from "@/components/ai-elements/sources";
+import type { FormSurfDataParts } from "@/lib/ai/types";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import type { FormSurfTools } from "@/lib/effect/services/ToolRegistry";
 
-type MessagePart = UIMessagePart<never, FormSurfTools>;
+type MessagePart = UIMessagePart<FormSurfDataParts, FormSurfTools>;
 
 interface MessageSourcesProps {
   parts: MessagePart[];

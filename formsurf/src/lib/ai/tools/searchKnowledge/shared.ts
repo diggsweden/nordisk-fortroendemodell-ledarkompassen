@@ -41,6 +41,8 @@ export const contextSchema = z.object({
     .string()
     .describe("Name of the knowledge collection to search"),
   locale: z.string().describe("User's locale for URL localization"),
+  /** Last citation index from server-side conversation state (optimization) */
+  lastCitationIndex: z.number().optional(),
 });
 
 // =============================================================================

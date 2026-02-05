@@ -20,22 +20,97 @@ import { toolRuntime } from "@/lib/effect/toolRuntime";
 import { contextSchema, inputSchema, outputSchema } from "./shared";
 
 /**
+ * Document identity for deduplication.
+ * Uses filename + chunk position as unique key.
+ */
+type DocumentIdentity = {
+  filename?: string;
+  url?: string;
+  /** Content hash for same-source deduplication */
+  contentHash: string;
+};
+
+/**
  * Extract documents array from a ToolResultPart output.
  * The output is a discriminated union - we need to handle the 'json' type.
  */
 function extractDocumentsFromOutput(
   output: ToolResultPart["output"],
-): Array<{ index?: number }> | undefined {
+):
+  | Array<{ index?: number; filename?: string; url?: string; content?: string }>
+  | undefined {
   // Handle 'json' type output which contains our documents
   if (
     output.type === "json" &&
     typeof output.value === "object" &&
     output.value !== null
   ) {
-    const value = output.value as { documents?: Array<{ index?: number }> };
+    const value = output.value as {
+      documents?: Array<{
+        index?: number;
+        filename?: string;
+        url?: string;
+        content?: string;
+      }>;
+    };
     return value.documents;
   }
   return undefined;
+}
+
+/**
+ * Create a simple content hash for deduplication.
+ * Uses first 100 chars + length for fast comparison.
+ */
+function createContentHash(content: string): string {
+  return `${content.slice(0, 100)}|${content.length}`;
+}
+
+/**
+ * Build document identity key for deduplication lookup.
+ */
+function getDocumentKey(doc: DocumentIdentity): string {
+  if (doc.filename) {
+    return `file:${doc.filename}:${doc.contentHash}`;
+  }
+  if (doc.url) {
+    return `url:${doc.url}:${doc.contentHash}`;
+  }
+  return `content:${doc.contentHash}`;
+}
+
+/**
+ * Extract seen document identities from previous search results.
+ * Used to deduplicate new results against conversation history.
+ */
+function getSeenDocuments(messages: ModelMessage[]): Set<string> {
+  const seen = new Set<string>();
+
+  for (const message of messages) {
+    if (message.role !== "tool") continue;
+
+    for (const part of message.content) {
+      if (part.type !== "tool-result" || part.toolName !== "searchKnowledge") {
+        continue;
+      }
+
+      const documents = extractDocumentsFromOutput(part.output);
+      if (!documents) continue;
+
+      for (const doc of documents) {
+        if (doc.content) {
+          const identity: DocumentIdentity = {
+            filename: doc.filename,
+            url: doc.url,
+            contentHash: createContentHash(doc.content),
+          };
+          seen.add(getDocumentKey(identity));
+        }
+      }
+    }
+  }
+
+  return seen;
 }
 
 /**
@@ -117,32 +192,100 @@ export const searchKnowledgeTool = tool({
     );
     console.log("[searchKnowledgeTool] Messages count:", messages.length);
 
-    // Calculate starting index to ensure continuous citation numbering
-    const startIndex = getNextStartIndex(messages);
-    console.log("[searchKnowledgeTool] Using startIndex:", startIndex);
+    // Parse context early to check for lastCitationIndex optimization
+    const parsedContext = contextSchema.safeParse(context);
+
+    // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
+    // Fall back to scanning messages if not provided (backward compatible)
+    let startIndex: number;
+    if (
+      parsedContext.success &&
+      typeof parsedContext.data.lastCitationIndex === "number" &&
+      parsedContext.data.lastCitationIndex >= 0
+    ) {
+      startIndex = parsedContext.data.lastCitationIndex + 1;
+      console.log(
+        "[searchKnowledgeTool] Using cached lastCitationIndex:",
+        startIndex,
+      );
+    } else {
+      // Fall back to scanning messages (O(n))
+      startIndex = getNextStartIndex(messages);
+      console.log(
+        "[searchKnowledgeTool] Calculated startIndex from messages:",
+        startIndex,
+      );
+    }
+
+    // Get previously seen documents for deduplication
+    const seenDocuments = getSeenDocuments(messages);
+    console.log(
+      "[searchKnowledgeTool] Previously seen documents:",
+      seenDocuments.size,
+    );
 
     const program = Effect.gen(function* () {
-      const parsedContext = yield* Effect.try(() =>
-        contextSchema.parse(context),
-      );
+      if (!parsedContext.success) {
+        // Return empty results for invalid context (graceful degradation)
+        console.error(
+          "[searchKnowledgeTool] Invalid context:",
+          parsedContext.error,
+        );
+        return { documents: [] as const };
+      }
+      const ctx = parsedContext.data;
       const fk = yield* FormKnowledgeService;
+
+      // Request extra results to account for potential duplicates
+      const extraResults = seenDocuments.size > 0 ? 2 : 0;
       const result = yield* fk.searchKnowledge({
         query: input.query,
-        maxResults: 3,
-        collection: parsedContext.knowledgeCollection,
-        locale: parsedContext.locale,
+        maxResults: 3 + extraResults,
+        collection: ctx.knowledgeCollection,
+        locale: ctx.locale,
         startIndex,
       });
+
+      // Filter out duplicates and limit to 3 results
+      const filteredDocuments = [];
+      let currentIndex = startIndex;
+
+      for (const doc of result.documents) {
+        const identity: DocumentIdentity = {
+          filename: "filename" in doc ? doc.filename : undefined,
+          url: "url" in doc ? doc.url : undefined,
+          contentHash: createContentHash(doc.content),
+        };
+        const key = getDocumentKey(identity);
+
+        if (seenDocuments.has(key)) {
+          console.log(
+            "[searchKnowledgeTool] Skipping duplicate:",
+            key.slice(0, 50),
+          );
+          continue;
+        }
+
+        // Reassign index for continuity after filtering
+        filteredDocuments.push({
+          ...doc,
+          index: currentIndex++,
+        });
+
+        if (filteredDocuments.length >= 3) break;
+      }
 
       console.log(
         "[searchKnowledgeTool] Search returned",
         result.documents.length,
-        "documents with indexes:",
-        result.documents.map((d) => d.index),
+        "documents, filtered to",
+        filteredDocuments.length,
+        "with indexes:",
+        filteredDocuments.map((d) => d.index),
       );
 
       return {
-        documents: result.documents,
+        documents: filteredDocuments,
       };
     });
 

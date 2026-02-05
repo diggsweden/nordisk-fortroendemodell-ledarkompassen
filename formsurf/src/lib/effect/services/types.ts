@@ -52,8 +52,8 @@ export type StreamTextParams = {
   aiConfig: AIConfiguration;
   /** Optional model ID override (defaults to AI_MODEL_ID env var or provider default) */
   modelId?: string;
-  /** Context for the AI service */
-  context?: Record<string, string>;
+  /** Context for the AI service (passed to tools via experimental_context) */
+  context?: Record<string, unknown>;
 };
 
 /**
