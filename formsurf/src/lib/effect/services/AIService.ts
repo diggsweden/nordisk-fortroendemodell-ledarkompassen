@@ -182,14 +182,14 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             );
 
             // Maximum number of searchKnowledge calls before forcing submitAnalysis
-            const MAX_SEARCH_CALLS = 5;
+            const MAX_SEARCH_CALLS = 3;
 
             const result = await generateText({
               model: provider.languageModel,
               tools: allTools,
               activeTools: [...(params.activeTools ?? []), "submitAnalysis"],
               // Stop when submitAnalysis is called - that's our final output
-              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
+              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(5)],
               experimental_context: params.context,
               prompt: params.prompt,
               system: params.systemPrompt,

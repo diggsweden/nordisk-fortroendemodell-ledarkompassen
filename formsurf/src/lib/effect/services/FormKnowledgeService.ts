@@ -114,9 +114,9 @@ export type SourceDocument = {
   readonly title: string;
   readonly relevance?: number;
 } & (
-  | { readonly mediaType: "url"; readonly url: string }
-  | { readonly mediaType: "file"; readonly filename: string }
-);
+    | { readonly mediaType: "url"; readonly url: string }
+    | { readonly mediaType: "file"; readonly filename: string }
+  );
 
 /**
  * Search result from knowledge base.
@@ -639,7 +639,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               new ChromaConnectionError({ url: "ChromaDB", cause }),
           });
 
-          const maxResults = Math.min(params.maxResults ?? 3, 10);
+          const maxResults = Math.min(params.maxResults ?? 5, 10);
 
           const results = yield* Effect.tryPromise({
             try: () =>
@@ -742,4 +742,4 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
       };
     }),
   },
-) {}
+) { }
