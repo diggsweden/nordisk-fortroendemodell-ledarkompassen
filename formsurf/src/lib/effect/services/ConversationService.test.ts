@@ -3,7 +3,7 @@
  */
 
 import { Effect, Layer } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ConversationService } from "./ConversationService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
 
