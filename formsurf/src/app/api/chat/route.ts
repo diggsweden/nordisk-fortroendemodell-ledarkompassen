@@ -16,7 +16,7 @@ import { Effect, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
-import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
+import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
@@ -283,14 +283,31 @@ function requestHandler(request: Request) {
         );
     }
 
-    // Combine budgeted history with new message
-    const finalMessages = [...budgetResult.messages, body.message as UIMessage];
+    // Combine budgeted history with new message, merging tool outputs if needed
+    // When client sends an assistant message with tool outputs, merge with stored version
+    const mergeResult = mergeToolOutputs(
+      budgetResult.messages,
+      body.message as UIMessage,
+    );
 
-    // Deduplicate tool calls before sending to API (handles existing corrupted data)
-    const dedupedMessages = deduplicateToolCallParts(finalMessages);
+    // If we merged tool outputs into an existing message, persist immediately
+    // This updates the stored message with outputs before AI continues
+    if (mergeResult.mergedMessage !== null) {
+      yield* conversationService
+        .replaceMessages(conversationId, mergeResult.messages)
+        .pipe(
+          Effect.tap(() =>
+            Effect.logDebug("Merged tool outputs persisted", {
+              conversationId,
+              mergedMessageId: mergeResult.mergedMessage?.id,
+            }),
+          ),
+          Effect.withSpan("chat.persistMergedToolOutputs"),
+        );
+    }
 
     const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(dedupedMessages),
+      try: () => convertToModelMessages(mergeResult.messages),
       catch: (error) =>
         new AIError({
           message: "Failed to convert messages to model messages",
@@ -317,7 +334,7 @@ function requestHandler(request: Request) {
 
     // Create stream that wraps the AI response
     const stream = createUIMessageStream<FormSurfUIMessage>({
-      originalMessages: dedupedMessages as FormSurfUIMessage[],
+      originalMessages: mergeResult.messages as FormSurfUIMessage[],
       execute: async ({ writer }) => {
         // Promise that resolves when onFinish completes
         let resolveOnFinish: () => void;
@@ -327,7 +344,7 @@ function requestHandler(request: Request) {
 
         // Get the inner stream from the AI result
         const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
-          originalMessages: dedupedMessages as FormSurfUIMessage[],
+          originalMessages: mergeResult.messages as FormSurfUIMessage[],
           sendFinish: false,
           onFinish: async ({ messages: completedMessages }) => {
             try {
@@ -343,13 +360,10 @@ function requestHandler(request: Request) {
                 return;
               }
 
-              // Deduplicate tool calls before persisting (prevents future corruption)
-              const cleanNewMessages = deduplicateToolCallParts(newMessages);
-
               // Validate AI responses for compromise patterns before persisting
               // This prevents successful jailbreaks from poisoning conversation history
               // Use hasInjectionPattern for lightweight output validation
-              for (const msg of cleanNewMessages) {
+              for (const msg of newMessages) {
                 if (msg.role === "assistant") {
                   for (const part of msg.parts) {
                     if (part.type === "text") {
@@ -373,7 +387,7 @@ function requestHandler(request: Request) {
 
               // Persist the new messages
               const persistEffect = conversationService
-                .appendMessages(conversationId, cleanNewMessages)
+                .appendMessages(conversationId, newMessages)
                 .pipe(
                   Effect.tap(() =>
                     Effect.logInfo("Messages persisted after streaming", {
