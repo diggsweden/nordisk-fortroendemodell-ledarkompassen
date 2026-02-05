@@ -19,7 +19,11 @@
 import type { UIMessage } from "ai";
 import { Effect } from "effect";
 
+import { validateMessageContent } from "@/lib/ai/guardrails";
+import { StoredConversationSchema } from "@/lib/schemas/conversation";
+
 import {
+  GuardrailError,
   NotFoundError,
   StateConflictError,
   type StorageError,
@@ -75,6 +79,88 @@ export type LoadOrCreateResult = {
 };
 
 // =============================================================================
+// Validation Utilities
+// =============================================================================
+
+/**
+ * Extract text content from a message for validation.
+ */
+function getMessageText(message: UIMessage): string {
+  return message.parts
+    .filter(
+      (part): part is { type: "text"; text: string } => part.type === "text",
+    )
+    .map((part) => part.text)
+    .join(" ");
+}
+
+/**
+ * Parse stored conversation JSON with schema validation only.
+ * Use this for mutation operations where we're about to modify data anyway.
+ */
+function parseConversationSchema(
+  jsonString: string,
+): Effect.Effect<StoredConversation, GuardrailError> {
+  return Effect.gen(function* () {
+    const parseResult = StoredConversationSchema.safeParse(
+      JSON.parse(jsonString),
+    );
+
+    if (!parseResult.success) {
+      console.warn(
+        "[ConversationService] Schema validation failed:",
+        parseResult.error.issues,
+      );
+      return yield* new GuardrailError({
+        type: "storage",
+        message: `Stored conversation failed schema validation: ${parseResult.error.issues[0]?.message ?? "unknown error"}`,
+      });
+    }
+
+    return parseResult.data as StoredConversation;
+  });
+}
+
+/**
+ * Parse and validate stored conversation JSON.
+ * Returns Effect that fails with GuardrailError if:
+ * - JSON fails Zod schema validation
+ * - Any user message contains injection patterns
+ *
+ * Use this for read operations where messages will be sent to the AI.
+ */
+function parseAndValidateConversation(
+  jsonString: string,
+): Effect.Effect<StoredConversation, GuardrailError> {
+  return Effect.gen(function* () {
+    const conversation = yield* parseConversationSchema(jsonString);
+
+    // Re-validate user messages for injection patterns
+    // This defends against storage poisoning attacks
+    for (const message of conversation.messages) {
+      if (message.role === "user") {
+        const text = getMessageText(message);
+        if (!validateMessageContent(text)) {
+          console.warn(
+            "[ConversationService] Poisoned message detected in storage:",
+            {
+              conversationId: conversation.conversationId,
+              messageId: message.id,
+            },
+          );
+          return yield* new GuardrailError({
+            type: "storage",
+            message: "Stored conversation contains poisoned user message",
+          });
+        }
+      }
+    }
+
+    return conversation;
+  });
+}
+
+// =============================================================================
 // Hash Utilities
 // =============================================================================
 
@@ -117,7 +203,10 @@ const makeService = (storage: StorageBackendService) => ({
     conversationId: string | undefined,
     formId: string,
     clientStateHash?: string,
-  ): Effect.Effect<LoadOrCreateResult, StorageError | StateConflictError> =>
+  ): Effect.Effect<
+    LoadOrCreateResult,
+    StorageError | StateConflictError | GuardrailError
+  > =>
     Effect.gen(function* () {
       // If no conversation ID, create new
       if (!conversationId) {
@@ -179,7 +268,8 @@ const makeService = (storage: StorageBackendService) => ({
         return { conversation, isNew: true };
       }
 
-      const conversation = JSON.parse(result) as StoredConversation;
+      // Parse and validate stored conversation (schema + injection re-validation)
+      const conversation = yield* parseAndValidateConversation(result);
 
       // Validate state hash if provided
       if (clientStateHash && clientStateHash !== conversation.stateHash) {
@@ -218,7 +308,7 @@ const makeService = (storage: StorageBackendService) => ({
     conversationId: string,
     newMessages: UIMessage[],
     lastCitationIndex?: number,
-  ): Effect.Effect<string, StorageError | NotFoundError> =>
+  ): Effect.Effect<string, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -230,7 +320,7 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = JSON.parse(result) as StoredConversation;
+      const conversation = yield* parseConversationSchema(result);
 
       // Append new messages
       conversation.messages = [...conversation.messages, ...newMessages];
@@ -271,7 +361,10 @@ const makeService = (storage: StorageBackendService) => ({
    */
   get: (
     conversationId: string,
-  ): Effect.Effect<StoredConversation, StorageError | NotFoundError> =>
+  ): Effect.Effect<
+    StoredConversation,
+    StorageError | NotFoundError | GuardrailError
+  > =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -283,7 +376,8 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      return JSON.parse(result) as StoredConversation;
+      // Use full validation for read operations (messages may be sent to AI)
+      return yield* parseAndValidateConversation(result);
     }),
 
   /**
@@ -296,7 +390,10 @@ const makeService = (storage: StorageBackendService) => ({
   validateStateHash: (
     conversationId: string,
     clientStateHash: string,
-  ): Effect.Effect<void, StorageError | NotFoundError | StateConflictError> =>
+  ): Effect.Effect<
+    void,
+    StorageError | NotFoundError | StateConflictError | GuardrailError
+  > =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -308,7 +405,8 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = JSON.parse(result) as StoredConversation;
+      // Schema validation only - we're just checking hash, not loading for AI use
+      const conversation = yield* parseConversationSchema(result);
 
       if (clientStateHash !== conversation.stateHash) {
         return yield* new StateConflictError({
@@ -329,7 +427,7 @@ const makeService = (storage: StorageBackendService) => ({
   updateCitationIndex: (
     conversationId: string,
     lastCitationIndex: number,
-  ): Effect.Effect<void, StorageError | NotFoundError> =>
+  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -341,7 +439,7 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = JSON.parse(result) as StoredConversation;
+      const conversation = yield* parseConversationSchema(result);
       conversation.lastCitationIndex = lastCitationIndex;
       conversation.updatedAt = new Date().toISOString();
 
@@ -366,7 +464,7 @@ const makeService = (storage: StorageBackendService) => ({
     conversationId: string,
     messages: UIMessage[],
     lastCitationIndex?: number,
-  ): Effect.Effect<string, StorageError | NotFoundError> =>
+  ): Effect.Effect<string, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -378,7 +476,7 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = JSON.parse(result) as StoredConversation;
+      const conversation = yield* parseConversationSchema(result);
 
       // Replace messages entirely
       conversation.messages = messages;

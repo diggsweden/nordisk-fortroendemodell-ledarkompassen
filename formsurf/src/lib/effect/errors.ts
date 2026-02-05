@@ -44,7 +44,8 @@ export class RateLimitError extends Data.TaggedError("RateLimitError")<{
 
 export class GuardrailError extends Data.TaggedError("GuardrailError")<{
   readonly message: string;
-  readonly type: "input" | "output";
+  /** Type of guardrail violation: input (user message), output (AI response), storage (poisoned stored data) */
+  readonly type: "input" | "output" | "storage";
   readonly content?: string;
 }> {}
 

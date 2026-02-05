@@ -16,6 +16,7 @@ import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
 import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
 import {
+  validateAssistantMessage,
   validateMessageContent,
   validateStringsForInjection,
 } from "@/lib/ai/guardrails";
@@ -301,6 +302,32 @@ function requestHandler(request: Request) {
               // Deduplicate tool calls before persisting (prevents future corruption)
               const cleanNewMessages = deduplicateToolCallParts(newMessages);
 
+              // Validate AI responses for compromise patterns before persisting
+              // This prevents successful jailbreaks from poisoning conversation history
+              for (const msg of cleanNewMessages) {
+                if (msg.role === "assistant") {
+                  for (const part of msg.parts) {
+                    if (part.type === "text") {
+                      const validation = validateAssistantMessage(part.text);
+                      if (!validation.valid) {
+                        // Log the compromise but don't block - response already streamed
+                        // Skip persistence to prevent poisoning future requests
+                        console.warn(
+                          "[chat/onFinish] Compromised AI response detected, skipping persistence:",
+                          {
+                            conversationId,
+                            messageId: msg.id,
+                            patterns: validation.patterns,
+                          },
+                        );
+                        writer.write({ type: "finish" });
+                        return;
+                      }
+                    }
+                  }
+                }
+              }
+
               // Run the persistence effect and get the new hash
               const persistEffect = conversationService
                 .appendMessages(conversationId, cleanNewMessages)
@@ -388,7 +415,9 @@ function requestHandler(request: Request) {
                 error:
                   e.type === "input"
                     ? "Your message could not be processed due to security restrictions"
-                    : "Response blocked due to content policy",
+                    : e.type === "storage"
+                      ? "Conversation data integrity check failed. Please start a new conversation."
+                      : "Response blocked due to content policy",
                 code: "GUARDRAIL_TRIGGERED",
                 type: e.type,
               },
