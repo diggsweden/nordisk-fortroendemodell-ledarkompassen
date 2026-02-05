@@ -1,11 +1,6 @@
 /**
  * Guardrails Service - Content validation with configurable guardrails.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * This service provides parallel execution of configurable guardrails for
  * content moderation. Callers specify which guardrails to run via a string
  * array, and all selected guardrails execute in parallel.
@@ -18,6 +13,7 @@
  * - mistral-violence: Mistral violence detection only
  * - mistral-selfharm: Mistral self-harm detection only
  */
+import "server-only";
 
 import { Mistral } from "@mistralai/mistralai";
 import { Config, Effect, Redacted } from "effect";

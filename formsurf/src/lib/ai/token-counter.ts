@@ -4,9 +4,8 @@
  * Uses a simple heuristic (~4 characters per token) which is reasonably
  * accurate for English text and code. For more precise counting, consider
  * using @dqbd/tiktoken, but the heuristic is sufficient for budgeting.
- *
- * SERVER-SIDE USE ONLY - used in API routes for context management.
  */
+import "server-only";
 
 // =============================================================================
 // Constants

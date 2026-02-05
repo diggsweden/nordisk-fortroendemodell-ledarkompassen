@@ -1,11 +1,6 @@
 /**
  * Conversation storage service for server-side message management.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * This service handles:
  * - Server-side conversation storage in Valkey
  * - Message append operations
@@ -14,6 +9,7 @@
  * The actual storage backend (Valkey or in-memory) is injected via
  * the StorageBackend dependency.
  */
+import "server-only";
 
 import { safeValidateUIMessages, type UIMessage } from "ai";
 import { Effect } from "effect";

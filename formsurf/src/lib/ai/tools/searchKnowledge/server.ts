@@ -4,11 +4,12 @@
  * Allows the AI to search the ChromaDB knowledge base (RAG) for
  * contextual information to help users fill out forms.
  *
- * This is a SERVER-ONLY tool - it has an execute function that runs
- * on the server during AI streaming. No client executor needed.
+ * This tool has an execute function that runs on the server during
+ * AI streaming. No client executor needed.
  *
  * Uses FormKnowledgeService with Effect for error handling and tracing.
  */
+import "server-only";
 
 import type { ModelMessage, ToolResultPart } from "ai";
 import { tool } from "ai";

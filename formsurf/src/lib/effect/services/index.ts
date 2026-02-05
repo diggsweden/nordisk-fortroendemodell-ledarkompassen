@@ -1,11 +1,6 @@
 /**
  * Effect services index - public exports and layer composition.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * This module exports:
  * - FormService: Form loading and prompt building
  * - AIService: AI chat streaming and tool management
@@ -22,6 +17,7 @@
  * - Production (VALKEY_HOST set): ValkeyStorageBackendLayer
  * - Development (no VALKEY_HOST): InMemoryStorageBackendLayer
  */
+import "server-only";
 
 import { Layer } from "effect";
 import { AIService } from "./AIService";

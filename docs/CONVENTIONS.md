@@ -191,6 +191,32 @@ export function AITextInput({ name, ...props }) {
 
 ---
 
+## Server-Only Modules
+
+For modules that must only run on the server, use the `server-only` package instead of comments:
+
+```typescript
+import "server-only";
+
+// Rest of the module...
+```
+
+This causes a **build-time error** if the module is accidentally imported from a client component.
+
+**Do NOT** rely on comments like `// SERVER-SIDE USE ONLY` - they are not enforced.
+
+### When to Use
+
+Add `import "server-only"` to any module that:
+
+- Uses Node.js APIs (`fs`, `path`, `crypto`, etc.)
+- Contains database clients or storage services
+- Imports secrets from environment variables
+- Contains Effect services (`src/lib/effect/`)
+- Contains AI/LLM utilities with API keys
+
+---
+
 ## Effect Error Handling (Server-Side Only)
 
 Use Effect for explicit, typed error handling **on the server only**. No silent failures.

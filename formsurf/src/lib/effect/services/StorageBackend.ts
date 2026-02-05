@@ -1,8 +1,6 @@
 /**
  * Storage backend service interface for key-value operations.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- *
  * This service defines the interface for storage operations.
  * Implementations are provided via layers:
  * - ValkeyStorageBackend: Production (Valkey/Redis)
@@ -10,6 +8,7 @@
  *
  * The actual implementation is selected at layer composition time.
  */
+import "server-only";
 
 import { Context, type Effect } from "effect";
 import type { StorageError } from "../errors";

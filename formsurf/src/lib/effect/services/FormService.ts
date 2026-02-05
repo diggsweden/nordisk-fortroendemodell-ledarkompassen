@@ -1,11 +1,7 @@
 /**
  * Form service for loading and accessing form definitions.
- *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
  */
+import "server-only";
 
 import type { SystemModelMessage } from "ai";
 import { Effect } from "effect";

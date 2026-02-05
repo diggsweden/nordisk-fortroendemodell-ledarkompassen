@@ -1,13 +1,9 @@
 /**
  * Server-side error types for the AI-Assisted Forms application.
  *
- * IMPORTANT: These error types are for SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * All errors are explicitly typed using Effect's TaggedError pattern.
  */
+import "server-only";
 
 import { Data } from "effect";
 

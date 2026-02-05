@@ -1,11 +1,6 @@
 /**
  * AI service for chat streaming.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * Dependencies:
  * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
  * - AIProviderConfig: Provider configuration (provider name)
@@ -21,6 +16,7 @@
  * Configuration errors are handled at the provider layer boundary, not here.
  * Tool filtering is delegated to ToolRegistry.
  */
+import "server-only";
 
 import * as fs from "node:fs/promises";
 import * as path from "node:path";

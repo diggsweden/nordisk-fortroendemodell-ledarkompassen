@@ -1,17 +1,13 @@
 /**
  * Context budget service for managing token limits in AI requests.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * This service handles:
  * - Token estimation for messages and context
  * - Budget allocation across context components
  * - Message truncation when over budget
  * - Preserving recent messages while pruning older ones
  */
+import "server-only";
 
 import type { SystemModelMessage, UIMessage } from "ai";
 import { Effect } from "effect";

@@ -1,10 +1,6 @@
 /**
  * File storage service for handling uploaded files.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Do NOT import in React components or client-side code
- *
  * This service handles:
  * - Saving uploaded files to the filesystem
  * - Generating public URLs for uploaded files
@@ -17,6 +13,7 @@
  * Public URLs are:
  *   {UPLOADS_PUBLIC_PATH}/{conversationId}/{fileId}.{ext}
  */
+import "server-only";
 
 import * as fs from "node:fs/promises";
 import * as path from "node:path";

@@ -1,11 +1,6 @@
 /**
  * Analysis storage service for persisting form analysis results.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- * - Use in API routes (src/app/api/)
- * - Use in Server Actions ('use server')
- * - Do NOT import in React components or client-side code
- *
  * This service handles analysis-specific concerns:
  * - UUID generation for result identifiers
  * - Key prefixing and TTL configuration
@@ -14,6 +9,7 @@
  * The actual storage backend (Valkey or in-memory) is injected via
  * the StorageBackend dependency.
  */
+import "server-only";
 
 import { Effect } from "effect";
 

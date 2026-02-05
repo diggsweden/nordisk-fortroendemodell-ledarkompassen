@@ -1,8 +1,6 @@
 /**
  * Valkey storage backend implementation.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- *
  * Provides a StorageBackend implementation backed by Valkey (Redis-compatible).
  * The client is initialized at layer construction time, failing fast if
  * configuration is missing or connection fails.
@@ -13,6 +11,7 @@
  * - VALKEY_USERNAME: Optional authentication username
  * - VALKEY_PASSWORD: Optional authentication password
  */
+import "server-only";
 
 import { GlideClient, TimeUnit } from "@valkey/valkey-glide";
 import { Config, Effect, Layer } from "effect";

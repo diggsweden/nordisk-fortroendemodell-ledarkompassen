@@ -1,8 +1,6 @@
 /**
  * In-memory storage backend implementation.
  *
- * IMPORTANT: SERVER-SIDE USE ONLY.
- *
  * Provides a StorageBackend implementation using an in-memory Map.
  * Useful for development and testing when Valkey is not available.
  *
@@ -11,6 +9,7 @@
  * - No external dependencies
  * - Data does not persist across restarts
  */
+import "server-only";
 
 import { Effect, Layer } from "effect";
 

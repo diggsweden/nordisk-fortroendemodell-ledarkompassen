@@ -89,7 +89,7 @@ type AIConfiguration = {
 
 // Attached to Zod fields via .register() for rendering configuration
 type FieldMeta = {
-  inputType: "text" | "email" | "password" | "tel" | "url" | "number" | "textarea" 
+  inputType: "text" | "email" | "password" | "tel" | "url" | "number" | "textarea"
            | "select" | "radio" | "checkbox" | "checkbox-group";
   labelKey: string;           // i18n translation key
   descriptionKey?: string;    // Optional description key
@@ -160,6 +160,7 @@ The system manages context at multiple levels:
 - Store AI field state in form-level or provider-level state (causes re-renders)
 - Bypass `useFieldState` hook for input components
 - Use `useState` in `FieldHandlersProvider` (must be ref-based)
+- Use comments like "SERVER-SIDE USE ONLY" to protect server modules — use `import "server-only"` instead (enforced at build time)
 
 ---
 
