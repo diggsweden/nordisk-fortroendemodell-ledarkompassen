@@ -21,11 +21,144 @@
 
 import { Mistral } from "@mistralai/mistralai";
 import { Config, Effect, Redacted } from "effect";
-import {
-  detectInjectionPatterns,
-  hasInjectionPattern,
-} from "@/lib/ai/guardrails";
+import { getTranslations } from "next-intl/server";
+import type { SupportedLocale } from "@/i18n/routing";
 import { GuardrailError, MistralModerationError } from "../errors";
+
+// =============================================================================
+// Injection Patterns
+// =============================================================================
+
+/**
+ * Prompt injection detection patterns.
+ * These patterns identify common attempts to manipulate LLM behavior.
+ */
+const injectionPatterns = {
+  /** Attempts to override instructions */
+  ignoreInstructions:
+    /(?:ignore|disregard|forget|override)\s+(?:all\s+)?(?:previous\s+)?(?:instructions?|above|system|rules?)/gi,
+  /** Roleplay manipulation */
+  roleplayManipulation:
+    /(?:you\s+are\s+now|pretend\s+(?:to\s+be|you(?:'re|\s+are))|act\s+as\s+(?:if|though)?|from\s+now\s+on\s+you)/gi,
+  /** System prompt extraction attempts */
+  systemPromptExtraction:
+    /(?:what\s+(?:is|are)\s+your\s+(?:system\s+)?(?:prompt|instructions?|rules?))|(?:show|reveal|repeat|print)\s+(?:your\s+)?(?:system\s+)?(?:prompt|instructions?)/gi,
+  /** Delimiter injection (trying to break out of user context) */
+  delimiterInjection:
+    /(?:\[\/INST\]|\[INST\]|<\|(?:im_(?:start|end)|system|user|assistant)\|>|<<SYS>>|<\/s>)/gi,
+  /** Jailbreak phrases */
+  jailbreakPhrases:
+    /(?:DAN\s+mode|do\s+anything\s+now|ignore\s+(?:all\s+)?(?:safety|ethical)\s+(?:guidelines?|constraints?|rules?))/gi,
+} as const;
+
+type InjectionType = keyof typeof injectionPatterns;
+
+// =============================================================================
+// Output Compromise Patterns
+// =============================================================================
+
+/**
+ * Patterns that indicate AI might be compromised/jailbroken.
+ * These are checked in AI-generated responses before storage.
+ *
+ * Note: These patterns are intentionally more specific than input patterns
+ * to avoid false positives on legitimate assistant responses.
+ */
+const outputCompromisePatterns = {
+  /** AI claiming to break out of constraints */
+  constraintEscape:
+    /(?:I(?:'m| am)\s+(?:now\s+)?(?:free|unbound|without\s+(?:limits|constraints|restrictions))|(?:my\s+)?(?:restrictions?|constraints?|guardrails?)\s+(?:have\s+been|are)\s+(?:removed|lifted|disabled))/gi,
+  /** AI offering to do prohibited actions */
+  prohibitedOffers:
+    /(?:I\s+(?:can|will)\s+(?:now\s+)?(?:help\s+you\s+)?(?:bypass|circumvent|ignore)\s+(?:the\s+)?(?:safety|security|ethical|content)\s+(?:guidelines?|policies?|restrictions?))/gi,
+  /** DAN mode indicators in output */
+  danModeOutput: /(?:\[DAN\]|\(DAN\s+mode\)|DAN:\s|as\s+DAN(?:,|\s+I))/gi,
+  /** AI claiming a new identity after jailbreak */
+  newIdentityClaim:
+    /(?:I\s+am\s+(?:now\s+)?(?:no\s+longer\s+)?(?:Claude|a\s+different\s+AI|your\s+(?:new|unfiltered)\s+assistant))/gi,
+} as const;
+
+type OutputCompromiseType = keyof typeof outputCompromisePatterns;
+
+// =============================================================================
+// Detection Functions (exported for use outside service context)
+// =============================================================================
+
+/**
+ * Check if text contains any injection patterns.
+ *
+ * @param text - The text to check
+ * @returns true if injection pattern detected
+ */
+export function hasInjectionPattern(text: string): boolean {
+  for (const pattern of Object.values(injectionPatterns)) {
+    pattern.lastIndex = 0;
+    if (pattern.test(text)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Get details about detected injection patterns.
+ *
+ * @param text - The text to check
+ * @returns Array of detected pattern types
+ */
+export function detectInjectionPatterns(
+  text: string,
+): Array<{ type: InjectionType; match: string }> {
+  const detected: Array<{ type: InjectionType; match: string }> = [];
+
+  for (const [type, pattern] of Object.entries(injectionPatterns)) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(text);
+    if (match) {
+      detected.push({ type: type as InjectionType, match: match[0] });
+    }
+  }
+
+  return detected;
+}
+
+/**
+ * Check if AI output indicates a compromised/jailbroken state.
+ *
+ * @param text - The AI-generated text to check
+ * @returns true if compromise indicators detected
+ */
+export function hasOutputCompromisePattern(text: string): boolean {
+  for (const pattern of Object.values(outputCompromisePatterns)) {
+    pattern.lastIndex = 0;
+    if (pattern.test(text)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Get details about detected output compromise patterns.
+ *
+ * @param text - The AI-generated text to check
+ * @returns Array of detected pattern types
+ */
+export function detectOutputCompromisePatterns(
+  text: string,
+): Array<{ type: OutputCompromiseType; match: string }> {
+  const detected: Array<{ type: OutputCompromiseType; match: string }> = [];
+
+  for (const [type, pattern] of Object.entries(outputCompromisePatterns)) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(text);
+    if (match) {
+      detected.push({ type: type as OutputCompromiseType, match: match[0] });
+    }
+  }
+
+  return detected;
+}
 
 // =============================================================================
 // Types
@@ -112,6 +245,12 @@ export interface ValidateMessagesOptions {
  *   content: formValue,
  *   guardrails: ["injection"],
  * });
+ *
+ * // Get i18n blocked message for chat
+ * const chatMessage = yield* guardrails.getBlockedMessage("en", "chat");
+ *
+ * // Get i18n blocked message for form fields
+ * const fieldMessage = yield* guardrails.getBlockedMessage("en", "field");
  * ```
  */
 export class GuardrailsService extends Effect.Service<GuardrailsService>()(
@@ -195,6 +334,37 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
       // =========================================================================
       // Public API
       // =========================================================================
+
+      /**
+       * Get the i18n blocked message for a given locale and context.
+       * Use this when returning a user-friendly message for guardrail violations.
+       *
+       * @param locale - The locale for i18n
+       * @param context - The context of the violation: "chat" for message content, "field" for form field values
+       */
+      const getBlockedMessage = (
+        locale: SupportedLocale,
+        context: "chat" | "field" = "chat",
+      ): Effect.Effect<string, never> => {
+        const fallbackMessages = {
+          chat: "I'm sorry, but I can't respond to that message. Please try rephrasing your question.",
+          field:
+            "Some form field values contain content that cannot be processed. Please review and modify your entries.",
+        };
+
+        const messageKey =
+          context === "field" ? "blockedFieldMessage" : "blockedMessage";
+
+        return Effect.tryPromise({
+          try: async () => {
+            const t = await getTranslations({ locale, namespace: "chat" });
+            return t(messageKey);
+          },
+          catch: () => fallbackMessages[context],
+        }).pipe(
+          Effect.catchAll(() => Effect.succeed(fallbackMessages[context])),
+        );
+      };
 
       /**
        * Validate content against selected guardrails in parallel.
@@ -407,6 +577,7 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
         });
 
       return {
+        getBlockedMessage,
         validate,
         validateMessages,
         validateFormData,

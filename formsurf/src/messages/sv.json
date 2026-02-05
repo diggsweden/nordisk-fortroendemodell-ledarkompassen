@@ -19,6 +19,7 @@
   },
   "chat": {
     "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga så hjälper jag dig gärna med ditt formulär.",
+    "blockedFieldMessage": "Vissa fältvärden innehåller innehåll som inte kan bearbetas. Vänligen granska och ändra dina uppgifter innan du fortsätter.",
     "title": "AI-assistent",
     "closeLabel": "Stäng chatt",
     "description": "AI-assistent för att hjälpa dig fylla ut formuläret",

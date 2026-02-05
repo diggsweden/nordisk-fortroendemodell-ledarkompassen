@@ -19,6 +19,7 @@
   },
   "chat": {
     "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeesi kanssa.",
+    "blockedFieldMessage": "Jotkin lomakekentät sisältävät sisältöä, jota ei voida käsitellä. Tarkista ja muokkaa syötteitäsi ennen jatkamista.",
     "title": "Tekoälyavustaja",
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua täyttämään lomakkeen",
