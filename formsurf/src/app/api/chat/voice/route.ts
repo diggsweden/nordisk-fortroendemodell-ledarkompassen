@@ -395,32 +395,34 @@ function requestHandler(request: Request) {
 
     // Load or create conversation for server-side state management
     const conversationService = yield* ConversationService;
-    const { conversation, isNew } = yield* conversationService
-      .loadOrCreate(body.id, body.formId)
-      .pipe(
-        Effect.withSpan("voice.loadConversation"),
-        // Fall back to stateless mode if storage unavailable
-        Effect.catchTag("StorageError", (e: StorageError) =>
-          Effect.logWarning("Storage unavailable, using stateless mode", {
-            error: e.message,
-          }).pipe(
-            Effect.as({
-              conversation: {
-                conversationId: crypto.randomUUID(),
-                formId: body.formId,
-                messages: [],
-                lastCitationIndex: -1,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              },
-              isNew: true,
-            }),
-          ),
+    const {
+      id: conversationId,
+      conversation,
+      isNew,
+    } = yield* conversationService.loadOrCreate(body.id, body.formId).pipe(
+      Effect.withSpan("voice.loadConversation"),
+      // Fall back to stateless mode if storage unavailable
+      Effect.catchTag("StorageError", (e: StorageError) =>
+        Effect.logWarning("Storage unavailable, using stateless mode", {
+          error: e.message,
+        }).pipe(
+          Effect.as({
+            id: crypto.randomUUID(),
+            conversation: {
+              formId: body.formId,
+              messages: [],
+              lastCitationIndex: -1,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            },
+            isNew: true,
+          }),
         ),
-      );
+      ),
+    );
 
     yield* Effect.logDebug("Conversation loaded", {
-      conversationId: conversation.conversationId,
+      conversationId,
       isNew,
       storedMessageCount: conversation.messages.length,
     });
@@ -469,11 +471,11 @@ function requestHandler(request: Request) {
 
       // Persist truncated messages to storage so next request uses trimmed history
       yield* conversationService
-        .replaceMessages(conversation.conversationId, budgetResult.messages)
+        .replaceMessages(conversationId, budgetResult.messages)
         .pipe(
           Effect.tap(() =>
             Effect.logDebug("Truncated messages persisted", {
-              conversationId: conversation.conversationId,
+              conversationId,
               messageCount: budgetResult.messages.length,
             }),
           ),
@@ -481,7 +483,7 @@ function requestHandler(request: Request) {
           Effect.catchAll((e) =>
             Effect.logWarning("Failed to persist truncated messages", {
               error: String(e),
-              conversationId: conversation.conversationId,
+              conversationId,
             }),
           ),
         );
@@ -533,8 +535,7 @@ function requestHandler(request: Request) {
       args: Record<string, unknown>;
     }> = [];
 
-    // Track conversation ID for persistence in onFinish callback
-    const conversationId = conversation.conversationId;
+    // conversationId is already available from loadOrCreate result above
 
     // Create voice-optimized stream with message persistence
     const voiceStream = createVoiceStream(

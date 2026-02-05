@@ -42,8 +42,7 @@ import { FieldStateSchema } from "@/lib/schemas/field-state";
  */
 function createBlockedStreamResponse(
   blockedMessage: string,
-  conversationId?: string,
-  stateHash?: string,
+  conversationId: string,
 ): Response {
   const messageId = generateId();
   const stream = createUIMessageStream({
@@ -64,8 +63,7 @@ function createBlockedStreamResponse(
         type: "data-state-update",
         transient: true,
         data: {
-          conversationId: conversationId ?? "",
-          stateHash: stateHash ?? "",
+          conversationId,
         },
       });
       // Signal stream completion - required for client to stop waiting
@@ -185,11 +183,7 @@ function requestHandler(request: Request) {
                   guardrails.getBlockedMessage(body.locale, "chat"),
                 ),
                 Effect.map((message) =>
-                  createBlockedStreamResponse(
-                    message,
-                    body.conversationId,
-                    body.stateHash,
-                  ),
+                  createBlockedStreamResponse(message, body.id),
                 ),
                 Effect.flatMap((response) => Effect.die(response)),
               ),
@@ -212,11 +206,7 @@ function requestHandler(request: Request) {
             guardrails.getBlockedMessage(body.locale, "field"),
           ),
           Effect.map((message) =>
-            createBlockedStreamResponse(
-              message,
-              body.conversationId,
-              body.stateHash,
-            ),
+            createBlockedStreamResponse(message, body.id),
           ),
           Effect.flatMap((response) => Effect.die(response)),
         ),
@@ -226,12 +216,16 @@ function requestHandler(request: Request) {
     // Load or create conversation for server-side state management
     // Storage errors will propagate and fail the request (no fallback)
     const conversationService = yield* ConversationService;
-    const { conversation, isNew } = yield* conversationService
+    const {
+      id: conversationId,
+      conversation,
+      isNew,
+    } = yield* conversationService
       .loadOrCreate(body.id, body.formId)
       .pipe(Effect.withSpan("chat.loadConversation"));
 
     yield* Effect.logDebug("Conversation loaded", {
-      conversationId: conversation.conversationId,
+      conversationId,
       isNew,
       storedMessageCount: conversation.messages.length,
     });
@@ -269,11 +263,11 @@ function requestHandler(request: Request) {
 
       // Persist truncated messages to storage so next request uses trimmed history
       yield* conversationService
-        .replaceMessages(conversation.conversationId, budgetResult.messages)
+        .replaceMessages(conversationId, budgetResult.messages)
         .pipe(
           Effect.tap(() =>
             Effect.logDebug("Truncated messages persisted", {
-              conversationId: conversation.conversationId,
+              conversationId,
               messageCount: budgetResult.messages.length,
             }),
           ),
@@ -281,7 +275,7 @@ function requestHandler(request: Request) {
           Effect.catchAll((e) =>
             Effect.logWarning("Failed to persist truncated messages", {
               error: String(e),
-              conversationId: conversation.conversationId,
+              conversationId,
             }),
           ),
         );
@@ -317,8 +311,7 @@ function requestHandler(request: Request) {
       })
       .pipe(Effect.withSpan("chat.streamAI"));
 
-    // Track conversation ID for persistence in onFinish callback
-    const conversationId = conversation.conversationId;
+    // conversationId is already available from loadOrCreate result above
 
     // Create stream that wraps the AI response
     const stream = createUIMessageStream<FormSurfUIMessage>({
