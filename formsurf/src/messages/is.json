@@ -19,6 +19,7 @@
   },
   "chat": {
     "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",
+    "blockedFieldMessage": "Sum eyðublaðsreitir innihalda efni sem ekki er hægt að vinna úr. Vinsamlegast yfirfarðu og breyttu færslunum þínum áður en þú heldur áfram.",
     "title": "Gervigreindaraðstoð",
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",

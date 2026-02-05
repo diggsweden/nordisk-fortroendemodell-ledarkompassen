@@ -11,13 +11,13 @@ import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
 import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
-import { validateStringsForInjection } from "@/lib/ai/guardrails";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { GuardrailError, SchemaError } from "@/lib/effect/errors";
+import { SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
+import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { getSchemaFieldMeta } from "@/lib/schemas";
 
 export type FormSubmitResult = {
@@ -109,14 +109,22 @@ export async function submitForm(
     };
   }
 
-  // Check for injection patterns in validated data
-  const injectionCheck = validateStringsForInjection(
-    result.data as Record<string, unknown>,
+  // Check for injection patterns in validated data using GuardrailsService
+  const guardrailProgram = Effect.gen(function* () {
+    const guardrails = yield* GuardrailsService;
+    yield* guardrails.validateFormData(result.data as Record<string, unknown>);
+  }).pipe(
+    Effect.catchTag("GuardrailError", (e) =>
+      Effect.succeed({ valid: false as const, message: e.message }),
+    ),
+    Effect.map(() => ({ valid: true as const })),
   );
+
+  const injectionCheck = await appRuntime.runPromise(guardrailProgram);
   if (!injectionCheck.valid) {
     return {
       success: false,
-      errors: { [injectionCheck.field]: ["Invalid content detected"] },
+      errors: { _form: ["Invalid content detected"] },
       message: "Security validation failed",
     };
   }
@@ -223,14 +231,10 @@ const analyzeFormProgram = (
     );
 
     // Run injection guardrails on validated data
-    const validation = validateStringsForInjection(data);
-    if (!validation.valid) {
-      return yield* new GuardrailError({
-        type: "input",
-        guardrail: "injection",
-        message: `Field "${validation.field}" contains prohibited content`,
-      });
-    }
+    const guardrails = yield* GuardrailsService;
+    yield* guardrails
+      .validateFormData(data)
+      .pipe(Effect.withSpan("analysis.validateInjection"));
 
     // Build prompt with translated field labels
     const prompt = yield* FormService.buildAnalysisPrompt(

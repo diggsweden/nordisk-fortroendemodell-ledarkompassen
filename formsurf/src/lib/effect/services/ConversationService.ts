@@ -19,15 +19,14 @@
 import type { UIMessage } from "ai";
 import { Effect } from "effect";
 
-import { hasInjectionPattern } from "@/lib/ai/guardrails";
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
-
 import {
   GuardrailError,
   NotFoundError,
   StateConflictError,
   type StorageError,
 } from "../errors";
+import { hasInjectionPattern } from "./GuardrailsService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
 
 // =============================================================================

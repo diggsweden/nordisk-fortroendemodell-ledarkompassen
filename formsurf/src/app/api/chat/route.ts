@@ -12,12 +12,10 @@ import {
   type UIMessage,
 } from "ai";
 import { Effect, Tracer } from "effect";
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
-import { routing, type SupportedLocale } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
-import { hasInjectionPattern } from "@/lib/ai/guardrails";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
@@ -33,20 +31,20 @@ import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
-import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import {
+  GuardrailsService,
+  hasInjectionPattern,
+} from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
 
 /**
- * Creates a streamed assistant response with the guardrail blocked message.
- * Uses next-intl's getTranslations for proper server-side i18n in Route Handlers.
+ * Creates a streamed assistant response with a blocked message.
+ * Pure stream creation function - i18n message is obtained from GuardrailsService.
  */
-async function createGuardrailBlockedResponse(
-  locale: SupportedLocale,
+function createBlockedStreamResponse(
+  blockedMessage: string,
   conversationId?: string,
-): Promise<Response> {
-  const t = await getTranslations({ locale, namespace: "chat" });
-  const blockedMessage = t("blockedMessage");
-
+): Response {
   const messageId = generateId();
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
@@ -159,12 +157,10 @@ function requestHandler(request: Request) {
                 message: e.message,
               }).pipe(
                 Effect.flatMap(() =>
-                  Effect.tryPromise(() =>
-                    createGuardrailBlockedResponse(
-                      body.locale,
-                      body.conversationId,
-                    ),
-                  ),
+                  guardrails.getBlockedMessage(body.locale, "chat"),
+                ),
+                Effect.map((message) =>
+                  createBlockedStreamResponse(message, body.conversationId),
                 ),
                 Effect.flatMap((response) => Effect.die(response)),
               ),
@@ -184,9 +180,10 @@ function requestHandler(request: Request) {
           message: e.message,
         }).pipe(
           Effect.flatMap(() =>
-            Effect.tryPromise(() =>
-              createGuardrailBlockedResponse(body.locale, body.conversationId),
-            ),
+            guardrails.getBlockedMessage(body.locale, "field"),
+          ),
+          Effect.map((message) =>
+            createBlockedStreamResponse(message, body.conversationId),
           ),
           Effect.flatMap((response) => Effect.die(response)),
         ),
