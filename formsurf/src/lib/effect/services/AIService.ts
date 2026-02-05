@@ -190,7 +190,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               tools: allTools,
               activeTools: [...(params.activeTools ?? []), "submitAnalysis"],
               // Stop when submitAnalysis is called - that's our final output
-              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(5)],
+              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
               experimental_context: params.context,
               prompt: params.prompt,
               system:
@@ -317,4 +317,4 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }),
     };
   }),
-}) {}
+}) { }
