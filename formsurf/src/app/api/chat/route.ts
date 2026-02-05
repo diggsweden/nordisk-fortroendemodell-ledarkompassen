@@ -44,10 +44,14 @@ import { FieldStateSchema } from "@/lib/schemas/field-state";
 function createBlockedStreamResponse(
   blockedMessage: string,
   conversationId?: string,
+  stateHash?: string,
 ): Response {
   const messageId = generateId();
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
+      // Message start - required to indicate beginning of a new assistant message
+      writer.write({ type: "start", messageId });
+      // Text content
       writer.write({ type: "text-start", id: messageId });
       writer.write({
         type: "text-delta",
@@ -55,6 +59,18 @@ function createBlockedStreamResponse(
         delta: blockedMessage,
       });
       writer.write({ type: "text-end", id: messageId });
+      // Send state update - CRITICAL: client blocks further sends until this is received
+      // For blocked messages, we preserve the existing state (don't persist the blocked attempt)
+      writer.write({
+        type: "data-state-update",
+        transient: true,
+        data: {
+          conversationId: conversationId ?? "",
+          stateHash: stateHash ?? "",
+        },
+      });
+      // Signal stream completion - required for client to stop waiting
+      writer.write({ type: "finish" });
     },
   });
 
@@ -160,7 +176,11 @@ function requestHandler(request: Request) {
                   guardrails.getBlockedMessage(body.locale, "chat"),
                 ),
                 Effect.map((message) =>
-                  createBlockedStreamResponse(message, body.conversationId),
+                  createBlockedStreamResponse(
+                    message,
+                    body.conversationId,
+                    body.stateHash,
+                  ),
                 ),
                 Effect.flatMap((response) => Effect.die(response)),
               ),
@@ -183,7 +203,11 @@ function requestHandler(request: Request) {
             guardrails.getBlockedMessage(body.locale, "field"),
           ),
           Effect.map((message) =>
-            createBlockedStreamResponse(message, body.conversationId),
+            createBlockedStreamResponse(
+              message,
+              body.conversationId,
+              body.stateHash,
+            ),
           ),
           Effect.flatMap((response) => Effect.die(response)),
         ),
