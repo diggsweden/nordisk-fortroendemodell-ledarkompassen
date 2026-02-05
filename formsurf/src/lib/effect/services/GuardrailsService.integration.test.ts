@@ -196,7 +196,7 @@ describeIf("GuardrailsService integration tests", () => {
         program.pipe(Effect.provide(GuardrailsService.Default)),
       );
 
-      const duration = Date.now() - start;
+      const _duration = Date.now() - start;
 
       expect(Exit.isFailure(exit)).toBe(true);
       // Injection check is local and should be fast

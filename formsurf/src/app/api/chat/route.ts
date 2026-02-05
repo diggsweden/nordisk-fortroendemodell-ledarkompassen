@@ -20,9 +20,11 @@ import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
+  type GuardrailError,
   type MistralModerationError,
   type NotFoundError,
   SchemaError,
+  type StorageError,
   ValidationError,
 } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
@@ -472,6 +474,35 @@ function requestHandler(request: Request) {
           Effect.as(
             Response.json(
               { error: e.message, issues: e.issues },
+              { status: 400 },
+            ),
+          ),
+        ),
+      StorageError: (e: StorageError) =>
+        Effect.logError("Storage service error", {
+          operation: e.operation,
+          key: e.key,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: "Storage service unavailable", code: "STORAGE_ERROR" },
+              { status: 503 },
+            ),
+          ),
+        ),
+      GuardrailError: (e: GuardrailError) =>
+        Effect.logError("Guardrail error", {
+          type: e.type,
+          guardrail: e.guardrail,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              {
+                error: "Request blocked by safety guardrail",
+                code: "GUARDRAIL_ERROR",
+              },
               { status: 400 },
             ),
           ),

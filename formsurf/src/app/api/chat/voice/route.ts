@@ -17,6 +17,7 @@ import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
 import {
   AIError,
+  type GuardrailError,
   type NotFoundError,
   SchemaError,
   type StorageError,
@@ -399,27 +400,9 @@ function requestHandler(request: Request) {
       id: conversationId,
       conversation,
       isNew,
-    } = yield* conversationService.loadOrCreate(body.id, body.formId).pipe(
-      Effect.withSpan("voice.loadConversation"),
-      // Fall back to stateless mode if storage unavailable
-      Effect.catchTag("StorageError", (e: StorageError) =>
-        Effect.logWarning("Storage unavailable, using stateless mode", {
-          error: e.message,
-        }).pipe(
-          Effect.as({
-            id: crypto.randomUUID(),
-            conversation: {
-              formId: body.formId,
-              messages: [],
-              lastCitationIndex: -1,
-              createdAt: new Date().toISOString(),
-              updatedAt: new Date().toISOString(),
-            },
-            isNew: true,
-          }),
-        ),
-      ),
-    );
+    } = yield* conversationService
+      .loadOrCreate(body.id, body.formId)
+      .pipe(Effect.withSpan("voice.loadConversation"));
 
     yield* Effect.logDebug("Conversation loaded", {
       conversationId,
@@ -670,6 +653,35 @@ function requestHandler(request: Request) {
           Effect.as(
             Response.json(
               { error: e.message, issues: e.issues },
+              { status: 400 },
+            ),
+          ),
+        ),
+      StorageError: (e: StorageError) =>
+        Effect.logError("Storage service error", {
+          operation: e.operation,
+          key: e.key,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: "Storage service unavailable", code: "STORAGE_ERROR" },
+              { status: 503 },
+            ),
+          ),
+        ),
+      GuardrailError: (e: GuardrailError) =>
+        Effect.logError("Guardrail error", {
+          type: e.type,
+          guardrail: e.guardrail,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              {
+                error: "Request blocked by safety guardrail",
+                code: "GUARDRAIL_ERROR",
+              },
               { status: 400 },
             ),
           ),

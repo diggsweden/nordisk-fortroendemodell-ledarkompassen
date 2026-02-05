@@ -310,8 +310,8 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               prompt: params.prompt,
               system:
                 params.systemPrompt +
-                (params.context?.["locale"]
-                  ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context["locale"])}. All text, headings, and content must be in ${getLanguageName(params.context["locale"])}. Do not use any other language.`
+                (params.context?.locale
+                  ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
                   : "\n\nWrite the analysis in the same language the user is using."),
               temperature: params.temperature ?? 0.3,
               maxOutputTokens: params.maxTokens,
