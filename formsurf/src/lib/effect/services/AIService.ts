@@ -31,6 +31,7 @@ import {
   tool,
 } from "ai";
 import { Effect } from "effect";
+import { getLanguageName } from "@/i18n/routing";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
@@ -192,13 +193,17 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(5)],
               experimental_context: params.context,
               prompt: params.prompt,
-              system: params.systemPrompt,
+              system:
+                params.systemPrompt +
+                (params.context?.["locale"]
+                  ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context["locale"])}. All text, headings, and content must be in ${getLanguageName(params.context["locale"])}. Do not use any other language.`
+                  : "\n\nWrite the analysis in the same language the user is using."),
               temperature: params.temperature ?? 0.3,
               maxOutputTokens: params.maxTokens,
               // Disable parallel tool calls to ensure sequential citation indexing
               // Each searchKnowledge call needs to see previous results to assign unique indexes
               providerOptions: {
-                mistral: { parallelToolCalls: false },
+                mistral: { parallelToolCalls: false, structuredOutputs: true },
                 openai: { parallelToolCalls: false },
               },
               // Limit searchKnowledge calls and force submitAnalysis after max searches

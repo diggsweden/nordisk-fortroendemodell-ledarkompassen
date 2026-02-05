@@ -6,6 +6,20 @@ import { defineRouting } from "next-intl/routing";
  */
 export const locales = ["en", "sv", "da", "no", "is", "fi"] as const;
 
+/** Maps ISO locale codes to full language names */
+const LOCALE_TO_LANGUAGE: Record<string, string> = {
+  en: "English",
+  sv: "Swedish",
+  da: "Danish",
+  no: "Norwegian",
+  is: "Icelandic",
+  fi: "Finnish",
+};
+
+/** Gets the full language name from a locale code */
+export const getLanguageName = (locale: string): string =>
+  LOCALE_TO_LANGUAGE[locale] ?? locale;
+
 /**
  * Union type of all supported locales.
  */
