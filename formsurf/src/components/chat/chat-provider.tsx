@@ -209,8 +209,6 @@ export function ChatProvider({
     [resumeStream, getFieldState, formId, locale],
   );
 
-  console.log(chat.messages, "messages");
-
   const value: ChatContextValue = {
     ...chat,
     status,

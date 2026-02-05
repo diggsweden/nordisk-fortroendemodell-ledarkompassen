@@ -2,6 +2,7 @@
   "name": "formsurf",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,7 +20,7 @@
     "chroma:up": "docker compose -f ../docker-compose.yml up chroma -d",
     "chroma:down": "docker compose -f ../docker-compose.yml down",
     "chroma:logs": "docker compose -f ../docker-compose.yml logs -f chroma",
-    "ingest": "tsx scripts/ingest-knowledge.ts",
+    "ingest": "tsx --import ./scripts/cli-loader.mjs scripts/ingest-knowledge.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

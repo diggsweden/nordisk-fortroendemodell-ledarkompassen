@@ -2,6 +2,9 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+// Stub server-only (no-op outside Next.js server context)
+vi.mock("server-only", () => ({}));
+
 // Cleanup after each test
 afterEach(() => {
   cleanup();
