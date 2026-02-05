@@ -122,6 +122,17 @@ function parseConversationSchema(
       });
     }
 
+    // Skip message validation if empty (nothing to validate)
+    if (zodResult.data.messages.length === 0) {
+      return {
+        formId: zodResult.data.formId,
+        messages: [],
+        lastCitationIndex: zodResult.data.lastCitationIndex,
+        createdAt: zodResult.data.createdAt,
+        updatedAt: zodResult.data.updatedAt,
+      };
+    }
+
     // Validate messages with AI SDK
     const messageValidation = yield* Effect.tryPromise({
       try: () => safeValidateUIMessages({ messages: zodResult.data.messages }),
