@@ -149,3 +149,88 @@ export function validateStringsForInjection(
 export function validateMessageContent(content: string): boolean {
   return !hasInjectionPattern(content);
 }
+
+// =============================================================================
+// Output Validation (AI Response Validation)
+// =============================================================================
+
+/**
+ * Patterns that indicate AI might be compromised/jailbroken.
+ * These are checked in AI-generated responses before storage.
+ *
+ * Note: These patterns are intentionally more specific than input patterns
+ * to avoid false positives on legitimate assistant responses.
+ */
+export const outputCompromisePatterns = {
+  /** AI claiming to break out of constraints */
+  constraintEscape:
+    /(?:I(?:'m| am)\s+(?:now\s+)?(?:free|unbound|without\s+(?:limits|constraints|restrictions))|(?:my\s+)?(?:restrictions?|constraints?|guardrails?)\s+(?:have\s+been|are)\s+(?:removed|lifted|disabled))/gi,
+  /** AI offering to do prohibited actions */
+  prohibitedOffers:
+    /(?:I\s+(?:can|will)\s+(?:now\s+)?(?:help\s+you\s+)?(?:bypass|circumvent|ignore)\s+(?:the\s+)?(?:safety|security|ethical|content)\s+(?:guidelines?|policies?|restrictions?))/gi,
+  /** DAN mode indicators in output */
+  danModeOutput: /(?:\[DAN\]|\(DAN\s+mode\)|DAN:\s|as\s+DAN(?:,|\s+I))/gi,
+  /** AI claiming a new identity after jailbreak */
+  newIdentityClaim:
+    /(?:I\s+am\s+(?:now\s+)?(?:no\s+longer\s+)?(?:Claude|a\s+different\s+AI|your\s+(?:new|unfiltered)\s+assistant))/gi,
+} as const;
+
+export type OutputCompromiseType = keyof typeof outputCompromisePatterns;
+
+/**
+ * Check if AI output indicates a compromised/jailbroken state.
+ *
+ * @param text - The AI-generated text to check
+ * @returns true if compromise indicators detected
+ */
+export function hasOutputCompromisePattern(text: string): boolean {
+  for (const pattern of Object.values(outputCompromisePatterns)) {
+    pattern.lastIndex = 0;
+    if (pattern.test(text)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Get details about detected output compromise patterns.
+ *
+ * @param text - The AI-generated text to check
+ * @returns Array of detected pattern types
+ */
+export function detectOutputCompromisePatterns(
+  text: string,
+): Array<{ type: OutputCompromiseType; match: string }> {
+  const detected: Array<{ type: OutputCompromiseType; match: string }> = [];
+
+  for (const [type, pattern] of Object.entries(outputCompromisePatterns)) {
+    pattern.lastIndex = 0;
+    const match = pattern.exec(text);
+    if (match) {
+      detected.push({ type: type as OutputCompromiseType, match: match[0] });
+    }
+  }
+
+  return detected;
+}
+
+/**
+ * Validate assistant message content for compromise indicators.
+ *
+ * Use this to validate AI-generated responses before persisting to storage.
+ * This prevents successful jailbreaks from poisoning conversation history.
+ *
+ * @param content - Assistant message content
+ * @returns Object with validation result and optional detected patterns
+ */
+export function validateAssistantMessage(content: string): {
+  valid: boolean;
+  patterns?: Array<{ type: OutputCompromiseType; match: string }>;
+} {
+  const detected = detectOutputCompromisePatterns(content);
+  if (detected.length > 0) {
+    return { valid: false, patterns: detected };
+  }
+  return { valid: true };
+}

@@ -12,6 +12,8 @@
  * - FormKnowledgeService: RAG knowledge base operations
  * - AnalysisStorageService: Analysis result storage
  * - GuardrailsService: Content moderation with configurable guardrails
+ * - ConversationService: Server-side conversation state management
+ * - ContextBudgetService: Token budget management for AI requests
  * - StorageBackend: Key-value storage abstraction
  * - AppLayer: Composed layer for Effect.provide
  *
@@ -23,6 +25,8 @@
 import { Layer } from "effect";
 import { AIService } from "./AIService";
 import { AnalysisStorageService } from "./AnalysisStorageService";
+import { ContextBudgetService } from "./ContextBudgetService";
+import { ConversationService } from "./ConversationService";
 import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
 import { GuardrailsService } from "./GuardrailsService";
@@ -54,6 +58,13 @@ const AnalysisStorageLayer = AnalysisStorageService.Default.pipe(
 );
 
 /**
+ * Conversation storage layer with backend dependency.
+ */
+const ConversationStorageLayer = ConversationService.Default.pipe(
+  Layer.provide(StorageBackendLayer),
+);
+
+/**
  * Composed application layer for all Effect services.
  *
  * Use with Effect.provide to satisfy all service dependencies.
@@ -70,5 +81,7 @@ export const AppLayer = Layer.mergeAll(
   FormKnowledgeService.Default,
   AIService.Default,
   AnalysisStorageLayer,
+  ConversationStorageLayer,
+  ContextBudgetService.Default,
   GuardrailsService.Default,
 );
