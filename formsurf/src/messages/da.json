@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Afvis forslag"
   },
   "chat": {
+    "blockedMessage": "Beklager, men jeg kan ikke svare på den besked. Prøv at omformulere dit spørgsmål, så hjælper jeg dig gerne med din formular.",
     "title": "AI-assistent",
     "closeLabel": "Luk chat",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",

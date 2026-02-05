@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Avvisa förslag"
   },
   "chat": {
+    "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga så hjälper jag dig gärna med ditt formulär.",
     "title": "AI-assistent",
     "closeLabel": "Stäng chatt",
     "description": "AI-assistent för att hjälpa dig fylla ut formuläret",

@@ -2,3 +2,6 @@
 !.plans/.gitkeep
 
 node_modules
+
+.pnpm
+.pnpm-store

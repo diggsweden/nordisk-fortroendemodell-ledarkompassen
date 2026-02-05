@@ -11,6 +11,7 @@
  * - AIService: AI chat streaming and tool management
  * - FormKnowledgeService: RAG knowledge base operations
  * - AnalysisStorageService: Analysis result storage
+ * - GuardrailsService: Content moderation with configurable guardrails
  * - StorageBackend: Key-value storage abstraction
  * - AppLayer: Composed layer for Effect.provide
  *
@@ -24,6 +25,7 @@ import { AIService } from "./AIService";
 import { AnalysisStorageService } from "./AnalysisStorageService";
 import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
+import { GuardrailsService } from "./GuardrailsService";
 import { InMemoryStorageBackendLayer } from "./InMemoryStorageBackend";
 import { ValkeyStorageBackendLayer } from "./ValkeyStorageBackend";
 
@@ -68,4 +70,5 @@ export const AppLayer = Layer.mergeAll(
   FormKnowledgeService.Default,
   AIService.Default,
   AnalysisStorageLayer,
+  GuardrailsService.Default,
 );

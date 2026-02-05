@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Hylkää ehdotus"
   },
   "chat": {
+    "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeesi kanssa.",
     "title": "Tekoälyavustaja",
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua täyttämään lomakkeen",

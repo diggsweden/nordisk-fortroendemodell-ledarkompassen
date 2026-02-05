@@ -45,7 +45,16 @@ export class RateLimitError extends Data.TaggedError("RateLimitError")<{
 export class GuardrailError extends Data.TaggedError("GuardrailError")<{
   readonly message: string;
   readonly type: "input" | "output";
+  readonly guardrail: string;
+  readonly category?: string;
   readonly content?: string;
+}> {}
+
+export class MistralModerationError extends Data.TaggedError(
+  "MistralModerationError",
+)<{
+  readonly message: string;
+  readonly cause?: unknown;
 }> {}
 
 // =============================================================================
@@ -129,6 +138,7 @@ export type AppError =
   | AIError
   | RateLimitError
   | GuardrailError
+  | MistralModerationError
   | NotFoundError
   | ConfigurationError
   | FormSubmissionError

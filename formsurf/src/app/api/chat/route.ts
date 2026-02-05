@@ -3,19 +3,23 @@
  */
 
 import { trace } from "@opentelemetry/api";
-import { convertToModelMessages, type TextPart, type UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStream,
+  createUIMessageStreamResponse,
+  generateId,
+  type TextPart,
+  type UIMessage,
+} from "ai";
 import { Effect, Tracer } from "effect";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
-import { routing } from "@/i18n/routing";
-import {
-  validateMessageContent,
-  validateStringsForInjection,
-} from "@/lib/ai/guardrails";
+import { routing, type SupportedLocale } from "@/i18n/routing";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
-  GuardrailError,
+  type MistralModerationError,
   type NotFoundError,
   SchemaError,
   ValidationError,
@@ -23,7 +27,34 @@ import {
 import { appRuntime } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
 import { FormService } from "@/lib/effect/services/FormService";
+import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
+
+/**
+ * Creates a streamed assistant response with the guardrail blocked message.
+ * Uses next-intl's getTranslations for proper server-side i18n in Route Handlers.
+ */
+async function createGuardrailBlockedResponse(
+  locale: SupportedLocale,
+): Promise<Response> {
+  const t = await getTranslations({ locale, namespace: "chat" });
+  const blockedMessage = t("blockedMessage");
+
+  const messageId = generateId();
+  const stream = createUIMessageStream({
+    execute: ({ writer }) => {
+      writer.write({ type: "text-start", id: messageId });
+      writer.write({
+        type: "text-delta",
+        id: messageId,
+        delta: blockedMessage,
+      });
+      writer.write({ type: "text-end", id: messageId });
+    },
+  });
+
+  return createUIMessageStreamResponse({ stream });
+}
 
 // For tool approval flows, we accept all messages (more permissive schema)
 const messageSchema = z.object({
@@ -80,31 +111,70 @@ function requestHandler(request: Request) {
       Effect.withSpan("chat.parseRequest"),
     );
 
-    // Validate messages for injection patterns
+    // Get guardrails service
+    const guardrails = yield* GuardrailsService;
+
+    // Extract text content from user messages
+    const userMessageContents: string[] = [];
     for (const message of body.messages) {
       if (message.role === "user") {
-        // Check text content in message parts
         for (const part of message.parts) {
           if (part.type === "text" && typeof part.text === "string") {
-            if (!validateMessageContent((part as TextPart).text)) {
-              return yield* new GuardrailError({
-                type: "input",
-                message: "Message contains prohibited content",
-              });
-            }
+            userMessageContents.push((part as TextPart).text);
           }
         }
       }
     }
 
-    // Validate field state values for injection patterns
-    const fieldStateValidation = validateStringsForInjection(body.fieldState);
-    if (!fieldStateValidation.valid) {
-      return yield* new GuardrailError({
-        type: "input",
-        message: `Field "${fieldStateValidation.field}" contains prohibited content`,
-      });
+    // Validate user messages with configurable guardrails
+    // Handle guardrail errors with locale-aware response
+    if (userMessageContents.length > 0) {
+      yield* guardrails
+        .validate({
+          content: userMessageContents,
+          guardrails: ["injection", "mistral-moderation"],
+          type: "input",
+        })
+        .pipe(
+          Effect.withSpan("chat.validateMessages"),
+          Effect.catchTag("GuardrailError", (e) =>
+            Effect.logWarning("Guardrail triggered", {
+              type: e.type,
+              guardrail: e.guardrail,
+              category: e.category,
+              message: e.message,
+            }).pipe(
+              Effect.flatMap(() =>
+                Effect.tryPromise(() =>
+                  createGuardrailBlockedResponse(body.locale),
+                ),
+              ),
+              // Exit early by returning the response as if it were our final result
+              Effect.flatMap((response) => Effect.die(response)),
+            ),
+          ),
+        );
     }
+
+    // Validate field state values for injection patterns
+    yield* guardrails.validateFormData(body.fieldState).pipe(
+      Effect.withSpan("chat.validateFieldState"),
+      Effect.catchTag("GuardrailError", (e) =>
+        Effect.logWarning("Guardrail triggered", {
+          type: e.type,
+          guardrail: e.guardrail,
+          category: e.category,
+          message: e.message,
+        }).pipe(
+          Effect.flatMap(() =>
+            Effect.tryPromise(() =>
+              createGuardrailBlockedResponse(body.locale),
+            ),
+          ),
+          Effect.flatMap((response) => Effect.die(response)),
+        ),
+      ),
+    );
 
     const form = yield* FormService.getById(body.formId, body.locale).pipe(
       Effect.withSpan("chat.loadForm", { attributes: { formId: body.formId } }),
@@ -159,22 +229,17 @@ function requestHandler(request: Request) {
             ),
           ),
         ),
-      GuardrailError: (e: GuardrailError) =>
-        Effect.logWarning("Guardrail triggered", {
-          type: e.type,
+      MistralModerationError: (e: MistralModerationError) =>
+        Effect.logWarning("Mistral moderation API error", {
           message: e.message,
         }).pipe(
           Effect.as(
             Response.json(
               {
-                error:
-                  e.type === "input"
-                    ? "Your message could not be processed due to security restrictions"
-                    : "Response blocked due to content policy",
-                code: "GUARDRAIL_TRIGGERED",
-                type: e.type,
+                error: "Content moderation service unavailable",
+                code: "MODERATION_UNAVAILABLE",
               },
-              { status: 400 },
+              { status: 503 },
             ),
           ),
         ),
@@ -215,13 +280,19 @@ function requestHandler(request: Request) {
           ),
         ),
     }),
-    Effect.catchAllDefect((defect) =>
-      Effect.logError("Unexpected error", { defect: String(defect) }).pipe(
+    Effect.catchAllDefect((defect) => {
+      // Handle early exit from guardrail validation (Response passed via Effect.die)
+      if (defect instanceof Response) {
+        return Effect.succeed(defect);
+      }
+      return Effect.logError("Unexpected error", {
+        defect: String(defect),
+      }).pipe(
         Effect.as(
           Response.json({ error: "Internal server error" }, { status: 500 }),
         ),
-      ),
-    ),
+      );
+    }),
   );
 }
 
