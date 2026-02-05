@@ -10,7 +10,6 @@ import {
   generateId,
   safeValidateUIMessages,
   type TextPart,
-  type UIMessage,
 } from "ai";
 import { Effect, Tracer } from "effect";
 import { z } from "zod";
@@ -90,7 +89,7 @@ const ChatRequestSchema = z.object({
 
 // Validated request type with properly typed message
 type ChatRequest = Omit<z.infer<typeof ChatRequestSchema>, "message"> & {
-  message: UIMessage;
+  message: FormSurfUIMessage;
 };
 
 const parseRequestBody = (
@@ -123,7 +122,10 @@ const parseRequestBody = (
 
     // Validate message using AI SDK's built-in validation
     const messageValidation = yield* Effect.tryPromise({
-      try: () => safeValidateUIMessages({ messages: [result.data.message] }),
+      try: () =>
+        safeValidateUIMessages<FormSurfUIMessage>({
+          messages: [result.data.message],
+        }),
       catch: (error) =>
         new ValidationError({
           field: "message",
@@ -252,7 +254,7 @@ function requestHandler(request: Request) {
       .applyBudget({
         messages: storedMessages,
         systemPrompt,
-        newMessage: body.message as UIMessage,
+        newMessage: body.message,
         ragTokens: 15000, // Reserve space for RAG
       })
       .pipe(Effect.withSpan("chat.applyBudget"));
@@ -285,10 +287,7 @@ function requestHandler(request: Request) {
 
     // Combine budgeted history with new message, merging tool outputs if needed
     // When client sends an assistant message with tool outputs, merge with stored version
-    const mergeResult = mergeToolOutputs(
-      budgetResult.messages,
-      body.message as UIMessage,
-    );
+    const mergeResult = mergeToolOutputs(budgetResult.messages, body.message);
 
     // If we merged tool outputs into an existing message, persist immediately
     // This updates the stored message with outputs before AI continues

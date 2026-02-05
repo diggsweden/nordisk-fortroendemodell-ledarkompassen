@@ -11,11 +11,10 @@
  */
 import "server-only";
 
-import { safeValidateUIMessages, type UIMessage } from "ai";
+import { safeValidateUIMessages } from "ai";
 import { Effect } from "effect";
-
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
-
 import { GuardrailError, NotFoundError, type StorageError } from "../errors";
 import { hasInjectionPattern } from "./GuardrailsService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
@@ -46,7 +45,7 @@ export type StoredConversation = {
   /** Form this conversation belongs to */
   formId: string;
   /** Server-verified message history */
-  messages: UIMessage[];
+  messages: FormSurfUIMessage[];
   /** Last citation index used (for RAG optimization) */
   lastCitationIndex: number;
   /** ISO timestamp of creation */
@@ -74,7 +73,7 @@ export type LoadOrCreateResult = {
 /**
  * Extract text content from a message for validation.
  */
-function getMessageText(message: UIMessage): string {
+function getMessageText(message: FormSurfUIMessage): string {
   return message.parts
     .filter(
       (part): part is { type: "text"; text: string } => part.type === "text",
@@ -95,16 +94,15 @@ function parseConversationSchema(
   conversationId: string,
 ): Effect.Effect<StoredConversation, GuardrailError> {
   return Effect.gen(function* () {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(jsonString);
-    } catch {
-      return yield* new GuardrailError({
-        type: "storage",
-        guardrail: "schema",
-        message: "Stored conversation is not valid JSON",
-      });
-    }
+    const parsed = yield* Effect.try({
+      try: () => JSON.parse(jsonString),
+      catch: () =>
+        new GuardrailError({
+          type: "storage",
+          guardrail: "schema",
+          message: "Stored conversation is not valid JSON",
+        }),
+    });
 
     // First, validate the non-message fields with Zod
     const zodResult = StoredConversationSchema.safeParse(parsed);
@@ -135,7 +133,10 @@ function parseConversationSchema(
 
     // Validate messages with AI SDK
     const messageValidation = yield* Effect.tryPromise({
-      try: () => safeValidateUIMessages({ messages: zodResult.data.messages }),
+      try: () =>
+        safeValidateUIMessages<FormSurfUIMessage>({
+          messages: zodResult.data.messages,
+        }),
       catch: (error) =>
         new GuardrailError({
           type: "storage",
@@ -312,7 +313,7 @@ const makeService = (storage: StorageBackendService) => ({
    */
   appendMessages: (
     conversationId: string,
-    newMessages: UIMessage[],
+    newMessages: FormSurfUIMessage[],
     lastCitationIndex?: number,
   ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
@@ -441,7 +442,7 @@ const makeService = (storage: StorageBackendService) => ({
    */
   replaceMessages: (
     conversationId: string,
-    messages: UIMessage[],
+    messages: FormSurfUIMessage[],
     lastCitationIndex?: number,
   ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {

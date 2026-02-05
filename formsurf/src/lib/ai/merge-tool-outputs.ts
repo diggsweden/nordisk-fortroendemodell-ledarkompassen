@@ -1,45 +1,25 @@
-import type { UIMessage, UIMessagePart } from "ai";
+import type { ToolUIPart, UIMessagePart } from "ai";
+import type { FormSurfTools } from "../effect/services/ToolRegistry";
+import type { FormSurfDataParts, FormSurfUIMessage } from "./types";
 
-type ToolOutput = {
-  output?: unknown;
-  state?: string;
-  errorText?: string;
-};
+type FormSurfPart = FormSurfUIMessage["parts"][number];
 
 function isToolInvocationPart(
-  part: UIMessagePart,
-): part is UIMessagePart & { type: "tool-invocation"; toolCallId: string } {
+  part: UIMessagePart<FormSurfDataParts, FormSurfTools>,
+): part is ToolUIPart<FormSurfTools> {
   return (
     typeof part === "object" &&
     part !== null &&
     "type" in part &&
-    part.type === "tool-invocation" &&
+    part.type.startsWith("tool-") &&
     "toolCallId" in part
   );
 }
 
-function getToolOutput(part: UIMessagePart): ToolOutput | null {
-  if (!isToolInvocationPart(part)) return null;
-
-  const toolPart = part as UIMessagePart & ToolOutput;
-  if (
-    toolPart.output !== undefined ||
-    toolPart.state !== undefined ||
-    toolPart.errorText !== undefined
-  ) {
-    return {
-      output: toolPart.output,
-      state: toolPart.state,
-      errorText: toolPart.errorText,
-    };
-  }
-  return null;
-}
-
 export type MergeResult = {
-  messages: UIMessage[];
+  messages: FormSurfUIMessage[];
   /** If a merge occurred, the updated message that needs to be persisted */
-  mergedMessage: UIMessage | null;
+  mergedMessage: FormSurfUIMessage | null;
   /** Index of the merged message in storage (for update operations) */
   mergedIndex: number | null;
 };
@@ -58,8 +38,8 @@ export type MergeResult = {
  * 3. Returns merged messages array and info about what was merged
  */
 export function mergeToolOutputs(
-  storedMessages: UIMessage[],
-  incomingMessage: UIMessage,
+  storedMessages: FormSurfUIMessage[],
+  incomingMessage: FormSurfUIMessage,
 ): MergeResult {
   // Only merge assistant messages with tool parts
   if (incomingMessage.role !== "assistant") {
@@ -70,17 +50,14 @@ export function mergeToolOutputs(
     };
   }
 
-  // Build a map of incoming tool outputs by toolCallId
-  const toolOutputMap = new Map<string, ToolOutput>();
+  // Build a map of incoming tool parts (with outputs) by toolCallId
+  const toolOutputMap = new Map<string, ToolUIPart<FormSurfTools>>();
 
   for (const part of incomingMessage.parts) {
-    if (!isToolInvocationPart(part)) continue;
-    const output = getToolOutput(part);
-    if (
-      output &&
-      (output.output !== undefined || output.state || output.errorText)
-    ) {
-      toolOutputMap.set(part.toolCallId, output);
+    if (isToolInvocationPart(part)) {
+      if ("output" in part || "errorText" in part || "state" in part) {
+        toolOutputMap.set(part.toolCallId, part);
+      }
     }
   }
 
@@ -93,13 +70,42 @@ export function mergeToolOutputs(
     };
   }
 
-  // Find matching stored message by ID
-  const matchingIndex = storedMessages.findIndex(
-    (msg) => msg.id === incomingMessage.id,
-  );
+  // Find the stored message that contains parts with matching toolCallIds
+  const result = [...storedMessages];
+  let mergedMessage: FormSurfUIMessage | null = null;
+  let mergedIndex: number | null = null;
 
-  if (matchingIndex === -1) {
-    // No match - just append
+  for (let i = 0; i < result.length; i++) {
+    const msg = result[i];
+    if (msg.role !== "assistant") continue;
+
+    // Check if this message has any parts we need to update
+    let hasUpdates = false;
+    const updatedParts = msg.parts.map((part): FormSurfPart => {
+      if (!isToolInvocationPart(part)) return part;
+
+      const update = toolOutputMap.get(part.toolCallId);
+      if (!update) return part;
+
+      hasUpdates = true;
+      return update;
+    });
+
+    if (hasUpdates) {
+      const updated: FormSurfUIMessage = {
+        ...msg,
+        parts: updatedParts,
+      };
+      result[i] = updated;
+      mergedMessage = updated;
+      mergedIndex = i;
+      // Tool calls from a single response are in one message, so we can break
+      break;
+    }
+  }
+
+  // No matching tool calls found - just append
+  if (mergedMessage === null) {
     return {
       messages: [...storedMessages, incomingMessage],
       mergedMessage: null,
@@ -107,37 +113,9 @@ export function mergeToolOutputs(
     };
   }
 
-  const storedMessage = storedMessages[matchingIndex];
-
-  // Merge: update stored tool parts with outputs from incoming
-  const mergedParts = storedMessage.parts.map((part): UIMessagePart => {
-    if (!isToolInvocationPart(part)) return part;
-
-    const update = toolOutputMap.get(part.toolCallId);
-    if (!update) return part;
-
-    // Spread the update properties onto the tool part
-    return {
-      ...part,
-      output: update.output,
-      state: update.state,
-      errorText: update.errorText,
-    } as UIMessagePart;
-  });
-
-  // Create merged message
-  const mergedMessage: UIMessage = {
-    ...storedMessage,
-    parts: mergedParts,
-  };
-
-  // Replace the stored message with merged version
-  const result = [...storedMessages];
-  result[matchingIndex] = mergedMessage;
-
   return {
     messages: result,
     mergedMessage,
-    mergedIndex: matchingIndex,
+    mergedIndex,
   };
 }

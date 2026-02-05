@@ -1,18 +1,18 @@
-import type { UIMessage } from "ai";
 import { describe, expect, it } from "vitest";
 
 import { mergeToolOutputs } from "./merge-tool-outputs";
+import type { FormSurfUIMessage } from "./types";
 
 describe("mergeToolOutputs", () => {
   it("appends user messages without merging", () => {
-    const stored: UIMessage[] = [
+    const stored = [
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ];
-    const incoming: UIMessage = {
+    ] as FormSurfUIMessage[];
+    const incoming = {
       id: "2",
       role: "user",
       parts: [{ type: "text", text: "world" }],
-    };
+    } as FormSurfUIMessage;
 
     const result = mergeToolOutputs(stored, incoming);
 
@@ -22,14 +22,14 @@ describe("mergeToolOutputs", () => {
   });
 
   it("appends assistant messages without tool outputs", () => {
-    const stored: UIMessage[] = [
+    const stored = [
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ];
-    const incoming: UIMessage = {
+    ] as FormSurfUIMessage[];
+    const incoming = {
       id: "2",
       role: "assistant",
       parts: [{ type: "text", text: "hi there" }],
-    };
+    } as FormSurfUIMessage;
 
     const result = mergeToolOutputs(stored, incoming);
 
@@ -39,7 +39,7 @@ describe("mergeToolOutputs", () => {
 
   it("merges tool outputs into existing assistant message", () => {
     const toolCallId = "call-123";
-    const stored: UIMessage[] = [
+    const stored = [
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
       {
         id: "2",
@@ -55,10 +55,10 @@ describe("mergeToolOutputs", () => {
           },
         ],
       },
-    ];
+    ] as FormSurfUIMessage[];
 
     // Client sends back the same message with output added
-    const incoming: UIMessage = {
+    const incoming = {
       id: "2", // Same ID as stored assistant message
       role: "assistant",
       parts: [
@@ -72,7 +72,7 @@ describe("mergeToolOutputs", () => {
           output: { success: true },
         },
       ],
-    };
+    } as FormSurfUIMessage;
 
     const result = mergeToolOutputs(stored, incoming);
 
@@ -86,7 +86,7 @@ describe("mergeToolOutputs", () => {
     expect(mergedAssistant.id).toBe("2");
 
     const toolPart = mergedAssistant.parts.find(
-      (p) => p.type === "tool-invocation",
+      (p: { type: string }) => p.type === "tool-invocation",
     ) as { output?: unknown; state?: string };
 
     expect(toolPart.output).toEqual({ success: true });
@@ -94,12 +94,12 @@ describe("mergeToolOutputs", () => {
   });
 
   it("appends when no matching message ID found", () => {
-    const stored: UIMessage[] = [
+    const stored = [
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ];
+    ] as FormSurfUIMessage[];
 
     // Different ID, no match
-    const incoming: UIMessage = {
+    const incoming = {
       id: "99",
       role: "assistant",
       parts: [
@@ -112,7 +112,7 @@ describe("mergeToolOutputs", () => {
           output: { success: true },
         },
       ],
-    };
+    } as unknown as FormSurfUIMessage;
 
     const result = mergeToolOutputs(stored, incoming);
 

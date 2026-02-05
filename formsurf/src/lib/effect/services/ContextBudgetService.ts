@@ -13,6 +13,7 @@ import type { SystemModelMessage, UIMessage } from "ai";
 import { Effect } from "effect";
 
 import { estimateMessageTokens, estimateTokens } from "@/lib/ai/token-counter";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 /** System prompt can be a string or array of SystemModelMessages */
 type SystemPromptInput = string | SystemModelMessage[];
@@ -67,11 +68,11 @@ const RECENT_MESSAGE_COUNT = 10;
  */
 export type ApplyBudgetInput = {
   /** All messages in the conversation */
-  messages: UIMessage[];
+  messages: FormSurfUIMessage[];
   /** System prompt (string or array of SystemModelMessages) */
   systemPrompt: SystemPromptInput;
   /** New user message being added */
-  newMessage?: UIMessage;
+  newMessage?: FormSurfUIMessage;
   /** Current RAG context size (tokens) */
   ragTokens?: number;
 };
@@ -81,7 +82,7 @@ export type ApplyBudgetInput = {
  */
 export type ApplyBudgetResult = {
   /** Messages after budget truncation */
-  messages: UIMessage[];
+  messages: FormSurfUIMessage[];
   /** Number of messages truncated */
   truncatedCount: number;
   /** Total tokens after truncation */
@@ -234,7 +235,7 @@ const makeService = () => ({
         const remainingBudget = availableForMessages - recentTokens;
 
         // Include as many older messages as possible (from most recent to oldest)
-        const includedOlder: UIMessage[] = [];
+        const includedOlder: FormSurfUIMessage[] = [];
         let olderTokens = 0;
 
         // Iterate from newest to oldest (reversed order)
@@ -284,7 +285,7 @@ const makeService = () => ({
         "[ContextBudgetService] Even recent messages exceed budget, truncating recent",
       );
 
-      const truncatedRecent: UIMessage[] = [];
+      const truncatedRecent: FormSurfUIMessage[] = [];
       let truncatedRecentTokens = 0;
 
       // Keep as many recent messages as possible (from newest)

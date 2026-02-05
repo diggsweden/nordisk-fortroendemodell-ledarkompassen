@@ -10,11 +10,12 @@
  * format that the voice agent can parse and forward to the frontend.
  */
 
-import { convertToModelMessages, type UIMessage } from "ai";
+import { convertToModelMessages } from "ai";
 import { Effect } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
   type GuardrailError,
@@ -108,11 +109,11 @@ type VoiceChatRequest = z.infer<typeof VoiceChatRequestSchema>;
  */
 function convertVoiceMessagesToUIMessages(
   messages: VoiceChatRequest["messages"],
-): UIMessage[] {
+): FormSurfUIMessage[] {
   return messages.map((msg, index) => {
     // Check if it's a full message with parts
     if ("parts" in msg && "id" in msg) {
-      return msg as UIMessage;
+      return msg as FormSurfUIMessage;
     }
 
     // Simple message - convert to UIMessage format (msg is SimpleMessage after the guard above)
@@ -529,7 +530,7 @@ function requestHandler(request: Request) {
       // onFinish callback for message persistence
       async ({ text, toolCalls: streamToolCalls }) => {
         // Build the new messages to append
-        const newMessages: UIMessage[] = [];
+        const newMessages: FormSurfUIMessage[] = [];
 
         // Add the user message if it exists
         if (newUserMessage) {
@@ -537,7 +538,7 @@ function requestHandler(request: Request) {
         }
 
         // Build assistant message from accumulated text and tool calls
-        const assistantParts: UIMessage["parts"] = [];
+        const assistantParts: FormSurfUIMessage["parts"] = [];
         if (text) {
           assistantParts.push({ type: "text" as const, text });
         }
