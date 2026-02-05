@@ -14,7 +14,7 @@
     "format:check": "biome format",
     "test": "node --test --import tsx",
     "test:watch": "node --test --watch --import tsx",
-    "dev": "tsx src/agent.ts dev",
+    "dev": "NODE_ENV=development tsx src/agent.ts dev",
     "download-files": "node dist/agent.js download-files",
     "start": "node dist/agent.js start"
   },
