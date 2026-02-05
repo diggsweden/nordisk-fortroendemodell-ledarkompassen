@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Reject suggestion"
   },
   "chat": {
+    "blockedMessage": "I'm sorry, but I can't respond to that message. Please try rephrasing your question, and I'll be happy to help you with your form.",
     "title": "AI Assistant",
     "closeLabel": "Close chat",
     "description": "AI assistant to help you fill out the form",

@@ -7,23 +7,21 @@ import {
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  generateId,
   type TextPart,
   type UIMessage,
 } from "ai";
 import { Effect, Tracer } from "effect";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
-import { routing } from "@/i18n/routing";
+import { routing, type SupportedLocale } from "@/i18n/routing";
 import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
-import {
-  validateAssistantMessage,
-  validateMessageContent,
-  validateStringsForInjection,
-} from "@/lib/ai/guardrails";
+import { hasInjectionPattern } from "@/lib/ai/guardrails";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
-  GuardrailError,
+  type MistralModerationError,
   type NotFoundError,
   SchemaError,
   type StateConflictError,
@@ -35,7 +33,40 @@ import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
+import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
+
+/**
+ * Creates a streamed assistant response with the guardrail blocked message.
+ * Uses next-intl's getTranslations for proper server-side i18n in Route Handlers.
+ */
+async function createGuardrailBlockedResponse(
+  locale: SupportedLocale,
+  conversationId?: string,
+): Promise<Response> {
+  const t = await getTranslations({ locale, namespace: "chat" });
+  const blockedMessage = t("blockedMessage");
+
+  const messageId = generateId();
+  const stream = createUIMessageStream({
+    execute: ({ writer }) => {
+      writer.write({ type: "text-start", id: messageId });
+      writer.write({
+        type: "text-delta",
+        id: messageId,
+        delta: blockedMessage,
+      });
+      writer.write({ type: "text-end", id: messageId });
+    },
+  });
+
+  const headers: Record<string, string> = {};
+  if (conversationId) {
+    headers["X-Conversation-Id"] = conversationId;
+  }
+
+  return createUIMessageStreamResponse({ stream, headers });
+}
 
 // For tool approval flows, we accept all messages (more permissive schema)
 const messageSchema = z.object({
@@ -96,31 +127,71 @@ function requestHandler(request: Request) {
       Effect.withSpan("chat.parseRequest"),
     );
 
-    // Validate messages for injection patterns (only validate user's new message)
-    for (const message of body.messages) {
-      if (message.role === "user") {
-        // Check text content in message parts
-        for (const part of message.parts) {
-          if (part.type === "text" && typeof part.text === "string") {
-            if (!validateMessageContent((part as TextPart).text)) {
-              return yield* new GuardrailError({
-                type: "input",
-                message: "Message contains prohibited content",
-              });
-            }
-          }
+    // Get guardrails service for validation
+    const guardrails = yield* GuardrailsService;
+
+    // Get the latest user message for validation (optimization: only validate new message)
+    const newUserMessage = body.messages.at(-1);
+
+    // Validate the new user message with GuardrailsService (injection + Mistral moderation)
+    if (newUserMessage?.role === "user") {
+      const textParts: string[] = [];
+      for (const part of newUserMessage.parts) {
+        if (part.type === "text" && typeof part.text === "string") {
+          textParts.push((part as TextPart).text);
         }
+      }
+
+      if (textParts.length > 0) {
+        yield* guardrails
+          .validate({
+            content: textParts,
+            guardrails: ["injection", "mistral-moderation"],
+            type: "input",
+          })
+          .pipe(
+            Effect.withSpan("chat.validateMessages"),
+            Effect.catchTag("GuardrailError", (e) =>
+              Effect.logWarning("Guardrail triggered", {
+                type: e.type,
+                guardrail: e.guardrail,
+                category: e.category,
+                message: e.message,
+              }).pipe(
+                Effect.flatMap(() =>
+                  Effect.tryPromise(() =>
+                    createGuardrailBlockedResponse(
+                      body.locale,
+                      body.conversationId,
+                    ),
+                  ),
+                ),
+                Effect.flatMap((response) => Effect.die(response)),
+              ),
+            ),
+          );
       }
     }
 
     // Validate field state values for injection patterns
-    const fieldStateValidation = validateStringsForInjection(body.fieldState);
-    if (!fieldStateValidation.valid) {
-      return yield* new GuardrailError({
-        type: "input",
-        message: `Field "${fieldStateValidation.field}" contains prohibited content`,
-      });
-    }
+    yield* guardrails.validateFormData(body.fieldState).pipe(
+      Effect.withSpan("chat.validateFieldState"),
+      Effect.catchTag("GuardrailError", (e) =>
+        Effect.logWarning("Guardrail triggered", {
+          type: e.type,
+          guardrail: e.guardrail,
+          category: e.category,
+          message: e.message,
+        }).pipe(
+          Effect.flatMap(() =>
+            Effect.tryPromise(() =>
+              createGuardrailBlockedResponse(body.locale, body.conversationId),
+            ),
+          ),
+          Effect.flatMap((response) => Effect.die(response)),
+        ),
+      ),
+    );
 
     // Load or create conversation for server-side state management
     const conversationService = yield* ConversationService;
@@ -169,7 +240,6 @@ function requestHandler(request: Request) {
     // Determine which messages to use:
     // - If we have server-side history, use it + new user message
     // - Otherwise, use client-provided messages (backward compatible)
-    const newUserMessage = body.messages.at(-1) as UIMessage | undefined;
     const messagesToBudget =
       conversation.messages.length > 0
         ? conversation.messages
@@ -181,7 +251,7 @@ function requestHandler(request: Request) {
       .applyBudget({
         messages: messagesToBudget,
         systemPrompt,
-        newMessage: newUserMessage,
+        newMessage: newUserMessage as UIMessage | undefined,
         ragTokens: 15000, // Reserve space for RAG
       })
       .pipe(Effect.withSpan("chat.applyBudget"));
@@ -218,7 +288,7 @@ function requestHandler(request: Request) {
 
     // Combine budgeted history with new message
     const finalMessages = newUserMessage
-      ? [...budgetResult.messages, newUserMessage]
+      ? [...budgetResult.messages, newUserMessage as UIMessage]
       : budgetResult.messages;
 
     // Deduplicate tool calls before sending to API (handles existing corrupted data)
@@ -304,12 +374,12 @@ function requestHandler(request: Request) {
 
               // Validate AI responses for compromise patterns before persisting
               // This prevents successful jailbreaks from poisoning conversation history
+              // Use hasInjectionPattern for lightweight output validation
               for (const msg of cleanNewMessages) {
                 if (msg.role === "assistant") {
                   for (const part of msg.parts) {
                     if (part.type === "text") {
-                      const validation = validateAssistantMessage(part.text);
-                      if (!validation.valid) {
+                      if (hasInjectionPattern(part.text)) {
                         // Log the compromise but don't block - response already streamed
                         // Skip persistence to prevent poisoning future requests
                         console.warn(
@@ -317,7 +387,6 @@ function requestHandler(request: Request) {
                           {
                             conversationId,
                             messageId: msg.id,
-                            patterns: validation.patterns,
                           },
                         );
                         writer.write({ type: "finish" });
@@ -404,24 +473,17 @@ function requestHandler(request: Request) {
             ),
           ),
         ),
-      GuardrailError: (e: GuardrailError) =>
-        Effect.logWarning("Guardrail triggered", {
-          type: e.type,
+      MistralModerationError: (e: MistralModerationError) =>
+        Effect.logWarning("Mistral moderation API error", {
           message: e.message,
         }).pipe(
           Effect.as(
             Response.json(
               {
-                error:
-                  e.type === "input"
-                    ? "Your message could not be processed due to security restrictions"
-                    : e.type === "storage"
-                      ? "Conversation data integrity check failed. Please start a new conversation."
-                      : "Response blocked due to content policy",
-                code: "GUARDRAIL_TRIGGERED",
-                type: e.type,
+                error: "Content moderation service unavailable",
+                code: "MODERATION_UNAVAILABLE",
               },
-              { status: 400 },
+              { status: 503 },
             ),
           ),
         ),
@@ -479,13 +541,19 @@ function requestHandler(request: Request) {
           ),
         ),
     }),
-    Effect.catchAllDefect((defect) =>
-      Effect.logError("Unexpected error", { defect: String(defect) }).pipe(
+    Effect.catchAllDefect((defect) => {
+      // Handle early exit from guardrail validation (Response passed via Effect.die)
+      if (defect instanceof Response) {
+        return Effect.succeed(defect);
+      }
+      return Effect.logError("Unexpected error", {
+        defect: String(defect),
+      }).pipe(
         Effect.as(
           Response.json({ error: "Internal server error" }, { status: 500 }),
         ),
-      ),
-    ),
+      );
+    }),
   );
 }
 

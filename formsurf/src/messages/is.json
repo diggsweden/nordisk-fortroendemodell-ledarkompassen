@@ -18,6 +18,7 @@
     "rejectAriaLabel": "Hafna tillögu"
   },
   "chat": {
+    "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",
     "title": "Gervigreindaraðstoð",
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",

@@ -46,7 +46,16 @@ export class GuardrailError extends Data.TaggedError("GuardrailError")<{
   readonly message: string;
   /** Type of guardrail violation: input (user message), output (AI response), storage (poisoned stored data) */
   readonly type: "input" | "output" | "storage";
+  readonly guardrail: string;
+  readonly category?: string;
   readonly content?: string;
+}> {}
+
+export class MistralModerationError extends Data.TaggedError(
+  "MistralModerationError",
+)<{
+  readonly message: string;
+  readonly cause?: unknown;
 }> {}
 
 // =============================================================================
@@ -167,6 +176,7 @@ export type AppError =
   | AIError
   | RateLimitError
   | GuardrailError
+  | MistralModerationError
   | NotFoundError
   | ConfigurationError
   | FormSubmissionError

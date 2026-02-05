@@ -19,7 +19,7 @@
 import type { UIMessage } from "ai";
 import { Effect } from "effect";
 
-import { validateMessageContent } from "@/lib/ai/guardrails";
+import { hasInjectionPattern } from "@/lib/ai/guardrails";
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
 
 import {
@@ -113,6 +113,7 @@ function parseConversationSchema(
       );
       return yield* new GuardrailError({
         type: "storage",
+        guardrail: "schema",
         message: `Stored conversation failed schema validation: ${parseResult.error.issues[0]?.message ?? "unknown error"}`,
       });
     }
@@ -140,7 +141,7 @@ function parseAndValidateConversation(
     for (const message of conversation.messages) {
       if (message.role === "user") {
         const text = getMessageText(message);
-        if (!validateMessageContent(text)) {
+        if (hasInjectionPattern(text)) {
           console.warn(
             "[ConversationService] Poisoned message detected in storage:",
             {
@@ -150,6 +151,7 @@ function parseAndValidateConversation(
           );
           return yield* new GuardrailError({
             type: "storage",
+            guardrail: "injection",
             message: "Stored conversation contains poisoned user message",
           });
         }

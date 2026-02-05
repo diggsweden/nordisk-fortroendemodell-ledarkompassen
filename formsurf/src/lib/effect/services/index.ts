@@ -11,6 +11,9 @@
  * - AIService: AI chat streaming and tool management
  * - FormKnowledgeService: RAG knowledge base operations
  * - AnalysisStorageService: Analysis result storage
+ * - GuardrailsService: Content moderation with configurable guardrails
+ * - ConversationService: Server-side conversation state management
+ * - ContextBudgetService: Token budget management for AI requests
  * - StorageBackend: Key-value storage abstraction
  * - AppLayer: Composed layer for Effect.provide
  *
@@ -26,6 +29,7 @@ import { ContextBudgetService } from "./ContextBudgetService";
 import { ConversationService } from "./ConversationService";
 import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
+import { GuardrailsService } from "./GuardrailsService";
 import { InMemoryStorageBackendLayer } from "./InMemoryStorageBackend";
 import { ValkeyStorageBackendLayer } from "./ValkeyStorageBackend";
 
@@ -79,4 +83,5 @@ export const AppLayer = Layer.mergeAll(
   AnalysisStorageLayer,
   ConversationStorageLayer,
   ContextBudgetService.Default,
+  GuardrailsService.Default,
 );

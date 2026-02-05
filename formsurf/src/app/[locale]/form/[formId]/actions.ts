@@ -227,6 +227,7 @@ const analyzeFormProgram = (
     if (!validation.valid) {
       return yield* new GuardrailError({
         type: "input",
+        guardrail: "injection",
         message: `Field "${validation.field}" contains prohibited content`,
       });
     }
