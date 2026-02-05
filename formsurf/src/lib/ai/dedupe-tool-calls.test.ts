@@ -17,6 +17,17 @@ type TestMessage = {
   }>;
 };
 
+/**
+ * Tests for the deduplicateToolCallParts function.
+ *
+ * NOTE: This function now only DETECTS duplicates and logs a warning.
+ * It returns the original messages UNCHANGED.
+ *
+ * These tests verify:
+ * 1. Messages are never modified (always returned unchanged)
+ * 2. Warning is logged when duplicates are detected
+ * 3. No warning when no duplicates
+ */
 describe("deduplicateToolCallParts", () => {
   let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
 
@@ -43,11 +54,11 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    expect(result).toEqual(messages);
+    expect(result).toBe(messages); // Same reference - unchanged
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it("removes duplicate within single message", () => {
+  it("returns messages unchanged but logs warning when duplicate within single message", () => {
     const messages = [
       {
         id: "1",
@@ -60,13 +71,22 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    expect(result[0].parts).toHaveLength(1);
+
+    // Messages returned unchanged
+    expect(result).toBe(messages);
+    expect(result[0].parts).toHaveLength(2);
+
+    // But warning was logged
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining("Removed 1 duplicate"),
+      expect.stringContaining("UNEXPECTED"),
+      expect.stringContaining("duplicate"),
+      expect.objectContaining({
+        duplicateCount: 1,
+      }),
     );
   });
 
-  it("handles same ID in tool-call AND tool-result within same message", () => {
+  it("returns messages unchanged but logs warning when same ID in tool-call AND tool-result", () => {
     const messages = [
       {
         id: "1",
@@ -79,54 +99,40 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    // Should keep only one part with that toolCallId
-    expect(result[0].parts).toHaveLength(1);
+
+    // Messages returned unchanged
+    expect(result).toBe(messages);
+    expect(result[0].parts).toHaveLength(2);
+
+    // Warning logged for duplicate toolCallId
     expect(consoleWarnSpy).toHaveBeenCalled();
   });
 
-  it("cross-message duplicate prefers message with ID", () => {
+  it("returns messages unchanged but logs warning for cross-message duplicates", () => {
     const messages = [
       {
-        id: "", // No ID
+        id: "msg-1",
         role: "assistant",
         parts: [{ type: "tool-call", toolCallId: "call-1" }],
       },
       {
-        id: "msg-2", // Has ID
+        id: "msg-2",
         role: "assistant",
         parts: [{ type: "tool-call", toolCallId: "call-1" }],
       },
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    // Message without ID should have its part removed
-    // The one with ID should keep it
-    const msgWithId = result.find((m) => m.id === "msg-2");
-    expect(msgWithId?.parts).toHaveLength(1);
+
+    // Messages returned unchanged
+    expect(result).toBe(messages);
+    expect(result).toHaveLength(2);
+
+    // Warning logged
     expect(consoleWarnSpy).toHaveBeenCalled();
   });
 
-  it("removes empty assistant message after filtering", () => {
-    const messages = [
-      {
-        id: "1",
-        role: "assistant",
-        parts: [{ type: "tool-call", toolCallId: "call-1" }],
-      },
-      {
-        id: "2",
-        role: "assistant",
-        parts: [{ type: "tool-call", toolCallId: "call-1" }],
-      },
-    ] as TestMessage[];
-
-    const result = deduplicateToolCallParts(messages as never);
-    // One message should be completely removed since it only had the duplicate
-    expect(result.length).toBeLessThanOrEqual(2);
-    expect(consoleWarnSpy).toHaveBeenCalled();
-  });
-
-  it("leaves non-assistant messages unchanged", () => {
+  it("leaves non-assistant messages unchanged and does not log", () => {
     const messages = [
       {
         id: "1",
@@ -141,11 +147,11 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    expect(result).toEqual(messages);
+    expect(result).toBe(messages);
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it("logs warning when duplicates are removed", () => {
+  it("logs warning with details when duplicates are detected", () => {
     const messages = [
       {
         id: "1",
@@ -160,70 +166,15 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     deduplicateToolCallParts(messages as never);
+
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      "[deduplicateToolCallParts] Removed 2 duplicate tool call parts/messages",
+      "[deduplicateToolCallParts] UNEXPECTED: Found duplicate tool call IDs.",
+      expect.stringContaining("should not happen"),
+      expect.objectContaining({
+        messageCount: 1,
+        duplicateCount: 2,
+      }),
     );
-  });
-
-  it("preserves non-tool-call parts", () => {
-    const messages = [
-      {
-        id: "1",
-        role: "assistant",
-        parts: [
-          { type: "text", text: "Hello" },
-          { type: "tool-call", toolCallId: "call-1" },
-          { type: "tool-call", toolCallId: "call-1" },
-        ],
-      },
-    ] as TestMessage[];
-
-    const result = deduplicateToolCallParts(messages as never);
-    expect(result[0].parts).toHaveLength(2);
-    expect(result[0].parts[0]).toEqual({ type: "text", text: "Hello" });
-  });
-
-  it("keeps assistant message with only step-start parts", () => {
-    const messages = [
-      {
-        id: "1",
-        role: "assistant",
-        parts: [{ type: "step-start" }, { type: "text", text: "thinking..." }],
-      },
-    ] as TestMessage[];
-
-    const result = deduplicateToolCallParts(messages as never);
-    // Message with text content should be kept
-    expect(result).toHaveLength(1);
-  });
-
-  it("removes assistant message with only step-start after filtering", () => {
-    const messages = [
-      {
-        id: "1",
-        role: "assistant",
-        parts: [{ type: "tool-call", toolCallId: "call-1" }],
-      },
-      {
-        id: "2",
-        role: "assistant",
-        parts: [
-          { type: "step-start" },
-          { type: "tool-call", toolCallId: "call-1" },
-        ],
-      },
-    ] as TestMessage[];
-
-    const result = deduplicateToolCallParts(messages as never);
-    // Second message should be removed as it only has step-start after deduplication
-    const staleMessage = result.find((m) => m.id === "2");
-    // Either the message is removed entirely or its parts are filtered
-    if (staleMessage) {
-      expect(
-        staleMessage.parts.filter((p) => p.type !== "step-start"),
-      ).toHaveLength(0);
-    }
-    expect(consoleWarnSpy).toHaveBeenCalled();
   });
 
   it("handles empty messages array", () => {
@@ -242,11 +193,11 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
-    // Empty assistant message should be removed (no meaningful parts)
-    expect(result).toHaveLength(0);
+    expect(result).toBe(messages);
+    expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it("handles multiple different tool call IDs correctly", () => {
+  it("handles multiple different tool call IDs correctly without logging", () => {
     const messages = [
       {
         id: "1",
@@ -260,7 +211,31 @@ describe("deduplicateToolCallParts", () => {
     ] as TestMessage[];
 
     const result = deduplicateToolCallParts(messages as never);
+    expect(result).toBe(messages);
     expect(result[0].parts).toHaveLength(3);
     expect(consoleWarnSpy).not.toHaveBeenCalled();
+  });
+
+  it("preserves all parts including text when detecting duplicates", () => {
+    const messages = [
+      {
+        id: "1",
+        role: "assistant",
+        parts: [
+          { type: "text", text: "Hello" },
+          { type: "tool-call", toolCallId: "call-1" },
+          { type: "tool-call", toolCallId: "call-1" },
+        ],
+      },
+    ] as TestMessage[];
+
+    const result = deduplicateToolCallParts(messages as never);
+
+    // All parts preserved
+    expect(result[0].parts).toHaveLength(3);
+    expect(result[0].parts[0]).toEqual({ type: "text", text: "Hello" });
+
+    // But warning logged
+    expect(consoleWarnSpy).toHaveBeenCalled();
   });
 });

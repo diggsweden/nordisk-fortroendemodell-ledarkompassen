@@ -50,3 +50,6 @@ next-env.d.ts
 .devtools
 # next-agents-md
 .next-docs/
+
+# uploaded files (temporary storage)
+/uploads/

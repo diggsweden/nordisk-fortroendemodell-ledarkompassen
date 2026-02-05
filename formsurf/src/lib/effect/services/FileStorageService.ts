@@ -1,0 +1,321 @@
+/**
+ * File storage service for handling uploaded files.
+ *
+ * IMPORTANT: SERVER-SIDE USE ONLY.
+ * - Use in API routes (src/app/api/)
+ * - Do NOT import in React components or client-side code
+ *
+ * This service handles:
+ * - Saving uploaded files to the filesystem
+ * - Generating public URLs for uploaded files
+ * - Reading files for AI model access (experimental_download)
+ * - Deleting conversation files
+ *
+ * Files are stored at:
+ *   {UPLOADS_DIR}/{conversationId}/{fileId}.{ext}
+ *
+ * Public URLs are:
+ *   {UPLOADS_PUBLIC_PATH}/{conversationId}/{fileId}.{ext}
+ */
+
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import { Effect } from "effect";
+
+import { NotFoundError, StorageError } from "../errors";
+
+// =============================================================================
+// Constants
+// =============================================================================
+
+/**
+ * Base directory for uploads (from env or default).
+ */
+const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
+
+/**
+ * Public URL path prefix for uploads (from env or default).
+ * In production, this should be the full URL from PLATFORM_ROUTES.
+ */
+const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
+
+// Note: File validation (size, MIME type) is now done in the upload route
+// using magic byte detection for security. See /api/upload/route.ts.
+
+// =============================================================================
+// Types
+// =============================================================================
+
+/**
+ * Result of saving a file.
+ */
+export type SaveFileResult = {
+  /** Generated file ID */
+  fileId: string;
+  /** Public URL for the file */
+  url: string;
+  /** Original filename */
+  filename: string;
+  /** MIME type */
+  mediaType: string;
+  /** File size in bytes */
+  size: number;
+};
+
+/**
+ * Result of reading a file.
+ */
+export type ReadFileResult = {
+  /** File data */
+  data: Uint8Array;
+  /** MIME type */
+  mediaType: string;
+};
+
+// =============================================================================
+// Utilities
+// =============================================================================
+
+/**
+ * Get MIME type from file extension.
+ */
+function getMimeType(ext: string): string {
+  const mimeTypes: Record<string, string> = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".json": "application/json",
+    ".csv": "text/csv",
+  };
+  return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
+}
+
+// =============================================================================
+// Service Implementation
+// =============================================================================
+
+/**
+ * Options for saving a file with pre-validated data.
+ */
+type SaveFileOptions = {
+  /** Pre-read file buffer (avoids re-reading) */
+  buffer: ArrayBuffer;
+  /** Verified MIME type from magic byte detection */
+  verifiedMimeType: string;
+  /** File extension (e.g., ".png") */
+  extension: string;
+};
+
+const makeService = () => ({
+  /**
+   * Save an uploaded file to the filesystem.
+   *
+   * @param conversationId - Conversation this file belongs to
+   * @param file - File metadata (name, size)
+   * @param options - Pre-validated buffer and MIME type
+   * @returns Effect yielding the save result with public URL
+   */
+  save: (
+    conversationId: string,
+    file: { name: string; size: number },
+    options: SaveFileOptions,
+  ): Effect.Effect<SaveFileResult, StorageError> =>
+    Effect.gen(function* () {
+      const { buffer, verifiedMimeType, extension } = options;
+
+      // Generate unique file ID
+      const fileId = crypto.randomUUID();
+      const filename = `${fileId}${extension}`;
+
+      // Build paths
+      const dirPath = path.join(UPLOADS_DIR, conversationId);
+      const filePath = path.join(dirPath, filename);
+
+      // Ensure directory exists
+      yield* Effect.tryPromise({
+        try: () => fs.mkdir(dirPath, { recursive: true }),
+        catch: (error) =>
+          new StorageError({
+            operation: "set",
+            key: dirPath,
+            message: "Failed to create upload directory",
+            cause: error,
+          }),
+      });
+
+      // Write file to disk
+      yield* Effect.tryPromise({
+        try: () => fs.writeFile(filePath, Buffer.from(buffer)),
+        catch: (error) =>
+          new StorageError({
+            operation: "set",
+            key: filePath,
+            message: "Failed to write file to disk",
+            cause: error,
+          }),
+      });
+
+      // Build public URL
+      const url = `${UPLOADS_PUBLIC_PATH}/${conversationId}/${filename}`;
+
+      console.log("[FileStorageService.save] File saved:", {
+        conversationId,
+        fileId,
+        filename: file.name,
+        size: file.size,
+        url,
+      });
+
+      return {
+        fileId,
+        url,
+        filename: file.name,
+        mediaType: verifiedMimeType,
+        size: file.size,
+      };
+    }),
+
+  /**
+   * Read a file from the filesystem.
+   * Used by experimental_download for AI model access.
+   *
+   * @param relativePath - Path relative to uploads directory (e.g., "conversationId/fileId.ext")
+   * @returns Effect yielding the file data and MIME type
+   */
+  read: (
+    relativePath: string,
+  ): Effect.Effect<ReadFileResult, StorageError | NotFoundError> =>
+    Effect.gen(function* () {
+      const filePath = path.join(UPLOADS_DIR, relativePath);
+      const ext = path.extname(filePath);
+
+      // Check if file exists - fs.access throws if file doesn't exist
+      yield* Effect.tryPromise({
+        try: () => fs.access(filePath),
+        catch: () =>
+          new NotFoundError({
+            resource: "File",
+            id: relativePath,
+          }),
+      });
+
+      // Read file content
+      const data = yield* Effect.tryPromise({
+        try: () => fs.readFile(filePath),
+        catch: (error) =>
+          new StorageError({
+            operation: "get",
+            key: filePath,
+            message: "Failed to read file",
+            cause: error,
+          }),
+      });
+
+      return {
+        data: new Uint8Array(data),
+        mediaType: getMimeType(ext),
+      };
+    }),
+
+  /**
+   * Get the filesystem path for a file.
+   *
+   * @param conversationId - Conversation ID
+   * @param fileId - File ID with extension
+   * @returns Full filesystem path
+   */
+  getFilePath: (conversationId: string, fileId: string): string =>
+    path.join(UPLOADS_DIR, conversationId, fileId),
+
+  /**
+   * Delete all files for a conversation.
+   *
+   * @param conversationId - Conversation to delete files for
+   */
+  deleteConversation: (
+    conversationId: string,
+  ): Effect.Effect<void, StorageError> =>
+    Effect.gen(function* () {
+      const dirPath = path.join(UPLOADS_DIR, conversationId);
+
+      yield* Effect.tryPromise({
+        try: () => fs.rm(dirPath, { recursive: true, force: true }),
+        catch: (error) =>
+          new StorageError({
+            operation: "delete",
+            key: dirPath,
+            message: "Failed to delete conversation files",
+            cause: error,
+          }),
+      });
+
+      console.log("[FileStorageService.deleteConversation] Deleted:", {
+        conversationId,
+      });
+    }),
+
+  /**
+   * Check if a URL is for our uploads (not external).
+   * Used by experimental_download to filter URLs.
+   *
+   * @param url - URL to check
+   * @returns true if this is an internal upload URL
+   */
+  isInternalUploadUrl: (url: URL): boolean => {
+    const urlString = url.toString();
+    return urlString.startsWith(UPLOADS_PUBLIC_PATH);
+  },
+
+  /**
+   * Extract the relative path from an upload URL.
+   *
+   * @param url - Upload URL
+   * @returns Relative path (e.g., "conversationId/fileId.ext") or null if not an upload URL
+   */
+  getRelativePathFromUrl: (url: URL): string | null => {
+    if (!url.pathname.startsWith("/uploads/")) {
+      return null;
+    }
+    return url.pathname.slice("/uploads/".length);
+  },
+});
+
+// =============================================================================
+// File Storage Service
+// =============================================================================
+
+/**
+ * Service for storing and retrieving uploaded files.
+ *
+ * Provides:
+ * - File upload to filesystem
+ * - Public URL generation
+ * - File reading for AI models
+ * - Conversation file deletion
+ *
+ * @example
+ * ```typescript
+ * // Save a file with pre-validated data
+ * const result = yield* FileStorageService.save(
+ *   conversationId,
+ *   { name: file.name, size: file.size },
+ *   { buffer, verifiedMimeType: "image/png", extension: ".png" }
+ * );
+ * // result.url = "https://example.com/uploads/conv-123/file-456.png"
+ *
+ * // Read a file for AI model
+ * const { data, mediaType } = yield* FileStorageService.read("conv-123/file-456.png");
+ * ```
+ */
+export class FileStorageService extends Effect.Service<FileStorageService>()(
+  "FileStorageService",
+  {
+    accessors: true,
+    effect: Effect.sync(() => makeService()),
+  },
+) {}

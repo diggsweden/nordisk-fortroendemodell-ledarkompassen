@@ -19,20 +19,19 @@ import {
   useCallback,
   useContext,
   useMemo,
-  useRef,
 } from "react";
 import { useFormContext } from "react-hook-form";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
-import type { FormSurfDataParts, FormSurfUIMessage } from "@/lib/ai/types";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
   suggestions?: string[];
-  /** Current conversation ID from server */
-  conversationId: string | null;
+  /** Conversation ID */
+  conversationId: string;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -48,34 +47,19 @@ type ChatProviderProps = {
   suggestions?: string[];
 };
 
-/** Server-side conversation state for context management */
-type ConversationState = {
-  conversationId: string | null;
-  stateHash: string | null;
-};
-
-function addExtraBodyFields(
-  requestOptions: ChatRequestOptions,
-  formId: string,
-  locale: string,
-  fieldState: Record<string, FieldState>,
-  conversationState: ConversationState,
-) {
-  const body: Record<string, unknown> =
-    (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-  requestOptions.body = requestOptions.body ?? {};
-  body.formId = formId;
-  body.locale = locale;
-  body.fieldState = fieldState;
-  // Include conversation tracking fields if available
-  if (conversationState.conversationId) {
-    body.conversationId = conversationState.conversationId;
-  }
-  if (conversationState.stateHash) {
-    body.stateHash = conversationState.stateHash;
-  }
-  return body;
-}
+// Static transport - sends only the last message (user message or assistant with tool-result)
+// Server stores full history, client only needs to send new messages
+const chatTransport = new DefaultChatTransport({
+  api: "/api/chat",
+  prepareSendMessagesRequest: ({ id, messages, body, ...rest }) => {
+    const lastMessage = messages[messages.length - 1];
+    // Transform to server's expected format: id + single message, preserve other fields
+    return {
+      ...rest,
+      body: { ...body, id, message: lastMessage },
+    };
+  },
+});
 
 /**
  * Provider that wraps useChat() and exposes chat functionality via context.
@@ -93,59 +77,8 @@ export function ChatProvider({
   const fieldHandlers = useFieldHandlers();
   const { getValues } = useFormContext();
 
-  // Track server-side conversation state (using ref to avoid re-renders)
-  const conversationStateRef = useRef<ConversationState>({
-    conversationId: null,
-    stateHash: null,
-  });
-
-  // Track if we're waiting for a state-update from a pending request
-  // This is needed because SDK's status changes to 'ready' before onData fires
-  const pendingStateUpdateRef = useRef(false);
-
-  // Create transport with custom fetch that:
-  // 1. Injects current state hash into EVERY request (including automatic SDK sends)
-  // 2. Extracts conversation ID from response headers
-  const chatTransport = useMemo(() => {
-    const customFetch: typeof fetch = async (input, init) => {
-      // Inject current state hash into the request body
-      // This ensures automatic sends (from sendAutomaticallyWhen) use the latest hash
-      let modifiedInit = init;
-      if (init?.body) {
-        try {
-          const body = JSON.parse(init.body as string) as Record<
-            string,
-            unknown
-          >;
-          // Always use the latest state from the ref
-          if (conversationStateRef.current.conversationId) {
-            body.conversationId = conversationStateRef.current.conversationId;
-          }
-          if (conversationStateRef.current.stateHash) {
-            body.stateHash = conversationStateRef.current.stateHash;
-          }
-          modifiedInit = {
-            ...init,
-            body: JSON.stringify(body),
-          };
-        } catch {
-          // If body isn't JSON, use as-is
-        }
-      }
-
-      const response = await fetch(input, modifiedInit);
-
-      // Extract conversation ID from header (stateHash comes via stream)
-      const conversationId = response.headers.get("X-Conversation-Id");
-      if (conversationId) {
-        conversationStateRef.current.conversationId = conversationId;
-      }
-
-      return response;
-    };
-
-    return new DefaultChatTransport({ api: "/api/chat", fetch: customFetch });
-  }, []);
+  // Generate stable conversation ID for this chat session
+  const conversationId = useMemo(() => crypto.randomUUID(), []);
 
   // Build field state for API request body
   const getFieldState = useCallback((): Record<string, FieldState> => {
@@ -174,17 +107,8 @@ export function ChatProvider({
     status,
     ...chat
   } = useChat<FormSurfUIMessage>({
+    id: conversationId,
     transport: chatTransport,
-    // Receive state hash from transient data part sent after persistence
-    onData: (dataPart) => {
-      if (dataPart.type === "data-state-update") {
-        const data = dataPart.data as FormSurfDataParts["state-update"];
-        conversationStateRef.current.conversationId = data.conversationId;
-        conversationStateRef.current.stateHash = data.stateHash;
-        // Mark state update as received - safe to send next request
-        pendingStateUpdateRef.current = false;
-      }
-    },
     async onToolCall({ toolCall }) {
       // Skip dynamic tools
       if (toolCall.dynamic) {
@@ -225,68 +149,67 @@ export function ChatProvider({
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
+  // Wrap sendMessage to inject dynamic body fields
   const sendMessageBound = useCallback(
     (...args: Parameters<typeof sendMessage>) => {
-      // Block sending while a previous request is in flight to prevent stale hash issues
+      // Block sending while a previous request is in flight
       if (status !== "ready") {
-        return Promise.resolve(undefined);
-      }
-
-      // Also block if we're waiting for a state-update from a previous request
-      // (SDK status changes to 'ready' before onData fires with the new hash)
-      if (pendingStateUpdateRef.current) {
         return Promise.resolve(undefined);
       }
 
       const [message, options] = args;
       const requestOptions: ChatRequestOptions = options ?? {};
-      requestOptions.body = addExtraBodyFields(
-        requestOptions,
-        formId,
-        locale,
-        getFieldState(),
-        conversationStateRef.current,
-      );
 
-      // Mark that we're expecting a state-update response
-      pendingStateUpdateRef.current = true;
+      // Inject dynamic fields via body (these get merged with the transport's request)
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
 
       return sendMessage(message, requestOptions);
     },
     [sendMessage, getFieldState, formId, locale, status],
   );
 
+  // Wrap regenerate to inject dynamic body fields
   const regenerateBound = useCallback(
     (...args: Parameters<typeof regenerate>) => {
       const [options] = args;
       const requestOptions = options ?? {};
-      requestOptions.body = addExtraBodyFields(
-        requestOptions,
-        formId,
-        locale,
-        getFieldState(),
-        conversationStateRef.current,
-      );
+
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+
       return regenerate(requestOptions);
     },
     [regenerate, getFieldState, formId, locale],
   );
 
+  // Wrap resumeStream to inject dynamic body fields
   const resumeStreamBound = useCallback(
     (...args: Parameters<typeof resumeStream>) => {
       const [options] = args;
       const requestOptions = options ?? {};
-      requestOptions.body = addExtraBodyFields(
-        requestOptions,
-        formId,
-        locale,
-        getFieldState(),
-        conversationStateRef.current,
-      );
+
+      const body: Record<string, unknown> =
+        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
+      body.formId = formId;
+      body.locale = locale;
+      body.fieldState = getFieldState();
+      requestOptions.body = body;
+
       return resumeStream(requestOptions);
     },
     [resumeStream, getFieldState, formId, locale],
   );
+
+  console.log(chat.messages, "messages");
 
   const value: ChatContextValue = {
     ...chat,
@@ -296,7 +219,7 @@ export function ChatProvider({
     regenerate: regenerateBound,
     resumeStream: resumeStreamBound,
     suggestions,
-    conversationId: conversationStateRef.current.conversationId,
+    conversationId,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

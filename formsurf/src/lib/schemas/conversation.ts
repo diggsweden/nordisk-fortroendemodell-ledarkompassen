@@ -112,8 +112,6 @@ export const StoredConversationSchema = z.object({
   formId: z.string().min(1),
   /** Server-verified message history */
   messages: z.array(UIMessageSchema),
-  /** SHA-256 hash of serialized messages for integrity validation */
-  stateHash: z.string(),
   /** Last citation index used (for RAG optimization) */
   lastCitationIndex: z.number().int(),
   /** ISO timestamp of creation */

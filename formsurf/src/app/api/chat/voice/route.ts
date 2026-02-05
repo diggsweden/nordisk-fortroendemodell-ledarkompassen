@@ -19,7 +19,6 @@ import {
   AIError,
   type NotFoundError,
   SchemaError,
-  type StateConflictError,
   type StorageError,
   ValidationError,
 } from "@/lib/effect/errors";
@@ -96,10 +95,8 @@ const VoiceChatRequestSchema = z.object({
     .min(1, "At least one message is required"),
   currentStep: z.number().optional(),
   locale: z.enum(routing.locales),
-  /** Server-side conversation ID for context management */
-  conversationId: z.string().uuid().optional(),
-  /** SHA-256 hash of server-side message state for integrity validation */
-  stateHash: z.string().optional(),
+  /** Conversation ID for context management */
+  id: z.string().uuid().optional(),
 });
 
 type VoiceChatRequest = z.infer<typeof VoiceChatRequestSchema>;
@@ -399,7 +396,7 @@ function requestHandler(request: Request) {
     // Load or create conversation for server-side state management
     const conversationService = yield* ConversationService;
     const { conversation, isNew } = yield* conversationService
-      .loadOrCreate(body.conversationId, body.formId, body.stateHash)
+      .loadOrCreate(body.id, body.formId)
       .pipe(
         Effect.withSpan("voice.loadConversation"),
         // Fall back to stateless mode if storage unavailable
@@ -412,7 +409,6 @@ function requestHandler(request: Request) {
                 conversationId: crypto.randomUUID(),
                 formId: body.formId,
                 messages: [],
-                stateHash: "",
                 lastCitationIndex: -1,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
@@ -472,27 +468,23 @@ function requestHandler(request: Request) {
       });
 
       // Persist truncated messages to storage so next request uses trimmed history
-      // Skip if we're in stateless mode (empty stateHash)
-      if (conversation.stateHash !== "") {
-        yield* conversationService
-          .replaceMessages(conversation.conversationId, budgetResult.messages)
-          .pipe(
-            Effect.tap((newHash) =>
-              Effect.logDebug("Truncated messages persisted", {
-                conversationId: conversation.conversationId,
-                messageCount: budgetResult.messages.length,
-                newHash: newHash.slice(0, 16),
-              }),
-            ),
-            // Don't fail the request if truncation persistence fails
-            Effect.catchAll((e) =>
-              Effect.logWarning("Failed to persist truncated messages", {
-                error: String(e),
-                conversationId: conversation.conversationId,
-              }),
-            ),
-          );
-      }
+      yield* conversationService
+        .replaceMessages(conversation.conversationId, budgetResult.messages)
+        .pipe(
+          Effect.tap(() =>
+            Effect.logDebug("Truncated messages persisted", {
+              conversationId: conversation.conversationId,
+              messageCount: budgetResult.messages.length,
+            }),
+          ),
+          // Don't fail the request if truncation persistence fails
+          Effect.catchAll((e) =>
+            Effect.logWarning("Failed to persist truncated messages", {
+              error: String(e),
+              conversationId: conversation.conversationId,
+            }),
+          ),
+        );
     }
 
     // Combine budgeted history with new message
@@ -541,9 +533,8 @@ function requestHandler(request: Request) {
       args: Record<string, unknown>;
     }> = [];
 
-    // Track conversation state for persistence in onFinish callback
+    // Track conversation ID for persistence in onFinish callback
     const conversationId = conversation.conversationId;
-    const isStatelessMode = conversation.stateHash === "";
 
     // Create voice-optimized stream with message persistence
     const voiceStream = createVoiceStream(
@@ -553,15 +544,6 @@ function requestHandler(request: Request) {
       },
       // onFinish callback for message persistence
       async ({ text, toolCalls: streamToolCalls }) => {
-        // Skip persistence in stateless mode
-        if (isStatelessMode) {
-          console.log(
-            "[voice.onFinish] Skipping persistence - stateless mode",
-            { conversationId },
-          );
-          return;
-        }
-
         // Build the new messages to append
         const newMessages: UIMessage[] = [];
 
@@ -603,11 +585,10 @@ function requestHandler(request: Request) {
         const persistEffect = conversationService
           .appendMessages(conversationId, newMessages)
           .pipe(
-            Effect.tap((newHash) =>
+            Effect.tap(() =>
               Effect.logInfo("Messages persisted after voice streaming", {
                 conversationId,
                 newMessagesCount: newMessages.length,
-                newHash: newHash.slice(0, 16),
               }),
             ),
             Effect.catchAll((e) =>
@@ -631,14 +612,11 @@ function requestHandler(request: Request) {
       }),
     );
 
-    // Return NDJSON stream response with conversation headers
     return new Response(voiceStream, {
       headers: {
         "Content-Type": "application/x-ndjson",
         "Cache-Control": "no-cache",
         Connection: "keep-alive",
-        "X-Conversation-Id": conversationId,
-        "X-State-Hash": conversation.stateHash,
       },
     });
   }).pipe(
@@ -692,23 +670,6 @@ function requestHandler(request: Request) {
             Response.json(
               { error: e.message, issues: e.issues },
               { status: 400 },
-            ),
-          ),
-        ),
-      StateConflictError: (e: StateConflictError) =>
-        Effect.logWarning("State conflict detected", {
-          conversationId: e.conversationId,
-          expected: e.expected.slice(0, 16),
-          received: e.received.slice(0, 16),
-        }).pipe(
-          Effect.as(
-            Response.json(
-              {
-                error: "Conversation state conflict. Please refresh and retry.",
-                code: "STATE_CONFLICT",
-                conversationId: e.conversationId,
-              },
-              { status: 409 },
             ),
           ),
         ),

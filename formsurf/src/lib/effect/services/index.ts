@@ -14,6 +14,7 @@
  * - GuardrailsService: Content moderation with configurable guardrails
  * - ConversationService: Server-side conversation state management
  * - ContextBudgetService: Token budget management for AI requests
+ * - FileStorageService: File upload storage for chat attachments
  * - StorageBackend: Key-value storage abstraction
  * - AppLayer: Composed layer for Effect.provide
  *
@@ -27,6 +28,7 @@ import { AIService } from "./AIService";
 import { AnalysisStorageService } from "./AnalysisStorageService";
 import { ContextBudgetService } from "./ContextBudgetService";
 import { ConversationService } from "./ConversationService";
+import { FileStorageService } from "./FileStorageService";
 import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
 import { GuardrailsService } from "./GuardrailsService";
@@ -84,4 +86,5 @@ export const AppLayer = Layer.mergeAll(
   ConversationStorageLayer,
   ContextBudgetService.Default,
   GuardrailsService.Default,
+  FileStorageService.Default,
 );
