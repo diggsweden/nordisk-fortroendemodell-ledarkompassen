@@ -1,8 +1,9 @@
 "use client";
 
+import type { FileUIPart } from "ai";
 import { CopyIcon, MicIcon, RefreshCcwIcon, WrenchIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Attachment,
   AttachmentPreview,
@@ -33,6 +34,7 @@ import {
   PromptInputFooter,
   PromptInputHeader,
   type PromptInputMessage,
+  PromptInputProvider,
   PromptInputSubmit,
   PromptInputTextarea,
   PromptInputTools,
@@ -44,6 +46,7 @@ import {
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
 import { LiveKitProvider } from "../livekit/livekit-provider";
@@ -52,7 +55,43 @@ import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
 
-const PromptInputAttachmentsDisplay = () => {
+/**
+ * Upload a file to the server.
+ * Fetches the blob URL to get the file data, then uploads to /api/upload.
+ */
+async function uploadFile(
+  file: { id: string; url: string; filename?: string; mediaType?: string },
+  conversationId: string,
+): Promise<string> {
+  // Fetch blob URL to get file data
+  const response = await fetch(file.url);
+  const blob = await response.blob();
+
+  const formData = new FormData();
+  formData.append(
+    "file",
+    new File([blob], file.filename ?? "file", { type: file.mediaType }),
+  );
+  formData.append("id", conversationId);
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!res.ok) {
+    throw new Error(`Upload failed: ${res.statusText}`);
+  }
+
+  const data = (await res.json()) as { url: string };
+  return data.url;
+}
+
+const PromptInputAttachmentsDisplay = ({
+  uploading,
+}: {
+  uploading: Set<string>;
+}) => {
   const attachments = usePromptInputAttachments();
   if (attachments.files.length === 0) {
     return null;
@@ -69,9 +108,174 @@ const PromptInputAttachmentsDisplay = () => {
         >
           <AttachmentPreview />
           <AttachmentRemove />
+          {uploading.has(attachment.id) && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
+              <div className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            </div>
+          )}
         </Attachment>
       ))}
     </Attachments>
+  );
+};
+
+/**
+ * Create a unique key for a file based on filename and mediaType.
+ * Used to match files between attachment state (has id) and onSubmit (no id).
+ */
+function getFileKey(file: { filename?: string; mediaType?: string }): string {
+  return `${file.filename ?? "unknown"}:${file.mediaType ?? "unknown"}`;
+}
+
+/**
+ * Inner component that handles file uploads via useEffect.
+ * Must be inside PromptInputProvider to access attachments.
+ */
+const ChatInputWithUpload = ({
+  conversationId,
+  onSubmit,
+  input,
+  setInput,
+  status,
+  stop,
+  voiceMode,
+  setVoiceMode,
+  tVoiceMode,
+}: {
+  conversationId: string;
+  onSubmit: (
+    message: PromptInputMessage,
+    uploadedUrls: Map<string, string>,
+  ) => void;
+  input: string;
+  setInput: (value: string) => void;
+  status: ReturnType<typeof useFormChat>["status"];
+  stop: ReturnType<typeof useFormChat>["stop"];
+  voiceMode: boolean;
+  setVoiceMode: (value: boolean) => void;
+  tVoiceMode: ReturnType<typeof useTranslations>;
+}) => {
+  const t = useTranslations("chat");
+  const attachments = usePromptInputAttachments();
+  // Map from fileKey (filename:mediaType) to server URL
+  const uploadedUrls = useRef(new Map<string, string>());
+  // Set of file IDs currently being uploaded (for UI indicator)
+  const [uploading, setUploading] = useState(new Set<string>());
+  // Track which file IDs have been processed to avoid re-uploading
+  const processedIds = useRef(new Set<string>());
+
+  // Upload files as they are added
+  useEffect(() => {
+    for (const file of attachments.files) {
+      // Skip if already processed
+      if (processedIds.current.has(file.id)) {
+        continue;
+      }
+
+      // Mark as processed and uploading
+      processedIds.current.add(file.id);
+      setUploading((prev) => new Set(prev).add(file.id));
+
+      const fileKey = getFileKey(file);
+
+      // Upload the file
+      uploadFile(file, conversationId)
+        .then((serverUrl) => {
+          uploadedUrls.current.set(fileKey, serverUrl);
+          setUploading((prev) => {
+            const next = new Set(prev);
+            next.delete(file.id);
+            return next;
+          });
+        })
+        .catch((error) => {
+          console.error("File upload failed:", error);
+          // Remove from processed so user can retry
+          processedIds.current.delete(file.id);
+          setUploading((prev) => {
+            const next = new Set(prev);
+            next.delete(file.id);
+            return next;
+          });
+        });
+    }
+  }, [attachments.files, conversationId]);
+
+  // Clean up tracking when files are removed
+  useEffect(() => {
+    const currentIds = new Set(attachments.files.map((f) => f.id));
+    const currentKeys = new Set(attachments.files.map((f) => getFileKey(f)));
+
+    // Clean up processedIds
+    for (const id of processedIds.current) {
+      if (!currentIds.has(id)) {
+        processedIds.current.delete(id);
+      }
+    }
+
+    // Clean up uploadedUrls
+    for (const key of uploadedUrls.current.keys()) {
+      if (!currentKeys.has(key)) {
+        uploadedUrls.current.delete(key);
+      }
+    }
+  }, [attachments.files]);
+
+  const handleSubmit = (message: PromptInputMessage) => {
+    // Block submission while uploads are in progress
+    if (uploading.size > 0) {
+      return;
+    }
+    onSubmit(message, uploadedUrls.current);
+  };
+
+  return (
+    <>
+      <PromptInput
+        onSubmit={handleSubmit}
+        globalDrop
+        multiple
+        accept={UPLOAD_ACCEPT}
+      >
+        <PromptInputHeader>
+          <PromptInputAttachmentsDisplay uploading={uploading} />
+        </PromptInputHeader>
+        <PromptInputBody>
+          <PromptInputTextarea
+            onChange={(e) => {
+              setInput(e.target.value);
+            }}
+            value={input}
+          />
+        </PromptInputBody>
+        <PromptInputFooter>
+          <PromptInputTools>
+            <PromptInputActionMenu>
+              <PromptInputActionMenuTrigger />
+              <PromptInputActionMenuContent>
+                <PromptInputActionAddAttachments />
+              </PromptInputActionMenuContent>
+            </PromptInputActionMenu>
+            <PromptInputButton
+              onClick={() => setVoiceMode(!voiceMode)}
+              variant={voiceMode ? "default" : "ghost"}
+              title={tVoiceMode("title")}
+            >
+              <MicIcon size={16} />
+              <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
+            </PromptInputButton>
+          </PromptInputTools>
+          <PromptInputSubmit
+            onStop={() => void stop()}
+            disabled={(!input && !status) || uploading.size > 0}
+            status={status}
+          />
+        </PromptInputFooter>
+      </PromptInput>
+      <p className="mt-2 text-center text-[14px] text-muted-foreground">
+        {t("aiDisclaimerText")}
+      </p>
+    </>
   );
 };
 
@@ -88,6 +292,7 @@ const ChatWidget = () => {
     status,
     regenerate,
     suggestions,
+    conversationId,
   } = useFormChat();
   const { getAllFieldIds } = useFieldHandlers();
 
@@ -96,18 +301,29 @@ const ChatWidget = () => {
   // TODO: This will be a stable ref forever, so i dunno how we handle changes.
   const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
-  const handleSubmit = (message: PromptInputMessage) => {
-    const hasText = Boolean(message.text);
-    const hasAttachments = Boolean(message.files.length);
-    if (!(hasText || hasAttachments)) {
-      return;
-    }
-    void sendMessage({
-      text: message.text || "Sent with attachments",
-      files: message.files,
-    });
-    setInput("");
-  };
+  const handleSubmit = useCallback(
+    (message: PromptInputMessage, uploadedUrls: Map<string, string>) => {
+      const hasText = Boolean(message.text);
+      const hasAttachments = Boolean(message.files.length);
+      if (!(hasText || hasAttachments)) {
+        return;
+      }
+
+      // Replace blob/data URLs with server URLs using fileKey (filename:mediaType)
+      const filesWithServerUrls = message.files.map((file) => {
+        const fileKey = getFileKey(file);
+        const serverUrl = uploadedUrls.get(fileKey);
+        return serverUrl ? { ...file, url: serverUrl } : file;
+      });
+
+      void sendMessage({
+        text: message.text || "Sent with attachments",
+        files: filesWithServerUrls,
+      });
+      setInput("");
+    },
+    [sendMessage],
+  );
 
   const handleVoiceDisconnect = useCallback(() => {
     setVoiceMode(false);
@@ -141,77 +357,107 @@ const ChatWidget = () => {
             </>
           )}
 
-          {messages.map((message) => (
-            <div key={message.id}>
-              {message.role === "assistant" && (
-                <MessageSources parts={message.parts} />
-              )}
-              {message.parts.map((part, i) => {
-                switch (part.type) {
-                  case "tool-editFields":
-                  case "tool-highlightFields":
-                  case "tool-navigateForm":
-                    return (
-                      <div
-                        key={`${message.id}-${i.toString()}`}
-                        className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
-                      >
-                        <WrenchIcon className="size-4" />
-                        <span>{tTools(part.type.slice(5))}</span>
-                        <ToolStatusBadge status={part.state} />
-                      </div>
-                    );
-                  case "text":
-                    return (
-                      <Message
-                        key={`${message.id}-${i.toString()}`}
-                        from={message.role}
-                      >
-                        <MessageContent>
-                          <MessageResponse>{part.text}</MessageResponse>
-                        </MessageContent>
-                        {message.role === "assistant" &&
-                          i === messages.length - 1 && (
-                            <MessageActions>
-                              <MessageAction
-                                onClick={() => void regenerate()}
-                                label="Retry"
-                              >
-                                <RefreshCcwIcon className="size-3" />
-                              </MessageAction>
-                              <MessageAction
-                                onClick={() =>
-                                  void navigator.clipboard.writeText(part.text)
-                                }
-                                label="Copy"
-                              >
-                                <CopyIcon className="size-3" />
-                              </MessageAction>
-                            </MessageActions>
-                          )}
-                      </Message>
-                    );
-                  case "reasoning":
-                    return (
-                      <Reasoning
-                        key={`${message.id}-${i.toString()}`}
-                        className="w-full"
-                        isStreaming={
-                          status === "streaming" &&
-                          i === message.parts.length - 1 &&
-                          message.id === messages.at(-1)?.id
-                        }
-                      >
-                        <ReasoningTrigger />
-                        <ReasoningContent>{part.text}</ReasoningContent>
-                      </Reasoning>
-                    );
-                  default:
-                    return null;
-                }
-              })}
-            </div>
-          ))}
+          {messages.map((message) => {
+            // Collect file parts to render above the message
+            const fileParts = message.parts.filter(
+              (part): part is FileUIPart => part.type === "file",
+            );
+
+            return (
+              <div key={message.id}>
+                {message.role === "assistant" && (
+                  <MessageSources parts={message.parts} />
+                )}
+                {/* Render file attachments above user message */}
+                {message.role === "user" && fileParts.length > 0 && (
+                  <div className="mb-2 flex justify-end">
+                    <Attachments variant="inline">
+                      {fileParts.map((file, i) => (
+                        <Attachment
+                          key={`${message.id}-file-${i.toString()}`}
+                          data={{
+                            ...file,
+                            id: `${message.id}-file-${i.toString()}`,
+                          }}
+                        >
+                          <AttachmentPreview />
+                        </Attachment>
+                      ))}
+                    </Attachments>
+                  </div>
+                )}
+                {message.parts.map((part, i) => {
+                  switch (part.type) {
+                    case "file":
+                      // Already rendered above
+                      return null;
+                    case "tool-editFields":
+                    case "tool-highlightFields":
+                    case "tool-navigateForm":
+                      return (
+                        <div
+                          key={`${message.id}-${i.toString()}`}
+                          className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
+                        >
+                          <WrenchIcon className="size-4" />
+                          <span>{tTools(part.type.slice(5))}</span>
+                          <ToolStatusBadge status={part.state} />
+                        </div>
+                      );
+                    case "text":
+                      return (
+                        <Message
+                          key={`${message.id}-${i.toString()}`}
+                          from={message.role}
+                        >
+                          <MessageContent>
+                            <MessageResponse>{part.text}</MessageResponse>
+                          </MessageContent>
+                          {message.role === "assistant" &&
+                            i === messages.length - 1 && (
+                              <MessageActions>
+                                <MessageAction
+                                  onClick={() => void regenerate()}
+                                  label="Retry"
+                                >
+                                  <RefreshCcwIcon className="size-3" />
+                                </MessageAction>
+                                <MessageAction
+                                  onClick={() =>
+                                    void navigator.clipboard.writeText(
+                                      part.text,
+                                    )
+                                  }
+                                  label="Copy"
+                                >
+                                  <CopyIcon className="size-3" />
+                                </MessageAction>
+                              </MessageActions>
+                            )}
+                        </Message>
+                      );
+                    case "reasoning":
+                      return (
+                        <Reasoning
+                          key={`${message.id}-${i.toString()}`}
+                          className="w-full"
+                          isStreaming={
+                            status === "streaming" &&
+                            i === message.parts.length - 1 &&
+                            message.id === messages.at(-1)?.id
+                          }
+                        >
+                          <ReasoningTrigger />
+                          <ReasoningContent>{part.text}</ReasoningContent>
+                        </Reasoning>
+                      );
+                    default:
+                      return null;
+                  }
+                })}
+              </div>
+            );
+          })}
           {status === "submitted" && <ThinkingMessage />}
         </ConversationContent>
         <ConversationScrollButton />
@@ -234,50 +480,19 @@ const ChatWidget = () => {
             {/* TODO: Extend file support beyond images/PDFs using document text extraction
                 (e.g., officeparser for .docx/.xlsx) or RAG indexing for user uploads.
                 See: https://sdk.vercel.ai/docs/guides/multi-modal-chatbot */}
-            <PromptInput
-              onSubmit={handleSubmit}
-              globalDrop
-              multiple
-              accept="image/*,application/pdf"
-            >
-              <PromptInputHeader>
-                <PromptInputAttachmentsDisplay />
-              </PromptInputHeader>
-              <PromptInputBody>
-                <PromptInputTextarea
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                  }}
-                  value={input}
-                />
-              </PromptInputBody>
-              <PromptInputFooter>
-                <PromptInputTools>
-                  <PromptInputActionMenu>
-                    <PromptInputActionMenuTrigger />
-                    <PromptInputActionMenuContent>
-                      <PromptInputActionAddAttachments />
-                    </PromptInputActionMenuContent>
-                  </PromptInputActionMenu>
-                  <PromptInputButton
-                    onClick={() => setVoiceMode(!voiceMode)}
-                    variant={voiceMode ? "default" : "ghost"}
-                    title={tVoiceMode("title")}
-                  >
-                    <MicIcon size={16} />
-                    <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
-                  </PromptInputButton>
-                </PromptInputTools>
-                <PromptInputSubmit
-                  onStop={() => void stop()}
-                  disabled={!input && !status}
-                  status={status}
-                />
-              </PromptInputFooter>
-            </PromptInput>
-            <p className="text-[14px] text-center text-muted-foreground mt-2">
-              {t("aiDisclaimerText")}
-            </p>
+            <PromptInputProvider>
+              <ChatInputWithUpload
+                conversationId={conversationId}
+                onSubmit={handleSubmit}
+                input={input}
+                setInput={setInput}
+                status={status}
+                stop={stop}
+                voiceMode={voiceMode}
+                setVoiceMode={setVoiceMode}
+                tVoiceMode={tVoiceMode}
+              />
+            </PromptInputProvider>
           </div>
         )}
       </div>

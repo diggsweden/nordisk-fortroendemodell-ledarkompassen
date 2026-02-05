@@ -8,6 +8,7 @@ import {
   createUIMessageStream,
   createUIMessageStreamResponse,
   generateId,
+  safeValidateUIMessages,
   type TextPart,
   type UIMessage,
 } from "ai";
@@ -19,10 +20,10 @@ import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
+  type GuardrailError,
   type MistralModerationError,
   type NotFoundError,
   SchemaError,
-  type StateConflictError,
   type StorageError,
   ValidationError,
 } from "@/lib/effect/errors";
@@ -43,8 +44,7 @@ import { FieldStateSchema } from "@/lib/schemas/field-state";
  */
 function createBlockedStreamResponse(
   blockedMessage: string,
-  conversationId?: string,
-  stateHash?: string,
+  conversationId: string,
 ): Response {
   const messageId = generateId();
   const stream = createUIMessageStream({
@@ -65,8 +65,7 @@ function createBlockedStreamResponse(
         type: "data-state-update",
         transient: true,
         data: {
-          conversationId: conversationId ?? "",
-          stateHash: stateHash ?? "",
+          conversationId,
         },
       });
       // Signal stream completion - required for client to stop waiting
@@ -74,35 +73,25 @@ function createBlockedStreamResponse(
     },
   });
 
-  const headers: Record<string, string> = {};
-  if (conversationId) {
-    headers["X-Conversation-Id"] = conversationId;
-  }
-
-  return createUIMessageStreamResponse({ stream, headers });
+  return createUIMessageStreamResponse({ stream });
 }
 
-// For tool approval flows, we accept all messages (more permissive schema)
-const messageSchema = z.object({
-  id: z.string(),
-  role: z.string(),
-  parts: z.array(z.any()),
-});
-
+// Request schema - message validation delegated to AI SDK's safeValidateUIMessages
 const ChatRequestSchema = z.object({
+  /** Conversation ID (client-generated UUID) */
+  id: z.uuid(),
+  /** Single message: user input OR assistant tool continuation (validated by AI SDK) */
+  message: z.unknown(),
   formId: z.string().min(1, "formId is required"),
   fieldState: z.record(z.string(), FieldStateSchema),
-  messages: z.array(messageSchema).min(1, "At least one message is required"),
   locale: z.enum(routing.locales),
   currentStep: z.number().optional(),
-  messageId: z.string().optional(),
-  /** Server-side conversation ID for context management */
-  conversationId: z.string().uuid().optional(),
-  /** SHA-256 hash of server-side message state for integrity validation */
-  stateHash: z.string().optional(),
 });
 
-type ChatRequest = z.infer<typeof ChatRequestSchema>;
+// Validated request type with properly typed message
+type ChatRequest = Omit<z.infer<typeof ChatRequestSchema>, "message"> & {
+  message: UIMessage;
+};
 
 const parseRequestBody = (
   request: Request,
@@ -132,7 +121,30 @@ const parseRequestBody = (
       });
     }
 
-    return result.data;
+    // Validate message using AI SDK's built-in validation
+    const messageValidation = yield* Effect.tryPromise({
+      try: () => safeValidateUIMessages({ messages: [result.data.message] }),
+      catch: (error) =>
+        new ValidationError({
+          field: "message",
+          message: `Message validation failed: ${String(error)}`,
+        }),
+    });
+
+    if (!messageValidation.success) {
+      return yield* new SchemaError({
+        schema: "UIMessage",
+        message: "Invalid message format",
+        issues: [{ path: "message", message: messageValidation.error.message }],
+      });
+    }
+
+    const [validatedMessage] = messageValidation.data;
+
+    return {
+      ...result.data,
+      message: validatedMessage,
+    };
   });
 
 function requestHandler(request: Request) {
@@ -144,13 +156,10 @@ function requestHandler(request: Request) {
     // Get guardrails service for validation
     const guardrails = yield* GuardrailsService;
 
-    // Get the latest user message for validation (optimization: only validate new message)
-    const newUserMessage = body.messages.at(-1);
-
-    // Validate the new user message with GuardrailsService (injection + Mistral moderation)
-    if (newUserMessage?.role === "user") {
+    // Validate user messages with GuardrailsService (injection + Mistral moderation)
+    if (body.message.role === "user") {
       const textParts: string[] = [];
-      for (const part of newUserMessage.parts) {
+      for (const part of body.message.parts) {
         if (part.type === "text" && typeof part.text === "string") {
           textParts.push((part as TextPart).text);
         }
@@ -176,11 +185,7 @@ function requestHandler(request: Request) {
                   guardrails.getBlockedMessage(body.locale, "chat"),
                 ),
                 Effect.map((message) =>
-                  createBlockedStreamResponse(
-                    message,
-                    body.conversationId,
-                    body.stateHash,
-                  ),
+                  createBlockedStreamResponse(message, body.id),
                 ),
                 Effect.flatMap((response) => Effect.die(response)),
               ),
@@ -203,11 +208,7 @@ function requestHandler(request: Request) {
             guardrails.getBlockedMessage(body.locale, "field"),
           ),
           Effect.map((message) =>
-            createBlockedStreamResponse(
-              message,
-              body.conversationId,
-              body.stateHash,
-            ),
+            createBlockedStreamResponse(message, body.id),
           ),
           Effect.flatMap((response) => Effect.die(response)),
         ),
@@ -215,34 +216,18 @@ function requestHandler(request: Request) {
     );
 
     // Load or create conversation for server-side state management
+    // Storage errors will propagate and fail the request (no fallback)
     const conversationService = yield* ConversationService;
-    const { conversation, isNew } = yield* conversationService
-      .loadOrCreate(body.conversationId, body.formId, body.stateHash)
-      .pipe(
-        Effect.withSpan("chat.loadConversation"),
-        // Fall back to stateless mode if storage unavailable
-        Effect.catchTag("StorageError", (e: StorageError) =>
-          Effect.logWarning("Storage unavailable, using stateless mode", {
-            error: e.message,
-          }).pipe(
-            Effect.as({
-              conversation: {
-                conversationId: crypto.randomUUID(),
-                formId: body.formId,
-                messages: [],
-                stateHash: "",
-                lastCitationIndex: -1,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              },
-              isNew: true,
-            }),
-          ),
-        ),
-      );
+    const {
+      id: conversationId,
+      conversation,
+      isNew,
+    } = yield* conversationService
+      .loadOrCreate(body.id, body.formId)
+      .pipe(Effect.withSpan("chat.loadConversation"));
 
     yield* Effect.logDebug("Conversation loaded", {
-      conversationId: conversation.conversationId,
+      conversationId,
       isNew,
       storedMessageCount: conversation.messages.length,
     });
@@ -258,21 +243,16 @@ function requestHandler(request: Request) {
       locale: body.locale,
     }).pipe(Effect.withSpan("chat.buildPrompt"));
 
-    // Determine which messages to use:
-    // - If we have server-side history, use it + new user message
-    // - Otherwise, use client-provided messages (backward compatible)
-    const messagesToBudget =
-      conversation.messages.length > 0
-        ? conversation.messages
-        : (body.messages as UIMessage[]);
+    // Server has the conversation history, client sends single new message
+    const storedMessages = conversation.messages;
 
     // Apply context budget to prevent overflow
     const budgetService = yield* ContextBudgetService;
     const budgetResult = yield* budgetService
       .applyBudget({
-        messages: messagesToBudget,
+        messages: storedMessages,
         systemPrompt,
-        newMessage: newUserMessage as UIMessage | undefined,
+        newMessage: body.message as UIMessage,
         ragTokens: 15000, // Reserve space for RAG
       })
       .pipe(Effect.withSpan("chat.applyBudget"));
@@ -284,33 +264,27 @@ function requestHandler(request: Request) {
       });
 
       // Persist truncated messages to storage so next request uses trimmed history
-      // Skip if we're in stateless mode (empty stateHash)
-      if (conversation.stateHash !== "") {
-        yield* conversationService
-          .replaceMessages(conversation.conversationId, budgetResult.messages)
-          .pipe(
-            Effect.tap((newHash) =>
-              Effect.logDebug("Truncated messages persisted", {
-                conversationId: conversation.conversationId,
-                messageCount: budgetResult.messages.length,
-                newHash: newHash.slice(0, 16),
-              }),
-            ),
-            // Don't fail the request if truncation persistence fails
-            Effect.catchAll((e) =>
-              Effect.logWarning("Failed to persist truncated messages", {
-                error: String(e),
-                conversationId: conversation.conversationId,
-              }),
-            ),
-          );
-      }
+      yield* conversationService
+        .replaceMessages(conversationId, budgetResult.messages)
+        .pipe(
+          Effect.tap(() =>
+            Effect.logDebug("Truncated messages persisted", {
+              conversationId,
+              messageCount: budgetResult.messages.length,
+            }),
+          ),
+          // Don't fail the request if truncation persistence fails
+          Effect.catchAll((e) =>
+            Effect.logWarning("Failed to persist truncated messages", {
+              error: String(e),
+              conversationId,
+            }),
+          ),
+        );
     }
 
     // Combine budgeted history with new message
-    const finalMessages = newUserMessage
-      ? [...budgetResult.messages, newUserMessage as UIMessage]
-      : budgetResult.messages;
+    const finalMessages = [...budgetResult.messages, body.message as UIMessage];
 
     // Deduplicate tool calls before sending to API (handles existing corrupted data)
     const dedupedMessages = deduplicateToolCallParts(finalMessages);
@@ -328,7 +302,6 @@ function requestHandler(request: Request) {
     const result = yield* aiService
       .streamText({
         messages,
-        messageId: body.messageId,
         systemPrompt,
         aiConfig: form.aiConfiguration,
         context: {
@@ -340,15 +313,11 @@ function requestHandler(request: Request) {
       })
       .pipe(Effect.withSpan("chat.streamAI"));
 
-    // Track conversation state for persistence in onFinish callback
-    const conversationId = conversation.conversationId;
-    const isStatelessMode = conversation.stateHash === "";
+    // conversationId is already available from loadOrCreate result above
 
-    // Create stream that wraps the AI response and sends state hash after persistence
+    // Create stream that wraps the AI response
     const stream = createUIMessageStream<FormSurfUIMessage>({
       originalMessages: dedupedMessages as FormSurfUIMessage[],
-      // execute must be async and wait for onFinish to complete,
-      // otherwise the stream closes before we can write the hash
       execute: async ({ writer }) => {
         // Promise that resolves when onFinish completes
         let resolveOnFinish: () => void;
@@ -357,29 +326,13 @@ function requestHandler(request: Request) {
         });
 
         // Get the inner stream from the AI result
-        // sendFinish: false - we'll send finish after the hash is written
         const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
           originalMessages: dedupedMessages as FormSurfUIMessage[],
           sendFinish: false,
           onFinish: async ({ messages: completedMessages }) => {
             try {
-              // Skip persistence in stateless mode
-              if (isStatelessMode) {
-                // Still send the hash (empty) and finish for stateless mode
-                writer.write({
-                  type: "data-state-update",
-                  transient: true,
-                  data: {
-                    conversationId,
-                    stateHash: "",
-                  },
-                });
-                writer.write({ type: "finish" });
-                return;
-              }
-
               // The completedMessages includes all messages (originalMessages + AI response)
-              // We need to append only the new messages (user message + AI response)
+              // We need to append only the new messages (user/assistant message + AI response)
               // Since we passed budgeted messages as originalMessages, new messages are at the end
               const newMessagesCount =
                 completedMessages.length - budgetResult.messages.length;
@@ -418,38 +371,28 @@ function requestHandler(request: Request) {
                 }
               }
 
-              // Run the persistence effect and get the new hash
+              // Persist the new messages
               const persistEffect = conversationService
                 .appendMessages(conversationId, cleanNewMessages)
                 .pipe(
-                  Effect.tap((newHash) =>
+                  Effect.tap(() =>
                     Effect.logInfo("Messages persisted after streaming", {
                       conversationId,
                       newMessagesCount: newMessages.length,
-                      newHash: newHash.slice(0, 16),
                     }),
                   ),
                 );
 
               try {
-                const newHash = await appRuntime.runPromise(persistEffect);
-
-                // Send the updated hash as a transient data part
-                // This will be received by the client via onData callback
-                writer.write({
-                  type: "data-state-update",
-                  transient: true,
-                  data: {
-                    conversationId,
-                    stateHash: newHash,
-                  },
-                });
+                await appRuntime.runPromise(persistEffect);
               } catch {
-                // Persistence failed - stream will still complete without hash update
-                // Client will get a stale hash and may need to retry
+                // Log but don't fail the stream - messages are already sent to client
+                console.warn(
+                  "[chat/onFinish] Failed to persist messages:",
+                  conversationId,
+                );
               }
 
-              // Send finish after hash is written
               writer.write({ type: "finish" });
             } finally {
               // Signal that onFinish is complete so execute can return
@@ -462,20 +405,11 @@ function requestHandler(request: Request) {
         writer.merge(innerStream);
 
         // Wait for onFinish to complete before execute returns
-        // This keeps the stream open until we've written the hash
         await onFinishComplete;
       },
     });
 
-    // Create response with conversation ID header (hash is sent via stream)
-    const response = createUIMessageStreamResponse({
-      stream,
-      headers: {
-        "X-Conversation-Id": conversationId,
-      },
-    });
-
-    return response;
+    return createUIMessageStreamResponse({ stream });
   }).pipe(
     Effect.withSpan("chat.request", {
       attributes: { method: "POST", path: "/api/chat" },
@@ -544,20 +478,32 @@ function requestHandler(request: Request) {
             ),
           ),
         ),
-      StateConflictError: (e: StateConflictError) =>
-        Effect.logWarning("State conflict detected", {
-          conversationId: e.conversationId,
-          expected: e.expected.slice(0, 16),
-          received: e.received.slice(0, 16),
+      StorageError: (e: StorageError) =>
+        Effect.logError("Storage service error", {
+          operation: e.operation,
+          key: e.key,
+          message: e.message,
+        }).pipe(
+          Effect.as(
+            Response.json(
+              { error: "Storage service unavailable", code: "STORAGE_ERROR" },
+              { status: 503 },
+            ),
+          ),
+        ),
+      GuardrailError: (e: GuardrailError) =>
+        Effect.logError("Guardrail error", {
+          type: e.type,
+          guardrail: e.guardrail,
+          message: e.message,
         }).pipe(
           Effect.as(
             Response.json(
               {
-                error: "Conversation state conflict. Please refresh and retry.",
-                code: "STATE_CONFLICT",
-                conversationId: e.conversationId,
+                error: "Request blocked by safety guardrail",
+                code: "GUARDRAIL_ERROR",
               },
-              { status: 409 },
+              { status: 400 },
             ),
           ),
         ),

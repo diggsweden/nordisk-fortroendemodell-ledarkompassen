@@ -8,7 +8,6 @@
  *
  * This service handles:
  * - Server-side conversation storage in Valkey
- * - State hash generation and validation
  * - Message append operations
  * - Context integrity verification
  *
@@ -16,16 +15,12 @@
  * the StorageBackend dependency.
  */
 
-import type { UIMessage } from "ai";
+import { safeValidateUIMessages, type UIMessage } from "ai";
 import { Effect } from "effect";
 
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
-import {
-  GuardrailError,
-  NotFoundError,
-  StateConflictError,
-  type StorageError,
-} from "../errors";
+
+import { GuardrailError, NotFoundError, type StorageError } from "../errors";
 import { hasInjectionPattern } from "./GuardrailsService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
 
@@ -49,16 +44,13 @@ const CONVERSATION_TTL_SECONDS = 86400;
 
 /**
  * Data structure for stored conversations.
+ * Note: ID is NOT stored - it's the key in Valkey.
  */
 export type StoredConversation = {
-  /** Unique conversation identifier */
-  conversationId: string;
   /** Form this conversation belongs to */
   formId: string;
   /** Server-verified message history */
   messages: UIMessage[];
-  /** SHA-256 hash of serialized messages for integrity validation */
-  stateHash: string;
   /** Last citation index used (for RAG optimization) */
   lastCitationIndex: number;
   /** ISO timestamp of creation */
@@ -71,7 +63,9 @@ export type StoredConversation = {
  * Result of loading or creating a conversation.
  */
 export type LoadOrCreateResult = {
-  /** The conversation (new or existing) */
+  /** The conversation ID (not stored, returned separately) */
+  id: string;
+  /** The conversation data */
   conversation: StoredConversation;
   /** Whether this is a newly created conversation */
   isNew: boolean;
@@ -96,28 +90,73 @@ function getMessageText(message: UIMessage): string {
 /**
  * Parse stored conversation JSON with schema validation only.
  * Use this for mutation operations where we're about to modify data anyway.
+ *
+ * @param jsonString - Raw JSON from storage
+ * @param conversationId - ID for logging (not stored in data)
  */
 function parseConversationSchema(
   jsonString: string,
+  conversationId: string,
 ): Effect.Effect<StoredConversation, GuardrailError> {
   return Effect.gen(function* () {
-    const parseResult = StoredConversationSchema.safeParse(
-      JSON.parse(jsonString),
-    );
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch {
+      return yield* new GuardrailError({
+        type: "storage",
+        guardrail: "schema",
+        message: "Stored conversation is not valid JSON",
+      });
+    }
 
-    if (!parseResult.success) {
+    // First, validate the non-message fields with Zod
+    const zodResult = StoredConversationSchema.safeParse(parsed);
+
+    if (!zodResult.success) {
       console.warn(
         "[ConversationService] Schema validation failed:",
-        parseResult.error.issues,
+        { conversationId },
+        zodResult.error.issues,
       );
       return yield* new GuardrailError({
         type: "storage",
         guardrail: "schema",
-        message: `Stored conversation failed schema validation: ${parseResult.error.issues[0]?.message ?? "unknown error"}`,
+        message: `Stored conversation failed schema validation: ${zodResult.error.issues[0]?.message ?? "unknown error"}`,
       });
     }
 
-    return parseResult.data as StoredConversation;
+    // Validate messages with AI SDK
+    const messageValidation = yield* Effect.tryPromise({
+      try: () => safeValidateUIMessages({ messages: zodResult.data.messages }),
+      catch: (error) =>
+        new GuardrailError({
+          type: "storage",
+          guardrail: "schema",
+          message: `Message validation failed: ${String(error)}`,
+        }),
+    });
+
+    if (!messageValidation.success) {
+      console.warn(
+        "[ConversationService] Message validation failed:",
+        { conversationId },
+        messageValidation.error,
+      );
+      return yield* new GuardrailError({
+        type: "storage",
+        guardrail: "schema",
+        message: `Stored messages failed validation: ${messageValidation.error.message}`,
+      });
+    }
+
+    return {
+      formId: zodResult.data.formId,
+      messages: messageValidation.data,
+      lastCitationIndex: zodResult.data.lastCitationIndex,
+      createdAt: zodResult.data.createdAt,
+      updatedAt: zodResult.data.updatedAt,
+    };
   });
 }
 
@@ -125,15 +164,23 @@ function parseConversationSchema(
  * Parse and validate stored conversation JSON.
  * Returns Effect that fails with GuardrailError if:
  * - JSON fails Zod schema validation
+ * - Messages fail AI SDK validation
  * - Any user message contains injection patterns
  *
  * Use this for read operations where messages will be sent to the AI.
+ *
+ * @param jsonString - Raw JSON from storage
+ * @param conversationId - ID for logging (not stored in data)
  */
 function parseAndValidateConversation(
   jsonString: string,
+  conversationId: string,
 ): Effect.Effect<StoredConversation, GuardrailError> {
   return Effect.gen(function* () {
-    const conversation = yield* parseConversationSchema(jsonString);
+    const conversation = yield* parseConversationSchema(
+      jsonString,
+      conversationId,
+    );
 
     // Re-validate user messages for injection patterns
     // This defends against storage poisoning attacks
@@ -144,7 +191,7 @@ function parseAndValidateConversation(
           console.warn(
             "[ConversationService] Poisoned message detected in storage:",
             {
-              conversationId: conversation.conversationId,
+              conversationId,
               messageId: message.id,
             },
           );
@@ -162,29 +209,6 @@ function parseAndValidateConversation(
 }
 
 // =============================================================================
-// Hash Utilities
-// =============================================================================
-
-/**
- * Compute SHA-256 hash of message array for state validation.
- */
-async function computeStateHash(messages: UIMessage[]): Promise<string> {
-  const serialized = JSON.stringify(
-    messages.map((m) => ({
-      id: m.id,
-      role: m.role,
-      parts: m.parts,
-    })),
-  );
-
-  const encoder = new TextEncoder();
-  const data = encoder.encode(serialized);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-// =============================================================================
 // Service Implementation
 // =============================================================================
 
@@ -197,29 +221,21 @@ const makeService = (storage: StorageBackendService) => ({
    *
    * @param conversationId - Optional existing conversation ID
    * @param formId - Form identifier
-   * @param clientStateHash - Optional client-provided state hash for validation
-   * @returns Effect yielding the conversation and whether it's new
+   * @returns Effect yielding { id, conversation, isNew }
    */
   loadOrCreate: (
     conversationId: string | undefined,
     formId: string,
-    clientStateHash?: string,
-  ): Effect.Effect<
-    LoadOrCreateResult,
-    StorageError | StateConflictError | GuardrailError
-  > =>
+  ): Effect.Effect<LoadOrCreateResult, StorageError | GuardrailError> =>
     Effect.gen(function* () {
       // If no conversation ID, create new
       if (!conversationId) {
         const newId = crypto.randomUUID();
         const now = new Date().toISOString();
-        const emptyHash = yield* Effect.promise(() => computeStateHash([]));
 
         const conversation: StoredConversation = {
-          conversationId: newId,
           formId,
           messages: [],
-          stateHash: emptyHash,
           lastCitationIndex: -1,
           createdAt: now,
           updatedAt: now,
@@ -235,7 +251,7 @@ const makeService = (storage: StorageBackendService) => ({
           newId,
         );
 
-        return { conversation, isNew: true };
+        return { id: newId, conversation, isNew: true };
       }
 
       // Load existing conversation
@@ -245,13 +261,10 @@ const makeService = (storage: StorageBackendService) => ({
       if (result === null) {
         // Conversation expired or not found - create new with same ID
         const now = new Date().toISOString();
-        const emptyHash = yield* Effect.promise(() => computeStateHash([]));
 
         const conversation: StoredConversation = {
-          conversationId,
           formId,
           messages: [],
-          stateHash: emptyHash,
           lastCitationIndex: -1,
           createdAt: now,
           updatedAt: now,
@@ -266,50 +279,35 @@ const makeService = (storage: StorageBackendService) => ({
           conversationId,
         );
 
-        return { conversation, isNew: true };
+        return { id: conversationId, conversation, isNew: true };
       }
 
       // Parse and validate stored conversation (schema + injection re-validation)
-      const conversation = yield* parseAndValidateConversation(result);
-
-      // Validate state hash if provided
-      if (clientStateHash && clientStateHash !== conversation.stateHash) {
-        console.warn(
-          "[ConversationService.loadOrCreate] State hash mismatch:",
-          {
-            expected: conversation.stateHash.slice(0, 16),
-            received: clientStateHash.slice(0, 16),
-          },
-        );
-
-        return yield* new StateConflictError({
-          expected: conversation.stateHash,
-          received: clientStateHash,
-          conversationId,
-        });
-      }
+      const conversation = yield* parseAndValidateConversation(
+        result,
+        conversationId,
+      );
 
       console.log("[ConversationService.loadOrCreate] Loaded conversation:", {
         id: conversationId,
         messageCount: conversation.messages.length,
       });
 
-      return { conversation, isNew: false };
+      return { id: conversationId, conversation, isNew: false };
     }),
 
   /**
-   * Append new messages to a conversation and update state hash.
+   * Append new messages to a conversation.
    *
    * @param conversationId - Conversation to update
    * @param newMessages - Messages to append
    * @param lastCitationIndex - Optional updated citation index
-   * @returns Effect yielding the new state hash
    */
   appendMessages: (
     conversationId: string,
     newMessages: UIMessage[],
     lastCitationIndex?: number,
-  ): Effect.Effect<string, StorageError | NotFoundError | GuardrailError> =>
+  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -321,7 +319,10 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = yield* parseConversationSchema(result);
+      const conversation = yield* parseConversationSchema(
+        result,
+        conversationId,
+      );
 
       // Append new messages
       conversation.messages = [...conversation.messages, ...newMessages];
@@ -331,11 +332,6 @@ const makeService = (storage: StorageBackendService) => ({
       if (lastCitationIndex !== undefined) {
         conversation.lastCitationIndex = lastCitationIndex;
       }
-
-      // Compute new state hash
-      conversation.stateHash = yield* Effect.promise(() =>
-        computeStateHash(conversation.messages),
-      );
 
       // Save updated conversation (refresh TTL)
       yield* storage.set(key, JSON.stringify(conversation), {
@@ -347,11 +343,8 @@ const makeService = (storage: StorageBackendService) => ({
         {
           id: conversationId,
           totalMessages: conversation.messages.length,
-          newHash: conversation.stateHash.slice(0, 16),
         },
       );
-
-      return conversation.stateHash;
     }),
 
   /**
@@ -378,44 +371,20 @@ const makeService = (storage: StorageBackendService) => ({
       }
 
       // Use full validation for read operations (messages may be sent to AI)
-      return yield* parseAndValidateConversation(result);
+      return yield* parseAndValidateConversation(result, conversationId);
     }),
 
   /**
-   * Validate that a client-provided state hash matches the server state.
+   * Check if a conversation exists.
    *
-   * @param conversationId - Conversation to validate
-   * @param clientStateHash - Hash provided by client
-   * @returns Effect that succeeds if valid, fails with StateConflictError if not
+   * @param conversationId - Conversation ID to check
+   * @returns Effect yielding true if conversation exists, false otherwise
    */
-  validateStateHash: (
-    conversationId: string,
-    clientStateHash: string,
-  ): Effect.Effect<
-    void,
-    StorageError | NotFoundError | StateConflictError | GuardrailError
-  > =>
+  exists: (conversationId: string): Effect.Effect<boolean, StorageError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      // Schema validation only - we're just checking hash, not loading for AI use
-      const conversation = yield* parseConversationSchema(result);
-
-      if (clientStateHash !== conversation.stateHash) {
-        return yield* new StateConflictError({
-          expected: conversation.stateHash,
-          received: clientStateHash,
-          conversationId,
-        });
-      }
+      return result !== null;
     }),
 
   /**
@@ -440,7 +409,10 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = yield* parseConversationSchema(result);
+      const conversation = yield* parseConversationSchema(
+        result,
+        conversationId,
+      );
       conversation.lastCitationIndex = lastCitationIndex;
       conversation.updatedAt = new Date().toISOString();
 
@@ -459,13 +431,12 @@ const makeService = (storage: StorageBackendService) => ({
    * @param conversationId - Conversation to update
    * @param messages - New message array to replace existing messages
    * @param lastCitationIndex - Optional updated citation index
-   * @returns Effect yielding the new state hash
    */
   replaceMessages: (
     conversationId: string,
     messages: UIMessage[],
     lastCitationIndex?: number,
-  ): Effect.Effect<string, StorageError | NotFoundError | GuardrailError> =>
+  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
     Effect.gen(function* () {
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
@@ -477,7 +448,10 @@ const makeService = (storage: StorageBackendService) => ({
         });
       }
 
-      const conversation = yield* parseConversationSchema(result);
+      const conversation = yield* parseConversationSchema(
+        result,
+        conversationId,
+      );
 
       // Replace messages entirely
       conversation.messages = messages;
@@ -487,11 +461,6 @@ const makeService = (storage: StorageBackendService) => ({
       if (lastCitationIndex !== undefined) {
         conversation.lastCitationIndex = lastCitationIndex;
       }
-
-      // Compute new state hash
-      conversation.stateHash = yield* Effect.promise(() =>
-        computeStateHash(conversation.messages),
-      );
 
       // Save updated conversation (refresh TTL)
       yield* storage.set(key, JSON.stringify(conversation), {
@@ -503,11 +472,8 @@ const makeService = (storage: StorageBackendService) => ({
         {
           id: conversationId,
           totalMessages: conversation.messages.length,
-          newHash: conversation.stateHash.slice(0, 16),
         },
       );
-
-      return conversation.stateHash;
     }),
 });
 
@@ -520,21 +486,19 @@ const makeService = (storage: StorageBackendService) => ({
  *
  * Provides:
  * - Server-side conversation storage
- * - State hash validation for integrity
  * - Message append operations
  * - Citation index tracking for RAG optimization
  *
  * @example
  * ```typescript
- * const { conversation, isNew } = yield* ConversationService.loadOrCreate(
- *   body.conversationId,
- *   body.formId,
- *   body.stateHash
+ * const { id, conversation, isNew } = yield* ConversationService.loadOrCreate(
+ *   body.id,
+ *   body.formId
  * );
  *
  * // After AI response
- * const newHash = yield* ConversationService.appendMessages(
- *   conversation.conversationId,
+ * yield* ConversationService.appendMessages(
+ *   id,
  *   [...userMessage, ...assistantResponse]
  * );
  * ```

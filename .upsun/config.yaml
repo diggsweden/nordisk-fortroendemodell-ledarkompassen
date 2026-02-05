@@ -78,6 +78,14 @@ applications:
           headers:
             Cache-Control: "public, max-age=31536000, immutable"
 
+        "/uploads":
+          root: "uploads"
+          passthru: false
+          allow: true
+          expires: 1d
+          headers:
+            Cache-Control: "public, max-age=86400"
+
         "/":
           passthru: true
 
@@ -85,7 +93,7 @@ applications:
       chroma: "chroma:http"
       valkey:
 
-    # Writable mounts for Next.js runtime caching (ISR, images)
+    # Writable mounts for Next.js runtime caching (ISR, images) and uploads
     mounts:
       ".next/cache":
         source: "storage"
@@ -93,6 +101,19 @@ applications:
       ".next/server/app":
         source: "storage"
         source_path: "next-prerender"
+      "uploads":
+        source: "storage"
+        source_path: "uploads"
+
+    # Cron jobs for maintenance
+    crons:
+      cleanup_uploads:
+        spec: "0 * * * *"  # Every hour
+        cmd: |
+          # Delete files older than 24 hours (1440 minutes)
+          find uploads -type f -mmin +1440 -delete 2>/dev/null || true
+          # Delete empty directories
+          find uploads -type d -empty -delete 2>/dev/null || true
 
   chroma:
     type: "python:3.12"

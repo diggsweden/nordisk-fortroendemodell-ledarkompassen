@@ -133,15 +133,6 @@ export class StorageError extends Data.TaggedError("StorageError")<{
 // Context Management Errors
 // =============================================================================
 
-export class StateConflictError extends Data.TaggedError("StateConflictError")<{
-  /** Expected state hash from server */
-  readonly expected: string;
-  /** State hash received from client */
-  readonly received: string;
-  /** Conversation ID */
-  readonly conversationId: string;
-}> {}
-
 export class ContextBudgetError extends Data.TaggedError("ContextBudgetError")<{
   /** Total tokens required for fixed costs (system prompt, RAG, new message) */
   readonly requiredTokens: number;
@@ -184,6 +175,5 @@ export type AppError =
   | ChromaQueryError
   | ChromaIngestError
   | StorageError
-  | StateConflictError
   | ContextBudgetError
   | MessageTamperingError;
