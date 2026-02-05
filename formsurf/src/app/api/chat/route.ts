@@ -344,6 +344,7 @@ function requestHandler(request: Request) {
         // Get the inner stream from the AI result
         const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
           originalMessages: mergeResult.messages as FormSurfUIMessage[],
+          generateMessageId: generateId,
           sendFinish: false,
           onFinish: async ({ messages: completedMessages }) => {
             try {
@@ -352,12 +353,14 @@ function requestHandler(request: Request) {
               // Since we passed budgeted messages as originalMessages, new messages are at the end
               const newMessagesCount =
                 completedMessages.length - budgetResult.messages.length;
-              const newMessages = completedMessages.slice(-newMessagesCount);
 
-              if (newMessages.length === 0) {
+              // IMPORTANT: slice(-0) returns the entire array, so we must check for <= 0
+              if (newMessagesCount <= 0) {
                 writer.write({ type: "finish" });
                 return;
               }
+
+              const newMessages = completedMessages.slice(-newMessagesCount);
 
               // Validate AI responses for compromise patterns before persisting
               // This prevents successful jailbreaks from poisoning conversation history
