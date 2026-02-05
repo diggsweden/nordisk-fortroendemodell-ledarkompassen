@@ -6,6 +6,10 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Attachment,
+  AttachmentHoverCard,
+  AttachmentHoverCardContent,
+  AttachmentHoverCardTrigger,
+  AttachmentInfo,
   AttachmentPreview,
   AttachmentRemove,
   Attachments,
@@ -98,23 +102,48 @@ const PromptInputAttachmentsDisplay = ({
   }
   return (
     <Attachments variant="inline">
-      {attachments.files.map((attachment) => (
-        <Attachment
-          data={attachment}
-          key={attachment.id}
-          onRemove={() => {
-            attachments.remove(attachment.id);
-          }}
-        >
-          <AttachmentPreview />
-          <AttachmentRemove />
-          {uploading.has(attachment.id) && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
-              <div className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            </div>
-          )}
-        </Attachment>
-      ))}
+      {attachments.files.map((attachment) => {
+        const isImage = attachment.mediaType?.startsWith("image/");
+        const content = (
+          <Attachment
+            data={attachment}
+            key={attachment.id}
+            onRemove={() => {
+              attachments.remove(attachment.id);
+            }}
+          >
+            <AttachmentPreview />
+            <AttachmentInfo />
+            <AttachmentRemove />
+            {uploading.has(attachment.id) && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
+                <div className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              </div>
+            )}
+          </Attachment>
+        );
+
+        // Wrap images with hover card for preview
+        if (isImage && attachment.url) {
+          return (
+            <AttachmentHoverCard key={attachment.id}>
+              <AttachmentHoverCardTrigger asChild>
+                {content}
+              </AttachmentHoverCardTrigger>
+              <AttachmentHoverCardContent>
+                {/* biome-ignore lint/performance/noImgElement: hover preview */}
+                <img
+                  alt={attachment.filename || "Preview"}
+                  className="max-h-48 max-w-64 rounded object-contain"
+                  src={attachment.url}
+                />
+              </AttachmentHoverCardContent>
+            </AttachmentHoverCard>
+          );
+        }
+
+        return content;
+      })}
     </Attachments>
   );
 };
@@ -371,7 +400,7 @@ const ChatWidget = () => {
                 {/* Render file attachments above user message */}
                 {message.role === "user" && fileParts.length > 0 && (
                   <div className="mb-2 flex justify-end">
-                    <Attachments variant="inline">
+                    <Attachments variant="list">
                       {fileParts.map((file, i) => (
                         <Attachment
                           key={`${message.id}-file-${i.toString()}`}
@@ -381,6 +410,7 @@ const ChatWidget = () => {
                           }}
                         >
                           <AttachmentPreview />
+                          <AttachmentInfo showMediaType />
                         </Attachment>
                       ))}
                     </Attachments>
