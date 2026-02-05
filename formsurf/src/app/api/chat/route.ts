@@ -13,12 +13,10 @@ import {
   type UIMessage,
 } from "ai";
 import { Effect, Tracer } from "effect";
-import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
-import { routing, type SupportedLocale } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
 import { deduplicateToolCallParts } from "@/lib/ai/dedupe-tool-calls";
-import { hasInjectionPattern } from "@/lib/ai/guardrails";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
@@ -32,22 +30,27 @@ import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
-import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import {
+  GuardrailsService,
+  hasInjectionPattern,
+} from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
 
 /**
- * Creates a streamed assistant response with the guardrail blocked message.
- * Uses next-intl's getTranslations for proper server-side i18n in Route Handlers.
+ * Creates a streamed assistant response with a blocked message.
+ * Pure stream creation function - i18n message is obtained from GuardrailsService.
  */
-async function createGuardrailBlockedResponse(
-  locale: SupportedLocale,
-): Promise<Response> {
-  const t = await getTranslations({ locale, namespace: "chat" });
-  const blockedMessage = t("blockedMessage");
-
+function createBlockedStreamResponse(
+  blockedMessage: string,
+  conversationId?: string,
+  stateHash?: string,
+): Response {
   const messageId = generateId();
   const stream = createUIMessageStream({
     execute: ({ writer }) => {
+      // Message start - required to indicate beginning of a new assistant message
+      writer.write({ type: "start", messageId });
+      // Text content
       writer.write({ type: "text-start", id: messageId });
       writer.write({
         type: "text-delta",
@@ -55,6 +58,18 @@ async function createGuardrailBlockedResponse(
         delta: blockedMessage,
       });
       writer.write({ type: "text-end", id: messageId });
+      // Send state update - CRITICAL: client blocks further sends until this is received
+      // For blocked messages, we preserve the existing state (don't persist the blocked attempt)
+      writer.write({
+        type: "data-state-update",
+        transient: true,
+        data: {
+          conversationId: conversationId ?? "",
+          stateHash: stateHash ?? "",
+        },
+      });
+      // Signal stream completion - required for client to stop waiting
+      writer.write({ type: "finish" });
     },
   });
 
@@ -167,8 +182,13 @@ function requestHandler(request: Request) {
                 message: e.message,
               }).pipe(
                 Effect.flatMap(() =>
-                  Effect.tryPromise(() =>
-                    createGuardrailBlockedResponse(body.locale),
+                  guardrails.getBlockedMessage(body.locale, "chat"),
+                ),
+                Effect.map((message) =>
+                  createBlockedStreamResponse(
+                    message,
+                    body.conversationId,
+                    body.stateHash,
                   ),
                 ),
                 Effect.flatMap((response) => Effect.die(response)),
@@ -189,8 +209,13 @@ function requestHandler(request: Request) {
           message: e.message,
         }).pipe(
           Effect.flatMap(() =>
-            Effect.tryPromise(() =>
-              createGuardrailBlockedResponse(body.locale),
+            guardrails.getBlockedMessage(body.locale, "field"),
+          ),
+          Effect.map((message) =>
+            createBlockedStreamResponse(
+              message,
+              body.conversationId,
+              body.stateHash,
             ),
           ),
           Effect.flatMap((response) => Effect.die(response)),
