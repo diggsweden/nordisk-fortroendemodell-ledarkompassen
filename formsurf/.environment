@@ -1,0 +1,18 @@
+# Upsun runtime environment script
+# This script runs at deploy time and sets environment variables.
+#
+# Parse PLATFORM_ROUTES to extract the primary domain for absolute URLs.
+# This is needed for file uploads to return absolute URLs that work with
+# the AI SDK's experimental_download feature.
+
+if [ -n "$PLATFORM_ROUTES" ]; then
+  # Extract primary route URL from base64-encoded PLATFORM_ROUTES JSON
+  # jq filters for entries where .primary == true, takes the first key, removes trailing slash
+  export APP_URL=$(echo "$PLATFORM_ROUTES" | base64 -d | jq -r 'to_entries | map(select(.value.primary == true)) | .[0].key | rtrimstr("/")')
+
+  # Set absolute URL for uploaded files
+  export UPLOADS_PUBLIC_PATH="${APP_URL}/uploads"
+
+  # Set the uploads directory (relative to app root)
+  export UPLOADS_DIR="uploads"
+fi

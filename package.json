@@ -19,7 +19,7 @@
     "lint-staged": "^15.5.0"
   },
   "lint-staged": {
-    "formsurf/**/*": "pnpm -C formsurf lint",
-    "livekit-service/**/*": "pnpm -C livekit-service lint"
+    "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint",
+    "livekit-service/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C livekit-service lint"
   }
 }

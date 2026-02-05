@@ -36,6 +36,9 @@ yarn-error.log*
 !.env.development
 !.env
 
+# Upsun environment file.
+!.environment
+
 # vercel
 .vercel
 
