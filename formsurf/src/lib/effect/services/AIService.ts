@@ -100,9 +100,16 @@ function getRelativePathFromUrl(url: URL): string | null {
 }
 
 /**
+ * Force download files from filesystem instead of letting model fetch URLs.
+ * Required when the server is behind basic auth (model can't authenticate).
+ */
+const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
+
+/**
  * Handle download requests for experimental_download.
  *
  * For internal URLs:
+ * - If FORCE_DOWNLOAD_FILES is set, always read from filesystem
  * - If model supports the URL, return null (model fetches directly)
  * - If model doesn't support it, read from filesystem
  *
@@ -119,8 +126,8 @@ const handleDownload: Experimental_DownloadFunction = async (options) => {
         return null;
       }
 
-      // Internal URL
-      if (isUrlSupportedByModel) {
+      // Internal URL - check if model can fetch directly
+      if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
         // Model can fetch it directly from our server
         console.log(
           "[handleDownload] Model supports URL, passing through:",

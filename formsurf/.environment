@@ -15,4 +15,13 @@ if [ -n "$PLATFORM_ROUTES" ]; then
 
   # Set the uploads directory (relative to app root)
   export UPLOADS_DIR="uploads"
+
+  # Force downloading files from filesystem instead of letting AI models fetch URLs.
+  # Required when behind basic auth (models can't authenticate).
+  export FORCE_DOWNLOAD_FILES="true"
+
+  # TODO: Once basic auth is removed from production, use this instead:
+  # if [ "$PLATFORM_ENVIRONMENT_TYPE" != "production" ]; then
+  #   export FORCE_DOWNLOAD_FILES="true"
+  # fi
 fi
