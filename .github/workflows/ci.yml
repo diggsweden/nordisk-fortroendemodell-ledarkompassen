@@ -43,6 +43,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          package_json_file: formsurf/package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -77,6 +79,8 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          package_json_file: livekit-service/package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
