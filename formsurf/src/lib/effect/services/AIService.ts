@@ -227,6 +227,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               experimental_transform: smoothStream({ chunking: "word" }),
               experimental_download: handleDownload,
               tools,
+              abortSignal: params.abortSignal,
               experimental_context: params.context,
               // Low temperature recommended for reliable tool calling
               temperature: params.aiConfig.temperature ?? 0.1,

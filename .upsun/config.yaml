@@ -13,6 +13,9 @@ applications:
   # =============================================================================
   frontend:
     type: "nodejs:24"
+    # Default for Node.js is HIGH_CPU. Mostly everything is static so we can probably get away with BALANCED (or even HIGH_MEMORY)
+    # since most of the resource usage will be memory (streaming).
+    container_profile: BALANCED
     build:
       flavor: none
     source:
@@ -153,6 +156,7 @@ applications:
   # =============================================================================
   livekit-agent:
     type: "nodejs:24"
+    container_profile: HIGH_MEMORY
     build:
       flavor: none
     source:

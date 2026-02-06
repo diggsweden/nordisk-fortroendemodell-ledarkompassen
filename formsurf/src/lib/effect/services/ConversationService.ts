@@ -356,6 +356,163 @@ const makeService = (storage: StorageBackendService) => ({
     }),
 
   /**
+   * Persist new messages from a completed AI stream.
+   *
+   * Handles two cases:
+   * 1. **New messages** — appends them to storage (normal user→assistant flow).
+   * 2. **Continuation** — the AI SDK updated the last original message in-place
+   *    (e.g. tool call → tool result → text answer). The array length doesn't
+   *    change, so we replace the last stored message with the updated version.
+   *
+   * Validates assistant messages for injection patterns before persisting.
+   * Skips persistence silently if no changes or if a compromised response is detected.
+   *
+   * @param conversationId - Conversation to update
+   * @param completedMessages - All messages after AI stream completes (original + new)
+   * @param originalMessageCount - Count of messages before AI stream started
+   * @param options.wasAborted - Whether the stream was aborted by the client
+   * @param options.isContinuation - Whether the AI SDK treated this as a continuation
+   *   of the last original message (tool call flow) rather than a new message
+   */
+  persistStreamResult: (
+    conversationId: string,
+    completedMessages: FormSurfUIMessage[],
+    originalMessageCount: number,
+    options?: { wasAborted?: boolean; isContinuation?: boolean },
+  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
+    Effect.gen(function* () {
+      const { wasAborted, isContinuation } = options ?? {};
+      const newMessagesCount = completedMessages.length - originalMessageCount;
+
+      // ── Continuation: last message was updated in-place ────────────
+      // When the AI SDK continues from tool results, it replaces the last
+      // original message (adding text parts) rather than appending a new one.
+      // The array length stays the same → newMessagesCount is 0, but we
+      // still need to persist the updated message.
+      if (isContinuation && newMessagesCount <= 0) {
+        const updatedMessage = completedMessages[completedMessages.length - 1];
+
+        if (!updatedMessage) {
+          return;
+        }
+
+        // Validate for injection before persisting
+        if (updatedMessage.role === "assistant") {
+          const text = getMessageText(updatedMessage);
+          if (hasInjectionPattern(text)) {
+            yield* Effect.logWarning(
+              "Compromised AI continuation detected, skipping persistence",
+              { conversationId, messageId: updatedMessage.id },
+            );
+            return;
+          }
+        }
+
+        const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+        const result = yield* storage.get(key);
+
+        if (result === null) {
+          return yield* new NotFoundError({
+            resource: "Conversation",
+            id: conversationId,
+          });
+        }
+
+        const conversation = yield* parseConversationSchema(
+          result,
+          conversationId,
+        );
+
+        // Replace the last stored message with the updated version
+        if (conversation.messages.length > 0) {
+          conversation.messages[conversation.messages.length - 1] =
+            updatedMessage;
+        } else {
+          // Edge case: stored messages were cleared — append instead
+          conversation.messages.push(updatedMessage);
+        }
+
+        conversation.updatedAt = new Date().toISOString();
+
+        yield* storage.set(key, JSON.stringify(conversation), {
+          ttlSeconds: CONVERSATION_TTL_SECONDS,
+        });
+
+        yield* Effect.logInfo(
+          "Continuation message persisted (replaced last message)",
+          {
+            conversationId,
+            messageId: updatedMessage.id,
+          },
+        );
+
+        return;
+      }
+
+      // ── New messages: append to storage ────────────────────────────
+      // slice(-0) returns the entire array, so we must check for <= 0
+      if (newMessagesCount <= 0) {
+        return;
+      }
+
+      const newMessages = completedMessages.slice(-newMessagesCount);
+
+      // On early abort, the last message may have no parts yet — drop it
+      if (wasAborted) {
+        const lastMessage = newMessages[newMessages.length - 1];
+        if (lastMessage && lastMessage.parts.length === 0) {
+          newMessages.pop();
+          if (newMessages.length === 0) {
+            return;
+          }
+        }
+      }
+
+      // Validate assistant messages for injection patterns before persisting
+      // This prevents successful jailbreaks from poisoning conversation history
+      for (const msg of newMessages) {
+        if (msg.role === "assistant") {
+          const text = getMessageText(msg);
+          if (hasInjectionPattern(text)) {
+            yield* Effect.logWarning(
+              "Compromised AI response detected, skipping persistence",
+              { conversationId, messageId: msg.id },
+            );
+            return;
+          }
+        }
+      }
+
+      // Append new messages to storage
+      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+      const result = yield* storage.get(key);
+
+      if (result === null) {
+        return yield* new NotFoundError({
+          resource: "Conversation",
+          id: conversationId,
+        });
+      }
+
+      const conversation = yield* parseConversationSchema(
+        result,
+        conversationId,
+      );
+
+      conversation.messages = [...conversation.messages, ...newMessages];
+      conversation.updatedAt = new Date().toISOString();
+
+      yield* storage.set(key, JSON.stringify(conversation), {
+        ttlSeconds: CONVERSATION_TTL_SECONDS,
+      });
+
+      yield* Effect.logInfo("Messages persisted after streaming", {
+        conversationId,
+        newMessagesCount: newMessages.length,
+      });
+    }),
+
+  /**
    * Get a conversation by ID.
    *
    * @param conversationId - Conversation to retrieve

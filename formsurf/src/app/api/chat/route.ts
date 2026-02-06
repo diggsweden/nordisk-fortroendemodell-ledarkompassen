@@ -4,6 +4,7 @@
 
 import { trace } from "@opentelemetry/api";
 import {
+  consumeStream,
   convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
@@ -31,10 +32,7 @@ import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
-import {
-  GuardrailsService,
-  hasInjectionPattern,
-} from "@/lib/effect/services/GuardrailsService";
+import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
 
 /**
@@ -315,11 +313,13 @@ function requestHandler(request: Request) {
     });
 
     const aiService = yield* AIService;
+
     const result = yield* aiService
       .streamText({
         messages,
         systemPrompt,
         aiConfig: form.aiConfiguration,
+        abortSignal: request.signal,
         context: {
           knowledgeCollection: getKnowledgeCollection(form.id),
           locale: body.locale,
@@ -329,103 +329,31 @@ function requestHandler(request: Request) {
       })
       .pipe(Effect.withSpan("chat.streamAI"));
 
-    // conversationId is already available from loadOrCreate result above
-
-    // Create stream that wraps the AI response
-    const stream = createUIMessageStream<FormSurfUIMessage>({
+    return result.toUIMessageStreamResponse<FormSurfUIMessage>({
       originalMessages: mergeResult.messages as FormSurfUIMessage[],
-      execute: async ({ writer }) => {
-        // Promise that resolves when onFinish completes
-        let resolveOnFinish: () => void;
-        const onFinishComplete = new Promise<void>((resolve) => {
-          resolveOnFinish = resolve;
-        });
-
-        // Get the inner stream from the AI result
-        const innerStream = result.toUIMessageStream<FormSurfUIMessage>({
-          originalMessages: mergeResult.messages as FormSurfUIMessage[],
-          generateMessageId: generateId,
-          sendFinish: false,
-          onFinish: async ({ messages: completedMessages }) => {
-            try {
-              // The completedMessages includes all messages (originalMessages + AI response)
-              // We need to append only the new messages (user/assistant message + AI response)
-              // Since we passed budgeted messages as originalMessages, new messages are at the end
-              const newMessagesCount =
-                completedMessages.length - budgetResult.messages.length;
-
-              // IMPORTANT: slice(-0) returns the entire array, so we must check for <= 0
-              if (newMessagesCount <= 0) {
-                writer.write({ type: "finish" });
-                return;
-              }
-
-              const newMessages = completedMessages.slice(-newMessagesCount);
-
-              // Validate AI responses for compromise patterns before persisting
-              // This prevents successful jailbreaks from poisoning conversation history
-              // Use hasInjectionPattern for lightweight output validation
-              for (const msg of newMessages) {
-                if (msg.role === "assistant") {
-                  for (const part of msg.parts) {
-                    if (part.type === "text") {
-                      if (hasInjectionPattern(part.text)) {
-                        // Log the compromise but don't block - response already streamed
-                        // Skip persistence to prevent poisoning future requests
-                        console.warn(
-                          "[chat/onFinish] Compromised AI response detected, skipping persistence:",
-                          {
-                            conversationId,
-                            messageId: msg.id,
-                          },
-                        );
-                        writer.write({ type: "finish" });
-                        return;
-                      }
-                    }
-                  }
-                }
-              }
-
-              // Persist the new messages
-              const persistEffect = conversationService
-                .appendMessages(conversationId, newMessages)
-                .pipe(
-                  Effect.tap(() =>
-                    Effect.logInfo("Messages persisted after streaming", {
-                      conversationId,
-                      newMessagesCount: newMessages.length,
-                    }),
-                  ),
-                );
-
-              try {
-                await appRuntime.runPromise(persistEffect);
-              } catch {
-                // Log but don't fail the stream - messages are already sent to client
-                console.warn(
-                  "[chat/onFinish] Failed to persist messages:",
+      generateMessageId: generateId,
+      consumeSseStream: consumeStream,
+      onFinish: async ({ messages, isAborted, isContinuation }) => {
+        await appRuntime.runPromise(
+          conversationService
+            .persistStreamResult(
+              conversationId,
+              messages,
+              budgetResult.messages.length,
+              { wasAborted: isAborted, isContinuation },
+            )
+            .pipe(
+              Effect.withSpan("chat.persistStreamResult"),
+              Effect.catchAll((e) =>
+                Effect.logWarning("Failed to persist stream result", {
+                  error: String(e),
                   conversationId,
-                );
-              }
-
-              writer.write({ type: "finish" });
-            } finally {
-              // Signal that onFinish is complete so execute can return
-              resolveOnFinish();
-            }
-          },
-        });
-
-        // Merge the inner stream into the outer stream
-        writer.merge(innerStream);
-
-        // Wait for onFinish to complete before execute returns
-        await onFinishComplete;
+                }),
+              ),
+            ),
+        );
       },
     });
-
-    return createUIMessageStreamResponse({ stream });
   }).pipe(
     Effect.withSpan("chat.request", {
       attributes: { method: "POST", path: "/api/chat" },
