@@ -153,6 +153,7 @@ applications:
   # =============================================================================
   livekit-agent:
     type: "nodejs:24"
+    container_profile: HIGH_MEMORY
     build:
       flavor: none
     source:
