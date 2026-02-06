@@ -51,14 +51,16 @@ import type {
 // =============================================================================
 
 /**
- * Public URL path prefix for uploads (from env or default).
+ * Full URL prefix for upload URLs (e.g., "http://localhost:3001/uploads" or "https://domain.com/uploads").
+ * If a URL starts with this, it's one of our local uploads.
  */
-const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
+const UPLOADS_URL_PREFIX = process.env.UPLOADS_URL_PREFIX ?? "/uploads";
 
 /**
- * Base directory for uploads (from env or default).
+ * Filesystem root where uploads are stored (e.g., "uploads" or "/app/uploads").
+ * Stripping UPLOADS_URL_PREFIX from a URL gives the relative path under this directory.
  */
-const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
+const UPLOADS_DISK_PATH = process.env.UPLOADS_DISK_PATH ?? "uploads";
 
 /**
  * Get MIME type from file extension.
@@ -79,23 +81,24 @@ function getMimeType(ext: string): string {
  * Check if a URL is for our internal uploads.
  */
 function isInternalUploadUrl(url: URL): boolean {
-  return url.toString().startsWith(UPLOADS_PUBLIC_PATH);
+  return url.toString().startsWith(UPLOADS_URL_PREFIX);
 }
 
 /**
- * Extract relative path from an upload URL.
+ * Extract relative path from an upload URL by stripping the URL prefix.
+ *
+ * e.g., "http://localhost:3001/uploads/conv-123/file.png"
+ *     → strips "http://localhost:3001/uploads"
+ *     → "/conv-123/file.png"
+ *     → "conv-123/file.png"
  */
 function getRelativePathFromUrl(url: URL): string | null {
-  // Handle both full URLs and path-only URLs
-  const pathname = url.pathname;
-  if (!pathname.startsWith("/uploads/")) {
-    // Try matching against UPLOADS_PUBLIC_PATH for full URLs
-    const urlString = url.toString();
-    const idx = urlString.indexOf("/uploads/");
-    if (idx === -1) return null;
-    return urlString.slice(idx + "/uploads/".length);
+  const urlString = url.toString();
+  const prefix = `${UPLOADS_URL_PREFIX}/`;
+  if (!urlString.startsWith(prefix)) {
+    return null;
   }
-  return pathname.slice("/uploads/".length);
+  return urlString.slice(prefix.length);
 }
 
 /**
@@ -148,7 +151,7 @@ const handleDownload: Experimental_DownloadFunction = async (options) => {
       console.log("[handleDownload] Reading from filesystem:", relativePath);
 
       try {
-        const filePath = path.join(UPLOADS_DIR, relativePath);
+        const filePath = path.join(UPLOADS_DISK_PATH, relativePath);
         const ext = path.extname(filePath);
         const data = await fs.readFile(filePath);
 

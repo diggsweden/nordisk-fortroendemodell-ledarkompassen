@@ -8,10 +8,13 @@
  * - Deleting conversation files
  *
  * Files are stored at:
- *   {UPLOADS_DIR}/{conversationId}/{fileId}.{ext}
+ *   {UPLOADS_DISK_PATH}/{conversationId}/{fileId}.{ext}
  *
  * Public URLs are:
- *   {UPLOADS_PUBLIC_PATH}/{conversationId}/{fileId}.{ext}
+ *   {UPLOADS_URL_PREFIX}/{conversationId}/{fileId}.{ext}
+ *
+ * The mapping between URLs and disk is:
+ *   Strip UPLOADS_URL_PREFIX from URL → relative path → join with UPLOADS_DISK_PATH
  */
 import "server-only";
 
@@ -26,15 +29,16 @@ import { NotFoundError, StorageError } from "../errors";
 // =============================================================================
 
 /**
- * Base directory for uploads (from env or default).
+ * Full URL prefix for upload URLs (e.g., "http://localhost:3001/uploads" or "https://domain.com/uploads").
+ * If a URL starts with this, it's one of our local uploads.
  */
-const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
+const UPLOADS_URL_PREFIX = process.env.UPLOADS_URL_PREFIX ?? "/uploads";
 
 /**
- * Public URL path prefix for uploads (from env or default).
- * In production, this should be the full URL from PLATFORM_ROUTES.
+ * Filesystem root where uploads are stored (e.g., "uploads" or "/app/uploads").
+ * Stripping UPLOADS_URL_PREFIX from a URL gives the relative path under this directory.
  */
-const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
+const UPLOADS_DISK_PATH = process.env.UPLOADS_DISK_PATH ?? "uploads";
 
 // Note: File validation (size, MIME type) is now done in the upload route
 // using magic byte detection for security. See /api/upload/route.ts.
@@ -130,7 +134,7 @@ const makeService = () => ({
       const filename = `${fileId}${extension}`;
 
       // Build paths
-      const dirPath = path.join(UPLOADS_DIR, conversationId);
+      const dirPath = path.join(UPLOADS_DISK_PATH, conversationId);
       const filePath = path.join(dirPath, filename);
 
       // Ensure directory exists
@@ -158,7 +162,7 @@ const makeService = () => ({
       });
 
       // Build public URL
-      const url = `${UPLOADS_PUBLIC_PATH}/${conversationId}/${filename}`;
+      const url = `${UPLOADS_URL_PREFIX}/${conversationId}/${filename}`;
 
       console.log("[FileStorageService.save] File saved:", {
         conversationId,
@@ -188,7 +192,7 @@ const makeService = () => ({
     relativePath: string,
   ): Effect.Effect<ReadFileResult, StorageError | NotFoundError> =>
     Effect.gen(function* () {
-      const filePath = path.join(UPLOADS_DIR, relativePath);
+      const filePath = path.join(UPLOADS_DISK_PATH, relativePath);
       const ext = path.extname(filePath);
 
       // Check if file exists - fs.access throws if file doesn't exist
@@ -227,7 +231,7 @@ const makeService = () => ({
    * @returns Full filesystem path
    */
   getFilePath: (conversationId: string, fileId: string): string =>
-    path.join(UPLOADS_DIR, conversationId, fileId),
+    path.join(UPLOADS_DISK_PATH, conversationId, fileId),
 
   /**
    * Delete all files for a conversation.
@@ -238,7 +242,7 @@ const makeService = () => ({
     conversationId: string,
   ): Effect.Effect<void, StorageError> =>
     Effect.gen(function* () {
-      const dirPath = path.join(UPLOADS_DIR, conversationId);
+      const dirPath = path.join(UPLOADS_DISK_PATH, conversationId);
 
       yield* Effect.tryPromise({
         try: () => fs.rm(dirPath, { recursive: true, force: true }),
@@ -265,7 +269,7 @@ const makeService = () => ({
    */
   isInternalUploadUrl: (url: URL): boolean => {
     const urlString = url.toString();
-    return urlString.startsWith(UPLOADS_PUBLIC_PATH);
+    return urlString.startsWith(UPLOADS_URL_PREFIX);
   },
 
   /**
@@ -275,10 +279,12 @@ const makeService = () => ({
    * @returns Relative path (e.g., "conversationId/fileId.ext") or null if not an upload URL
    */
   getRelativePathFromUrl: (url: URL): string | null => {
-    if (!url.pathname.startsWith("/uploads/")) {
+    const urlString = url.toString();
+    const prefix = `${UPLOADS_URL_PREFIX}/`;
+    if (!urlString.startsWith(prefix)) {
       return null;
     }
-    return url.pathname.slice("/uploads/".length);
+    return urlString.slice(prefix.length);
   },
 });
 
