@@ -18,8 +18,6 @@
  */
 import "server-only";
 
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
 import {
   type Experimental_DownloadFunction,
   generateText,
@@ -32,12 +30,14 @@ import { Effect } from "effect";
 import { getLanguageName } from "@/i18n/routing";
 
 import { AIError } from "../errors";
+import { appRuntime } from "../runtime";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
 import {
   AnalysisToolRegistry,
   AnalysisToolRegistryLayer,
 } from "./AnalysisToolRegistry";
+import { FileStorageService } from "./FileStorageService";
 import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type {
@@ -51,57 +51,6 @@ import type {
 // =============================================================================
 
 /**
- * Full URL prefix for upload URLs (e.g., "http://localhost:3001/uploads" or "https://domain.com/uploads").
- * If a URL starts with this, it's one of our local uploads.
- */
-const UPLOADS_URL_PREFIX = process.env.UPLOADS_URL_PREFIX ?? "/uploads";
-
-/**
- * Filesystem root where uploads are stored (e.g., "uploads" or "/app/uploads").
- * Stripping UPLOADS_URL_PREFIX from a URL gives the relative path under this directory.
- */
-const UPLOADS_DISK_PATH = process.env.UPLOADS_DISK_PATH ?? "uploads";
-
-/**
- * Get MIME type from file extension.
- */
-function getMimeType(ext: string): string {
-  const mimeTypes: Record<string, string> = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".pdf": "application/pdf",
-  };
-  return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
-}
-
-/**
- * Check if a URL is for our internal uploads.
- */
-function isInternalUploadUrl(url: URL): boolean {
-  return url.toString().startsWith(UPLOADS_URL_PREFIX);
-}
-
-/**
- * Extract relative path from an upload URL by stripping the URL prefix.
- *
- * e.g., "http://localhost:3001/uploads/conv-123/file.png"
- *     → strips "http://localhost:3001/uploads"
- *     → "/conv-123/file.png"
- *     → "conv-123/file.png"
- */
-function getRelativePathFromUrl(url: URL): string | null {
-  const urlString = url.toString();
-  const prefix = `${UPLOADS_URL_PREFIX}/`;
-  if (!urlString.startsWith(prefix)) {
-    return null;
-  }
-  return urlString.slice(prefix.length);
-}
-
-/**
  * Force download files from filesystem instead of letting model fetch URLs.
  * Required when the server is behind basic auth (model can't authenticate).
  */
@@ -109,6 +58,8 @@ const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
 
 /**
  * Handle download requests for experimental_download.
+ *
+ * Delegates to FileStorageService for URL matching and file reading.
  *
  * For internal URLs:
  * - If FORCE_DOWNLOAD_FILES is set, always read from filesystem
@@ -121,48 +72,49 @@ const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
 const handleDownload: Experimental_DownloadFunction = async (options) => {
   return Promise.all(
     options.map(async ({ url, isUrlSupportedByModel }) => {
-      // Check if this is our internal upload URL
-      if (!isInternalUploadUrl(url)) {
-        // External URL - return null (don't download, let model handle)
-        console.log("[handleDownload] External URL, skipping:", url.toString());
-        return null;
-      }
+      const downloadEffect = Effect.gen(function* () {
+        const storage = yield* FileStorageService;
 
-      // Internal URL - check if model can fetch directly
-      if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
-        // Model can fetch it directly from our server
-        console.log(
-          "[handleDownload] Model supports URL, passing through:",
-          url.toString(),
-        );
-        return null;
-      }
+        // Check if this is our internal upload URL
+        if (!storage.isInternalUploadUrl(url)) {
+          console.log(
+            "[handleDownload] External URL, skipping:",
+            url.toString(),
+          );
+          return null;
+        }
 
-      // Model can't fetch - read from filesystem
-      const relativePath = getRelativePathFromUrl(url);
-      if (!relativePath) {
-        console.warn(
-          "[handleDownload] Could not extract path from URL:",
-          url.toString(),
-        );
-        return null;
-      }
+        // Internal URL - check if model can fetch directly
+        if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
+          console.log(
+            "[handleDownload] Model supports URL, passing through:",
+            url.toString(),
+          );
+          return null;
+        }
 
-      console.log("[handleDownload] Reading from filesystem:", relativePath);
+        // Model can't fetch - read from filesystem
+        const relativePath = storage.getRelativePathFromUrl(url);
+        if (!relativePath) {
+          console.warn(
+            "[handleDownload] Could not extract path from URL:",
+            url.toString(),
+          );
+          return null;
+        }
 
-      try {
-        const filePath = path.join(UPLOADS_DISK_PATH, relativePath);
-        const ext = path.extname(filePath);
-        const data = await fs.readFile(filePath);
+        console.log("[handleDownload] Reading from filesystem:", relativePath);
 
-        return {
-          data: new Uint8Array(data),
-          mediaType: getMimeType(ext),
-        };
-      } catch (error) {
-        console.error("[handleDownload] Failed to read file:", error);
-        return null;
-      }
+        const { data, mediaType } = yield* storage.read(relativePath);
+        return { data, mediaType };
+      }).pipe(
+        Effect.catchAll((error) => {
+          console.error("[handleDownload] Failed to read file:", error);
+          return Effect.succeed(null);
+        }),
+      );
+
+      return appRuntime.runPromise(downloadEffect);
     }),
   );
 };
