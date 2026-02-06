@@ -402,7 +402,7 @@ const ChatWidget = () => {
             );
 
             return (
-              <div key={message.id}>
+              <div key={message.id} data-role={message.role}>
                 {message.role === "assistant" && (
                   <MessageSources parts={message.parts} />
                 )}
@@ -445,10 +445,7 @@ const ChatWidget = () => {
                       );
                     case "text":
                       return (
-                        <Message
-                          key={`${message.id}-${i.toString()}`}
-                          from={message.role}
-                        >
+                        <Message key={`${message.id}-${i.toString()}`}>
                           <MessageContent>
                             <MessageResponse>{part.text}</MessageResponse>
                           </MessageContent>

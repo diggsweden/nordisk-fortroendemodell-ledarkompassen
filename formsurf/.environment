@@ -10,11 +10,11 @@ if [ -n "$PLATFORM_ROUTES" ]; then
   # jq filters for entries where .primary == true, takes the first key, removes trailing slash
   export APP_URL=$(echo "$PLATFORM_ROUTES" | base64 -d | jq -r 'to_entries | map(select(.value.primary == true)) | .[0].key | rtrimstr("/")')
 
-  # Set absolute URL for uploaded files
-  export UPLOADS_PUBLIC_PATH="${APP_URL}/uploads"
+  # URL prefix for matching local upload URLs (full URL including /uploads path)
+  export UPLOADS_URL_PREFIX="${APP_URL}/uploads"
 
-  # Set the uploads directory (relative to app root)
-  export UPLOADS_DIR="uploads"
+  # Filesystem root where uploads are stored (relative to app root)
+  export UPLOADS_DISK_PATH="uploads"
 
   # Force downloading files from filesystem instead of letting AI models fetch URLs.
   # Required when behind basic auth (models can't authenticate).
