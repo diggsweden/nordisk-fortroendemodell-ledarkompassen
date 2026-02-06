@@ -330,6 +330,15 @@ const ChatWidget = () => {
   // TODO: This will be a stable ref forever, so i dunno how we handle changes.
   const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
+  const lastAssistantMsg = messages.at(-1);
+  const hasVisibleText =
+    lastAssistantMsg?.role === "assistant" &&
+    lastAssistantMsg.parts.some(
+      (part) => part.type === "text" && part.text.trim().length > 0,
+    );
+  const isThinking =
+    status === "submitted" || (status === "streaming" && !hasVisibleText);
+
   const handleSubmit = useCallback(
     (message: PromptInputMessage, uploadedUrls: Map<string, string>) => {
       const hasText = Boolean(message.text);
@@ -488,7 +497,7 @@ const ChatWidget = () => {
               </div>
             );
           })}
-          {status === "submitted" && <ThinkingMessage />}
+          {isThinking && <ThinkingMessage />}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
