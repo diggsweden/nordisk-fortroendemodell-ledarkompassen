@@ -186,7 +186,7 @@ function SectionFootnotes({
           // Deduplicate URLs for view source links
           type UrlSource = Extract<SourceDocument, { mediaType: "url" }>;
           const urlSources = citation.sources.filter(
-            (s): s is UrlSource => s.mediaType === "url"
+            (s): s is UrlSource => s.mediaType === "url",
           );
           const uniqueUrls = new Map<string, UrlSource>();
           for (const source of urlSources) {
@@ -434,7 +434,7 @@ function RegulatorySection({
           <div className="flex items-center gap-4 mb-4">
             <div
               className={`text-3xl font-bold ${scoreColor(
-                gdprCompliance.score
+                gdprCompliance.score,
               )}`}
             >
               {gdprCompliance.score}
@@ -769,7 +769,7 @@ function RoadmapSection({
                   ))}
                 </div>
               </div>
-            )
+            ),
         )}
       </div>
     </section>
