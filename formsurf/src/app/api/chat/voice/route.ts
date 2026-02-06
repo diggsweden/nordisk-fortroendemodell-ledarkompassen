@@ -15,6 +15,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
+import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
@@ -473,10 +474,41 @@ function requestHandler(request: Request) {
         );
     }
 
-    // Combine budgeted history with new message
-    const finalMessages = newUserMessage
-      ? [...budgetResult.messages, newUserMessage]
-      : budgetResult.messages;
+    // Combine budgeted history with new message, merging tool outputs if needed
+    // When voice agent sends an assistant message with tool outputs, merge with stored version
+    const mergeResult = newUserMessage
+      ? mergeToolOutputs(budgetResult.messages, newUserMessage)
+      : {
+          messages: budgetResult.messages,
+          mergedMessage: null,
+          mergedIndex: null,
+        };
+
+    const isContinuation = mergeResult.mergedMessage !== null;
+
+    // If we merged tool outputs into an existing message, persist immediately
+    // This updates the stored message with outputs before AI continues
+    if (mergeResult.mergedMessage !== null) {
+      yield* conversationService
+        .replaceMessages(conversationId, mergeResult.messages)
+        .pipe(
+          Effect.tap(() =>
+            Effect.logDebug("Merged tool outputs persisted (voice)", {
+              conversationId,
+              mergedMessageId: mergeResult.mergedMessage?.id,
+            }),
+          ),
+          Effect.withSpan("voice.persistMergedToolOutputs"),
+        );
+    }
+
+    // For continuations, mergeResult.messages already contains the merged message
+    // For normal requests, append the new user message
+    const finalMessages = isContinuation
+      ? mergeResult.messages
+      : newUserMessage
+        ? [...budgetResult.messages, newUserMessage]
+        : budgetResult.messages;
 
     const messages = yield* Effect.tryPromise({
       try: () => convertToModelMessages(finalMessages),
@@ -491,9 +523,7 @@ function requestHandler(request: Request) {
       Effect.annotateLogs({
         formId: body.formId,
         messageCount: messages.length,
-        hasToolResults: finalMessages.some((m) =>
-          m.parts.some((p: { type: string }) => p.type === "tool-result"),
-        ),
+        isContinuation,
       }),
     );
 
@@ -519,8 +549,6 @@ function requestHandler(request: Request) {
       args: Record<string, unknown>;
     }> = [];
 
-    // conversationId is already available from loadOrCreate result above
-
     // Create voice-optimized stream with message persistence
     const voiceStream = createVoiceStream(
       result.fullStream,
@@ -528,66 +556,55 @@ function requestHandler(request: Request) {
         trackedToolCalls.push({ name, args });
       },
       // onFinish callback for message persistence
-      async ({ text, toolCalls: streamToolCalls }) => {
-        // Build the new messages to append
-        const newMessages: FormSurfUIMessage[] = [];
+      async ({ text }) => {
+        // Build the completed messages array for persistStreamResult
+        // This mirrors how the text endpoint works with toUIMessageStreamResponse
+        let completedMessages: FormSurfUIMessage[];
 
-        // Add the user message if it exists
-        if (newUserMessage) {
-          newMessages.push(newUserMessage);
+        if (isContinuation) {
+          // Continuation: the AI added text to the existing assistant message
+          // Clone mergeResult.messages and update the last message with text
+          completedMessages = [...mergeResult.messages];
+          const lastMsg = completedMessages[completedMessages.length - 1];
+          if (lastMsg && text) {
+            completedMessages[completedMessages.length - 1] = {
+              ...lastMsg,
+              parts: [...lastMsg.parts, { type: "text" as const, text }],
+            };
+          }
+        } else {
+          // Normal flow: append user message + new assistant response
+          completedMessages = [...budgetResult.messages];
+          if (newUserMessage) {
+            completedMessages.push(newUserMessage);
+          }
+          if (text) {
+            completedMessages.push({
+              id: `voice-assistant-${Date.now()}`,
+              role: "assistant",
+              parts: [{ type: "text" as const, text }],
+            });
+          }
         }
 
-        // Build assistant message from accumulated text and tool calls
-        const assistantParts: FormSurfUIMessage["parts"] = [];
-        if (text) {
-          assistantParts.push({ type: "text" as const, text });
-        }
-        // Note: Tool calls are part of the assistant's response but
-        // we don't include them in persistence as they're handled separately
-        // by the voice agent and frontend
-
-        if (assistantParts.length > 0) {
-          newMessages.push({
-            id: `voice-assistant-${Date.now()}`,
-            role: "assistant",
-            parts: assistantParts,
-          });
-        }
-
-        if (newMessages.length === 0) {
-          console.log("[voice.onFinish] No messages to persist");
-          return;
-        }
-
-        console.log("[voice.onFinish] Persisting messages", {
-          conversationId,
-          newMessagesCount: newMessages.length,
-          textLength: text.length,
-          toolCallCount: streamToolCalls.length,
-        });
-
-        // Run the persistence effect
-        const persistEffect = conversationService
-          .appendMessages(conversationId, newMessages)
-          .pipe(
-            Effect.tap(() =>
-              Effect.logInfo("Messages persisted after voice streaming", {
-                conversationId,
-                newMessagesCount: newMessages.length,
-              }),
-            ),
-            Effect.catchAll((e) =>
-              Effect.logError(
-                "Failed to persist messages after voice streaming",
-                {
+        await appRuntime.runPromise(
+          conversationService
+            .persistStreamResult(
+              conversationId,
+              completedMessages,
+              budgetResult.messages.length,
+              { isContinuation },
+            )
+            .pipe(
+              Effect.withSpan("voice.persistStreamResult"),
+              Effect.catchAll((e) =>
+                Effect.logWarning("Failed to persist voice stream result", {
                   error: String(e),
                   conversationId,
-                },
+                }),
               ),
             ),
-          );
-
-        await appRuntime.runPromise(persistEffect);
+        );
       },
     );
 

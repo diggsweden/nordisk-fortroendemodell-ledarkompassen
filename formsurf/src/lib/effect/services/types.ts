@@ -54,6 +54,7 @@ export type StreamTextParams = {
   modelId?: string;
   /** Context for the AI service (passed to tools via experimental_context) */
   context?: Record<string, unknown>;
+  abortSignal?: AbortSignal;
 };
 
 /**
