@@ -67,10 +67,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={locale}>
       <head>
-        {/* {process.env.NODE_ENV === "production" && ( */}
-        <>
-          <Script id="matomo-analytics" strategy="afterInteractive">
-            {`
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script id="matomo-analytics" strategy="afterInteractive">
+              {`
                 var _paq = window._paq = window._paq || [];
                 _paq.push(['trackPageView']);
                 _paq.push(['enableLinkTracking']);
@@ -82,9 +82,9 @@ export default async function LocaleLayout({ children, params }: Props) {
                   g.async=true; g.src=u+'matomo.js'; s.parentNode.insertBefore(g,s);
                 })();
               `}
-          </Script>
-          <Script id="matomo-tag-manager" strategy="afterInteractive">
-            {`
+            </Script>
+            <Script id="matomo-tag-manager" strategy="afterInteractive">
+              {`
                 var _mtm = window._mtm = window._mtm || [];
                 _mtm.push({'mtm.startTime': (new Date().getTime()), 'event': 'mtm.Start'});
                 (function() {
@@ -92,9 +92,9 @@ export default async function LocaleLayout({ children, params }: Props) {
                   g.async=true; g.src='${MATOMO_CONTAINER_URL}'; s.parentNode.insertBefore(g,s);
                 })();
               `}
-          </Script>
-        </>
-        {/* )} */}
+            </Script>
+          </>
+        )}
       </head>
       <body
         className={`${ubuntu.variable} antialiased bg-background dark:bg-black min-h-screen flex flex-col`}

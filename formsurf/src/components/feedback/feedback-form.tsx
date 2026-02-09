@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -55,47 +55,6 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
 
   const rating = watch("rating");
   const registerAnswer = watch("registerAnswer");
-
-  /**
-   * Arrow-key navigation for the star radio group.
-   * Left/Up = previous star, Right/Down = next star, Home/End = first/last.
-   */
-  const handleStarKeyDown = useCallback(
-    (e: React.KeyboardEvent, value: number) => {
-      let nextValue: number | null = null;
-
-      switch (e.key) {
-        case "ArrowRight":
-        case "ArrowDown":
-          nextValue = value < 5 ? value + 1 : 1;
-          break;
-        case "ArrowLeft":
-        case "ArrowUp":
-          nextValue = value > 1 ? value - 1 : 5;
-          break;
-        case "Home":
-          nextValue = 1;
-          break;
-        case "End":
-          nextValue = 5;
-          break;
-        default:
-          return;
-      }
-
-      e.preventDefault();
-      setValue("rating", nextValue);
-
-      // Move focus to the newly selected star button
-      const group = starGroupRef.current;
-      if (group) {
-        const buttons =
-          group.querySelectorAll<HTMLButtonElement>('[role="radio"]');
-        buttons[nextValue - 1]?.focus();
-      }
-    },
-    [setValue]
-  );
 
   function onSubmit(data: FeedbackData) {
     const paq = (window as unknown as { _paq?: unknown[][] })._paq;
@@ -162,7 +121,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                 key={value}
                 className={cn(
                   "cursor-pointer rounded-md p-1 transition-colors has-focus-visible:outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
-                  isActive ? "text-amber-500" : "text-gray-300"
+                  isActive ? "text-amber-500" : "text-gray-300",
                 )}
                 onMouseEnter={() => setHoveredRating(value)}
               >
@@ -172,7 +131,6 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                   value={value}
                   checked={isSelected}
                   onChange={() => setValue("rating", value)}
-                  onKeyDown={(e) => handleStarKeyDown(e, value)}
                   tabIndex={
                     isSelected || (rating === 0 && value === 1) ? 0 : -1
                   }
@@ -211,7 +169,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                   "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
                   registerAnswer === option
                     ? "border-brown-600 bg-brown-600 text-white"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400"
+                    : "border-gray-200 text-gray-600 hover:border-gray-400",
                 )}
               >
                 <input
