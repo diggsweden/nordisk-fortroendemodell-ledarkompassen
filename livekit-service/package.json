@@ -12,8 +12,8 @@
     "lint:ci": "biome check --reporter=github",
     "format": "biome format --write",
     "format:check": "biome format",
-    "test": "node --test --import tsx",
-    "test:watch": "node --test --watch --import tsx",
+    "test": "node --test src/**/*.test.ts",
+    "test:watch": "node --test --watch src/**/*.test.ts",
     "dev": "NODE_ENV=development node src/agent.ts dev",
     "download-files": "node src/agent.ts download-files",
     "start": "node src/agent.ts start"

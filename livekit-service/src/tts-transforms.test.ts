@@ -1,7 +1,7 @@
 // Tests ported from livekit/agents-js PR #841 (vitest → node:test).
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { filterEmoji, filterMarkdown } from "./tts-transforms.js";
+import { filterEmoji, filterMarkdown } from "./tts-transforms.ts";
 
 async function applyTransform(
   transform: (text: ReadableStream<string>) => ReadableStream<string>,
