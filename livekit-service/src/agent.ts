@@ -1,4 +1,4 @@
-import { ReadableStream } from "node:stream/web";
+import { type ReadableStream, TransformStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
 import {
   cli,
@@ -85,9 +85,10 @@ type SSEEvent =
 
 /**
  * Parsed result from consuming one SSE stream.
+ * Text chunks are written directly to the TransformStream writer,
+ * so only tool calls and message metadata are returned.
  */
 type StreamResult = {
-  textChunks: string[];
   clientToolCalls: PendingToolCall[];
   messageId: string | null;
 };
@@ -255,6 +256,43 @@ class FormAssistant extends voice.Agent {
       return null;
     }
 
+    // Create a TransformStream — return the readable side immediately
+    // so TTS can start consuming text-delta tokens as they arrive.
+    const { readable, writable } = new TransformStream<string>();
+    const writer = writable.getWriter();
+
+    // Fire-and-forget: stream processing runs in the background
+    this.processApiStream(writer, lastMessage.textContent, startTime).catch(
+      async (error) => {
+        console.error(`${LOG_PREFIX} Background stream error`, {
+          error: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+        });
+        try {
+          await writer.abort(error);
+        } catch {
+          // Writer may already be closed
+        }
+      },
+    );
+
+    return readable;
+  }
+
+  /**
+   * Background task that streams the API response to the TransformStream writer.
+   *
+   * Handles the full lifecycle:
+   * 1. Fetches form context via RPC
+   * 2. Calls /api/chat and streams text-deltas to the writer as they arrive
+   * 3. If client tool calls are found, executes them via RPC and resubmits
+   * 4. Closes the writer when done (or aborts on error)
+   */
+  private async processApiStream(
+    writer: WritableStreamDefaultWriter<string>,
+    userText: string,
+    startTime: number,
+  ): Promise<void> {
     try {
       // 1. Get form context via RPC
       console.log(`${LOG_PREFIX} Fetching form context via RPC...`);
@@ -267,15 +305,14 @@ class FormAssistant extends voice.Agent {
         fieldCount: Object.keys(formContext.fieldState).length,
       });
 
-      // 2. First call: user message
-      let result = await this.callChatApi(formContext, {
+      // 2. First call: user message — text-deltas stream to writer immediately
+      let result = await this.callChatApi(writer, formContext, {
         id: `voice-msg-${Date.now()}`,
         role: "user",
-        parts: [{ type: "text", text: lastMessage.textContent }],
+        parts: [{ type: "text", text: userText }],
       });
 
       // 3. Loop only for client tool calls
-      const allTextChunks: string[] = [...result.textChunks];
       let iteration = 1;
 
       while (result.clientToolCalls.length > 0) {
@@ -302,47 +339,49 @@ class FormAssistant extends voice.Agent {
           toolResults,
         );
 
-        // Resubmit with tool results as assistant message
-        result = await this.callChatApi(freshContext, {
+        // Resubmit with tool results — continuation text streams incrementally
+        result = await this.callChatApi(writer, freshContext, {
           id: result.messageId ?? `voice-tool-${Date.now()}`,
           role: "assistant",
           parts: toolParts,
         });
-
-        allTextChunks.push(...result.textChunks);
       }
 
-      // Return stream with all accumulated text for TTS
-      console.log(`${LOG_PREFIX} Returning final stream`, {
+      console.log(`${LOG_PREFIX} Stream complete`, {
         totalIterations: iteration,
-        totalTextChunks: allTextChunks.length,
-        totalTextLength: allTextChunks.reduce((acc, t) => acc + t.length, 0),
         totalTimeMs: Date.now() - startTime,
       });
 
-      return this.createTextStream(allTextChunks);
+      await writer.close();
     } catch (error) {
-      console.error(`${LOG_PREFIX} Error in llmNode`, {
+      console.error(`${LOG_PREFIX} Error in processApiStream`, {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
       });
 
-      // Return error message as stream for TTS
-      return new ReadableStream({
-        start(controller) {
-          controller.enqueue(
-            "I apologize, but I encountered an error processing your request. Please try again.",
-          );
-          controller.close();
-        },
-      });
+      // Write an error message for TTS before aborting
+      try {
+        await writer.write(
+          "I apologize, but I encountered an error processing your request. Please try again.",
+        );
+        await writer.close();
+      } catch {
+        // Writer may already be closed/aborted — propagate the original error
+        try {
+          await writer.abort(error);
+        } catch {
+          // Already closed
+        }
+      }
     }
   }
 
   /**
    * Call the formsurf /api/chat endpoint and parse the SSE stream.
+   * Text-delta chunks are written directly to the writer as they arrive.
    */
   private async callChatApi(
+    writer: WritableStreamDefaultWriter<string>,
     formContext: FormContext,
     message: ChatMessage,
   ): Promise<StreamResult> {
@@ -382,23 +421,28 @@ class FormAssistant extends voice.Agent {
     }
 
     return this.parseSSEStream(
+      writer,
       response.body as unknown as ReadableStream<Uint8Array>,
     );
   }
 
   /**
-   * Parse an SSE stream from toUIMessageStreamResponse into a StreamResult.
+   * Parse an SSE stream, writing text-deltas directly to the TTS writer.
+   *
+   * Text-deltas are written immediately — ElevenLabs (streaming TTS) handles
+   * its own internal buffering, so no sentence tokenization is needed here.
    *
    * The SSE format is `data: {json}\n\n` lines, ending with `data: [DONE]\n\n`.
+   * Returns only tool calls and message metadata — text goes directly to the writer.
    */
   private async parseSSEStream(
+    writer: WritableStreamDefaultWriter<string>,
     body: ReadableStream<Uint8Array>,
   ): Promise<StreamResult> {
     const decoder = new TextDecoder();
     const reader = body.getReader();
     let buffer = "";
 
-    const textChunks: string[] = [];
     const pendingTools = new Map<string, PendingToolCall>();
     const executedToolCallIds = new Set<string>();
     let messageId: string | null = null;
@@ -433,7 +477,7 @@ class FormAssistant extends voice.Agent {
                 "delta" in event &&
                 event.delta
               ) {
-                textChunks.push(event.delta);
+                await writer.write(event.delta);
               } else if (
                 event.type === "tool-input-available" &&
                 "toolCallId" in event
@@ -470,14 +514,13 @@ class FormAssistant extends voice.Agent {
     );
 
     console.log(`${LOG_PREFIX} SSE stream parsed`, {
-      textChunks: textChunks.length,
       totalToolCalls: pendingTools.size,
       clientToolCalls: clientToolCalls.length,
       serverToolCalls: executedToolCallIds.size,
       messageId,
     });
 
-    return { textChunks, clientToolCalls, messageId };
+    return { clientToolCalls, messageId };
   }
 
   /**
@@ -554,23 +597,6 @@ class FormAssistant extends voice.Agent {
         input: tc.arguments,
         output: result?.result ?? null,
       };
-    });
-  }
-
-  /**
-   * Create a simple text stream from accumulated chunks.
-   */
-  private createTextStream(textChunks: string[]): ReadableStream<string> {
-    let index = 0;
-    return new ReadableStream({
-      pull(controller) {
-        if (index < textChunks.length) {
-          controller.enqueue(textChunks[index]);
-          index++;
-        } else {
-          controller.close();
-        }
-      },
     });
   }
 }
