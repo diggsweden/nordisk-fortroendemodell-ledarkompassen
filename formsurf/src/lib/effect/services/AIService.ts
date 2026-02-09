@@ -18,26 +18,27 @@
  */
 import "server-only";
 
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
 import {
   type Experimental_DownloadFunction,
   generateText,
-  Output,
+  hasToolCall,
   smoothStream,
   stepCountIs,
   streamText,
+  tool,
 } from "ai";
 import { Effect } from "effect";
 import { getLanguageName } from "@/i18n/routing";
 
 import { AIError } from "../errors";
-import { appRuntime } from "../runtime";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
 import {
   AnalysisToolRegistry,
   AnalysisToolRegistryLayer,
 } from "./AnalysisToolRegistry";
-import { FileStorageService } from "./FileStorageService";
 import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type {
@@ -51,6 +52,54 @@ import type {
 // =============================================================================
 
 /**
+ * Public URL path prefix for uploads (from env or default).
+ */
+const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
+
+/**
+ * Base directory for uploads (from env or default).
+ */
+const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
+
+/**
+ * Get MIME type from file extension.
+ */
+function getMimeType(ext: string): string {
+  const mimeTypes: Record<string, string> = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".pdf": "application/pdf",
+  };
+  return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
+}
+
+/**
+ * Check if a URL is for our internal uploads.
+ */
+function isInternalUploadUrl(url: URL): boolean {
+  return url.toString().startsWith(UPLOADS_PUBLIC_PATH);
+}
+
+/**
+ * Extract relative path from an upload URL.
+ */
+function getRelativePathFromUrl(url: URL): string | null {
+  // Handle both full URLs and path-only URLs
+  const pathname = url.pathname;
+  if (!pathname.startsWith("/uploads/")) {
+    // Try matching against UPLOADS_PUBLIC_PATH for full URLs
+    const urlString = url.toString();
+    const idx = urlString.indexOf("/uploads/");
+    if (idx === -1) return null;
+    return urlString.slice(idx + "/uploads/".length);
+  }
+  return pathname.slice("/uploads/".length);
+}
+
+/**
  * Force download files from filesystem instead of letting model fetch URLs.
  * Required when the server is behind basic auth (model can't authenticate).
  */
@@ -58,8 +107,6 @@ const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
 
 /**
  * Handle download requests for experimental_download.
- *
- * Delegates to FileStorageService for URL matching and file reading.
  *
  * For internal URLs:
  * - If FORCE_DOWNLOAD_FILES is set, always read from filesystem
@@ -72,49 +119,48 @@ const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
 const handleDownload: Experimental_DownloadFunction = async (options) => {
   return Promise.all(
     options.map(async ({ url, isUrlSupportedByModel }) => {
-      const downloadEffect = Effect.gen(function* () {
-        const storage = yield* FileStorageService;
+      // Check if this is our internal upload URL
+      if (!isInternalUploadUrl(url)) {
+        // External URL - return null (don't download, let model handle)
+        console.log("[handleDownload] External URL, skipping:", url.toString());
+        return null;
+      }
 
-        // Check if this is our internal upload URL
-        if (!storage.isInternalUploadUrl(url)) {
-          console.log(
-            "[handleDownload] External URL, skipping:",
-            url.toString(),
-          );
-          return null;
-        }
+      // Internal URL - check if model can fetch directly
+      if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
+        // Model can fetch it directly from our server
+        console.log(
+          "[handleDownload] Model supports URL, passing through:",
+          url.toString(),
+        );
+        return null;
+      }
 
-        // Internal URL - check if model can fetch directly
-        if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
-          console.log(
-            "[handleDownload] Model supports URL, passing through:",
-            url.toString(),
-          );
-          return null;
-        }
+      // Model can't fetch - read from filesystem
+      const relativePath = getRelativePathFromUrl(url);
+      if (!relativePath) {
+        console.warn(
+          "[handleDownload] Could not extract path from URL:",
+          url.toString(),
+        );
+        return null;
+      }
 
-        // Model can't fetch - read from filesystem
-        const relativePath = storage.getRelativePathFromUrl(url);
-        if (!relativePath) {
-          console.warn(
-            "[handleDownload] Could not extract path from URL:",
-            url.toString(),
-          );
-          return null;
-        }
+      console.log("[handleDownload] Reading from filesystem:", relativePath);
 
-        console.log("[handleDownload] Reading from filesystem:", relativePath);
+      try {
+        const filePath = path.join(UPLOADS_DIR, relativePath);
+        const ext = path.extname(filePath);
+        const data = await fs.readFile(filePath);
 
-        const { data, mediaType } = yield* storage.read(relativePath);
-        return { data, mediaType };
-      }).pipe(
-        Effect.catchAll((error) => {
-          console.error("[handleDownload] Failed to read file:", error);
-          return Effect.succeed(null);
-        }),
-      );
-
-      return appRuntime.runPromise(downloadEffect);
+        return {
+          data: new Uint8Array(data),
+          mediaType: getMimeType(ext),
+        };
+      } catch (error) {
+        console.error("[handleDownload] Failed to read file:", error);
+        return null;
+      }
     }),
   );
 };
@@ -236,71 +282,114 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
 
             const { tools: registryTools } = analysisRegistry;
 
-            // Maximum number of searchKnowledge calls in the research phase
-            const MAX_SEARCH_CALLS = 5;
-
-            const languageRequirement = params.context?.locale
-              ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
-              : "\n\nWrite the analysis in the same language the user is using.";
-
-            const systemPrompt =
-              (params.systemPrompt ?? "") + languageRequirement;
-
-            const sharedProviderOptions = {
-              mistral: {
-                parallelToolCalls: false,
-                structuredOutputs: true,
-                strictJsonSchema: true,
-              },
-              openai: { parallelToolCalls: false },
-            };
-
-            // ================================================================
-            // Phase 1: Research — gather information via searchKnowledge
-            // ================================================================
-            // Uses a dedicated generateText call with ONLY searchKnowledge.
-            // Stops after MAX_SEARCH_CALLS steps (one search per step).
-            // toolChoice: "required" forces the model to call the tool on
-            // every step rather than responding with text.
-            console.log("[generateAnalysisObject] Phase 1: Research");
-
-            const researchSystemPrompt = [
-              "You are a research assistant. Your ONLY job is to search the knowledge base for relevant information.",
-              "On EVERY turn you MUST call the searchKnowledge tool with a focused query.",
-              "Use different search queries each time to cover different aspects of the topic.",
-              "Do NOT generate analysis or conclusions — just search for information.",
-              systemPrompt,
-            ]
-              .filter(Boolean)
-              .join("\n\n");
-
-            const researchResult = await generateText({
-              model: provider.languageModel,
-              tools: { searchKnowledge: registryTools.searchKnowledge },
-              toolChoice: "required",
-              stopWhen: stepCountIs(MAX_SEARCH_CALLS),
-              experimental_context: params.context,
-              prompt: params.prompt,
-              system: researchSystemPrompt,
-              temperature: params.temperature ?? 0.3,
-              providerOptions: sharedProviderOptions,
+            // Create the submitAnalysis tool dynamically with the provided schema
+            const submitAnalysisTool = tool({
+              description:
+                "Submit the final analysis report after completing research. Call this tool ONLY after you have gathered all necessary information from searchKnowledge.",
+              inputSchema: params.schema,
+              // No execute - we extract the input from the tool call
             });
 
+            // Combine registry tools with the dynamic submitAnalysis tool
+            const allTools = {
+              ...registryTools,
+              submitAnalysis: submitAnalysisTool,
+            };
+
             console.log(
-              "[generateAnalysisObject] Research complete, steps:",
-              researchResult.steps.length,
+              "[generateAnalysisObject] Available tools:",
+              Object.keys(allTools),
             );
 
-            // Log each research step
-            researchResult.steps.forEach((step, i) => {
-              console.log(`[generateAnalysisObject] Research step ${i}:`, {
+            // Maximum number of searchKnowledge calls before forcing submitAnalysis
+            const MAX_SEARCH_CALLS = 3;
+
+            const result = await generateText({
+              model: provider.languageModel,
+              tools: allTools,
+              activeTools: [...(params.activeTools ?? []), "submitAnalysis"],
+              // Stop when submitAnalysis is called - that's our final output
+              stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
+              experimental_context: params.context,
+              prompt: params.prompt,
+              system:
+                params.systemPrompt +
+                (params.context?.locale
+                  ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
+                  : "\n\nWrite the analysis in the same language the user is using."),
+              temperature: params.temperature ?? 0.3,
+              maxOutputTokens: params.maxTokens,
+              // Disable parallel tool calls to ensure sequential citation indexing
+              // Each searchKnowledge call needs to see previous results to assign unique indexes
+              providerOptions: {
+                mistral: { parallelToolCalls: false, structuredOutputs: true },
+                openai: { parallelToolCalls: false },
+              },
+              // Limit searchKnowledge calls and force submitAnalysis after max searches
+              prepareStep: ({ steps, stepNumber }) => {
+                // Count searchKnowledge calls from all previous steps
+                const searchCallCount = steps
+                  .flatMap((step) => step.toolCalls)
+                  .filter((tc) => tc.toolName === "searchKnowledge").length;
+
+                console.log(
+                  `[prepareStep] Step ${stepNumber}: ${searchCallCount} searchKnowledge calls so far`,
+                );
+
+                // After max searches, disable searchKnowledge and force submitAnalysis
+                if (searchCallCount >= MAX_SEARCH_CALLS) {
+                  console.log(
+                    `[prepareStep] Max searches (${MAX_SEARCH_CALLS}) reached, forcing submitAnalysis`,
+                  );
+                  return {
+                    activeTools: ["submitAnalysis"],
+                    toolChoice: { type: "tool", toolName: "submitAnalysis" },
+                  };
+                }
+
+                // Otherwise, keep all tools available
+                return {};
+              },
+            });
+
+            console.log("[generateAnalysisObject] Generation complete");
+            console.log("[generateAnalysisObject] Steps:", result.steps.length);
+            console.log(
+              "[generateAnalysisObject] Finish reason:",
+              result.finishReason,
+            );
+
+            // Log each step's tool calls
+            result.steps.forEach((step, i) => {
+              console.log(`[generateAnalysisObject] Step ${i}:`, {
                 toolCalls: step.toolCalls.map((tc) => tc.toolName),
                 toolResults: step.toolResults.length,
+                text: step.text?.slice(0, 100),
               });
             });
 
-            // Collect source documents from research for citation correlation
-            const sources: SourceDocument[] = researchResult.steps
+            // Extract the analysis from the submitAnalysis tool call
+            const submitCall = result.toolCalls.find(
+              (tc) => tc.toolName === "submitAnalysis",
+            );
+
+            if (!submitCall) {
+              console.error(
+                "[generateAnalysisObject] No submitAnalysis call found!",
+              );
+              console.error(
+                "[generateAnalysisObject] All tool calls:",
+                result.toolCalls.map((tc) => tc.toolName),
+              );
+              throw new Error(
+                "Model did not call submitAnalysis tool. The analysis was not generated.",
+              );
+            }
+
+            console.log("[generateAnalysisObject] submitAnalysis call found");
+
+            // Collect all searchKnowledge results from steps for citation correlation
+            const sources: SourceDocument[] = result.steps
               .flatMap((step) => step.toolResults)
               .filter(
                 (
@@ -325,77 +414,8 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               sources.map((s) => s.title),
             );
 
-            // Build research context string for the analysis phase
-            const researchContext = sources
-              .map(
-                (doc) => `[Source ${doc.index}] ${doc.title}:\n${doc.content}`,
-              )
-              .join("\n\n---\n\n");
-
-            // ================================================================
-            // Phase 2: Analysis — generate structured report
-            // ================================================================
-            // Uses Output.object() for structured output via the model's
-            // native JSON mode. No tool calling involved — this completely
-            // avoids the issue where Mistral generates tool calls for tools
-            // from conversation history.
-            console.log("[generateAnalysisObject] Phase 2: Analysis");
-
-            // Build the analysis prompt with research results and citation instructions
-            const citationInstructions = researchContext
-              ? [
-                  "## Research Results",
-                  "",
-                  "The following sources were retrieved from the knowledge base during research.",
-                  "Each source is labeled [Source N] where N is its index number.",
-                  "",
-                  "### Citation Instructions",
-                  'When you reference information from a source, include a citation in the "citations" field.',
-                  "Each citation needs:",
-                  '- "indexes": an array of source index numbers (the N from [Source N])',
-                  '- "reasoning": a brief explanation of how the source supports your finding',
-                  "",
-                  "Example: if you reference [Source 0] and [Source 3], use indexes: [0, 3]",
-                  "",
-                  "### Sources",
-                  "",
-                  researchContext,
-                ].join("\n")
-              : null;
-
-            const analysisPrompt = citationInstructions
-              ? `${params.prompt}\n\n${citationInstructions}`
-              : params.prompt;
-
-            const analysisResult = await generateText({
-              model: provider.languageModel,
-              output: Output.object({
-                schema: params.schema,
-                description:
-                  "A comprehensive analysis report based on the provided research results.",
-              }),
-              experimental_context: params.context,
-              prompt: analysisPrompt,
-              system: systemPrompt,
-              temperature: params.temperature ?? 0.3,
-              maxOutputTokens: params.maxTokens,
-              providerOptions: sharedProviderOptions,
-            });
-
-            console.log("[generateAnalysisObject] Analysis complete");
-            console.log(
-              "[generateAnalysisObject] Finish reason:",
-              analysisResult.finishReason,
-            );
-
-            const report = analysisResult.output;
-
-            if (!report) {
-              throw new Error(
-                "Model did not generate a valid analysis. No structured output was returned.",
-              );
-            }
-
+            // The tool's input is the structured report
+            const report = submitCall.input as T;
             console.log(
               "[generateAnalysisObject] Report generated successfully",
             );
