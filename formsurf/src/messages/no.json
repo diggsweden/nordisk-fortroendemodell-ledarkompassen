@@ -254,6 +254,7 @@
     "status": {
       "connecting": "Kobler til…",
       "disconnected": "Frakoblet",
+      "idleDisconnected": "Frakoblet på grunn av inaktivitet",
       "connectingToAgent": "Kobler til agent…",
       "initializing": "Initialiserer…",
       "listening": "Lytter",

@@ -254,6 +254,7 @@
     "status": {
       "connecting": "Tengist…",
       "disconnected": "Aftengdur",
+      "idleDisconnected": "Aftengdur vegna aðgerðaleysis",
       "connectingToAgent": "Tengist aðstoð…",
       "initializing": "Frumstillir…",
       "listening": "Hlustar",

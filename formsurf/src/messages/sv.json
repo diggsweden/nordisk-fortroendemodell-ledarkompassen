@@ -254,6 +254,7 @@
     "status": {
       "connecting": "Ansluter…",
       "disconnected": "Frånkopplad",
+      "idleDisconnected": "Frånkopplad på grund av inaktivitet",
       "connectingToAgent": "Ansluter till agent…",
       "initializing": "Initialiserar…",
       "listening": "Lyssnar",

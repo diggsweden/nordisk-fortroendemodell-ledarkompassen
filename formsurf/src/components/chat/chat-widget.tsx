@@ -365,6 +365,9 @@ const ChatWidget = () => {
 
   const handleVoiceDisconnect = useCallback(() => {
     setVoiceMode(false);
+    // TODO: Notify in a toast that the voice session was ended due to inactivity.
+    // If using sonner, we could use:
+    // toast.info(t("voiceMode.status.idleDisconnected"));
   }, []);
 
   return (
