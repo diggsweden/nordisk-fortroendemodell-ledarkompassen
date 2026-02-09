@@ -1,4 +1,3 @@
-import { Readable } from "node:stream";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
 import {
@@ -15,8 +14,8 @@ import * as elevenlabs from "@livekit/agents-plugin-elevenlabs";
 import * as openai from "@livekit/agents-plugin-openai";
 import * as silero from "@livekit/agents-plugin-silero";
 import nextEnv from "@next/env";
-import { FormsurfLLM } from "./formsurf-llm.js";
-import { filterMarkdown } from "./tts-transforms.js";
+import { FormsurfLLM } from "./formsurf-llm.ts";
+import { filterMarkdown } from "./tts-transforms.ts";
 
 // Load env files in Next.js priority order:
 // .env, .env.local, .env.{NODE_ENV}, .env.{NODE_ENV}.local
