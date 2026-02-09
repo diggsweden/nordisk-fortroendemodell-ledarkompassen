@@ -28,7 +28,7 @@ nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
 const LOG_PREFIX = "[VoiceProxy]";
 
 /**
- * Formsurf API URL for the voice chat endpoint.
+ * Formsurf API URL for the chat endpoint.
  * Set via FORMSURF_API_URL environment variable.
  */
 const FORMSURF_API_URL = process.env.FORMSURF_API_URL;
@@ -68,33 +68,29 @@ type FormContext = {
 };
 
 /**
- * NDJSON stream chunk types from /api/chat/voice.
- *
- * Tool execution is determined dynamically:
- * - If tool_call is followed by tool_result (same toolCallId), it was executed server-side
- * - If tool_call has no matching tool_result, it's a client-side tool to be forwarded via RPC
+ * Relevant SSE event types from toUIMessageStreamResponse.
  */
-type VoiceStreamChunk =
-  | { type: "text"; content: string }
+type SSEEvent =
+  | { type: "start"; messageId?: string }
+  | { type: "text-delta"; delta: string; id: string }
   | {
-      type: "tool_call";
-      name: string;
-      arguments: Record<string, unknown>;
-      toolCallId: string;
-    }
-  | {
-      type: "tool_result";
+      type: "tool-input-available";
       toolCallId: string;
       toolName: string;
-      result: unknown;
+      input: Record<string, unknown>;
     }
-  | { type: "error"; message: string; code?: string }
-  | {
-      type: "done";
-      totalTextLength: number;
-      clientToolCount: number;
-      serverToolCount: number;
-    };
+  | { type: "tool-output-available"; toolCallId: string; output: unknown }
+  | { type: "finish" }
+  | { type: string }; // catch-all for events we ignore
+
+/**
+ * Parsed result from consuming one SSE stream.
+ */
+type StreamResult = {
+  textChunks: string[];
+  clientToolCalls: PendingToolCall[];
+  messageId: string | null;
+};
 
 /**
  * Pending tool call that may need to be forwarded to the client.
@@ -103,20 +99,6 @@ type PendingToolCall = {
   name: string;
   arguments: Record<string, unknown>;
   toolCallId: string;
-};
-
-/**
- * Result of collecting API response chunks.
- */
-type CollectedApiResponse = {
-  textChunks: string[];
-  clientToolCalls: PendingToolCall[];
-  serverToolResults: Array<{
-    toolCallId: string;
-    toolName: string;
-    result: unknown;
-  }>;
-  totalTextLength: number;
 };
 
 /**
@@ -130,31 +112,22 @@ type ToolResult = {
 };
 
 /**
- * Message format for API resubmission with tool results.
- * Supports both simple text messages and full UIMessage format with parts.
- *
- * Tool parts use the ToolUIPart format:
- * - type: 'tool-${toolName}' (dynamic based on tool name)
- * - state: indicates if output is available
- * - input: tool call arguments
- * - output: tool execution result (when state is 'output-available')
+ * Message format for the /api/chat endpoint (matches ChatRequestSchema).
  */
-type ApiMessage =
-  | { role: "user" | "assistant" | "system"; content: string }
-  | {
-      id: string;
-      role: "user" | "assistant" | "system";
-      parts: Array<
-        | { type: "text"; text: string }
-        | {
-            type: string; // 'tool-${toolName}' e.g., 'tool-editField'
-            toolCallId: string;
-            state: "output-available";
-            input: Record<string, unknown>;
-            output: unknown;
-          }
-      >;
-    };
+type ChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  parts: Array<
+    | { type: "text"; text: string }
+    | {
+        type: string; // 'tool-${toolName}' e.g., 'tool-editField'
+        toolCallId: string;
+        state: "output-available";
+        input: Record<string, unknown>;
+        output: unknown;
+      }
+  >;
+};
 
 // =============================================================================
 // Helper Functions
@@ -215,21 +188,25 @@ async function callFrontendRpc(
 }
 
 /**
- * Form Assistant - Voice AI agent that proxies to formsurf's /api/chat/voice.
+ * Form Assistant - Voice AI agent that proxies to formsurf's /api/chat.
  *
  * Instead of defining tools locally, this agent overrides llmNode() to call
  * the formsurf API, ensuring identical AI logic between text and voice modes.
  *
  * The agent:
  * 1. Fetches form context from frontend via RPC
- * 2. Calls formsurf /api/chat/voice with conversation + context
- * 3. Streams text responses for TTS
- * 4. Forwards tool calls to frontend via RPC
+ * 2. Calls formsurf /api/chat with conversation + context
+ * 3. Parses SSE stream for text and tool calls
+ * 4. Forwards client-side tool calls to frontend via RPC
+ * 5. Streams text responses for TTS
  */
 class FormAssistant extends voice.Agent {
   /** Metadata from the participant (form context) */
   // biome-ignore lint/correctness/noUnusedPrivateClassMembers: boilerplate.
   private metadata: ParticipantMetadata | null;
+
+  /** Stable conversation ID for the voice session */
+  private conversationId = crypto.randomUUID();
 
   constructor(metadata: ParticipantMetadata | null = null) {
     // Minimal instructions - the API provides the full system prompt
@@ -241,12 +218,13 @@ class FormAssistant extends voice.Agent {
   }
 
   /**
-   * Override llmNode to proxy requests to formsurf's /api/chat/voice endpoint.
+   * Override llmNode to proxy requests to formsurf's /api/chat endpoint.
    *
    * This replaces the default LLM behavior with an API call that:
    * - Uses the same AI logic as the text chat
    * - Has access to all tools (editFields, highlightFields, navigateForm, searchKnowledge)
    * - Receives full form context and field metadata
+   * - Server-side tools (searchKnowledge) resolve within the stream via stepCountIs(2)
    * - Loops on client-side tool calls until the AI produces a final text response
    */
   override async llmNode(
@@ -260,15 +238,22 @@ class FormAssistant extends voice.Agent {
 
     const startTime = Date.now();
 
-    // Extract messages from chatCtx.items (filter for ChatMessage type)
+    // Extract the last user message from chatCtx
     const chatMessages = chatCtx.items.filter(
       (item): item is llm.ChatMessage => item.type === "message",
     );
 
+    const lastMessage = chatMessages.at(-1);
+
     console.log(`${LOG_PREFIX} llmNode called`, {
       messageCount: chatMessages.length,
-      lastMessage: chatMessages.at(-1)?.textContent?.slice(0, 100),
+      lastMessage: lastMessage?.textContent?.slice(0, 100),
     });
+
+    if (!lastMessage?.textContent) {
+      console.warn(`${LOG_PREFIX} No last message text content`);
+      return null;
+    }
 
     try {
       // 1. Get form context via RPC
@@ -282,62 +267,49 @@ class FormAssistant extends voice.Agent {
         fieldCount: Object.keys(formContext.fieldState).length,
       });
 
-      // 2. Convert chatCtx items to API message format (only ChatMessage items)
-      let messages: ApiMessage[] = chatMessages.map((m) => ({
-        role: m.role as "user" | "assistant" | "system",
-        content: m.textContent ?? "",
-      }));
+      // 2. First call: user message
+      let result = await this.callChatApi(formContext, {
+        id: `voice-msg-${Date.now()}`,
+        role: "user",
+        parts: [{ type: "text", text: lastMessage.textContent }],
+      });
 
-      // 3. Iterative loop: call API, execute client tools, resubmit until done
-      // The AI SDK's stepCountIs() in formsurf controls the max iterations
-      const allTextChunks: string[] = [];
-      let iteration = 0;
+      // 3. Loop only for client tool calls
+      const allTextChunks: string[] = [...result.textChunks];
+      let iteration = 1;
 
-      while (true) {
+      while (result.clientToolCalls.length > 0) {
         iteration++;
-        console.log(`${LOG_PREFIX} Iteration ${String(iteration)}`);
-
-        // Call API and collect response
-        const apiResponse = await this.callApiAndCollect(
-          formContext,
-          messages,
-          startTime,
-        );
-
-        // Accumulate text chunks for TTS
-        allTextChunks.push(...apiResponse.textChunks);
-
-        // If no client-side tool calls, the AI is done
-        if (apiResponse.clientToolCalls.length === 0) {
-          console.log(
-            `${LOG_PREFIX} No client tool calls, conversation complete`,
-            {
-              iteration,
-              totalTextChunks: allTextChunks.length,
-            },
-          );
-          break;
-        }
-
-        // Execute client tools via RPC and collect results
         console.log(
-          `${LOG_PREFIX} Executing ${String(apiResponse.clientToolCalls.length)} client tools...`,
-        );
-        const toolResults = await this.executeClientTools(
-          apiResponse.clientToolCalls,
+          `${LOG_PREFIX} Client tools to execute: ${String(result.clientToolCalls.length)}, iteration ${String(iteration)}`,
         );
 
-        // Append tool calls and results to messages for resubmission
-        messages = this.appendToolResultsToMessages(
-          messages,
-          apiResponse.clientToolCalls,
+        // Execute client tools via RPC
+        const toolResults = await this.executeClientTools(
+          result.clientToolCalls,
+        );
+
+        // Re-fetch form context (tools may have changed field values)
+        const freshContextJson = await callFrontendRpc(
+          "getFullFormContext",
+          {},
+        );
+        const freshContext: FormContext = JSON.parse(freshContextJson);
+
+        // Build tool result parts for resubmission
+        const toolParts = this.buildToolResultParts(
+          result.clientToolCalls,
           toolResults,
         );
 
-        console.log(`${LOG_PREFIX} Resubmitting with tool results`, {
-          messageCount: messages.length,
-          toolResultCount: toolResults.length,
+        // Resubmit with tool results as assistant message
+        result = await this.callChatApi(freshContext, {
+          id: result.messageId ?? `voice-tool-${Date.now()}`,
+          role: "assistant",
+          parts: toolParts,
         });
+
+        allTextChunks.push(...result.textChunks);
       }
 
       // Return stream with all accumulated text for TTS
@@ -368,18 +340,16 @@ class FormAssistant extends voice.Agent {
   }
 
   /**
-   * Call the formsurf API and collect the response.
-   * Returns text chunks and separates client vs server tool calls.
+   * Call the formsurf /api/chat endpoint and parse the SSE stream.
    */
-  private async callApiAndCollect(
+  private async callChatApi(
     formContext: FormContext,
-    messages: ApiMessage[],
-    startTime: number,
-  ): Promise<CollectedApiResponse> {
-    const apiUrl = `${FORMSURF_API_URL}/api/chat/voice`;
+    message: ChatMessage,
+  ): Promise<StreamResult> {
+    const apiUrl = `${FORMSURF_API_URL}/api/chat`;
     console.log(`${LOG_PREFIX} Calling formsurf API`, {
       url: apiUrl,
-      messageCount: messages.length,
+      messageRole: message.role,
     });
 
     const response = await fetch(apiUrl, {
@@ -388,18 +358,17 @@ class FormAssistant extends voice.Agent {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        id: this.conversationId,
+        message,
         formId: formContext.formId,
-        locale: formContext.locale,
         fieldState: formContext.fieldState,
-        messages,
+        locale: formContext.locale,
       }),
     });
 
-    const fetchTime = Date.now() - startTime;
     console.log(`${LOG_PREFIX} API response`, {
       status: response.status,
       ok: response.ok,
-      fetchTimeMs: fetchTime,
     });
 
     if (!response.ok) {
@@ -412,30 +381,27 @@ class FormAssistant extends voice.Agent {
       throw new Error("No response body from API");
     }
 
-    // Collect the stream into structured response
-    return this.collectStreamResponse(
+    return this.parseSSEStream(
       response.body as unknown as ReadableStream<Uint8Array>,
     );
   }
 
   /**
-   * Collect NDJSON stream into structured response.
+   * Parse an SSE stream from toUIMessageStreamResponse into a StreamResult.
+   *
+   * The SSE format is `data: {json}\n\n` lines, ending with `data: [DONE]\n\n`.
    */
-  private async collectStreamResponse(
+  private async parseSSEStream(
     body: ReadableStream<Uint8Array>,
-  ): Promise<CollectedApiResponse> {
+  ): Promise<StreamResult> {
     const decoder = new TextDecoder();
     const reader = body.getReader();
     let buffer = "";
 
     const textChunks: string[] = [];
-    const toolCalls = new Map<string, PendingToolCall>();
+    const pendingTools = new Map<string, PendingToolCall>();
     const executedToolCallIds = new Set<string>();
-    const serverToolResults: Array<{
-      toolCallId: string;
-      toolName: string;
-      result: unknown;
-    }> = [];
+    let messageId: string | null = null;
 
     try {
       while (true) {
@@ -443,74 +409,75 @@ class FormAssistant extends voice.Agent {
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
 
-        for (const line of lines) {
-          if (!line.trim()) continue;
+        // Process complete SSE events (separated by double newlines)
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() || "";
 
-          try {
-            const chunk: VoiceStreamChunk = JSON.parse(line.trim());
+        for (const part of parts) {
+          for (const line of part.split("\n")) {
+            if (!line.startsWith("data: ")) continue;
 
-            if (chunk.type === "text") {
-              textChunks.push(chunk.content);
-            } else if (chunk.type === "tool_call") {
-              toolCalls.set(chunk.toolCallId, {
-                name: chunk.name,
-                arguments: chunk.arguments,
-                toolCallId: chunk.toolCallId,
-              });
-            } else if (chunk.type === "tool_result") {
-              executedToolCallIds.add(chunk.toolCallId);
-              serverToolResults.push({
-                toolCallId: chunk.toolCallId,
-                toolName: chunk.toolName,
-                result: chunk.result,
-              });
+            const data = line.slice("data: ".length);
+
+            // End of stream marker
+            if (data === "[DONE]") continue;
+
+            try {
+              const event: SSEEvent = JSON.parse(data);
+
+              if (event.type === "start" && "messageId" in event) {
+                messageId = event.messageId ?? null;
+              } else if (
+                event.type === "text-delta" &&
+                "delta" in event &&
+                event.delta
+              ) {
+                textChunks.push(event.delta);
+              } else if (
+                event.type === "tool-input-available" &&
+                "toolCallId" in event
+              ) {
+                pendingTools.set(event.toolCallId, {
+                  name: event.toolName,
+                  arguments: event.input,
+                  toolCallId: event.toolCallId,
+                });
+              } else if (
+                event.type === "tool-output-available" &&
+                "toolCallId" in event
+              ) {
+                // Server-side tool executed — mark so we don't forward to client
+                executedToolCallIds.add(event.toolCallId);
+              }
+            } catch (parseError) {
+              console.error(
+                `${LOG_PREFIX} Failed to parse SSE data:`,
+                data.slice(0, 200),
+                parseError,
+              );
             }
-          } catch (parseError) {
-            console.error(
-              `${LOG_PREFIX} Failed to parse chunk:`,
-              line,
-              parseError,
-            );
           }
-        }
-      }
-
-      // Process remaining buffer
-      if (buffer.trim()) {
-        try {
-          const chunk: VoiceStreamChunk = JSON.parse(buffer.trim());
-          if (chunk.type === "text") {
-            textChunks.push(chunk.content);
-          }
-        } catch {
-          // Ignore incomplete final chunk
         }
       }
     } finally {
       reader.releaseLock();
     }
 
-    // Filter client-side tool calls (those without server-side results)
-    const clientToolCalls = Array.from(toolCalls.values()).filter(
+    // Client tools = those without server-side results
+    const clientToolCalls = Array.from(pendingTools.values()).filter(
       (tc) => !executedToolCallIds.has(tc.toolCallId),
     );
 
-    console.log(`${LOG_PREFIX} Stream collected`, {
+    console.log(`${LOG_PREFIX} SSE stream parsed`, {
       textChunks: textChunks.length,
-      totalToolCalls: toolCalls.size,
+      totalToolCalls: pendingTools.size,
       clientToolCalls: clientToolCalls.length,
       serverToolCalls: executedToolCallIds.size,
+      messageId,
     });
 
-    return {
-      textChunks,
-      clientToolCalls,
-      serverToolResults,
-      totalTextLength: textChunks.reduce((acc, t) => acc + t.length, 0),
-    };
+    return { textChunks, clientToolCalls, messageId };
   }
 
   /**
@@ -570,28 +537,15 @@ class FormAssistant extends voice.Agent {
   }
 
   /**
-   * Append tool calls and results to messages for API resubmission.
-   *
-   * Uses the UIMessage ToolUIPart format:
-   * - type: 'tool-${toolName}' (e.g., 'tool-editField')
-   * - state: 'output-available' (indicates result is present)
-   * - input: the tool call arguments
-   * - output: the tool execution result
+   * Build ToolUIPart format parts for resubmission with tool results.
    */
-  private appendToolResultsToMessages(
-    messages: ApiMessage[],
+  private buildToolResultParts(
     toolCalls: PendingToolCall[],
     toolResults: ToolResult[],
-  ): ApiMessage[] {
-    // Generate a unique message ID
-    const messageId = `voice-tool-${Date.now()}`;
-
-    // Create a map of tool results by toolCallId for quick lookup
+  ): ChatMessage["parts"] {
     const resultMap = new Map(toolResults.map((tr) => [tr.toolCallId, tr]));
 
-    // Create ToolUIPart format parts that combine tool call and result
-    // Format: type is 'tool-${toolName}', includes both input and output
-    const toolParts = toolCalls.map((tc) => {
+    return toolCalls.map((tc) => {
       const result = resultMap.get(tc.toolCallId);
       return {
         type: `tool-${tc.name}` as const,
@@ -601,14 +555,6 @@ class FormAssistant extends voice.Agent {
         output: result?.result ?? null,
       };
     });
-
-    const assistantMessage: ApiMessage = {
-      id: messageId,
-      role: "assistant",
-      parts: toolParts,
-    };
-
-    return [...messages, assistantMessage];
   }
 
   /**
@@ -664,7 +610,7 @@ export default defineAgent({
 
     // Voice AI pipeline configuration
     // - STT and TTS are handled locally
-    // - LLM is proxied to formsurf /api/chat/voice via llmNode() override
+    // - LLM is proxied to formsurf /api/chat via llmNode() override
     const session = new voice.AgentSession({
       // Speech-to-text (STT) - OpenAI Whisper
       // Requires OPENAI_API_KEY environment variable
@@ -676,7 +622,7 @@ export default defineAgent({
       }),
 
       // LLM placeholder - actual inference is handled by llmNode() override
-      // which proxies to formsurf /api/chat/voice for consistent behavior
+      // which proxies to formsurf /api/chat for consistent behavior
       // Model configurable via LLM_FALLBACK_MODEL env var (not used due to override)
       llm: new openai.LLM({
         model: LLM_FALLBACK_MODEL,
