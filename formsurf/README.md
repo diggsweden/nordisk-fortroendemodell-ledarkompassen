@@ -57,9 +57,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 Run unit tests:
 
 ```bash
-pnpm test           # Run tests in watch mode
-pnpm test:run       # Run tests once
-pnpm test:watch     # Explicit watch mode
+pnpm test           # Run tests once
+pnpm test:watch     # Run tests in watch mode
 ```
 
 Run tests with coverage:
