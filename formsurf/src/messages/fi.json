@@ -261,5 +261,50 @@
       "speaking": "Puhuu",
       "ready": "Valmis"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Anna meille palautetta"
+    },
+    "feedbackForm": {
+      "title": "Palautteesi",
+      "description": "Auta meitä parantamaan jakamalla ajatuksesi analyysista.",
+      "openButton": "Anna meille palautetta",
+      "stickyTab": "Palaute",
+      "rating": {
+        "label": "Miten arvioisit analyysin?",
+        "ariaLabel": "Arvioi {value} tähteä viidestä",
+        "valueLabel": "{value} / 5"
+      },
+      "registerQuestion": {
+        "label": "Katsotteko, että julkisten tekoälyjärjestelmien rekisteri voisi olla hyödyllinen luottamuksen lisäämiseksi?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "topics": {
+        "label": "Mitä aiheita haluatte kommentoida?",
+        "options": {
+          "transparency": "Läpinäkyvyys ja selkeä vastuullisuus",
+          "guidance": "Onko analyysi riittävän ohjaava?",
+          "developMore": "Katsotteko, että analyysia tulisi kehittää lisää?",
+          "otherTrustModel": "Muita näkemyksiä luottamusmallista"
+        }
+      },
+      "comment": {
+        "label": "Lisäkommentit",
+        "placeholder": "Kirjoita palautteesi tähän...",
+        "privacyNote": "Älä sisällytä henkilötietoja palautteeseesi."
+      },
+      "submit": "Lähetä palaute",
+      "submitting": "Lähetetään...",
+      "success": {
+        "title": "Kiitos!",
+        "body": "Palautteesi on lähetetty onnistuneesti."
+      },
+      "error": "Jokin meni pieleen. Yritä uudelleen."
+    }
   }
 }
