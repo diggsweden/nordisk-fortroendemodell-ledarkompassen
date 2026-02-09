@@ -94,6 +94,7 @@ class FormAssistant extends voice.Agent {
     // Minimal instructions - the API provides the full system prompt
     super({
       instructions: "Voice assistant for form interactions.",
+      useTtsAlignedTranscript: false,
     });
   }
 
