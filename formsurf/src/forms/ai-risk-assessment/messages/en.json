@@ -316,5 +316,93 @@
         "no": "No"
       }
     }
+  },
+  "results": {
+    "title": "Analysis Report",
+    "generated": "Generated:",
+    "expires": "This report expires:"
+  },
+  "report": {
+    "reportTitle": "AI Compliance Analysis Report",
+    "statusLabels": {
+      "compliant": "Compliant",
+      "partial": "Partial Compliance",
+      "non-compliant": "Non-Compliant",
+      "requires-review": "Requires Review"
+    },
+    "riskLabels": {
+      "low": "Low Risk",
+      "medium": "Medium Risk",
+      "high": "High Risk",
+      "critical": "Critical Risk"
+    },
+    "sections": {
+      "executiveSummary": "Executive Summary",
+      "regulatoryAlignment": "Regulatory Alignment",
+      "complianceAnalysis": "Compliance Analysis",
+      "riskAssessment": "Risk Assessment",
+      "implementationRoadmap": "Implementation Roadmap",
+      "additionalConsiderations": "Additional Considerations",
+      "references": "References"
+    },
+    "executiveSummary": {
+      "overallScore": "Overall Score",
+      "complianceLevel": "Compliance Level",
+      "keyStrengths": "Key Strengths",
+      "criticalGaps": "Critical Gaps Requiring Immediate Attention"
+    },
+    "regulatory": {
+      "euAiActClassification": "EU AI Act Classification",
+      "riskSuffix": "Risk",
+      "applicableRequirements": "Applicable Requirements",
+      "potentialProhibitions": "Potential Prohibitions",
+      "gdprCompliance": "GDPR Compliance",
+      "keyIssues": "Key Issues",
+      "nationalRegulations": "National Regulations"
+    },
+    "compliance": {
+      "keyFindings": "Key Findings",
+      "regulatoryReferences": "Regulatory References",
+      "score": "Score"
+    },
+    "risk": {
+      "overallRiskLevel": "Overall Risk Level",
+      "riskDistribution": "Risk Distribution",
+      "identifiedRisks": "Identified Risks",
+      "likelihood": "Likelihood",
+      "impact": "Impact",
+      "mitigationStrategies": "Mitigation Strategies",
+      "matrixLabels": {
+        "critical": "Critical",
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      }
+    },
+    "roadmap": {
+      "immediate": "Immediate (0-1 month)",
+      "shortTerm": "Short-term (1-3 months)",
+      "mediumTerm": "Medium-term (3-6 months)",
+      "longTerm": "Long-term (6+ months)",
+      "effortSuffix": "effort",
+      "effortLabels": {
+        "minimal": "Minimal",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "extensive": "Extensive"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Stakeholder Engagement",
+      "monitoring": "Monitoring",
+      "training": "Training and Capacity Building",
+      "documentation": "Documentation"
+    },
+    "citations": {
+      "references": "References",
+      "viewSource": "View source",
+      "document": "Document"
+    }
   }
 }

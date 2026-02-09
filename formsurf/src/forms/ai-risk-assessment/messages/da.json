@@ -316,5 +316,93 @@
         "no": "Nej"
       }
     }
+  },
+  "results": {
+    "title": "Analyserapport",
+    "generated": "Genereret:",
+    "expires": "Denne rapport udløber:"
+  },
+  "report": {
+    "reportTitle": "AI-overholdelsesanalyserapport",
+    "statusLabels": {
+      "compliant": "Overholder krav",
+      "partial": "Delvis overholdelse",
+      "non-compliant": "Overholder ikke krav",
+      "requires-review": "Kræver gennemgang"
+    },
+    "riskLabels": {
+      "low": "Lav risiko",
+      "medium": "Middel risiko",
+      "high": "Høj risiko",
+      "critical": "Kritisk risiko"
+    },
+    "sections": {
+      "executiveSummary": "Resumé",
+      "regulatoryAlignment": "Regulatorisk tilpasning",
+      "complianceAnalysis": "Overholdelsesanalyse",
+      "riskAssessment": "Risikovurdering",
+      "implementationRoadmap": "Implementeringsplan",
+      "additionalConsiderations": "Yderligere overvejelser",
+      "references": "Referencer"
+    },
+    "executiveSummary": {
+      "overallScore": "Samlet score",
+      "complianceLevel": "Overholdelsesniveau",
+      "keyStrengths": "Styrker",
+      "criticalGaps": "Kritiske mangler, der kræver øjeblikkelig handling"
+    },
+    "regulatory": {
+      "euAiActClassification": "EU AI Act-klassificering",
+      "riskSuffix": "Risiko",
+      "applicableRequirements": "Gældende krav",
+      "potentialProhibitions": "Potentielle forbud",
+      "gdprCompliance": "GDPR-overholdelse",
+      "keyIssues": "Vigtige problemstillinger",
+      "nationalRegulations": "Nationale reguleringer"
+    },
+    "compliance": {
+      "keyFindings": "Vigtige resultater",
+      "regulatoryReferences": "Regulatoriske referencer",
+      "score": "Score"
+    },
+    "risk": {
+      "overallRiskLevel": "Overordnet risikoniveau",
+      "riskDistribution": "Risikofordeling",
+      "identifiedRisks": "Identificerede risici",
+      "likelihood": "Sandsynlighed",
+      "impact": "Påvirkning",
+      "mitigationStrategies": "Afbødningsstrategier",
+      "matrixLabels": {
+        "critical": "Kritisk",
+        "high": "Høj",
+        "medium": "Middel",
+        "low": "Lav"
+      }
+    },
+    "roadmap": {
+      "immediate": "Øjeblikkeligt (0-1 måned)",
+      "shortTerm": "Kort sigt (1-3 måneder)",
+      "mediumTerm": "Mellemlang sigt (3-6 måneder)",
+      "longTerm": "Lang sigt (6+ måneder)",
+      "effortSuffix": "indsats",
+      "effortLabels": {
+        "minimal": "Minimal",
+        "low": "Lav",
+        "medium": "Middel",
+        "high": "Høj",
+        "extensive": "Omfattende"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Interessentinddragelse",
+      "monitoring": "Overvågning",
+      "training": "Uddannelse og kapacitetsopbygning",
+      "documentation": "Dokumentation"
+    },
+    "citations": {
+      "references": "Referencer",
+      "viewSource": "Vis kilde",
+      "document": "Dokument"
+    }
   }
 }

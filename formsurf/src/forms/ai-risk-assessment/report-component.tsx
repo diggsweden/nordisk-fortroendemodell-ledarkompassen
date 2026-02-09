@@ -9,6 +9,7 @@
  */
 
 import { ExternalLink, FileText } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Accordion,
   AccordionContent,
@@ -54,25 +55,11 @@ const statusColors: Record<ComplianceStatus, string> = {
   "requires-review": "bg-blue-100 text-blue-800 border-blue-200",
 };
 
-const statusLabels: Record<ComplianceStatus, string> = {
-  compliant: "Compliant",
-  partial: "Partial Compliance",
-  "non-compliant": "Non-Compliant",
-  "requires-review": "Requires Review",
-};
-
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-green-100 text-green-800 border-green-200",
   medium: "bg-amber-100 text-amber-800 border-amber-200",
   high: "bg-orange-100 text-orange-800 border-orange-200",
   critical: "bg-red-100 text-red-800 border-red-200",
-};
-
-const riskLabels: Record<RiskLevel, string> = {
-  low: "Low Risk",
-  medium: "Medium Risk",
-  high: "High Risk",
-  critical: "Critical Risk",
 };
 
 const scoreColor = (score: number): string => {
@@ -167,13 +154,14 @@ function SectionFootnotes({
   citations: Citation[] | undefined;
   sources: SourceDocument[];
 }) {
+  const t = useTranslations("report");
   const resolved = resolveCitations(citations, sources);
   if (resolved.length === 0) return null;
 
   return (
     <div className="mt-6 pt-4 border-t border-brown-200">
       <div className="text-xs text-brown-500 uppercase tracking-wide mb-3">
-        References
+        {t("citations.references")}
       </div>
       <div className="space-y-3">
         {resolved.map((citation, i) => {
@@ -221,7 +209,7 @@ function SectionFootnotes({
                       className="inline-flex items-center gap-1 text-digg-green hover:underline mt-1 mr-2"
                     >
                       <ExternalLink className="w-3 h-3" />
-                      View source
+                      {t("citations.viewSource")}
                     </a>
                   ))}
                 </div>
@@ -245,6 +233,7 @@ function ReportHeader({
   metadata: AnalysisReport["metadata"];
   locale?: string;
 }) {
+  const t = useTranslations("report");
   const date = new Date(metadata.analysisDate);
 
   return (
@@ -252,7 +241,7 @@ function ReportHeader({
       <div className="flex items-start justify-between">
         <div>
           <div className="text-sm text-brown-500 uppercase tracking-wide mb-1">
-            AI Compliance Analysis Report
+            {t("reportTitle")}
           </div>
           <h1 className="text-2xl font-bold text-brown-800 mb-2">
             {metadata.aiSystemName}
@@ -286,9 +275,11 @@ function ExecutiveSummary({
   data: AnalysisReport["executiveSummary"];
   sources: SourceDocument[];
 }) {
+  const t = useTranslations("report");
+
   return (
     <section className="mb-10">
-      <SectionTitle>Executive Summary</SectionTitle>
+      <SectionTitle>{t("sections.executiveSummary")}</SectionTitle>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         {/* Overall Score */}
@@ -298,7 +289,9 @@ function ExecutiveSummary({
           >
             {data.overallScore}
           </div>
-          <div className="text-sm text-brown-500 mt-2">Overall Score</div>
+          <div className="text-sm text-brown-500 mt-2">
+            {t("executiveSummary.overallScore")}
+          </div>
           <Progress
             value={data.overallScore}
             className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
@@ -313,14 +306,18 @@ function ExecutiveSummary({
               statusColors[data.complianceLevel]
             }`}
           >
-            {statusLabels[data.complianceLevel]}
+            {t(`statusLabels.${data.complianceLevel}`)}
           </Badge>
-          <div className="text-sm text-brown-500 mt-3">Compliance Level</div>
+          <div className="text-sm text-brown-500 mt-3">
+            {t("executiveSummary.complianceLevel")}
+          </div>
         </div>
 
         {/* Risk Summary */}
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <div className="text-sm text-brown-500 mb-2">Key Strengths</div>
+          <div className="text-sm text-brown-500 mb-2">
+            {t("executiveSummary.keyStrengths")}
+          </div>
           <ul className="text-sm text-brown-600 space-y-1">
             {data.keyStrengths.slice(0, 3).map((strength) => (
               <li key={strength} className="flex items-start gap-2">
@@ -336,7 +333,7 @@ function ExecutiveSummary({
       {data.criticalGaps.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
           <div className="text-sm font-medium text-red-800 mb-2">
-            Critical Gaps Requiring Immediate Attention
+            {t("executiveSummary.criticalGaps")}
           </div>
           <ul className="text-sm text-red-700 space-y-1">
             {data.criticalGaps.map((gap) => (
@@ -369,6 +366,7 @@ function RegulatorySection({
 }: {
   data: AnalysisReport["regulatoryAlignment"];
 }) {
+  const t = useTranslations("report");
   const { euAiAct, gdprCompliance, nationalRegulations } = data;
 
   const aiActRiskColors: Record<string, string> = {
@@ -380,12 +378,14 @@ function RegulatorySection({
 
   return (
     <section className="mb-10">
-      <SectionTitle>Regulatory Alignment</SectionTitle>
+      <SectionTitle>{t("sections.regulatoryAlignment")}</SectionTitle>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* EU AI Act */}
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <SubsectionTitle>EU AI Act Classification</SubsectionTitle>
+          <SubsectionTitle>
+            {t("regulatory.euAiActClassification")}
+          </SubsectionTitle>
           <div className="mb-4">
             <Badge
               variant="outline"
@@ -393,14 +393,14 @@ function RegulatorySection({
             >
               {euAiAct.riskCategory.charAt(0).toUpperCase() +
                 euAiAct.riskCategory.slice(1)}{" "}
-              Risk
+              {t("regulatory.riskSuffix")}
             </Badge>
           </div>
           <Paragraph>{euAiAct.explanation}</Paragraph>
           {euAiAct.requirements.length > 0 && (
             <>
               <div className="text-sm font-medium text-brown-700 mb-2">
-                Applicable Requirements
+                {t("regulatory.applicableRequirements")}
               </div>
               <BulletList items={euAiAct.requirements} />
             </>
@@ -408,7 +408,7 @@ function RegulatorySection({
           {euAiAct.prohibitions.length > 0 && (
             <>
               <div className="text-sm font-medium text-red-700 mb-2">
-                Potential Prohibitions
+                {t("regulatory.potentialProhibitions")}
               </div>
               <ul className="space-y-1">
                 {euAiAct.prohibitions.map((p) => (
@@ -427,7 +427,7 @@ function RegulatorySection({
 
         {/* GDPR */}
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <SubsectionTitle>GDPR Compliance</SubsectionTitle>
+          <SubsectionTitle>{t("regulatory.gdprCompliance")}</SubsectionTitle>
           <div className="flex items-center gap-4 mb-4">
             <div
               className={`text-3xl font-bold ${scoreColor(
@@ -440,7 +440,7 @@ function RegulatorySection({
               variant="outline"
               className={`text-sm ${statusColors[gdprCompliance.status]}`}
             >
-              {statusLabels[gdprCompliance.status]}
+              {t(`statusLabels.${gdprCompliance.status}`)}
             </Badge>
           </div>
           <Progress
@@ -450,7 +450,7 @@ function RegulatorySection({
           {gdprCompliance.keyIssues.length > 0 && (
             <>
               <div className="text-sm font-medium text-brown-700 mb-2">
-                Key Issues
+                {t("regulatory.keyIssues")}
               </div>
               <BulletList items={gdprCompliance.keyIssues} />
             </>
@@ -460,7 +460,9 @@ function RegulatorySection({
 
       {nationalRegulations.length > 0 && (
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <SubsectionTitle>National Regulations</SubsectionTitle>
+          <SubsectionTitle>
+            {t("regulatory.nationalRegulations")}
+          </SubsectionTitle>
           <BulletList items={nationalRegulations} />
         </div>
       )}
@@ -479,6 +481,8 @@ function ComplianceAreaCard({
   area: ComplianceArea;
   sources: SourceDocument[];
 }) {
+  const t = useTranslations("report");
+
   return (
     <div className="bg-white rounded-lg border border-brown-200 p-6 mb-4">
       <div className="flex items-start justify-between mb-4">
@@ -489,13 +493,13 @@ function ComplianceAreaCard({
               variant="outline"
               className={`text-xs ${statusColors[area.status]}`}
             >
-              {statusLabels[area.status]}
+              {t(`statusLabels.${area.status}`)}
             </Badge>
             <Badge
               variant="outline"
               className={`text-xs ${riskColors[area.riskLevel]}`}
             >
-              {riskLabels[area.riskLevel]}
+              {t(`riskLabels.${area.riskLevel}`)}
             </Badge>
           </div>
         </div>
@@ -503,7 +507,7 @@ function ComplianceAreaCard({
           <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
             {area.score}
           </div>
-          <div className="text-xs text-brown-500">Score</div>
+          <div className="text-xs text-brown-500">{t("compliance.score")}</div>
         </div>
       </div>
 
@@ -520,7 +524,7 @@ function ComplianceAreaCard({
       {area.keyFindings.length > 0 && (
         <>
           <div className="text-sm font-medium text-brown-700 mb-2">
-            Key Findings
+            {t("compliance.keyFindings")}
           </div>
           <BulletList items={area.keyFindings} />
         </>
@@ -528,7 +532,9 @@ function ComplianceAreaCard({
 
       {area.regulatoryReferences.length > 0 && (
         <div className="text-xs text-brown-500 mt-4">
-          <span className="font-medium">Regulatory References: </span>
+          <span className="font-medium">
+            {t("compliance.regulatoryReferences")}:{" "}
+          </span>
           {area.regulatoryReferences.join(" • ")}
         </div>
       )}
@@ -545,9 +551,11 @@ function ComplianceAreasSection({
   areas: ComplianceArea[];
   sources: SourceDocument[];
 }) {
+  const t = useTranslations("report");
+
   return (
     <section className="mb-10">
-      <SectionTitle>Compliance Analysis</SectionTitle>
+      <SectionTitle>{t("sections.complianceAnalysis")}</SectionTitle>
       {areas.map((area) => (
         <ComplianceAreaCard key={area.area} area={area} sources={sources} />
       ))}
@@ -566,50 +574,60 @@ function RiskSection({
   data: AnalysisReport["riskAssessment"];
   sources: SourceDocument[];
 }) {
+  const t = useTranslations("report");
+
   return (
     <section className="mb-10">
-      <SectionTitle>Risk Assessment</SectionTitle>
+      <SectionTitle>{t("sections.riskAssessment")}</SectionTitle>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Overall Risk */}
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <SubsectionTitle>Overall Risk Level</SubsectionTitle>
+          <SubsectionTitle>{t("risk.overallRiskLevel")}</SubsectionTitle>
           <Badge
             variant="outline"
             className={`text-lg px-4 py-2 ${riskColors[data.overallRiskLevel]}`}
           >
-            {riskLabels[data.overallRiskLevel]}
+            {t(`riskLabels.${data.overallRiskLevel}`)}
           </Badge>
           <Paragraph>{data.riskSummary}</Paragraph>
         </div>
 
         {/* Risk Matrix */}
         <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <SubsectionTitle>Risk Distribution</SubsectionTitle>
+          <SubsectionTitle>{t("risk.riskDistribution")}</SubsectionTitle>
           <div className="grid grid-cols-4 gap-4 text-center">
             <div className="p-3 bg-red-50 rounded-lg">
               <div className="text-2xl font-bold text-red-600">
                 {data.riskMatrix.critical}
               </div>
-              <div className="text-xs text-red-600">Critical</div>
+              <div className="text-xs text-red-600">
+                {t("risk.matrixLabels.critical")}
+              </div>
             </div>
             <div className="p-3 bg-orange-50 rounded-lg">
               <div className="text-2xl font-bold text-orange-600">
                 {data.riskMatrix.high}
               </div>
-              <div className="text-xs text-orange-600">High</div>
+              <div className="text-xs text-orange-600">
+                {t("risk.matrixLabels.high")}
+              </div>
             </div>
             <div className="p-3 bg-amber-50 rounded-lg">
               <div className="text-2xl font-bold text-amber-600">
                 {data.riskMatrix.medium}
               </div>
-              <div className="text-xs text-amber-600">Medium</div>
+              <div className="text-xs text-amber-600">
+                {t("risk.matrixLabels.medium")}
+              </div>
             </div>
             <div className="p-3 bg-green-50 rounded-lg">
               <div className="text-2xl font-bold text-green-600">
                 {data.riskMatrix.low}
               </div>
-              <div className="text-xs text-green-600">Low</div>
+              <div className="text-xs text-green-600">
+                {t("risk.matrixLabels.low")}
+              </div>
             </div>
           </div>
         </div>
@@ -618,7 +636,7 @@ function RiskSection({
       {/* Identified Risks */}
       {data.identifiedRisks.length > 0 && (
         <>
-          <SubsectionTitle>Identified Risks</SubsectionTitle>
+          <SubsectionTitle>{t("risk.identifiedRisks")}</SubsectionTitle>
           <div className="space-y-4">
             {data.identifiedRisks.map((risk) => (
               <div
@@ -633,7 +651,7 @@ function RiskSection({
                     variant="outline"
                     className={`text-xs ${riskColors[risk.overallRisk]}`}
                   >
-                    {riskLabels[risk.overallRisk]}
+                    {t(`riskLabels.${risk.overallRisk}`)}
                   </Badge>
                 </div>
                 <Paragraph>
@@ -645,13 +663,15 @@ function RiskSection({
                 </Paragraph>
                 <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                   <div>
-                    <span className="text-brown-500">Likelihood: </span>
+                    <span className="text-brown-500">
+                      {t("risk.likelihood")}:{" "}
+                    </span>
                     <span className="text-brown-700 capitalize">
                       {risk.likelihood.replace("-", " ")}
                     </span>
                   </div>
                   <div>
-                    <span className="text-brown-500">Impact: </span>
+                    <span className="text-brown-500">{t("risk.impact")}: </span>
                     <span className="text-brown-700 capitalize">
                       {risk.impact}
                     </span>
@@ -660,7 +680,7 @@ function RiskSection({
                 {risk.mitigationStrategies.length > 0 && (
                   <>
                     <div className="text-sm font-medium text-brown-700 mb-2">
-                      Mitigation Strategies
+                      {t("risk.mitigationStrategies")}
                     </div>
                     <BulletList items={risk.mitigationStrategies} />
                   </>
@@ -683,19 +703,13 @@ function RiskSection({
 // =============================================================================
 
 function RoadmapItemCard({ item }: { item: RoadmapItem }) {
+  const t = useTranslations("report");
+
   const priorityColors: Record<string, string> = {
     critical: "border-l-red-500 bg-red-50",
     high: "border-l-orange-500 bg-orange-50",
     medium: "border-l-amber-500 bg-amber-50",
     low: "border-l-green-500 bg-green-50",
-  };
-
-  const effortLabels: Record<string, string> = {
-    minimal: "Minimal",
-    low: "Low",
-    medium: "Medium",
-    high: "High",
-    extensive: "Extensive",
   };
 
   return (
@@ -708,7 +722,8 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
         <h4 className="font-medium text-brown-800">{item.title}</h4>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs bg-white">
-            {effortLabels[item.effort]} effort
+            {t(`roadmap.effortLabels.${item.effort}`)}{" "}
+            {t("roadmap.effortSuffix")}
           </Badge>
         </div>
       </div>
@@ -731,31 +746,41 @@ function RoadmapSection({
 }: {
   data: AnalysisReport["implementationRoadmap"];
 }) {
+  const t = useTranslations("report");
+
   const phases = [
-    { key: "immediate", title: "Immediate (0-1 month)", items: data.immediate },
     {
-      key: "shortTerm",
-      title: "Short-term (1-3 months)",
+      key: "immediate" as const,
+      titleKey: "roadmap.immediate" as const,
+      items: data.immediate,
+    },
+    {
+      key: "shortTerm" as const,
+      titleKey: "roadmap.shortTerm" as const,
       items: data.shortTerm,
     },
     {
-      key: "mediumTerm",
-      title: "Medium-term (3-6 months)",
+      key: "mediumTerm" as const,
+      titleKey: "roadmap.mediumTerm" as const,
       items: data.mediumTerm,
     },
-    { key: "longTerm", title: "Long-term (6+ months)", items: data.longTerm },
-  ] as const;
+    {
+      key: "longTerm" as const,
+      titleKey: "roadmap.longTerm" as const,
+      items: data.longTerm,
+    },
+  ];
 
   return (
     <section className="mb-10">
-      <SectionTitle>Implementation Roadmap</SectionTitle>
+      <SectionTitle>{t("sections.implementationRoadmap")}</SectionTitle>
 
       <div className="space-y-8">
         {phases.map(
           (phase) =>
             phase.items.length > 0 && (
               <div key={phase.key}>
-                <SubsectionTitle>{phase.title}</SubsectionTitle>
+                <SubsectionTitle>{t(phase.titleKey)}</SubsectionTitle>
                 <div className="space-y-3">
                   {phase.items.map((item) => (
                     <RoadmapItemCard key={item.title} item={item} />
@@ -778,25 +803,33 @@ function AdditionalSection({
 }: {
   data: AnalysisReport["additionalConsiderations"];
 }) {
+  const t = useTranslations("report");
+
   const sections = [
-    { title: "Stakeholder Engagement", items: data.stakeholderEngagement },
-    { title: "Monitoring", items: data.monitoring },
-    { title: "Training & Capacity Building", items: data.training },
-    { title: "Documentation", items: data.documentation },
+    {
+      titleKey: "additional.stakeholderEngagement" as const,
+      items: data.stakeholderEngagement,
+    },
+    { titleKey: "additional.monitoring" as const, items: data.monitoring },
+    { titleKey: "additional.training" as const, items: data.training },
+    {
+      titleKey: "additional.documentation" as const,
+      items: data.documentation,
+    },
   ].filter((s) => s.items.length > 0);
 
   if (sections.length === 0) return null;
 
   return (
     <section className="mb-10">
-      <SectionTitle>Additional Considerations</SectionTitle>
+      <SectionTitle>{t("sections.additionalConsiderations")}</SectionTitle>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {sections.map((section) => (
           <div
-            key={section.title}
+            key={section.titleKey}
             className="bg-white rounded-lg border border-brown-200 p-6"
           >
-            <SubsectionTitle>{section.title}</SubsectionTitle>
+            <SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>
             <BulletList items={section.items} />
           </div>
         ))}
@@ -810,13 +843,14 @@ function AdditionalSection({
 // =============================================================================
 
 function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
+  const t = useTranslations("report");
   const allSources = getAllSourcesForReferences(sources);
 
   if (allSources.length === 0) return null;
 
   return (
     <section className="mb-10">
-      <SectionTitle>References</SectionTitle>
+      <SectionTitle>{t("sections.references")}</SectionTitle>
       <div className="bg-white rounded-lg border border-brown-200">
         <Accordion type="multiple" className="w-full">
           {allSources.map((source) => {
@@ -845,7 +879,7 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                         {formatted.type === "file" && (
                           <span className="inline-flex items-center gap-1 text-xs text-brown-400">
                             <FileText className="w-3 h-3" />
-                            Document
+                            {t("citations.document")}
                           </span>
                         )}
                       </div>
@@ -872,7 +906,7 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                         className="inline-flex items-center gap-1 text-sm text-digg-green hover:underline mt-3"
                       >
                         <ExternalLink className="w-3 h-3" />
-                        View source
+                        {t("citations.viewSource")}
                       </a>
                     )}
                   </div>

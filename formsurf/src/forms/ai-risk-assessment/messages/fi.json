@@ -316,5 +316,93 @@
         "no": "Ei"
       }
     }
+  },
+  "results": {
+    "title": "Analyysiraportti",
+    "generated": "Luotu:",
+    "expires": "Tämä raportti vanhenee:"
+  },
+  "report": {
+    "reportTitle": "Tekoälyn vaatimustenmukaisuuden analyysiraportti",
+    "statusLabels": {
+      "compliant": "Vaatimustenmukainen",
+      "partial": "Osittainen vaatimustenmukaisuus",
+      "non-compliant": "Ei vaatimustenmukainen",
+      "requires-review": "Vaatii tarkistuksen"
+    },
+    "riskLabels": {
+      "low": "Matala riski",
+      "medium": "Keskitason riski",
+      "high": "Korkea riski",
+      "critical": "Kriittinen riski"
+    },
+    "sections": {
+      "executiveSummary": "Yhteenveto",
+      "regulatoryAlignment": "Sääntelyvaatimukset",
+      "complianceAnalysis": "Vaatimustenmukaisuusanalyysi",
+      "riskAssessment": "Riskiarviointi",
+      "implementationRoadmap": "Toteutussuunnitelma",
+      "additionalConsiderations": "Lisähuomiot",
+      "references": "Lähteet"
+    },
+    "executiveSummary": {
+      "overallScore": "Kokonaispisteet",
+      "complianceLevel": "Vaatimustenmukaisuustaso",
+      "keyStrengths": "Vahvuudet",
+      "criticalGaps": "Kriittiset puutteet, jotka vaativat välitöntä huomiota"
+    },
+    "regulatory": {
+      "euAiActClassification": "EU:n tekoälyasetuksen luokitus",
+      "riskSuffix": "Riski",
+      "applicableRequirements": "Sovellettavat vaatimukset",
+      "potentialProhibitions": "Mahdolliset kiellot",
+      "gdprCompliance": "GDPR-vaatimustenmukaisuus",
+      "keyIssues": "Keskeiset ongelmat",
+      "nationalRegulations": "Kansalliset säädökset"
+    },
+    "compliance": {
+      "keyFindings": "Keskeiset havainnot",
+      "regulatoryReferences": "Sääntelyviittaukset",
+      "score": "Pisteet"
+    },
+    "risk": {
+      "overallRiskLevel": "Yleinen riskitaso",
+      "riskDistribution": "Riskijakauma",
+      "identifiedRisks": "Tunnistetut riskit",
+      "likelihood": "Todennäköisyys",
+      "impact": "Vaikutus",
+      "mitigationStrategies": "Riskinhallintastrategiat",
+      "matrixLabels": {
+        "critical": "Kriittinen",
+        "high": "Korkea",
+        "medium": "Keskitaso",
+        "low": "Matala"
+      }
+    },
+    "roadmap": {
+      "immediate": "Välittömästi (0-1 kuukausi)",
+      "shortTerm": "Lyhyt aikaväli (1-3 kuukautta)",
+      "mediumTerm": "Keskipitkä aikaväli (3-6 kuukautta)",
+      "longTerm": "Pitkä aikaväli (6+ kuukautta)",
+      "effortSuffix": "työmäärä",
+      "effortLabels": {
+        "minimal": "Minimaalinen",
+        "low": "Matala",
+        "medium": "Keskitaso",
+        "high": "Korkea",
+        "extensive": "Laaja"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Sidosryhmien osallistaminen",
+      "monitoring": "Seuranta",
+      "training": "Koulutus ja valmiuksien kehittäminen",
+      "documentation": "Dokumentaatio"
+    },
+    "citations": {
+      "references": "Lähteet",
+      "viewSource": "Näytä lähde",
+      "document": "Asiakirja"
+    }
   }
 }
