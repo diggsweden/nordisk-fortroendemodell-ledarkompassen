@@ -16,6 +16,7 @@ import * as openai from "@livekit/agents-plugin-openai";
 import * as silero from "@livekit/agents-plugin-silero";
 import nextEnv from "@next/env";
 import { FormsurfLLM } from "./formsurf-llm.js";
+import { filterMarkdown } from "./tts-transforms.js";
 
 // Load env files in Next.js priority order:
 // .env, .env.local, .env.{NODE_ENV}, .env.{NODE_ENV}.local
@@ -94,6 +95,17 @@ class FormAssistant extends voice.Agent {
     super({
       instructions: "Voice assistant for form interactions.",
     });
+  }
+
+  override async ttsNode(
+    text: NodeReadableStream<string>,
+    modelSettings: voice.ModelSettings,
+  ) {
+    const filtered = filterMarkdown(text as unknown as ReadableStream<string>);
+    return super.ttsNode(
+      filtered as unknown as NodeReadableStream<string>,
+      modelSettings,
+    );
   }
 }
 
