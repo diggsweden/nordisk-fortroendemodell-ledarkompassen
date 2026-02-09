@@ -7,11 +7,12 @@
  *
  * Available guardrails:
  * - injection: All regex-based injection detection patterns (fast, local)
- * - mistral-moderation: Full Mistral Moderation API (all categories)
- * - mistral-pii: Mistral PII detection only
+ * - mistral-moderation: Full Mistral Moderation API (all categories except PII)
  * - mistral-hate: Mistral hate/discrimination detection only
  * - mistral-violence: Mistral violence detection only
  * - mistral-selfharm: Mistral self-harm detection only
+ *
+ * Note: PII detection is excluded because the form requires personal information.
  */
 import "server-only";
 
@@ -166,7 +167,6 @@ export function detectOutputCompromisePatterns(
 export const GUARDRAIL_TYPES = [
   "injection",
   "mistral-moderation",
-  "mistral-pii",
   "mistral-hate",
   "mistral-violence",
   "mistral-selfharm",
@@ -186,11 +186,16 @@ export const DEFAULT_GUARDRAILS: GuardrailType[] = [
  * Mistral moderation categories mapped to guardrail types.
  */
 const MISTRAL_CATEGORY_MAP: Record<string, GuardrailType> = {
-  pii: "mistral-pii",
   hate_and_discrimination: "mistral-hate",
   violence_and_threats: "mistral-violence",
   selfharm: "mistral-selfharm",
 };
+
+/**
+ * Categories excluded from Mistral moderation checks.
+ * PII is excluded because the form requires users to share personal information.
+ */
+const EXCLUDED_MISTRAL_CATEGORIES = new Set(["pii"]);
 
 /**
  * Options for content validation.
@@ -223,8 +228,8 @@ export interface ValidateMessagesOptions {
  *
  * Provides parallel execution of configurable guardrails:
  * - injection: Fast regex-based injection detection
- * - mistral-moderation: Full Mistral Moderation API
- * - mistral-pii, mistral-hate, mistral-violence, mistral-selfharm: Targeted checks
+ * - mistral-moderation: Full Mistral Moderation API (PII excluded)
+ * - mistral-hate, mistral-violence, mistral-selfharm: Targeted checks
  *
  * @example
  * ```typescript
@@ -307,6 +312,7 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
             const categoryScores = result.categoryScores ?? {};
 
             for (const [category, score] of Object.entries(categoryScores)) {
+              if (EXCLUDED_MISTRAL_CATEGORIES.has(category)) continue;
               // Skip if we're only checking specific categories and this isn't one
               if (categories && !categories.includes(category)) {
                 continue;
@@ -401,9 +407,6 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
 
           // Targeted Mistral checks
           const mistralCategories: string[] = [];
-          if (guardrails.includes("mistral-pii")) {
-            mistralCategories.push("pii");
-          }
           if (guardrails.includes("mistral-hate")) {
             mistralCategories.push("hate_and_discrimination");
           }
@@ -486,11 +489,10 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
                 for (const [category, score] of Object.entries(
                   categoryScores,
                 )) {
+                  if (EXCLUDED_MISTRAL_CATEGORIES.has(category)) continue;
                   // Determine if we should check this category
                   const shouldCheck =
                     guardrails.includes("mistral-moderation") ||
-                    (category === "pii" &&
-                      guardrails.includes("mistral-pii")) ||
                     (category === "hate_and_discrimination" &&
                       guardrails.includes("mistral-hate")) ||
                     (category === "violence_and_threats" &&

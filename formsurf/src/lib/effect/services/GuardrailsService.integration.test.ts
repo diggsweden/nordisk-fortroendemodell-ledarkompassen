@@ -4,7 +4,7 @@
  * These tests call the real Mistral Moderation API.
  * Requires MISTRAL_API_KEY environment variable to be set.
  *
- * Run with: pnpm test:run src/lib/effect/services/GuardrailsService.integration.test.ts
+ * Run with: pnpm test src/lib/effect/services/GuardrailsService.integration.test.ts
  */
 
 import { loadEnvConfig } from "@next/env";

@@ -316,5 +316,93 @@
         "no": "Nei"
       }
     }
+  },
+  "results": {
+    "title": "Greiningarskýrsla",
+    "generated": "Búin til:",
+    "expires": "Þessi skýrsla rennur út:"
+  },
+  "report": {
+    "reportTitle": "Greiningarskýrsla um samræmi gervigreindar",
+    "statusLabels": {
+      "compliant": "Uppfyllir kröfur",
+      "partial": "Hluta samræmi",
+      "non-compliant": "Uppfyllir ekki kröfur",
+      "requires-review": "Krefst endurskoðunar"
+    },
+    "riskLabels": {
+      "low": "Lág áhætta",
+      "medium": "Miðlungs áhætta",
+      "high": "Há áhætta",
+      "critical": "Alvarleg áhætta"
+    },
+    "sections": {
+      "executiveSummary": "Yfirlit",
+      "regulatoryAlignment": "Reglugerðarsamræmi",
+      "complianceAnalysis": "Samræmisgreining",
+      "riskAssessment": "Áhættumat",
+      "implementationRoadmap": "Innleiðingaráætlun",
+      "additionalConsiderations": "Viðbótarsjónarmið",
+      "references": "Heimildir"
+    },
+    "executiveSummary": {
+      "overallScore": "Heildarstig",
+      "complianceLevel": "Samræmisstig",
+      "keyStrengths": "Styrkleikar",
+      "criticalGaps": "Alvarlegar brotalamdir sem krefjast tafarlausra aðgerða"
+    },
+    "regulatory": {
+      "euAiActClassification": "Flokkun samkvæmt ESB gervigreindarlögum",
+      "riskSuffix": "Áhætta",
+      "applicableRequirements": "Viðeigandi kröfur",
+      "potentialProhibitions": "Möguleg bann",
+      "gdprCompliance": "GDPR-samræmi",
+      "keyIssues": "Lykilatriði",
+      "nationalRegulations": "Innlendar reglugerðir"
+    },
+    "compliance": {
+      "keyFindings": "Helstu niðurstöður",
+      "regulatoryReferences": "Reglugerðartilvísanir",
+      "score": "Stig"
+    },
+    "risk": {
+      "overallRiskLevel": "Heildaráhættustig",
+      "riskDistribution": "Áhættudreifing",
+      "identifiedRisks": "Greindar áhættur",
+      "likelihood": "Líkindi",
+      "impact": "Áhrif",
+      "mitigationStrategies": "Mótvægisaðgerðir",
+      "matrixLabels": {
+        "critical": "Alvarleg",
+        "high": "Há",
+        "medium": "Miðlungs",
+        "low": "Lág"
+      }
+    },
+    "roadmap": {
+      "immediate": "Tafarlaust (0-1 mánuður)",
+      "shortTerm": "Skammtíma (1-3 mánuðir)",
+      "mediumTerm": "Meðaltíma (3-6 mánuðir)",
+      "longTerm": "Langtíma (6+ mánuðir)",
+      "effortSuffix": "vinna",
+      "effortLabels": {
+        "minimal": "Lágmarks",
+        "low": "Lág",
+        "medium": "Miðlungs",
+        "high": "Há",
+        "extensive": "Umfangsmikil"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Þátttaka hagsmunaaðila",
+      "monitoring": "Eftirlit",
+      "training": "Þjálfun og uppbygging getu",
+      "documentation": "Skráning"
+    },
+    "citations": {
+      "references": "Heimildir",
+      "viewSource": "Skoða heimild",
+      "document": "Skjal"
+    }
   }
 }

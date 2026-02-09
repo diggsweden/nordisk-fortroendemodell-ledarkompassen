@@ -316,5 +316,93 @@
         "no": "Nej"
       }
     }
+  },
+  "results": {
+    "title": "Analysrapport",
+    "generated": "Genererad:",
+    "expires": "Denna rapport förfaller:"
+  },
+  "report": {
+    "reportTitle": "AI-efterlevnadsanalysrapport",
+    "statusLabels": {
+      "compliant": "Uppfyller krav",
+      "partial": "Delvis efterlevnad",
+      "non-compliant": "Uppfyller inte krav",
+      "requires-review": "Kräver granskning"
+    },
+    "riskLabels": {
+      "low": "Låg risk",
+      "medium": "Medelhög risk",
+      "high": "Hög risk",
+      "critical": "Kritisk risk"
+    },
+    "sections": {
+      "executiveSummary": "Sammanfattning",
+      "regulatoryAlignment": "Regulatorisk anpassning",
+      "complianceAnalysis": "Efterlevnadsanalys",
+      "riskAssessment": "Riskbedömning",
+      "implementationRoadmap": "Implementeringsplan",
+      "additionalConsiderations": "Ytterligare överväganden",
+      "references": "Referenser"
+    },
+    "executiveSummary": {
+      "overallScore": "Totalpoäng",
+      "complianceLevel": "Efterlevnadsnivå",
+      "keyStrengths": "Styrkor",
+      "criticalGaps": "Kritiska brister som kräver omedelbar åtgärd"
+    },
+    "regulatory": {
+      "euAiActClassification": "EU AI Act-klassificering",
+      "riskSuffix": "Risk",
+      "applicableRequirements": "Tillämpliga krav",
+      "potentialProhibitions": "Potentiella förbud",
+      "gdprCompliance": "GDPR-efterlevnad",
+      "keyIssues": "Viktiga problem",
+      "nationalRegulations": "Nationella regleringar"
+    },
+    "compliance": {
+      "keyFindings": "Viktiga resultat",
+      "regulatoryReferences": "Regulatoriska referenser",
+      "score": "Poäng"
+    },
+    "risk": {
+      "overallRiskLevel": "Övergripande risknivå",
+      "riskDistribution": "Riskfördelning",
+      "identifiedRisks": "Identifierade risker",
+      "likelihood": "Sannolikhet",
+      "impact": "Påverkan",
+      "mitigationStrategies": "Åtgärdsstrategier",
+      "matrixLabels": {
+        "critical": "Kritisk",
+        "high": "Hög",
+        "medium": "Medel",
+        "low": "Låg"
+      }
+    },
+    "roadmap": {
+      "immediate": "Omedelbart (0-1 månad)",
+      "shortTerm": "Kortsiktigt (1-3 månader)",
+      "mediumTerm": "Medellångt (3-6 månader)",
+      "longTerm": "Långsiktigt (6+ månader)",
+      "effortSuffix": "insats",
+      "effortLabels": {
+        "minimal": "Minimal",
+        "low": "Låg",
+        "medium": "Medel",
+        "high": "Hög",
+        "extensive": "Omfattande"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Intressentengagemang",
+      "monitoring": "Övervakning",
+      "training": "Utbildning och kapacitetsuppbyggnad",
+      "documentation": "Dokumentation"
+    },
+    "citations": {
+      "references": "Referenser",
+      "viewSource": "Visa källa",
+      "document": "Dokument"
+    }
   }
 }

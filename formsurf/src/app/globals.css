@@ -282,3 +282,26 @@
     }
   }
 }
+
+@layer components {
+  [data-slot="message"] {
+    color: var(--primary);
+  }
+
+  [data-role="assistant"] {
+    --primary: var(--color-brown-800);
+  }
+
+  [data-role="user"] {
+    --primary: var(--color-white);
+
+    [data-slot="message"] {
+      @apply ml-auto justify-end rounded-lg bg-digg-green px-4 py-3;
+    }
+  }
+
+  [data-streamdown="link-safety-modal"] {
+    --primary: var(--color-digg-green);
+    color: var(--color-brown-800);
+  }
+}

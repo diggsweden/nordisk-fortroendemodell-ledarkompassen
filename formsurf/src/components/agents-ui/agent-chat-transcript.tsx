@@ -65,11 +65,13 @@ export function AgentChatTranscript({
           const title = time.toLocaleTimeString(locale, { timeStyle: "full" });
 
           return (
-            <Message key={id} title={title} from={messageOrigin}>
-              <MessageContent>
-                <MessageResponse>{message}</MessageResponse>
-              </MessageContent>
-            </Message>
+            <div data-role={messageOrigin} key={id}>
+              <Message title={title}>
+                <MessageContent>
+                  <MessageResponse>{message}</MessageResponse>
+                </MessageContent>
+              </Message>
+            </div>
           );
         })}
         <AnimatePresence>
