@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Tillidsmodel",
-    "description": "Vurder dit AI-system i henhold til lovgivningsmæssige krav"
+    "description": "Vurder dit AI-system"
   },
   "sections": {
     "general": "Generel information",

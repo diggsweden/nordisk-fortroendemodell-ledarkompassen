@@ -6,11 +6,12 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import askImage from "./assets/ask.jpg";
 import highlightImage from "./assets/highlight.jpg";
+import languageImage from "./assets/language.jpg";
 import suggestionsImage from "./assets/suggestions.jpg";
 import uploadImage from "./assets/upload.jpg";
 import voiceImage from "./assets/voice.jpg";
 
-type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice";
+type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice" | "language";
 
 type InfoDialogProps = {
   open: boolean;
@@ -27,6 +28,7 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
     { id: "fill-in", labelKey: "tabFillIn" },
     { id: "upload", labelKey: "tabUpload" },
     { id: "voice", labelKey: "tabVoice" },
+    { id: "language", labelKey: "tabLanguage" },
   ];
 
   return (
@@ -146,6 +148,25 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   {t("voice.description")}
+                </p>
+              </>
+            )}
+            {activeTab === "language" && (
+              <>
+                <div className="w-full aspect-video bg-background rounded-lg flex items-center justify-center overflow-hidden">
+                  <Image
+                    src={languageImage}
+                    alt={t("language.title")}
+                    width={500}
+                    height={250}
+                    className="object-cover scale-115"
+                  />
+                </div>
+                <h3 className="text-xl font-bold font-heading">
+                  {t("language.title")}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {t("language.description")}
                 </p>
               </>
             )}

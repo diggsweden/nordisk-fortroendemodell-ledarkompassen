@@ -116,25 +116,6 @@ export default async function AboutPage({ params }: Props) {
               {t("sections.retention.body")}
             </p>
           </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold text-brown-800">
-              {t("sections.contact.title")}
-            </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t.rich("sections.contact.body", {
-                emailAddress: t("contactEmail"),
-                email: (chunks) => (
-                  <Link
-                    className="underline"
-                    href={`mailto:${t("contactEmail")}`}
-                  >
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
-          </section>
         </div>
       </div>
     </main>

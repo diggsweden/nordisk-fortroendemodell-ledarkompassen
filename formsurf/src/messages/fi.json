@@ -85,6 +85,7 @@
       "noMessagesDescription": "Aloita keskustelu nähdäksesi viestit täällä"
     },
     "aiDisclaimerText": "Tekoäly voi tehdä virheitä. Tarkista aina tulokset.",
+    "aiModelAttribution": "Tekoälymalli ranskalaiselta Mistralilta",
     "suggestedTitle": "Ehdotetut kysymykset"
   },
   "forms": {
@@ -131,8 +132,8 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Luottamusmalli tekoälyjärjestelmille",
-    "description": "Pohjoismainen luottamusmalli tekoälyjärjestelmille on palvelu, joka tukee ensisijaisesti julkisia organisaatioita tekoälypalvelujen tarjoamisessa eettisesti, vastuullisesti ja läpinäkyvästi. Tässä luottamusmallin beta-versiossa todentaminen tapahtuu pääasiassa itsearvioinnin ja analyysin kautta.",
+    "title": "Pohjoismainen luottamusmalli tekoälyjärjestelmille",
+    "description": "Pohjoismainen luottamusmalli tekoälyjärjestelmille on palvelu, joka tukee ensisijaisesti julkisia organisaatioita palvelujen tarjoamisessa tekoälyllä eettisesti, vastuullisesti ja läpinäkyvästi. Tässä luottamusmallin beta-versiossa todentaminen tapahtuu pääasiassa itsearvioinnin ja analyysin kautta.",
     "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
     "startSelfAssessment": "Aloita itsearviointi",
     "developedBy": "Mallin on kehittänyt",
@@ -148,15 +149,11 @@
       },
       "ethics": {
         "title": "Käytetäänkö tekoälyä eettisesti ja vastuullisesti?",
-        "description": "Tunnista puutteet ja riskit tekoälyjärjestelmien eettisessä ja vastuullisessa käytössä sekä saa perusta toimenpiteille."
-      },
-      "governance": {
-        "title": "Ovatko vastuu ja hallinto selkeästi määriteltyjä?",
-        "description": "Selkeytä roolit, vastuut ja hallintarakenteet tekoälypalveluille ja niihin liittyville päätöksille."
+        "description": "Huomioi mitä eettinen ja vastuullinen tekoäly edellyttää ja selkeytä roolit ja hallinto."
       },
       "transparency": {
         "title": "Onko tekoälyjärjestelmästä riittävä läpinäkyvyys?",
-        "description": "Lisää läpinäkyvyyttä ja varmista pääsy asiaankuuluviin tietoihin tekoälyjärjestelmästä ja vastuullisesta organisaatiosta."
+        "description": "Varmista riittävä läpinäkyvyys ja pääsy asiaankuuluviin tietoihin tekoälyjärjestelmästä ja vastuullisesta organisaatiosta."
       }
     },
     "dialog": {
@@ -167,6 +164,7 @@
       "tabFillIn": "Anna tekoälyn täyttää",
       "tabUpload": "Lataa tiedosto",
       "tabVoice": "Äänitila",
+      "tabLanguage": "Vaihda kieltä",
       "ask": {
         "title": "Kysy tarkentavia kysymyksiä",
         "description": "Kysy tarkentavia kysymyksiä koulutetulta tekoälyavustajaltamme. Tekoäly voi etsiä tietokannasta antaakseen asiaankuuluvia vastauksia ja auttaa sinua ymmärtämään monimutkaisia käsitteitä itsearvioinnissa."
@@ -186,6 +184,10 @@
       "voice": {
         "title": "Äänitila",
         "description": "Käytä ääntä vuorovaikutukseen tekoälyavustajan kanssa. Tekoäly voi ymmärtää ja täyttää lomakekenttiä äänikomennoilla."
+      },
+      "language": {
+        "title": "Vaihda kieltä",
+        "description": "Itsearviointi on saatavilla useilla pohjoismaisilla kielillä. Voit vaihtaa kieltä oikeassa yläkulmassa olevalla kielivalitsimella. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
       }
     }
   },
@@ -225,10 +227,10 @@
         "title": "Kolmansien osapuolten palvelut",
         "body": "Asetuksista riippuen tekoälyavustaja ja semanttinen haku voivat käyttää ulkoisia palveluntarjoajia. Kun kysyt avustajalta kysymyksen tai lataat sisältöä, antamasi sisältö voidaan lähettää näille palveluille vastauksen tuottamiseksi.",
         "items": {
-          "aiProvider": "Tekoälypalveluntarjoaja: määritetty kielimallintarjoaja (Mistral tai OpenAI) käsittelee keskusteluviestejä ja asiaankuuluvaa lomakekontekstia.",
-          "embeddings": "Upotuspalveluntarjoaja: Mistralia tai OpenAI:ta voidaan käyttää upotusten luomiseen tietokannan hakua varten.",
+          "aiProvider": "Tekoälypalveluntarjoaja: Mistral käsittelee keskusteluviestejä ja asiaankuuluvaa lomakekontekstia.",
+          "embeddings": "Upotuspalveluntarjoaja: Mistralia käytetään upotusten luomiseen tietokannan hakua varten.",
           "chroma": "Tietokanta: ChromaDB:tä käytetään asiaankuuluvien asiakirjojen hakemiseen (RAG).",
-          "livekit": "Äänitila: jos käytössä, LiveKitiä käytetään reaaliaikaisiin ääniistuntoihin.",
+          "livekit": "Äänitila: jos käytössä, LiveKitiä ja ElevenLabsia käytetään reaaliaikaisiin ääniistuntoihin.",
           "rateLimitStore": "Väärinkäytön esto: jos käytössä, Valkeytä käytetään nopeusrajoituslaskureiden tallentamiseen IP-osoitteen mukaan.",
           "matomo": "Analytiikka: Matomoa käytetään käyttötilastojen keräämiseen lomakkeen tapahtumista (asetus voi olla evästepohjainen tai evästeetön)."
         }
@@ -240,13 +242,8 @@
       "retention": {
         "title": "Säilytys",
         "body": "Keskusteluvastaukset suoratoistetaan, eikä sovellus oletusarvoisesti tallenna pysyvää keskusteluhistoriaa tietokantaan. Lomakkeen lähetykset validoidaan palvelinpuolella; beta-vaiheessa lähetetyt tiedot voidaan kirjata virheenkorjausta varten käyttöönotosta riippuen."
-      },
-      "contact": {
-        "title": "Yhteystiedot",
-        "body": "Jos sinulla on kysyttävää tietosuojasta tai evästeistä, lähetä sähköpostia osoitteeseen <email>{emailAddress}</email>."
       }
-    },
-    "contactEmail": "privacy@example.com"
+    }
   },
   "voiceMode": {
     "endCall": "LOPETA PUHELU",

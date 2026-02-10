@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Traustslíkan",
-    "description": "Metið gervigreindakerfið ykkar samkvæmt reglugerðarkröfum"
+    "description": "Metið gervigreindakerfið ykkar"
   },
   "sections": {
     "general": "Almennar upplýsingar",

@@ -85,6 +85,7 @@
       "noMessagesDescription": "Starta en konversation för att se meddelanden här"
     },
     "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultatet.",
+    "aiModelAttribution": "AI-modell från franska Mistral",
     "suggestedTitle": "Föreslagna frågor"
   },
   "forms": {
@@ -131,8 +132,8 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Förtroendemodell för AI-system",
-    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodell stöds främst verifiering med självskattning och analys.",
+    "title": "Nordisk förtroendemodell för AI-system",
+    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster med AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodellen stöds främst verifiering med självskattning och analys.",
     "howAiAssistantWorks": "Så fungerar AI-assistenten",
     "startSelfAssessment": "Starta självskattningen",
     "developedBy": "Modellen är framtagen av",
@@ -148,15 +149,11 @@
       },
       "ethics": {
         "title": "Används AI på ett etiskt och ansvarsfullt sätt?",
-        "description": "Identifiera brister och risker i AI-systemens etiska och ansvarsfulla användning samt få underlag för åtgärder."
-      },
-      "governance": {
-        "title": "Är ansvar och styrning tydligt definierade?",
-        "description": "Klargör roller, ansvar och styrningsstrukturer för AI-tjänster och relaterade beslut."
+        "description": "Beakta vad som krävs för etisk och ansvarsfull AI och tydliggör roller och styrning."
       },
       "transparency": {
         "title": "Finns tillräcklig transparens kring AI-systemet?",
-        "description": "Öka transparensen och säkerställa tillgång till relevant information om AI-systemet och ansvarig organisation."
+        "description": "Säkerställ tillräcklig transparens och tillgång till relevant information om AI-systemet och ansvarig organisation."
       }
     },
     "dialog": {
@@ -167,6 +164,7 @@
       "tabFillIn": "Låt AI fylla i",
       "tabUpload": "Ladda upp fil",
       "tabVoice": "Röstläge",
+      "tabLanguage": "Byt språk",
       "ask": {
         "title": "Ställ förtydligande frågor",
         "description": "Ställ förtydligande frågor till vår tränade AI-assistent. AI:n kan söka i kunskapsbasen för att ge relevanta svar och hjälpa dig förstå komplexa begrepp i självskattningen."
@@ -186,6 +184,10 @@
       "voice": {
         "title": "Röstläge",
         "description": "Använd röst för att interagera med AI-assistenten. AI:n kan förstå och fylla i formulär med hjälp av röstkommandon."
+      },
+      "language": {
+        "title": "Byt språk",
+        "description": "Självskattningen finns tillgänglig på flera nordiska språk. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassas till det valda språket."
       }
     }
   },
@@ -225,10 +227,10 @@
         "title": "Tredjepartstjänster",
         "body": "Beroende på konfiguration kan AI-assistenten och semantisk sökning använda externa leverantörer. När du ställer en fråga eller laddar upp innehåll kan det du delar skickas till dessa tjänster för att generera ett svar.",
         "items": {
-          "aiProvider": "AI-leverantör: den konfigurerade språkmodellsleverantören (Mistral eller OpenAI) behandlar chattmeddelanden och relevant formulärkontext.",
-          "embeddings": "Embeddings-leverantör: Mistral eller OpenAI kan användas för att skapa embeddings för sökning i kunskapsbasen.",
+          "aiProvider": "AI-leverantör: Mistral behandlar chattmeddelanden och relevant formulärkontext.",
+          "embeddings": "Embeddings-leverantör: Mistral används för att skapa embeddings för sökning i kunskapsbasen.",
           "chroma": "Kunskapsbas: ChromaDB används för att hämta relevanta dokument (RAG).",
-          "livekit": "Röstläge: om aktiverat används LiveKit för realtidsbaserade röstsamtal.",
+          "livekit": "Röstläge: om aktiverat används LiveKit och ElevenLabs för realtidsbaserade röstsamtal.",
           "rateLimitStore": "Missbruksskydd: om aktiverat används Valkey för att lagra rate-limiting-räknare kopplade till IP-adress.",
           "matomo": "Analys: Matomo används för att samla in användningsstatistik för formulärhändelser (kan konfigureras med cookies eller utan cookies)."
         }
@@ -240,13 +242,8 @@
       "retention": {
         "title": "Lagringstid",
         "body": "Chatt-svar strömmas och applikationen lagrar som standard ingen beständig chatthistorik i en databas. Formulärinlämningar valideras på servern; i betaversion kan inskickad data loggas för felsökning beroende på driftmiljö."
-      },
-      "contact": {
-        "title": "Kontakt",
-        "body": "Om du har frågor om integritet eller cookies, mejla <email>{emailAddress}</email>."
       }
-    },
-    "contactEmail": "privacy@example.com"
+    }
   },
   "voiceMode": {
     "endCall": "AVSLUTA SAMTAL",
