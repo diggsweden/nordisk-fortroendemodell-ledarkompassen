@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
+import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
 import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
@@ -136,15 +136,7 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
         />
       </NextIntlClientProvider>
 
-      <div id="fortroendemodellen_feedback" />
-      {process.env.NODE_ENV === "production" && (
-        <Script id="mtm-fortroendemodellen-submit" strategy="afterInteractive">
-          {`
-            window._mtm = window._mtm || [];
-            window._mtm.push({ event: "fortroendemodellen_submit" });
-          `}
-        </Script>
-      )}
+      <FeedbackModal />
     </main>
   );
 }
