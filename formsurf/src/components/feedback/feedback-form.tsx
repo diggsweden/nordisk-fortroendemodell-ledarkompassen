@@ -35,6 +35,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
 
   const [hoveredRating, setHoveredRating] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState(false);
   const starGroupRef = useRef<HTMLFieldSetElement>(null);
 
   const { handleSubmit, watch, setValue, register } = useForm<FeedbackData>({
@@ -54,43 +55,50 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
   const developMoreAnswer = watch("developMoreAnswer");
 
   function onSubmit(data: FeedbackData) {
-    const paq = (window as unknown as { _paq?: unknown[][] })._paq;
-    if (!paq) {
-      return;
-    }
+    setError(false);
 
-    // Track star rating
-    if (data.rating > 0) {
-      paq.push(["trackEvent", "Feedback", "Rating", "Stars", data.rating]);
-    }
+    try {
+      const paq = (window as unknown as { _paq?: unknown[][] })._paq;
+      if (!paq) {
+        setError(true);
+        return;
+      }
 
-    // Track register question answer
-    if (data.registerAnswer) {
-      paq.push(["trackEvent", "Feedback", "Register", data.registerAnswer]);
-    }
+      // Track star rating
+      if (data.rating > 0) {
+        paq.push(["trackEvent", "Feedback", "Rating", "Stars", data.rating]);
+      }
 
-    // Track guidance question answer
-    if (data.guidanceAnswer) {
-      paq.push(["trackEvent", "Feedback", "Guidance", data.guidanceAnswer]);
-    }
+      // Track register question answer
+      if (data.registerAnswer) {
+        paq.push(["trackEvent", "Feedback", "Register", data.registerAnswer]);
+      }
 
-    // Track develop more question answer
-    if (data.developMoreAnswer) {
-      paq.push([
-        "trackEvent",
-        "Feedback",
-        "DevelopMore",
-        data.developMoreAnswer,
-      ]);
-    }
+      // Track guidance question answer
+      if (data.guidanceAnswer) {
+        paq.push(["trackEvent", "Feedback", "Guidance", data.guidanceAnswer]);
+      }
 
-    // Track free-text comment content
-    if (data.comment.trim().length > 0) {
-      paq.push(["trackEvent", "Feedback", "Comment", data.comment.trim()]);
-    }
+      // Track develop more question answer
+      if (data.developMoreAnswer) {
+        paq.push([
+          "trackEvent",
+          "Feedback",
+          "DevelopMore",
+          data.developMoreAnswer,
+        ]);
+      }
 
-    setSubmitted(true);
-    onSubmitSuccessAction?.();
+      // Track free-text comment content
+      if (data.comment.trim().length > 0) {
+        paq.push(["trackEvent", "Feedback", "Comment", data.comment.trim()]);
+      }
+
+      setSubmitted(true);
+      onSubmitSuccessAction?.();
+    } catch {
+      setError(true);
+    }
   }
 
   if (submitted) {
@@ -271,6 +279,13 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
             rows={4}
           />
         </div>
+
+        {/* Error message */}
+        {error && (
+          <p className="text-sm text-red-600" role="alert">
+            {t("error")}
+          </p>
+        )}
 
         {/* Submit */}
         <Button type="submit">{t("submit")}</Button>
