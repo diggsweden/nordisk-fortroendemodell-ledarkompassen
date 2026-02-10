@@ -31,6 +31,7 @@ import {
 } from "ai";
 import { Effect, Schedule } from "effect";
 import { getLanguageName } from "@/i18n/routing";
+import { isInternalUploadUrl, parseUploadUrl } from "@/lib/uploads/safe-path";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderFullLayer } from "./AIProvider";
@@ -52,11 +53,6 @@ import type {
 // =============================================================================
 
 /**
- * Public URL path prefix for uploads (from env or default).
- */
-const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
-
-/**
  * Base directory for uploads (from env or default).
  */
 const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
@@ -72,31 +68,15 @@ function getMimeType(ext: string): string {
     ".gif": "image/gif",
     ".webp": "image/webp",
     ".pdf": "application/pdf",
+    ".txt": "text/plain",
+    ".md": "text/markdown",
+    ".csv": "text/csv",
+    ".docx":
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx":
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   };
   return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
-}
-
-/**
- * Check if a URL is for our internal uploads.
- */
-function isInternalUploadUrl(url: URL): boolean {
-  return url.toString().startsWith(UPLOADS_PUBLIC_PATH);
-}
-
-/**
- * Extract relative path from an upload URL.
- */
-function getRelativePathFromUrl(url: URL): string | null {
-  // Handle both full URLs and path-only URLs
-  const pathname = url.pathname;
-  if (!pathname.startsWith("/uploads/")) {
-    // Try matching against UPLOADS_PUBLIC_PATH for full URLs
-    const urlString = url.toString();
-    const idx = urlString.indexOf("/uploads/");
-    if (idx === -1) return null;
-    return urlString.slice(idx + "/uploads/".length);
-  }
-  return pathname.slice("/uploads/".length);
 }
 
 /**
@@ -106,64 +86,72 @@ function getRelativePathFromUrl(url: URL): string | null {
 const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
 
 /**
- * Handle download requests for experimental_download.
+ * Create a download handler for experimental_download with conversation binding.
  *
- * For internal URLs:
- * - If FORCE_DOWNLOAD_FILES is set, always read from filesystem
- * - If model supports the URL, return null (model fetches directly)
- * - If model doesn't support it, read from filesystem
- *
- * For external URLs:
- * - Return null (let model handle or fail)
+ * Uses shared safe-path utility for URL parsing and path containment.
+ * When conversationId is provided, rejects files from other conversations.
  */
-const handleDownload: Experimental_DownloadFunction = async (options) => {
-  return Promise.all(
-    options.map(async ({ url, isUrlSupportedByModel }) => {
-      // Check if this is our internal upload URL
-      if (!isInternalUploadUrl(url)) {
-        // External URL - return null (don't download, let model handle)
-        console.log("[handleDownload] External URL, skipping:", url.toString());
-        return null;
-      }
+function createDownloadHandler(
+  conversationId?: string,
+): Experimental_DownloadFunction {
+  return async (options) => {
+    return Promise.all(
+      options.map(async ({ url, isUrlSupportedByModel }) => {
+        if (!isInternalUploadUrl(url)) {
+          console.log(
+            "[handleDownload] External URL, skipping:",
+            url.toString(),
+          );
+          return null;
+        }
 
-      // Internal URL - check if model can fetch directly
-      if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
-        // Model can fetch it directly from our server
+        if (isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES) {
+          console.log(
+            "[handleDownload] Model supports URL, passing through:",
+            url.toString(),
+          );
+          return null;
+        }
+
+        const parsed = parseUploadUrl(url, UPLOADS_DIR);
+        if (!parsed) {
+          console.warn(
+            "[handleDownload] Rejected URL (containment check failed):",
+            url.toString(),
+          );
+          return null;
+        }
+
+        // Conversation binding: reject cross-conversation file access
+        if (conversationId && parsed.conversationId !== conversationId) {
+          console.warn(
+            "[handleDownload] Rejected cross-conversation file access:",
+            { expected: conversationId, actual: parsed.conversationId },
+          );
+          return null;
+        }
+
         console.log(
-          "[handleDownload] Model supports URL, passing through:",
-          url.toString(),
+          "[handleDownload] Reading from filesystem:",
+          parsed.relativePath,
         );
-        return null;
-      }
 
-      // Model can't fetch - read from filesystem
-      const relativePath = getRelativePathFromUrl(url);
-      if (!relativePath) {
-        console.warn(
-          "[handleDownload] Could not extract path from URL:",
-          url.toString(),
-        );
-        return null;
-      }
+        try {
+          const ext = path.extname(parsed.absolutePath);
+          const data = await fs.readFile(parsed.absolutePath);
 
-      console.log("[handleDownload] Reading from filesystem:", relativePath);
-
-      try {
-        const filePath = path.join(UPLOADS_DIR, relativePath);
-        const ext = path.extname(filePath);
-        const data = await fs.readFile(filePath);
-
-        return {
-          data: new Uint8Array(data),
-          mediaType: getMimeType(ext),
-        };
-      } catch (error) {
-        console.error("[handleDownload] Failed to read file:", error);
-        return null;
-      }
-    }),
-  );
-};
+          return {
+            data: new Uint8Array(data),
+            mediaType: getMimeType(ext),
+          };
+        } catch (error) {
+          console.error("[handleDownload] Failed to read file:", error);
+          return null;
+        }
+      }),
+    );
+  };
+}
 
 // =============================================================================
 // AI Service
@@ -226,7 +214,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               messages: params.messages,
               activeTools: params.aiConfig.tools,
               experimental_transform: smoothStream({ chunking: "word" }),
-              experimental_download: handleDownload,
+              experimental_download: createDownloadHandler(
+                params.context?.conversationId as string | undefined,
+              ),
               tools,
               abortSignal: params.abortSignal,
               experimental_context: params.context,

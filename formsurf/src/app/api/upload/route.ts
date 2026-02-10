@@ -29,6 +29,7 @@ import { appRuntime } from "@/lib/effect/runtime";
 import { FileStorageService } from "@/lib/effect/services/FileStorageService";
 import {
   isAllowedMimeType,
+  KNOWN_TEXT_EXTENSIONS,
   MAX_FILE_SIZE,
   MAX_FILE_SIZE_MB,
 } from "@/lib/uploads/config";
@@ -40,6 +41,47 @@ import {
 const UploadRequestSchema = z.object({
   id: z.uuid("id must be a valid UUID"),
 });
+
+/**
+ * Check whether a buffer looks like valid UTF-8 text content.
+ *
+ * Rejects binary payloads disguised with text extensions by checking for:
+ * - Null bytes (common in binary formats)
+ * - High ratio of non-printable/non-whitespace bytes
+ * - Invalid UTF-8 sequences (via TextDecoder strict mode)
+ *
+ * Samples up to 8KB for performance.
+ */
+function isLikelyText(buffer: ArrayBuffer): boolean {
+  const bytes = new Uint8Array(buffer);
+  if (bytes.length === 0) return true;
+
+  // Check for null bytes — definitive binary indicator
+  const sampleSize = Math.min(bytes.length, 8192);
+  for (let i = 0; i < sampleSize; i++) {
+    if (bytes[i] === 0x00) return false;
+  }
+
+  // Validate UTF-8 encoding (strict mode throws on invalid sequences)
+  try {
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    decoder.decode(bytes);
+  } catch {
+    return false;
+  }
+
+  // Count non-text bytes (excluding common whitespace: \t, \n, \r)
+  let nonTextCount = 0;
+  for (let i = 0; i < sampleSize; i++) {
+    const byte = bytes[i];
+    if (byte < 0x20 && byte !== 0x09 && byte !== 0x0a && byte !== 0x0d) {
+      nonTextCount++;
+    }
+  }
+
+  // Reject if more than 5% non-text control characters
+  return nonTextCount / sampleSize < 0.05;
+}
 
 /**
  * Detect actual MIME type from file bytes using magic numbers.
@@ -98,7 +140,7 @@ function requestHandler(request: Request) {
         }),
     });
 
-    const detectedType = yield* Effect.tryPromise({
+    let detectedType = yield* Effect.tryPromise({
       try: () => detectMimeType(buffer),
       catch: () =>
         new ValidationError({
@@ -107,12 +149,26 @@ function requestHandler(request: Request) {
         }),
     });
 
+    // Fallback to extension-based detection for text files (no magic bytes).
+    // Validates content is actually valid UTF-8 text to prevent binary payloads
+    // disguised with text extensions.
+    if (!detectedType && file.name) {
+      const lastDot = file.name.lastIndexOf(".");
+      if (lastDot !== -1) {
+        const ext = file.name.slice(lastDot).toLowerCase();
+        const textMime = KNOWN_TEXT_EXTENSIONS[ext];
+        if (textMime && isLikelyText(buffer)) {
+          detectedType = { mime: textMime, ext: ext.slice(1) };
+        }
+      }
+    }
+
     // Validate detected MIME type
     if (!detectedType || !isAllowedMimeType(detectedType.mime)) {
       const typeInfo = detectedType?.mime ?? "unknown";
       return yield* new ValidationError({
         field: "file",
-        message: `File type "${typeInfo}" is not allowed. Accepted: images, PDF`,
+        message: `File type "${typeInfo}" is not allowed. Accepted: images, PDF, TXT, MD, CSV, DOCX, XLSX`,
       });
     }
 

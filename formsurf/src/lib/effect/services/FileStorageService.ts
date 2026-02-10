@@ -22,6 +22,12 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { Effect } from "effect";
 
+import {
+  isInternalUploadUrl,
+  parseUploadUrl,
+  resolveUploadPath,
+} from "@/lib/uploads/safe-path";
+
 import { NotFoundError, StorageError } from "../errors";
 
 // =============================================================================
@@ -92,6 +98,10 @@ function getMimeType(ext: string): string {
     ".md": "text/markdown",
     ".json": "application/json",
     ".csv": "text/csv",
+    ".docx":
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xlsx":
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   };
   return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
 }
@@ -182,22 +192,41 @@ const makeService = () => ({
     }),
 
   /**
-   * Read a file from the filesystem.
-   * Used by experimental_download for AI model access.
+   * Read a file from the filesystem with path containment.
    *
    * @param relativePath - Path relative to uploads directory (e.g., "conversationId/fileId.ext")
+   * @param expectedConversationId - If provided, verifies the file belongs to this conversation
    * @returns Effect yielding the file data and MIME type
    */
   read: (
     relativePath: string,
+    expectedConversationId?: string,
   ): Effect.Effect<ReadFileResult, StorageError | NotFoundError> =>
     Effect.gen(function* () {
-      const filePath = path.join(UPLOADS_DISK_PATH, relativePath);
-      const ext = path.extname(filePath);
+      const parsed = resolveUploadPath(relativePath, UPLOADS_DISK_PATH);
+      if (!parsed) {
+        return yield* new NotFoundError({
+          resource: "File",
+          id: relativePath,
+        });
+      }
 
-      // Check if file exists - fs.access throws if file doesn't exist
+      // Conversation binding: reject cross-conversation file access
+      if (
+        expectedConversationId &&
+        parsed.conversationId !== expectedConversationId
+      ) {
+        return yield* new NotFoundError({
+          resource: "File",
+          id: relativePath,
+        });
+      }
+
+      const ext = path.extname(parsed.absolutePath);
+
+      // Check if file exists
       yield* Effect.tryPromise({
-        try: () => fs.access(filePath),
+        try: () => fs.access(parsed.absolutePath),
         catch: () =>
           new NotFoundError({
             resource: "File",
@@ -207,11 +236,11 @@ const makeService = () => ({
 
       // Read file content
       const data = yield* Effect.tryPromise({
-        try: () => fs.readFile(filePath),
+        try: () => fs.readFile(parsed.absolutePath),
         catch: (error) =>
           new StorageError({
             operation: "get",
-            key: filePath,
+            key: parsed.absolutePath,
             message: "Failed to read file",
             cause: error,
           }),
@@ -262,30 +291,15 @@ const makeService = () => ({
 
   /**
    * Check if a URL is for our uploads (not external).
-   * Used by experimental_download to filter URLs.
-   *
-   * @param url - URL to check
-   * @returns true if this is an internal upload URL
+   * Delegates to shared safe-path utility.
    */
-  isInternalUploadUrl: (url: URL): boolean => {
-    const urlString = url.toString();
-    return urlString.startsWith(UPLOADS_URL_PREFIX);
-  },
+  isInternalUploadUrl: (url: URL): boolean => isInternalUploadUrl(url),
 
   /**
-   * Extract the relative path from an upload URL.
-   *
-   * @param url - Upload URL
-   * @returns Relative path (e.g., "conversationId/fileId.ext") or null if not an upload URL
+   * Parse an upload URL into a safe, contained path.
+   * Returns null if the URL is invalid, external, or escapes containment.
    */
-  getRelativePathFromUrl: (url: URL): string | null => {
-    const urlString = url.toString();
-    const prefix = `${UPLOADS_URL_PREFIX}/`;
-    if (!urlString.startsWith(prefix)) {
-      return null;
-    }
-    return urlString.slice(prefix.length);
-  },
+  parseUploadUrl: (url: URL) => parseUploadUrl(url, UPLOADS_DISK_PATH),
 });
 
 // =============================================================================

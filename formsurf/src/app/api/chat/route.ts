@@ -17,6 +17,7 @@ import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing } from "@/i18n/routing";
 import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
+import { preprocessFileAttachments } from "@/lib/ai/preprocess-file-parts";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   AIError,
@@ -303,8 +304,16 @@ function requestHandler(request: Request) {
         );
     }
 
+    // Convert text-extractable file parts (txt, md, csv, docx, xlsx) to text
+    // before sending to the model. Images and PDFs pass through unchanged.
+    // Conversation binding ensures files belong to this conversation.
+    const preprocessedMessages = yield* preprocessFileAttachments(
+      mergeResult.messages,
+      conversationId,
+    ).pipe(Effect.withSpan("chat.preprocessFileAttachments"));
+
     const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(mergeResult.messages),
+      try: () => convertToModelMessages(preprocessedMessages),
       catch: (error) =>
         new AIError({
           message: "Failed to convert messages to model messages",
@@ -321,6 +330,7 @@ function requestHandler(request: Request) {
         aiConfig: form.aiConfiguration,
         abortSignal: request.signal,
         context: {
+          conversationId,
           knowledgeCollection: getKnowledgeCollection(form.id),
           locale: body.locale,
           // Pass lastCitationIndex for O(1) citation index lookup (optimization)
