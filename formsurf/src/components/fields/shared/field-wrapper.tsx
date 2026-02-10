@@ -74,8 +74,7 @@ function buildDescribedBy(
 }
 
 // Highlight ring classes
-const highlightClasses =
-  "outline-2 outline-digg-green dark:outline-zinc-950 p-4 rounded-md";
+const highlightClasses = "outline-2 outline-digg-green p-4 rounded-md";
 
 /**
  * Shared field wrapper component.
@@ -117,7 +116,7 @@ export function FieldWrapper({
         )}
         aria-describedby={describedBy}
       >
-        <legend className="text-md font-medium text-brown-800 dark:text-zinc-50">
+        <legend className="text-md font-medium text-brown-800">
           {config.label}
           {config.required && (
             <span className="text-red-500 ml-1" aria-hidden="true">
@@ -127,10 +126,7 @@ export function FieldWrapper({
         </legend>
 
         {hasDescription && (
-          <p
-            id={ids.descriptionId}
-            className="text-sm text-zinc-500 dark:text-zinc-400"
-          >
+          <p id={ids.descriptionId} className="text-sm text-zinc-500">
             {config.description}
           </p>
         )}
@@ -179,10 +175,7 @@ export function FieldWrapper({
             </Label>
 
             {hasDescription && (
-              <p
-                id={ids.descriptionId}
-                className="text-sm text-zinc-500 dark:text-zinc-400"
-              >
+              <p id={ids.descriptionId} className="text-sm text-zinc-500">
                 {config.description}
               </p>
             )}
@@ -224,10 +217,7 @@ export function FieldWrapper({
       </Label>
 
       {hasDescription && (
-        <p
-          id={ids.descriptionId}
-          className="text-sm text-zinc-500 dark:text-zinc-400"
-        >
+        <p id={ids.descriptionId} className="text-sm text-zinc-500">
           {config.description}
         </p>
       )}

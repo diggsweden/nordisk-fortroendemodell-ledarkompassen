@@ -49,31 +49,32 @@ type Props = {
 // =============================================================================
 
 const statusColors: Record<ComplianceStatus, string> = {
-  compliant: "bg-green-100 text-green-800 border-green-200",
-  partial: "bg-amber-100 text-amber-800 border-amber-200",
-  "non-compliant": "bg-red-100 text-red-800 border-red-200",
-  "requires-review": "bg-blue-100 text-blue-800 border-blue-200",
+  compliant: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
+  partial: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
+  "non-compliant": "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+  "requires-review":
+    "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
 };
 
 const riskColors: Record<RiskLevel, string> = {
-  low: "bg-green-100 text-green-800 border-green-200",
-  medium: "bg-amber-100 text-amber-800 border-amber-200",
-  high: "bg-orange-100 text-orange-800 border-orange-200",
-  critical: "bg-red-100 text-red-800 border-red-200",
+  low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
+  medium: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
+  high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
+  critical: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
 };
 
 const scoreColor = (score: number): string => {
-  if (score >= 80) return "text-green-600";
-  if (score >= 60) return "text-amber-600";
-  if (score >= 40) return "text-orange-600";
-  return "text-red-600";
+  if (score >= 80) return "text-digg-green-100";
+  if (score >= 60) return "text-digg-orange-100";
+  if (score >= 40) return "text-digg-pink-100";
+  return "text-digg-error";
 };
 
 const progressColor = (score: number): string => {
-  if (score >= 80) return "[&>div]:bg-green-500";
-  if (score >= 60) return "[&>div]:bg-amber-500";
-  if (score >= 40) return "[&>div]:bg-orange-500";
-  return "[&>div]:bg-red-500";
+  if (score >= 80) return "[&>div]:bg-digg-green-100";
+  if (score >= 60) return "[&>div]:bg-digg-orange-100";
+  if (score >= 40) return "[&>div]:bg-digg-pink-100";
+  return "[&>div]:bg-digg-error";
 };
 
 // =============================================================================
@@ -82,7 +83,7 @@ const progressColor = (score: number): string => {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-xl font-semibold text-brown-800 mb-4 uppercase tracking-wide">
+    <h2 className="text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide">
       {children}
     </h2>
   );
@@ -90,12 +91,12 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 function SubsectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="text-lg font-medium text-brown-800 mb-3">{children}</h3>
+    <h3 className="text-lg font-medium text-digg-black-100 mb-3">{children}</h3>
   );
 }
 
 function Paragraph({ children }: { children: React.ReactNode }) {
-  return <p className="text-brown-600 leading-relaxed mb-4">{children}</p>;
+  return <p className="text-digg-brown-100 leading-relaxed mb-4">{children}</p>;
 }
 
 function BulletList({ items }: { items: string[] }) {
@@ -103,8 +104,8 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2 mb-4">
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-2 text-brown-600">
-          <span className="text-brown-400 mt-1">•</span>
+        <li key={item} className="flex items-start gap-2 text-digg-brown-100">
+          <span className="text-digg-brown-25 mt-1">•</span>
           <span>{item}</span>
         </li>
       ))}
@@ -159,8 +160,8 @@ function SectionFootnotes({
   if (resolved.length === 0) return null;
 
   return (
-    <div className="mt-6 pt-4 border-t border-brown-200">
-      <div className="text-xs text-brown-500 uppercase tracking-wide mb-3">
+    <div className="mt-6 pt-4 border-t border-digg-black-10">
+      <div className="text-xs text-digg-brown-50 uppercase tracking-wide mb-3">
         {t("citations.references")}
       </div>
       <div className="space-y-3">
@@ -186,7 +187,7 @@ function SectionFootnotes({
             // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
             <div key={i} className="text-sm">
               <div className="flex items-start gap-2">
-                <div className="shrink-0 text-brown-400">
+                <div className="shrink-0 text-digg-brown-25">
                   {citation.sources.map((s) => (
                     <span key={s.index} className="mr-1">
                       [{s.index + 1}]
@@ -194,10 +195,10 @@ function SectionFootnotes({
                   ))}
                 </div>
                 <div>
-                  <div className="text-brown-600 font-medium">
+                  <div className="text-digg-brown-100 font-medium">
                     {uniqueTitles.join(", ")}
                   </div>
-                  <div className="text-brown-500 italic mt-1">
+                  <div className="text-digg-brown-50 italic mt-1">
                     "{citation.reasoning}"
                   </div>
                   {[...uniqueUrls.values()].map((s) => (
@@ -240,15 +241,15 @@ function ReportHeader({
     <header className="mb-10">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-sm text-brown-500 uppercase tracking-wide mb-1">
+          <div className="text-sm text-digg-brown-50 uppercase tracking-wide mb-1">
             {t("reportTitle")}
           </div>
-          <h1 className="text-2xl font-bold text-brown-800 mb-2">
+          <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
             {metadata.aiSystemName}
           </h1>
-          <div className="text-brown-600">{metadata.organizationName}</div>
+          <div className="text-digg-brown-100">{metadata.organizationName}</div>
         </div>
-        <div className="text-right text-sm text-brown-500">
+        <div className="text-right text-sm text-digg-brown-50">
           <div>
             {date.toLocaleDateString(locale, {
               year: "numeric",
@@ -283,13 +284,13 @@ function ExecutiveSummary({
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         {/* Overall Score */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6 text-center">
+        <div className="border border-digg-black-10 p-6 text-center">
           <div
             className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
           >
             {data.overallScore}
           </div>
-          <div className="text-sm text-brown-500 mt-2">
+          <div className="text-sm text-digg-black-100 mt-2">
             {t("executiveSummary.overallScore")}
           </div>
           <Progress
@@ -299,7 +300,7 @@ function ExecutiveSummary({
         </div>
 
         {/* Compliance Status */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6 text-center">
+        <div className="border border-digg-black-10 p-6 text-center">
           <Badge
             variant="outline"
             className={`text-sm px-4 py-2 ${
@@ -308,20 +309,20 @@ function ExecutiveSummary({
           >
             {t(`statusLabels.${data.complianceLevel}`)}
           </Badge>
-          <div className="text-sm text-brown-500 mt-3">
+          <div className="text-sm text-digg-black-100 mt-3">
             {t("executiveSummary.complianceLevel")}
           </div>
         </div>
 
         {/* Risk Summary */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
-          <div className="text-sm text-brown-500 mb-2">
+        <div className="border border-digg-black-10 p-6">
+          <div className="text-sm text-digg-black-100 mb-2">
             {t("executiveSummary.keyStrengths")}
           </div>
-          <ul className="text-sm text-brown-600 space-y-1">
+          <ul className="text-sm text-digg-black-100 space-y-1">
             {data.keyStrengths.slice(0, 3).map((strength) => (
               <li key={strength} className="flex items-start gap-2">
-                <span className="text-green-500">✓</span>
+                <span className="text-digg-green-100">✓</span>
                 <span className="line-clamp-1">{strength}</span>
               </li>
             ))}
@@ -331,11 +332,11 @@ function ExecutiveSummary({
 
       {/* Critical Gaps */}
       {data.criticalGaps.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-          <div className="text-sm font-medium text-red-800 mb-2">
+        <div className="bg-digg-bg border border-digg-error border-l-4 p-4 mb-6">
+          <div className="text-sm font-medium text-digg-black-100 mb-2">
             {t("executiveSummary.criticalGaps")}
           </div>
-          <ul className="text-sm text-red-700 space-y-1">
+          <ul className="text-sm text-digg-black-100 space-y-1">
             {data.criticalGaps.map((gap) => (
               <li key={gap} className="flex items-start gap-2">
                 <span>⚠</span>
@@ -370,10 +371,10 @@ function RegulatorySection({
   const { euAiAct, gdprCompliance, nationalRegulations } = data;
 
   const aiActRiskColors: Record<string, string> = {
-    minimal: "bg-green-100 text-green-800 border-green-200",
-    limited: "bg-blue-100 text-blue-800 border-blue-200",
-    high: "bg-orange-100 text-orange-800 border-orange-200",
-    unacceptable: "bg-red-100 text-red-800 border-red-200",
+    minimal: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
+    limited: "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
+    high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
+    unacceptable: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
   };
 
   return (
@@ -382,7 +383,7 @@ function RegulatorySection({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* EU AI Act */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
+        <div className="bg-digg-white border border-digg-black-10 p-6">
           <SubsectionTitle>
             {t("regulatory.euAiActClassification")}
           </SubsectionTitle>
@@ -399,7 +400,7 @@ function RegulatorySection({
           <Paragraph>{euAiAct.explanation}</Paragraph>
           {euAiAct.requirements.length > 0 && (
             <>
-              <div className="text-sm font-medium text-brown-700 mb-2">
+              <div className="text-sm font-medium text-digg-brown-100 mb-2">
                 {t("regulatory.applicableRequirements")}
               </div>
               <BulletList items={euAiAct.requirements} />
@@ -407,14 +408,14 @@ function RegulatorySection({
           )}
           {euAiAct.prohibitions.length > 0 && (
             <>
-              <div className="text-sm font-medium text-red-700 mb-2">
+              <div className="text-sm font-medium text-digg-error mb-2">
                 {t("regulatory.potentialProhibitions")}
               </div>
               <ul className="space-y-1">
                 {euAiAct.prohibitions.map((p) => (
                   <li
                     key={p}
-                    className="text-sm text-red-600 flex items-start gap-2"
+                    className="text-sm text-digg-error flex items-start gap-2"
                   >
                     <span>⊘</span>
                     <span>{p}</span>
@@ -426,7 +427,7 @@ function RegulatorySection({
         </div>
 
         {/* GDPR */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
+        <div className="bg-digg-white border border-digg-black-10 p-6">
           <SubsectionTitle>{t("regulatory.gdprCompliance")}</SubsectionTitle>
           <div className="flex items-center gap-4 mb-4">
             <div
@@ -449,7 +450,7 @@ function RegulatorySection({
           />
           {gdprCompliance.keyIssues.length > 0 && (
             <>
-              <div className="text-sm font-medium text-brown-700 mb-2">
+              <div className="text-sm font-medium text-digg-brown-100 mb-2">
                 {t("regulatory.keyIssues")}
               </div>
               <BulletList items={gdprCompliance.keyIssues} />
@@ -459,7 +460,7 @@ function RegulatorySection({
       </div>
 
       {nationalRegulations.length > 0 && (
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
+        <div className="bg-digg-white border border-digg-black-10 p-6">
           <SubsectionTitle>
             {t("regulatory.nationalRegulations")}
           </SubsectionTitle>
@@ -484,10 +485,12 @@ function ComplianceAreaCard({
   const t = useTranslations("report");
 
   return (
-    <div className="bg-white rounded-lg border border-brown-200 p-6 mb-4">
+    <div className="bg-digg-white border border-digg-black-10 p-6 mb-4">
       <div className="flex items-start justify-between mb-4">
         <div>
-          <h4 className="font-medium text-brown-800 text-lg">{area.area}</h4>
+          <h4 className="font-medium text-digg-black-100 text-lg">
+            {area.area}
+          </h4>
           <div className="flex items-center gap-3 mt-2">
             <Badge
               variant="outline"
@@ -507,7 +510,9 @@ function ComplianceAreaCard({
           <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
             {area.score}
           </div>
-          <div className="text-xs text-brown-500">{t("compliance.score")}</div>
+          <div className="text-xs text-digg-brown-50">
+            {t("compliance.score")}
+          </div>
         </div>
       </div>
 
@@ -523,7 +528,7 @@ function ComplianceAreaCard({
 
       {area.keyFindings.length > 0 && (
         <>
-          <div className="text-sm font-medium text-brown-700 mb-2">
+          <div className="text-sm font-medium text-digg-brown-100 mb-2">
             {t("compliance.keyFindings")}
           </div>
           <BulletList items={area.keyFindings} />
@@ -531,7 +536,7 @@ function ComplianceAreaCard({
       )}
 
       {area.regulatoryReferences.length > 0 && (
-        <div className="text-xs text-brown-500 mt-4">
+        <div className="text-xs text-digg-brown-50 mt-4">
           <span className="font-medium">
             {t("compliance.regulatoryReferences")}:{" "}
           </span>
@@ -582,11 +587,13 @@ function RiskSection({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         {/* Overall Risk */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
+        <div className="bg-digg-white border border-digg-black-10 p-6">
           <SubsectionTitle>{t("risk.overallRiskLevel")}</SubsectionTitle>
           <Badge
             variant="outline"
-            className={`text-lg px-4 py-2 ${riskColors[data.overallRiskLevel]}`}
+            className={`text-lg px-4 py-2 mb-4 ${
+              riskColors[data.overallRiskLevel]
+            }`}
           >
             {t(`riskLabels.${data.overallRiskLevel}`)}
           </Badge>
@@ -594,38 +601,38 @@ function RiskSection({
         </div>
 
         {/* Risk Matrix */}
-        <div className="bg-white rounded-lg border border-brown-200 p-6">
+        <div className="bg-digg-white border border-digg-black-10 p-6">
           <SubsectionTitle>{t("risk.riskDistribution")}</SubsectionTitle>
           <div className="grid grid-cols-4 gap-4 text-center">
-            <div className="p-3 bg-red-50 rounded-lg">
-              <div className="text-2xl font-bold text-red-600">
+            <div className="p-3 bg-digg-pink-10">
+              <div className="text-2xl font-bold text-digg-error">
                 {data.riskMatrix.critical}
               </div>
-              <div className="text-xs text-red-600">
+              <div className="text-xs text-digg-error">
                 {t("risk.matrixLabels.critical")}
               </div>
             </div>
-            <div className="p-3 bg-orange-50 rounded-lg">
-              <div className="text-2xl font-bold text-orange-600">
+            <div className="p-3 bg-digg-pink-10">
+              <div className="text-2xl font-bold text-digg-pink-100">
                 {data.riskMatrix.high}
               </div>
-              <div className="text-xs text-orange-600">
+              <div className="text-xs text-digg-pink-100">
                 {t("risk.matrixLabels.high")}
               </div>
             </div>
-            <div className="p-3 bg-amber-50 rounded-lg">
-              <div className="text-2xl font-bold text-amber-600">
+            <div className="p-3 bg-digg-orange-10">
+              <div className="text-2xl font-bold text-digg-orange-100">
                 {data.riskMatrix.medium}
               </div>
-              <div className="text-xs text-amber-600">
+              <div className="text-xs text-digg-orange-100">
                 {t("risk.matrixLabels.medium")}
               </div>
             </div>
-            <div className="p-3 bg-green-50 rounded-lg">
-              <div className="text-2xl font-bold text-green-600">
+            <div className="p-3 bg-digg-green-10">
+              <div className="text-2xl font-bold text-digg-green-100">
                 {data.riskMatrix.low}
               </div>
-              <div className="text-xs text-green-600">
+              <div className="text-xs text-digg-green-100">
                 {t("risk.matrixLabels.low")}
               </div>
             </div>
@@ -641,10 +648,10 @@ function RiskSection({
             {data.identifiedRisks.map((risk) => (
               <div
                 key={risk.category}
-                className="bg-white rounded-lg border border-brown-200 p-6"
+                className="bg-digg-white border border-digg-black-10 p-6"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h4 className="font-medium text-brown-800">
+                  <h4 className="font-medium text-digg-black-100">
                     {risk.category}
                   </h4>
                   <Badge
@@ -663,7 +670,7 @@ function RiskSection({
                 </Paragraph>
                 <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                   <div>
-                    <span className="text-brown-500">
+                    <span className="text-digg-brown-50">
                       {t("risk.likelihood")}:{" "}
                     </span>
                     <span className="text-brown-700 capitalize">
@@ -671,7 +678,9 @@ function RiskSection({
                     </span>
                   </div>
                   <div>
-                    <span className="text-brown-500">{t("risk.impact")}: </span>
+                    <span className="text-digg-brown-50">
+                      {t("risk.impact")}:{" "}
+                    </span>
                     <span className="text-brown-700 capitalize">
                       {risk.impact}
                     </span>
@@ -679,7 +688,7 @@ function RiskSection({
                 </div>
                 {risk.mitigationStrategies.length > 0 && (
                   <>
-                    <div className="text-sm font-medium text-brown-700 mb-2">
+                    <div className="text-sm font-medium text-digg-brown-100 mb-2">
                       {t("risk.mitigationStrategies")}
                     </div>
                     <BulletList items={risk.mitigationStrategies} />
@@ -706,28 +715,28 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
   const t = useTranslations("report");
 
   const priorityColors: Record<string, string> = {
-    critical: "border-l-red-500 bg-red-50",
-    high: "border-l-orange-500 bg-orange-50",
-    medium: "border-l-amber-500 bg-amber-50",
-    low: "border-l-green-500 bg-green-50",
+    critical: "border-l-digg-error bg-digg-pink-10",
+    high: "border-l-digg-pink-100 bg-digg-pink-10",
+    medium: "border-l-digg-orange-100 bg-digg-orange-10",
+    low: "border-l-digg-green-100 bg-digg-green-10",
   };
 
   return (
     <div
-      className={`rounded-lg border border-brown-200 border-l-4 p-4 ${
+      className={`border border-digg-black-10 border-l-4 p-4 ${
         priorityColors[item.priority]
       }`}
     >
       <div className="flex items-start justify-between mb-2">
-        <h4 className="font-medium text-brown-800">{item.title}</h4>
+        <h4 className="font-medium text-digg-black-100">{item.title}</h4>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className="text-xs bg-white">
+          <Badge variant="outline" className="text-xs bg-digg-white">
             {t(`roadmap.effortLabels.${item.effort}`)}{" "}
             {t("roadmap.effortSuffix")}
           </Badge>
         </div>
       </div>
-      <p className="text-sm text-brown-600 mb-3">{item.description}</p>
+      <p className="text-sm text-digg-brown-100 mb-3">{item.description}</p>
       {item.complianceAreas.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {item.complianceAreas.map((area) => (
@@ -826,8 +835,8 @@ function AdditionalSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {sections.map((section) => (
           <div
+            className="bg-digg-white border border-digg-black-10 p-6"
             key={section.titleKey}
-            className="bg-white rounded-lg border border-brown-200 p-6"
           >
             <SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>
             <BulletList items={section.items} />
@@ -859,32 +868,32 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
               <AccordionItem
                 key={source.index}
                 value={`source-${source.index}`}
-                className="border-b border-brown-100 last:border-b-0"
+                className="border-b border-digg-brown-10 last:border-b-0"
               >
-                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-brown-50/50">
+                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-digg-brown-10/50">
                   <div className="flex items-start gap-3 text-left">
-                    <div className="shrink-0 w-6 h-6 rounded-full bg-brown-100 flex items-center justify-center text-xs font-medium text-brown-600 mt-0.5">
+                    <div className="shrink-0 w-6 h-6 bg-digg-brown-10 flex items-center justify-center text-xs font-medium text-digg-brown-100 mt-0.5">
                       {source.index + 1}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-brown-800 text-sm">
+                      <div className="font-medium text-digg-black-100 text-sm">
                         {formatted.title}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
                         {formatted.type === "url" && formatted.link && (
-                          <span className="text-xs text-brown-400">
+                          <span className="text-xs text-digg-brown-25">
                             {new URL(formatted.link).hostname}
                           </span>
                         )}
                         {formatted.type === "file" && (
-                          <span className="inline-flex items-center gap-1 text-xs text-brown-400">
+                          <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
                             <FileText className="w-3 h-3" />
                             {t("citations.document")}
                           </span>
                         )}
                       </div>
                       {source.content && (
-                        <p className="text-xs text-brown-400 mt-1.5 line-clamp-2">
+                        <p className="text-xs text-digg-brown-25 mt-1.5 line-clamp-2">
                           {source.content}
                         </p>
                       )}
@@ -894,7 +903,7 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                 <AccordionContent className="px-4 pb-3">
                   <div className="pl-9">
                     {source.content && (
-                      <p className="text-sm text-brown-500 whitespace-pre-wrap">
+                      <p className="text-sm text-digg-brown-50 whitespace-pre-wrap">
                         {source.content}
                       </p>
                     )}

@@ -3,8 +3,6 @@
 
 @source "../node_modules/streamdown/dist/index.js";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme inline {
   --color-background: var(--white);
   --color-foreground: var(--foreground);
@@ -45,10 +43,13 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
+  --nav-height: 5.75rem;
+
   /* DIGG COLORS */
   --color-chat-background: var(--white);
   --color-form-background: var(--digg-bg);
 
+  /* Needs to be replaced with DIGG COLORS */
   --color-brown-100: var(--brown-100);
   --color-brown-200: var(--brown-200);
   --color-brown-400: var(--brown-400);
@@ -90,6 +91,37 @@
 
   --color-digg-text: var(--digg-text);
   --color-digg-background: var(--digg-background);
+
+  /* DIGG DESIGN SYSTEM COLORS */
+  /* Pink */
+  --color-digg-pink-100: var(--digg-pink-100);
+  --color-digg-pink-50: var(--digg-pink-50);
+  --color-digg-pink-25: var(--digg-pink-25);
+  --color-digg-pink-10: var(--digg-pink-10);
+  /* Green */
+  --color-digg-green-100: var(--digg-green-100);
+  --color-digg-green-50: var(--digg-green-50);
+  --color-digg-green-25: var(--digg-green-25);
+  --color-digg-green-10: var(--digg-green-10);
+  /* Orange */
+  --color-digg-orange-100: var(--digg-orange-100);
+  --color-digg-orange-50: var(--digg-orange-50);
+  --color-digg-orange-25: var(--digg-orange-25);
+  --color-digg-orange-10: var(--digg-orange-10);
+  /* Brown */
+  --color-digg-brown-100: var(--digg-brown-100);
+  --color-digg-brown-50: var(--digg-brown-50);
+  --color-digg-brown-25: var(--digg-brown-25);
+  --color-digg-brown-10: var(--digg-brown-10);
+  /* Black */
+  --color-digg-black-100: var(--digg-black-100);
+  --color-digg-black-50: var(--digg-black-50);
+  --color-digg-black-10: var(--digg-black-10);
+  --color-digg-white: var(--digg-white);
+  /* Interaction & Status */
+  --color-digg-green-hover: var(--digg-green-hover);
+  --color-digg-black-hover: var(--digg-black-hover);
+  --color-digg-error: var(--digg-error);
 }
 
 :root {
@@ -128,7 +160,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   --chat-drawer-width: 400px;
 
-  /* DIGG COLORS */
+  /* Needs to be replaced with DIGG COLORS */
   --brown-100: rgb(240 239 238);
   --brown-200: rgb(226 223 223);
   --brown-400: rgb(182 175 173);
@@ -140,40 +172,37 @@
   --digg-highlight: rgb(214 217 211);
   --digg-text: rgb(43, 42, 41);
   --digg-background: #f3f3f3;
-}
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* DIGG DESIGN SYSTEM COLORS */
+  /* Pink */
+  --digg-pink-100: #cd7a6e;
+  --digg-pink-50: #e3a79c;
+  --digg-pink-25: #ebc0b8;
+  --digg-pink-10: #f7e4e1;
+  /* Green */
+  --digg-green-100: #5a6751;
+  --digg-green-50: #acb3a8;
+  --digg-green-25: #d6d9d3;
+  --digg-green-10: #eff0ee;
+  /* Orange */
+  --digg-orange-100: #d59151;
+  --digg-orange-50: #e9be95;
+  --digg-orange-25: #f4e0ce;
+  --digg-orange-10: #fbf3eb;
+  /* Brown */
+  --digg-brown-100: #695f59;
+  --digg-brown-50: #968f8b;
+  --digg-brown-25: #b4afac;
+  --digg-brown-10: #f0efee;
+  /* Black */
+  --digg-black-100: #2b2a29;
+  --digg-black-50: #949494;
+  --digg-black-10: #e8e8e8;
+  --digg-white: #ffffff;
+  /* Interaction & Status */
+  --digg-green-hover: #657c54;
+  --digg-black-hover: #5a5856;
+  --digg-error: #cd7a6e;
 }
 
 @layer base {

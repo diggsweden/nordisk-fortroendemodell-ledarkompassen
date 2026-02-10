@@ -4,18 +4,18 @@
 
 ## Quick Reference
 
-| Category | Details |
-|----------|---------|
-| **Stack** | Next.js 16, TypeScript, Tailwind, shadcn/ui |
-| **AI** | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice) |
-| **Forms** | Zod v4 + React Hook Form |
-| **Error Handling** | Effect library (server-side), React patterns + Server Actions (client) |
-| **i18n** | next-intl |
-| **Package Manager** | pnpm (preferred) |
-| **Testing** | Vitest + @testing-library/react (unit), Playwright (e2e) |
-| **Security** | Arcjet (bot protection), Upstash (rate limiting), `@t3-oss/env-nextjs` (env validation) |
-| **Caching** | Upsun hosted Redis-like (Valkey), Next.js ISR, LRU |
-| **Deploy** | Upsun (primary), Kubernetes (supported) |
+| Category            | Details                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
+| **AI**              | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice)                                       |
+| **Forms**           | Zod v4 + React Hook Form                                                                |
+| **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
+| **i18n**            | next-intl                                                                               |
+| **Package Manager** | pnpm (preferred)                                                                        |
+| **Testing**         | Vitest + @testing-library/react (unit), Playwright (e2e)                                |
+| **Security**        | Arcjet (bot protection), Upstash (rate limiting), `@t3-oss/env-nextjs` (env validation) |
+| **Caching**         | Upsun hosted Redis-like (Valkey), Next.js ISR, LRU                                      |
+| **Deploy**          | Upsun (primary), Kubernetes (supported)                                                 |
 
 ---
 
@@ -77,8 +77,8 @@ src/
 ```typescript
 type Form = {
   schema: ZodObject;
-  name: string;   // Human readable name for page metadata
-  id: string;     // Used for matching an incoming request
+  name: string; // Human readable name for page metadata
+  id: string; // Used for matching an incoming request
   aiConfiguration: AIConfiguration;
 };
 
@@ -89,18 +89,28 @@ type AIConfiguration = {
 
 // Attached to Zod fields via .register() for rendering configuration
 type FieldMeta = {
-  inputType: "text" | "email" | "password" | "tel" | "url" | "number" | "textarea"
-           | "select" | "radio" | "checkbox" | "checkbox-group";
-  labelKey: string;           // i18n translation key
-  descriptionKey?: string;    // Optional description key
-  placeholderKey?: string;    // Optional placeholder key
-  options?: SelectOption[];   // Required for select, radio, checkbox-group
-  dependencies?: string[];    // Field names this field depends on
+  inputType:
+    | "text"
+    | "email"
+    | "password"
+    | "tel"
+    | "url"
+    | "number"
+    | "textarea"
+    | "select"
+    | "radio"
+    | "checkbox"
+    | "checkbox-group";
+  labelKey: string; // i18n translation key
+  descriptionKey?: string; // Optional description key
+  placeholderKey?: string; // Optional placeholder key
+  options?: SelectOption[]; // Required for select, radio, checkbox-group
+  dependencies?: string[]; // Field names this field depends on
   condition?: FieldCondition; // Conditional visibility
-  aiHint?: string;            // Hint for AI assistant
+  aiHint?: string; // Hint for AI assistant
   // Layout options
-  gridColumn?: "full" | "half" | "start" | "end";  // Form grid positioning
-  sectionKey?: string;        // Section header translation key
+  gridColumn?: "full" | "half" | "start" | "end"; // Form grid positioning
+  sectionKey?: string; // Section header translation key
   optionsColumns?: 1 | 2 | 3; // Multi-column options (radio/checkbox-group)
 };
 
@@ -137,12 +147,12 @@ Structured output generation for form analysis reports.
 
 The system manages context at multiple levels:
 
-| Layer | Source | Updates |
-|-------|--------|---------|
-| Form Schema | Zod definition with `.meta()` | Static (per form type) |
-| Field State | React Hook Form values + AI state | Real-time |
-| Conversation | Chat history with AI | Per message |
-| Knowledge Base | ChromaDB RAG retrieval | Per query |
+| Layer          | Source                            | Updates                |
+| -------------- | --------------------------------- | ---------------------- |
+| Form Schema    | Zod definition with `.meta()`     | Static (per form type) |
+| Field State    | React Hook Form values + AI state | Real-time              |
+| Conversation   | Chat history with AI              | Per message            |
+| Knowledge Base | ChromaDB RAG retrieval            | Per query              |
 
 ---
 
@@ -161,15 +171,16 @@ The system manages context at multiple levels:
 - Bypass `useFieldState` hook for input components
 - Use `useState` in `FieldHandlersProvider` (must be ref-based)
 - Use comments like "SERVER-SIDE USE ONLY" to protect server modules — use `import "server-only"` instead (enforced at build time)
+- Add dark mode / `dark:` Tailwind classes — dark theme is intentionally removed until the design system provides dark mode colors
 
 ---
 
 ## Licensing
 
-| Status | Licenses |
-|--------|----------|
-| Allowed | MIT, Apache 2.0, BSD-3-Clause, ISC, Unlicense |
-| Exceptions | LGPL (linking only), GPL (dev-only tools) |
+| Status     | Licenses                                       |
+| ---------- | ---------------------------------------------- |
+| Allowed    | MIT, Apache 2.0, BSD-3-Clause, ISC, Unlicense  |
+| Exceptions | LGPL (linking only), GPL (dev-only tools)      |
 | Prohibited | GPL (runtime), AGPL, SSPL, Commons Clause, BSL |
 
 > Run `pnpm licenses list` before adding dependencies.
@@ -180,25 +191,25 @@ The system manages context at multiple levels:
 
 Detailed implementation patterns are in `.claude/skills/`:
 
-| Skill | When to Use |
-|-------|-------------|
-| `effect-patterns` | Server-side error handling, services, Effect library |
-| `deployment` | Docker, Upsun, caching, infrastructure |
-| `vercel-react-best-practices` | React/Next.js performance optimization |
-| `web-design-guidelines` | UI review, accessibility audits, design compliance |
+| Skill                         | When to Use                                          |
+| ----------------------------- | ---------------------------------------------------- |
+| `effect-patterns`             | Server-side error handling, services, Effect library |
+| `deployment`                  | Docker, Upsun, caching, infrastructure               |
+| `vercel-react-best-practices` | React/Next.js performance optimization               |
+| `web-design-guidelines`       | UI review, accessibility audits, design compliance   |
 
 ---
 
 ## Documentation
 
-| Document | Purpose |
-|----------|---------|
-| [docs/PRD.md](docs/PRD.md) | Product requirements |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technical architecture |
-| [docs/STACK.md](docs/STACK.md) | Tech stack details |
-| [docs/CONVENTIONS.md](docs/CONVENTIONS.md) | Code style guide |
-| [docs/API.md](docs/API.md) | API design & tools |
-| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | A11y requirements |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment requirements |
-| [docs/PRODUCTION.md](docs/PRODUCTION.md) | Production hardening guide |
-| [.cursor/rules/](.cursor/rules/) | AI agent coding conventions |
+| Document                                       | Purpose                     |
+| ---------------------------------------------- | --------------------------- |
+| [docs/PRD.md](docs/PRD.md)                     | Product requirements        |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | Technical architecture      |
+| [docs/STACK.md](docs/STACK.md)                 | Tech stack details          |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md)     | Code style guide            |
+| [docs/API.md](docs/API.md)                     | API design & tools          |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | A11y requirements           |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)       | Deployment requirements     |
+| [docs/PRODUCTION.md](docs/PRODUCTION.md)       | Production hardening guide  |
+| [.cursor/rules/](.cursor/rules/)               | AI agent coding conventions |
