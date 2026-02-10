@@ -4,28 +4,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-const TOPIC_KEYS = [
-  "transparency",
-  "guidance",
-  "developMore",
-  "otherTrustModel",
-] as const;
-
 const STAR_VALUES = [1, 2, 3, 4, 5] as const;
+
+const ANSWER_OPTIONS = ["yes", "no", "unsure"] as const;
 
 const feedbackSchema = z.object({
   rating: z.number().min(0).max(5),
   registerAnswer: z.enum(["yes", "no", "unsure", ""]),
-  selectedTopics: z.array(z.enum(TOPIC_KEYS)),
+  guidanceAnswer: z.enum(["yes", "no", "unsure", ""]),
+  developMoreAnswer: z.enum(["yes", "no", "unsure", ""]),
   comment: z.string(),
 });
 
@@ -42,19 +37,21 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const starGroupRef = useRef<HTMLFieldSetElement>(null);
 
-  const { handleSubmit, watch, setValue, control, register } =
-    useForm<FeedbackData>({
-      resolver: zodResolver(feedbackSchema),
-      defaultValues: {
-        rating: 0,
-        registerAnswer: "",
-        selectedTopics: [],
-        comment: "",
-      },
-    });
+  const { handleSubmit, watch, setValue, register } = useForm<FeedbackData>({
+    resolver: zodResolver(feedbackSchema),
+    defaultValues: {
+      rating: 0,
+      registerAnswer: "",
+      guidanceAnswer: "",
+      developMoreAnswer: "",
+      comment: "",
+    },
+  });
 
   const rating = watch("rating");
   const registerAnswer = watch("registerAnswer");
+  const guidanceAnswer = watch("guidanceAnswer");
+  const developMoreAnswer = watch("developMoreAnswer");
 
   function onSubmit(data: FeedbackData) {
     const paq = (window as unknown as { _paq?: unknown[][] })._paq;
@@ -72,9 +69,19 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
       paq.push(["trackEvent", "Feedback", "Register", data.registerAnswer]);
     }
 
-    // Track each selected topic
-    for (const topic of data.selectedTopics) {
-      paq.push(["trackEvent", "Feedback", "Topic", topic]);
+    // Track guidance question answer
+    if (data.guidanceAnswer) {
+      paq.push(["trackEvent", "Feedback", "Guidance", data.guidanceAnswer]);
+    }
+
+    // Track develop more question answer
+    if (data.developMoreAnswer) {
+      paq.push([
+        "trackEvent",
+        "Feedback",
+        "DevelopMore",
+        data.developMoreAnswer,
+      ]);
     }
 
     // Track free-text comment content
@@ -186,40 +193,65 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
           </div>
         </fieldset>
 
-        {/* Checkbox topics */}
+        {/* Guidance question — Yes / No / Unsure */}
         <fieldset>
           <legend className="mb-2 text-md font-medium text-brown-800">
-            {t("topics.label")}
+            {t("guidance.label")}
           </legend>
-          <div className="space-y-3">
-            <Controller
-              control={control}
-              name="selectedTopics"
-              render={({ field }) => (
-                <>
-                  {TOPIC_KEYS.map((topic) => (
-                    <div key={topic} className="flex items-center gap-3">
-                      <Checkbox
-                        id={`topic-${topic}`}
-                        checked={field.value.includes(topic)}
-                        onCheckedChange={(checked) => {
-                          const next = checked
-                            ? [...field.value, topic]
-                            : field.value.filter((t) => t !== topic);
-                          field.onChange(next);
-                        }}
-                      />
-                      <Label
-                        htmlFor={`topic-${topic}`}
-                        className="cursor-pointer"
-                      >
-                        {t(`topics.options.${topic}`)}
-                      </Label>
-                    </div>
-                  ))}
-                </>
-              )}
-            />
+          <div className="flex flex-wrap gap-4">
+            {ANSWER_OPTIONS.map((option) => (
+              <label
+                key={option}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-sm transition-colors",
+                  "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
+                  guidanceAnswer === option
+                    ? "border-brown-600 bg-brown-600 text-white"
+                    : "border-gray-200 text-gray-600 hover:border-gray-400",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="guidanceAnswer"
+                  value={option}
+                  checked={guidanceAnswer === option}
+                  onChange={() => setValue("guidanceAnswer", option)}
+                  className="sr-only"
+                />
+                {t(`guidance.options.${option}`)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {/* Develop more question — Yes / No / Unsure */}
+        <fieldset>
+          <legend className="mb-2 text-md font-medium text-brown-800">
+            {t("developMore.label")}
+          </legend>
+          <div className="flex flex-wrap gap-4">
+            {ANSWER_OPTIONS.map((option) => (
+              <label
+                key={option}
+                className={cn(
+                  "flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-sm transition-colors",
+                  "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
+                  developMoreAnswer === option
+                    ? "border-brown-600 bg-brown-600 text-white"
+                    : "border-gray-200 text-gray-600 hover:border-gray-400",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="developMoreAnswer"
+                  value={option}
+                  checked={developMoreAnswer === option}
+                  onChange={() => setValue("developMoreAnswer", option)}
+                  className="sr-only"
+                />
+                {t(`developMore.options.${option}`)}
+              </label>
+            ))}
           </div>
         </fieldset>
 

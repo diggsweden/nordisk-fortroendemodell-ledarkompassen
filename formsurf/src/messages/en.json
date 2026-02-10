@@ -268,7 +268,7 @@
     },
     "feedbackForm": {
       "title": "Your feedback",
-      "description": "Help us improve by sharing your thoughts on the analysis.",
+      "description": "For continued development, we would appreciate your answers to the following questions",
       "openButton": "Give us your feedback",
       "stickyTab": "Feedback",
       "rating": {
@@ -277,24 +277,31 @@
         "valueLabel": "{value} of 5"
       },
       "registerQuestion": {
-        "label": "Do you think a register for public AI systems could be beneficial for increasing trust?",
+        "label": "Do you think a register for public sector AI systems would be beneficial?",
         "options": {
           "yes": "Yes",
           "no": "No",
           "unsure": "Unsure"
         }
       },
-      "topics": {
-        "label": "Which topics would you like to comment on?",
+      "guidance": {
+        "label": "Is the analysis sufficiently guiding?",
         "options": {
-          "transparency": "Transparency and clear accountability",
-          "guidance": "Is the analysis sufficiently guiding?",
-          "developMore": "Do you think the analysis should be further developed?",
-          "otherTrustModel": "Other views on the trust model"
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "developMore": {
+        "label": "Do you think the analysis should be further developed?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
         }
       },
       "comment": {
-        "label": "Additional comments",
+        "label": "Other views on the trust model",
         "placeholder": "Write your feedback here...",
         "privacyNote": "Please do not include any personal data in your feedback."
       },

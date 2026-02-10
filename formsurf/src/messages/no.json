@@ -268,7 +268,7 @@
     },
     "feedbackForm": {
       "title": "Din tilbakemelding",
-      "description": "Hjelp oss å bli bedre ved å dele dine tanker om analysen.",
+      "description": "For videre utvikling ser vi gjerne deres svar på følgende spørsmål",
       "openButton": "Gi oss din tilbakemelding",
       "stickyTab": "Tilbakemelding",
       "rating": {
@@ -277,24 +277,31 @@
         "valueLabel": "{value} av 5"
       },
       "registerQuestion": {
-        "label": "Mener dere at et register for offentlige AI-systemer kan være nyttig for å øke tilliten?",
+        "label": "Mener dere at et register for offentlig sektors AI-systemer ville være bra?",
         "options": {
           "yes": "Ja",
           "no": "Nei",
           "unsure": "Usikker"
         }
       },
-      "topics": {
-        "label": "Hvilke emner ønsker dere å kommentere?",
+      "guidance": {
+        "label": "Er analysen tilstrekkelig veiledende?",
         "options": {
-          "transparency": "Åpenhet og tydelig ansvar",
-          "guidance": "Er analysen tilstrekkelig veiledende?",
-          "developMore": "Mener dere at analysen bør utvikles mer?",
-          "otherTrustModel": "Andre synspunkter på tillitsmodellen"
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "developMore": {
+        "label": "Mener dere at analysen bør utvikles mer?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
         }
       },
       "comment": {
-        "label": "Ytterligere kommentarer",
+        "label": "Andre synspunkter på tillitsmodellen",
         "placeholder": "Skriv din tilbakemelding her...",
         "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
       },

@@ -268,7 +268,7 @@
     },
     "feedbackForm": {
       "title": "Palautteesi",
-      "description": "Auta meitä parantamaan jakamalla ajatuksesi analyysista.",
+      "description": "Jatkokehitystä varten arvostaisimme vastauksianne seuraaviin kysymyksiin",
       "openButton": "Anna meille palautetta",
       "stickyTab": "Palaute",
       "rating": {
@@ -277,24 +277,31 @@
         "valueLabel": "{value} / 5"
       },
       "registerQuestion": {
-        "label": "Katsotteko, että julkisten tekoälyjärjestelmien rekisteri voisi olla hyödyllinen luottamuksen lisäämiseksi?",
+        "label": "Katsotteko, että julkisen sektorin tekoälyjärjestelmien rekisteri olisi hyödyllinen?",
         "options": {
           "yes": "Kyllä",
           "no": "Ei",
           "unsure": "Epävarma"
         }
       },
-      "topics": {
-        "label": "Mitä aiheita haluatte kommentoida?",
+      "guidance": {
+        "label": "Onko analyysi riittävän ohjaava?",
         "options": {
-          "transparency": "Läpinäkyvyys ja selkeä vastuullisuus",
-          "guidance": "Onko analyysi riittävän ohjaava?",
-          "developMore": "Katsotteko, että analyysia tulisi kehittää lisää?",
-          "otherTrustModel": "Muita näkemyksiä luottamusmallista"
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "developMore": {
+        "label": "Katsotteko, että analyysia tulisi kehittää lisää?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
         }
       },
       "comment": {
-        "label": "Lisäkommentit",
+        "label": "Muita näkemyksiä luottamusmallista",
         "placeholder": "Kirjoita palautteesi tähän...",
         "privacyNote": "Älä sisällytä henkilötietoja palautteeseesi."
       },

@@ -268,7 +268,7 @@
     },
     "feedbackForm": {
       "title": "Din feedback",
-      "description": "Hjälp oss att förbättra genom att dela dina tankar om analysen.",
+      "description": "För fortsatt utveckling ser vi gärna era svar på följande frågor",
       "openButton": "Ge oss din feedback",
       "stickyTab": "Feedback",
       "rating": {
@@ -277,24 +277,31 @@
         "valueLabel": "{value} av 5"
       },
       "registerQuestion": {
-        "label": "Anser ni att ett register för offentliga AI-system kan vara bra för att öka förtroendet?",
+        "label": "Anser ni att ett register för offentlig sektors AI-system skulle vara bra?",
         "options": {
           "yes": "Ja",
           "no": "Nej",
           "unsure": "Osäker"
         }
       },
-      "topics": {
-        "label": "Vilka ämnen vill ni kommentera?",
+      "guidance": {
+        "label": "Är analysen tillräckligt vägledande?",
         "options": {
-          "transparency": "Transparens och tydligt ansvar",
-          "guidance": "Är analysen tillräckligt vägledande?",
-          "developMore": "Anser ni att analysen bör utvecklas mer?",
-          "otherTrustModel": "Övriga synpunkter på förtroendemodellen"
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "developMore": {
+        "label": "Anser ni att analysen bör utvecklas mer?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
         }
       },
       "comment": {
-        "label": "Övriga kommentarer",
+        "label": "Övriga synpunkter på förtroendemodellen",
         "placeholder": "Skriv din feedback här...",
         "privacyNote": "Vänligen ange inga personuppgifter i din feedback."
       },

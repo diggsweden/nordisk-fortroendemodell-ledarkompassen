@@ -268,7 +268,7 @@
     },
     "feedbackForm": {
       "title": "Endurgjöf þín",
-      "description": "Hjálpaðu okkur að bæta okkur með því að deila hugsunum þínum um greininguna.",
+      "description": "Til áframhaldandi þróunar þætti okkur vænt um svör ykkar við eftirfarandi spurningum",
       "openButton": "Gefðu okkur endurgjöf",
       "stickyTab": "Endurgjöf",
       "rating": {
@@ -277,24 +277,31 @@
         "valueLabel": "{value} af 5"
       },
       "registerQuestion": {
-        "label": "Teljið þið að skrá yfir opinber gervigreindakerfi gæti verið gagnleg til að auka traust?",
+        "label": "Teljið þið að skrá yfir gervigreindakerfi hins opinbera væri gott?",
         "options": {
           "yes": "Já",
           "no": "Nei",
           "unsure": "Óviss"
         }
       },
-      "topics": {
-        "label": "Hvaða efni viljið þið tjá ykkur um?",
+      "guidance": {
+        "label": "Er greiningin nægilega leiðbeinandi?",
         "options": {
-          "transparency": "Gagnsæi og skýr ábyrgð",
-          "guidance": "Er greiningin nægilega leiðbeinandi?",
-          "developMore": "Teljið þið að greininguna ætti að þróa frekar?",
-          "otherTrustModel": "Aðrar athugasemdir um traustslíkanið"
+          "yes": "Já",
+          "no": "Nei",
+          "unsure": "Óviss"
+        }
+      },
+      "developMore": {
+        "label": "Teljið þið að greininguna ætti að þróa frekar?",
+        "options": {
+          "yes": "Já",
+          "no": "Nei",
+          "unsure": "Óviss"
         }
       },
       "comment": {
-        "label": "Viðbótarathugasemdir",
+        "label": "Aðrar athugasemdir um traustslíkanið",
         "placeholder": "Skrifaðu endurgjöf þína hér...",
         "privacyNote": "Vinsamlegast ekki setja persónuupplýsingar í endurgjöf þína."
       },
