@@ -52,14 +52,13 @@ vi.mock("@/lib/effect/runtime", async () => {
 
   const testLayer = Layer.succeed(
     FileStorageService,
-    mockService as unknown as typeof FileStorageService.Type,
+    mockService as unknown as InstanceType<typeof FileStorageService>,
   );
 
   return {
     appRuntime: {
-      runPromise: (
-        effect: Effect.Effect<unknown, never, typeof FileStorageService>,
-      ) => Effect.runPromise(effect.pipe(Effect.provide(testLayer))),
+      runPromise: <A>(effect: Effect.Effect<A>) =>
+        Effect.runPromise(effect.pipe(Effect.provide(testLayer))),
     },
   };
 });
@@ -81,7 +80,7 @@ function createUploadRequest(
   filename: string,
   id = VALID_UUID,
 ): Request {
-  const file = new File([content], filename);
+  const file = new File([content as BlobPart], filename);
   const formData = new FormData();
   formData.append("file", file);
   formData.append("id", id);
