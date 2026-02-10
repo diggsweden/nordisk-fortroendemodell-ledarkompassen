@@ -47,6 +47,7 @@ const makeValkeyClient = Effect.gen(function* () {
       GlideClient.createClient({
         addresses: [{ host, port }],
         credentials,
+        requestTimeout: 10_000, // 10 seconds - we're storing big boy payloads.
       }),
     catch: (cause) =>
       new StorageError({
