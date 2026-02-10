@@ -231,7 +231,8 @@
   "results": {
     "title": "Analyysiraportti",
     "generated": "Luotu:",
-    "expires": "Tämä raportti vanhenee:"
+    "expires": "Tämä raportti vanhenee:",
+    "pdfFilename": "ai-vaatimustenmukaisuusraportti"
   },
   "report": {
     "reportTitle": "Tekoälyn vaatimustenmukaisuuden analyysiraportti",
@@ -314,6 +315,11 @@
       "references": "Lähteet",
       "viewSource": "Näytä lähde",
       "document": "Asiakirja"
+    },
+    "pdf": {
+      "download": "Lataa PDF",
+      "generating": "Luodaan PDF...",
+      "error": "PDF:n luominen epäonnistui"
     }
   }
 }

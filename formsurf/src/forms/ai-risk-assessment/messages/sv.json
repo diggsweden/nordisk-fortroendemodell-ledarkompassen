@@ -231,7 +231,8 @@
   "results": {
     "title": "Analysrapport",
     "generated": "Genererad:",
-    "expires": "Denna rapport förfaller:"
+    "expires": "Denna rapport förfaller:",
+    "pdfFilename": "ai-efterlevnadsrapport"
   },
   "report": {
     "reportTitle": "AI-efterlevnadsanalysrapport",
@@ -314,6 +315,11 @@
       "references": "Referenser",
       "viewSource": "Visa källa",
       "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Ladda ner PDF",
+      "generating": "Genererar PDF...",
+      "error": "Kunde inte generera PDF"
     }
   }
 }

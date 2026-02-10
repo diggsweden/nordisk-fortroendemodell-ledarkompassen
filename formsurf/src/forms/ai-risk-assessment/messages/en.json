@@ -231,7 +231,8 @@
   "results": {
     "title": "Analysis Report",
     "generated": "Generated:",
-    "expires": "This report expires:"
+    "expires": "This report expires:",
+    "pdfFilename": "ai-compliance-report"
   },
   "report": {
     "reportTitle": "AI Compliance Analysis Report",
@@ -314,6 +315,11 @@
       "references": "References",
       "viewSource": "View source",
       "document": "Document"
+    },
+    "pdf": {
+      "download": "Download PDF",
+      "generating": "Generating PDF...",
+      "error": "Failed to generate PDF"
     }
   }
 }

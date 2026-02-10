@@ -231,7 +231,8 @@
   "results": {
     "title": "Analyserapport",
     "generated": "Generert:",
-    "expires": "Denne rapporten utløper:"
+    "expires": "Denne rapporten utløper:",
+    "pdfFilename": "ai-samsvarsrapport"
   },
   "report": {
     "reportTitle": "AI-samsvarsanalyserapport",
@@ -314,6 +315,11 @@
       "references": "Referanser",
       "viewSource": "Vis kilde",
       "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Last ned PDF",
+      "generating": "Genererer PDF...",
+      "error": "Kunne ikke generere PDF"
     }
   }
 }
