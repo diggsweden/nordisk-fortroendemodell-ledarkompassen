@@ -317,9 +317,9 @@
       "document": "Skjal"
     },
     "pdf": {
-      "download": "Hlaða niður PDF",
-      "generating": "Býr til PDF...",
-      "error": "Ekki tókst að búa til PDF"
+      "download": "Hlaða niður skýrslu",
+      "generating": "Býr til skýrslu...",
+      "error": "Ekki tókst að búa til skýrslu"
     }
   }
 }

@@ -18,7 +18,7 @@ type Props = {
 };
 
 export function DownloadPdfButton({ uuid, locale }: Props) {
-  const t = useTranslations("report.pdf");
+  const t = useTranslations("report");
   const resultsT = useTranslations("results");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -72,16 +72,18 @@ export function DownloadPdfButton({ uuid, locale }: Props) {
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            {t("generating")}
+            {t("pdf.generating")}
           </>
         ) : (
           <>
             <Download className="h-4 w-4" />
-            {t("download")}
+            {t("pdf.download")}
           </>
         )}
       </Button>
-      {error && <p className="text-sm text-digg-error mt-1">{t("error")}</p>}
+      {error && (
+        <p className="text-sm text-digg-error mt-1">{t("pdf.error")}</p>
+      )}
     </div>
   );
 }

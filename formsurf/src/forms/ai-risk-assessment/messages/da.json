@@ -317,9 +317,9 @@
       "document": "Dokument"
     },
     "pdf": {
-      "download": "Download PDF",
-      "generating": "Genererer PDF...",
-      "error": "Kunne ikke generere PDF"
+      "download": "Download rapport",
+      "generating": "Genererer rapport...",
+      "error": "Kunne ikke generere rapport"
     }
   }
 }

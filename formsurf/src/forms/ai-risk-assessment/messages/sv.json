@@ -317,9 +317,9 @@
       "document": "Dokument"
     },
     "pdf": {
-      "download": "Ladda ner PDF",
-      "generating": "Genererar PDF...",
-      "error": "Kunde inte generera PDF"
+      "download": "Ladda ner rapport",
+      "generating": "Genererar rapport...",
+      "error": "Kunde inte generera rapport"
     }
   }
 }

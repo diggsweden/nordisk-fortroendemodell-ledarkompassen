@@ -317,9 +317,9 @@
       "document": "Asiakirja"
     },
     "pdf": {
-      "download": "Lataa PDF",
-      "generating": "Luodaan PDF...",
-      "error": "PDF:n luominen epäonnistui"
+      "download": "Lataa raportti",
+      "generating": "Luodaan raporttia...",
+      "error": "Raportin luominen epäonnistui"
     }
   }
 }
