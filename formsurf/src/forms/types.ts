@@ -85,6 +85,7 @@ export type AnalysisConfigurationBase = {
     report: any;
     locale?: string;
     sources: SourceDocument[];
+    createdAt: string;
   }>;
   /**
    * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
@@ -129,8 +130,9 @@ export type AnalysisConfiguration<TReport> = {
   reportSchema: z.ZodType<TReport>;
   ReportComponent: React.ComponentType<{
     report: TReport;
-    locale?: string;
+    locale: string;
     sources: SourceDocument[];
+    createdAt: string;
   }>;
   model?: string;
   temperature?: number;

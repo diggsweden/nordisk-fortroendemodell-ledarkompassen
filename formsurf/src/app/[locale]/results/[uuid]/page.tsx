@@ -117,6 +117,7 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
           report={result.report}
           sources={result.sources}
           locale={locale}
+          createdAt={result.createdAt}
         />
       </NextIntlClientProvider>
 

@@ -9,6 +9,7 @@
  */
 
 import { ExternalLink, FileText } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
   Accordion,
@@ -41,7 +42,8 @@ import type {
 type Props = {
   report: AnalysisReport;
   sources: SourceDocument[];
-  locale?: string;
+  locale: string;
+  createdAt: string;
 };
 
 // =============================================================================
@@ -223,6 +225,28 @@ function SectionFootnotes({
   );
 }
 
+function DateDisplay({ date, locale }: { date: Date; locale: string }) {
+  return (
+    <time dateTime={date.toISOString()} className="whitespace-nowrap">
+      {date.toLocaleDateString(locale, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })}
+    </time>
+  );
+}
+
+const DynamicDateDisplay = dynamic(
+  () => Promise.resolve({ default: DateDisplay }),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-5 w-32 bg-digg-brown-25 rounded animate-pulse mb-2" />
+    ),
+  },
+);
+
 // =============================================================================
 // Report Header
 // =============================================================================
@@ -230,13 +254,15 @@ function SectionFootnotes({
 function ReportHeader({
   metadata,
   locale,
+  createdAt,
 }: {
   metadata: AnalysisReport["metadata"];
-  locale?: string;
+  locale: string;
+  createdAt: string;
 }) {
   const t = useTranslations("report");
-  const date = new Date(metadata.analysisDate);
 
+  const date = new Date(createdAt);
   return (
     <header className="mb-10">
       <div className="flex items-start justify-between">
@@ -250,13 +276,7 @@ function ReportHeader({
           <div className="text-digg-brown-100">{metadata.organizationName}</div>
         </div>
         <div className="text-right text-sm text-digg-brown-50">
-          <div>
-            {date.toLocaleDateString(locale, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })}
-          </div>
+          <DynamicDateDisplay date={date} locale={locale} />
           <div className="text-xs mt-1">v{metadata.analysisVersion}</div>
         </div>
       </div>
@@ -933,10 +953,19 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
 // Main Report Component
 // =============================================================================
 
-export function AIRiskAssessmentReport({ report, sources, locale }: Props) {
+export function AIRiskAssessmentReport({
+  report,
+  sources,
+  locale,
+  createdAt,
+}: Props) {
   return (
     <article className="max-w-none prose-brown">
-      <ReportHeader metadata={report.metadata} locale={locale} />
+      <ReportHeader
+        metadata={report.metadata}
+        locale={locale}
+        createdAt={createdAt}
+      />
       <ExecutiveSummary data={report.executiveSummary} sources={sources} />
       <RegulatorySection data={report.regulatoryAlignment} />
       <ComplianceAreasSection
