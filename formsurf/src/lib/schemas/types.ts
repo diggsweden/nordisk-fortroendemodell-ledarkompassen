@@ -65,6 +65,8 @@ type BaseFieldMeta = {
 export type SelectOption = {
   value: string;
   labelKey: string;
+  /** When true, selecting this option clears all others (e.g., "Not applicable") */
+  exclusive?: boolean;
 };
 
 type TextInputMeta = BaseFieldMeta & {
@@ -126,6 +128,8 @@ export type InputType = FieldMeta["inputType"];
 export type ResolvedSelectOption = {
   value: string;
   label: string;
+  /** When true, selecting this option clears all others (e.g., "Not applicable") */
+  exclusive?: boolean;
 };
 
 /**
