@@ -34,7 +34,6 @@ export const agentTrackToggleVariants = cva(["size-9"], {
         "data-[state=off]:focus:text-destructive",
         "data-[state=off]:focus-visible:border-destructive data-[state=off]:focus-visible:ring-destructive/30",
         "data-[state=on]:hover:bg-foreground/10 data-[state=on]:hover:border-foreground/12",
-        "dark:data-[state=on]:hover:bg-foreground/10",
       ],
     },
   },

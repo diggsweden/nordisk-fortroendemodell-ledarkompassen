@@ -1062,7 +1062,7 @@ export const PromptInputSubmit = ({
   return (
     <InputGroupButton
       aria-label={isGenerating ? t("stop") : t("submit")}
-      className={cn(className)}
+      className={cn(className, "rounded-md")}
       onClick={handleClick}
       size={size}
       type={isGenerating && onStop ? "button" : "submit"}

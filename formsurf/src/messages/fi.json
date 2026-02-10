@@ -8,7 +8,15 @@
     "close": "Sulje",
     "loading": "Ladataan…",
     "yes": "Kyllä",
-    "no": "Ei"
+    "no": "Ei",
+    "errors": {
+      "ANALYSIS_ERROR": "Jokin meni pieleen analyysia luotaessa. Yritä uudelleen.",
+      "VALIDATION_ERROR": "Lähetyksesi vahvistuksessa ilmeni ongelma. Tarkista tietosi.",
+      "GUARDRAIL_ERROR": "Lähetystäsi ei voitu käsitellä. Tarkista tietosi.",
+      "STORAGE_ERROR": "Tuloksiasi ei voitu tallentaa. Yritä uudelleen.",
+      "NOT_FOUND_ERROR": "Pyydettyä resurssia ei löytynyt.",
+      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen."
+    }
   },
   "suggestion": {
     "aiSuggests": "Tekoäly ehdottaa:",

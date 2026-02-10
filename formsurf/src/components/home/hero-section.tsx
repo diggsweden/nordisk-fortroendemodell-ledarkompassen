@@ -19,7 +19,7 @@ export function HeroSection() {
 
   return (
     <>
-      <div className="flex lg:flex-row flex-col items-end justify-between gap-4 px-10 py-10 w-full min-h-[40vh]">
+      <div className="flex lg:flex-row flex-col items-end justify-between gap-4 px-10 py-10 w-full">
         <div className="lg:w-[50%] w-full">
           <Badge variant="outline" className="bg-digg-green text-white mb-2">
             {t("badge")}

@@ -46,16 +46,16 @@ async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
 function ResultsSkeleton() {
   return (
     <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
-        <div className="h-8 w-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse mb-2" />
+      <div className="mb-8 pb-4 border-b border-digg-brown-25">
+        <div className="h-8 w-48 bg-digg-brown-25 rounded animate-pulse mb-2" />
         <div className="space-y-1">
-          <div className="h-4 w-64 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-          <div className="h-4 w-56 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+          <div className="h-4 w-64 bg-digg-brown-25 rounded animate-pulse" />
+          <div className="h-4 w-56 bg-digg-brown-25 rounded animate-pulse" />
         </div>
       </div>
       <div className="space-y-4">
-        <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
-        <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+        <div className="h-32 bg-digg-brown-25 rounded animate-pulse" />
+        <div className="h-48 bg-digg-brown-25 rounded animate-pulse" />
       </div>
     </main>
   );
@@ -99,11 +99,11 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
   return (
     <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
       {/* Report Header */}
-      <div className="mb-8 pb-4 border-b border-gray-200 dark:border-gray-700">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="mb-8 pb-4 border-b border-digg-brown-25">
+        <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
           {t("title")}
         </h1>
-        <div className="text-sm text-gray-500 dark:text-gray-400 space-y-1">
+        <div className="text-sm text-digg-brown-50 space-y-1">
           <p>
             {t("generated")}{" "}
             {createdAt.toLocaleDateString(locale, {
@@ -114,7 +114,7 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
               minute: "2-digit",
             })}
           </p>
-          <p className="text-amber-600 dark:text-amber-400">
+          <p className="text-digg-orange-100">
             {t("expires")}{" "}
             {expiresAt.toLocaleDateString(locale, {
               year: "numeric",

@@ -132,12 +132,12 @@ export function SuggestionUI({
       id={id}
       role="alert"
       aria-live="polite"
-      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3 dark:border-brown-800 dark:bg-brown-900/20"
+      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3"
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <svg
-            className="mt-0.5 h-4 w-4 shrink-0 text-brown-600 dark:text-brown-400"
+            className="mt-0.5 h-4 w-4 shrink-0 text-brown-600"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth={1.5}
@@ -151,12 +151,12 @@ export function SuggestionUI({
             />
           </svg>
           <div className="flex-1 space-y-1">
-            <p className="text-sm font-medium text-brown-800 dark:text-brown-200 pb-2 break-all">
+            <p className="text-sm font-medium text-brown-800 pb-2 break-all">
               {t("aiSuggests")}{" "}
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
             {suggestion.reasoning && (
-              <p className="text-sm text-brown-700 dark:text-brown-300 pb-1">
+              <p className="text-sm text-brown-700 pb-1">
                 {suggestion.reasoning}
               </p>
             )}
@@ -168,7 +168,7 @@ export function SuggestionUI({
             ref={acceptButtonRef}
             type="button"
             onClick={onAccept}
-            className="flex-1 rounded-md bg-digg-green px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-digg-green/90 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2 dark:bg-digg-green dark:hover:bg-digg-green/90"
+            className="flex-1 rounded-md bg-digg-green px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-digg-green/90 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"
             aria-label={t("acceptAriaLabel")}
           >
             {t("accept")}
@@ -179,7 +179,7 @@ export function SuggestionUI({
           <button
             type="button"
             onClick={onReject}
-            className="flex-1 rounded-md border border-brown-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-700 transition-colors hover:bg-brown-100 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2 dark:border-brown-700 dark:bg-transparent dark:text-brown-300 dark:hover:bg-brown-900/30"
+            className="flex-1 rounded-md border border-brown-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-700 transition-colors hover:bg-brown-100 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2"
             aria-label={t("rejectAriaLabel")}
           >
             {t("reject")}

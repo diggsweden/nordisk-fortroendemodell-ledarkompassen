@@ -8,7 +8,15 @@
     "close": "Stäng",
     "loading": "Laddar…",
     "yes": "Ja",
-    "no": "Nej"
+    "no": "Nej",
+    "errors": {
+      "ANALYSIS_ERROR": "Något gick fel vid genereringen av analysen. Vänligen försök igen.",
+      "VALIDATION_ERROR": "Det uppstod ett problem vid validering av din inskickning. Kontrollera dina uppgifter.",
+      "GUARDRAIL_ERROR": "Din inskickning kunde inte behandlas. Vänligen granska dina uppgifter.",
+      "STORAGE_ERROR": "Vi kunde inte spara dina resultat. Vänligen försök igen.",
+      "NOT_FOUND_ERROR": "Den begärda resursen hittades inte.",
+      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen."
+    }
   },
   "suggestion": {
     "aiSuggests": "AI föreslår:",

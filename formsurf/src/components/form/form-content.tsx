@@ -40,9 +40,29 @@ function getGridClass(gridColumn?: GridColumn): string {
   }
 }
 
+/**
+ * Known error codes returned by server actions.
+ * Each code maps to a translation key under common.errors.
+ */
+const ERROR_CODES = new Set([
+  "ANALYSIS_ERROR",
+  "VALIDATION_ERROR",
+  "GUARDRAIL_ERROR",
+  "STORAGE_ERROR",
+  "NOT_FOUND_ERROR",
+]);
+
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const tCommon = useTranslations("common");
+
+  // Resolve analysisError code to a translated user-friendly message.
+  // Falls back to UNKNOWN_ERROR for any unrecognised code.
+  const errorMessage = state.analysisError
+    ? tCommon(
+        `errors.${ERROR_CODES.has(state.analysisError) ? state.analysisError : "UNKNOWN_ERROR"}`,
+      )
+    : state.message;
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
@@ -63,7 +83,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
         <React.Fragment key={config.id}>
           {/* Render section header if field starts a new section */}
           {config.section && (
-            <h2 className="md:col-span-2 text-xl font-medium text-brown-800 dark:text-zinc-100 mt-4 pb-2 border-b border-brown-400 dark:border-zinc-700">
+            <h2 className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400">
               {config.section}
             </h2>
           )}
@@ -78,11 +98,11 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
           role="alert"
           className={`md:col-span-2 rounded-md p-4 text-sm ${
             state.success
-              ? "bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-400"
-              : "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-400"
+              ? "bg-green-50 text-green-800"
+              : "bg-red-50 text-red-800"
           }`}
         >
-          {state.analysisError ?? state.message}
+          {errorMessage}
         </div>
       )}
 

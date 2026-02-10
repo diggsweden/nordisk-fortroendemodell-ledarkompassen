@@ -114,7 +114,7 @@ export default async function FormPage({ params }: Props) {
                   {formTitle}
                 </h1>
                 {formDescription && (
-                  <p className="mt-2 text-lg text-brown-700 dark:text-zinc-400">
+                  <p className="mt-2 text-lg text-brown-700">
                     {formDescription}
                   </p>
                 )}

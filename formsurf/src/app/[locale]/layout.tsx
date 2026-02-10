@@ -97,7 +97,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         )}
       </head>
       <body
-        className={`${ubuntu.variable} antialiased bg-background dark:bg-black min-h-screen flex flex-col`}
+        className={`${ubuntu.variable} antialiased bg-background min-h-screen flex flex-col`}
       >
         <NextIntlClientProvider messages={messages}>
           <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-4 py-5 md:px-10">

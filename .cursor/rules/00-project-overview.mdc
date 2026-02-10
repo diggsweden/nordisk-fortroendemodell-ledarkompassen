@@ -11,6 +11,7 @@ alwaysApply: true
 ## Project Identity
 
 An application for building AI-assisted forms with:
+
 - Real-time guidance and suggestions
 - AI → UI interactivity (field highlighting, auto-fill suggestions)
 - Voice interactions via LiveKit
@@ -19,14 +20,14 @@ An application for building AI-assisted forms with:
 
 ## Stack Overview
 
-| Category | Technology |
-|----------|------------|
-| Frontend | Next.js 16, TypeScript, Tailwind, shadcn/ui |
-| AI | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice) |
-| Forms | Zod v4 + React Hook Form |
-| Error Handling | Effect library |
-| i18n | next-intl |
-| Package Manager | pnpm |
+| Category        | Technology                                        |
+| --------------- | ------------------------------------------------- |
+| Frontend        | Next.js 16, TypeScript, Tailwind, shadcn/ui       |
+| AI              | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice) |
+| Forms           | Zod v4 + React Hook Form                          |
+| Error Handling  | Effect library                                    |
+| i18n            | next-intl                                         |
+| Package Manager | pnpm                                              |
 
 ## Architecture Layers
 
@@ -38,13 +39,13 @@ AI Layer        → Vercel AI SDK v6 → LLM Provider → ChromaDB (RAG)
 
 ## Key Directories
 
-| Directory | Purpose |
-|-----------|---------|
-| `src/app/api/chat/` | AI chat endpoint (route.ts, tools.ts, prompt.ts) |
-| `src/components/inputs/` | AI-interactable form inputs |
-| `src/lib/schemas/` | Zod v4 form schemas with AI metadata |
-| `src/lib/ai/` | Guardrails, cost control |
-| `src/lib/effect/` | Effect error handling utilities |
+| Directory                | Purpose                                          |
+| ------------------------ | ------------------------------------------------ |
+| `src/app/api/chat/`      | AI chat endpoint (route.ts, tools.ts, prompt.ts) |
+| `src/components/inputs/` | AI-interactable form inputs                      |
+| `src/lib/schemas/`       | Zod v4 form schemas with AI metadata             |
+| `src/lib/ai/`            | Guardrails, cost control                         |
+| `src/lib/effect/`        | Effect error handling utilities                  |
 
 ## When to Apply
 
@@ -62,3 +63,4 @@ Always — this provides global context for all files.
 - Skip reading CLAUDE.md before making changes
 - Create architecture that bypasses the defined layers
 - Use npm or yarn instead of pnpm
+- Add dark mode or `dark:` Tailwind classes — dark theme is removed until the design system provides dark mode colors

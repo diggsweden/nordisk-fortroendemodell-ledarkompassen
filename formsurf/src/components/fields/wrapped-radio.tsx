@@ -62,7 +62,7 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
                 value={option.value}
                 {...register(config.id)}
                 required={config.required}
-                className="h-4 w-4 border-zinc-300 text-brown-800 focus:ring-zinc-900 dark:border-zinc-600 dark:text-zinc-100 dark:focus:ring-zinc-100"
+                className="h-4 w-4 border-zinc-300 text-brown-800 focus:ring-zinc-900"
               />
               <Label htmlFor={optionId} className="cursor-pointer font-normal">
                 {option.label}

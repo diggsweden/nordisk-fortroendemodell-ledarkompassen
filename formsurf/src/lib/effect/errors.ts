@@ -31,6 +31,7 @@ export class AIError extends Data.TaggedError("AIError")<{
   readonly cause: unknown;
   readonly message: string;
   readonly provider?: string;
+  readonly retryable?: boolean;
 }> {}
 
 export class RateLimitError extends Data.TaggedError("RateLimitError")<{
