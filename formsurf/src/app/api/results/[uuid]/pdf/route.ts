@@ -64,7 +64,7 @@ export async function GET(
   );
 
   // Return PDF response with download headers
-  return new NextResponse(buffer, {
+  return new NextResponse(new Uint8Array(buffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

@@ -37,7 +37,7 @@ type Props = {
 // Primitives
 // =============================================================================
 
-function Footer({ t }: { t: (key: string) => string }) {
+function Footer() {
   return (
     <View style={styles.footer} fixed>
       <Text>Nordisk förtroendemodell — dataportal.se</Text>
@@ -82,14 +82,6 @@ function LabeledField({ label, value }: { label: string; value: string }) {
       <Text style={styles.value}>{value}</Text>
     </View>
   );
-}
-
-function CitationMarkers({ citations }: { citations: Citation[] | undefined }) {
-  if (!citations || citations.length === 0) return null;
-  const allIndexes = citations.flatMap((c) => c.indexes);
-  const uniqueIndexes = [...new Set(allIndexes)].sort((a, b) => a - b);
-  const text = uniqueIndexes.map((i) => `[${i + 1}]`).join("");
-  return <Text style={styles.citation}> {text}</Text>;
 }
 
 function SectionFootnotes({
@@ -514,7 +506,7 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Footer t={t} />
+        <Footer />
 
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
 
