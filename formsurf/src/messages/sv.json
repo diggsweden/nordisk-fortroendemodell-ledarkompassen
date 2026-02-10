@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Förtroendemodellen - Sveriges Dataportal",
+    "description": "Sveriges nationella dataportal för att hitta, utforska och använda data från offentlig och privat sektor",
+    "titleTemplate": "Sveriges Dataportal"
+  },
   "common": {
     "submit": "Skicka",
     "cancel": "Avbryt",

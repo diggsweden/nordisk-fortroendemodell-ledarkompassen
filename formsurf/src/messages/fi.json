@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Luottamusmalli - Ruotsin tietoportaali",
+    "description": "Ruotsin kansallinen tietoportaali datan löytämiseen, tutkimiseen ja hyödyntämiseen julkiselta ja yksityiseltä sektorilta",
+    "titleTemplate": "Ruotsin tietoportaali"
+  },
   "common": {
     "submit": "Lähetä",
     "cancel": "Peruuta",

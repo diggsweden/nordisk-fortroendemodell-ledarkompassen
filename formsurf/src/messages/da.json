@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Tillidsmodellen - Sveriges Dataportal",
+    "description": "Sveriges nationale dataportal til at finde, udforske og anvende data fra den offentlige og private sektor",
+    "titleTemplate": "Sveriges Dataportal"
+  },
   "common": {
     "submit": "Indsend",
     "cancel": "Annuller",

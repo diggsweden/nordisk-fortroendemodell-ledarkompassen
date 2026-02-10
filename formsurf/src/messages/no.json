@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Tillitsmodellen - Sveriges Dataportal",
+    "description": "Sveriges nasjonale dataportal for å finne, utforske og bruke data fra offentlig og privat sektor",
+    "titleTemplate": "Sveriges Dataportal"
+  },
   "common": {
     "submit": "Send inn",
     "cancel": "Avbryt",

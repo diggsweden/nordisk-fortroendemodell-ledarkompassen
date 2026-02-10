@@ -30,6 +30,7 @@ export const routing = defineRouting({
   defaultLocale: "sv" satisfies SupportedLocale,
   localePrefix: "as-needed",
   localeCookie: false,
+  localeDetection: false,
   pathnames: {
     "/": "/",
     "/about": {
