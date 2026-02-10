@@ -1,28 +1,37 @@
 /**
  * GET /api/results/[uuid]/pdf?locale=sv
  *
- * Generates and returns a PDF of the analysis report.
+ * Generates and streams a PDF of the analysis report.
  * Fetches stored analysis from Valkey, loads translations,
  * and renders using @react-pdf/renderer.
  */
 
-import { renderToBuffer } from "@react-pdf/renderer";
+import { Readable } from "node:stream";
+import { renderToStream } from "@react-pdf/renderer";
 import { Effect } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
 import { AnalysisReportPDF } from "@/forms/ai-risk-assessment/report-pdf";
-import { analysisReportSchema } from "@/forms/ai-risk-assessment/report-schema";
+import type { AnalysisReport } from "@/forms/ai-risk-assessment/report-schema";
 import { locales } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 import {
   type NotFoundError,
   SchemaError,
   type StorageError,
-  ValidationError,
 } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
+
+// =============================================================================
+// Request Schema
+// =============================================================================
+
+const PdfRequestSchema = z.object({
+  uuid: z.uuid(),
+  locale: z.enum(locales),
+});
 
 // =============================================================================
 // Request Handler
@@ -30,46 +39,30 @@ import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageSer
 
 function requestHandler(uuid: string, locale: string) {
   return Effect.gen(function* () {
-    // Validate UUID
-    const uuidResult = z.uuid().safeParse(uuid);
-    if (!uuidResult.success) {
-      return yield* new ValidationError({
-        field: "uuid",
-        message: "Invalid UUID",
-        value: uuid,
-      });
-    }
-
-    // Validate locale
-    if (!locales.includes(locale as (typeof locales)[number])) {
-      return yield* new ValidationError({
-        field: "locale",
-        message: "Invalid locale",
-        value: locale,
-      });
-    }
-
-    // Fetch stored analysis from Valkey
-    const result = yield* AnalysisStorageService.get(uuidResult.data);
-
-    // Validate report structure
-    const reportResult = analysisReportSchema.safeParse(result.report);
-    if (!reportResult.success) {
-      const issues = reportResult.error.issues.map((issue) => ({
+    // Validate request parameters
+    const parseResult = PdfRequestSchema.safeParse({ uuid, locale });
+    if (!parseResult.success) {
+      const issues = parseResult.error.issues.map((issue) => ({
         path: issue.path.join("."),
         message: issue.message,
       }));
       return yield* new SchemaError({
-        schema: "AnalysisReport",
-        message: "Stored report has invalid structure",
+        schema: "PdfRequest",
+        message: "Invalid request",
         issues,
       });
     }
-    const report = reportResult.data;
+
+    // Fetch stored analysis from Valkey
+    const result = yield* AnalysisStorageService.get(parseResult.data.uuid);
+
+    // Report is validated before writing to Valkey; the results page
+    // renders it first, so corruption would surface there before download.
+    const report = result.report as AnalysisReport;
 
     // Load translations
     const translator = yield* Effect.promise(() =>
-      createFormTranslator(locale, result.formId),
+      createFormTranslator(parseResult.data.locale, result.formId),
     );
     const t = (key: string) => translator(`report.${key}`);
 
@@ -79,9 +72,9 @@ function requestHandler(uuid: string, locale: string) {
     const rawFilename = `${resultsT("pdfFilename")}-${date}.pdf`;
     const filename = rawFilename.replace(/[^\w.\-\u00C0-\u024F]/g, "_");
 
-    // Render PDF to buffer (failures become defects — unexpected/unrecoverable)
-    const buffer = yield* Effect.promise(() =>
-      renderToBuffer(
+    // Stream PDF (failures become defects — unexpected/unrecoverable)
+    const nodeStream = yield* Effect.promise(() =>
+      renderToStream(
         AnalysisReportPDF({
           report,
           sources: result.sources,
@@ -90,8 +83,9 @@ function requestHandler(uuid: string, locale: string) {
         }),
       ),
     );
+    const webStream = Readable.toWeb(nodeStream as Readable);
 
-    return new Response(new Uint8Array(buffer), {
+    return new Response(webStream as ReadableStream, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
@@ -105,41 +99,19 @@ function requestHandler(uuid: string, locale: string) {
     }),
     Effect.annotateLogs({ endpoint: "/api/results/pdf" }),
     Effect.catchTags({
-      ValidationError: (e: ValidationError) =>
-        Effect.logWarning("Validation error", {
-          field: e.field,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, field: e.field },
-              { status: 400 },
-            ),
-          ),
-        ),
       SchemaError: (e: SchemaError) =>
         Effect.logWarning("Schema validation error", {
           schema: e.schema,
           issues: e.issues,
         }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, issues: e.issues },
-              { status: 400 },
-            ),
-          ),
+          Effect.as(Response.json({ error: "Bad request" }, { status: 400 })),
         ),
       NotFoundError: (e: NotFoundError) =>
         Effect.logWarning("Report not found", {
           resource: e.resource,
           id: e.id,
         }).pipe(
-          Effect.as(
-            Response.json(
-              { error: `${e.resource} not found` },
-              { status: 404 },
-            ),
-          ),
+          Effect.as(Response.json({ error: "Not found" }, { status: 404 })),
         ),
       StorageError: (e: StorageError) =>
         Effect.logError("Storage error", {
@@ -148,10 +120,7 @@ function requestHandler(uuid: string, locale: string) {
           message: e.message,
         }).pipe(
           Effect.as(
-            Response.json(
-              { error: "Storage service unavailable", code: "STORAGE_ERROR" },
-              { status: 503 },
-            ),
+            Response.json({ error: "Service unavailable" }, { status: 503 }),
           ),
         ),
     }),
