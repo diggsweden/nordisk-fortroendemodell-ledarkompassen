@@ -260,6 +260,7 @@
     "status": {
       "connecting": "Forbinder…",
       "disconnected": "Afbrudt",
+      "idleDisconnected": "Afbrudt på grund af inaktivitet",
       "connectingToAgent": "Forbinder til agent…",
       "initializing": "Initialiserer…",
       "listening": "Lytter",

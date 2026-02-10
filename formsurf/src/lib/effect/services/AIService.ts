@@ -230,6 +230,8 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               tools,
               abortSignal: params.abortSignal,
               experimental_context: params.context,
+              // TODO: revisit — hardcoded for now, may need per-form configuration
+              stopWhen: [stepCountIs(2)],
               // Low temperature recommended for reliable tool calling
               temperature: params.aiConfig.temperature ?? 0.1,
               // Disable parallel tool calls for consistent sequential execution

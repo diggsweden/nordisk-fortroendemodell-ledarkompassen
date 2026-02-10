@@ -260,6 +260,7 @@
     "status": {
       "connecting": "Connecting…",
       "disconnected": "Disconnected",
+      "idleDisconnected": "Disconnected due to inactivity",
       "connectingToAgent": "Connecting to agent…",
       "initializing": "Initializing…",
       "listening": "Listening",

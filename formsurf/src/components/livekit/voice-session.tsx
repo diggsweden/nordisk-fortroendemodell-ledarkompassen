@@ -13,11 +13,13 @@ import {
 } from "@livekit/components-react";
 import { ConnectionState } from "livekit-client";
 import { useTranslations } from "next-intl";
+import { useCallback } from "react";
 import { AgentAudioVisualizerBar } from "@/components/agents-ui/agent-audio-visualizer-bar";
 import { AgentChatTranscript } from "@/components/agents-ui/agent-chat-transcript";
 import { AgentControlBar } from "@/components/agents-ui/agent-control-bar";
 import { useLiveKitMessageSync } from "@/hooks/use-livekit-message-sync";
 import { useLiveKitTools } from "@/hooks/use-livekit-tools";
+import { useVoiceIdleTimeout } from "@/hooks/use-voice-idle-timeout";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +40,8 @@ type VoiceSessionProps = {
   showTranscript?: boolean;
   /** Size of the visualizer */
   visualizerSize?: "sm" | "md" | "lg";
+  /** Idle timeout in ms before auto-disconnecting a muted session (default: 5 min) */
+  idleTimeoutMs?: number;
 };
 
 /**
@@ -53,6 +57,7 @@ export function VoiceSession({
   className,
   showTranscript = true,
   visualizerSize = "md",
+  idleTimeoutMs,
 }: VoiceSessionProps) {
   const t = useTranslations("voiceMode.status");
 
@@ -73,6 +78,23 @@ export function VoiceSession({
   });
 
   const isConnected = session.connectionState === ConnectionState.Connected;
+
+  // Auto-disconnect after prolonged mic-muted idle to prevent
+  // unbounded memory growth in the agent child process (Silero VAD leak).
+  const handleIdleTimeout = useCallback(() => {
+    console.warn(
+      "[VoiceSession] Idle timeout — disconnecting muted voice session",
+    );
+    session.end();
+    onDisconnect?.();
+  }, [session, onDisconnect]);
+
+  useVoiceIdleTimeout({
+    agentState: state,
+    onTimeout: handleIdleTimeout,
+    timeoutMs: idleTimeoutMs,
+    enabled: isConnected,
+  });
 
   // Map connection and agent state to user-friendly status
   const statusText = (() => {

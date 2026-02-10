@@ -260,6 +260,7 @@
     "status": {
       "connecting": "Yhdistetään…",
       "disconnected": "Yhteys katkaistu",
+      "idleDisconnected": "Yhteys katkaistu toimettomuuden vuoksi",
       "connectingToAgent": "Yhdistetään avustajaan…",
       "initializing": "Alustetaan…",
       "listening": "Kuuntelee",
