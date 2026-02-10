@@ -303,6 +303,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             // after the limit and returns an instruction to call submitAnalysis instead.
             let searchCallsExecuted = 0;
             const originalSearchExecute =
+              // biome-ignore lint/style/noNonNullAssertion: Vilgot explain pls :-)
               registryTools.searchKnowledge.execute!;
 
             const allTools = {
