@@ -66,7 +66,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
 
       // Track star rating
       if (data.rating > 0) {
-        paq.push(["trackEvent", "Feedback", "Rating", "Stars", data.rating]);
+        paq.push(["trackEvent", "Feedback", "Star rating", data.rating]);
       }
 
       // Track register question answer
@@ -136,7 +136,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                 key={value}
                 className={cn(
                   "cursor-pointer rounded-md p-1 transition-colors has-focus-visible:outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
-                  isActive ? "text-amber-500" : "text-gray-300",
+                  isActive ? "text-amber-500" : "text-gray-300"
                 )}
                 onMouseEnter={() => setHoveredRating(value)}
               >
@@ -184,7 +184,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                   "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
                   registerAnswer === option
                     ? "border-brown-600 bg-brown-600 text-white"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400",
+                    : "border-gray-200 text-gray-600 hover:border-gray-400"
                 )}
               >
                 <input
@@ -215,7 +215,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                   "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
                   guidanceAnswer === option
                     ? "border-brown-600 bg-brown-600 text-white"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400",
+                    : "border-gray-200 text-gray-600 hover:border-gray-400"
                 )}
               >
                 <input
@@ -246,7 +246,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
                   "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
                   developMoreAnswer === option
                     ? "border-brown-600 bg-brown-600 text-white"
-                    : "border-gray-200 text-gray-600 hover:border-gray-400",
+                    : "border-gray-200 text-gray-600 hover:border-gray-400"
                 )}
               >
                 <input
