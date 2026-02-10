@@ -319,7 +319,8 @@
     "pdf": {
       "download": "Last ned rapport",
       "generating": "Genererer rapport...",
-      "error": "Kunne ikke generere rapport"
+      "error": "Kunne ikke generere rapport",
+      "disclaimer": "Denne rapporten er automatisk generert ved hjelp av AI-analyse basert på informasjon innsendt via den Nordiske Tillitsmodellen (dataportal.se). Rapporten er ment som veiledning og erstatter ikke juridisk rådgivning eller formell revisjon."
     }
   }
 }

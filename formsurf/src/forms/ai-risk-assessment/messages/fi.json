@@ -319,7 +319,8 @@
     "pdf": {
       "download": "Lataa raportti",
       "generating": "Luodaan raporttia...",
-      "error": "Raportin luominen epäonnistui"
+      "error": "Raportin luominen epäonnistui",
+      "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Pohjoismaisen luottamusmallin (dataportal.se) kautta toimitettujen tietojen perusteella. Raportti on tarkoitettu ohjeelliseksi eikä korvaa oikeudellista neuvontaa tai virallista tarkastusta."
     }
   }
 }

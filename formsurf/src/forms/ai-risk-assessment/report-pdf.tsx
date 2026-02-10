@@ -29,7 +29,7 @@ type Props = {
   report: AnalysisReport;
   sources: SourceDocument[];
   createdAt: string;
-  /** Translations object — flat key-value from the "report" namespace */
+  /** Translations function scoped to the "report" namespace */
   t: (key: string) => string;
 };
 
@@ -40,7 +40,7 @@ type Props = {
 function Footer() {
   return (
     <View style={styles.footer} fixed>
-      <Text>Nordisk förtroendemodell — dataportal.se</Text>
+      <Text>dataportal.se</Text>
       <Text
         render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
       />
@@ -49,11 +49,19 @@ function Footer() {
 }
 
 function SectionTitle({ children }: { children: string }) {
-  return <Text style={styles.sectionTitle}>{children}</Text>;
+  return (
+    <Text style={styles.sectionTitle} minPresenceAhead={80}>
+      {children}
+    </Text>
+  );
 }
 
 function SubsectionTitle({ children }: { children: string }) {
-  return <Text style={styles.subsectionTitle}>{children}</Text>;
+  return (
+    <Text style={styles.subsectionTitle} minPresenceAhead={60}>
+      {children}
+    </Text>
+  );
 }
 
 function Paragraph({ children }: { children: string }) {
@@ -97,14 +105,7 @@ function SectionFootnotes({
   if (resolved.length === 0) return null;
 
   return (
-    <View
-      style={{
-        marginTop: 8,
-        paddingTop: 6,
-        borderTopWidth: 0.5,
-        borderTopColor: "#dddddd",
-      }}
-    >
+    <View style={styles.footnoteBlock}>
       <Text style={styles.meta}>{t("citations.references")}</Text>
       {resolved.map((citation, i) => {
         const uniqueTitles = [...new Set(citation.sources.map((s) => s.title))];
@@ -146,12 +147,20 @@ function ReportHeader({
 
   return (
     <View style={styles.header}>
-      <Text style={styles.reportSubtitle}>{t("reportTitle")}</Text>
+      <Text style={styles.reportLabel}>{t("reportTitle")}</Text>
       <Text style={styles.reportTitle}>{metadata.aiSystemName}</Text>
       <Text style={styles.reportSubtitle}>{metadata.organizationName}</Text>
       <Text style={styles.meta}>
         {dateStr} — v{metadata.analysisVersion}
       </Text>
+    </View>
+  );
+}
+
+function DisclaimerBlock({ t }: { t: (key: string) => string }) {
+  return (
+    <View style={styles.disclaimer}>
+      <Text style={styles.disclaimerText}>{t("pdf.disclaimer")}</Text>
     </View>
   );
 }
@@ -456,7 +465,7 @@ function AdditionalSection({
     <View>
       <SectionTitle>{t("sections.additionalConsiderations")}</SectionTitle>
       {sections.map((section) => (
-        <View key={section.titleKey}>
+        <View key={section.titleKey} wrap={false}>
           <SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>
           <BulletList items={section.items} />
         </View>
@@ -481,7 +490,7 @@ function ReferencesSection({
       {allSources.map((source) => {
         const formatted = formatSource(source);
         return (
-          <View key={source.index} style={styles.referenceItem}>
+          <View key={source.index} style={styles.referenceItem} wrap={false}>
             <Text style={styles.referenceIndex}>[{source.index + 1}]</Text>
             <View style={styles.referenceContent}>
               <Text style={styles.referenceTitle}>{formatted.title}</Text>
@@ -509,6 +518,7 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
         <Footer />
 
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
+        <DisclaimerBlock t={t} />
 
         <ExecutiveSummarySection
           data={report.executiveSummary}

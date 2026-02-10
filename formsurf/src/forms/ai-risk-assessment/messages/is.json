@@ -319,7 +319,8 @@
     "pdf": {
       "download": "Hlaða niður skýrslu",
       "generating": "Býr til skýrslu...",
-      "error": "Ekki tókst að búa til skýrslu"
+      "error": "Ekki tókst að búa til skýrslu",
+      "disclaimer": "Þessi skýrsla var sjálfvirkt búin til með gervigreindargreiningu byggðri á upplýsingum sem sendar voru inn í gegnum Norræna traustslíkanið (dataportal.se). Skýrslan er ætluð sem leiðbeiningar og kemur ekki í stað lögfræðiráðgjafar eða formlegrar endurskoðunar."
     }
   }
 }
