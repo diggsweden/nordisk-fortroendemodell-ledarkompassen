@@ -26,7 +26,10 @@
     "rejectAriaLabel": "Avvis forslag",
     "reviewStarted": "Gjennomgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for å navigere.",
     "reviewComplete": "Alle forslag gjennomgått.",
-    "reviewAriaLabel": "Forslag for {field}: {value}. Trykk Enter for å godta, Escape for å avvise."
+    "reviewAriaLabel": "Trykk Enter for å godta, Escape for å avvise.",
+    "suggestionsReady": "{count, plural, =1 {1 forslag} other {# forslag}} klare til gjennomgang. Trykk Tab for å starte.",
+    "pendingSummary": "{count, plural, =1 {1 forslag} other {# forslag}} å gjennomgå",
+    "tabToReview": "Trykk Tab for å gjennomgå endringer"
   },
   "chat": {
     "blockedMessage": "Beklager, men jeg kan ikke svare på den meldingen. Prøv å omformulere spørsmålet ditt, så hjelper jeg deg gjerne med skjemaet ditt.",

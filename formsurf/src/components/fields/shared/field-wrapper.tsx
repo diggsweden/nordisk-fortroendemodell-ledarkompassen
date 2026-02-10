@@ -115,7 +115,7 @@ export function FieldWrapper({
       <div
         data-field-name={fieldId}
         className={cn(
-          "space-y-3 rounded-md",
+          "scroll-my-4 space-y-3 rounded-md",
           isHighlighted && highlightClasses,
         )}
         aria-describedby={describedBy}
@@ -163,7 +163,7 @@ export function FieldWrapper({
       <div
         data-field-name={fieldId}
         className={cn(
-          "space-y-2 rounded-md",
+          "scroll-my-4 space-y-2 rounded-md",
           isHighlighted && highlightClasses,
         )}
       >
@@ -211,7 +211,10 @@ export function FieldWrapper({
   return (
     <div
       data-field-name={fieldId}
-      className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}
+      className={cn(
+        "scroll-my-4 space-y-2 rounded-md",
+        isHighlighted && highlightClasses,
+      )}
     >
       <Label htmlFor={ids.inputId}>
         {config.label}

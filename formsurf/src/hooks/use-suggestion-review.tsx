@@ -131,6 +131,15 @@ export function SuggestionReviewProvider({
   // Announcement text for the aria-live region
   const [announcement, setAnnouncement] = useState("");
 
+  // Auto-announce when suggestions first arrive (0 → N)
+  const prevPendingCountRef = useRef(0);
+  useEffect(() => {
+    if (prevPendingCountRef.current === 0 && pendingCount > 0) {
+      setAnnouncement(t("suggestionsReady", { count: pendingCount }));
+    }
+    prevPendingCountRef.current = pendingCount;
+  }, [pendingCount, t]);
+
   // Ref for isReviewActive to avoid stale closures in event listeners
   const isReviewActiveRef = useRef(false);
   useEffect(() => {

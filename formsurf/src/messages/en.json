@@ -26,7 +26,10 @@
     "rejectAriaLabel": "Reject suggestion",
     "reviewStarted": "Reviewing {count, plural, =1 {1 suggestion} other {# suggestions}}. Tab to navigate.",
     "reviewComplete": "All suggestions reviewed.",
-    "reviewAriaLabel": "Suggestion for {field}: {value}. Press Enter to accept, Escape to reject."
+    "reviewAriaLabel": "Press Enter to accept, Escape to reject.",
+    "suggestionsReady": "{count, plural, =1 {1 suggestion} other {# suggestions}} ready for review. Press Tab to start.",
+    "pendingSummary": "{count, plural, =1 {1 suggestion} other {# suggestions}} to review",
+    "tabToReview": "Press Tab to review changes"
   },
   "chat": {
     "blockedMessage": "I'm sorry, but I can't respond to that message. Please try rephrasing your question, and I'll be happy to help you with your form.",

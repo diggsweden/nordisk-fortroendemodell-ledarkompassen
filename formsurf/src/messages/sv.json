@@ -24,9 +24,12 @@
     "acceptAriaLabel": "Acceptera förslag",
     "reject": "Avvisa",
     "rejectAriaLabel": "Avvisa förslag",
-    "reviewStarted": "Granskar {count, plural, =1 {1 förslag} other {# förslag}}. Tab för att navigera.",
+    "reviewStarted": "Granskar {count, plural, =1 {1 förslag} other {# förslag}}. Tabb för att navigera.",
     "reviewComplete": "Alla förslag granskade.",
-    "reviewAriaLabel": "Förslag för {field}: {value}. Tryck Enter för att acceptera, Escape för att avvisa."
+    "reviewAriaLabel": "Tryck Enter för att acceptera, Escape för att avvisa.",
+    "suggestionsReady": "{count, plural, =1 {1 förslag} other {# förslag}} redo att granska. Tryck Tabb för att börja.",
+    "pendingSummary": "{count, plural, =1 {1 förslag} other {# förslag}} att granska",
+    "tabToReview": "Tryck Tabb för att granska ändringar"
   },
   "chat": {
     "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga så hjälper jag dig gärna med ditt formulär.",

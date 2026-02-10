@@ -26,7 +26,10 @@
     "rejectAriaLabel": "Hafna tillögu",
     "reviewStarted": "Fer yfir {count, plural, =1 {1 tillögu} other {# tillögur}}. Tab til að fletta.",
     "reviewComplete": "Allar tillögur yfirfarnar.",
-    "reviewAriaLabel": "Tillaga fyrir {field}: {value}. Ýttu á Enter til að samþykkja, Escape til að hafna."
+    "reviewAriaLabel": "Ýttu á Enter til að samþykkja, Escape til að hafna.",
+    "suggestionsReady": "{count, plural, =1 {1 tillaga} other {# tillögur}} tilbúnar til yfirsýnar. Ýttu á Tab til að byrja.",
+    "pendingSummary": "{count, plural, =1 {1 tillaga} other {# tillögur}} til yfirsýnar",
+    "tabToReview": "Ýttu á Tab til að fara yfir breytingar"
   },
   "chat": {
     "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",

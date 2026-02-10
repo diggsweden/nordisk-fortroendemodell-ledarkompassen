@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import type { EditSuggestion, FieldValue } from "@/hooks/types";
+import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import type {
   ResolvedFieldConfig,
   ResolvedSelectOption,
@@ -83,6 +84,7 @@ export function SuggestionUI({
 }: SuggestionUIProps) {
   const t = useTranslations("suggestion");
   const tCommon = useTranslations("common");
+  const review = useOptionalSuggestionReview();
 
   const optionLabels = useMemo(
     () => ("options" in config ? buildOptionLabelMap(config.options) : null),
@@ -96,11 +98,8 @@ export function SuggestionUI({
     optionLabels,
   );
 
-  // Build an aria-label for when the container is focused during review mode
-  const reviewAriaLabel = t("reviewAriaLabel", {
-    field: config.label,
-    value: suggestedDisplay,
-  });
+  const hintId = `${id}-hint`;
+  const isReviewing = review?.isReviewActive ?? false;
 
   return (
     <section
@@ -109,10 +108,14 @@ export function SuggestionUI({
       // tabIndex -1 allows programmatic focus from the review provider
       // without adding this to the normal tab order
       tabIndex={-1}
-      aria-label={reviewAriaLabel}
+      aria-describedby={hintId}
       aria-live="polite"
       className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"
     >
+      {/* Keyboard hint read as description when section is focused during review */}
+      <span id={hintId} className="sr-only">
+        {t("reviewAriaLabel")}
+      </span>
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <svg
@@ -142,7 +145,12 @@ export function SuggestionUI({
           </div>
         </div>
 
-        <div className="flex gap-2 flex-wrap">
+        {/* Hide buttons from a11y tree during review mode -- Enter/Escape
+            are handled by the keyboard handler at the section level */}
+        <div
+          className="flex gap-2 flex-wrap"
+          aria-hidden={isReviewing || undefined}
+        >
           <button
             type="button"
             onClick={onAccept}
