@@ -128,6 +128,7 @@ function buildFieldConfigs(
         options: meta.options.map((opt) => ({
           value: opt.value,
           label: t(opt.labelKey),
+          exclusive: opt.exclusive,
         })),
       };
     } else if (
@@ -140,6 +141,7 @@ function buildFieldConfigs(
         options: meta.options.map((opt) => ({
           value: opt.value,
           label: t(opt.labelKey),
+          exclusive: opt.exclusive,
         })),
         optionsColumns: meta.optionsColumns,
       };

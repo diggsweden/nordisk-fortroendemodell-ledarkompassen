@@ -90,7 +90,11 @@ export const aiRiskAssessmentSchema = z.object({
         value: "object-detection",
         labelKey: "fields.ai-system-type.options.object-detection",
       },
-      { value: "none", labelKey: "fields.ai-system-type.options.none" },
+      {
+        value: "none",
+        labelKey: "fields.ai-system-type.options.none",
+        exclusive: true,
+      },
     ],
   }),
 
@@ -163,7 +167,11 @@ export const aiRiskAssessmentSchema = z.object({
         value: "migration",
         labelKey: "fields.affected-groups.options.migration",
       },
-      { value: "none", labelKey: "fields.affected-groups.options.none" },
+      {
+        value: "none",
+        labelKey: "fields.affected-groups.options.none",
+        exclusive: true,
+      },
     ],
   }),
 
@@ -264,7 +272,11 @@ export const aiRiskAssessmentSchema = z.object({
         value: "healthcare",
         labelKey: "fields.system-used-in.options.healthcare",
       },
-      { value: "none", labelKey: "fields.system-used-in.options.none" },
+      {
+        value: "none",
+        labelKey: "fields.system-used-in.options.none",
+        exclusive: true,
+      },
     ],
   }),
 
@@ -408,8 +420,13 @@ export const aiRiskAssessmentSchema = z.object({
       {
         value: "no-storage",
         labelKey: "fields.data-storage.options.no-storage",
+        exclusive: true,
       },
-      { value: "other", labelKey: "fields.data-storage.options.other" },
+      {
+        value: "other",
+        labelKey: "fields.data-storage.options.other",
+        exclusive: true,
+      },
     ],
   }),
 
@@ -451,10 +468,12 @@ export const aiRiskAssessmentSchema = z.object({
       {
         value: "other",
         labelKey: "fields.data-protection-methods.options.other",
+        exclusive: true,
       },
       {
         value: "none",
         labelKey: "fields.data-protection-methods.options.none",
+        exclusive: true,
       },
     ],
   }),
@@ -543,12 +562,18 @@ export const aiRiskAssessmentSchema = z.object({
       {
         value: "not-applicable",
         labelKey: "fields.training-measurements.options.not-applicable",
+        exclusive: true,
       },
       {
         value: "no-measurement",
         labelKey: "fields.training-measurements.options.no-measurement",
+        exclusive: true,
       },
-      { value: "none", labelKey: "fields.training-measurements.options.none" },
+      {
+        value: "none",
+        labelKey: "fields.training-measurements.options.none",
+        exclusive: true,
+      },
     ],
   }),
 
