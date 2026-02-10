@@ -184,8 +184,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.users-informed.label",
     aiHint: "Transparency about AI system operation",
     options: [
-      { value: "yes", labelKey: "fields.users-informed.options.yes" },
-      { value: "no", labelKey: "fields.users-informed.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -194,8 +194,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.data-usage-lawful.label",
     aiHint: "Legal basis for data processing under GDPR or other regulations",
     options: [
-      { value: "yes", labelKey: "fields.data-usage-lawful.options.yes" },
-      { value: "no", labelKey: "fields.data-usage-lawful.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -205,8 +205,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint:
       "Special category data under GDPR: health, biometric, religious, political, etc.",
     options: [
-      { value: "yes", labelKey: "fields.sensitive-data-processed.options.yes" },
-      { value: "no", labelKey: "fields.sensitive-data-processed.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -216,8 +216,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint:
       "Risk analysis for potential bias and discriminatory outcomes from AI decisions",
     options: [
-      { value: "yes", labelKey: "fields.discrimination-analysis.options.yes" },
-      { value: "no", labelKey: "fields.discrimination-analysis.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -226,8 +226,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.social-scoring.label",
     aiHint: "Social scoring is prohibited under EU AI Act for general purposes",
     options: [
-      { value: "yes", labelKey: "fields.social-scoring.options.yes" },
-      { value: "no", labelKey: "fields.social-scoring.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -237,8 +237,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint:
       "Real-time biometric identification in public spaces is heavily regulated",
     options: [
-      { value: "yes", labelKey: "fields.biometric-identification.options.yes" },
-      { value: "no", labelKey: "fields.biometric-identification.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -285,8 +285,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.license-requirements.label",
     aiHint: "License requirements for the AI system",
     options: [
-      { value: "yes", labelKey: "fields.license-requirements.options.yes" },
-      { value: "no", labelKey: "fields.license-requirements.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -300,8 +300,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint: "Information security assessment of the AI system",
     sectionKey: "sections.data-security-1",
     options: [
-      { value: "yes", labelKey: "fields.security-analysis.options.yes" },
-      { value: "no", labelKey: "fields.security-analysis.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -317,11 +317,11 @@ export const aiRiskAssessmentSchema = z.object({
     options: [
       {
         value: "yes",
-        labelKey: "fields.organization-responsibility.options.yes",
+        labelKey: "common.options.yes",
       },
       {
         value: "no",
-        labelKey: "fields.organization-responsibility.options.no",
+        labelKey: "common.options.no",
       },
     ],
   }),
@@ -331,8 +331,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.system-components.label",
     aiHint: "System components that may influence AI outcomes",
     options: [
-      { value: "yes", labelKey: "fields.system-components.options.yes" },
-      { value: "no", labelKey: "fields.system-components.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -346,8 +346,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint: "Third-party data sharing requires data processing agreements",
     sectionKey: "sections.data-security-2",
     options: [
-      { value: "yes", labelKey: "fields.data-sharing-third-party.options.yes" },
-      { value: "no", labelKey: "fields.data-sharing-third-party.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -356,8 +356,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.data-sharing-misuse.label",
     aiHint: "Safeguards against data misuse by third parties",
     options: [
-      { value: "yes", labelKey: "fields.data-sharing-misuse.options.yes" },
-      { value: "no", labelKey: "fields.data-sharing-misuse.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -435,8 +435,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.data-storage-misuse.label",
     aiHint: "Safeguards for third-party storage providers",
     options: [
-      { value: "yes", labelKey: "fields.data-storage-misuse.options.yes" },
-      { value: "no", labelKey: "fields.data-storage-misuse.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -483,8 +483,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.data-retention.label",
     aiHint: "Data retention policies and deletion requirements",
     options: [
-      { value: "yes", labelKey: "fields.data-retention.options.yes" },
-      { value: "no", labelKey: "fields.data-retention.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -493,8 +493,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.collection-bias.label",
     aiHint: "Bias in training or test data can lead to discriminatory outcomes",
     options: [
-      { value: "yes", labelKey: "fields.collection-bias.options.yes" },
-      { value: "no", labelKey: "fields.collection-bias.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -508,8 +508,8 @@ export const aiRiskAssessmentSchema = z.object({
     aiHint: "Automatic updates may require change management procedures",
     sectionKey: "sections.model-performance",
     options: [
-      { value: "yes", labelKey: "fields.automatic-updates.options.yes" },
-      { value: "no", labelKey: "fields.automatic-updates.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -521,11 +521,11 @@ export const aiRiskAssessmentSchema = z.object({
       aiHint:
         "Reproducibility is important for auditing and verification purposes",
       options: [
-        { value: "yes", labelKey: "fields.reproducible-results.options.yes" },
-        { value: "no", labelKey: "fields.reproducible-results.options.no" },
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
         {
           value: "not-applicable",
-          labelKey: "fields.reproducible-results.options.not-applicable",
+          labelKey: "common.options.not-applicable",
         },
       ],
     }),
@@ -586,8 +586,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.user-testing.label",
     aiHint: "Testing with actual end users before deployment",
     options: [
-      { value: "yes", labelKey: "fields.user-testing.options.yes" },
-      { value: "no", labelKey: "fields.user-testing.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -596,8 +596,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.traceability-monitoring.label",
     aiHint: "Ability to trace AI decisions and monitor system behavior",
     options: [
-      { value: "yes", labelKey: "fields.traceability-monitoring.options.yes" },
-      { value: "no", labelKey: "fields.traceability-monitoring.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -606,8 +606,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.malfunction-planning.label",
     aiHint: "Procedures for handling AI system failures or errors",
     options: [
-      { value: "yes", labelKey: "fields.malfunction-planning.options.yes" },
-      { value: "no", labelKey: "fields.malfunction-planning.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -616,8 +616,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.system-optimization.label",
     aiHint: "Continuous improvement based on performance data",
     options: [
-      { value: "yes", labelKey: "fields.system-optimization.options.yes" },
-      { value: "no", labelKey: "fields.system-optimization.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -635,11 +635,11 @@ export const aiRiskAssessmentSchema = z.object({
       options: [
         {
           value: "yes",
-          labelKey: "fields.ai-interaction-notification.options.yes",
+          labelKey: "common.options.yes",
         },
         {
           value: "no",
-          labelKey: "fields.ai-interaction-notification.options.no",
+          labelKey: "common.options.no",
         },
         {
           value: "not-applicable",
@@ -657,9 +657,9 @@ export const aiRiskAssessmentSchema = z.object({
       options: [
         {
           value: "yes",
-          labelKey: "fields.ai-content-notification.options.yes",
+          labelKey: "common.options.yes",
         },
-        { value: "no", labelKey: "fields.ai-content-notification.options.no" },
+        { value: "no", labelKey: "common.options.no" },
         {
           value: "not-applicable",
           labelKey: "fields.ai-content-notification.options.not-applicable",
@@ -672,8 +672,8 @@ export const aiRiskAssessmentSchema = z.object({
     labelKey: "fields.decision-making-used.label",
     aiHint: "Decision-making is used by the AI system",
     options: [
-      { value: "yes", labelKey: "fields.decision-making-used.options.yes" },
-      { value: "no", labelKey: "fields.decision-making-used.options.no" },
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
@@ -684,8 +684,8 @@ export const aiRiskAssessmentSchema = z.object({
       labelKey: "fields.system-explainability.label",
       aiHint: "Ability to explain AI decisions to affected individuals",
       options: [
-        { value: "yes", labelKey: "fields.system-explainability.options.yes" },
-        { value: "no", labelKey: "fields.system-explainability.options.no" },
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
         {
           value: "not-applicable",
           labelKey: "fields.system-explainability.options.not-applicable",
@@ -721,16 +721,22 @@ export const aiRiskAssessmentSchema = z.object({
       ],
     }),
 
-  "decision-notification": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.decision-notification.label",
-    aiHint:
-      "Individuals have right to know about automated decision-making under GDPR",
-    options: [
-      { value: "yes", labelKey: "fields.decision-notification.options.yes" },
-      { value: "no", labelKey: "fields.decision-notification.options.no" },
-    ],
-  }),
+  "decision-notification": z
+    .enum(["yes", "no", "not-applicable"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.decision-notification.label",
+      aiHint:
+        "Individuals have right to know about automated decision-making under GDPR",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        {
+          value: "not-applicable",
+          labelKey: "fields.decision-notification.options.not-applicable",
+        },
+      ],
+    }),
 });
 
 export type AIRiskAssessmentFormData = z.infer<typeof aiRiskAssessmentSchema>;

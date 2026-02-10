@@ -66,7 +66,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
 
       // Track star rating
       if (data.rating > 0) {
-        paq.push(["trackEvent", "Feedback", "Rating", "Stars", data.rating]);
+        paq.push(["trackEvent", "Feedback", "Star rating", data.rating]);
       }
 
       // Track register question answer

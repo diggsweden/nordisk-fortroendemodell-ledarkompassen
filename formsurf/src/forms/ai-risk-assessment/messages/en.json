@@ -13,6 +13,13 @@
     "model-performance": "Model and performance",
     "transparency-control": "Transparency and control"
   },
+  "common": {
+    "options": {
+      "yes": "Yes",
+      "no": "No",
+      "not-applicable": "Not applicable"
+    }
+  },
   "fields": {
     "organization-number": {
       "label": "Organization number",
@@ -66,46 +73,22 @@
       }
     },
     "users-informed": {
-      "label": "Will individuals and companies be informed about how the AI system works?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Will individuals and companies be informed about how the AI system works?"
     },
     "data-usage-lawful": {
-      "label": "Is it legally clarified that you can use the data you want to use when developing, training, or using your AI system?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is it legally clarified that you can use the data you want to use when developing, training, or using your AI system?"
     },
     "sensitive-data-processed": {
-      "label": "Do you process sensitive personal data when developing, training, or using your AI system?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Do you process sensitive personal data when developing, training, or using your AI system?"
     },
     "discrimination-analysis": {
-      "label": "Is there a risk that developers, AI trainers, or other staff handling data could influence the AI system so that outcomes may discriminate against someone based on protected grounds under anti-discrimination law?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is there a risk that developers, AI trainers, or other staff handling data could influence the AI system so that outcomes may discriminate against someone based on protected grounds under anti-discrimination law?"
     },
     "social-scoring": {
-      "label": "Does the AI system and service involve social scoring (“social scoring”, ranking individuals based on their behavior, attributes, or traits)?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Does the AI system and service involve social scoring (“social scoring”, ranking individuals based on their behavior, attributes, or traits)?"
     },
     "biometric-identification": {
-      "label": "Does the AI system use biometric identification (e.g., facial recognition) in public places for real-time surveillance?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Does the AI system use biometric identification (e.g., facial recognition) in public places for real-time surveillance?"
     },
     "system-used-in": {
       "label": "The AI system is used within:",
@@ -119,46 +102,22 @@
       }
     },
     "license-requirements": {
-      "label": "Are there any licenses associated with the AI systems or AI models included in the IT system?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are there any licenses associated with the AI systems or AI models included in the IT system?"
     },
     "security-analysis": {
-      "label": "Do you know what data and information the AI system consumes and generates, from an information security perspective?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Do you know what data and information the AI system consumes and generates, from an information security perspective?"
     },
     "organization-responsibility": {
-      "label": "Are you aware of your role and responsibilities as an organization for the AI system, under the EU AI Act?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are you aware of your role and responsibilities as an organization for the AI system, under the EU AI Act?"
     },
     "system-components": {
-      "label": "Are there systems and software in your environment that interact with the AI system and affect the generated outcome?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are there systems and software in your environment that interact with the AI system and affect the generated outcome?"
     },
     "data-sharing-third-party": {
-      "label": "Will collected data and/or generated results be shared with third parties?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Will collected data and/or generated results be shared with third parties?"
     },
     "data-sharing-misuse": {
-      "label": "Are processes and solutions in place to prevent data from being used or misused by others?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are processes and solutions in place to prevent data from being used or misused by others?"
     },
     "data-availability": {
       "label": "What is the availability of useful data?",
@@ -182,11 +141,7 @@
       }
     },
     "data-storage-misuse": {
-      "label": "Are there solutions to prevent information and data in, and from, the AI system from being misused?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are there solutions to prevent information and data in, and from, the AI system from being misused?"
     },
     "data-protection-methods": {
       "label": "Which methods are used to protect data?",
@@ -200,33 +155,16 @@
       }
     },
     "data-retention": {
-      "label": "Are there processes and solutions to delete data, when needed?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are there processes and solutions to delete data, when needed?"
     },
     "collection-bias": {
-      "label": "Is there a risk that the data collected and used for the AI system contains bias that could lead to discrimination or unfairness?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is there a risk that the data collected and used for the AI system contains bias that could lead to discrimination or unfairness?"
     },
     "automatic-updates": {
-      "label": "Is the AI system updated automatically with new data?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is the AI system updated automatically with new data?"
     },
     "reproducible-results": {
-      "label": "Does the AI produce the same result if it receives exactly the same input?",
-      "options": {
-        "yes": "Yes",
-        "no": "No",
-        "not-applicable": "Not applicable"
-      }
+      "label": "Does the AI produce the same result if it receives exactly the same input?"
     },
     "training-measurements": {
       "label": "How do you measure that the AI system is trained well enough?",
@@ -242,61 +180,35 @@
       }
     },
     "user-testing": {
-      "label": "Have user tests been conducted with documented results?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Have user tests been conducted with documented results?"
     },
     "traceability-monitoring": {
-      "label": "Is there a systematic way to ensure traceability, monitoring, and results for the AI system?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is there a systematic way to ensure traceability, monitoring, and results for the AI system?"
     },
     "malfunction-planning": {
-      "label": "Are there plans and processes for how to act when the AI system does not work as intended?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Are there plans and processes for how to act when the AI system does not work as intended?"
     },
     "system-optimization": {
-      "label": "Is the AI system optimized after the initial training and testing?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is the AI system optimized after the initial training and testing?"
     },
     "ai-interaction-notification": {
       "label": "Are users informed that they are interacting with an AI?",
       "options": {
-        "yes": "Yes",
-        "no": "No",
         "not-applicable": "Does not interact"
       }
     },
     "ai-content-notification": {
       "label": "Is it disclosed that generated content was created by an AI system?",
       "options": {
-        "yes": "Yes",
-        "no": "No",
         "not-applicable": "Does not generate content"
       }
     },
     "decision-making-used": {
-      "label": "Is the system used for decision-making?",
-      "options": {
-        "yes": "Yes",
-        "no": "No"
-      }
+      "label": "Is the system used for decision-making?"
     },
     "system-explainability": {
       "label": "Is the AI system designed to provide explanations for any decisions?",
       "options": {
-        "yes": "Yes",
-        "no": "No",
         "not-applicable": "Does not generate decisions"
       }
     },
@@ -312,8 +224,7 @@
     "decision-notification": {
       "label": "Is there a process for informing users or affected individuals when AI is used in decision-making?",
       "options": {
-        "yes": "Yes",
-        "no": "No"
+        "not-applicable": "Does not make decisions"
       }
     }
   },

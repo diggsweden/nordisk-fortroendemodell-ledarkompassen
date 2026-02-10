@@ -116,6 +116,15 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
     setIsHighlighted(false);
   }, []);
 
+  // Stable refs for confirm/reject so the handler registration doesn't
+  // re-run every time editSuggestion changes
+  const confirmRef = useRef(confirmEditSuggestion);
+  const rejectRef = useRef(rejectEditSuggestion);
+  useEffect(() => {
+    confirmRef.current = confirmEditSuggestion;
+    rejectRef.current = rejectEditSuggestion;
+  }, [confirmEditSuggestion, rejectEditSuggestion]);
+
   // Register handler with FieldHandlersProvider on mount
   useEffect(() => {
     registerHandler(fieldId, {
@@ -147,6 +156,14 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
 
       clearHighlight: () => {
         setIsHighlighted(false);
+      },
+
+      confirmSuggestion: () => {
+        confirmRef.current();
+      },
+
+      rejectSuggestion: () => {
+        rejectRef.current();
       },
 
       getMetadata: () => metadataRef.current,

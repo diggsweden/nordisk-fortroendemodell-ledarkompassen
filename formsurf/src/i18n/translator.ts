@@ -4,6 +4,7 @@
  * Functions in this module use "use cache" directive for optimal caching.
  */
 
+import merge from "deepmerge";
 import { cacheLife } from "next/cache";
 import { createTranslator } from "next-intl";
 
@@ -96,8 +97,5 @@ export async function getMergedFormMessages(
     getMessages(form, locale),
   ]);
 
-  return {
-    ...baseMessages,
-    ...formMessages,
-  };
+  return merge(baseMessages, formMessages) as Messages;
 }

@@ -113,6 +113,7 @@ export function FieldWrapper({
   if (variant === "fieldset") {
     return (
       <div
+        data-field-name={fieldId}
         className={cn(
           "space-y-3 rounded-md",
           isHighlighted && highlightClasses,
@@ -139,7 +140,6 @@ export function FieldWrapper({
         {hasPendingSuggestion && (
           <SuggestionUI
             id={suggestionId}
-            fieldId={fieldId}
             suggestion={editSuggestion}
             config={config}
             onAccept={onAcceptSuggestion}
@@ -161,6 +161,7 @@ export function FieldWrapper({
   if (variant === "inline") {
     return (
       <div
+        data-field-name={fieldId}
         className={cn(
           "space-y-2 rounded-md",
           isHighlighted && highlightClasses,
@@ -189,7 +190,6 @@ export function FieldWrapper({
         {hasPendingSuggestion && (
           <SuggestionUI
             id={suggestionId}
-            fieldId={fieldId}
             suggestion={editSuggestion}
             config={config}
             onAccept={onAcceptSuggestion}
@@ -210,6 +210,7 @@ export function FieldWrapper({
   // Default stacked variant
   return (
     <div
+      data-field-name={fieldId}
       className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}
     >
       <Label htmlFor={ids.inputId}>
@@ -232,7 +233,6 @@ export function FieldWrapper({
       {hasPendingSuggestion && (
         <SuggestionUI
           id={suggestionId}
-          fieldId={fieldId}
           suggestion={editSuggestion}
           config={config}
           onAccept={onAcceptSuggestion}

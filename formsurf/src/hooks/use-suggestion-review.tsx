@@ -1,18 +1,22 @@
 "use client";
 
 /**
- * SuggestionReviewProvider - Coordinates focus flow across multiple AI edit suggestions.
+ * SuggestionReviewProvider - Coordinates focus and keyboard flow across
+ * multiple AI edit suggestions.
  *
  * When the AI creates edit suggestions via editFields, this provider tracks which
- * fields have pending suggestions. When the user presses Tab from the chat textarea,
- * "review mode" activates: focus moves to the first pending suggestion, and
- * Tab/Shift+Tab cycle through them. Enter/Escape are handled by the existing
- * SuggestionUI keydown listener. When all suggestions are resolved (or the user
- * clicks away), review mode deactivates and focus returns to the chat textarea.
+ * fields have pending suggestions. When the user presses Tab from the chat textarea
+ * (or from a suggestion container), "review mode" activates: focus moves to the
+ * first pending suggestion, and Tab/Shift+Tab cycle through them.
+ *
+ * This provider owns ALL keyboard handling for suggestions:
+ * - Tab / Shift+Tab: navigate between suggestions
+ * - Enter: accept current suggestion (via FieldHandler.confirmSuggestion)
+ * - Escape: reject current suggestion (via FieldHandler.rejectSuggestion)
+ *
+ * SuggestionUI is a pure display component with click handlers only.
  *
  * Design principles:
- * - Focus-only management: this provider never calls accept/reject directly.
- *   SuggestionUI's existing Enter/Escape handling does that.
  * - Ref-based where possible to avoid re-renders across the form tree.
  * - useFieldState notifies this provider via addPending/removePending.
  */
@@ -28,12 +32,14 @@ import {
   useState,
 } from "react";
 
+import { useFieldHandlers } from "./use-field-handlers";
+
 /** Selector for the chat textarea (used by ChatDrawer too) */
 const CHAT_TEXTAREA_SELECTOR = '[data-slot="input-group-control"]';
 
-/** Selector for suggestion containers by field ID */
+/** Selector for a suggestion container within a specific field wrapper */
 function getSuggestionSelector(fieldId: string): string {
-  return `[data-suggestion-field="${fieldId}"]`;
+  return `[data-field-name="${fieldId}"] [data-suggestion]`;
 }
 
 type SuggestionReviewContextValue = {
@@ -60,15 +66,22 @@ type SuggestionReviewProviderProps = {
 
 /**
  * Focus a suggestion container by field ID.
+ * Scrolls the parent field wrapper into view with padding so the full
+ * suggestion is visible, then focuses the suggestion element.
  * Returns true if the element was found and focused.
  */
 function focusSuggestion(fieldId: string): boolean {
   const el = document.querySelector(getSuggestionSelector(fieldId));
-  if (el instanceof HTMLElement) {
-    el.focus();
-    return true;
-  }
-  return false;
+  if (!(el instanceof HTMLElement)) return false;
+
+  // Scroll the field wrapper (not just the suggestion) into view
+  // so the user sees the field label + suggestion together
+  const wrapper = el.closest("[data-field-name]");
+  (wrapper ?? el).scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  // preventScroll since we already handled scrolling above
+  el.focus({ preventScroll: true });
+  return true;
 }
 
 /** Focus the chat textarea */
@@ -86,19 +99,23 @@ function isChatTextareaFocused(): boolean {
   return active.matches(CHAT_TEXTAREA_SELECTOR);
 }
 
-/** Check if the active element is inside a suggestion container */
+/** Check if the active element is inside a suggestion and return its field ID */
 function getActiveSuggestionFieldId(): string | null {
   const active = document.activeElement;
   if (!active) return null;
-  const container = active.closest("[data-suggestion-field]");
-  if (!container) return null;
-  return container.getAttribute("data-suggestion-field");
+  // Check if inside a suggestion container
+  if (!active.closest("[data-suggestion]")) return null;
+  // Get field ID from the parent field wrapper
+  const wrapper = active.closest("[data-field-name]");
+  if (!wrapper) return null;
+  return wrapper.getAttribute("data-field-name");
 }
 
 export function SuggestionReviewProvider({
   children,
 }: SuggestionReviewProviderProps) {
   const t = useTranslations("suggestion");
+  const { getHandler } = useFieldHandlers();
 
   // Ordered list of field IDs with pending suggestions.
   // Uses ref to avoid re-renders when suggestions change.
@@ -183,6 +200,43 @@ export function SuggestionReviewProvider({
     focusChatTextarea();
   }, []);
 
+  /** Activate review mode and focus the first suggestion */
+  const enterReviewMode = useCallback(() => {
+    // Sort pending list by DOM order so Tab moves top-to-bottom.
+    // Done here (not in addPending) because DOM elements are guaranteed
+    // to be rendered by the time the user activates review mode.
+    if (pendingRef.current.length > 1) {
+      pendingRef.current.sort((a, b) => {
+        const elA = document.querySelector(`[data-field-name="${a}"]`);
+        const elB = document.querySelector(`[data-field-name="${b}"]`);
+        if (!elA || !elB) return 0;
+        return elA.compareDocumentPosition(elB) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1;
+      });
+    }
+
+    setIsReviewActive(true);
+    isReviewActiveRef.current = true;
+    setAnnouncement(t("reviewStarted", { count: pendingRef.current.length }));
+    const firstFieldId = pendingRef.current[0];
+    if (firstFieldId) {
+      currentFieldRef.current = firstFieldId;
+      requestAnimationFrame(() => {
+        focusSuggestion(firstFieldId);
+      });
+    }
+  }, [t]);
+
+  /** Deactivate review mode and return focus to chat */
+  const exitReviewMode = useCallback(() => {
+    setIsReviewActive(false);
+    isReviewActiveRef.current = false;
+    currentFieldRef.current = null;
+    focusChatTextarea();
+  }, []);
+
   /**
    * Navigate to the next or previous pending suggestion.
    * Returns false if navigation is not possible (at boundary).
@@ -219,50 +273,94 @@ export function SuggestionReviewProvider({
 
   // ── Global keyboard handler ──────────────────────────────────────
   //
-  // Two responsibilities:
-  // 1. When chat textarea is focused + pending suggestions exist:
-  //    Tab activates review mode
-  // 2. When review mode is active:
-  //    Tab/Shift+Tab navigate between suggestions
-  //    (Enter/Escape are handled by SuggestionUI's own listener)
+  // Responsibilities:
+  // 1. Entry into review mode:
+  //    - Tab from chat textarea when pending suggestions exist
+  //    - Tab from a suggestion container when not in review mode
+  // 2. Navigation within review mode:
+  //    - Tab / Shift+Tab: move between suggestions
+  // 3. Accept/reject within review mode:
+  //    - Enter: accept current suggestion
+  //    - Escape: reject current suggestion
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
+      const key = e.key;
 
-      // ── Entry: Tab from chat textarea into review mode ──
+      // ── Not in review mode: check for entry conditions ──
       if (!isReviewActiveRef.current) {
-        if (
-          isChatTextareaFocused() &&
-          !e.shiftKey &&
-          pendingRef.current.length > 0
-        ) {
+        if (key !== "Tab") return;
+
+        const hasPending = pendingRef.current.length > 0;
+        if (!hasPending) return;
+
+        // Entry from chat textarea (Tab only, not Shift+Tab)
+        if (isChatTextareaFocused() && !e.shiftKey) {
           e.preventDefault();
+          enterReviewMode();
+          return;
+        }
+
+        // Entry from a suggestion container
+        const activeSuggestionFieldId = getActiveSuggestionFieldId();
+        if (activeSuggestionFieldId) {
+          e.preventDefault();
+          // Start review mode at the current suggestion, then navigate
           setIsReviewActive(true);
           isReviewActiveRef.current = true;
+          currentFieldRef.current = activeSuggestionFieldId;
           setAnnouncement(
             t("reviewStarted", { count: pendingRef.current.length }),
           );
-          const firstFieldId = pendingRef.current[0];
-          if (firstFieldId) {
-            currentFieldRef.current = firstFieldId;
-            requestAnimationFrame(() => {
-              focusSuggestion(firstFieldId);
-            });
+          const direction = e.shiftKey ? "prev" : "next";
+          const moved = navigate(direction);
+          if (!moved) {
+            exitReviewMode();
           }
+          return;
+        }
+
+        return;
+      }
+
+      // ── In review mode ──
+
+      // Tab / Shift+Tab: navigate between suggestions
+      if (key === "Tab") {
+        e.preventDefault();
+        const direction = e.shiftKey ? "prev" : "next";
+        const moved = navigate(direction);
+        if (!moved) {
+          exitReviewMode();
         }
         return;
       }
 
-      // ── Navigation within review mode ──
-      e.preventDefault();
-      const direction = e.shiftKey ? "prev" : "next";
-      const moved = navigate(direction);
-      if (!moved) {
-        // At boundary -- deactivate and return to chat
-        setIsReviewActive(false);
-        isReviewActiveRef.current = false;
-        currentFieldRef.current = null;
-        focusChatTextarea();
+      // Enter: accept current suggestion
+      if (key === "Enter") {
+        const currentId = currentFieldRef.current;
+        if (!currentId) return;
+
+        // Only handle if focus is inside a suggestion container
+        if (!getActiveSuggestionFieldId()) return;
+
+        e.preventDefault();
+        const handler = getHandler(currentId);
+        handler?.confirmSuggestion();
+        return;
+      }
+
+      // Escape: reject current suggestion
+      if (key === "Escape") {
+        const currentId = currentFieldRef.current;
+        if (!currentId) return;
+
+        // Only handle if focus is inside a suggestion container
+        if (!getActiveSuggestionFieldId()) return;
+
+        e.preventDefault();
+        const handler = getHandler(currentId);
+        handler?.rejectSuggestion();
+        return;
       }
     };
 
@@ -270,7 +368,7 @@ export function SuggestionReviewProvider({
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [navigate, t]);
+  }, [navigate, t, getHandler, enterReviewMode, exitReviewMode]);
 
   // ── Click escape hatch ───────────────────────────────────────────
   //
@@ -284,7 +382,7 @@ export function SuggestionReviewProvider({
       if (!(target instanceof HTMLElement)) return;
 
       // If focus moved to a suggestion container, that's fine
-      if (target.closest("[data-suggestion-field]")) {
+      if (target.closest("[data-suggestion]")) {
         // Update current field to match where the user clicked
         const fieldId = getActiveSuggestionFieldId();
         if (fieldId) {

@@ -277,7 +277,6 @@ export const analysisReportSchema = z.object({
 
   // Metadata
   metadata: z.object({
-    analysisDate: z.string().describe("Date of analysis"),
     aiSystemName: z.string().describe("Name of the AI system analyzed"),
     organizationName: z.string().describe("Name of the organization"),
     analysisVersion: z

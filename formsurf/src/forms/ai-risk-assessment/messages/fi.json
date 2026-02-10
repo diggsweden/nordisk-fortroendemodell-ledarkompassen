@@ -13,6 +13,13 @@
     "model-performance": "Malli ja suorituskyky",
     "transparency-control": "Läpinäkyvyys ja valvonta"
   },
+  "common": {
+    "options": {
+      "yes": "Kyllä",
+      "no": "Ei",
+      "not-applicable": "Ei sovellettavissa"
+    }
+  },
   "fields": {
     "organization-number": {
       "label": "Y-tunnus",
@@ -66,46 +73,22 @@
       }
     },
     "users-informed": {
-      "label": "Tiedotetaanko yksityishenkilöille ja yrityksille tekoälyjärjestelmän toiminnasta?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Tiedotetaanko yksityishenkilöille ja yrityksille tekoälyjärjestelmän toiminnasta?"
     },
     "data-usage-lawful": {
-      "label": "Onko oikeudellisesti selvitetty, että voitte käyttää haluamianne tietoja tekoälyjärjestelmän kehittämisessä, kouluttamisessa tai käytössä?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko oikeudellisesti selvitetty, että voitte käyttää haluamianne tietoja tekoälyjärjestelmän kehittämisessä, kouluttamisessa tai käytössä?"
     },
     "sensitive-data-processed": {
-      "label": "Käsittelettekö arkaluonteisia henkilötietoja tekoälyjärjestelmän kehittämisessä, kouluttamisessa tai käytössä?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Käsittelettekö arkaluonteisia henkilötietoja tekoälyjärjestelmän kehittämisessä, kouluttamisessa tai käytössä?"
     },
     "discrimination-analysis": {
-      "label": "Onko olemassa riski, että kehittäjät, tekoälykouluttajat tai muu tietoja käsittelevä henkilöstö voi vaikuttaa tekoälyjärjestelmään siten, että tulokset voivat syrjiä jotakuta yhdenvertaisuuslain suojeltujen perusteiden nojalla?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko olemassa riski, että kehittäjät, tekoälykouluttajat tai muu tietoja käsittelevä henkilöstö voi vaikuttaa tekoälyjärjestelmään siten, että tulokset voivat syrjiä jotakuta yhdenvertaisuuslain suojeltujen perusteiden nojalla?"
     },
     "social-scoring": {
-      "label": "Sisältääkö tekoälyjärjestelmä ja palvelu sosiaalista pisteytystä (\"social scoring\", yksilöiden luokittelua heidän käyttäytymisensä, ominaisuuksiensa tai piirteidensä perusteella)?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Sisältääkö tekoälyjärjestelmä ja palvelu sosiaalista pisteytystä (\"social scoring\", yksilöiden luokittelua heidän käyttäytymisensä, ominaisuuksiensa tai piirteidensä perusteella)?"
     },
     "biometric-identification": {
-      "label": "Käyttääkö tekoälyjärjestelmä biometristä tunnistamista (esim. kasvojentunnistusta) julkisilla paikoilla reaaliaikaiseen valvontaan?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Käyttääkö tekoälyjärjestelmä biometristä tunnistamista (esim. kasvojentunnistusta) julkisilla paikoilla reaaliaikaiseen valvontaan?"
     },
     "system-used-in": {
       "label": "Tekoälyjärjestelmää käytetään seuraavilla aloilla:",
@@ -119,46 +102,22 @@
       }
     },
     "license-requirements": {
-      "label": "Onko IT-järjestelmään sisältyvillä tekoälyjärjestelmillä tai tekoälymalleilla lisenssejä?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko IT-järjestelmään sisältyvillä tekoälyjärjestelmillä tai tekoälymalleilla lisenssejä?"
     },
     "security-analysis": {
-      "label": "Tiedättekö, mitä tietoja tekoälyjärjestelmä kuluttaa ja tuottaa tietoturvanäkökulmasta?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Tiedättekö, mitä tietoja tekoälyjärjestelmä kuluttaa ja tuottaa tietoturvanäkökulmasta?"
     },
     "organization-responsibility": {
-      "label": "Oletteko tietoisia roolistanne ja vastuustanne organisaationa tekoälyjärjestelmän osalta EU:n tekoälyasetuksen mukaisesti?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Oletteko tietoisia roolistanne ja vastuustanne organisaationa tekoälyjärjestelmän osalta EU:n tekoälyasetuksen mukaisesti?"
     },
     "system-components": {
-      "label": "Onko ympäristössänne järjestelmiä ja ohjelmistoja, jotka vuorovaikuttavat tekoälyjärjestelmän kanssa ja vaikuttavat tuotettuun tulokseen?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko ympäristössänne järjestelmiä ja ohjelmistoja, jotka vuorovaikuttavat tekoälyjärjestelmän kanssa ja vaikuttavat tuotettuun tulokseen?"
     },
     "data-sharing-third-party": {
-      "label": "Jaetaanko kerättyjä tietoja ja/tai tuotettuja tuloksia kolmansien osapuolten kanssa?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Jaetaanko kerättyjä tietoja ja/tai tuotettuja tuloksia kolmansien osapuolten kanssa?"
     },
     "data-sharing-misuse": {
-      "label": "Onko käytössä prosesseja ja ratkaisuja estämään tietojen käyttöä tai väärinkäyttöä muiden toimesta?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko käytössä prosesseja ja ratkaisuja estämään tietojen käyttöä tai väärinkäyttöä muiden toimesta?"
     },
     "data-availability": {
       "label": "Mikä on käyttökelpoisten tietojen saatavuus?",
@@ -182,11 +141,7 @@
       }
     },
     "data-storage-misuse": {
-      "label": "Onko olemassa ratkaisuja estämään tekoälyjärjestelmän sisältämien ja tuottamien tietojen väärinkäyttö?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko olemassa ratkaisuja estämään tekoälyjärjestelmän sisältämien ja tuottamien tietojen väärinkäyttö?"
     },
     "data-protection-methods": {
       "label": "Mitä menetelmiä käytetään tietojen suojaamiseen?",
@@ -200,33 +155,16 @@
       }
     },
     "data-retention": {
-      "label": "Onko käytössä prosesseja ja ratkaisuja tietojen poistamiseen tarvittaessa?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko käytössä prosesseja ja ratkaisuja tietojen poistamiseen tarvittaessa?"
     },
     "collection-bias": {
-      "label": "Onko olemassa riski, että tekoälyjärjestelmää varten kerätyt ja käytetyt tiedot sisältävät vinoutumia, jotka voivat johtaa syrjintään tai epäoikeudenmukaisuuteen?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko olemassa riski, että tekoälyjärjestelmää varten kerätyt ja käytetyt tiedot sisältävät vinoutumia, jotka voivat johtaa syrjintään tai epäoikeudenmukaisuuteen?"
     },
     "automatic-updates": {
-      "label": "Päivittyykö tekoälyjärjestelmä automaattisesti uusilla tiedoilla?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Päivittyykö tekoälyjärjestelmä automaattisesti uusilla tiedoilla?"
     },
     "reproducible-results": {
-      "label": "Tuottaako tekoäly saman tuloksen, jos se saa täsmälleen saman syötteen?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei",
-        "not-applicable": "Ei sovellettavissa"
-      }
+      "label": "Tuottaako tekoäly saman tuloksen, jos se saa täsmälleen saman syötteen?"
     },
     "training-measurements": {
       "label": "Miten mittaatte, että tekoälyjärjestelmä on koulutettu riittävän hyvin?",
@@ -242,61 +180,35 @@
       }
     },
     "user-testing": {
-      "label": "Onko käyttäjätestejä tehty dokumentoiduin tuloksin?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko käyttäjätestejä tehty dokumentoiduin tuloksin?"
     },
     "traceability-monitoring": {
-      "label": "Onko olemassa järjestelmällinen tapa varmistaa jäljitettävyys, valvonta ja tulokset tekoälyjärjestelmälle?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko olemassa järjestelmällinen tapa varmistaa jäljitettävyys, valvonta ja tulokset tekoälyjärjestelmälle?"
     },
     "malfunction-planning": {
-      "label": "Onko olemassa suunnitelmia ja prosesseja siitä, miten toimia, kun tekoälyjärjestelmä ei toimi tarkoitetulla tavalla?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko olemassa suunnitelmia ja prosesseja siitä, miten toimia, kun tekoälyjärjestelmä ei toimi tarkoitetulla tavalla?"
     },
     "system-optimization": {
-      "label": "Onko tekoälyjärjestelmä optimoitu alkuperäisen koulutuksen ja testauksen jälkeen?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Onko tekoälyjärjestelmä optimoitu alkuperäisen koulutuksen ja testauksen jälkeen?"
     },
     "ai-interaction-notification": {
       "label": "Tiedotetaanko käyttäjiä siitä, että he ovat vuorovaikutuksessa tekoälyn kanssa?",
       "options": {
-        "yes": "Kyllä",
-        "no": "Ei",
         "not-applicable": "Ei vuorovaikutusta"
       }
     },
     "ai-content-notification": {
       "label": "Ilmoitetaanko, että tuotettu sisältö on tekoälyjärjestelmän luomaa?",
       "options": {
-        "yes": "Kyllä",
-        "no": "Ei",
         "not-applicable": "Ei tuota sisältöä"
       }
     },
     "decision-making-used": {
-      "label": "Käytetäänkö järjestelmää päätöksenteossa?",
-      "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
-      }
+      "label": "Käytetäänkö järjestelmää päätöksenteossa?"
     },
     "system-explainability": {
       "label": "Onko tekoälyjärjestelmä suunniteltu antamaan selityksiä päätöksille?",
       "options": {
-        "yes": "Kyllä",
-        "no": "Ei",
         "not-applicable": "Ei tuota päätöksiä"
       }
     },
@@ -312,8 +224,7 @@
     "decision-notification": {
       "label": "Onko olemassa prosessi käyttäjien tai asianosaisten henkilöiden tiedottamiseksi, kun tekoälyä käytetään päätöksenteossa?",
       "options": {
-        "yes": "Kyllä",
-        "no": "Ei"
+        "not-applicable": "Ei tee päätöksiä"
       }
     }
   },

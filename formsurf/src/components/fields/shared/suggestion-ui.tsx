@@ -3,15 +3,14 @@
 /**
  * SuggestionUI - Displays AI edit suggestions with accept/reject buttons.
  *
- * Provides accessible controls for users to accept or reject AI-suggested
- * values for form fields.
+ * Pure display component with click handlers. All focus management and
+ * keyboard navigation is handled by the SuggestionReviewProvider.
  */
 
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import type { EditSuggestion, FieldValue } from "@/hooks/types";
-import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import type {
   ResolvedFieldConfig,
   ResolvedSelectOption,
@@ -20,8 +19,6 @@ import type {
 type SuggestionUIProps = {
   /** ID for aria-describedby linking */
   id: string;
-  /** Field ID for suggestion review focus targeting */
-  fieldId?: string;
   /** The current suggestion */
   suggestion: EditSuggestion;
   /** Field config for resolving option labels */
@@ -73,15 +70,12 @@ function formatValue(
 /**
  * Renders an AI suggestion with accept/reject controls.
  *
- * Features:
- * - Displays the suggested value and reasoning
- * - Accept/reject buttons with keyboard shortcuts (Enter/Escape)
- * - aria-live for screen reader announcements
- * - Focus management to accept button
+ * Pure display component -- no focus or keyboard management.
+ * The SuggestionReviewProvider handles all focus, Tab navigation,
+ * and Enter/Escape keyboard shortcuts.
  */
 export function SuggestionUI({
   id,
-  fieldId,
   suggestion,
   config,
   onAccept,
@@ -89,47 +83,11 @@ export function SuggestionUI({
 }: SuggestionUIProps) {
   const t = useTranslations("suggestion");
   const tCommon = useTranslations("common");
-  const acceptButtonRef = useRef<HTMLButtonElement>(null);
-  const reviewContext = useOptionalSuggestionReview();
 
   const optionLabels = useMemo(
     () => ("options" in config ? buildOptionLabelMap(config.options) : null),
     [config],
   );
-
-  // Focus accept button when suggestion appears — but only when
-  // the review provider is NOT managing focus (single-suggestion case
-  // or suggestions appearing before review mode activates).
-  useEffect(() => {
-    if (!reviewContext?.isReviewActive) {
-      acceptButtonRef.current?.focus();
-    }
-  }, [reviewContext?.isReviewActive]);
-
-  // Handle keyboard shortcuts (Enter to accept, Escape to reject).
-  // This works both standalone and during review mode since the review
-  // provider focuses the container, making contains(activeElement) true.
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Only handle if this suggestion UI is focused
-      const activeElement = document.activeElement;
-      const container = document.getElementById(id);
-      if (!container?.contains(activeElement)) return;
-
-      if (e.key === "Enter" && onAccept) {
-        e.preventDefault();
-        onAccept();
-      } else if (e.key === "Escape" && onReject) {
-        e.preventDefault();
-        onReject();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [id, onAccept, onReject]);
 
   const suggestedDisplay = formatValue(
     suggestion.suggestedValue,
@@ -147,7 +105,7 @@ export function SuggestionUI({
   return (
     <section
       id={id}
-      data-suggestion-field={fieldId}
+      data-suggestion
       // tabIndex -1 allows programmatic focus from the review provider
       // without adding this to the normal tab order
       tabIndex={-1}
@@ -186,7 +144,6 @@ export function SuggestionUI({
 
         <div className="flex gap-2 flex-wrap">
           <button
-            ref={acceptButtonRef}
             type="button"
             onClick={onAccept}
             className="flex-1 rounded-md bg-digg-green px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-digg-green/90 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"

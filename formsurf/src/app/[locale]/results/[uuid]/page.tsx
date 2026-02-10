@@ -12,6 +12,7 @@ import {
   AnalysisStorageService,
   type StoredAnalysis,
 } from "@/lib/effect/services/AnalysisStorageService";
+import { ResultsDates } from "./results-dates";
 
 type Props = {
   params: Promise<{
@@ -92,10 +93,6 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
   ]);
   const t = (key: string) => formTranslator(`results.${key}`);
 
-  // Parse dates for display
-  const createdAt = new Date(result.createdAt);
-  const expiresAt = new Date(result.expiresAt);
-
   return (
     <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
       {/* Report Header */}
@@ -103,27 +100,14 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
         <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
           {t("title")}
         </h1>
-        <div className="text-sm text-digg-brown-50 space-y-1">
-          <p>
-            {t("generated")}{" "}
-            {createdAt.toLocaleDateString(locale, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-          <p className="text-digg-orange-100">
-            {t("expires")}{" "}
-            {expiresAt.toLocaleDateString(locale, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
+        <div className="text-sm text-digg-brown-50">
+          <ResultsDates
+            generatedLabel={t("generated")}
+            expiresLabel={t("expires")}
+            createdAt={result.createdAt}
+            expiresAt={result.expiresAt}
+            locale={locale}
+          />
         </div>
       </div>
 
@@ -133,6 +117,7 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
           report={result.report}
           sources={result.sources}
           locale={locale}
+          createdAt={result.createdAt}
         />
       </NextIntlClientProvider>
 
