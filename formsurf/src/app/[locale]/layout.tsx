@@ -4,7 +4,11 @@ import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Link from "next/link";
@@ -29,15 +33,6 @@ const ubuntu = Ubuntu({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "AI-Assisted Forms",
-    absolute: "FormSurf - AI-Assisted Forms",
-    template: "%s | FormSurf",
-  },
-  description: "Build intelligent forms with real-time AI guidance",
-};
-
 type Props = {
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
@@ -45,6 +40,49 @@ type Props = {
 
 export async function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+
+  if (!hasLocale(routing.locales, locale)) {
+    notFound();
+  }
+
+  setRequestLocale(locale);
+  const t = await getTranslations("metadata");
+
+  const title = t("title");
+  const description = t("description");
+  const titleTemplate = t("titleTemplate");
+
+  const languages = Object.fromEntries(
+    routing.locales.map((cur) => [
+      cur,
+      cur === routing.defaultLocale ? "/" : `/${cur}`,
+    ]),
+  ) as NonNullable<NonNullable<Metadata["alternates"]>["languages"]>;
+
+  return {
+    title: {
+      default: title,
+      absolute: title,
+      template: `%s | ${titleTemplate}`,
+    },
+    description,
+    alternates: {
+      languages: {
+        "x-default": "/",
+        ...languages,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      locale,
+      alternateLocale: routing.locales.filter((cur) => cur !== locale),
+    },
+  };
 }
 
 const MATOMO_CONTAINER_URL =

@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Traustlíkanið - Gagnagátt Svíþjóðar",
+    "description": "Gagnagátt Svíþjóðar til að finna, kanna og nýta gögn frá opinberum og einkareknum geirum",
+    "titleTemplate": "Gagnagátt Svíþjóðar"
+  },
   "common": {
     "submit": "Senda",
     "cancel": "Hætta við",
