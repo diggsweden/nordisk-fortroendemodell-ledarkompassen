@@ -23,7 +23,10 @@
     "accept": "Godta",
     "acceptAriaLabel": "Godta forslag",
     "reject": "Avvis",
-    "rejectAriaLabel": "Avvis forslag"
+    "rejectAriaLabel": "Avvis forslag",
+    "reviewStarted": "Gjennomgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for å navigere.",
+    "reviewComplete": "Alle forslag gjennomgått.",
+    "reviewAriaLabel": "Forslag for {field}: {value}. Trykk Enter for å godta, Escape for å avvise."
   },
   "chat": {
     "blockedMessage": "Beklager, men jeg kan ikke svare på den meldingen. Prøv å omformulere spørsmålet ditt, så hjelper jeg deg gjerne med skjemaet ditt.",

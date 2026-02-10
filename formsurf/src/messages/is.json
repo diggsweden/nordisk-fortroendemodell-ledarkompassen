@@ -23,7 +23,10 @@
     "accept": "Samþykkja",
     "acceptAriaLabel": "Samþykkja tillögu",
     "reject": "Hafna",
-    "rejectAriaLabel": "Hafna tillögu"
+    "rejectAriaLabel": "Hafna tillögu",
+    "reviewStarted": "Fer yfir {count, plural, =1 {1 tillögu} other {# tillögur}}. Tab til að fletta.",
+    "reviewComplete": "Allar tillögur yfirfarnar.",
+    "reviewAriaLabel": "Tillaga fyrir {field}: {value}. Ýttu á Enter til að samþykkja, Escape til að hafna."
   },
   "chat": {
     "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",

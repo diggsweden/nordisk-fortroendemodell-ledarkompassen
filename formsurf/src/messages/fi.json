@@ -23,7 +23,10 @@
     "accept": "Hyväksy",
     "acceptAriaLabel": "Hyväksy ehdotus",
     "reject": "Hylkää",
-    "rejectAriaLabel": "Hylkää ehdotus"
+    "rejectAriaLabel": "Hylkää ehdotus",
+    "reviewStarted": "Tarkastellaan {count, plural, =1 {1 ehdotusta} other {# ehdotusta}}. Tab navigoidaksesi.",
+    "reviewComplete": "Kaikki ehdotukset tarkasteltu.",
+    "reviewAriaLabel": "Ehdotus kentälle {field}: {value}. Paina Enter hyväksyäksesi, Escape hylätäksesi."
   },
   "chat": {
     "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeesi kanssa.",

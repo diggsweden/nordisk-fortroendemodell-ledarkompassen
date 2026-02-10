@@ -52,6 +52,8 @@ export type FieldWrapperProps = {
   onAcceptSuggestion?: () => void;
   /** Callback to reject the suggestion */
   onRejectSuggestion?: () => void;
+  /** Field ID for suggestion review focus targeting */
+  fieldId?: string;
 };
 
 /**
@@ -90,6 +92,7 @@ export function FieldWrapper({
   editSuggestion,
   onAcceptSuggestion,
   onRejectSuggestion,
+  fieldId,
 }: FieldWrapperProps) {
   const hasError = !!error;
   const hasDescription = !!config.description;
@@ -136,6 +139,7 @@ export function FieldWrapper({
         {hasPendingSuggestion && (
           <SuggestionUI
             id={suggestionId}
+            fieldId={fieldId}
             suggestion={editSuggestion}
             config={config}
             onAccept={onAcceptSuggestion}
@@ -185,6 +189,7 @@ export function FieldWrapper({
         {hasPendingSuggestion && (
           <SuggestionUI
             id={suggestionId}
+            fieldId={fieldId}
             suggestion={editSuggestion}
             config={config}
             onAccept={onAcceptSuggestion}
@@ -227,6 +232,7 @@ export function FieldWrapper({
       {hasPendingSuggestion && (
         <SuggestionUI
           id={suggestionId}
+          fieldId={fieldId}
           suggestion={editSuggestion}
           config={config}
           onAccept={onAcceptSuggestion}

@@ -47,6 +47,7 @@ export function WrappedCheckbox({ config }: WrappedCheckboxProps) {
       editSuggestion={editSuggestion}
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
+      fieldId={config.id}
     >
       {/* Radix Checkbox doesn't submit via native FormData; mirror value in a hidden input. */}
       <input

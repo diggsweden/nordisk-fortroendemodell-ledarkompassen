@@ -23,7 +23,10 @@
     "accept": "Acceptera",
     "acceptAriaLabel": "Acceptera förslag",
     "reject": "Avvisa",
-    "rejectAriaLabel": "Avvisa förslag"
+    "rejectAriaLabel": "Avvisa förslag",
+    "reviewStarted": "Granskar {count, plural, =1 {1 förslag} other {# förslag}}. Tab för att navigera.",
+    "reviewComplete": "Alla förslag granskade.",
+    "reviewAriaLabel": "Förslag för {field}: {value}. Tryck Enter för att acceptera, Escape för att avvisa."
   },
   "chat": {
     "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga så hjälper jag dig gärna med ditt formulär.",

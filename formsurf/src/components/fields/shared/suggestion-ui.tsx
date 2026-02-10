@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
 
 import type { EditSuggestion, FieldValue } from "@/hooks/types";
+import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import type {
   ResolvedFieldConfig,
   ResolvedSelectOption,
@@ -19,6 +20,8 @@ import type {
 type SuggestionUIProps = {
   /** ID for aria-describedby linking */
   id: string;
+  /** Field ID for suggestion review focus targeting */
+  fieldId?: string;
   /** The current suggestion */
   suggestion: EditSuggestion;
   /** Field config for resolving option labels */
@@ -78,6 +81,7 @@ function formatValue(
  */
 export function SuggestionUI({
   id,
+  fieldId,
   suggestion,
   config,
   onAccept,
@@ -86,18 +90,25 @@ export function SuggestionUI({
   const t = useTranslations("suggestion");
   const tCommon = useTranslations("common");
   const acceptButtonRef = useRef<HTMLButtonElement>(null);
+  const reviewContext = useOptionalSuggestionReview();
 
   const optionLabels = useMemo(
     () => ("options" in config ? buildOptionLabelMap(config.options) : null),
     [config],
   );
 
-  // Focus accept button when suggestion appears
+  // Focus accept button when suggestion appears — but only when
+  // the review provider is NOT managing focus (single-suggestion case
+  // or suggestions appearing before review mode activates).
   useEffect(() => {
-    acceptButtonRef.current?.focus();
-  }, []);
+    if (!reviewContext?.isReviewActive) {
+      acceptButtonRef.current?.focus();
+    }
+  }, [reviewContext?.isReviewActive]);
 
-  // Handle keyboard shortcuts
+  // Handle keyboard shortcuts (Enter to accept, Escape to reject).
+  // This works both standalone and during review mode since the review
+  // provider focuses the container, making contains(activeElement) true.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Only handle if this suggestion UI is focused
@@ -127,12 +138,22 @@ export function SuggestionUI({
     optionLabels,
   );
 
+  // Build an aria-label for when the container is focused during review mode
+  const reviewAriaLabel = t("reviewAriaLabel", {
+    field: config.label,
+    value: suggestedDisplay,
+  });
+
   return (
-    <div
+    <section
       id={id}
-      role="alert"
+      data-suggestion-field={fieldId}
+      // tabIndex -1 allows programmatic focus from the review provider
+      // without adding this to the normal tab order
+      tabIndex={-1}
+      aria-label={reviewAriaLabel}
       aria-live="polite"
-      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3"
+      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"
     >
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
@@ -189,6 +210,6 @@ export function SuggestionUI({
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
