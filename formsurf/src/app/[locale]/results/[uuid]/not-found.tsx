@@ -12,15 +12,15 @@ import { FeedbackModal } from "@/components/feedback/feedback-modal";
 export default function ResultsNotFound() {
   return (
     <main className="flex-1 container mx-auto px-4 py-16 max-w-2xl text-center">
-      <div className="bg-digg-orange-10 dark:bg-digg-orange-100/20 border border-digg-orange-25 dark:border-digg-orange-100 rounded-lg p-8">
-        <h1 className="text-2xl font-bold text-digg-brown-100 dark:text-digg-orange-25 mb-4">
+      <div className="bg-digg-orange-10 border border-digg-orange-25 rounded-lg p-8">
+        <h1 className="text-2xl font-bold text-digg-brown-100 mb-4">
           Results Not Available
         </h1>
-        <p className="text-digg-brown-50 dark:text-digg-orange-50 mb-6">
+        <p className="text-digg-brown-50 mb-6">
           This analysis report has expired or does not exist. Analysis results
           are only available for a limited time after generation.
         </p>
-        <p className="text-sm text-digg-orange-100 dark:text-digg-orange-50 mb-8">
+        <p className="text-sm text-digg-orange-100 mb-8">
           If you need a new analysis, please submit the form again.
         </p>
         <Link

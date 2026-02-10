@@ -18,7 +18,7 @@ export function ChatDrawerSkeleton({ title }: ChatDrawerSkeletonProps) {
       "
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+      <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3">
         <h2 className="text-sm font-medium">{title}</h2>
         <div className="bg-muted size-8 animate-pulse rounded-md" />
       </header>

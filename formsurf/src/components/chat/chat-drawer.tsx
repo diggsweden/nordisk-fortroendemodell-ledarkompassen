@@ -139,7 +139,7 @@ export function ChatDrawer({
         inert={!isOpen || undefined}
       >
         {/* Header */}
-        <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+        <header className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3">
           <h2 className="text-sm font-medium">{title}</h2>
           <Button
             variant="ghost"
