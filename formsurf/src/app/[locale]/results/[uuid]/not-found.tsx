@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/routing";
+import { FeedbackModal } from "@/components/feedback/feedback-modal";
 
 /**
  * Not Found page for expired or invalid analysis results.
@@ -29,6 +30,7 @@ export default function ResultsNotFound() {
           Return to Home
         </Link>
       </div>
+      <FeedbackModal />
     </main>
   );
 }

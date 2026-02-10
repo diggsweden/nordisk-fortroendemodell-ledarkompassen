@@ -259,5 +259,57 @@
       "speaking": "Snakker",
       "ready": "Klar"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Gi oss tilbakemelding"
+    },
+    "feedbackForm": {
+      "title": "Din tilbakemelding",
+      "description": "For videre utvikling ser vi gjerne deres svar på følgende spørsmål",
+      "openButton": "Gi oss din tilbakemelding",
+      "stickyTab": "Tilbakemelding",
+      "rating": {
+        "label": "Hvordan vil du vurdere analysen?",
+        "ariaLabel": "Vurder {value} av 5 stjerner",
+        "valueLabel": "{value} av 5"
+      },
+      "registerQuestion": {
+        "label": "Mener dere at et register for offentlig sektors AI-systemer ville være bra?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "guidance": {
+        "label": "Er analysen tilstrekkelig veiledende?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "developMore": {
+        "label": "Mener dere at analysen bør utvikles mer?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nei",
+          "unsure": "Usikker"
+        }
+      },
+      "comment": {
+        "label": "Andre synspunkter på tillitsmodellen",
+        "placeholder": "Skriv din tilbakemelding her...",
+        "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
+      },
+      "submit": "Send tilbakemelding",
+      "submitting": "Sender...",
+      "success": {
+        "title": "Takk!",
+        "body": "Din tilbakemelding er sendt."
+      },
+      "error": "Noe gikk galt. Prøv igjen."
+    }
   }
 }

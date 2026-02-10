@@ -259,5 +259,57 @@
       "speaking": "Puhuu",
       "ready": "Valmis"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Anna meille palautetta"
+    },
+    "feedbackForm": {
+      "title": "Palautteesi",
+      "description": "Jatkokehitystä varten arvostaisimme vastauksianne seuraaviin kysymyksiin",
+      "openButton": "Anna meille palautetta",
+      "stickyTab": "Palaute",
+      "rating": {
+        "label": "Miten arvioisit analyysin?",
+        "ariaLabel": "Arvioi {value} tähteä viidestä",
+        "valueLabel": "{value} / 5"
+      },
+      "registerQuestion": {
+        "label": "Katsotteko, että julkisen sektorin tekoälyjärjestelmien rekisteri olisi hyödyllinen?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "guidance": {
+        "label": "Onko analyysi riittävän ohjaava?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "developMore": {
+        "label": "Katsotteko, että analyysia tulisi kehittää lisää?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "comment": {
+        "label": "Muita näkemyksiä luottamusmallista",
+        "placeholder": "Kirjoita palautteesi tähän...",
+        "privacyNote": "Älä sisällytä henkilötietoja palautteeseesi."
+      },
+      "submit": "Lähetä palaute",
+      "submitting": "Lähetetään...",
+      "success": {
+        "title": "Kiitos!",
+        "body": "Palautteesi on lähetetty onnistuneesti."
+      },
+      "error": "Jokin meni pieleen. Yritä uudelleen."
+    }
   }
 }

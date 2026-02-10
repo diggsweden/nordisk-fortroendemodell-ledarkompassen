@@ -66,7 +66,7 @@ jobs:
         run: pnpm typecheck
 
       - name: Test
-        run: pnpm test:run
+        run: pnpm test
 
   livekit-service:
     name: CI (livekit-service)

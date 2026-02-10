@@ -259,5 +259,57 @@
       "speaking": "Speaking",
       "ready": "Ready"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Give us feedback"
+    },
+    "feedbackForm": {
+      "title": "Your feedback",
+      "description": "For continued development, we would appreciate your answers to the following questions",
+      "openButton": "Give us your feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "How would you rate the analysis?",
+        "ariaLabel": "Rate {value} out of 5 stars",
+        "valueLabel": "{value} of 5"
+      },
+      "registerQuestion": {
+        "label": "Do you think a register for public sector AI systems would be beneficial?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "guidance": {
+        "label": "Is the analysis sufficiently guiding?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "developMore": {
+        "label": "Do you think the analysis should be further developed?",
+        "options": {
+          "yes": "Yes",
+          "no": "No",
+          "unsure": "Unsure"
+        }
+      },
+      "comment": {
+        "label": "Other views on the trust model",
+        "placeholder": "Write your feedback here...",
+        "privacyNote": "Please do not include any personal data in your feedback."
+      },
+      "submit": "Submit feedback",
+      "submitting": "Submitting...",
+      "success": {
+        "title": "Thank you!",
+        "body": "Your feedback has been submitted successfully."
+      },
+      "error": "Something went wrong. Please try again."
+    }
   }
 }

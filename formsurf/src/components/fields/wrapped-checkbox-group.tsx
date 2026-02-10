@@ -47,12 +47,27 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
     ? field.value
     : [];
 
-  // Toggle a value in the array
+  // Toggle a value in the array, handling exclusive options
   const handleToggle = (value: string, checked: boolean) => {
-    if (checked) {
-      field.onChange([...selectedValues, value]);
-    } else {
+    if (!checked) {
+      // Unchecking - just remove from array
       field.onChange(selectedValues.filter((v) => v !== value));
+      return;
+    }
+
+    const clickedOption = config.options.find((o) => o.value === value);
+    const isExclusive = clickedOption?.exclusive ?? false;
+
+    if (isExclusive) {
+      // Exclusive option selected - clear everything else
+      field.onChange([value]);
+    } else {
+      // Regular option - remove any exclusive options, add this one
+      const exclusiveValues = new Set(
+        config.options.filter((o) => o.exclusive).map((o) => o.value),
+      );
+      const filtered = selectedValues.filter((v) => !exclusiveValues.has(v));
+      field.onChange([...filtered, value]);
     }
   };
 

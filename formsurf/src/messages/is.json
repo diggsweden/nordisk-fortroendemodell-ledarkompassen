@@ -259,5 +259,57 @@
       "speaking": "Talar",
       "ready": "Tilbúinn"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Gefðu okkur endurgjöf"
+    },
+    "feedbackForm": {
+      "title": "Endurgjöf þín",
+      "description": "Til áframhaldandi þróunar þætti okkur vænt um svör ykkar við eftirfarandi spurningum",
+      "openButton": "Gefðu okkur endurgjöf",
+      "stickyTab": "Endurgjöf",
+      "rating": {
+        "label": "Hvernig myndir þú meta greininguna?",
+        "ariaLabel": "Gefa {value} af 5 stjörnum",
+        "valueLabel": "{value} af 5"
+      },
+      "registerQuestion": {
+        "label": "Teljið þið að skrá yfir gervigreindakerfi hins opinbera væri gott?",
+        "options": {
+          "yes": "Já",
+          "no": "Nei",
+          "unsure": "Óviss"
+        }
+      },
+      "guidance": {
+        "label": "Er greiningin nægilega leiðbeinandi?",
+        "options": {
+          "yes": "Já",
+          "no": "Nei",
+          "unsure": "Óviss"
+        }
+      },
+      "developMore": {
+        "label": "Teljið þið að greininguna ætti að þróa frekar?",
+        "options": {
+          "yes": "Já",
+          "no": "Nei",
+          "unsure": "Óviss"
+        }
+      },
+      "comment": {
+        "label": "Aðrar athugasemdir um traustslíkanið",
+        "placeholder": "Skrifaðu endurgjöf þína hér...",
+        "privacyNote": "Vinsamlegast ekki setja persónuupplýsingar í endurgjöf þína."
+      },
+      "submit": "Senda endurgjöf",
+      "submitting": "Sendir...",
+      "success": {
+        "title": "Takk!",
+        "body": "Endurgjöf þín hefur verið send."
+      },
+      "error": "Eitthvað fór úrskeiðis. Reyndu aftur."
+    }
   }
 }

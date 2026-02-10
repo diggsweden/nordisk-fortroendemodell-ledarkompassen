@@ -259,5 +259,57 @@
       "speaking": "Talar",
       "ready": "Redo"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Ge oss feedback"
+    },
+    "feedbackForm": {
+      "title": "Din feedback",
+      "description": "För fortsatt utveckling ser vi gärna era svar på följande frågor",
+      "openButton": "Ge oss din feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "Hur skulle du betygsätta analysen?",
+        "ariaLabel": "Betygsätt {value} av 5 stjärnor",
+        "valueLabel": "{value} av 5"
+      },
+      "registerQuestion": {
+        "label": "Anser ni att ett register för offentlig sektors AI-system skulle vara bra?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "guidance": {
+        "label": "Är analysen tillräckligt vägledande?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "developMore": {
+        "label": "Anser ni att analysen bör utvecklas mer?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "comment": {
+        "label": "Övriga synpunkter på förtroendemodellen",
+        "placeholder": "Skriv din feedback här...",
+        "privacyNote": "Vänligen ange inga personuppgifter i din feedback."
+      },
+      "submit": "Skicka feedback",
+      "submitting": "Skickar...",
+      "success": {
+        "title": "Tack!",
+        "body": "Din feedback har skickats."
+      },
+      "error": "Något gick fel. Försök igen."
+    }
   }
 }

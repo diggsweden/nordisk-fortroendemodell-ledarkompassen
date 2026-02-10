@@ -259,5 +259,57 @@
       "speaking": "Taler",
       "ready": "Klar"
     }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Giv os feedback"
+    },
+    "feedbackForm": {
+      "title": "Din feedback",
+      "description": "For fortsat udvikling ser vi gerne jeres svar på følgende spørgsmål",
+      "openButton": "Giv os din feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "Hvordan vil du vurdere analysen?",
+        "ariaLabel": "Bedøm {value} ud af 5 stjerner",
+        "valueLabel": "{value} af 5"
+      },
+      "registerQuestion": {
+        "label": "Mener I, at et register over den offentlige sektors AI-systemer ville være godt?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "guidance": {
+        "label": "Er analysen tilstrækkeligt vejledende?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "developMore": {
+        "label": "Mener I, at analysen bør udvikles yderligere?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "comment": {
+        "label": "Øvrige synspunkter på tillidsmodellen",
+        "placeholder": "Skriv din feedback her...",
+        "privacyNote": "Angiv venligst ikke personoplysninger i din feedback."
+      },
+      "submit": "Indsend feedback",
+      "submitting": "Indsender...",
+      "success": {
+        "title": "Tak!",
+        "body": "Din feedback er blevet indsendt."
+      },
+      "error": "Noget gik galt. Prøv igen."
+    }
   }
 }
