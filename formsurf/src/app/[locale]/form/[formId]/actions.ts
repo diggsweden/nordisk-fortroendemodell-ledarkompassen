@@ -315,25 +315,41 @@ export async function submitAndAnalyze(
           success: false as const,
           errors: schemaErrorToFieldErrors(e),
         }),
-      AIError: (e: { message: string }) =>
-        Effect.succeed({
+      AIError: (e) => {
+        console.error("[submitAndAnalyze] AIError:", e.message);
+        return Effect.succeed({
           success: false as const,
-          analysisError: e.message || "Analysis failed",
-        }),
-      GuardrailError: (e: { message: string }) =>
-        Effect.succeed({ success: false as const, analysisError: e.message }),
-      ValidationError: (e: { message: string }) =>
-        Effect.succeed({ success: false as const, analysisError: e.message }),
-      NotFoundError: (e: { resource: string }) =>
-        Effect.succeed({
+          analysisError: "ANALYSIS_ERROR" as const,
+        });
+      },
+      GuardrailError: (e) => {
+        console.error("[submitAndAnalyze] GuardrailError:", e.message);
+        return Effect.succeed({
           success: false as const,
-          analysisError: `${e.resource} not found`,
-        }),
-      StorageError: () =>
-        Effect.succeed({
+          analysisError: "GUARDRAIL_ERROR" as const,
+        });
+      },
+      ValidationError: (e) => {
+        console.error("[submitAndAnalyze] ValidationError:", e.message);
+        return Effect.succeed({
           success: false as const,
-          analysisError: "Failed to store results",
-        }),
+          analysisError: "VALIDATION_ERROR" as const,
+        });
+      },
+      NotFoundError: (e) => {
+        console.error("[submitAndAnalyze] NotFoundError:", e.resource, e.id);
+        return Effect.succeed({
+          success: false as const,
+          analysisError: "NOT_FOUND_ERROR" as const,
+        });
+      },
+      StorageError: (e) => {
+        console.error("[submitAndAnalyze] StorageError:", e.message);
+        return Effect.succeed({
+          success: false as const,
+          analysisError: "STORAGE_ERROR" as const,
+        });
+      },
     }),
   );
 

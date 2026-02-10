@@ -8,7 +8,15 @@
     "close": "Luk",
     "loading": "Indlæser…",
     "yes": "Ja",
-    "no": "Nej"
+    "no": "Nej",
+    "errors": {
+      "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
+      "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Tjek venligst dine oplysninger.",
+      "GUARDRAIL_ERROR": "Din indsendelse kunne ikke behandles. Gennemgå venligst dine oplysninger.",
+      "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
+      "NOT_FOUND_ERROR": "Den ønskede ressource blev ikke fundet.",
+      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen."
+    }
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",

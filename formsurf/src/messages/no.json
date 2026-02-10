@@ -8,7 +8,15 @@
     "close": "Lukk",
     "loading": "Laster…",
     "yes": "Ja",
-    "no": "Nei"
+    "no": "Nei",
+    "errors": {
+      "ANALYSIS_ERROR": "Noe gikk galt under genereringen av analysen. Vennligst prøv igjen.",
+      "VALIDATION_ERROR": "Det oppstod et problem med valideringen av innsendingen din. Vennligst sjekk opplysningene dine.",
+      "GUARDRAIL_ERROR": "Innsendingen din kunne ikke behandles. Vennligst gjennomgå opplysningene dine.",
+      "STORAGE_ERROR": "Vi kunne ikke lagre resultatene dine. Vennligst prøv igjen.",
+      "NOT_FOUND_ERROR": "Den forespurte ressursen ble ikke funnet.",
+      "UNKNOWN_ERROR": "En uventet feil oppstod. Vennligst prøv igjen."
+    }
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",
