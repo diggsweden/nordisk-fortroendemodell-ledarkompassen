@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
-import { Link } from "@/i18n/routing";
 
 /**
  * Not Found page for expired or invalid analysis results.
@@ -8,6 +8,9 @@ import { Link } from "@/i18n/routing";
  * - The UUID doesn't exist in storage
  * - The result has expired (TTL exceeded)
  * - The form no longer exists
+ *
+ * TODO: We don't get any params here, so we can't set the locale for static rendering.
+ *       Gotta sort this out somehow.
  */
 export default function ResultsNotFound() {
   return (
