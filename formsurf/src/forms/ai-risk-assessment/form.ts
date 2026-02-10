@@ -3,6 +3,7 @@
  * and colocated translation loading.
  */
 
+import { formSlugs } from "../slugs";
 import { defineForm } from "../types";
 import { AIRiskAssessmentReport } from "./report-component";
 import { analysisReportSchema } from "./report-schema";
@@ -10,6 +11,7 @@ import { aiRiskAssessmentSchema } from "./schema";
 
 export const aiRiskAssessmentForm = defineForm({
   id: "ai-risk-assessment",
+  slugs: formSlugs["ai-risk-assessment"],
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
   schema: aiRiskAssessmentSchema,

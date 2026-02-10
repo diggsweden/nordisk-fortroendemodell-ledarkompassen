@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
     "metaDescription": "Hvordan FormSurf behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",

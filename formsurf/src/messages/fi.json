@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Takaisin etusivulle",
     "metaTitle": "Tietosuojakäytäntö ja evästeet",
     "metaDescription": "Miten FormSurf käsittelee tietoja, käyttää evästeitä ja työskentelee kolmansien osapuolten palveluiden kanssa.",
     "title": "Tietosuojakäytäntö ja evästeet",

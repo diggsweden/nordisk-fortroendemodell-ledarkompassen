@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
 
 /**
  * Not Found page for expired or invalid analysis results.

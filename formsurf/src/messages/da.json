@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Tilbage til forsiden",
     "metaTitle": "Privatlivspolitik og cookies",
     "metaDescription": "Sådan behandler FormSurf data, bruger cookies og arbejder med tredjepartstjenester.",
     "title": "Privatlivspolitik og cookies",

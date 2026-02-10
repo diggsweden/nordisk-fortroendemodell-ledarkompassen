@@ -5,6 +5,7 @@
  * configuration, and colocated translations.
  */
 
+import type { SupportedLocale } from "@/i18n/routing";
 import { aiRiskAssessmentForm } from "./ai-risk-assessment";
 import type { Form } from "./types";
 
@@ -66,4 +67,40 @@ export function getForms(): Form[] {
 
 export function getFormLocales(form: Form): string[] {
   return Object.keys(form.messages);
+}
+
+/**
+ * Get a form by its localized slug.
+ *
+ * @param slug - The URL slug (localized)
+ * @param locale - The locale to match against
+ * @returns The form definition or undefined if no match
+ */
+export function getFormBySlug(slug: string, locale: string): Form | undefined {
+  for (const form of formRegistry.values()) {
+    const formSlug = form.slugs[locale as SupportedLocale];
+    if (formSlug === slug) {
+      // Also check locale support
+      if (locale in form.messages) {
+        return form;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Get the localized slug for a form.
+ *
+ * @param formId - The form's unique identifier
+ * @param locale - The locale to get the slug for
+ * @returns The localized slug or undefined
+ */
+export function getFormSlug(
+  formId: string,
+  locale: string,
+): string | undefined {
+  const form = formRegistry.get(formId);
+  if (!form) return undefined;
+  return form.slugs[locale as SupportedLocale];
 }

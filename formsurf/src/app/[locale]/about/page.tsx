@@ -1,10 +1,10 @@
 "use cache";
 
+import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { routing } from "@/i18n/routing";
+import { Link, routing } from "@/i18n/routing";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -35,6 +35,13 @@ export default async function AboutPage({ params }: Props) {
   return (
     <main className="px-4 py-12 lg:px-8 bg-form-background grow">
       <div className="mx-auto max-w-3xl">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-brown-600 hover:text-brown-800 dark:text-zinc-400 dark:hover:text-zinc-200 mb-6"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
+          {t("backToHome")}
+        </Link>
         <header className="mb-10">
           <h1 className="text-2xl md:text-3xl font-semibold text-brown-800">
             {t("title")}

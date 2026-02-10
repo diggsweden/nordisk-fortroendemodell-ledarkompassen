@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Tillbaka till startsidan",
     "metaTitle": "Integritetspolicy och cookies",
     "metaDescription": "Hur FormSurf behandlar data, använder cookies och samarbetar med tredjepartstjänster.",
     "title": "Integritetspolicy och cookies",

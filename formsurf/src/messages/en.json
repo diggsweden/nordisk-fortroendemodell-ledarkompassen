@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Back to home",
     "metaTitle": "Privacy policy and cookies",
     "metaDescription": "How FormSurf processes data, uses cookies, and works with third-party services.",
     "title": "Privacy policy and cookies",

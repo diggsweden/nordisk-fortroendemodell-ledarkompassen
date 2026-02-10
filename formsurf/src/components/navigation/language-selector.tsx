@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getFormIdBySlug, getFormSlug } from "@/forms/slugs";
 import { routing, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
@@ -27,9 +28,23 @@ export function LanguageSelector() {
 
   function onValueChange(nextLocale: string) {
     startTransition(() => {
+      let nextParams = params;
+
+      // Translate the form slug to the target locale
+      const currentSlug = params.formSlug;
+      if (typeof currentSlug === "string") {
+        const formId = getFormIdBySlug(currentSlug, locale);
+        if (formId) {
+          const newSlug = getFormSlug(formId, nextLocale);
+          if (newSlug) {
+            nextParams = { ...params, formSlug: newSlug };
+          }
+        }
+      }
+
       router.replace(
         // @ts-expect-error -- pathname and params always match for current route
-        { pathname, params },
+        { pathname, params: nextParams },
         { locale: nextLocale },
       );
     });

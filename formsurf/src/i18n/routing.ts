@@ -27,8 +27,36 @@ export type SupportedLocale = (typeof locales)[number];
 
 export const routing = defineRouting({
   locales,
-  defaultLocale: "en" satisfies SupportedLocale,
+  defaultLocale: "sv" satisfies SupportedLocale,
+  localePrefix: "as-needed",
   localeCookie: false,
+  pathnames: {
+    "/": "/",
+    "/about": {
+      sv: "/integritetspolicy",
+      en: "/privacy-policy",
+      da: "/privatlivspolitik",
+      no: "/personvernpolicy",
+      is: "/personuverndarstefna",
+      fi: "/tietosuojakaytanto",
+    },
+    "/form/[formSlug]": {
+      sv: "/formular/[formSlug]",
+      en: "/form/[formSlug]",
+      da: "/formular/[formSlug]",
+      no: "/skjema/[formSlug]",
+      is: "/eydublad/[formSlug]",
+      fi: "/lomake/[formSlug]",
+    },
+    "/results/[uuid]": {
+      sv: "/resultat/[uuid]",
+      en: "/results/[uuid]",
+      da: "/resultater/[uuid]",
+      no: "/resultater/[uuid]",
+      is: "/nidurstodr/[uuid]",
+      fi: "/tulokset/[uuid]",
+    },
+  },
 });
 
 // Lightweight wrappers around Next.js' navigation APIs

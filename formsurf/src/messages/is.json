@@ -192,6 +192,7 @@
     }
   },
   "aboutPage": {
+    "backToHome": "Til baka á forsíðu",
     "metaTitle": "Persónuverndarstefna og vafrakökur",
     "metaDescription": "Hvernig FormSurf vinnur úr gögnum, notar vafrakökur og vinnur með þriðja aðila þjónustu.",
     "title": "Persónuverndarstefna og vafrakökur",
