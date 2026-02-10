@@ -13,6 +13,13 @@
     "model-performance": "Líkan og frammistaða",
     "transparency-control": "Gagnsæi og eftirlit"
   },
+  "common": {
+    "options": {
+      "yes": "Já",
+      "no": "Nei",
+      "not-applicable": "Á ekki við"
+    }
+  },
   "fields": {
     "organization-number": {
       "label": "Kennitala stofnunar",
@@ -66,46 +73,22 @@
       }
     },
     "users-informed": {
-      "label": "Verða einstaklingar og fyrirtæki upplýst um hvernig gervigreindakerfið virkar?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Verða einstaklingar og fyrirtæki upplýst um hvernig gervigreindakerfið virkar?"
     },
     "data-usage-lawful": {
-      "label": "Er löglega útskýrt að þið getið notað gögnin sem þið viljið nota við þróun, þjálfun eða notkun gervigreindakerfisins?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er löglega útskýrt að þið getið notað gögnin sem þið viljið nota við þróun, þjálfun eða notkun gervigreindakerfisins?"
     },
     "sensitive-data-processed": {
-      "label": "Vinnið þið úr viðkvæmum persónuupplýsingum við þróun, þjálfun eða notkun gervigreindakerfisins?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Vinnið þið úr viðkvæmum persónuupplýsingum við þróun, þjálfun eða notkun gervigreindakerfisins?"
     },
     "discrimination-analysis": {
-      "label": "Er hætta á að þróunaraðilar, gervigreindarþjálfarar eða annað starfsfólk sem meðhöndlar gögn geti haft áhrif á gervigreindakerfið þannig að niðurstöður geti mismunað einhverjum á grundvelli verndaraðra ástæðna samkvæmt lögum um jafnrétti?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er hætta á að þróunaraðilar, gervigreindarþjálfarar eða annað starfsfólk sem meðhöndlar gögn geti haft áhrif á gervigreindakerfið þannig að niðurstöður geti mismunað einhverjum á grundvelli verndaraðra ástæðna samkvæmt lögum um jafnrétti?"
     },
     "social-scoring": {
-      "label": "Felur gervigreindakerfið og þjónustan í sér félagslega stigagjöf (\"social scoring\", röðun einstaklinga á grundvelli hegðunar þeirra, eiginleika eða einkenna)?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Felur gervigreindakerfið og þjónustan í sér félagslega stigagjöf (\"social scoring\", röðun einstaklinga á grundvelli hegðunar þeirra, eiginleika eða einkenna)?"
     },
     "biometric-identification": {
-      "label": "Notar gervigreindakerfið líffræðilega auðkenningu (t.d. andlitsgreiningu) á opinberum stöðum fyrir rauntímaeftirlit?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Notar gervigreindakerfið líffræðilega auðkenningu (t.d. andlitsgreiningu) á opinberum stöðum fyrir rauntímaeftirlit?"
     },
     "system-used-in": {
       "label": "Gervigreindakerfið er notað innan:",
@@ -119,46 +102,22 @@
       }
     },
     "license-requirements": {
-      "label": "Eru einhver leyfi tengd gervigreindakerfunum eða gervigreindarlíkönunum sem eru innifalin í upplýsingatæknikerfinu?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru einhver leyfi tengd gervigreindakerfunum eða gervigreindarlíkönunum sem eru innifalin í upplýsingatæknikerfinu?"
     },
     "security-analysis": {
-      "label": "Vitið þið hvaða gögn og upplýsingar gervigreindakerfið notar og framleiðir, frá sjónarhóli upplýsingaöryggis?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Vitið þið hvaða gögn og upplýsingar gervigreindakerfið notar og framleiðir, frá sjónarhóli upplýsingaöryggis?"
     },
     "organization-responsibility": {
-      "label": "Eruð þið meðvituð um hlutverk ykkar og ábyrgð sem stofnunar fyrir gervigreindakerfið, samkvæmt ESB gervigreindarlögunum?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eruð þið meðvituð um hlutverk ykkar og ábyrgð sem stofnunar fyrir gervigreindakerfið, samkvæmt ESB gervigreindarlögunum?"
     },
     "system-components": {
-      "label": "Eru kerfi og hugbúnaður í umhverfi ykkar sem eiga samskipti við gervigreindakerfið og hafa áhrif á framleiddu niðurstöðuna?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru kerfi og hugbúnaður í umhverfi ykkar sem eiga samskipti við gervigreindakerfið og hafa áhrif á framleiddu niðurstöðuna?"
     },
     "data-sharing-third-party": {
-      "label": "Verða söfnuð gögn og/eða framleiddar niðurstöður deilt með þriðja aðila?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Verða söfnuð gögn og/eða framleiddar niðurstöður deilt með þriðja aðila?"
     },
     "data-sharing-misuse": {
-      "label": "Eru ferlar og lausnir til staðar til að koma í veg fyrir að gögn séu notuð eða misnotuð af öðrum?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru ferlar og lausnir til staðar til að koma í veg fyrir að gögn séu notuð eða misnotuð af öðrum?"
     },
     "data-availability": {
       "label": "Hvert er framboð nothæfra gagna?",
@@ -182,11 +141,7 @@
       }
     },
     "data-storage-misuse": {
-      "label": "Eru lausnir til að koma í veg fyrir að upplýsingar og gögn í og frá gervigreindakerfinu séu misnotuð?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru lausnir til að koma í veg fyrir að upplýsingar og gögn í og frá gervigreindakerfinu séu misnotuð?"
     },
     "data-protection-methods": {
       "label": "Hvaða aðferðir eru notaðar til að vernda gögn?",
@@ -200,33 +155,16 @@
       }
     },
     "data-retention": {
-      "label": "Eru ferlar og lausnir til að eyða gögnum þegar þörf krefur?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru ferlar og lausnir til að eyða gögnum þegar þörf krefur?"
     },
     "collection-bias": {
-      "label": "Er hætta á að gögn sem safnað er og notuð fyrir gervigreindakerfið innihaldi hlutdrægni sem gæti leitt til mismununar eða óréttlætis?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er hætta á að gögn sem safnað er og notuð fyrir gervigreindakerfið innihaldi hlutdrægni sem gæti leitt til mismununar eða óréttlætis?"
     },
     "automatic-updates": {
-      "label": "Er gervigreindakerfið uppfært sjálfkrafa með nýjum gögnum?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er gervigreindakerfið uppfært sjálfkrafa með nýjum gögnum?"
     },
     "reproducible-results": {
-      "label": "Framleiðir gervigreindin sömu niðurstöðu ef hún fær nákvæmlega sama inntak?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei",
-        "not-applicable": "Á ekki við"
-      }
+      "label": "Framleiðir gervigreindin sömu niðurstöðu ef hún fær nákvæmlega sama inntak?"
     },
     "training-measurements": {
       "label": "Hvernig mælið þið að gervigreindakerfið sé nægjanlega vel þjálfað?",
@@ -242,61 +180,35 @@
       }
     },
     "user-testing": {
-      "label": "Hafa notendaprófanir verið framkvæmdar með skráðum niðurstöðum?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Hafa notendaprófanir verið framkvæmdar með skráðum niðurstöðum?"
     },
     "traceability-monitoring": {
-      "label": "Er kerfisbundin leið til að tryggja rekjanleika, eftirlit og niðurstöður fyrir gervigreindakerfið?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er kerfisbundin leið til að tryggja rekjanleika, eftirlit og niðurstöður fyrir gervigreindakerfið?"
     },
     "malfunction-planning": {
-      "label": "Eru áætlanir og ferlar til staðar um hvernig eigi að bregðast við þegar gervigreindakerfið virkar ekki eins og til var ætlast?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Eru áætlanir og ferlar til staðar um hvernig eigi að bregðast við þegar gervigreindakerfið virkar ekki eins og til var ætlast?"
     },
     "system-optimization": {
-      "label": "Er gervigreindakerfið fínstillt eftir upphaflega þjálfun og prófun?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er gervigreindakerfið fínstillt eftir upphaflega þjálfun og prófun?"
     },
     "ai-interaction-notification": {
       "label": "Eru notendur upplýstir um að þeir séu í samskiptum við gervigreind?",
       "options": {
-        "yes": "Já",
-        "no": "Nei",
         "not-applicable": "Á ekki í samskipti"
       }
     },
     "ai-content-notification": {
       "label": "Er upplýst að framleitt efni var búið til af gervigreindakerfi?",
       "options": {
-        "yes": "Já",
-        "no": "Nei",
         "not-applicable": "Framleiðir ekki efni"
       }
     },
     "decision-making-used": {
-      "label": "Er kerfið notað við ákvarðanatöku?",
-      "options": {
-        "yes": "Já",
-        "no": "Nei"
-      }
+      "label": "Er kerfið notað við ákvarðanatöku?"
     },
     "system-explainability": {
       "label": "Er gervigreindakerfið hannað til að veita skýringar á öllum ákvörðunum?",
       "options": {
-        "yes": "Já",
-        "no": "Nei",
         "not-applicable": "Framleiðir ekki ákvarðanir"
       }
     },
@@ -312,8 +224,7 @@
     "decision-notification": {
       "label": "Er ferli til að upplýsa notendur eða viðkomandi einstaklinga þegar gervigreind er notuð við ákvarðanatöku?",
       "options": {
-        "yes": "Já",
-        "no": "Nei"
+        "not-applicable": "Tekur ekki ákvarðanir"
       }
     }
   },

@@ -13,6 +13,13 @@
     "model-performance": "Modell og ytelse",
     "transparency-control": "Åpenhet og kontroll"
   },
+  "common": {
+    "options": {
+      "yes": "Ja",
+      "no": "Nei",
+      "not-applicable": "Ikke aktuelt"
+    }
+  },
   "fields": {
     "organization-number": {
       "label": "Organisasjonsnummer",
@@ -66,46 +73,22 @@
       }
     },
     "users-informed": {
-      "label": "Vil enkeltpersoner og selskaper bli informert om hvordan AI-systemet fungerer?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Vil enkeltpersoner og selskaper bli informert om hvordan AI-systemet fungerer?"
     },
     "data-usage-lawful": {
-      "label": "Er det juridisk avklart at dere kan bruke dataene dere ønsker å bruke når dere utvikler, trener eller bruker AI-systemet deres?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det juridisk avklart at dere kan bruke dataene dere ønsker å bruke når dere utvikler, trener eller bruker AI-systemet deres?"
     },
     "sensitive-data-processed": {
-      "label": "Behandler dere sensitive personopplysninger når dere utvikler, trener eller bruker AI-systemet deres?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Behandler dere sensitive personopplysninger når dere utvikler, trener eller bruker AI-systemet deres?"
     },
     "discrimination-analysis": {
-      "label": "Er det en risiko for at utviklere, AI-trenere eller annet personell som håndterer data kan påvirke AI-systemet slik at resultater kan diskriminere noen basert på beskyttede grunnlag i henhold til diskrimineringslovgivningen?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det en risiko for at utviklere, AI-trenere eller annet personell som håndterer data kan påvirke AI-systemet slik at resultater kan diskriminere noen basert på beskyttede grunnlag i henhold til diskrimineringslovgivningen?"
     },
     "social-scoring": {
-      "label": "Involverer AI-systemet og tjenesten sosial poenggivning (\"social scoring\", rangering av enkeltpersoner basert på deres atferd, egenskaper eller trekk)?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Involverer AI-systemet og tjenesten sosial poenggivning (\"social scoring\", rangering av enkeltpersoner basert på deres atferd, egenskaper eller trekk)?"
     },
     "biometric-identification": {
-      "label": "Bruker AI-systemet biometrisk identifikasjon (f.eks. ansiktsgjenkjenning) på offentlige steder for sanntidsovervåking?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Bruker AI-systemet biometrisk identifikasjon (f.eks. ansiktsgjenkjenning) på offentlige steder for sanntidsovervåking?"
     },
     "system-used-in": {
       "label": "AI-systemet brukes innen:",
@@ -119,46 +102,22 @@
       }
     },
     "license-requirements": {
-      "label": "Er det lisenser knyttet til AI-systemene eller AI-modellene som er inkludert i IT-systemet?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det lisenser knyttet til AI-systemene eller AI-modellene som er inkludert i IT-systemet?"
     },
     "security-analysis": {
-      "label": "Vet dere hvilke data og informasjon AI-systemet forbruker og genererer, fra et informasjonssikkerhetsperspektiv?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Vet dere hvilke data og informasjon AI-systemet forbruker og genererer, fra et informasjonssikkerhetsperspektiv?"
     },
     "organization-responsibility": {
-      "label": "Er dere klar over deres rolle og ansvar som organisasjon for AI-systemet, i henhold til EUs AI-forordning?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er dere klar over deres rolle og ansvar som organisasjon for AI-systemet, i henhold til EUs AI-forordning?"
     },
     "system-components": {
-      "label": "Finnes det systemer og programvare i miljøet deres som samhandler med AI-systemet og påvirker det genererte resultatet?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Finnes det systemer og programvare i miljøet deres som samhandler med AI-systemet og påvirker det genererte resultatet?"
     },
     "data-sharing-third-party": {
-      "label": "Vil innsamlede data og/eller genererte resultater bli delt med tredjeparter?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Vil innsamlede data og/eller genererte resultater bli delt med tredjeparter?"
     },
     "data-sharing-misuse": {
-      "label": "Er det prosesser og løsninger på plass for å forhindre at data brukes eller misbrukes av andre?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det prosesser og løsninger på plass for å forhindre at data brukes eller misbrukes av andre?"
     },
     "data-availability": {
       "label": "Hva er tilgjengeligheten av brukbare data?",
@@ -182,11 +141,7 @@
       }
     },
     "data-storage-misuse": {
-      "label": "Er det løsninger for å forhindre at informasjon og data i og fra AI-systemet misbrukes?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det løsninger for å forhindre at informasjon og data i og fra AI-systemet misbrukes?"
     },
     "data-protection-methods": {
       "label": "Hvilke metoder brukes for å beskytte data?",
@@ -200,33 +155,16 @@
       }
     },
     "data-retention": {
-      "label": "Er det prosesser og løsninger for å slette data når det er nødvendig?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det prosesser og løsninger for å slette data når det er nødvendig?"
     },
     "collection-bias": {
-      "label": "Er det en risiko for at dataene som er samlet inn og brukt for AI-systemet inneholder skjevhet som kan føre til diskriminering eller urettferdighet?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det en risiko for at dataene som er samlet inn og brukt for AI-systemet inneholder skjevhet som kan føre til diskriminering eller urettferdighet?"
     },
     "automatic-updates": {
-      "label": "Oppdateres AI-systemet automatisk med nye data?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Oppdateres AI-systemet automatisk med nye data?"
     },
     "reproducible-results": {
-      "label": "Produserer AI-en det samme resultatet hvis den mottar nøyaktig samme input?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei",
-        "not-applicable": "Ikke aktuelt"
-      }
+      "label": "Produserer AI-en det samme resultatet hvis den mottar nøyaktig samme input?"
     },
     "training-measurements": {
       "label": "Hvordan måler dere at AI-systemet er trent godt nok?",
@@ -242,61 +180,35 @@
       }
     },
     "user-testing": {
-      "label": "Er det gjennomført brukertester med dokumenterte resultater?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det gjennomført brukertester med dokumenterte resultater?"
     },
     "traceability-monitoring": {
-      "label": "Er det en systematisk måte å sikre sporbarhet, overvåking og resultater for AI-systemet?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det en systematisk måte å sikre sporbarhet, overvåking og resultater for AI-systemet?"
     },
     "malfunction-planning": {
-      "label": "Er det planer og prosesser for hvordan man skal handle når AI-systemet ikke fungerer som tiltenkt?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er det planer og prosesser for hvordan man skal handle når AI-systemet ikke fungerer som tiltenkt?"
     },
     "system-optimization": {
-      "label": "Er AI-systemet optimalisert etter den innledende treningen og testingen?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Er AI-systemet optimalisert etter den innledende treningen og testingen?"
     },
     "ai-interaction-notification": {
       "label": "Informeres brukere om at de samhandler med en AI?",
       "options": {
-        "yes": "Ja",
-        "no": "Nei",
         "not-applicable": "Samhandler ikke"
       }
     },
     "ai-content-notification": {
       "label": "Opplyses det at generert innhold ble opprettet av et AI-system?",
       "options": {
-        "yes": "Ja",
-        "no": "Nei",
         "not-applicable": "Genererer ikke innhold"
       }
     },
     "decision-making-used": {
-      "label": "Brukes systemet til beslutningstaking?",
-      "options": {
-        "yes": "Ja",
-        "no": "Nei"
-      }
+      "label": "Brukes systemet til beslutningstaking?"
     },
     "system-explainability": {
       "label": "Er AI-systemet utformet for å gi forklaringer på eventuelle beslutninger?",
       "options": {
-        "yes": "Ja",
-        "no": "Nei",
         "not-applicable": "Genererer ikke beslutninger"
       }
     },
@@ -312,8 +224,7 @@
     "decision-notification": {
       "label": "Er det en prosess for å informere brukere eller berørte personer når AI brukes i beslutningstaking?",
       "options": {
-        "yes": "Ja",
-        "no": "Nei"
+        "not-applicable": "Tar ikke beslutninger"
       }
     }
   },
