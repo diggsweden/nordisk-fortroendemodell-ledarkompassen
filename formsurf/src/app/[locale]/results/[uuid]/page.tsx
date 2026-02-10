@@ -96,29 +96,29 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
 
   return (
     <main className="flex-1 container mx-auto px-4 py-8 max-w-4xl">
-      {/* Report Header */}
-      <div className="mb-8 pb-4 border-b border-digg-brown-25">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
-              {t("title")}
-            </h1>
-            <div className="text-sm text-digg-brown-50">
-              <ResultsDates
-                generatedLabel={t("generated")}
-                expiresLabel={t("expires")}
-                createdAt={result.createdAt}
-                expiresAt={result.expiresAt}
-                locale={locale}
-              />
-            </div>
-          </div>
-          <DownloadPdfButton uuid={uuid} locale={locale} />
-        </div>
-      </div>
-
-      {/* Form-specific Report Component - wrapped with merged messages */}
       <NextIntlClientProvider messages={messages} locale={locale}>
+        {/* Report Header */}
+        <div className="mb-8 pb-4 border-b border-digg-brown-25">
+          <div className="flex items-start justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
+                {t("title")}
+              </h1>
+              <div className="text-sm text-digg-brown-50">
+                <ResultsDates
+                  generatedLabel={t("generated")}
+                  expiresLabel={t("expires")}
+                  createdAt={result.createdAt}
+                  expiresAt={result.expiresAt}
+                  locale={locale}
+                />
+              </div>
+            </div>
+            <DownloadPdfButton uuid={uuid} locale={locale} />
+          </div>
+        </div>
+
+        {/* Form-specific Report Component */}
         <ReportComponent
           report={result.report}
           sources={result.sources}
