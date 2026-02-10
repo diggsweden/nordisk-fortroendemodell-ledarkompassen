@@ -93,6 +93,7 @@
       "noMessagesDescription": "Start en samtale for å se meldinger her"
     },
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
+    "aiModelAttribution": "AI-modell fra franske Mistral",
     "suggestedTitle": "Foreslåtte spørsmål"
   },
   "forms": {
@@ -139,8 +140,8 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Tillitsmodell for AI-systemer",
-    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere AI-tjenester etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse.",
+    "title": "Nordisk tillitsmodell for AI-systemer",
+    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
     "startSelfAssessment": "Start egenvurderingen",
     "developedBy": "Modellen er utviklet av",
@@ -156,15 +157,11 @@
       },
       "ethics": {
         "title": "Brukes AI etisk og ansvarlig?",
-        "description": "Identifiser mangler og risikoer i den etiske og ansvarlige bruken av AI-systemer, og få grunnlag for handling."
-      },
-      "governance": {
-        "title": "Er ansvar og styring klart definert?",
-        "description": "Avklar roller, ansvar og styringsstrukturer for AI-tjenester og relaterte beslutninger."
+        "description": "Vurder hva som kreves for etisk og ansvarlig AI og klargjør roller og styring."
       },
       "transparency": {
         "title": "Er det tilstrekkelig åpenhet om AI-systemet?",
-        "description": "Øk åpenheten og sikre tilgang til relevant informasjon om AI-systemet og den ansvarlige organisasjonen."
+        "description": "Sikre tilstrekkelig åpenhet og tilgang til relevant informasjon om AI-systemet og ansvarlig organisasjon."
       }
     },
     "dialog": {
@@ -175,6 +172,7 @@
       "tabFillIn": "La AI fylle ut",
       "tabUpload": "Last opp fil",
       "tabVoice": "Stemmemodus",
+      "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
         "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå komplekse begreper i egenvurderingen."
@@ -194,10 +192,15 @@
       "voice": {
         "title": "Stemmemodus",
         "description": "Bruk stemme til å samhandle med AI-assistenten. AI-en kan forstå og fylle ut skjemafelt ved hjelp av stemmekommandoer."
+      },
+      "language": {
+        "title": "Bytt språk",
+        "description": "Egenvurderingen er tilgjengelig på flere nordiske språk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
     }
   },
   "aboutPage": {
+    "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
     "metaDescription": "Hvordan FormSurf behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",
@@ -233,10 +236,10 @@
         "title": "Tredjepartstjenester",
         "body": "Avhengig av konfigurasjon kan AI-assistenten og semantisk søk bruke eksterne leverandører. Når du stiller assistenten et spørsmål eller laster opp innhold, kan innholdet du gir bli sendt til disse tjenestene for å generere et svar.",
         "items": {
-          "aiProvider": "AI-leverandør: den konfigurerte språkmodellleverandøren (Mistral eller OpenAI) behandler chat-meldinger og relevant skjemakontekst.",
-          "embeddings": "Embeddings-leverandør: Mistral eller OpenAI kan brukes til å opprette embeddings for kunnskapsbasesøk.",
+          "aiProvider": "AI-leverandør: Mistral behandler chat-meldinger og relevant skjemakontekst.",
+          "embeddings": "Embeddings-leverandør: Mistral brukes til å opprette embeddings for kunnskapsbasesøk.",
           "chroma": "Kunnskapsbase: ChromaDB brukes til å hente relevante dokumenter (RAG).",
-          "livekit": "Stemmemodus: hvis aktivert, brukes LiveKit for sanntids stemmesesjoner.",
+          "livekit": "Stemmemodus: hvis aktivert, brukes LiveKit og ElevenLabs for sanntids stemmesesjoner.",
           "rateLimitStore": "Misbruksforebygging: hvis aktivert, brukes Valkey til å lagre hastighetsbegrensingsteller nøklet av IP-adresse.",
           "matomo": "Analyse: Matomo brukes til å samle inn bruksstatistikk for skjemahendelser (konfigurasjon kan være informasjonskapselbasert eller informasjonskapselfri)."
         }
@@ -248,13 +251,8 @@
       "retention": {
         "title": "Oppbevaring",
         "body": "Chat-svar streames, og applikasjonen lagrer som standard ikke en vedvarende chat-historikk i en database. Skjemainnsendinger valideres på serversiden; under beta kan innsendte data logges for feilsøking avhengig av distribusjonen."
-      },
-      "contact": {
-        "title": "Kontakt",
-        "body": "Hvis du har spørsmål om personvern eller informasjonskapsler, send en e-post til <email>{emailAddress}</email>."
       }
-    },
-    "contactEmail": "privacy@example.com"
+    }
   },
   "voiceMode": {
     "endCall": "AVSLUTT SAMTALE",

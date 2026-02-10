@@ -13,11 +13,12 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import askImage from "./assets/ask.jpg";
 import highlightImage from "./assets/highlight.jpg";
+import languageImage from "./assets/language.jpg";
 import suggestionsImage from "./assets/suggestions.jpg";
 import uploadImage from "./assets/upload.jpg";
 import voiceImage from "./assets/voice.jpg";
 
-type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice";
+type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice" | "language";
 
 type TabContent = {
   id: TabId;
@@ -25,6 +26,7 @@ type TabContent = {
   image: StaticImageData;
   titleKey: string;
   descKey: string;
+  imageClassName?: string;
 };
 
 const tabContent: TabContent[] = [
@@ -63,6 +65,14 @@ const tabContent: TabContent[] = [
     titleKey: "voice.title",
     descKey: "voice.description",
   },
+  {
+    id: "language",
+    labelKey: "tabLanguage",
+    image: languageImage,
+    titleKey: "language.title",
+    descKey: "language.description",
+    imageClassName: "scale-110",
+  },
 ];
 
 function TabPanel({
@@ -80,7 +90,7 @@ function TabPanel({
           alt={t(tab.titleKey)}
           width={500}
           height={250}
-          className="object-cover"
+          className={cn("object-cover", tab.imageClassName)}
         />
       </div>
       <h3 className="text-xl font-bold font-heading">{t(tab.titleKey)}</h3>

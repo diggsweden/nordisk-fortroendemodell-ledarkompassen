@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Tillitsmodell",
-    "description": "Vurder AI-systemet ditt i henhold til regulatoriske krav"
+    "description": "Vurder AI-systemet ditt"
   },
   "sections": {
     "general": "Generell informasjon",

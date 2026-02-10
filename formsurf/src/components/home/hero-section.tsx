@@ -2,16 +2,20 @@
 
 import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getFormSlug } from "@/forms/slugs";
 import { Link as IntlLink } from "@/i18n/routing";
 
 export function HeroSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const t = useTranslations("home");
+  const locale = useLocale();
+  const formSlug =
+    getFormSlug("ai-risk-assessment", locale) ?? "self-assessment";
 
   return (
     <>
@@ -37,8 +41,11 @@ export function HeroSection() {
             </Button>
             <Button className="text-md" size="lg" variant="default" asChild>
               <IntlLink
-                href="/form/ai-risk-assessment"
-                aria-label="Get Started"
+                href={{
+                  pathname: "/form/[formSlug]",
+                  params: { formSlug },
+                }}
+                aria-label={t("startSelfAssessment")}
                 className="relative pr-14 group"
               >
                 {t("startSelfAssessment")}

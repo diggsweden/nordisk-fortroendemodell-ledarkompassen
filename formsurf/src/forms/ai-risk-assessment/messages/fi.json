@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Luottamusmalli",
-    "description": "Arvioi tekoälyjärjestelmäsi sääntelyvaatimusten mukaisesti"
+    "description": "Arvioi tekoälyjärjestelmäsi"
   },
   "sections": {
     "general": "Yleiset tiedot",

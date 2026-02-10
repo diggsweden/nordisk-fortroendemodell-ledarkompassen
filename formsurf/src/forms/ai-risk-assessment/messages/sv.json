@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Förtroendemodellen",
-    "description": "Bedöm ditt AI-system enligt regulatoriska krav"
+    "description": "Bedöm ditt AI-system"
   },
   "sections": {
     "general": "Allmänt information",

@@ -93,6 +93,7 @@
       "noMessagesDescription": "Byrjaðu samtal til að sjá skilaboð hér"
     },
     "aiDisclaimerText": "Gervigreind getur gert mistök. Athugaðu alltaf niðurstöðurnar.",
+    "aiModelAttribution": "Gervigreindarlíkan frá franska Mistral",
     "suggestedTitle": "Lagðar til spurningar"
   },
   "forms": {
@@ -139,8 +140,8 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Traustslíkan fyrir gervigreindakerfi",
-    "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita gervigreindaþjónustu á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu.",
+    "title": "Norrænt traustslíkan fyrir gervigreindakerfi",
+    "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu.",
     "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
     "startSelfAssessment": "Byrja sjálfsmatið",
     "developedBy": "Líkanið er þróað af",
@@ -156,15 +157,11 @@
       },
       "ethics": {
         "title": "Er gervigreind notuð á siðferðilegan og ábyrgan hátt?",
-        "description": "Greinið annmarka og áhættu í siðferðilegri og ábyrgri notkun gervigreindakerfa og fáið grunn til aðgerða."
-      },
-      "governance": {
-        "title": "Er ábyrgð og stjórnun skýrt skilgreind?",
-        "description": "Skýrið hlutverk, ábyrgð og stjórnskipulag fyrir gervigreindaþjónustu og tengdar ákvarðanir."
+        "description": "Íhugið hvað þarf til siðferðilegrar og ábyrgrar gervigreindar og skýrið hlutverk og stjórnun."
       },
       "transparency": {
         "title": "Er nægilegt gagnsæi um gervigreindakerfið?",
-        "description": "Aukið gagnsæi og tryggið aðgang að viðeigandi upplýsingum um gervigreindakerfið og ábyrga stofnun."
+        "description": "Tryggið nægilegt gagnsæi og aðgang að viðeigandi upplýsingum um gervigreindakerfið og ábyrga stofnun."
       }
     },
     "dialog": {
@@ -175,6 +172,7 @@
       "tabFillIn": "Láta gervigreind fylla út",
       "tabUpload": "Hlaða upp skrá",
       "tabVoice": "Raddstilling",
+      "tabLanguage": "Skipta um tungumál",
       "ask": {
         "title": "Spyrja skýrandi spurninga",
         "description": "Spyrðu skýrandi spurninga við þjálfaða gervigreindaraðstoðina okkar. Gervigreindin getur leitað í þekkingargrunni til að veita viðeigandi svör og hjálpa þér að skilja flókin hugtök í sjálfsmatinu."
@@ -194,10 +192,15 @@
       "voice": {
         "title": "Raddstilling",
         "description": "Notaðu rödd til að eiga samskipti við gervigreindaraðstoðina. Gervigreindin getur skilið og fyllt út eyðublaðsreiti með raddskipunum."
+      },
+      "language": {
+        "title": "Skipta um tungumál",
+        "description": "Sjálfsmatið er tiltækt á nokkrum norrænum tungumálum. Þú skiptir um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin aðlagast valnu tungumáli."
       }
     }
   },
   "aboutPage": {
+    "backToHome": "Til baka á forsíðu",
     "metaTitle": "Persónuverndarstefna og vafrakökur",
     "metaDescription": "Hvernig FormSurf vinnur úr gögnum, notar vafrakökur og vinnur með þriðja aðila þjónustu.",
     "title": "Persónuverndarstefna og vafrakökur",
@@ -233,10 +236,10 @@
         "title": "Þriðja aðila þjónustur",
         "body": "Fer eftir stillingu getur gervigreindaraðstoðin og merkingarfræðileg leit notað ytri þjónustuaðila. Þegar þú spyrð aðstoðina spurningu eða hleður upp efni getur efnið sem þú veitir verið sent til þessara þjónustu til að búa til svar.",
         "items": {
-          "aiProvider": "Gervigreindaveita: stillti tungumálslíkansveitan (Mistral eða OpenAI) vinnur úr spjallskilaboðum og viðeigandi eyðublaðssamhengi.",
-          "embeddings": "Innfellingsveita: Mistral eða OpenAI má nota til að búa til innfellingar fyrir þekkingargrunsleit.",
+          "aiProvider": "Gervigreindaveita: Mistral vinnur úr spjallskilaboðum og viðeigandi eyðublaðssamhengi.",
+          "embeddings": "Innfellingsveita: Mistral er notað til að búa til innfellingar fyrir þekkingargrunsleit.",
           "chroma": "Þekkingargrunnur: ChromaDB er notað til að sækja viðeigandi skjöl (RAG).",
-          "livekit": "Raddstilling: ef virkt er LiveKit notað fyrir rauntíma raddlotur.",
+          "livekit": "Raddstilling: ef virkt er LiveKit og ElevenLabs notað fyrir rauntíma raddlotur.",
           "rateLimitStore": "Misnotkunarvörn: ef virkt er Valkey notað til að geyma hraðatakmörkunarteljara eftir IP-tölu.",
           "matomo": "Greining: Matomo er notað til að safna notkunartölfræði fyrir eyðublaðsatburði (stilling getur verið vafraköku- eða vafrakökufrítt)."
         }
@@ -248,13 +251,8 @@
       "retention": {
         "title": "Varðveisla",
         "body": "Spjallsvör eru streymd og forritið vistar sem sjálfgefið ekki viðvarandi spjallsögu í gagnagrunni. Eyðublaðsinnsendingar eru staðfestar á þjóninum; meðan á beta stendur geta innsend gögn verið skráð til villuleitar, fer eftir uppsetningu."
-      },
-      "contact": {
-        "title": "Hafa samband",
-        "body": "Ef þú hefur spurningar um persónuvernd eða vafrakökur, sendu tölvupóst á <email>{emailAddress}</email>."
       }
-    },
-    "contactEmail": "privacy@example.com"
+    }
   },
   "voiceMode": {
     "endCall": "LJÚKA SÍMTALI",

@@ -6,11 +6,11 @@
 
 import { Effect } from "effect";
 import { revalidateTag } from "next/cache";
-import { redirect } from "next/navigation";
 import { flattenError, type z } from "zod";
 import { getFormById } from "@/forms";
 import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
+import { redirect } from "@/i18n/routing";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
@@ -369,8 +369,14 @@ export async function submitAndAnalyze(
   // Success - redirect to results (throws, never returns)
   // Note: revalidateTag is called after storing to clear any cached 404
   console.log(
-    "[submitAndAnalyze] Success! Redirecting to:",
-    `/${outcome.locale}/results/${outcome.uuid}`,
+    "[submitAndAnalyze] Success! Redirecting to results:",
+    outcome.uuid,
   );
-  redirect(`/${outcome.locale}/results/${outcome.uuid}`);
+  return redirect({
+    href: {
+      pathname: "/results/[uuid]",
+      params: { uuid: outcome.uuid },
+    },
+    locale: outcome.locale,
+  }) as never;
 }

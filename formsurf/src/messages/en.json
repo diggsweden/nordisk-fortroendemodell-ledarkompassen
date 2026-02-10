@@ -93,6 +93,7 @@
       "noMessagesDescription": "Start a conversation to see messages here"
     },
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
+    "aiModelAttribution": "AI model by French Mistral",
     "suggestedTitle": "Suggested questions"
   },
   "forms": {
@@ -139,8 +140,8 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Trust Model for AI Systems",
-    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing AI services ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
+    "title": "Nordic Trust Model for AI Systems",
+    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing services with AI ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
     "howAiAssistantWorks": "How the AI Assistant Works",
     "startSelfAssessment": "Start the Self-Assessment",
     "developedBy": "The model is developed by",
@@ -156,15 +157,11 @@
       },
       "ethics": {
         "title": "Is AI used ethically and responsibly?",
-        "description": "Identify deficiencies and risks in the ethical and responsible use of AI systems, and obtain a basis for action."
-      },
-      "governance": {
-        "title": "Are responsibility and governance clearly defined?",
-        "description": "Clarify roles, responsibilities, and governance structures for AI services and related decisions."
+        "description": "Consider what is required for ethical and responsible AI and clarify roles and governance."
       },
       "transparency": {
         "title": "Is there sufficient transparency about the AI system?",
-        "description": "Increase transparency and ensure access to relevant information about the AI system and the responsible organization."
+        "description": "Ensure sufficient transparency and access to relevant information about the AI system and the responsible organization."
       }
     },
     "dialog": {
@@ -175,6 +172,7 @@
       "tabFillIn": "Let AI Fill In",
       "tabUpload": "Upload File",
       "tabVoice": "Voice Mode",
+      "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
         "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand complex concepts in the self-assessment."
@@ -194,10 +192,15 @@
       "voice": {
         "title": "Voice Mode",
         "description": "Use voice to interact with the AI assistant. The AI can understand and fill in form fields using voice commands."
+      },
+      "language": {
+        "title": "Change Language",
+        "description": "The self-assessment is available in several Nordic languages. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
     }
   },
   "aboutPage": {
+    "backToHome": "Back to home",
     "metaTitle": "Privacy policy and cookies",
     "metaDescription": "How FormSurf processes data, uses cookies, and works with third-party services.",
     "title": "Privacy policy and cookies",
@@ -233,10 +236,10 @@
         "title": "Third-party services",
         "body": "Depending on configuration, the AI assistant and semantic search may use external providers. When you ask the assistant a question or upload content, the content you provide may be sent to these services to generate an answer.",
         "items": {
-          "aiProvider": "AI provider: the configured language model provider (Mistral or OpenAI) processes chat messages and relevant form context.",
-          "embeddings": "Embeddings provider: Mistral or OpenAI may be used to create embeddings for knowledge-base search.",
+          "aiProvider": "AI provider: Mistral processes chat messages and relevant form context.",
+          "embeddings": "Embeddings provider: Mistral is used to create embeddings for knowledge-base search.",
           "chroma": "Knowledge base: ChromaDB is used for retrieval of relevant documents (RAG).",
-          "livekit": "Voice mode: if enabled, LiveKit is used for real-time voice sessions.",
+          "livekit": "Voice mode: if enabled, LiveKit and ElevenLabs are used for real-time voice sessions.",
           "rateLimitStore": "Abuse prevention: if enabled, Valkey is used to store rate-limiting counters keyed by IP address.",
           "matomo": "Analytics: Matomo is used to collect usage statistics for form events (configuration may be cookie-based or cookieless)."
         }
@@ -248,13 +251,8 @@
       "retention": {
         "title": "Retention",
         "body": "Chat responses are streamed and the application does not store a persistent chat history in a database by default. Form submissions are validated server-side; during beta, submitted data may be logged for debugging depending on the deployment."
-      },
-      "contact": {
-        "title": "Contact",
-        "body": "If you have questions about privacy or cookies, email <email>{emailAddress}</email>."
       }
-    },
-    "contactEmail": "privacy@example.com"
+    }
   },
   "voiceMode": {
     "endCall": "END CALL",

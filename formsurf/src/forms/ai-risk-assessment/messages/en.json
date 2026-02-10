@@ -1,7 +1,7 @@
 {
   "ai-risk-assessment": {
     "name": "Trust Model",
-    "description": "Assess your AI system according to regulatory requirements"
+    "description": "Assess your AI system"
   },
   "sections": {
     "general": "General information",

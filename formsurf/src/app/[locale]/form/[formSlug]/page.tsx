@@ -19,7 +19,7 @@ import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
-import { getFormById, getFormLocales, getForms } from "@/forms";
+import { getFormBySlug, getFormLocales, getFormSlug, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
@@ -27,7 +27,7 @@ import { prepareFieldConfigs } from "@/lib/form-utils";
 import { submitAndAnalyze } from "./actions";
 
 type Props = {
-  params: Promise<{ locale: string; formId: string }>;
+  params: Promise<{ locale: string; formSlug: string }>;
 };
 
 /**
@@ -36,23 +36,24 @@ type Props = {
  */
 export async function generateStaticParams() {
   return getForms().flatMap((form) =>
-    getFormLocales(form).map((locale) => ({
-      formId: form.id,
-      locale,
-    })),
+    getFormLocales(form).flatMap((locale) => {
+      const slug = getFormSlug(form.id, locale);
+      if (!slug) return [];
+      return [{ formSlug: slug, locale }];
+    }),
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, formId } = await params;
-  const form = getFormById(formId, locale);
+  const { locale, formSlug } = await params;
+  const form = getFormBySlug(formSlug, locale);
 
   if (!form) {
     return { title: "Form Not Found" };
   }
 
   setRequestLocale(locale);
-  const t = await createFormTranslator(locale, formId);
+  const t = await createFormTranslator(locale, form.id);
 
   return {
     title: t(form.nameKey),
@@ -72,8 +73,8 @@ function getFormSuggestions(form: Form, locale: string) {
 
 export default async function FormPage({ params }: Props) {
   cacheLife("max"); // Never revalidate - static content
-  const { locale, formId } = await params;
-  const form = getFormById(formId, locale);
+  const { locale, formSlug } = await params;
+  const form = getFormBySlug(formSlug, locale);
 
   if (!form) {
     // 404 if form doesn't exist or doesn't support this locale
@@ -81,8 +82,8 @@ export default async function FormPage({ params }: Props) {
   }
 
   // Resolve all translations server-side (cached by formId + locale)
-  const t = await createFormTranslator(locale, formId);
-  const fieldConfigs = await prepareFieldConfigs(formId, locale);
+  const t = await createFormTranslator(locale, form.id);
+  const fieldConfigs = await prepareFieldConfigs(form.id, locale);
   const formTitle = t(form.nameKey);
   const formDescription = form.descriptionKey
     ? t(form.descriptionKey)
@@ -126,7 +127,7 @@ export default async function FormPage({ params }: Props) {
               {/* Chat drawer with floating button */}
               <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
                 <ChatProvider
-                  formId={formId}
+                  formId={form.id}
                   locale={locale}
                   suggestions={getFormSuggestions(form, locale)}
                 >

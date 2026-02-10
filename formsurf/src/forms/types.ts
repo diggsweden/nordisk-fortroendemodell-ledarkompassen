@@ -167,6 +167,8 @@ export type Form<
 > = {
   /** Unique form identifier (used in API routes) */
   id: string;
+  /** Localized URL slugs keyed by locale */
+  slugs: Partial<Record<SupportedLocale, string>>;
   /** i18n key for the form name */
   nameKey: string;
   /** i18n key for the form description */
@@ -209,6 +211,7 @@ export type FormDefinition<
   TReport,
 > = {
   id: string;
+  slugs: Partial<Record<SupportedLocale, string>>;
   nameKey: string;
   descriptionKey?: string;
   schema: TSchema;
