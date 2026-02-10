@@ -40,9 +40,29 @@ function getGridClass(gridColumn?: GridColumn): string {
   }
 }
 
+/**
+ * Known error codes returned by server actions.
+ * Each code maps to a translation key under common.errors.
+ */
+const ERROR_CODES = new Set([
+  "ANALYSIS_ERROR",
+  "VALIDATION_ERROR",
+  "GUARDRAIL_ERROR",
+  "STORAGE_ERROR",
+  "NOT_FOUND_ERROR",
+]);
+
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const tCommon = useTranslations("common");
+
+  // Resolve analysisError code to a translated user-friendly message.
+  // Falls back to UNKNOWN_ERROR for any unrecognised code.
+  const errorMessage = state.analysisError
+    ? tCommon(
+        `errors.${ERROR_CODES.has(state.analysisError) ? state.analysisError : "UNKNOWN_ERROR"}`,
+      )
+    : state.message;
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
@@ -82,7 +102,7 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
               : "bg-red-50 text-red-800 dark:bg-red-900/20 dark:text-red-400"
           }`}
         >
-          {state.analysisError ?? state.message}
+          {errorMessage}
         </div>
       )}
 

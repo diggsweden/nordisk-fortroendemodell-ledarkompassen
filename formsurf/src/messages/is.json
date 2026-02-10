@@ -8,7 +8,15 @@
     "close": "Loka",
     "loading": "Hleður…",
     "yes": "Já",
-    "no": "Nei"
+    "no": "Nei",
+    "errors": {
+      "ANALYSIS_ERROR": "Eitthvað fór úrskeiðis við gerð greiningarinnar. Vinsamlegast reyndu aftur.",
+      "VALIDATION_ERROR": "Vandamál kom upp við staðfestingu á innsendingu þinni. Vinsamlegast athugaðu upplýsingarnar þínar.",
+      "GUARDRAIL_ERROR": "Ekki var hægt að vinna úr innsendingu þinni. Vinsamlegast farðu yfir upplýsingarnar þínar.",
+      "STORAGE_ERROR": "Ekki var hægt að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
+      "NOT_FOUND_ERROR": "Umbeðin úrræði fannst ekki.",
+      "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur."
+    }
   },
   "suggestion": {
     "aiSuggests": "Gervigreind leggur til:",

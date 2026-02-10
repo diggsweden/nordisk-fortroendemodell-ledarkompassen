@@ -29,7 +29,7 @@ import {
   streamText,
   tool,
 } from "ai";
-import { Effect } from "effect";
+import { Effect, Schedule } from "effect";
 import { getLanguageName } from "@/i18n/routing";
 
 import { AIError } from "../errors";
@@ -290,9 +290,36 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               // No execute - we extract the input from the tool call
             });
 
-            // Combine registry tools with the dynamic submitAnalysis tool
+            // Maximum number of searchKnowledge calls before forcing submitAnalysis
+            const MAX_SEARCH_CALLS = 3;
+
+            // Wrap searchKnowledge with an execution guard.
+            // The AI SDK uses the original `tools` object for parsing and execution,
+            // NOT the filtered `stepTools` from prepareStep. This means the model can
+            // hallucinate a searchKnowledge call even when only submitAnalysis is active,
+            // and the SDK will still execute it. The guard prevents actual KB queries
+            // after the limit and returns an instruction to call submitAnalysis instead.
+            let searchCallsExecuted = 0;
+            const originalSearchExecute =
+              registryTools.searchKnowledge.execute!;
+
             const allTools = {
               ...registryTools,
+              searchKnowledge: {
+                ...registryTools.searchKnowledge,
+                execute: async (
+                  ...args: Parameters<typeof originalSearchExecute>
+                ) => {
+                  searchCallsExecuted++;
+                  if (searchCallsExecuted > MAX_SEARCH_CALLS) {
+                    console.warn(
+                      `[generateAnalysisObject] searchKnowledge blocked (call ${searchCallsExecuted}, limit ${MAX_SEARCH_CALLS}). Returning empty.`,
+                    );
+                    return { documents: [] };
+                  }
+                  return originalSearchExecute(...args);
+                },
+              },
               submitAnalysis: submitAnalysisTool,
             };
 
@@ -301,8 +328,12 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               Object.keys(allTools),
             );
 
-            // Maximum number of searchKnowledge calls before forcing submitAnalysis
-            const MAX_SEARCH_CALLS = 3;
+            // Pre-compute the system prompt so prepareStep can reference it
+            const systemPrompt =
+              params.systemPrompt +
+              (params.context?.locale
+                ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
+                : "\n\nWrite the analysis in the same language the user is using.");
 
             const result = await generateText({
               model: provider.languageModel,
@@ -312,11 +343,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
               experimental_context: params.context,
               prompt: params.prompt,
-              system:
-                params.systemPrompt +
-                (params.context?.locale
-                  ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
-                  : "\n\nWrite the analysis in the same language the user is using."),
+              system: systemPrompt,
               temperature: params.temperature ?? 0.3,
               maxOutputTokens: params.maxTokens,
               // Disable parallel tool calls to ensure sequential citation indexing
@@ -325,7 +352,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 mistral: { parallelToolCalls: false, structuredOutputs: true },
                 openai: { parallelToolCalls: false },
               },
-              // Limit searchKnowledge calls and force submitAnalysis after max searches
+              // Limit searchKnowledge calls and force submitAnalysis after max searches.
+              // Defense-in-depth: 1) system prompt override, 2) activeTools + toolChoice,
+              // 3) execution guard on searchKnowledge (above).
               prepareStep: ({ steps, stepNumber }) => {
                 // Count searchKnowledge calls from all previous steps
                 const searchCallCount = steps
@@ -343,7 +372,15 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                   );
                   return {
                     activeTools: ["submitAnalysis"],
-                    toolChoice: { type: "tool", toolName: "submitAnalysis" },
+                    toolChoice: {
+                      type: "tool" as const,
+                      toolName: "submitAnalysis",
+                    },
+                    system:
+                      systemPrompt +
+                      "\n\nCRITICAL INSTRUCTION: You have completed all knowledge base research. " +
+                      "Do NOT call searchKnowledge again. You MUST call the submitAnalysis tool NOW " +
+                      "with your complete analysis report. This is your only remaining action.",
                   };
                 }
 
@@ -423,17 +460,36 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             return { output: report, sources };
           },
           catch: (cause) => {
-            console.error("[generateAnalysisObject] Error:", cause);
+            const message =
+              cause instanceof Error
+                ? cause.message
+                : "Analysis generation failed";
+            // Model not calling submitAnalysis is a transient issue worth retrying
+            const retryable =
+              cause instanceof Error &&
+              cause.message.includes("did not call submitAnalysis");
+
+            console.error("[generateAnalysisObject] Error:", message);
+            if (retryable) {
+              console.warn(
+                "[generateAnalysisObject] Error is retryable, will retry...",
+              );
+            }
+
             return new AIError({
               cause,
-              message:
-                cause instanceof Error
-                  ? cause.message
-                  : "Analysis generation failed",
+              message,
               provider: config.providerName,
+              retryable,
             });
           },
-        }),
+        }).pipe(
+          Effect.retry({
+            times: 2,
+            schedule: Schedule.exponential("1 second"),
+            while: (error) => error.retryable === true,
+          }),
+        ),
     };
   }),
 }) {}
