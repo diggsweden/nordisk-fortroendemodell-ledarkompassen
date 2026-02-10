@@ -31,6 +31,7 @@
     "@effect/opentelemetry": "^0.61.0",
     "@effect/platform": "^0.94.3",
     "@effect/platform-node": "^0.104.1",
+    "@hookform/error-message": "^2.0.1",
     "@hookform/resolvers": "^5.2.2",
     "@langchain/textsplitters": "^1.0.1",
     "@livekit/components-react": "^2.9.19",
