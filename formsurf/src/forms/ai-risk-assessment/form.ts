@@ -67,7 +67,15 @@ The final report must include:
 - Actionable implementation roadmap
 - Specific regulatory article references
 
-Be thorough but practical. Focus on actionable recommendations backed by research.`,
+Be thorough but practical. Focus on actionable recommendations backed by research.
+
+## Output Formatting
+All text content in the report must be plain text only. Do NOT use markdown formatting such as:
+- Bold (**text**), italic (*text*), or other emphasis markers
+- Headings (#, ##, etc.)
+- Bullet points or numbered lists within string fields (use the structured array fields instead)
+- Code blocks, links, or any other markdown syntax
+The report structure is defined by the schema — the UI handles all visual formatting.`,
     reportSchema: analysisReportSchema,
     ReportComponent: AIRiskAssessmentReport,
     temperature: 0.3,
