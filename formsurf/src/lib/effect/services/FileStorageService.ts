@@ -164,7 +164,7 @@ const makeService = () => ({
       // Build public URL
       const url = `${UPLOADS_URL_PREFIX}/${conversationId}/${filename}`;
 
-      console.log("[FileStorageService.save] File saved:", {
+      yield* Effect.logInfo("[FileStorageService.save] File saved", {
         conversationId,
         fileId,
         filename: file.name,
@@ -255,7 +255,7 @@ const makeService = () => ({
           }),
       });
 
-      console.log("[FileStorageService.deleteConversation] Deleted:", {
+      yield* Effect.logInfo("[FileStorageService.deleteConversation] Deleted", {
         conversationId,
       });
     }),

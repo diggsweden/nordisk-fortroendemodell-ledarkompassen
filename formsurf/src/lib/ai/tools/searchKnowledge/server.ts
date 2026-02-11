@@ -228,10 +228,9 @@ export const searchKnowledgeTool = tool({
     const program = Effect.gen(function* () {
       if (!parsedContext.success) {
         // Return empty results for invalid context (graceful degradation)
-        console.error(
-          "[searchKnowledgeTool] Invalid context:",
-          parsedContext.error,
-        );
+        yield* Effect.logError("Invalid context", {
+          error: parsedContext.error,
+        });
         return { documents: [] as const };
       }
       const ctx = parsedContext.data;
@@ -260,10 +259,9 @@ export const searchKnowledgeTool = tool({
         const key = getDocumentKey(identity);
 
         if (seenDocuments.has(key)) {
-          console.log(
-            "[searchKnowledgeTool] Skipping duplicate:",
-            key.slice(0, 50),
-          );
+          yield* Effect.logInfo("Skipping duplicate", {
+            keyPreview: key.slice(0, 50),
+          });
           continue;
         }
 
@@ -276,14 +274,11 @@ export const searchKnowledgeTool = tool({
         if (filteredDocuments.length >= 3) break;
       }
 
-      console.log(
-        "[searchKnowledgeTool] Search returned",
-        result.documents.length,
-        "documents, filtered to",
-        filteredDocuments.length,
-        "with indexes:",
-        filteredDocuments.map((d) => d.index),
-      );
+      yield* Effect.logInfo("Search returned documents", {
+        total: result.documents.length,
+        filtered: filteredDocuments.length,
+        indexes: filteredDocuments.map((d) => d.index),
+      });
 
       return {
         documents: filteredDocuments,

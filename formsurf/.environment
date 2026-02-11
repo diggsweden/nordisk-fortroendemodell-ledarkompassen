@@ -24,4 +24,5 @@ if [ -n "$PLATFORM_ROUTES" ]; then
   # if [ "$PLATFORM_ENVIRONMENT_TYPE" != "production" ]; then
   #   export FORCE_DOWNLOAD_FILES="true"
   # fi
+
 fi

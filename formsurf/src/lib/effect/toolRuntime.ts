@@ -10,10 +10,15 @@
  * Add more services here as tools require them.
  */
 
-import { ManagedRuntime } from "effect";
+import { Layer, ManagedRuntime } from "effect";
 
+import { SimpleLogLayer } from "./logger";
 import { FormKnowledgeService } from "./services/FormKnowledgeService";
+import { TracingLayer } from "./tracing";
 
-const ToolExecutionLayer = FormKnowledgeService.Default;
+const ToolExecutionLayer = FormKnowledgeService.Default.pipe(
+  Layer.provideMerge(SimpleLogLayer),
+  Layer.provideMerge(TracingLayer),
+);
 
 export const toolRuntime = ManagedRuntime.make(ToolExecutionLayer);

@@ -244,12 +244,13 @@ const analyzeFormProgram = (
     ).pipe(Effect.withSpan("analysis.buildPrompt"));
 
     // Get AIService instance and generate structured output with sources
-    console.log("[analyzeFormProgram] Starting AI analysis generation");
-    console.log("[analyzeFormProgram] Form ID:", formId);
-    console.log(
-      "[analyzeFormProgram] Tools:",
-      form.analysisConfiguration.tools,
+    yield* Effect.logInfo(
+      "[analyzeFormProgram] Starting AI analysis generation",
     );
+    yield* Effect.logInfo("[analyzeFormProgram] Form ID", { formId });
+    yield* Effect.logInfo("[analyzeFormProgram] Tools", {
+      tools: form.analysisConfiguration.tools,
+    });
 
     const aiService = yield* AIService;
     const { output: report, sources } = yield* aiService
@@ -265,15 +266,16 @@ const analyzeFormProgram = (
       })
       .pipe(Effect.withSpan("analysis.generateAnalysisObject"));
 
-    console.log("[analyzeFormProgram] Analysis complete");
-    console.log("[analyzeFormProgram] Sources count:", sources.length);
-    console.log(
-      "[analyzeFormProgram] Report keys:",
-      Object.keys(report as object),
-    );
+    yield* Effect.logInfo("[analyzeFormProgram] Analysis complete");
+    yield* Effect.logInfo("[analyzeFormProgram] Sources count", {
+      count: sources.length,
+    });
+    yield* Effect.logInfo("[analyzeFormProgram] Report keys", {
+      keys: Object.keys(report as object),
+    });
 
     // Store in Valkey with sources for citation correlation
-    console.log("[analyzeFormProgram] Storing results...");
+    yield* Effect.logInfo("[analyzeFormProgram] Storing results...");
     const uuid = yield* AnalysisStorageService.store({
       formId,
       report,
@@ -283,7 +285,7 @@ const analyzeFormProgram = (
     // Invalidate any cached 404 for this UUID (defensive - UUID is fresh but costs nothing)
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
 
-    console.log("[analyzeFormProgram] Stored with UUID:", uuid);
+    yield* Effect.logInfo("[analyzeFormProgram] Stored with UUID", { uuid });
     return { uuid, locale };
   }).pipe(
     Effect.withSpan("analysis.request"),

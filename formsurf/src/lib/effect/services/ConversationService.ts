@@ -108,10 +108,12 @@ function parseConversationSchema(
     const zodResult = StoredConversationSchema.safeParse(parsed);
 
     if (!zodResult.success) {
-      console.warn(
-        "[ConversationService] Schema validation failed:",
-        { conversationId },
-        zodResult.error.issues,
+      yield* Effect.logWarning(
+        "[ConversationService] Schema validation failed",
+        {
+          conversationId,
+          issues: zodResult.error.issues,
+        },
       );
       return yield* new GuardrailError({
         type: "storage",
@@ -146,10 +148,12 @@ function parseConversationSchema(
     });
 
     if (!messageValidation.success) {
-      console.warn(
-        "[ConversationService] Message validation failed:",
-        { conversationId },
-        messageValidation.error,
+      yield* Effect.logWarning(
+        "[ConversationService] Message validation failed",
+        {
+          conversationId,
+          error: messageValidation.error,
+        },
       );
       return yield* new GuardrailError({
         type: "storage",
@@ -196,12 +200,9 @@ function parseAndValidateConversation(
       if (message.role === "user") {
         const text = getMessageText(message);
         if (hasInjectionPattern(text)) {
-          console.warn(
-            "[ConversationService] Poisoned message detected in storage:",
-            {
-              conversationId,
-              messageId: message.id,
-            },
+          yield* Effect.logWarning(
+            "[ConversationService] Poisoned message detected in storage",
+            { conversationId, messageId: message.id },
           );
           return yield* new GuardrailError({
             type: "storage",
@@ -254,9 +255,9 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        console.log(
-          "[ConversationService.loadOrCreate] Created new conversation:",
-          newId,
+        yield* Effect.logInfo(
+          "[ConversationService.loadOrCreate] Created new conversation",
+          { newId },
         );
 
         return { id: newId, conversation, isNew: true };
@@ -282,9 +283,9 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        console.log(
-          "[ConversationService.loadOrCreate] Conversation expired, created new:",
-          conversationId,
+        yield* Effect.logInfo(
+          "[ConversationService.loadOrCreate] Conversation expired, created new",
+          { conversationId },
         );
 
         return { id: conversationId, conversation, isNew: true };
@@ -296,10 +297,13 @@ const makeService = (storage: StorageBackendService) => ({
         conversationId,
       );
 
-      console.log("[ConversationService.loadOrCreate] Loaded conversation:", {
-        id: conversationId,
-        messageCount: conversation.messages.length,
-      });
+      yield* Effect.logInfo(
+        "[ConversationService.loadOrCreate] Loaded conversation",
+        {
+          id: conversationId,
+          messageCount: conversation.messages.length,
+        },
+      );
 
       return { id: conversationId, conversation, isNew: false };
     }),
@@ -346,12 +350,9 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      console.log(
-        "[ConversationService.appendMessages] Updated conversation:",
-        {
-          id: conversationId,
-          totalMessages: conversation.messages.length,
-        },
+      yield* Effect.logInfo(
+        "[ConversationService.appendMessages] Updated conversation",
+        { id: conversationId, totalMessages: conversation.messages.length },
       );
     }),
 
@@ -632,12 +633,9 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      console.log(
-        "[ConversationService.replaceMessages] Replaced conversation messages:",
-        {
-          id: conversationId,
-          totalMessages: conversation.messages.length,
-        },
+      yield* Effect.logInfo(
+        "[ConversationService.replaceMessages] Replaced conversation messages",
+        { id: conversationId, totalMessages: conversation.messages.length },
       );
     }),
 });
