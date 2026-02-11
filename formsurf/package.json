@@ -60,6 +60,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@radix-ui/react-use-controllable-state": "^1.2.2",
+    "@react-pdf/renderer": "^4.3.2",
     "@valkey/valkey-glide": "^2.2.6",
     "@vercel/otel": "^2.1.0",
     "ai": "^6.0.72",

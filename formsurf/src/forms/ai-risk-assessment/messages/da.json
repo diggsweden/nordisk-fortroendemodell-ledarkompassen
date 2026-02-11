@@ -231,7 +231,8 @@
   "results": {
     "title": "Analyserapport",
     "generated": "Genereret:",
-    "expires": "Denne rapport udløber:"
+    "expires": "Denne rapport udløber:",
+    "pdfFilename": "ai-overensstemmelsesrapport"
   },
   "report": {
     "reportTitle": "AI-overholdelsesanalyserapport",
@@ -314,6 +315,12 @@
       "references": "Referencer",
       "viewSource": "Vis kilde",
       "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Download rapport",
+      "generating": "Genererer rapport...",
+      "error": "Kunne ikke generere rapport",
+      "disclaimer": "Denne rapport er automatisk genereret ved hjælp af AI-analyse baseret på oplysninger indsendt via den Nordiske Tillidsmodel (dataportal.se). Rapporten er vejledende og erstatter ikke juridisk rådgivning eller formel revision."
     }
   }
 }
