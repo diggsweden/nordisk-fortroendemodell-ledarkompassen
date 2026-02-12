@@ -18,7 +18,7 @@ import { Context, Effect, Layer } from "effect";
 
 import { MistralAIProvider } from "./AIMistralProvider";
 import { OpenAIAIProvider } from "./AIOpenAiProvider";
-import { AIProviderConfig, AIProviderConfigLayer } from "./AIProviderConfig";
+import { AIProviderConfig } from "./AIProviderConfig";
 
 // =============================================================================
 // Types
@@ -93,15 +93,4 @@ export const AIProviderLayer = Layer.unwrapEffect(
       Layer.provide(MistralAIProvider.Default),
     );
   }),
-).pipe(Layer.provide(AIProviderConfigLayer));
-
-/**
- * Complete layer that provides both AIProviderConfig and AIProvider.
- *
- * Use this when you need access to both the configuration values
- * and the provider instance.
- */
-export const AIProviderFullLayer = Layer.merge(
-  AIProviderConfigLayer,
-  AIProviderLayer,
 );

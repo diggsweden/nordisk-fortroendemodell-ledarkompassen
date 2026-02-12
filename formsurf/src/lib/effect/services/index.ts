@@ -20,6 +20,7 @@
 import "server-only";
 
 import { Layer } from "effect";
+import { AIProviderConfigLayer } from "./AIProviderConfig";
 import { AIService } from "./AIService";
 import { AnalysisStorageService } from "./AnalysisStorageService";
 import { ContextBudgetService } from "./ContextBudgetService";
@@ -76,11 +77,13 @@ const ConversationStorageLayer = ConversationService.Default.pipe(
  */
 export const AppLayer = Layer.mergeAll(
   FormService.Default,
-  FormKnowledgeService.Default,
   AIService.Default,
   AnalysisStorageLayer,
   ConversationStorageLayer,
   ContextBudgetService.Default,
   GuardrailsService.Default,
   FileStorageService.Default,
+).pipe(
+  Layer.provideMerge(FormKnowledgeService.Default),
+  Layer.provide(AIProviderConfigLayer),
 );

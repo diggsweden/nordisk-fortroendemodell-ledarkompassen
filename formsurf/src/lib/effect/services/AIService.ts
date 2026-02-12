@@ -34,7 +34,7 @@ import { Effect, Runtime, Schedule } from "effect";
 import { getLanguageName } from "@/i18n/routing";
 
 import { AIError } from "../errors";
-import { AIProvider, AIProviderFullLayer } from "./AIProvider";
+import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
 import {
   AnalysisToolRegistry,
@@ -161,11 +161,7 @@ const downloadFile = (url: URL) =>
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [
-    AIProviderFullLayer,
-    ToolRegistryLayer,
-    AnalysisToolRegistryLayer,
-  ],
+  dependencies: [AIProviderLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
@@ -176,7 +172,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
     // Capture runtime for bridging Effect programs into AI SDK callbacks.
     // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
     // Effect so logging, spans, and error handling flow through OTel.
-    const rt = yield* Effect.runtime<never>();
+    const rt = yield* Effect.runtime();
 
     const handleDownload: Experimental_DownloadFunction = (options) =>
       Runtime.runPromise(rt)(

@@ -16,7 +16,7 @@
 import { ChromaClient } from "chromadb";
 import { Config, Effect, Redacted } from "effect";
 
-import { AIProviderConfig, AIProviderConfigLayer } from "./AIProviderConfig";
+import { AIProviderConfig } from "./AIProviderConfig";
 import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 
 // =============================================================================
@@ -44,7 +44,7 @@ const ChromaConfig = Config.all({
 export class ChromaProvider extends Effect.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [EmbeddingProviderLayer, AIProviderConfigLayer],
+    dependencies: [EmbeddingProviderLayer],
     effect: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;

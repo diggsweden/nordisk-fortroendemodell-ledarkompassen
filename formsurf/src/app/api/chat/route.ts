@@ -213,7 +213,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
     // Capture the current runtime for the onFinish callback.
     // onFinish runs as a plain async function after the stream ends,
     // outside the Effect context — Runtime.runPromise(rt) bridges back in.
-    const rt = yield* Effect.runtime<never>();
+    const rt = yield* Effect.runtime();
 
     return result.toUIMessageStreamResponse<FormSurfUIMessage>({
       originalMessages: budgetResult.messages.messages,
