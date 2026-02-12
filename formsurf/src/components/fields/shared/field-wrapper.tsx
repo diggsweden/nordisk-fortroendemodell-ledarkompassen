@@ -52,6 +52,8 @@ export type FieldWrapperProps = {
   onAcceptSuggestion?: () => void;
   /** Callback to reject the suggestion */
   onRejectSuggestion?: () => void;
+  /** Field ID for suggestion review focus targeting */
+  fieldId?: string;
 };
 
 /**
@@ -90,6 +92,7 @@ export function FieldWrapper({
   editSuggestion,
   onAcceptSuggestion,
   onRejectSuggestion,
+  fieldId,
 }: FieldWrapperProps) {
   const hasError = !!error;
   const hasDescription = !!config.description;
@@ -110,8 +113,9 @@ export function FieldWrapper({
   if (variant === "fieldset") {
     return (
       <div
+        data-field-name={fieldId}
         className={cn(
-          "space-y-3 rounded-md",
+          "scroll-my-4 space-y-3 rounded-md",
           isHighlighted && highlightClasses,
         )}
         aria-describedby={describedBy}
@@ -157,8 +161,9 @@ export function FieldWrapper({
   if (variant === "inline") {
     return (
       <div
+        data-field-name={fieldId}
         className={cn(
-          "space-y-2 rounded-md",
+          "scroll-my-4 space-y-2 rounded-md",
           isHighlighted && highlightClasses,
         )}
       >
@@ -205,7 +210,11 @@ export function FieldWrapper({
   // Default stacked variant
   return (
     <div
-      className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}
+      data-field-name={fieldId}
+      className={cn(
+        "scroll-my-4 space-y-2 rounded-md",
+        isHighlighted && highlightClasses,
+      )}
     >
       <Label htmlFor={ids.inputId}>
         {config.label}

@@ -22,6 +22,7 @@ import {
   type ActionState,
   useHookFormActionState,
 } from "@/hooks/use-hook-form-action-state";
+import { SuggestionReviewProvider } from "@/hooks/use-suggestion-review";
 
 type FormActionState = {
   formRef: RefObject<HTMLFormElement | null>;
@@ -93,7 +94,9 @@ export function FormContextProviders({
         value={{ formRef, form, runAction, state, isPending }}
       >
         <FormProvider {...form}>
-          <FieldHandlersProvider>{children}</FieldHandlersProvider>
+          <FieldHandlersProvider>
+            <SuggestionReviewProvider>{children}</SuggestionReviewProvider>
+          </FieldHandlersProvider>
         </FormProvider>
       </FormActionStateContext.Provider>
     </FormIdProvider>
