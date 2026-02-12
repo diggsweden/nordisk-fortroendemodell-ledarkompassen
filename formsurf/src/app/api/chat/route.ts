@@ -5,7 +5,6 @@
 import { trace } from "@opentelemetry/api";
 import {
   consumeStream,
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
   generateId,
@@ -19,7 +18,7 @@ import { routing, type SupportedLocale } from "@/i18n/routing";
 import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
-  AIError,
+  type AIError,
   InvalidPayloadError,
   type NotFoundError,
   SchemaError,
@@ -156,12 +155,15 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
 
     // Load or create conversation for server-side state management
     const conversationService = yield* ConversationService;
-    const { id: conversationId, conversation } =
-      yield* conversationService.loadOrCreate(body.id, body.formId);
+    const {
+      id: conversationId,
+      conversation,
+      validatedMessages,
+    } = yield* conversationService.loadOrCreate(body.id, body.formId);
 
     const form = yield* FormService.getById(body.formId, body.locale);
 
-    // fieldState is already validated above
+    // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
     const systemPrompt = yield* FormService.buildPromptContext({
       form,
       fieldState: body.fieldState,
@@ -170,19 +172,20 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
     });
 
     // Merge tool outputs FIRST so they aren't truncated by budget
-    const mergeResult = mergeToolOutputs(conversation.messages, body.message);
+    // Both sources validated: stored messages (validated on load) + incoming (validated above)
+    const mergeResult = mergeToolOutputs(validatedMessages, body.message);
 
-    // Apply budget to merged messages (newMessage is already included)
+    // Apply budget to merged messages (ValidatedMessages in → ValidatedMessages out)
     const budgetResult = yield* ContextBudgetService.applyBudget({
       messages: mergeResult.messages,
-      systemPrompt,
+      systemPrompt: systemPrompt.systemPrompt,
       ragTokens: 15000,
     });
 
     // One persist if anything changed (merge or truncation)
     if (mergeResult.mergedMessage !== null || budgetResult.wasTruncated) {
       yield* conversationService
-        .replaceMessages(conversationId, budgetResult.messages)
+        .replaceMessages(conversationId, budgetResult.messages.messages)
         .pipe(
           Effect.catchAll((e) =>
             Effect.logWarning("Failed to persist prepared messages", {
@@ -192,19 +195,11 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
         );
     }
 
-    // Convert to model messages and stream
-    const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(budgetResult.messages),
-      catch: (error) =>
-        new AIError({
-          message: "Failed to convert messages to model messages",
-          cause: error,
-        }),
-    });
-
+    // streamText accepts ValidatedMessages + ValidatedSystemPrompt,
+    // converts to model format internally
     const aiService = yield* AIService;
     const result = yield* aiService.streamText({
-      messages,
+      messages: budgetResult.messages,
       systemPrompt,
       aiConfig: form.aiConfiguration,
       abortSignal: signal,
@@ -221,7 +216,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
     const rt = yield* Effect.runtime<never>();
 
     return result.toUIMessageStreamResponse<FormSurfUIMessage>({
-      originalMessages: budgetResult.messages as FormSurfUIMessage[],
+      originalMessages: budgetResult.messages.messages,
       generateMessageId: generateId,
       consumeSseStream: consumeStream,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
@@ -230,7 +225,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
             .persistStreamResult(
               conversationId,
               finalMsgs,
-              budgetResult.messages.length,
+              budgetResult.messages.messages.length,
               { wasAborted: isAborted, isContinuation },
             )
             .pipe(

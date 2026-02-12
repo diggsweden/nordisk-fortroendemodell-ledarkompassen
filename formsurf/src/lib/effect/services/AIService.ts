@@ -21,6 +21,7 @@ import "server-only";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import {
+  convertToModelMessages,
   type Experimental_DownloadFunction,
   generateText,
   hasToolCall,
@@ -185,6 +186,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
               ? Effect.succeed(null)
               : downloadFile(url),
           ),
+          { concurrency: "unbounded" },
         ).pipe(
           Effect.withSpan("ai.downloadFiles", {
             attributes: { fileCount: options.length },
@@ -196,49 +198,62 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
       /**
        * Stream a chat response with the configured AI model.
        *
-       * Tools are automatically filtered based on aiConfig.tools.
-       * If no tool configuration is provided, all tools are available.
+       * Requires ValidatedMessages and ValidatedSystemPrompt — the caller must
+       * run guardrails validation and load validated conversation data first.
+       * Converts messages to model format internally.
        *
-       * The caller is responsible for guardrails validation before calling this method.
-       *
-       * @param params - Chat streaming parameters
+       * @param params - Chat streaming parameters (with validated types)
        * @returns Effect that yields a stream result or fails with AIError
        */
       streamText: (params: StreamTextParams) =>
-        Effect.try({
-          try: () => {
-            const tools = registry.tools;
+        Effect.gen(function* () {
+          // Convert validated messages to AI SDK model format
+          const messages = yield* Effect.tryPromise({
+            try: () => convertToModelMessages(params.messages.messages),
+            catch: (cause) =>
+              new AIError({
+                cause,
+                message: "Failed to convert messages to model messages",
+                provider: config.providerName,
+              }),
+          });
 
-            return streamText({
-              model: provider.languageModel,
-              system: params.systemPrompt,
-              messages: params.messages,
-              activeTools: params.aiConfig.tools,
-              experimental_transform: smoothStream({ chunking: "word" }),
-              experimental_download: handleDownload,
-              tools,
-              abortSignal: params.abortSignal,
-              experimental_context: params.context,
-              // TODO: revisit — hardcoded for now, may need per-form configuration
-              stopWhen: [stepCountIs(2)],
-              // Low temperature recommended for reliable tool calling
-              temperature: params.aiConfig.temperature ?? 0.1,
-              // Disable parallel tool calls for consistent sequential execution
-              providerOptions: {
-                mistral: {
-                  parallelToolCalls: false,
-                  strictJsonSchema: true,
+          const tools = registry.tools;
+
+          return yield* Effect.try({
+            try: () =>
+              streamText({
+                model: provider.languageModel,
+                system: params.systemPrompt.systemPrompt,
+                messages,
+                activeTools: params.aiConfig.tools,
+                experimental_transform: smoothStream({ chunking: "word" }),
+                experimental_download: handleDownload,
+                tools,
+                abortSignal: params.abortSignal,
+                experimental_context: params.context,
+                // TODO: revisit — hardcoded for now, may need per-form configuration
+                stopWhen: [stepCountIs(2)],
+                // Low temperature recommended for reliable tool calling
+                temperature: params.aiConfig.temperature ?? 0.1,
+                // Disable parallel tool calls for consistent sequential execution
+                providerOptions: {
+                  mistral: {
+                    parallelToolCalls: false,
+                    strictJsonSchema: true,
+                  },
                 },
-              },
-            });
-          },
-          catch: (cause) =>
-            new AIError({
-              cause,
-              message:
-                cause instanceof Error ? cause.message : "AI streaming failed",
-              provider: config.providerName,
-            }),
+              }),
+            catch: (cause) =>
+              new AIError({
+                cause,
+                message:
+                  cause instanceof Error
+                    ? cause.message
+                    : "AI streaming failed",
+                provider: config.providerName,
+              }),
+          });
         }).pipe(
           Effect.tapError((error) => Effect.logError(error)),
           Effect.withSpan("ai.streamText", {

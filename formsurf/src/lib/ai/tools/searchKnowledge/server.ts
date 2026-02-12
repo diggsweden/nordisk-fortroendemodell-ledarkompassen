@@ -20,6 +20,13 @@ import { toolRuntime } from "@/lib/effect/toolRuntime";
 
 import { contextSchema, inputSchema, outputSchema } from "./shared";
 
+// TODO: If we can replace the execute callback w/ an effect program, get rid of this.
+function debugLog(...args: Parameters<typeof console.log>) {
+  if (process.env.NODE_ENV === "development") {
+    console.log(...args);
+  }
+}
+
 /**
  * Document identity for deduplication.
  * Uses filename + chunk position as unique key.
@@ -124,12 +131,12 @@ function getSeenDocuments(messages: ModelMessage[]): Set<string> {
 function getNextStartIndex(messages: ModelMessage[]): number {
   let maxIndex = -1;
 
-  console.log("[getNextStartIndex] Scanning", messages.length, "messages");
+  debugLog("[getNextStartIndex] Scanning", messages.length, "messages");
 
   for (const message of messages) {
     if (message.role !== "tool") continue;
 
-    console.log(
+    debugLog(
       "[getNextStartIndex] Found tool message with",
       message.content.length,
       "parts",
@@ -143,22 +150,22 @@ function getNextStartIndex(messages: ModelMessage[]): number {
         continue;
       }
 
-      console.log(
+      debugLog(
         "[getNextStartIndex] Found searchKnowledge result, output type:",
         part.output.type,
       );
 
       const documents = extractDocumentsFromOutput(part.output);
       if (!documents) {
-        console.log("[getNextStartIndex] No documents found in output");
+        debugLog("[getNextStartIndex] No documents found in output");
         continue;
       }
 
-      console.log("[getNextStartIndex] Found", documents.length, "documents");
+      debugLog("[getNextStartIndex] Found", documents.length, "documents");
 
       for (const doc of documents) {
         if (typeof doc.index === "number") {
-          console.log("[getNextStartIndex] Document index:", doc.index);
+          debugLog("[getNextStartIndex] Document index:", doc.index);
           if (doc.index > maxIndex) {
             maxIndex = doc.index;
           }
@@ -168,7 +175,7 @@ function getNextStartIndex(messages: ModelMessage[]): number {
   }
 
   const startIndex = maxIndex + 1;
-  console.log("[getNextStartIndex] Returning startIndex:", startIndex);
+  debugLog("[getNextStartIndex] Returning startIndex:", startIndex);
   return startIndex;
 }
 
@@ -187,11 +194,8 @@ export const searchKnowledgeTool = tool({
   inputSchema,
   outputSchema,
   execute: async (input, { experimental_context: context, messages }) => {
-    console.log(
-      "[searchKnowledgeTool] Execute called with query:",
-      input.query,
-    );
-    console.log("[searchKnowledgeTool] Messages count:", messages.length);
+    debugLog("[searchKnowledgeTool] Execute called with query:", input.query);
+    debugLog("[searchKnowledgeTool] Messages count:", messages.length);
 
     // Parse context early to check for lastCitationIndex optimization
     const parsedContext = contextSchema.safeParse(context);
@@ -205,14 +209,14 @@ export const searchKnowledgeTool = tool({
       parsedContext.data.lastCitationIndex >= 0
     ) {
       startIndex = parsedContext.data.lastCitationIndex + 1;
-      console.log(
+      debugLog(
         "[searchKnowledgeTool] Using cached lastCitationIndex:",
         startIndex,
       );
     } else {
       // Fall back to scanning messages (O(n))
       startIndex = getNextStartIndex(messages);
-      console.log(
+      debugLog(
         "[searchKnowledgeTool] Calculated startIndex from messages:",
         startIndex,
       );
@@ -220,7 +224,7 @@ export const searchKnowledgeTool = tool({
 
     // Get previously seen documents for deduplication
     const seenDocuments = getSeenDocuments(messages);
-    console.log(
+    debugLog(
       "[searchKnowledgeTool] Previously seen documents:",
       seenDocuments.size,
     );
@@ -259,7 +263,7 @@ export const searchKnowledgeTool = tool({
         const key = getDocumentKey(identity);
 
         if (seenDocuments.has(key)) {
-          yield* Effect.logInfo("Skipping duplicate", {
+          yield* Effect.logDebug("Skipping duplicate", {
             keyPreview: key.slice(0, 50),
           });
           continue;
@@ -274,7 +278,7 @@ export const searchKnowledgeTool = tool({
         if (filteredDocuments.length >= 3) break;
       }
 
-      yield* Effect.logInfo("Search returned documents", {
+      yield* Effect.logDebug("Search returned documents", {
         total: result.documents.length,
         filtered: filteredDocuments.length,
         indexes: filteredDocuments.map((d) => d.index),

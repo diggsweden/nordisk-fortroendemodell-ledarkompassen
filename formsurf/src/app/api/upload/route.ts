@@ -151,13 +151,6 @@ function requestHandler(request: Request) {
       },
     );
 
-    yield* Effect.logInfo("File uploaded", {
-      conversationId: id,
-      fileId: result.fileId,
-      filename: result.filename,
-      size: result.size,
-    });
-
     return Response.json({
       url: result.url,
       filename: result.filename,

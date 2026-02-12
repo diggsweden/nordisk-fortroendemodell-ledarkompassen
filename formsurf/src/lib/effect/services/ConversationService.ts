@@ -18,6 +18,7 @@ import { StoredConversationSchema } from "@/lib/schemas/conversation";
 import { GuardrailError, NotFoundError, type StorageError } from "../errors";
 import { hasInjectionPattern } from "./GuardrailsService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
+import { ValidatedMessages } from "./types";
 
 // =============================================================================
 // Constants
@@ -62,6 +63,8 @@ export type LoadOrCreateResult = {
   id: string;
   /** The conversation data */
   conversation: StoredConversation;
+  /** Validated messages ready for AI consumption */
+  validatedMessages: ValidatedMessages;
   /** Whether this is a newly created conversation */
   isNew: boolean;
 };
@@ -255,9 +258,14 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo("Created new conversation", { newId });
+        yield* Effect.logDebug("Created new conversation", { newId });
 
-        return { id: newId, conversation, isNew: true };
+        return {
+          id: newId,
+          conversation,
+          validatedMessages: new ValidatedMessages({ messages: [] }),
+          isNew: true,
+        };
       }
 
       // Load existing conversation
@@ -280,11 +288,16 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo("Conversation expired, created new", {
+        yield* Effect.logDebug("Conversation expired, created new", {
           conversationId,
         });
 
-        return { id: conversationId, conversation, isNew: true };
+        return {
+          id: conversationId,
+          conversation,
+          validatedMessages: new ValidatedMessages({ messages: [] }),
+          isNew: true,
+        };
       }
 
       // Parse and validate stored conversation (schema + injection re-validation)
@@ -293,12 +306,19 @@ const makeService = (storage: StorageBackendService) => ({
         conversationId,
       );
 
-      yield* Effect.logInfo("Loaded conversation", {
+      yield* Effect.logDebug("Loaded conversation", {
         id: conversationId,
         messageCount: conversation.messages.length,
       });
 
-      return { id: conversationId, conversation, isNew: false };
+      return {
+        id: conversationId,
+        conversation,
+        validatedMessages: new ValidatedMessages({
+          messages: conversation.messages,
+        }),
+        isNew: false,
+      };
     }).pipe(
       Effect.tapError((error) => Effect.logError(error)),
       Effect.withSpan("conversation.loadOrCreate", {
@@ -348,7 +368,7 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo("Updated conversation", {
+      yield* Effect.logDebug("Updated conversation", {
         id: conversationId,
         totalMessages: conversation.messages.length,
       });
@@ -445,7 +465,7 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo(
+        yield* Effect.logDebug(
           "Continuation message persisted (replaced last message)",
           {
             conversationId,
@@ -513,7 +533,7 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo("Messages persisted after streaming", {
+      yield* Effect.logDebug("Messages persisted after streaming", {
         conversationId,
         newMessagesCount: newMessages.length,
       });
@@ -659,7 +679,7 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo("Replaced conversation messages", {
+      yield* Effect.logDebug("Replaced conversation messages", {
         id: conversationId,
         totalMessages: conversation.messages.length,
       });

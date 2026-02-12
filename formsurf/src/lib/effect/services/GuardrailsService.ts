@@ -371,10 +371,9 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
       /**
        * Validate content against selected guardrails in parallel.
        * Fails if ANY guardrail detects a violation.
+       * Returns the validated content on success (pass-through).
        */
-      const validate = (
-        options: ValidateOptions,
-      ): Effect.Effect<void, GuardrailError | MistralModerationError> =>
+      const validate = (options: ValidateOptions) =>
         Effect.gen(function* () {
           const guardrails = options.guardrails ?? DEFAULT_GUARDRAILS;
           const contents = Array.isArray(options.content)
@@ -384,7 +383,7 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
 
           // Skip if no content to validate
           if (contents.length === 0 || contents.every((c) => c.trim() === "")) {
-            return;
+            return options.content;
           }
 
           // Build array of guardrail effects to run in parallel
@@ -429,6 +428,8 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
 
           // Run all checks in parallel, fail on first error
           yield* Effect.all(checks, { concurrency: "unbounded" });
+
+          return options.content;
         }).pipe(
           Effect.tapError((error) => Effect.logError(error)),
           Effect.withSpan("guardrails.validate", {
@@ -443,9 +444,7 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
        * Validate chat messages using Mistral's moderateChat endpoint.
        * Also runs selected local guardrails on message content.
        */
-      const validateMessages = (
-        options: ValidateMessagesOptions,
-      ): Effect.Effect<void, GuardrailError | MistralModerationError> =>
+      const validateMessages = (options: ValidateMessagesOptions) =>
         Effect.gen(function* () {
           const guardrails = options.guardrails ?? DEFAULT_GUARDRAILS;
           const messages = options.messages;
@@ -537,11 +536,12 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
 
       /**
        * Validate form data recursively (strings only, uses injection guardrail).
+       * Returns the validated data on success (pass-through).
        */
-      const validateFormData = (
-        data: Record<string, unknown>,
+      const validateFormData = <T extends Record<string, unknown>>(
+        data: T,
         parentKey = "",
-      ): Effect.Effect<void, GuardrailError> =>
+      ): Effect.Effect<T, GuardrailError> =>
         Effect.gen(function* () {
           for (const [key, value] of Object.entries(data)) {
             const fieldPath = parentKey ? `${parentKey}.${key}` : key;
@@ -585,6 +585,8 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
               );
             }
           }
+
+          return data;
         });
 
       return {

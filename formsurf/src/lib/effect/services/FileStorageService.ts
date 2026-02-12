@@ -164,14 +164,6 @@ const makeService = () => ({
       // Build public URL
       const url = `${UPLOADS_URL_PREFIX}/${conversationId}/${filename}`;
 
-      yield* Effect.logInfo("File saved", {
-        conversationId,
-        fileId,
-        filename: file.name,
-        size: file.size,
-        url,
-      });
-
       return {
         fileId,
         url,
@@ -265,7 +257,7 @@ const makeService = () => ({
           }),
       });
 
-      yield* Effect.logInfo("Deleted", { conversationId });
+      yield* Effect.logDebug("Deleted", { conversationId });
     }).pipe(
       Effect.tapError((error) => Effect.logError(error)),
       Effect.withSpan("fileStorage.deleteConversation", {
