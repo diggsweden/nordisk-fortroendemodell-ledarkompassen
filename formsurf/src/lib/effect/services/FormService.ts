@@ -15,7 +15,11 @@ import {
 } from "@/lib/form-utils";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError, ValidationError } from "../errors";
-import type { FieldStateRecord, PromptContext } from "./types";
+import {
+  type FieldStateRecord,
+  type PromptContext,
+  ValidatedSystemPrompt,
+} from "./types";
 
 // =============================================================================
 // Form Service
@@ -238,7 +242,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
        */
       buildPromptContext: (
         context: PromptContext,
-      ): Effect.Effect<SystemModelMessage[]> =>
+      ): Effect.Effect<ValidatedSystemPrompt> =>
         Effect.gen(function* () {
           const { form, fieldState, currentStep, locale } = context;
           // Merge global security rules with form-specific prompt
@@ -289,7 +293,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             },
           ];
 
-          return yield* Effect.succeed(systemMessages);
+          return new ValidatedSystemPrompt({ systemPrompt: systemMessages });
         }),
 
       /**

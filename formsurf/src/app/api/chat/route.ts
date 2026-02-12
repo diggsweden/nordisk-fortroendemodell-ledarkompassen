@@ -5,28 +5,23 @@
 import { trace } from "@opentelemetry/api";
 import {
   consumeStream,
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
   generateId,
   safeValidateUIMessages,
   type TextPart,
 } from "ai";
-import { Effect, Tracer } from "effect";
+import { Effect, Runtime, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
-import { routing } from "@/i18n/routing";
+import { routing, type SupportedLocale } from "@/i18n/routing";
 import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
-import { preprocessFileAttachments } from "@/lib/ai/preprocess-file-parts";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
-  AIError,
-  type GuardrailError,
-  type MistralModerationError,
+  type AIError,
+  InvalidPayloadError,
   type NotFoundError,
   SchemaError,
-  type StorageError,
-  ValidationError,
 } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
@@ -35,44 +30,6 @@ import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
-
-/**
- * Creates a streamed assistant response with a blocked message.
- * Pure stream creation function - i18n message is obtained from GuardrailsService.
- */
-function createBlockedStreamResponse(
-  blockedMessage: string,
-  conversationId: string,
-): Response {
-  const messageId = generateId();
-  const stream = createUIMessageStream({
-    execute: ({ writer }) => {
-      // Message start - required to indicate beginning of a new assistant message
-      writer.write({ type: "start", messageId });
-      // Text content
-      writer.write({ type: "text-start", id: messageId });
-      writer.write({
-        type: "text-delta",
-        id: messageId,
-        delta: blockedMessage,
-      });
-      writer.write({ type: "text-end", id: messageId });
-      // Send state update - CRITICAL: client blocks further sends until this is received
-      // For blocked messages, we preserve the existing state (don't persist the blocked attempt)
-      writer.write({
-        type: "data-state-update",
-        transient: true,
-        data: {
-          conversationId,
-        },
-      });
-      // Signal stream completion - required for client to stop waiting
-      writer.write({ type: "finish" });
-    },
-  });
-
-  return createUIMessageStreamResponse({ stream });
-}
 
 // Request schema - message validation delegated to AI SDK's safeValidateUIMessages
 const ChatRequestSchema = z.object({
@@ -93,14 +50,14 @@ type ChatRequest = Omit<z.infer<typeof ChatRequestSchema>, "message"> & {
 
 const parseRequestBody = (
   request: Request,
-): Effect.Effect<ChatRequest, ValidationError | SchemaError> =>
+): Effect.Effect<ChatRequest, InvalidPayloadError | SchemaError> =>
   Effect.gen(function* () {
     const json: unknown = yield* Effect.tryPromise({
       try: () => request.json() as Promise<unknown>,
       catch: () =>
-        new ValidationError({
-          field: "body",
-          message: "Invalid JSON in request body",
+        new InvalidPayloadError({
+          payload: json,
+          message: "Invalid request body",
         }),
     });
 
@@ -120,17 +77,11 @@ const parseRequestBody = (
     }
 
     // Validate message using AI SDK's built-in validation
-    const messageValidation = yield* Effect.tryPromise({
-      try: () =>
-        safeValidateUIMessages<FormSurfUIMessage>({
-          messages: [result.data.message],
-        }),
-      catch: (error) =>
-        new ValidationError({
-          field: "message",
-          message: `Message validation failed: ${String(error)}`,
-        }),
-    });
+    const messageValidation = yield* Effect.promise(() =>
+      safeValidateUIMessages<FormSurfUIMessage>({
+        messages: [result.data.message],
+      }),
+    );
 
     if (!messageValidation.success) {
       return yield* new SchemaError({
@@ -153,211 +104,134 @@ function requestHandler(request: Request) {
     const body = yield* parseRequestBody(request).pipe(
       Effect.withSpan("chat.parseRequest"),
     );
+    return yield* handleChat(body, request.signal);
+  }).pipe(
+    // Parse errors → 400
+    Effect.catchTags({
+      InvalidPayloadError: (e: InvalidPayloadError) =>
+        Effect.succeed(Response.json({ error: e.message }, { status: 400 })),
+      SchemaError: (e: SchemaError) =>
+        Effect.succeed(
+          Response.json(
+            { error: e.message, issues: e.issues },
+            { status: 400 },
+          ),
+        ),
+    }),
+    Effect.catchAllDefect((defect) =>
+      Effect.logError("Unexpected defect", {
+        defect: String(defect),
+      }).pipe(
+        Effect.as(
+          Response.json({ error: "Internal server error" }, { status: 500 }),
+        ),
+      ),
+    ),
+  );
+}
 
-    // Get guardrails service for validation
+function handleChat(body: ChatRequest, signal?: AbortSignal) {
+  return Effect.gen(function* () {
     const guardrails = yield* GuardrailsService;
 
-    // Validate user messages with GuardrailsService (injection + Mistral moderation)
-    if (body.message.role === "user") {
-      const textParts: string[] = [];
-      for (const part of body.message.parts) {
-        if (part.type === "text" && typeof part.text === "string") {
-          textParts.push((part as TextPart).text);
-        }
-      }
+    // Validate fieldState BEFORE it's used in buildPromptContext
+    if (body.fieldState && Object.keys(body.fieldState).length > 0) {
+      yield* guardrails.validateFormData(body.fieldState);
+    }
 
+    // Validate user content (injection + Mistral moderation)
+    if (body.message.role === "user") {
+      const textParts = body.message.parts
+        .filter((p): p is TextPart => p.type === "text")
+        .map((p) => p.text);
       if (textParts.length > 0) {
-        yield* guardrails
-          .validate({
-            content: textParts,
-            guardrails: ["injection", "mistral-moderation"],
-            type: "input",
-          })
-          .pipe(
-            Effect.withSpan("chat.validateMessages"),
-            Effect.catchTag("GuardrailError", (e) =>
-              Effect.logWarning("Guardrail triggered", {
-                type: e.type,
-                guardrail: e.guardrail,
-                category: e.category,
-                message: e.message,
-              }).pipe(
-                Effect.flatMap(() =>
-                  guardrails.getBlockedMessage(body.locale, "chat"),
-                ),
-                Effect.map((message) =>
-                  createBlockedStreamResponse(message, body.id),
-                ),
-                Effect.flatMap((response) => Effect.die(response)),
-              ),
-            ),
-          );
+        yield* guardrails.validate({
+          content: textParts,
+          guardrails: ["injection", "mistral-moderation"],
+          type: "input",
+        });
       }
     }
 
-    // Validate field state values for injection patterns
-    yield* guardrails.validateFormData(body.fieldState).pipe(
-      Effect.withSpan("chat.validateFieldState"),
-      Effect.catchTag("GuardrailError", (e) =>
-        Effect.logWarning("Guardrail triggered", {
-          type: e.type,
-          guardrail: e.guardrail,
-          category: e.category,
-          message: e.message,
-        }).pipe(
-          Effect.flatMap(() =>
-            guardrails.getBlockedMessage(body.locale, "field"),
-          ),
-          Effect.map((message) =>
-            createBlockedStreamResponse(message, body.id),
-          ),
-          Effect.flatMap((response) => Effect.die(response)),
-        ),
-      ),
-    );
-
     // Load or create conversation for server-side state management
-    // Storage errors will propagate and fail the request (no fallback)
     const conversationService = yield* ConversationService;
     const {
       id: conversationId,
       conversation,
-      isNew,
-    } = yield* conversationService
-      .loadOrCreate(body.id, body.formId)
-      .pipe(Effect.withSpan("chat.loadConversation"));
+      validatedMessages,
+    } = yield* conversationService.loadOrCreate(body.id, body.formId);
 
-    yield* Effect.logDebug("Conversation loaded", {
-      conversationId,
-      isNew,
-      storedMessageCount: conversation.messages.length,
-    });
+    const form = yield* FormService.getById(body.formId, body.locale);
 
-    const form = yield* FormService.getById(body.formId, body.locale).pipe(
-      Effect.withSpan("chat.loadForm", { attributes: { formId: body.formId } }),
-    );
-
+    // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
     const systemPrompt = yield* FormService.buildPromptContext({
       form,
       fieldState: body.fieldState,
       currentStep: body.currentStep,
       locale: body.locale,
-    }).pipe(Effect.withSpan("chat.buildPrompt"));
-
-    // Server has the conversation history, client sends single new message
-    const storedMessages = conversation.messages;
-
-    // Apply context budget to prevent overflow
-    const budgetService = yield* ContextBudgetService;
-    const budgetResult = yield* budgetService
-      .applyBudget({
-        messages: storedMessages,
-        systemPrompt,
-        newMessage: body.message,
-        ragTokens: 15000, // Reserve space for RAG
-      })
-      .pipe(Effect.withSpan("chat.applyBudget"));
-
-    if (budgetResult.wasTruncated) {
-      yield* Effect.logInfo("Context truncated due to budget", {
-        truncatedCount: budgetResult.truncatedCount,
-        totalTokens: budgetResult.totalTokens,
-      });
-
-      // Persist truncated messages to storage so next request uses trimmed history
-      yield* conversationService
-        .replaceMessages(conversationId, budgetResult.messages)
-        .pipe(
-          Effect.tap(() =>
-            Effect.logDebug("Truncated messages persisted", {
-              conversationId,
-              messageCount: budgetResult.messages.length,
-            }),
-          ),
-          // Don't fail the request if truncation persistence fails
-          Effect.catchAll((e) =>
-            Effect.logWarning("Failed to persist truncated messages", {
-              error: String(e),
-              conversationId,
-            }),
-          ),
-        );
-    }
-
-    // Combine budgeted history with new message, merging tool outputs if needed
-    // When client sends an assistant message with tool outputs, merge with stored version
-    const mergeResult = mergeToolOutputs(budgetResult.messages, body.message);
-
-    // If we merged tool outputs into an existing message, persist immediately
-    // This updates the stored message with outputs before AI continues
-    if (mergeResult.mergedMessage !== null) {
-      yield* conversationService
-        .replaceMessages(conversationId, mergeResult.messages)
-        .pipe(
-          Effect.tap(() =>
-            Effect.logDebug("Merged tool outputs persisted", {
-              conversationId,
-              mergedMessageId: mergeResult.mergedMessage?.id,
-            }),
-          ),
-          Effect.withSpan("chat.persistMergedToolOutputs"),
-        );
-    }
-
-    // Convert text-extractable file parts (txt, md, csv, docx, xlsx) to text
-    // before sending to the model. Images and PDFs pass through unchanged.
-    // Conversation binding ensures files belong to this conversation.
-    const preprocessedMessages = yield* preprocessFileAttachments(
-      mergeResult.messages,
-      conversationId,
-    ).pipe(Effect.withSpan("chat.preprocessFileAttachments"));
-
-    const messages = yield* Effect.tryPromise({
-      try: () => convertToModelMessages(preprocessedMessages),
-      catch: (error) =>
-        new AIError({
-          message: "Failed to convert messages to model messages",
-          cause: error,
-        }),
     });
 
-    const aiService = yield* AIService;
+    // Merge tool outputs FIRST so they aren't truncated by budget
+    // Both sources validated: stored messages (validated on load) + incoming (validated above)
+    const mergeResult = mergeToolOutputs(validatedMessages, body.message);
 
-    const result = yield* aiService
-      .streamText({
-        messages,
-        systemPrompt,
-        aiConfig: form.aiConfiguration,
-        abortSignal: request.signal,
-        context: {
-          conversationId,
-          knowledgeCollection: getKnowledgeCollection(form.id),
-          locale: body.locale,
-          // Pass lastCitationIndex for O(1) citation index lookup (optimization)
-          lastCitationIndex: conversation.lastCitationIndex,
-        },
-      })
-      .pipe(Effect.withSpan("chat.streamAI"));
+    // Apply budget to merged messages (ValidatedMessages in → ValidatedMessages out)
+    const budgetResult = yield* ContextBudgetService.applyBudget({
+      messages: mergeResult.messages,
+      systemPrompt: systemPrompt.systemPrompt,
+      ragTokens: 15000,
+    });
+
+    // One persist if anything changed (merge or truncation)
+    if (mergeResult.mergedMessage !== null || budgetResult.wasTruncated) {
+      yield* conversationService
+        .replaceMessages(conversationId, budgetResult.messages.messages)
+        .pipe(
+          Effect.catchAll((e) =>
+            Effect.logWarning("Failed to persist prepared messages", {
+              error: e,
+            }),
+          ),
+        );
+    }
+
+    // streamText accepts ValidatedMessages + ValidatedSystemPrompt,
+    // converts to model format internally
+    const aiService = yield* AIService;
+    const result = yield* aiService.streamText({
+      messages: budgetResult.messages,
+      systemPrompt,
+      aiConfig: form.aiConfiguration,
+      abortSignal: signal,
+      context: {
+        knowledgeCollection: getKnowledgeCollection(form.id),
+        locale: body.locale,
+        lastCitationIndex: conversation.lastCitationIndex,
+      },
+    });
+
+    // Capture the current runtime for the onFinish callback.
+    // onFinish runs as a plain async function after the stream ends,
+    // outside the Effect context — Runtime.runPromise(rt) bridges back in.
+    const rt = yield* Effect.runtime();
 
     return result.toUIMessageStreamResponse<FormSurfUIMessage>({
-      originalMessages: mergeResult.messages as FormSurfUIMessage[],
+      originalMessages: budgetResult.messages.messages,
       generateMessageId: generateId,
       consumeSseStream: consumeStream,
-      onFinish: async ({ messages, isAborted, isContinuation }) => {
-        await appRuntime.runPromise(
+      onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
+        await Runtime.runPromise(rt)(
           conversationService
             .persistStreamResult(
               conversationId,
-              messages,
-              budgetResult.messages.length,
+              finalMsgs,
+              budgetResult.messages.messages.length,
               { wasAborted: isAborted, isContinuation },
             )
             .pipe(
-              Effect.withSpan("chat.persistStreamResult"),
               Effect.catchAll((e) =>
                 Effect.logWarning("Failed to persist stream result", {
-                  error: String(e),
-                  conversationId,
+                  error: e,
                 }),
               ),
             ),
@@ -365,115 +239,60 @@ function requestHandler(request: Request) {
       },
     });
   }).pipe(
-    Effect.withSpan("chat.request", {
-      attributes: { method: "POST", path: "/api/chat" },
-    }),
-    Effect.annotateLogs({ endpoint: "/api/chat" }),
+    // GuardrailError → blocked stream response (body.locale in closure scope)
+    Effect.catchTag("GuardrailError", () =>
+      Effect.gen(function* () {
+        const guardrails = yield* GuardrailsService;
+        const msg = yield* guardrails.getBlockedMessage(
+          body.locale as SupportedLocale,
+          "chat",
+        );
+        const messageId = generateId();
+        const stream = createUIMessageStream({
+          execute: ({ writer }) => {
+            writer.write({ type: "start", messageId });
+            writer.write({ type: "text-start", id: messageId });
+            writer.write({ type: "text-delta", id: messageId, delta: msg });
+            writer.write({ type: "text-end", id: messageId });
+            writer.write({ type: "finish", finishReason: "content-filter" });
+          },
+        });
+        return createUIMessageStreamResponse({ stream });
+      }),
+    ),
+    // Service errors → HTTP responses
     Effect.catchTags({
       NotFoundError: (e: NotFoundError) =>
-        Effect.logWarning("Resource not found", {
-          resource: e.resource,
-          id: e.id,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: `${e.resource} not found: ${e.id}` },
-              { status: 404 },
-            ),
+        Effect.succeed(
+          Response.json(
+            { error: `${e.resource} not found: ${e.id}` },
+            { status: 404 },
           ),
         ),
-      MistralModerationError: (e: MistralModerationError) =>
-        Effect.logWarning("Mistral moderation API error", {
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              {
-                error: "Content moderation service unavailable",
-                code: "MODERATION_UNAVAILABLE",
-              },
-              { status: 503 },
-            ),
+      MistralModerationError: () =>
+        Effect.succeed(
+          Response.json(
+            {
+              error: "Content moderation service unavailable",
+              code: "MODERATION_UNAVAILABLE",
+            },
+            { status: 503 },
           ),
         ),
       AIError: (e: AIError) =>
-        Effect.logError("AI service error", {
-          message: e.message,
-          provider: e.provider,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message || "AI service error", provider: e.provider },
-              { status: 500 },
-            ),
+        Effect.succeed(
+          Response.json(
+            { error: e.message || "AI service error", provider: e.provider },
+            { status: 500 },
           ),
         ),
-      ValidationError: (e: ValidationError) =>
-        Effect.logWarning("Validation error", {
-          field: e.field,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, field: e.field },
-              { status: 400 },
-            ),
+      StorageError: () =>
+        Effect.succeed(
+          Response.json(
+            { error: "Storage service unavailable", code: "STORAGE_ERROR" },
+            { status: 503 },
           ),
         ),
-      SchemaError: (e: SchemaError) =>
-        Effect.logWarning("Schema validation error", {
-          schema: e.schema,
-          issues: e.issues,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, issues: e.issues },
-              { status: 400 },
-            ),
-          ),
-        ),
-      StorageError: (e: StorageError) =>
-        Effect.logError("Storage service error", {
-          operation: e.operation,
-          key: e.key,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: "Storage service unavailable", code: "STORAGE_ERROR" },
-              { status: 503 },
-            ),
-          ),
-        ),
-      GuardrailError: (e: GuardrailError) =>
-        Effect.logError("Guardrail error", {
-          type: e.type,
-          guardrail: e.guardrail,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              {
-                error: "Request blocked by safety guardrail",
-                code: "GUARDRAIL_ERROR",
-              },
-              { status: 400 },
-            ),
-          ),
-        ),
-    }),
-    Effect.catchAllDefect((defect) => {
-      // Handle early exit from guardrail validation (Response passed via Effect.die)
-      if (defect instanceof Response) {
-        return Effect.succeed(defect);
-      }
-      return Effect.logError("Unexpected error", {
-        defect: String(defect),
-      }).pipe(
-        Effect.as(
-          Response.json({ error: "Internal server error" }, { status: 500 }),
-        ),
-      );
     }),
   );
 }

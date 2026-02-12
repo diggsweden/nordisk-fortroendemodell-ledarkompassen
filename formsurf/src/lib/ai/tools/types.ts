@@ -4,9 +4,11 @@
  * These types are used by both server-side tool definitions and client-side executors.
  */
 
+import type { Runtime } from "effect";
 import { z } from "zod";
 
 import type { FieldHandlersContextValue } from "@/hooks/types";
+import type { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 
 // =============================================================================
 // Field Result Types
@@ -76,3 +78,18 @@ export type FieldHandlers = Pick<
 export type ClientToolExecutor<TInput, TOutput> = (
   handlers: FieldHandlers,
 ) => (input: TInput) => TOutput;
+
+// =============================================================================
+// Tool Context (Server-side)
+// =============================================================================
+
+/**
+ * Context passed to tool factories by the ToolRegistry layer.
+ *
+ * Contains the fiber runtime with FormKnowledgeService available,
+ * allowing tools to execute Effect programs via Runtime.runPromise.
+ * Tools that don't need server-side Effect execution ignore the context.
+ */
+export type ToolContext = {
+  readonly runtime: Runtime.Runtime<FormKnowledgeService>;
+};

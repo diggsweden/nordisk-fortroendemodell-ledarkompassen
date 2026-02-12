@@ -18,6 +18,7 @@ import { StoredConversationSchema } from "@/lib/schemas/conversation";
 import { GuardrailError, NotFoundError, type StorageError } from "../errors";
 import { hasInjectionPattern } from "./GuardrailsService";
 import { StorageBackend, type StorageBackendService } from "./StorageBackend";
+import { ValidatedMessages } from "./types";
 
 // =============================================================================
 // Constants
@@ -62,6 +63,8 @@ export type LoadOrCreateResult = {
   id: string;
   /** The conversation data */
   conversation: StoredConversation;
+  /** Validated messages ready for AI consumption */
+  validatedMessages: ValidatedMessages;
   /** Whether this is a newly created conversation */
   isNew: boolean;
 };
@@ -108,10 +111,12 @@ function parseConversationSchema(
     const zodResult = StoredConversationSchema.safeParse(parsed);
 
     if (!zodResult.success) {
-      console.warn(
-        "[ConversationService] Schema validation failed:",
-        { conversationId },
-        zodResult.error.issues,
+      yield* Effect.logWarning(
+        "[ConversationService] Schema validation failed",
+        {
+          conversationId,
+          issues: zodResult.error.issues,
+        },
       );
       return yield* new GuardrailError({
         type: "storage",
@@ -146,10 +151,12 @@ function parseConversationSchema(
     });
 
     if (!messageValidation.success) {
-      console.warn(
-        "[ConversationService] Message validation failed:",
-        { conversationId },
-        messageValidation.error,
+      yield* Effect.logWarning(
+        "[ConversationService] Message validation failed",
+        {
+          conversationId,
+          error: messageValidation.error,
+        },
       );
       return yield* new GuardrailError({
         type: "storage",
@@ -196,12 +203,9 @@ function parseAndValidateConversation(
       if (message.role === "user") {
         const text = getMessageText(message);
         if (hasInjectionPattern(text)) {
-          console.warn(
-            "[ConversationService] Poisoned message detected in storage:",
-            {
-              conversationId,
-              messageId: message.id,
-            },
+          yield* Effect.logWarning(
+            "[ConversationService] Poisoned message detected in storage",
+            { conversationId, messageId: message.id },
           );
           return yield* new GuardrailError({
             type: "storage",
@@ -254,12 +258,14 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        console.log(
-          "[ConversationService.loadOrCreate] Created new conversation:",
-          newId,
-        );
+        yield* Effect.logDebug("Created new conversation", { newId });
 
-        return { id: newId, conversation, isNew: true };
+        return {
+          id: newId,
+          conversation,
+          validatedMessages: new ValidatedMessages({ messages: [] }),
+          isNew: true,
+        };
       }
 
       // Load existing conversation
@@ -282,12 +288,16 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        console.log(
-          "[ConversationService.loadOrCreate] Conversation expired, created new:",
+        yield* Effect.logDebug("Conversation expired, created new", {
           conversationId,
-        );
+        });
 
-        return { id: conversationId, conversation, isNew: true };
+        return {
+          id: conversationId,
+          conversation,
+          validatedMessages: new ValidatedMessages({ messages: [] }),
+          isNew: true,
+        };
       }
 
       // Parse and validate stored conversation (schema + injection re-validation)
@@ -296,13 +306,25 @@ const makeService = (storage: StorageBackendService) => ({
         conversationId,
       );
 
-      console.log("[ConversationService.loadOrCreate] Loaded conversation:", {
+      yield* Effect.logDebug("Loaded conversation", {
         id: conversationId,
         messageCount: conversation.messages.length,
       });
 
-      return { id: conversationId, conversation, isNew: false };
-    }),
+      return {
+        id: conversationId,
+        conversation,
+        validatedMessages: new ValidatedMessages({
+          messages: conversation.messages,
+        }),
+        isNew: false,
+      };
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.loadOrCreate", {
+        attributes: { conversationId: conversationId ?? "new", formId },
+      }),
+    ),
 
   /**
    * Append new messages to a conversation.
@@ -346,14 +368,19 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      console.log(
-        "[ConversationService.appendMessages] Updated conversation:",
-        {
-          id: conversationId,
-          totalMessages: conversation.messages.length,
+      yield* Effect.logDebug("Updated conversation", {
+        id: conversationId,
+        totalMessages: conversation.messages.length,
+      });
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.appendMessages", {
+        attributes: {
+          conversationId,
+          messageCount: newMessages.length,
         },
-      );
-    }),
+      }),
+    ),
 
   /**
    * Persist new messages from a completed AI stream.
@@ -438,7 +465,7 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo(
+        yield* Effect.logDebug(
           "Continuation message persisted (replaced last message)",
           {
             conversationId,
@@ -506,11 +533,16 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo("Messages persisted after streaming", {
+      yield* Effect.logDebug("Messages persisted after streaming", {
         conversationId,
         newMessagesCount: newMessages.length,
       });
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.persistStreamResult", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Get a conversation by ID.
@@ -537,7 +569,12 @@ const makeService = (storage: StorageBackendService) => ({
 
       // Use full validation for read operations (messages may be sent to AI)
       return yield* parseAndValidateConversation(result, conversationId);
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.get", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Check if a conversation exists.
@@ -550,7 +587,12 @@ const makeService = (storage: StorageBackendService) => ({
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
       return result !== null;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.exists", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Update the last citation index for a conversation.
@@ -584,7 +626,12 @@ const makeService = (storage: StorageBackendService) => ({
       yield* storage.set(key, JSON.stringify(conversation), {
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.updateCitationIndex", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Replace all messages in a conversation (used for persisting truncated state).
@@ -632,14 +679,16 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      console.log(
-        "[ConversationService.replaceMessages] Replaced conversation messages:",
-        {
-          id: conversationId,
-          totalMessages: conversation.messages.length,
-        },
-      );
-    }),
+      yield* Effect.logDebug("Replaced conversation messages", {
+        id: conversationId,
+        totalMessages: conversation.messages.length,
+      });
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.replaceMessages", {
+        attributes: { conversationId },
+      }),
+    ),
 });
 
 // =============================================================================

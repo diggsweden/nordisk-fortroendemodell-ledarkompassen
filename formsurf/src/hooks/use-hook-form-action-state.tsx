@@ -34,7 +34,7 @@ interface Props<TState extends ActionState> {
  * @example
  * ```tsx
  * const { runAction, state, isPending, form, formRef } = useHookFormActionState({
- *   action: submitForm,
+ *   action: submitAndAnalyze,
  *   initialState: { success: false },
  * });
  *

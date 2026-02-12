@@ -14,6 +14,7 @@ import { Effect } from "effect";
 
 import { estimateMessageTokens, estimateTokens } from "@/lib/ai/token-counter";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
+import { ValidatedMessages } from "./types";
 
 /** System prompt can be a string or array of SystemModelMessages */
 type SystemPromptInput = string | SystemModelMessage[];
@@ -67,8 +68,8 @@ const RECENT_MESSAGE_COUNT = 10;
  * Input for applying budget constraints.
  */
 export type ApplyBudgetInput = {
-  /** All messages in the conversation */
-  messages: FormSurfUIMessage[];
+  /** Validated conversation messages */
+  messages: ValidatedMessages;
   /** System prompt (string or array of SystemModelMessages) */
   systemPrompt: SystemPromptInput;
   /** New user message being added */
@@ -81,8 +82,8 @@ export type ApplyBudgetInput = {
  * Result of applying budget constraints.
  */
 export type ApplyBudgetResult = {
-  /** Messages after budget truncation */
-  messages: FormSurfUIMessage[];
+  /** Validated messages after budget truncation */
+  messages: ValidatedMessages;
   /** Number of messages truncated */
   truncatedCount: number;
   /** Total tokens after truncation */
@@ -180,8 +181,14 @@ const makeService = () => ({
    * @returns Effect yielding budgeted messages
    */
   applyBudget: (input: ApplyBudgetInput): Effect.Effect<ApplyBudgetResult> =>
-    Effect.sync(() => {
-      const { messages, systemPrompt, newMessage, ragTokens = 0 } = input;
+    Effect.gen(function* () {
+      const {
+        messages: validatedMessages,
+        systemPrompt,
+        newMessage,
+        ragTokens = 0,
+      } = input;
+      const messages = validatedMessages.messages;
 
       // Calculate fixed costs
       const systemPromptTokens = estimateSystemPromptTokens(systemPrompt);
@@ -197,8 +204,8 @@ const makeService = () => ({
         BUDGET.total - systemPromptTokens - ragTokens - newMessageTokens - 1000; // Safety margin
 
       if (availableForMessages <= 0) {
-        console.warn(
-          "[ContextBudgetService] No budget for messages after fixed costs",
+        yield* Effect.logWarning(
+          "ContextBudgetService: No budget for messages after fixed costs",
           {
             systemPromptTokens,
             ragTokens,
@@ -208,7 +215,9 @@ const makeService = () => ({
 
         // Return only the new message if we have one
         return {
-          messages: newMessage ? [newMessage] : [],
+          messages: new ValidatedMessages({
+            messages: newMessage ? [newMessage] : [],
+          }),
           truncatedCount: messages.length,
           totalTokens: systemPromptTokens + ragTokens + newMessageTokens,
           wasTruncated: messages.length > 0,
@@ -264,7 +273,7 @@ const makeService = () => ({
           olderTokens;
 
         if (truncatedCount > 0) {
-          console.log("[ContextBudgetService] Truncated older messages", {
+          yield* Effect.logDebug("Context truncated due to budget", {
             truncatedCount,
             keptOlder: includedOlder.length,
             keptRecent: recentMessages.length,
@@ -273,7 +282,7 @@ const makeService = () => ({
         }
 
         return {
-          messages: finalMessages,
+          messages: new ValidatedMessages({ messages: finalMessages }),
           truncatedCount,
           totalTokens,
           wasTruncated: truncatedCount > 0,
@@ -281,8 +290,8 @@ const makeService = () => ({
       }
 
       // Recent messages don't fit - need to truncate them too
-      console.warn(
-        "[ContextBudgetService] Even recent messages exceed budget, truncating recent",
+      yield* Effect.logWarning(
+        "ContextBudgetService: Even recent messages exceed budget, truncating recent",
       );
 
       const truncatedRecent: FormSurfUIMessage[] = [];
@@ -312,7 +321,7 @@ const makeService = () => ({
         truncatedRecentTokens;
 
       return {
-        messages: truncatedRecent,
+        messages: new ValidatedMessages({ messages: truncatedRecent }),
         truncatedCount,
         totalTokens,
         wasTruncated: true,

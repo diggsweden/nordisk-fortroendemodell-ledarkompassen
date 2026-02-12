@@ -48,6 +48,7 @@ export function WrappedText({ config }: WrappedTextProps) {
       editSuggestion={editSuggestion}
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
+      fieldId={config.id}
     >
       {config.inputType === "textarea" ? (
         <textarea

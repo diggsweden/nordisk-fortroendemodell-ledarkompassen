@@ -231,7 +231,8 @@
   "results": {
     "title": "Analyserapport",
     "generated": "Generert:",
-    "expires": "Denne rapporten utløper:"
+    "expires": "Denne rapporten utløper:",
+    "pdfFilename": "ai-samsvarsrapport"
   },
   "report": {
     "reportTitle": "AI-samsvarsanalyserapport",
@@ -314,6 +315,12 @@
       "references": "Referanser",
       "viewSource": "Vis kilde",
       "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Last ned rapport",
+      "generating": "Genererer rapport...",
+      "error": "Kunne ikke generere rapport",
+      "disclaimer": "Denne rapporten er automatisk generert ved hjelp av AI-analyse basert på informasjon innsendt via den Nordiske Tillitsmodellen (dataportal.se). Rapporten er ment som veiledning og erstatter ikke juridisk rådgivning eller formell revisjon."
     }
   }
 }

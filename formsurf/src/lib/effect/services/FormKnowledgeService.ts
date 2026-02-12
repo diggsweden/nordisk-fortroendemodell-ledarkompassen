@@ -309,7 +309,12 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           }
 
           return loadKnowledgeFilesSync(formId, dirName);
-        });
+        }).pipe(
+          Effect.tapError((error) => Effect.logError(error)),
+          Effect.withSpan("formKnowledge.getKnowledgeFiles", {
+            attributes: { formId },
+          }),
+        );
 
       /**
        * Add chunks for a single file to the collection.
@@ -586,13 +591,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               Effect.map(
                 (r): IngestResult | { formId: string; error: string } => r,
               ),
-              Effect.tapError((error) =>
-                Effect.logError("FormKnowledgeService: ingestion failed", {
-                  formId: form.id,
-                  error: error?._tag ?? "Unknown",
-                  cause: error && "cause" in error ? error.cause : undefined,
-                }),
-              ),
+              Effect.tapError((error) => Effect.logError(error)),
               Effect.catchAll((error) =>
                 Effect.succeed({
                   formId: form.id,

@@ -1,17 +1,20 @@
 /**
- * Storage backend service interface for key-value operations.
+ * Storage backend service interface and provider selection.
  *
- * This service defines the interface for storage operations.
- * Implementations are provided via layers:
- * - ValkeyStorageBackend: Production (Valkey/Redis)
- * - InMemoryStorageBackend: Development
+ * This module defines the StorageBackend interface and provides
+ * the selection layer that picks the appropriate implementation
+ * based on environment configuration:
+ * - VALKEY_HOST set: ValkeyStorageBackend (production)
+ * - VALKEY_HOST absent: InMemoryStorageBackend (development)
  *
- * The actual implementation is selected at layer composition time.
+ * Connection failures are fatal (not silently degraded to in-memory).
  */
 import "server-only";
 
-import { Context, type Effect } from "effect";
+import { Config, Context, Effect, Layer } from "effect";
 import type { StorageError } from "../errors";
+import { InMemoryStorageBackend } from "./InMemoryStorageBackend";
+import { ValkeyStorageBackend } from "./ValkeyStorageBackend";
 
 // =============================================================================
 // Types
@@ -74,3 +77,34 @@ export class StorageBackend extends Context.Tag("StorageBackend")<
   StorageBackend,
   StorageBackendService
 >() {}
+
+// =============================================================================
+// Provider Selection Layer
+// =============================================================================
+
+/**
+ * Layer that provides StorageBackend based on environment configuration.
+ *
+ * Reads VALKEY_HOST from environment:
+ * - If set: uses ValkeyStorageBackend (connection failures are fatal)
+ * - If absent: uses InMemoryStorageBackend (development fallback)
+ *
+ * Follows the same pattern as AIProviderLayer for provider selection.
+ */
+export const StorageBackendLayer = Layer.unwrapEffect(
+  Effect.gen(function* () {
+    const valkeyHost = yield* Config.string("VALKEY_HOST").pipe(Config.option);
+
+    if (valkeyHost._tag === "Some") {
+      yield* Effect.log(`StorageBackend: Valkey (host: ${valkeyHost.value})`);
+      return Layer.effect(StorageBackend, ValkeyStorageBackend).pipe(
+        Layer.provide(ValkeyStorageBackend.Default),
+      );
+    }
+
+    yield* Effect.log("StorageBackend: InMemory");
+    return Layer.effect(StorageBackend, InMemoryStorageBackend).pipe(
+      Layer.provide(InMemoryStorageBackend.Default),
+    );
+  }),
+);

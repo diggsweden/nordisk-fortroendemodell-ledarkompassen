@@ -4,12 +4,45 @@
  * These types are used across FormService and AIService.
  */
 
-import type { ModelMessage, SystemModelMessage } from "ai";
+import type { SystemModelMessage } from "ai";
+import { Data } from "effect";
 import type { z } from "zod";
 import type { AIConfiguration, Form } from "@/forms/types";
 import type { FieldState } from "@/hooks/types";
+import type { FormSurfUIMessage } from "@/lib/ai/types";
 import type { AnalysisToolName } from "./AnalysisToolRegistry";
 import type { SourceDocument } from "./FormKnowledgeService";
+
+// =============================================================================
+// Validated Tagged Types
+// =============================================================================
+
+/**
+ * Messages that have been validated (by guardrails or storage validation).
+ *
+ * Produced by:
+ * - ConversationService.loadOrCreate (validates on load)
+ * - mergeToolOutputs (merges validated sources)
+ * - ContextBudgetService.applyBudget (truncation preserves validation)
+ *
+ * Required by AIService.streamText — prevents unvalidated messages from
+ * reaching the AI layer at compile time.
+ */
+export class ValidatedMessages extends Data.TaggedClass("ValidatedMessages")<{
+  readonly messages: FormSurfUIMessage[];
+}> {}
+
+/**
+ * System prompt that has been built from validated field state.
+ *
+ * Produced by FormService.buildPromptContext after field state passes
+ * guardrails validation. Required by AIService.streamText.
+ */
+export class ValidatedSystemPrompt extends Data.TaggedClass(
+  "ValidatedSystemPrompt",
+)<{
+  readonly systemPrompt: SystemModelMessage[];
+}> {}
 
 // =============================================================================
 // Field State Types
@@ -40,18 +73,17 @@ export type PromptContext = {
 
 /**
  * Parameters for streaming AI chat responses.
+ *
+ * Requires ValidatedMessages and ValidatedSystemPrompt — the caller must
+ * run guardrails validation and use validated conversation data to construct these.
  */
 export type StreamTextParams = {
-  /** Message ID for the request */
-  messageId?: string;
-  /** Conversation messages */
-  messages: ModelMessage[];
-  /** System prompt messages with form context */
-  systemPrompt: SystemModelMessage[];
+  /** Validated conversation messages */
+  messages: ValidatedMessages;
+  /** Validated system prompt built from guardrail-checked field state */
+  systemPrompt: ValidatedSystemPrompt;
   /** AI configuration from form */
   aiConfig: AIConfiguration;
-  /** Optional model ID override (defaults to AI_MODEL_ID env var or provider default) */
-  modelId?: string;
   /** Context for the AI service (passed to tools via experimental_context) */
   context?: Record<string, unknown>;
   abortSignal?: AbortSignal;
@@ -59,6 +91,8 @@ export type StreamTextParams = {
 
 /**
  * Parameters for generating structured analysis objects.
+ *
+ * The caller is responsible for guardrails validation before calling generateAnalysisObject.
  */
 export type GenerateAnalysisParams<T> = {
   /** Zod schema for the output structure */

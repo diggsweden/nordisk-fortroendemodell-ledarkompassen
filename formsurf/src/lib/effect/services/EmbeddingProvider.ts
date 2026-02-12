@@ -16,7 +16,7 @@ import { OpenAIEmbeddingFunction } from "@chroma-core/openai";
 import type { EmbeddingFunction } from "chromadb";
 import { Config, Context, Effect, Layer, Redacted } from "effect";
 
-import { AIProviderConfig, AIProviderConfigLayer } from "./AIProviderConfig";
+import { AIProviderConfig } from "./AIProviderConfig";
 
 // =============================================================================
 // Embedding Provider Context Tag
@@ -128,4 +128,4 @@ export const EmbeddingProviderLayer = Layer.unwrapEffect(
       Layer.provide(MistralEmbeddingProvider.Default),
     );
   }),
-).pipe(Layer.provide(AIProviderConfigLayer));
+);
