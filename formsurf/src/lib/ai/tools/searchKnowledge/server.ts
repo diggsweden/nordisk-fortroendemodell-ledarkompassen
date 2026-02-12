@@ -159,89 +159,78 @@ export const create = (ctx: ToolContext) =>
       "Search the knowledge base for relevant information to answer questions, clarify requirements, or provide additional context.",
     inputSchema,
     outputSchema,
-    execute: async (input, { experimental_context: context, messages }) => {
-      // Parse context early to check for lastCitationIndex optimization
-      const parsedContext = contextSchema.safeParse(context);
-
-      // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
-      // Fall back to scanning messages if not provided (backward compatible)
-      let startIndex: number;
-      if (
-        parsedContext.success &&
-        typeof parsedContext.data.lastCitationIndex === "number" &&
-        parsedContext.data.lastCitationIndex >= 0
-      ) {
-        startIndex = parsedContext.data.lastCitationIndex + 1;
-      } else {
-        // Fall back to scanning messages (O(n))
-        startIndex = getNextStartIndex(messages);
-      }
-
-      // Get previously seen documents for deduplication
-      const seenDocuments = getSeenDocuments(messages);
-
-      const program = Effect.gen(function* () {
-        if (!parsedContext.success) {
-          // Return empty results for invalid context (graceful degradation)
-          yield* Effect.logError("Invalid context", {
-            error: parsedContext.error,
-          });
-          return { documents: [] as const };
-        }
-        const parsedCtx = parsedContext.data;
-        const fk = yield* FormKnowledgeService;
-
-        // Request extra results to account for potential duplicates
-        const extraResults = seenDocuments.size > 0 ? 2 : 0;
-        const result = yield* fk.searchKnowledge({
-          query: input.query,
-          maxResults: 3 + extraResults,
-          collection: parsedCtx.knowledgeCollection,
-          locale: parsedCtx.locale,
-          startIndex,
-        });
-
-        // Filter out duplicates and limit to 3 results
-        const filteredDocuments = [];
-        let currentIndex = startIndex;
-
-        for (const doc of result.documents) {
-          const identity: DocumentIdentity = {
-            filename: "filename" in doc ? doc.filename : undefined,
-            url: "url" in doc ? doc.url : undefined,
-            contentHash: createContentHash(doc.content),
-          };
-          const key = getDocumentKey(identity);
-
-          if (seenDocuments.has(key)) {
-            yield* Effect.logDebug("Skipping duplicate", {
-              keyPreview: key.slice(0, 50),
+    execute: (input, { experimental_context: context, messages }) =>
+      Runtime.runPromise(ctx.runtime)(
+        Effect.gen(function* () {
+          // Parse and validate context
+          const parsedContext = contextSchema.safeParse(context);
+          if (!parsedContext.success) {
+            yield* Effect.logError("Invalid context", {
+              error: parsedContext.error,
             });
-            continue;
+            return { documents: [] as const };
+          }
+          const parsedCtx = parsedContext.data;
+
+          // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
+          // Fall back to scanning messages if not provided (backward compatible)
+          const startIndex =
+            typeof parsedCtx.lastCitationIndex === "number" &&
+            parsedCtx.lastCitationIndex >= 0
+              ? parsedCtx.lastCitationIndex + 1
+              : getNextStartIndex(messages);
+
+          // Get previously seen documents for deduplication
+          const seenDocuments = getSeenDocuments(messages);
+
+          const fk = yield* FormKnowledgeService;
+
+          // Request extra results to account for potential duplicates
+          const extraResults = seenDocuments.size > 0 ? 2 : 0;
+          const result = yield* fk.searchKnowledge({
+            query: input.query,
+            maxResults: 3 + extraResults,
+            collection: parsedCtx.knowledgeCollection,
+            locale: parsedCtx.locale,
+            startIndex,
+          });
+
+          // Filter out duplicates and limit to 3 results
+          const filteredDocuments = [];
+          let currentIndex = startIndex;
+
+          for (const doc of result.documents) {
+            const identity: DocumentIdentity = {
+              filename: "filename" in doc ? doc.filename : undefined,
+              url: "url" in doc ? doc.url : undefined,
+              contentHash: createContentHash(doc.content),
+            };
+            const key = getDocumentKey(identity);
+
+            if (seenDocuments.has(key)) {
+              yield* Effect.logDebug("Skipping duplicate", {
+                keyPreview: key.slice(0, 50),
+              });
+              continue;
+            }
+
+            // Reassign index for continuity after filtering
+            filteredDocuments.push({
+              ...doc,
+              index: currentIndex++,
+            });
+
+            if (filteredDocuments.length >= 3) break;
           }
 
-          // Reassign index for continuity after filtering
-          filteredDocuments.push({
-            ...doc,
-            index: currentIndex++,
+          yield* Effect.logDebug("Search returned documents", {
+            total: result.documents.length,
+            filtered: filteredDocuments.length,
+            indexes: filteredDocuments.map((d) => d.index),
           });
 
-          if (filteredDocuments.length >= 3) break;
-        }
-
-        yield* Effect.logDebug("Search returned documents", {
-          total: result.documents.length,
-          filtered: filteredDocuments.length,
-          indexes: filteredDocuments.map((d) => d.index),
-        });
-
-        return {
-          documents: filteredDocuments,
-        };
-      });
-
-      return Runtime.runPromise(ctx.runtime)(
-        program.pipe(
+          return { documents: filteredDocuments };
+        }).pipe(
           // Graceful fallback on any error
           Effect.catchAll((error) =>
             Effect.logError("searchKnowledge error", { error }).pipe(
@@ -258,6 +247,5 @@ export const create = (ctx: ToolContext) =>
           ),
           Effect.withSpan("tool.searchKnowledge"),
         ),
-      );
-    },
+      ),
   });
