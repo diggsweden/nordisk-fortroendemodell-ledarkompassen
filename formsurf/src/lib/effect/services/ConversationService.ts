@@ -255,10 +255,7 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo(
-          "[ConversationService.loadOrCreate] Created new conversation",
-          { newId },
-        );
+        yield* Effect.logInfo("Created new conversation", { newId });
 
         return { id: newId, conversation, isNew: true };
       }
@@ -283,10 +280,9 @@ const makeService = (storage: StorageBackendService) => ({
           ttlSeconds: CONVERSATION_TTL_SECONDS,
         });
 
-        yield* Effect.logInfo(
-          "[ConversationService.loadOrCreate] Conversation expired, created new",
-          { conversationId },
-        );
+        yield* Effect.logInfo("Conversation expired, created new", {
+          conversationId,
+        });
 
         return { id: conversationId, conversation, isNew: true };
       }
@@ -297,16 +293,18 @@ const makeService = (storage: StorageBackendService) => ({
         conversationId,
       );
 
-      yield* Effect.logInfo(
-        "[ConversationService.loadOrCreate] Loaded conversation",
-        {
-          id: conversationId,
-          messageCount: conversation.messages.length,
-        },
-      );
+      yield* Effect.logInfo("Loaded conversation", {
+        id: conversationId,
+        messageCount: conversation.messages.length,
+      });
 
       return { id: conversationId, conversation, isNew: false };
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.loadOrCreate", {
+        attributes: { conversationId: conversationId ?? "new", formId },
+      }),
+    ),
 
   /**
    * Append new messages to a conversation.
@@ -350,11 +348,19 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo(
-        "[ConversationService.appendMessages] Updated conversation",
-        { id: conversationId, totalMessages: conversation.messages.length },
-      );
-    }),
+      yield* Effect.logInfo("Updated conversation", {
+        id: conversationId,
+        totalMessages: conversation.messages.length,
+      });
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.appendMessages", {
+        attributes: {
+          conversationId,
+          messageCount: newMessages.length,
+        },
+      }),
+    ),
 
   /**
    * Persist new messages from a completed AI stream.
@@ -511,7 +517,12 @@ const makeService = (storage: StorageBackendService) => ({
         conversationId,
         newMessagesCount: newMessages.length,
       });
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.persistStreamResult", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Get a conversation by ID.
@@ -538,7 +549,12 @@ const makeService = (storage: StorageBackendService) => ({
 
       // Use full validation for read operations (messages may be sent to AI)
       return yield* parseAndValidateConversation(result, conversationId);
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.get", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Check if a conversation exists.
@@ -551,7 +567,12 @@ const makeService = (storage: StorageBackendService) => ({
       const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
       const result = yield* storage.get(key);
       return result !== null;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.exists", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Update the last citation index for a conversation.
@@ -585,7 +606,12 @@ const makeService = (storage: StorageBackendService) => ({
       yield* storage.set(key, JSON.stringify(conversation), {
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.updateCitationIndex", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Replace all messages in a conversation (used for persisting truncated state).
@@ -633,11 +659,16 @@ const makeService = (storage: StorageBackendService) => ({
         ttlSeconds: CONVERSATION_TTL_SECONDS,
       });
 
-      yield* Effect.logInfo(
-        "[ConversationService.replaceMessages] Replaced conversation messages",
-        { id: conversationId, totalMessages: conversation.messages.length },
-      );
-    }),
+      yield* Effect.logInfo("Replaced conversation messages", {
+        id: conversationId,
+        totalMessages: conversation.messages.length,
+      });
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("conversation.replaceMessages", {
+        attributes: { conversationId },
+      }),
+    ),
 });
 
 // =============================================================================

@@ -16,7 +16,8 @@
  * - size: File size in bytes
  */
 
-import { Effect } from "effect";
+import { trace } from "@opentelemetry/api";
+import { Effect, Tracer } from "effect";
 import { fileTypeFromBuffer } from "file-type";
 import { z } from "zod";
 
@@ -140,26 +141,15 @@ function requestHandler(request: Request) {
 
     // Save file using FileStorageService with verified data
     const fileStorage = yield* FileStorageService;
-    const result = yield* fileStorage
-      .save(
-        id,
-        { name: file.name, size: file.size },
-        {
-          buffer,
-          verifiedMimeType: detectedType.mime,
-          extension: `.${detectedType.ext}`,
-        },
-      )
-      .pipe(
-        Effect.withSpan("upload.saveFile", {
-          attributes: {
-            conversationId: id,
-            filename: file.name,
-            size: file.size,
-            detectedType: detectedType.mime,
-          },
-        }),
-      );
+    const result = yield* fileStorage.save(
+      id,
+      { name: file.name, size: file.size },
+      {
+        buffer,
+        verifiedMimeType: detectedType.mime,
+        extension: `.${detectedType.ext}`,
+      },
+    );
 
     yield* Effect.logInfo("File uploaded", {
       conversationId: id,
@@ -175,43 +165,20 @@ function requestHandler(request: Request) {
       size: result.size,
     });
   }).pipe(
-    Effect.withSpan("upload.request", {
-      attributes: { method: "POST", path: "/api/upload" },
-    }),
-    Effect.annotateLogs({ endpoint: "/api/upload" }),
     Effect.catchTags({
       ValidationError: (e: ValidationError) =>
-        Effect.logWarning("Validation error", {
-          field: e.field,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, field: e.field },
-              { status: 400 },
-            ),
-          ),
+        Effect.succeed(
+          Response.json({ error: e.message, field: e.field }, { status: 400 }),
         ),
       SchemaError: (e: SchemaError) =>
-        Effect.logWarning("Schema validation error", {
-          schema: e.schema,
-          issues: e.issues,
-        }).pipe(
-          Effect.as(
-            Response.json(
-              { error: e.message, issues: e.issues },
-              { status: 400 },
-            ),
+        Effect.succeed(
+          Response.json(
+            { error: e.message, issues: e.issues },
+            { status: 400 },
           ),
         ),
       StorageError: (e: StorageError) =>
-        Effect.logError("Storage error", {
-          operation: e.operation,
-          key: e.key,
-          message: e.message,
-        }).pipe(
-          Effect.as(Response.json({ error: e.message }, { status: 500 })),
-        ),
+        Effect.succeed(Response.json({ error: e.message }, { status: 500 })),
     }),
     Effect.catchAllDefect((defect) =>
       Effect.logError("Unexpected error", { defect: String(defect) }).pipe(
@@ -228,5 +195,20 @@ function requestHandler(request: Request) {
 // =============================================================================
 
 export async function POST(request: Request): Promise<Response> {
-  return appRuntime.runPromise(requestHandler(request));
+  const handler = requestHandler(request);
+
+  const spanContext = trace.getActiveSpan()?.spanContext();
+  const program = spanContext
+    ? handler.pipe(
+        Effect.withParentSpan(
+          Tracer.externalSpan({
+            spanId: spanContext.spanId,
+            traceId: spanContext.traceId,
+            sampled: (spanContext.traceFlags & 1) !== 0,
+          }),
+        ),
+      )
+    : handler;
+
+  return appRuntime.runPromise(program);
 }

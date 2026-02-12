@@ -429,7 +429,15 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
 
           // Run all checks in parallel, fail on first error
           yield* Effect.all(checks, { concurrency: "unbounded" });
-        });
+        }).pipe(
+          Effect.tapError((error) => Effect.logError(error)),
+          Effect.withSpan("guardrails.validate", {
+            attributes: {
+              type: options.type ?? "input",
+              guardrails: (options.guardrails ?? DEFAULT_GUARDRAILS).join(","),
+            },
+          }),
+        );
 
       /**
        * Validate chat messages using Mistral's moderateChat endpoint.
@@ -520,7 +528,12 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
           }
 
           yield* Effect.all(checks, { concurrency: "unbounded" });
-        });
+        }).pipe(
+          Effect.tapError((error) => Effect.logError(error)),
+          Effect.withSpan("guardrails.validateMessages", {
+            attributes: { messageCount: options.messages.length },
+          }),
+        );
 
       /**
        * Validate form data recursively (strings only, uses injection guardrail).

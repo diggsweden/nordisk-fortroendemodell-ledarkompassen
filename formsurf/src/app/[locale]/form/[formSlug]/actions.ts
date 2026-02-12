@@ -6,8 +6,7 @@
 
 import { Effect } from "effect";
 import { revalidateTag } from "next/cache";
-import { flattenError, type z } from "zod";
-import { getFormById } from "@/forms";
+import type { z } from "zod";
 import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/routing";
@@ -19,12 +18,6 @@ import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageSer
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
 import { getSchemaFieldMeta } from "@/lib/schemas";
-
-export type FormSubmitResult = {
-  success: boolean;
-  errors?: Record<string, string[] | undefined>;
-  message?: string;
-};
 
 /**
  * Convert a submitted FormData into a plain object aligned with the form schema.
@@ -65,82 +58,6 @@ function formDataToSchemaInput(
   }
 
   return result;
-}
-
-/**
- * Submit form data with server-side validation.
- *
- * @param formId - The form identifier
- * @param prevState - Previous action state (for useActionState)
- * @param formData - The FormData from form submission
- * @returns Result indicating success or validation errors
- */
-export async function submitForm(
-  formId: string,
-  _prevState: FormSubmitResult,
-  formData: FormData,
-): Promise<FormSubmitResult> {
-  const form = getFormById(formId);
-
-  if (!form) {
-    return {
-      success: false,
-      message: "Form not found",
-    };
-  }
-
-  // Convert FormData to a schema-aligned object
-  const data = formDataToSchemaInput(
-    formData,
-    form.schema as z.ZodObject<z.ZodRawShape>,
-  );
-
-  // Server-side validation using the Zod schema
-  const result = form.schema.safeParse(data);
-
-  if (!result.success) {
-    // Transform Zod errors to a simple format
-    const { fieldErrors } = flattenError(result.error);
-
-    return {
-      success: false,
-      errors: fieldErrors,
-      message: "Validation failed",
-    };
-  }
-
-  // Check for injection patterns in validated data using GuardrailsService
-  const guardrailProgram = Effect.gen(function* () {
-    const guardrails = yield* GuardrailsService;
-    yield* guardrails.validateFormData(result.data as Record<string, unknown>);
-  }).pipe(
-    Effect.catchTag("GuardrailError", (e) =>
-      Effect.succeed({ valid: false as const, message: e.message }),
-    ),
-    Effect.map(() => ({ valid: true as const })),
-  );
-
-  const injectionCheck = await appRuntime.runPromise(guardrailProgram);
-  if (!injectionCheck.valid) {
-    return {
-      success: false,
-      errors: { _form: ["Invalid content detected"] },
-      message: "Security validation failed",
-    };
-  }
-
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  // TODO: Process the validated data (save to database, send email, etc.)
-  console.log("Form submitted successfully:", {
-    formId,
-    data: result.data,
-  });
-
-  return {
-    success: true,
-    message: "Form submitted successfully",
-  };
 }
 
 // =============================================================================
@@ -220,41 +137,18 @@ const analyzeFormProgram = (
   formData: FormData,
 ) =>
   Effect.gen(function* () {
-    // Get form (validates it exists and supports locale)
-    const form = yield* FormService.getById(formId, locale).pipe(
-      Effect.withSpan("analysis.loadForm"),
-    );
+    const form = yield* FormService.getById(formId, locale);
+    const data = yield* validateFormData(formData, form);
 
-    // Validate form data against schema
-    const data = yield* validateFormData(formData, form).pipe(
-      Effect.withSpan("analysis.validateFormData"),
-    );
-
-    // Run injection guardrails on validated data
+    // Validate for injection patterns before passing to AI
     const guardrails = yield* GuardrailsService;
-    yield* guardrails
-      .validateFormData(data)
-      .pipe(Effect.withSpan("analysis.validateInjection"));
+    yield* guardrails.validateFormData(data);
 
-    // Build prompt with translated field labels
-    const prompt = yield* FormService.buildAnalysisPrompt(
-      form,
-      data,
-      locale,
-    ).pipe(Effect.withSpan("analysis.buildPrompt"));
-
-    // Get AIService instance and generate structured output with sources
-    yield* Effect.logInfo(
-      "[analyzeFormProgram] Starting AI analysis generation",
-    );
-    yield* Effect.logInfo("[analyzeFormProgram] Form ID", { formId });
-    yield* Effect.logInfo("[analyzeFormProgram] Tools", {
-      tools: form.analysisConfiguration.tools,
-    });
+    const prompt = yield* FormService.buildAnalysisPrompt(form, data, locale);
 
     const aiService = yield* AIService;
-    const { output: report, sources } = yield* aiService
-      .generateAnalysisObject({
+    const { output: report, sources } = yield* aiService.generateAnalysisObject(
+      {
         schema: form.analysisConfiguration.reportSchema,
         prompt,
         temperature: form.analysisConfiguration.temperature,
@@ -263,34 +157,18 @@ const analyzeFormProgram = (
           knowledgeCollection: getKnowledgeCollection(formId),
           locale,
         },
-      })
-      .pipe(Effect.withSpan("analysis.generateAnalysisObject"));
+      },
+    );
 
-    yield* Effect.logInfo("[analyzeFormProgram] Analysis complete");
-    yield* Effect.logInfo("[analyzeFormProgram] Sources count", {
-      count: sources.length,
-    });
-    yield* Effect.logInfo("[analyzeFormProgram] Report keys", {
-      keys: Object.keys(report as object),
-    });
-
-    // Store in Valkey with sources for citation correlation
-    yield* Effect.logInfo("[analyzeFormProgram] Storing results...");
     const uuid = yield* AnalysisStorageService.store({
       formId,
       report,
       sources,
-    }).pipe(Effect.withSpan("analysis.store"));
+    });
 
-    // Invalidate any cached 404 for this UUID (defensive - UUID is fresh but costs nothing)
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
-
-    yield* Effect.logInfo("[analyzeFormProgram] Stored with UUID", { uuid });
     return { uuid, locale };
-  }).pipe(
-    Effect.withSpan("analysis.request"),
-    Effect.annotateLogs({ action: "submitAndAnalyze" }),
-  );
+  });
 
 /**
  * Submit form data for validation and AI analysis.
@@ -317,63 +195,40 @@ export async function submitAndAnalyze(
           success: false as const,
           errors: schemaErrorToFieldErrors(e),
         }),
-      AIError: (e) => {
-        console.error("[submitAndAnalyze] AIError:", e.message);
-        return Effect.succeed({
+      AIError: () =>
+        Effect.succeed({
           success: false as const,
           analysisError: "ANALYSIS_ERROR" as const,
-        });
-      },
-      GuardrailError: (e) => {
-        console.error("[submitAndAnalyze] GuardrailError:", e.message);
-        return Effect.succeed({
+        }),
+      GuardrailError: () =>
+        Effect.succeed({
           success: false as const,
           analysisError: "GUARDRAIL_ERROR" as const,
-        });
-      },
-      ValidationError: (e) => {
-        console.error("[submitAndAnalyze] ValidationError:", e.message);
-        return Effect.succeed({
+        }),
+      ValidationError: () =>
+        Effect.succeed({
           success: false as const,
           analysisError: "VALIDATION_ERROR" as const,
-        });
-      },
-      NotFoundError: (e) => {
-        console.error("[submitAndAnalyze] NotFoundError:", e.resource, e.id);
-        return Effect.succeed({
+        }),
+      NotFoundError: () =>
+        Effect.succeed({
           success: false as const,
           analysisError: "NOT_FOUND_ERROR" as const,
-        });
-      },
-      StorageError: (e) => {
-        console.error("[submitAndAnalyze] StorageError:", e.message);
-        return Effect.succeed({
+        }),
+      StorageError: () =>
+        Effect.succeed({
           success: false as const,
           analysisError: "STORAGE_ERROR" as const,
-        });
-      },
+        }),
     }),
   );
 
-  console.log("[submitAndAnalyze] Running analysis program...");
   const outcome = await appRuntime.runPromise(program);
-  console.log(
-    "[submitAndAnalyze] Outcome:",
-    JSON.stringify(outcome, null, 2).slice(0, 500),
-  );
 
-  // Return error if validation/analysis failed
   if ("analysisError" in outcome || "errors" in outcome) {
-    console.log("[submitAndAnalyze] Returning error state");
     return outcome;
   }
 
-  // Success - redirect to results (throws, never returns)
-  // Note: revalidateTag is called after storing to clear any cached 404
-  console.log(
-    "[submitAndAnalyze] Success! Redirecting to results:",
-    outcome.uuid,
-  );
   return redirect({
     href: {
       pathname: "/results/[uuid]",

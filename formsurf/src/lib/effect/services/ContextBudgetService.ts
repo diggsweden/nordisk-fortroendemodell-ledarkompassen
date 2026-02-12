@@ -180,7 +180,7 @@ const makeService = () => ({
    * @returns Effect yielding budgeted messages
    */
   applyBudget: (input: ApplyBudgetInput): Effect.Effect<ApplyBudgetResult> =>
-    Effect.sync(() => {
+    Effect.gen(function* () {
       const { messages, systemPrompt, newMessage, ragTokens = 0 } = input;
 
       // Calculate fixed costs
@@ -197,8 +197,8 @@ const makeService = () => ({
         BUDGET.total - systemPromptTokens - ragTokens - newMessageTokens - 1000; // Safety margin
 
       if (availableForMessages <= 0) {
-        console.warn(
-          "[ContextBudgetService] No budget for messages after fixed costs",
+        yield* Effect.logWarning(
+          "ContextBudgetService: No budget for messages after fixed costs",
           {
             systemPromptTokens,
             ragTokens,
@@ -264,7 +264,7 @@ const makeService = () => ({
           olderTokens;
 
         if (truncatedCount > 0) {
-          console.log("[ContextBudgetService] Truncated older messages", {
+          yield* Effect.logInfo("Context truncated due to budget", {
             truncatedCount,
             keptOlder: includedOlder.length,
             keptRecent: recentMessages.length,
@@ -281,8 +281,8 @@ const makeService = () => ({
       }
 
       // Recent messages don't fit - need to truncate them too
-      console.warn(
-        "[ContextBudgetService] Even recent messages exceed budget, truncating recent",
+      yield* Effect.logWarning(
+        "ContextBudgetService: Even recent messages exceed budget, truncating recent",
       );
 
       const truncatedRecent: FormSurfUIMessage[] = [];

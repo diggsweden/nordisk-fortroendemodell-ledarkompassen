@@ -40,18 +40,16 @@ export type PromptContext = {
 
 /**
  * Parameters for streaming AI chat responses.
+ *
+ * The caller is responsible for guardrails validation before calling streamText.
  */
 export type StreamTextParams = {
-  /** Message ID for the request */
-  messageId?: string;
   /** Conversation messages */
   messages: ModelMessage[];
   /** System prompt messages with form context */
   systemPrompt: SystemModelMessage[];
   /** AI configuration from form */
   aiConfig: AIConfiguration;
-  /** Optional model ID override (defaults to AI_MODEL_ID env var or provider default) */
-  modelId?: string;
   /** Context for the AI service (passed to tools via experimental_context) */
   context?: Record<string, unknown>;
   abortSignal?: AbortSignal;
@@ -59,6 +57,8 @@ export type StreamTextParams = {
 
 /**
  * Parameters for generating structured analysis objects.
+ *
+ * The caller is responsible for guardrails validation before calling generateAnalysisObject.
  */
 export type GenerateAnalysisParams<T> = {
   /** Zod schema for the output structure */

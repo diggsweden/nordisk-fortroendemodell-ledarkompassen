@@ -80,7 +80,10 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to get key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.get", { attributes: { key } }),
+    ),
 
   set: (key: string, value: string, options?: SetOptions) =>
     Effect.tryPromise({
@@ -97,7 +100,10 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to set key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.set", { attributes: { key } }),
+    ),
 
   delete: (key: string) =>
     Effect.tryPromise({
@@ -111,7 +117,10 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to delete key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.delete", { attributes: { key } }),
+    ),
 });
 
 /**
