@@ -20,7 +20,15 @@
       "GUARDRAIL_ERROR": "Din indsendelse kunne ikke behandles. Gennemgå venligst dine oplysninger.",
       "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
       "NOT_FOUND_ERROR": "Den ønskede ressource blev ikke fundet.",
-      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen."
+      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen.",
+      "UPLOAD_FILE_REQUIRED": "En fil er påkrævet.",
+      "UPLOAD_READ_FAILED": "Kunne ikke læse filen.",
+      "UPLOAD_DETECTION_FAILED": "Kunne ikke bestemme filtypen.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Denne filtype accepteres ikke. Accepterede: billeder, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Filen er for stor. Maksimal størrelse er {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ugyldig anmodning.",
+      "UPLOAD_EXTRACTION_FAILED": "Kunne ikke behandle dokumentet. Prøv venligst et andet filformat.",
+      "UPLOAD_FAILED": "Filupload mislykkedes. Prøv venligst igen."
     }
   },
   "suggestion": {

@@ -20,7 +20,15 @@
       "GUARDRAIL_ERROR": "Din inskickning kunde inte behandlas. Vänligen granska dina uppgifter.",
       "STORAGE_ERROR": "Vi kunde inte spara dina resultat. Vänligen försök igen.",
       "NOT_FOUND_ERROR": "Den begärda resursen hittades inte.",
-      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen."
+      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen.",
+      "UPLOAD_FILE_REQUIRED": "En fil krävs.",
+      "UPLOAD_READ_FAILED": "Kunde inte läsa filen.",
+      "UPLOAD_DETECTION_FAILED": "Kunde inte fastställa filtypen.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Denna filtyp accepteras inte. Godkända: bilder, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Filen är för stor. Maximal storlek är {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ogiltig begäran.",
+      "UPLOAD_EXTRACTION_FAILED": "Kunde inte bearbeta dokumentet. Försök med ett annat filformat.",
+      "UPLOAD_FAILED": "Filuppladdningen misslyckades. Försök igen."
     }
   },
   "suggestion": {

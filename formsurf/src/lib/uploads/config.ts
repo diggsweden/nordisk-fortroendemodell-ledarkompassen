@@ -3,7 +3,7 @@
  *
  * Used by:
  * - PromptInput (client-side accept attribute)
- * - /api/upload (server-side validation)
+ * - app/actions/upload.ts (server-side validation)
  */
 
 /**

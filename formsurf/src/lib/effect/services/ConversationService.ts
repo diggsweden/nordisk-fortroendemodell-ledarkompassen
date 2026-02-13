@@ -5,6 +5,12 @@
  * - Server-side conversation storage in Valkey
  * - Message append operations
  * - Context integrity verification
+ * - Transparent attachment hydration/dehydration (via AttachmentHydrationService)
+ *
+ * Messages returned by this service are always **hydrated** (FileParts replaced
+ * with tagged TextParts containing inlined file content). Messages passed to
+ * save/persist methods are automatically **dehydrated** (tagged TextParts
+ * converted back to FileParts) before storage.
  *
  * The actual storage backend (Valkey or in-memory) is injected via
  * the StorageBackend dependency.
@@ -16,8 +22,9 @@ import { Effect } from "effect";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
 import { GuardrailError, NotFoundError, type StorageError } from "../errors";
+import { AttachmentHydrationService } from "./AttachmentHydrationService";
 import { hasInjectionPattern } from "./GuardrailsService";
-import { StorageBackend, type StorageBackendService } from "./StorageBackend";
+import { StorageBackend } from "./StorageBackend";
 import { ValidatedMessages } from "./types";
 
 // =============================================================================
@@ -221,509 +228,547 @@ function parseAndValidateConversation(
 }
 
 // =============================================================================
-// Service Implementation
-// =============================================================================
-
-/**
- * Create the ConversationService implementation.
- */
-const makeService = (storage: StorageBackendService) => ({
-  /**
-   * Load an existing conversation or create a new one.
-   *
-   * @param conversationId - Optional existing conversation ID
-   * @param formId - Form identifier
-   * @returns Effect yielding { id, conversation, isNew }
-   */
-  loadOrCreate: (
-    conversationId: string | undefined,
-    formId: string,
-  ): Effect.Effect<LoadOrCreateResult, StorageError | GuardrailError> =>
-    Effect.gen(function* () {
-      // If no conversation ID, create new
-      if (!conversationId) {
-        const newId = crypto.randomUUID();
-        const now = new Date().toISOString();
-
-        const conversation: StoredConversation = {
-          formId,
-          messages: [],
-          lastCitationIndex: -1,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        const key = `${CONVERSATION_KEY_PREFIX}${newId}`;
-        yield* storage.set(key, JSON.stringify(conversation), {
-          ttlSeconds: CONVERSATION_TTL_SECONDS,
-        });
-
-        yield* Effect.logDebug("Created new conversation", { newId });
-
-        return {
-          id: newId,
-          conversation,
-          validatedMessages: new ValidatedMessages({ messages: [] }),
-          isNew: true,
-        };
-      }
-
-      // Load existing conversation
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        // Conversation expired or not found - create new with same ID
-        const now = new Date().toISOString();
-
-        const conversation: StoredConversation = {
-          formId,
-          messages: [],
-          lastCitationIndex: -1,
-          createdAt: now,
-          updatedAt: now,
-        };
-
-        yield* storage.set(key, JSON.stringify(conversation), {
-          ttlSeconds: CONVERSATION_TTL_SECONDS,
-        });
-
-        yield* Effect.logDebug("Conversation expired, created new", {
-          conversationId,
-        });
-
-        return {
-          id: conversationId,
-          conversation,
-          validatedMessages: new ValidatedMessages({ messages: [] }),
-          isNew: true,
-        };
-      }
-
-      // Parse and validate stored conversation (schema + injection re-validation)
-      const conversation = yield* parseAndValidateConversation(
-        result,
-        conversationId,
-      );
-
-      yield* Effect.logDebug("Loaded conversation", {
-        id: conversationId,
-        messageCount: conversation.messages.length,
-      });
-
-      return {
-        id: conversationId,
-        conversation,
-        validatedMessages: new ValidatedMessages({
-          messages: conversation.messages,
-        }),
-        isNew: false,
-      };
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.loadOrCreate", {
-        attributes: { conversationId: conversationId ?? "new", formId },
-      }),
-    ),
-
-  /**
-   * Append new messages to a conversation.
-   *
-   * @param conversationId - Conversation to update
-   * @param newMessages - Messages to append
-   * @param lastCitationIndex - Optional updated citation index
-   */
-  appendMessages: (
-    conversationId: string,
-    newMessages: FormSurfUIMessage[],
-    lastCitationIndex?: number,
-  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
-    Effect.gen(function* () {
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      const conversation = yield* parseConversationSchema(
-        result,
-        conversationId,
-      );
-
-      // Append new messages
-      conversation.messages = [...conversation.messages, ...newMessages];
-      conversation.updatedAt = new Date().toISOString();
-
-      // Update citation index if provided
-      if (lastCitationIndex !== undefined) {
-        conversation.lastCitationIndex = lastCitationIndex;
-      }
-
-      // Save updated conversation (refresh TTL)
-      yield* storage.set(key, JSON.stringify(conversation), {
-        ttlSeconds: CONVERSATION_TTL_SECONDS,
-      });
-
-      yield* Effect.logDebug("Updated conversation", {
-        id: conversationId,
-        totalMessages: conversation.messages.length,
-      });
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.appendMessages", {
-        attributes: {
-          conversationId,
-          messageCount: newMessages.length,
-        },
-      }),
-    ),
-
-  /**
-   * Persist new messages from a completed AI stream.
-   *
-   * Handles two cases:
-   * 1. **New messages** — appends them to storage (normal user→assistant flow).
-   * 2. **Continuation** — the AI SDK updated the last original message in-place
-   *    (e.g. tool call → tool result → text answer). The array length doesn't
-   *    change, so we replace the last stored message with the updated version.
-   *
-   * Validates assistant messages for injection patterns before persisting.
-   * Skips persistence silently if no changes or if a compromised response is detected.
-   *
-   * @param conversationId - Conversation to update
-   * @param completedMessages - All messages after AI stream completes (original + new)
-   * @param originalMessageCount - Count of messages before AI stream started
-   * @param options.wasAborted - Whether the stream was aborted by the client
-   * @param options.isContinuation - Whether the AI SDK treated this as a continuation
-   *   of the last original message (tool call flow) rather than a new message
-   */
-  persistStreamResult: (
-    conversationId: string,
-    completedMessages: FormSurfUIMessage[],
-    originalMessageCount: number,
-    options?: { wasAborted?: boolean; isContinuation?: boolean },
-  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
-    Effect.gen(function* () {
-      const { wasAborted, isContinuation } = options ?? {};
-      const newMessagesCount = completedMessages.length - originalMessageCount;
-
-      // ── Continuation: last message was updated in-place ────────────
-      // When the AI SDK continues from tool results, it replaces the last
-      // original message (adding text parts) rather than appending a new one.
-      // The array length stays the same → newMessagesCount is 0, but we
-      // still need to persist the updated message.
-      if (isContinuation && newMessagesCount <= 0) {
-        const updatedMessage = completedMessages[completedMessages.length - 1];
-
-        if (!updatedMessage) {
-          return;
-        }
-
-        // Validate for injection before persisting
-        if (updatedMessage.role === "assistant") {
-          const text = getMessageText(updatedMessage);
-          if (hasInjectionPattern(text)) {
-            yield* Effect.logWarning(
-              "Compromised AI continuation detected, skipping persistence",
-              { conversationId, messageId: updatedMessage.id },
-            );
-            return;
-          }
-        }
-
-        const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-        const result = yield* storage.get(key);
-
-        if (result === null) {
-          return yield* new NotFoundError({
-            resource: "Conversation",
-            id: conversationId,
-          });
-        }
-
-        const conversation = yield* parseConversationSchema(
-          result,
-          conversationId,
-        );
-
-        // Replace the last stored message with the updated version
-        if (conversation.messages.length > 0) {
-          conversation.messages[conversation.messages.length - 1] =
-            updatedMessage;
-        } else {
-          // Edge case: stored messages were cleared — append instead
-          conversation.messages.push(updatedMessage);
-        }
-
-        conversation.updatedAt = new Date().toISOString();
-
-        yield* storage.set(key, JSON.stringify(conversation), {
-          ttlSeconds: CONVERSATION_TTL_SECONDS,
-        });
-
-        yield* Effect.logDebug(
-          "Continuation message persisted (replaced last message)",
-          {
-            conversationId,
-            messageId: updatedMessage.id,
-          },
-        );
-
-        return;
-      }
-
-      // ── New messages: append to storage ────────────────────────────
-      // slice(-0) returns the entire array, so we must check for <= 0
-      if (newMessagesCount <= 0) {
-        return;
-      }
-
-      const newMessages = completedMessages.slice(-newMessagesCount);
-
-      // On early abort, the last message may have no parts yet — drop it
-      if (wasAborted) {
-        const lastMessage = newMessages[newMessages.length - 1];
-        if (lastMessage && lastMessage.parts.length === 0) {
-          newMessages.pop();
-          if (newMessages.length === 0) {
-            return;
-          }
-        }
-      }
-
-      // Validate assistant messages for injection patterns before persisting
-      // This prevents successful jailbreaks from poisoning conversation history
-      for (const msg of newMessages) {
-        if (msg.role === "assistant") {
-          const text = getMessageText(msg);
-          if (hasInjectionPattern(text)) {
-            yield* Effect.logWarning(
-              "Compromised AI response detected, skipping persistence",
-              { conversationId, messageId: msg.id },
-            );
-            return;
-          }
-        }
-      }
-
-      // Append new messages to storage
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      const conversation = yield* parseConversationSchema(
-        result,
-        conversationId,
-      );
-
-      conversation.messages = [...conversation.messages, ...newMessages];
-      conversation.updatedAt = new Date().toISOString();
-
-      yield* storage.set(key, JSON.stringify(conversation), {
-        ttlSeconds: CONVERSATION_TTL_SECONDS,
-      });
-
-      yield* Effect.logDebug("Messages persisted after streaming", {
-        conversationId,
-        newMessagesCount: newMessages.length,
-      });
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.persistStreamResult", {
-        attributes: { conversationId },
-      }),
-    ),
-
-  /**
-   * Get a conversation by ID.
-   *
-   * @param conversationId - Conversation to retrieve
-   * @returns Effect yielding the conversation
-   */
-  get: (
-    conversationId: string,
-  ): Effect.Effect<
-    StoredConversation,
-    StorageError | NotFoundError | GuardrailError
-  > =>
-    Effect.gen(function* () {
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      // Use full validation for read operations (messages may be sent to AI)
-      return yield* parseAndValidateConversation(result, conversationId);
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.get", {
-        attributes: { conversationId },
-      }),
-    ),
-
-  /**
-   * Check if a conversation exists.
-   *
-   * @param conversationId - Conversation ID to check
-   * @returns Effect yielding true if conversation exists, false otherwise
-   */
-  exists: (conversationId: string): Effect.Effect<boolean, StorageError> =>
-    Effect.gen(function* () {
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-      return result !== null;
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.exists", {
-        attributes: { conversationId },
-      }),
-    ),
-
-  /**
-   * Update the last citation index for a conversation.
-   * Used for RAG optimization to avoid O(n) message scans.
-   *
-   * @param conversationId - Conversation to update
-   * @param lastCitationIndex - New citation index value
-   */
-  updateCitationIndex: (
-    conversationId: string,
-    lastCitationIndex: number,
-  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
-    Effect.gen(function* () {
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      const conversation = yield* parseConversationSchema(
-        result,
-        conversationId,
-      );
-      conversation.lastCitationIndex = lastCitationIndex;
-      conversation.updatedAt = new Date().toISOString();
-
-      yield* storage.set(key, JSON.stringify(conversation), {
-        ttlSeconds: CONVERSATION_TTL_SECONDS,
-      });
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.updateCitationIndex", {
-        attributes: { conversationId },
-      }),
-    ),
-
-  /**
-   * Replace all messages in a conversation (used for persisting truncated state).
-   *
-   * When context budget truncation occurs, this method saves the truncated
-   * messages back to storage so subsequent requests use the trimmed history
-   * instead of reloading the full untrimmed history.
-   *
-   * @param conversationId - Conversation to update
-   * @param messages - New message array to replace existing messages
-   * @param lastCitationIndex - Optional updated citation index
-   */
-  replaceMessages: (
-    conversationId: string,
-    messages: FormSurfUIMessage[],
-    lastCitationIndex?: number,
-  ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
-    Effect.gen(function* () {
-      const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Conversation",
-          id: conversationId,
-        });
-      }
-
-      const conversation = yield* parseConversationSchema(
-        result,
-        conversationId,
-      );
-
-      // Replace messages entirely
-      conversation.messages = messages;
-      conversation.updatedAt = new Date().toISOString();
-
-      // Update citation index if provided
-      if (lastCitationIndex !== undefined) {
-        conversation.lastCitationIndex = lastCitationIndex;
-      }
-
-      // Save updated conversation (refresh TTL)
-      yield* storage.set(key, JSON.stringify(conversation), {
-        ttlSeconds: CONVERSATION_TTL_SECONDS,
-      });
-
-      yield* Effect.logDebug("Replaced conversation messages", {
-        id: conversationId,
-        totalMessages: conversation.messages.length,
-      });
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("conversation.replaceMessages", {
-        attributes: { conversationId },
-      }),
-    ),
-});
-
-// =============================================================================
-// Conversation Service
+// Service
 // =============================================================================
 
 /**
  * Service for storing and managing conversation state server-side.
  *
  * Provides:
- * - Server-side conversation storage
+ * - Server-side conversation storage with transparent attachment hydration/dehydration
  * - Message append operations
  * - Citation index tracking for RAG optimization
+ * - Incoming message hydration for the AI pipeline
+ *
+ * Messages returned by load operations are always hydrated (FileParts replaced
+ * with tagged TextParts). Messages passed to save/persist methods are
+ * automatically dehydrated before storage.
  *
  * @example
  * ```typescript
- * const { id, conversation, isNew } = yield* ConversationService.loadOrCreate(
+ * const { id, conversation, validatedMessages } = yield* ConversationService.loadOrCreate(
  *   body.id,
  *   body.formId
  * );
+ * // validatedMessages.messages are hydrated — ready for merge/budget/streamText
  *
- * // After AI response
- * yield* ConversationService.appendMessages(
- *   id,
- *   [...userMessage, ...assistantResponse]
- * );
+ * // Hydrate incoming client message
+ * const hydratedMsg = yield* ConversationService.hydrateMessage(body.message, id);
+ *
+ * // Persist — dehydration is automatic
+ * yield* ConversationService.replaceMessages(id, messages);
  * ```
  */
 export class ConversationService extends Effect.Service<ConversationService>()(
   "ConversationService",
   {
+    dependencies: [AttachmentHydrationService.Default],
     accessors: true,
     effect: Effect.gen(function* () {
       const storage = yield* StorageBackend;
-      return makeService(storage);
+      const hydration = yield* AttachmentHydrationService;
+
+      return {
+        /**
+         * Load an existing conversation or create a new one.
+         *
+         * @param conversationId - Optional existing conversation ID
+         * @param formId - Form identifier
+         * @returns Effect yielding { id, conversation, isNew }
+         */
+        loadOrCreate: (
+          conversationId: string | undefined,
+          formId: string,
+        ): Effect.Effect<LoadOrCreateResult, StorageError | GuardrailError> =>
+          Effect.gen(function* () {
+            // If no conversation ID, create new
+            if (!conversationId) {
+              const newId = crypto.randomUUID();
+              const now = new Date().toISOString();
+
+              const conversation: StoredConversation = {
+                formId,
+                messages: [],
+                lastCitationIndex: -1,
+                createdAt: now,
+                updatedAt: now,
+              };
+
+              const key = `${CONVERSATION_KEY_PREFIX}${newId}`;
+              yield* storage.set(key, JSON.stringify(conversation), {
+                ttlSeconds: CONVERSATION_TTL_SECONDS,
+              });
+
+              yield* Effect.logDebug("Created new conversation", { newId });
+
+              return {
+                id: newId,
+                conversation,
+                validatedMessages: new ValidatedMessages({ messages: [] }),
+                isNew: true,
+              };
+            }
+
+            // Load existing conversation
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              // Conversation expired or not found - create new with same ID
+              const now = new Date().toISOString();
+
+              const conversation: StoredConversation = {
+                formId,
+                messages: [],
+                lastCitationIndex: -1,
+                createdAt: now,
+                updatedAt: now,
+              };
+
+              yield* storage.set(key, JSON.stringify(conversation), {
+                ttlSeconds: CONVERSATION_TTL_SECONDS,
+              });
+
+              yield* Effect.logDebug("Conversation expired, created new", {
+                conversationId,
+              });
+
+              return {
+                id: conversationId,
+                conversation,
+                validatedMessages: new ValidatedMessages({ messages: [] }),
+                isNew: true,
+              };
+            }
+
+            // Parse and validate stored conversation (schema + injection re-validation)
+            const conversation = yield* parseAndValidateConversation(
+              result,
+              conversationId,
+            );
+
+            // Hydrate: FileParts → tagged TextParts with inlined file content.
+            // Callers always receive hydrated messages — no format awareness needed.
+            const hydratedMessages = yield* hydration.hydrate(
+              conversation.messages,
+              conversationId,
+            );
+
+            yield* Effect.logDebug("Loaded conversation", {
+              id: conversationId,
+              messageCount: conversation.messages.length,
+            });
+
+            return {
+              id: conversationId,
+              conversation,
+              validatedMessages: new ValidatedMessages({
+                messages: hydratedMessages,
+              }),
+              isNew: false,
+            };
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.loadOrCreate", {
+              attributes: { conversationId: conversationId ?? "new", formId },
+            }),
+          ),
+
+        /**
+         * Append new messages to a conversation.
+         *
+         * @param conversationId - Conversation to update
+         * @param newMessages - Messages to append
+         * @param lastCitationIndex - Optional updated citation index
+         */
+        appendMessages: (
+          conversationId: string,
+          newMessages: FormSurfUIMessage[],
+          lastCitationIndex?: number,
+        ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
+          Effect.gen(function* () {
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Conversation",
+                id: conversationId,
+              });
+            }
+
+            const conversation = yield* parseConversationSchema(
+              result,
+              conversationId,
+            );
+
+            // Dehydrate and append new messages
+            conversation.messages = [
+              ...conversation.messages,
+              ...hydration.dehydrate(newMessages),
+            ];
+            conversation.updatedAt = new Date().toISOString();
+
+            // Update citation index if provided
+            if (lastCitationIndex !== undefined) {
+              conversation.lastCitationIndex = lastCitationIndex;
+            }
+
+            // Save updated conversation (refresh TTL)
+            yield* storage.set(key, JSON.stringify(conversation), {
+              ttlSeconds: CONVERSATION_TTL_SECONDS,
+            });
+
+            yield* Effect.logDebug("Updated conversation", {
+              id: conversationId,
+              totalMessages: conversation.messages.length,
+            });
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.appendMessages", {
+              attributes: {
+                conversationId,
+                messageCount: newMessages.length,
+              },
+            }),
+          ),
+
+        /**
+         * Persist new messages from a completed AI stream.
+         *
+         * Handles two cases:
+         * 1. **New messages** — appends them to storage (normal user→assistant flow).
+         * 2. **Continuation** — the AI SDK updated the last original message in-place
+         *    (e.g. tool call → tool result → text answer). The array length doesn't
+         *    change, so we replace the last stored message with the updated version.
+         *
+         * Validates assistant messages for injection patterns before persisting.
+         * Skips persistence silently if no changes or if a compromised response is detected.
+         *
+         * @param conversationId - Conversation to update
+         * @param completedMessages - All messages after AI stream completes (original + new)
+         * @param originalMessageCount - Count of messages before AI stream started
+         * @param options.wasAborted - Whether the stream was aborted by the client
+         * @param options.isContinuation - Whether the AI SDK treated this as a continuation
+         *   of the last original message (tool call flow) rather than a new message
+         */
+        persistStreamResult: (
+          conversationId: string,
+          completedMessages: FormSurfUIMessage[],
+          originalMessageCount: number,
+          options?: { wasAborted?: boolean; isContinuation?: boolean },
+        ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
+          Effect.gen(function* () {
+            // Dehydrate upfront: completedMessages may contain hydrated user
+            // messages from the original set. Only assistant messages are new,
+            // but dehydrating all is safe (no-op for non-user messages).
+            const dehydrated = hydration.dehydrate(completedMessages);
+
+            const { wasAborted, isContinuation } = options ?? {};
+            const newMessagesCount = dehydrated.length - originalMessageCount;
+
+            // ── Continuation: last message was updated in-place ────────────
+            // When the AI SDK continues from tool results, it replaces the last
+            // original message (adding text parts) rather than appending a new one.
+            // The array length stays the same → newMessagesCount is 0, but we
+            // still need to persist the updated message.
+            if (isContinuation && newMessagesCount <= 0) {
+              const updatedMessage = dehydrated[dehydrated.length - 1];
+
+              if (!updatedMessage) {
+                return;
+              }
+
+              // Validate for injection before persisting
+              if (updatedMessage.role === "assistant") {
+                const text = getMessageText(updatedMessage);
+                if (hasInjectionPattern(text)) {
+                  yield* Effect.logWarning(
+                    "Compromised AI continuation detected, skipping persistence",
+                    { conversationId, messageId: updatedMessage.id },
+                  );
+                  return;
+                }
+              }
+
+              const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+              const result = yield* storage.get(key);
+
+              if (result === null) {
+                return yield* new NotFoundError({
+                  resource: "Conversation",
+                  id: conversationId,
+                });
+              }
+
+              const conversation = yield* parseConversationSchema(
+                result,
+                conversationId,
+              );
+
+              // Replace the last stored message with the updated version
+              if (conversation.messages.length > 0) {
+                conversation.messages[conversation.messages.length - 1] =
+                  updatedMessage;
+              } else {
+                // Edge case: stored messages were cleared — append instead
+                conversation.messages.push(updatedMessage);
+              }
+
+              conversation.updatedAt = new Date().toISOString();
+
+              yield* storage.set(key, JSON.stringify(conversation), {
+                ttlSeconds: CONVERSATION_TTL_SECONDS,
+              });
+
+              yield* Effect.logDebug(
+                "Continuation message persisted (replaced last message)",
+                {
+                  conversationId,
+                  messageId: updatedMessage.id,
+                },
+              );
+
+              return;
+            }
+
+            // ── New messages: append to storage ────────────────────────────
+            // slice(-0) returns the entire array, so we must check for <= 0
+            if (newMessagesCount <= 0) {
+              return;
+            }
+
+            const newMessages = dehydrated.slice(-newMessagesCount);
+
+            // On early abort, the last message may have no parts yet — drop it
+            if (wasAborted) {
+              const lastMessage = newMessages[newMessages.length - 1];
+              if (lastMessage && lastMessage.parts.length === 0) {
+                newMessages.pop();
+                if (newMessages.length === 0) {
+                  return;
+                }
+              }
+            }
+
+            // Validate assistant messages for injection patterns before persisting
+            // This prevents successful jailbreaks from poisoning conversation history
+            for (const msg of newMessages) {
+              if (msg.role === "assistant") {
+                const text = getMessageText(msg);
+                if (hasInjectionPattern(text)) {
+                  yield* Effect.logWarning(
+                    "Compromised AI response detected, skipping persistence",
+                    { conversationId, messageId: msg.id },
+                  );
+                  return;
+                }
+              }
+            }
+
+            // Append new messages to storage
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Conversation",
+                id: conversationId,
+              });
+            }
+
+            const conversation = yield* parseConversationSchema(
+              result,
+              conversationId,
+            );
+
+            conversation.messages = [...conversation.messages, ...newMessages];
+            conversation.updatedAt = new Date().toISOString();
+
+            yield* storage.set(key, JSON.stringify(conversation), {
+              ttlSeconds: CONVERSATION_TTL_SECONDS,
+            });
+
+            yield* Effect.logDebug("Messages persisted after streaming", {
+              conversationId,
+              newMessagesCount: newMessages.length,
+            });
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.persistStreamResult", {
+              attributes: { conversationId },
+            }),
+          ),
+
+        /**
+         * Get a conversation by ID.
+         *
+         * @param conversationId - Conversation to retrieve
+         * @returns Effect yielding the conversation
+         */
+        get: (
+          conversationId: string,
+        ): Effect.Effect<
+          StoredConversation,
+          StorageError | NotFoundError | GuardrailError
+        > =>
+          Effect.gen(function* () {
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Conversation",
+                id: conversationId,
+              });
+            }
+
+            // Use full validation for read operations (messages may be sent to AI)
+            return yield* parseAndValidateConversation(result, conversationId);
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.get", {
+              attributes: { conversationId },
+            }),
+          ),
+
+        /**
+         * Check if a conversation exists.
+         *
+         * @param conversationId - Conversation ID to check
+         * @returns Effect yielding true if conversation exists, false otherwise
+         */
+        exists: (
+          conversationId: string,
+        ): Effect.Effect<boolean, StorageError> =>
+          Effect.gen(function* () {
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+            return result !== null;
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.exists", {
+              attributes: { conversationId },
+            }),
+          ),
+
+        /**
+         * Update the last citation index for a conversation.
+         * Used for RAG optimization to avoid O(n) message scans.
+         *
+         * @param conversationId - Conversation to update
+         * @param lastCitationIndex - New citation index value
+         */
+        updateCitationIndex: (
+          conversationId: string,
+          lastCitationIndex: number,
+        ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
+          Effect.gen(function* () {
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Conversation",
+                id: conversationId,
+              });
+            }
+
+            const conversation = yield* parseConversationSchema(
+              result,
+              conversationId,
+            );
+            conversation.lastCitationIndex = lastCitationIndex;
+            conversation.updatedAt = new Date().toISOString();
+
+            yield* storage.set(key, JSON.stringify(conversation), {
+              ttlSeconds: CONVERSATION_TTL_SECONDS,
+            });
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.updateCitationIndex", {
+              attributes: { conversationId },
+            }),
+          ),
+
+        /**
+         * Replace all messages in a conversation (used for persisting truncated state).
+         *
+         * When context budget truncation occurs, this method saves the truncated
+         * messages back to storage so subsequent requests use the trimmed history
+         * instead of reloading the full untrimmed history.
+         *
+         * @param conversationId - Conversation to update
+         * @param messages - New message array to replace existing messages
+         * @param lastCitationIndex - Optional updated citation index
+         */
+        replaceMessages: (
+          conversationId: string,
+          messages: FormSurfUIMessage[],
+          lastCitationIndex?: number,
+        ): Effect.Effect<void, StorageError | NotFoundError | GuardrailError> =>
+          Effect.gen(function* () {
+            const key = `${CONVERSATION_KEY_PREFIX}${conversationId}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Conversation",
+                id: conversationId,
+              });
+            }
+
+            const conversation = yield* parseConversationSchema(
+              result,
+              conversationId,
+            );
+
+            // Dehydrate: tagged TextParts → FileParts for lean Valkey storage
+            conversation.messages = hydration.dehydrate(messages);
+            conversation.updatedAt = new Date().toISOString();
+
+            // Update citation index if provided
+            if (lastCitationIndex !== undefined) {
+              conversation.lastCitationIndex = lastCitationIndex;
+            }
+
+            // Save updated conversation (refresh TTL)
+            yield* storage.set(key, JSON.stringify(conversation), {
+              ttlSeconds: CONVERSATION_TTL_SECONDS,
+            });
+
+            yield* Effect.logDebug("Replaced conversation messages", {
+              id: conversationId,
+              totalMessages: conversation.messages.length,
+            });
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.replaceMessages", {
+              attributes: { conversationId },
+            }),
+          ),
+
+        /**
+         * Hydrate a single message's text-extractable FileParts into tagged TextParts.
+         *
+         * Used for incoming client messages that aren't loaded from storage but still
+         * need hydration before entering the AI pipeline (merge, budget, streamText).
+         *
+         * @param message - Single message to hydrate
+         * @param conversationId - For file-conversation binding validation
+         * @returns The hydrated message
+         */
+        hydrateMessage: (
+          message: FormSurfUIMessage,
+          conversationId: string,
+        ): Effect.Effect<FormSurfUIMessage> =>
+          hydration.hydrateMessage(message, conversationId).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.hydrateMessage", {
+              attributes: { conversationId, messageId: message.id },
+            }),
+          ),
+      };
     }),
   },
 ) {}

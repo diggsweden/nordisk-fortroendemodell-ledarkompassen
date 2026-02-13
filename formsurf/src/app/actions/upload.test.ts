@@ -1,5 +1,5 @@
 /**
- * Upload route validation tests.
+ * Upload server action validation tests.
  *
  * Tests the MIME detection + extension fallback + content validation flow
  * that guards what file types are accepted for upload.
@@ -9,7 +9,7 @@ import { Effect, Layer } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
-// Mocks — must be before route import
+// Mocks — must be before action import
 // ---------------------------------------------------------------------------
 
 const mockFileTypeFromBuffer = vi.fn();
@@ -44,8 +44,11 @@ vi.mock("@/lib/effect/runtime", async () => {
       ),
     read: () =>
       Effect.succeed({ data: new Uint8Array(), mediaType: "text/plain" }),
+    readByUrl: () => Effect.succeed(null),
+    readTextContent: () => Effect.succeed(""),
     getFilePath: () => "",
-    deleteConversation: () => Effect.succeed(undefined),
+    deleteFile: () => Effect.void,
+    deleteConversation: () => Effect.void,
     isInternalUploadUrl: () => false,
     parseUploadUrl: () => null,
   };
@@ -64,10 +67,10 @@ vi.mock("@/lib/effect/runtime", async () => {
 });
 
 // ---------------------------------------------------------------------------
-// Import route handler AFTER mocks are set up
+// Import server action AFTER mocks are set up
 // ---------------------------------------------------------------------------
 
-const { POST } = await import("./route");
+const { uploadFile } = await import("./upload");
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -75,26 +78,23 @@ const { POST } = await import("./route");
 
 const VALID_UUID = "550e8400-e29b-41d4-a716-446655440000";
 
-function createUploadRequest(
+function createFormData(
   content: Uint8Array,
   filename: string,
   id = VALID_UUID,
-): Request {
+): FormData {
   const file = new File([content as BlobPart], filename);
   const formData = new FormData();
   formData.append("file", file);
   formData.append("id", id);
-  return new Request("http://localhost/api/upload", {
-    method: "POST",
-    body: formData,
-  });
+  return formData;
 }
 
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
-describe("POST /api/upload — MIME validation", () => {
+describe("uploadFile server action — MIME validation", () => {
   beforeEach(() => {
     mockFileTypeFromBuffer.mockReset();
   });
@@ -103,40 +103,42 @@ describe("POST /api/upload — MIME validation", () => {
     mockFileTypeFromBuffer.mockResolvedValue(null);
 
     const binary = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0x00, 0x00]);
-    const request = createUploadRequest(binary, "malicious.txt");
+    const formData = createFormData(binary, "malicious.txt");
 
-    const response = await POST(request);
-    expect(response.status).toBe(400);
-
-    const body = await response.json();
-    expect(body.error).toContain("not allowed");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.status).toBe(400);
+      expect(result.errorKey).toBe("UPLOAD_TYPE_NOT_ALLOWED");
+    }
   });
 
   it("accepts .txt with valid UTF-8 content", async () => {
     mockFileTypeFromBuffer.mockResolvedValue(null);
 
     const text = new TextEncoder().encode("Hello, this is valid text content.");
-    const request = createUploadRequest(text, "readme.txt");
+    const formData = createFormData(text, "readme.txt");
 
-    const response = await POST(request);
-    expect(response.status).toBe(200);
-
-    const body = await response.json();
-    expect(body.mediaType).toBe("text/plain");
-    expect(body.filename).toBe("readme.txt");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.mediaType).toBe("text/plain");
+      expect(result.filename).toBe("readme.txt");
+    }
   });
 
   it("rejects unknown extension when magic bytes return null", async () => {
     mockFileTypeFromBuffer.mockResolvedValue(null);
 
     const content = new TextEncoder().encode("some content");
-    const request = createUploadRequest(content, "data.xyz");
+    const formData = createFormData(content, "data.xyz");
 
-    const response = await POST(request);
-    expect(response.status).toBe(400);
-
-    const body = await response.json();
-    expect(body.error).toContain("not allowed");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.status).toBe(400);
+      expect(result.errorKey).toBe("UPLOAD_TYPE_NOT_ALLOWED");
+    }
   });
 
   it("accepts image with valid magic bytes (PNG)", async () => {
@@ -145,13 +147,13 @@ describe("POST /api/upload — MIME validation", () => {
     const png = new Uint8Array([
       0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
     ]);
-    const request = createUploadRequest(png, "photo.png");
+    const formData = createFormData(png, "photo.png");
 
-    const response = await POST(request);
-    expect(response.status).toBe(200);
-
-    const body = await response.json();
-    expect(body.mediaType).toBe("image/png");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.mediaType).toBe("image/png");
+    }
   });
 
   it("accepts PDF with valid magic bytes", async () => {
@@ -161,35 +163,40 @@ describe("POST /api/upload — MIME validation", () => {
     });
 
     const content = new TextEncoder().encode("%PDF-1.4");
-    const request = createUploadRequest(content, "document.pdf");
+    const formData = createFormData(content, "document.pdf");
 
-    const response = await POST(request);
-    expect(response.status).toBe(200);
-
-    const body = await response.json();
-    expect(body.mediaType).toBe("application/pdf");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.mediaType).toBe("application/pdf");
+    }
   });
 
   it("rejects file exceeding MAX_FILE_SIZE", async () => {
     // 10 MB + 1 byte
     const oversized = new Uint8Array(10 * 1024 * 1024 + 1);
-    const request = createUploadRequest(oversized, "huge.png");
+    const formData = createFormData(oversized, "huge.png");
 
-    const response = await POST(request);
-    expect(response.status).toBe(400);
-
-    const body = await response.json();
-    expect(body.error).toContain("exceeds maximum");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.status).toBe(400);
+      expect(result.errorKey).toBe("UPLOAD_TOO_LARGE");
+      expect(result.errorParams).toEqual({ maxSize: 10 });
+    }
   });
 
   it("rejects invalid UUID as conversation id", async () => {
     mockFileTypeFromBuffer.mockResolvedValue({ mime: "image/png", ext: "png" });
 
     const content = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
-    const request = createUploadRequest(content, "photo.png", "not-a-uuid");
+    const formData = createFormData(content, "photo.png", "not-a-uuid");
 
-    const response = await POST(request);
-    expect(response.status).toBe(400);
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.status).toBe(400);
+    }
   });
 
   it("rejects .txt with invalid UTF-8 (no null bytes)", async () => {
@@ -207,12 +214,13 @@ describe("POST /api/upload — MIME validation", () => {
       0x41,
       0x42, // "AB"
     ]);
-    const request = createUploadRequest(invalid, "sneaky.txt");
+    const formData = createFormData(invalid, "sneaky.txt");
 
-    const response = await POST(request);
-    expect(response.status).toBe(400);
-
-    const body = await response.json();
-    expect(body.error).toContain("not allowed");
+    const result = await uploadFile(formData);
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.status).toBe(400);
+      expect(result.errorKey).toBe("UPLOAD_TYPE_NOT_ALLOWED");
+    }
   });
 });

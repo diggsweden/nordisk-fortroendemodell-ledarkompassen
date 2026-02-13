@@ -15,7 +15,7 @@ import { Effect } from "effect";
 
 import { NotFoundError, type StorageError } from "../errors";
 import type { SourceDocument } from "./FormKnowledgeService";
-import { StorageBackend, type StorageBackendService } from "./StorageBackend";
+import { StorageBackend } from "./StorageBackend";
 
 // =============================================================================
 // Constants
@@ -62,83 +62,7 @@ export type StoreAnalysisInput = {
 };
 
 // =============================================================================
-// Service Implementation
-// =============================================================================
-
-/**
- * Create the AnalysisStorageService implementation.
- *
- * Takes a StorageBackend and returns the service methods.
- */
-const makeService = (storage: StorageBackendService) => ({
-  /**
-   * Store an analysis result.
-   *
-   * Generates a UUID, stores the result with metadata, and returns the UUID.
-   *
-   * @param input - The analysis data to store
-   * @returns Effect yielding the generated UUID
-   */
-  store: (input: StoreAnalysisInput): Effect.Effect<string, StorageError> =>
-    Effect.gen(function* () {
-      const uuid = crypto.randomUUID();
-      const now = new Date();
-      const expiresAt = new Date(now.getTime() + ANALYSIS_TTL_SECONDS * 1000);
-
-      const data: StoredAnalysis = {
-        uuid,
-        formId: input.formId,
-        report: input.report,
-        sources: input.sources,
-        createdAt: now.toISOString(),
-        expiresAt: expiresAt.toISOString(),
-      };
-
-      const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
-
-      yield* storage.set(key, JSON.stringify(data), {
-        ttlSeconds: ANALYSIS_TTL_SECONDS,
-      });
-
-      return uuid;
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("analysisStorage.store", {
-        attributes: { formId: input.formId },
-      }),
-    ),
-
-  /**
-   * Retrieve an analysis result by UUID.
-   *
-   * @param uuid - The UUID of the analysis to retrieve
-   * @returns Effect yielding the stored analysis or NotFoundError
-   */
-  get: (
-    uuid: string,
-  ): Effect.Effect<StoredAnalysis, NotFoundError | StorageError> =>
-    Effect.gen(function* () {
-      const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
-      const result = yield* storage.get(key);
-
-      if (result === null) {
-        return yield* new NotFoundError({
-          resource: "Analysis",
-          id: uuid,
-        });
-      }
-
-      return JSON.parse(result) as StoredAnalysis;
-    }).pipe(
-      Effect.tapError((error) => Effect.logError(error)),
-      Effect.withSpan("analysisStorage.get", {
-        attributes: { uuid },
-      }),
-    ),
-});
-
-// =============================================================================
-// Analysis Storage Service
+// Service
 // =============================================================================
 
 /**
@@ -160,10 +84,82 @@ const makeService = (storage: StorageBackendService) => ({
 export class AnalysisStorageService extends Effect.Service<AnalysisStorageService>()(
   "AnalysisStorageService",
   {
+    // StorageBackend is provided via StorageBackendLayer at the composition
+    // root (index.ts) so tests can override it with in-memory implementations.
     accessors: true,
     effect: Effect.gen(function* () {
       const storage = yield* StorageBackend;
-      return makeService(storage);
+
+      return {
+        /**
+         * Store an analysis result.
+         *
+         * Generates a UUID, stores the result with metadata, and returns the UUID.
+         *
+         * @param input - The analysis data to store
+         * @returns Effect yielding the generated UUID
+         */
+        store: (
+          input: StoreAnalysisInput,
+        ): Effect.Effect<string, StorageError> =>
+          Effect.gen(function* () {
+            const uuid = crypto.randomUUID();
+            const now = new Date();
+            const expiresAt = new Date(
+              now.getTime() + ANALYSIS_TTL_SECONDS * 1000,
+            );
+
+            const data: StoredAnalysis = {
+              uuid,
+              formId: input.formId,
+              report: input.report,
+              sources: input.sources,
+              createdAt: now.toISOString(),
+              expiresAt: expiresAt.toISOString(),
+            };
+
+            const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
+
+            yield* storage.set(key, JSON.stringify(data), {
+              ttlSeconds: ANALYSIS_TTL_SECONDS,
+            });
+
+            return uuid;
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("analysisStorage.store", {
+              attributes: { formId: input.formId },
+            }),
+          ),
+
+        /**
+         * Retrieve an analysis result by UUID.
+         *
+         * @param uuid - The UUID of the analysis to retrieve
+         * @returns Effect yielding the stored analysis or NotFoundError
+         */
+        get: (
+          uuid: string,
+        ): Effect.Effect<StoredAnalysis, NotFoundError | StorageError> =>
+          Effect.gen(function* () {
+            const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
+            const result = yield* storage.get(key);
+
+            if (result === null) {
+              return yield* new NotFoundError({
+                resource: "Analysis",
+                id: uuid,
+              });
+            }
+
+            return JSON.parse(result) as StoredAnalysis;
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("analysisStorage.get", {
+              attributes: { uuid },
+            }),
+          ),
+      };
     }),
   },
 ) {}

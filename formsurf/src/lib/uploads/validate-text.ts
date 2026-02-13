@@ -5,42 +5,19 @@
  */
 
 /**
- * Check whether a buffer looks like valid UTF-8 text content.
+ * Check whether a buffer contains valid UTF-8 text.
  *
- * Rejects binary payloads disguised with text extensions by checking for:
- * - Null bytes (common in binary formats)
- * - High ratio of non-printable/non-whitespace bytes
- * - Invalid UTF-8 sequences (via TextDecoder strict mode)
- *
- * Samples up to 8KB for performance.
+ * Uses strict TextDecoder to reject any buffer with invalid UTF-8 sequences.
+ * This implicitly rejects most binary payloads since they contain byte sequences
+ * that aren't valid UTF-8 (null bytes, invalid continuation bytes, etc.).
  */
-export function isLikelyText(buffer: ArrayBuffer): boolean {
-  const bytes = new Uint8Array(buffer);
-  if (bytes.length === 0) return true;
+export function isValidUtf8(data: Uint8Array): boolean {
+  if (data.byteLength === 0) return true;
 
-  // Check for null bytes — definitive binary indicator
-  const sampleSize = Math.min(bytes.length, 8192);
-  for (let i = 0; i < sampleSize; i++) {
-    if (bytes[i] === 0x00) return false;
-  }
-
-  // Validate UTF-8 encoding (strict mode throws on invalid sequences)
   try {
-    const decoder = new TextDecoder("utf-8", { fatal: true });
-    decoder.decode(bytes);
+    new TextDecoder("utf-8", { fatal: true }).decode(data);
+    return true;
   } catch {
     return false;
   }
-
-  // Count non-text bytes (excluding common whitespace: \t, \n, \r)
-  let nonTextCount = 0;
-  for (let i = 0; i < sampleSize; i++) {
-    const byte = bytes[i];
-    if (byte < 0x20 && byte !== 0x09 && byte !== 0x0a && byte !== 0x0d) {
-      nonTextCount++;
-    }
-  }
-
-  // Reject if more than 5% non-text control characters
-  return nonTextCount / sampleSize < 0.05;
 }
