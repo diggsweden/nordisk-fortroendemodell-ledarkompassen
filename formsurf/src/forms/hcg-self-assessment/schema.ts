@@ -1,0 +1,470 @@
+/**
+ * HCG Self-Assessment form Zod schema.
+ *
+ * Schema for the Human Centric Governance self-evaluation questionnaire.
+ * Based on 9 HCG prompts with 22 assessment questions plus 3 context questions.
+ * Translation keys reference colocated messages files.
+ */
+
+import { z } from "zod";
+
+import { formRegistry } from "@/lib/schemas";
+
+export const hcgSelfAssessmentSchema = z.object({
+  // =============================================================================
+  // Context Questions (3 fields)
+  // =============================================================================
+
+  "project-description": z.string().min(1).register(formRegistry, {
+    inputType: "textarea",
+    labelKey: "fields.project-description.label",
+    descriptionKey: "fields.project-description.description",
+    placeholderKey: "fields.project-description.placeholder",
+    aiHint:
+      "Description of the project or service being assessed for human-centric governance",
+    gridColumn: "full",
+    sectionKey: "sections.context",
+  }),
+
+  "target-audience": z.string().min(1).register(formRegistry, {
+    inputType: "textarea",
+    labelKey: "fields.target-audience.label",
+    descriptionKey: "fields.target-audience.description",
+    placeholderKey: "fields.target-audience.placeholder",
+    aiHint: "The end users, citizens, or groups the service/product is for",
+    gridColumn: "full",
+  }),
+
+  "role-in-organization": z.string().min(1).register(formRegistry, {
+    inputType: "textarea",
+    labelKey: "fields.role-in-organization.label",
+    descriptionKey: "fields.role-in-organization.description",
+    placeholderKey: "fields.role-in-organization.placeholder",
+    aiHint:
+      "The respondent's role and position within the organization, to contextualize the assessment",
+    gridColumn: "full",
+  }),
+
+  // =============================================================================
+  // Prompt 1: Put human needs and everyday life at the centre (Questions 1-2)
+  // =============================================================================
+
+  "q1-budget-for-involvement": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q1-budget-for-involvement.label",
+      descriptionKey: "fields.q1-budget-for-involvement.description",
+      aiHint:
+        "Assesses whether a consistent budget and time is allocated for user involvement, testing, and improvements. Related to HCG Prompt 1: Put human needs and everyday life at the centre.",
+      sectionKey: "sections.prompt-1",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q2-end-to-end-ownership": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q2-end-to-end-ownership.label",
+      descriptionKey: "fields.q2-end-to-end-ownership.description",
+      aiHint:
+        "Assesses whether there is a clearly defined role responsible for the whole user journey across teams/agencies. Related to HCG Prompt 1.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 2: Communicate clearly (Questions 3-4)
+  // =============================================================================
+
+  "q3-message-testing": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q3-message-testing.label",
+      descriptionKey: "fields.q3-message-testing.description",
+      aiHint:
+        "Assesses whether messages and communication are regularly tested with real users. Related to HCG Prompt 2: Communicate clearly.",
+      sectionKey: "sections.prompt-2",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q4-plain-language": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q4-plain-language.label",
+      descriptionKey: "fields.q4-plain-language.description",
+      aiHint:
+        "Assesses whether all messages about rights, obligations, purpose and next steps are in plain language and tested. Related to HCG Prompt 2.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 3: Give people a seamless experience (Questions 5-7)
+  // =============================================================================
+
+  "q5-journey-owner-mandate": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q5-journey-owner-mandate.label",
+      descriptionKey: "fields.q5-journey-owner-mandate.description",
+      aiHint:
+        "Assesses whether the service journey owner has the mandate and authority to address cross-agency issues. Related to HCG Prompt 3: Give people a seamless experience.",
+      sectionKey: "sections.prompt-3",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q6-no-repeat-information": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q6-no-repeat-information.label",
+      descriptionKey: "fields.q6-no-repeat-information.description",
+      aiHint:
+        "Assesses whether users can move through the process without repeating information. Related to HCG Prompt 3.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q7-consistent-experience": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q7-consistent-experience.label",
+      descriptionKey: "fields.q7-consistent-experience.description",
+      aiHint:
+        "Assesses whether the organisation systematically measures consistency of experience across teams and agencies. Related to HCG Prompt 3.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 4: Ask once and re-use (Questions 8-10)
+  // =============================================================================
+
+  "q8-data-reuse-extent": z
+    .enum(["1", "2", "3", "4", "5"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q8-data-reuse-extent.label",
+      descriptionKey: "fields.q8-data-reuse-extent.description",
+      aiHint:
+        "Assesses the extent to which the organisation re-uses existing data lawfully to pre-fill information or deliver services proactively. Related to HCG Prompt 4: Ask once and re-use.",
+      sectionKey: "sections.prompt-4",
+      options: [
+        { value: "1", labelKey: "common.extent.not-at-all" },
+        { value: "2", labelKey: "common.extent.small-extent" },
+        { value: "3", labelKey: "common.extent.some-extent" },
+        { value: "4", labelKey: "common.extent.great-extent" },
+        { value: "5", labelKey: "common.extent.very-great-extent" },
+      ],
+    }),
+
+  "q9-legal-competence": z
+    .enum(["a", "b", "c", "d", "e"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q9-legal-competence.label",
+      descriptionKey: "fields.q9-legal-competence.description",
+      aiHint:
+        "Assesses the maturity of legal competence for evaluating regulatory issues around data reuse, consent mechanisms, and plain-language communication. Related to HCG Prompt 4.",
+      options: [
+        { value: "a", labelKey: "fields.q9-legal-competence.options.a" },
+        { value: "b", labelKey: "fields.q9-legal-competence.options.b" },
+        { value: "c", labelKey: "fields.q9-legal-competence.options.c" },
+        { value: "d", labelKey: "fields.q9-legal-competence.options.d" },
+        { value: "e", labelKey: "fields.q9-legal-competence.options.e" },
+      ],
+    }),
+
+  "q10-data-quality-budget": z.enum(["yes", "no"]).register(formRegistry, {
+    inputType: "radio",
+    labelKey: "fields.q10-data-quality-budget.label",
+    descriptionKey: "fields.q10-data-quality-budget.description",
+    aiHint:
+      "Assesses whether there is a dedicated budget and capacity for maintaining data quality. Related to HCG Prompt 4.",
+    options: [
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
+    ],
+  }),
+
+  // =============================================================================
+  // Prompt 5: Be efficient and predictable (Questions 11-13)
+  // =============================================================================
+
+  "q11-upfront-transparency": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q11-upfront-transparency.label",
+      descriptionKey: "fields.q11-upfront-transparency.description",
+      aiHint:
+        "Assesses whether users can easily see essential steps, decisions, and information upfront. Related to HCG Prompt 5: Be efficient and predictable.",
+      sectionKey: "sections.prompt-5",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q12-human-checks": z
+    .enum(["yes", "no", "not-relevant"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q12-human-checks.label",
+      descriptionKey: "fields.q12-human-checks.description",
+      aiHint:
+        "Assesses whether human checks and user feedback are built in to identify where automation may cause bias. Related to HCG Prompt 5.",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+
+  "q13-journey-owner-budget": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q13-journey-owner-budget.label",
+      descriptionKey: "fields.q13-journey-owner-budget.description",
+      aiHint:
+        "Assesses whether the service journey owner has sufficient budget and resources. Related to HCG Prompt 5.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 6: Ensure inclusiveness — leave no one behind (Questions 14-15)
+  // =============================================================================
+
+  "q14-stakeholder-cooperation": z
+    .enum(["yes", "no", "not-relevant"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q14-stakeholder-cooperation.label",
+      descriptionKey: "fields.q14-stakeholder-cooperation.description",
+      aiHint:
+        "Assesses whether the organisation cooperates with and continuously involves relevant stakeholders. Related to HCG Prompt 6: Ensure inclusiveness.",
+      sectionKey: "sections.prompt-6",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+
+  "q15-offline-routes": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q15-offline-routes.label",
+      descriptionKey: "fields.q15-offline-routes.description",
+      aiHint:
+        "Assesses whether assisted or offline routes deliver the same outcomes without extra burden. Related to HCG Prompt 6.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 7: Be ready to transform — for future needs (Questions 16-17)
+  // =============================================================================
+
+  "q16-innovation-function": z
+    .enum(["yes", "no", "not-relevant"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q16-innovation-function.label",
+      descriptionKey: "fields.q16-innovation-function.description",
+      aiHint:
+        "Assesses whether the organisation has a dedicated function for experimentation and innovation. Related to HCG Prompt 7: Be ready to transform.",
+      sectionKey: "sections.prompt-7",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+
+  "q17-data-driven-decisions": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q17-data-driven-decisions.label",
+      descriptionKey: "fields.q17-data-driven-decisions.description",
+      aiHint:
+        "Assesses whether the organisation uses relevant information and insight to make decisions. Related to HCG Prompt 7.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 8: Think ahead and work proactively (Questions 18-19)
+  // =============================================================================
+
+  "q18-user-opt-out": z
+    .enum(["yes-automatically", "partially-on-request", "no"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q18-user-opt-out.label",
+      descriptionKey: "fields.q18-user-opt-out.description",
+      aiHint:
+        "Assesses whether users can easily opt out, correct data, or change preferences. Related to HCG Prompt 8: Think ahead and work proactively.",
+      sectionKey: "sections.prompt-8",
+      options: [
+        {
+          value: "yes-automatically",
+          labelKey: "common.options.yes-automatically",
+        },
+        {
+          value: "partially-on-request",
+          labelKey: "common.options.partially-on-request",
+        },
+        { value: "no", labelKey: "common.options.no" },
+      ],
+    }),
+
+  "q19-future-scenarios": z
+    .enum(["yes", "no", "dont-know"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q19-future-scenarios.label",
+      descriptionKey: "fields.q19-future-scenarios.description",
+      aiHint:
+        "Assesses whether the organisation has defined relevant future needs or scenarios. Related to HCG Prompt 8.",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  // =============================================================================
+  // Prompt 9: Safeguard privacy and transparency (Questions 20-22)
+  // =============================================================================
+
+  "q20-service-explanation": z
+    .enum(["yes-automatically", "partially-on-request", "no"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q20-service-explanation.label",
+      descriptionKey: "fields.q20-service-explanation.description",
+      aiHint:
+        "Assesses whether end users get information on why they were contacted or delivered a service, in plain language. Related to HCG Prompt 9: Safeguard privacy and transparency.",
+      sectionKey: "sections.prompt-9",
+      options: [
+        {
+          value: "yes-automatically",
+          labelKey: "common.options.yes-automatically",
+        },
+        {
+          value: "partially-on-request",
+          labelKey: "common.options.partially-on-request",
+        },
+        { value: "no", labelKey: "common.options.no" },
+      ],
+    }),
+
+  "q21-readability-practices": z
+    .enum(["yes", "no", "not-relevant"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q21-readability-practices.label",
+      descriptionKey: "fields.q21-readability-practices.description",
+      aiHint:
+        "Assesses whether recognized practices are used to ensure readability and understanding (e.g., plain-language guidelines, user testing). Related to HCG Prompt 9.",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+
+  "q22-privacy-info-available": z
+    .enum(["yes", "no", "not-relevant"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q22-privacy-info-available.label",
+      descriptionKey: "fields.q22-privacy-info-available.description",
+      aiHint:
+        "Assesses whether information about privacy, rights and transparency is available for the end-user. Related to HCG Prompt 9.",
+      options: [
+        { value: "yes", labelKey: "common.options.yes" },
+        { value: "no", labelKey: "common.options.no" },
+        { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+});
+
+export type HCGSelfAssessmentFormData = z.infer<typeof hcgSelfAssessmentSchema>;

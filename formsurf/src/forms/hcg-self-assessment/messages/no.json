@@ -1,0 +1,239 @@
+{
+  "hcg-self-assessment": {
+    "name": "Menneskesentrert spørsmålskompass",
+    "description": "Egenvurdering for menneskesentrert digital styring"
+  },
+  "sections": {
+    "context": "Om prosjektet ditt",
+    "prompt-1": "Sett menneskelige behov og hverdagsliv i sentrum",
+    "prompt-2": "Kommuniser tydelig",
+    "prompt-3": "Gi mennesker en sømløs opplevelse",
+    "prompt-4": "Spør én gang og gjenbruk",
+    "prompt-5": "Vær effektiv og forutsigbar",
+    "prompt-6": "Sikre inkludering — ingen skal utelates",
+    "prompt-7": "Vær klar for transformasjon — for fremtidige behov",
+    "prompt-8": "Tenk fremover og arbeid proaktivt",
+    "prompt-9": "Ivareta personvern og åpenhet"
+  },
+  "common": {
+    "likert": {
+      "strongly-disagree": "Helt uenig",
+      "disagree": "Uenig",
+      "neither": "Verken enig eller uenig",
+      "agree": "Enig",
+      "strongly-agree": "Helt enig"
+    },
+    "extent": {
+      "not-at-all": "Ikke i det hele tatt",
+      "small-extent": "I liten grad",
+      "some-extent": "I noen grad",
+      "great-extent": "I stor grad",
+      "very-great-extent": "I svært stor grad"
+    },
+    "options": {
+      "yes": "Ja",
+      "no": "Nei",
+      "dont-know": "Vet ikke",
+      "not-relevant": "Ikke relevant",
+      "yes-automatically": "Ja — automatisk",
+      "partially-on-request": "Delvis — på forespørsel"
+    }
+  },
+  "fields": {
+    "project-description": {
+      "label": "Hva handler prosjektet ditt om?",
+      "description": "Beskriv den digitale tjenesten, prosjektet eller initiativet du vurderer.",
+      "placeholder": "f.eks. En innbyggerportal for tilgang til offentlige tjenester på tvers av etater..."
+    },
+    "target-audience": {
+      "label": "Hvem er tjenesten eller produktet for?",
+      "description": "Beskriv de primære brukerne og mottakerne av tjenesten.",
+      "placeholder": "f.eks. Innbyggere som bruker kommunale tjenester, eldre innbyggere, nye innvandrere..."
+    },
+    "role-in-organization": {
+      "label": "Hva er din rolle i organisasjonen?",
+      "description": "Beskriv din stilling og hvor du befinner deg i organisasjonen.",
+      "placeholder": "f.eks. Leder for digitale tjenester, prosjektleder for innbyggerportal, CTO..."
+    },
+    "q1-budget-for-involvement": {
+      "label": "Vi har avsatt et konsistent budsjett og tid spesifisert for brukermedvirkning, testing og forbedringer.",
+      "description": "Vurder om organisasjonen din har et forutsigbart, løpende budsjett for å involvere brukere, kjøre tester og gjøre iterative forbedringer — ikke bare prosjektbasert finansiering."
+    },
+    "q2-end-to-end-ownership": {
+      "label": "Det er en tydelig definert rolle eller funksjon som er ansvarlig for hele brukerreisen på tvers av team/etater.",
+      "description": "Vurder om noen er formelt ansvarlig for den komplette opplevelsen fra brukerens første kontakt til det endelige resultatet, inkludert eventuelle overleveringer mellom organisasjoner."
+    },
+    "q3-message-testing": {
+      "label": "Vi tester regelmessig våre meldinger og kommunikasjon med virkelige brukere for å sikre at meldingene våre forstås som tiltenkt.",
+      "description": "Vurder om organisasjonen din systematisk tester kommunikasjon med faktiske brukere i virkelige sammenhenger, og handler på resultatene."
+    },
+    "q4-plain-language": {
+      "label": "Vi sørger for at alle meldinger om rettigheter, plikter, formål og neste steg er skrevet i et klart språk og testet med brukere for å sjekke at de forstås som tiltenkt.",
+      "description": "Vurder ikke bare om retningslinjer for klart språk finnes, men om de anvendes og verifiseres gjennom brukertesting."
+    },
+    "q5-journey-owner-mandate": {
+      "label": "Eieren av tjenestens brukerreise har mandatet og myndigheten som trengs for å håndtere tverretatlige saker.",
+      "description": "Vurder om personen som er ansvarlig for brukerreisen faktisk kan ta beslutninger og tildele ressurser på tvers av organisatoriske grenser."
+    },
+    "q6-no-repeat-information": {
+      "label": "Brukere kan bevege seg gjennom hele prosessen uten å måtte gjenta informasjon de allerede har oppgitt, uavhengig av hvilke team eller etater som er involvert.",
+      "description": "Vurder om data flyter smidig gjennom hele reisen, eller om brukere må legge inn informasjon på nytt ved hvert kontaktpunkt."
+    },
+    "q7-consistent-experience": {
+      "label": "Vi måler systematisk om brukerne har en konsistent opplevelse på tvers av team og etater.",
+      "description": "Vurder om du bruker klare mål og indikatorer for å spore konsistensen og kvaliteten på brukerreisen over tid."
+    },
+    "q8-data-reuse-extent": {
+      "label": "I hvilken grad gjenbruker organisasjonen din eksisterende data (lovlig og med samtykke) for å forhåndsutfylle informasjon eller proaktivt levere tjenester?",
+      "description": "Vurder hele spekteret fra ingen datagjenbruk til fullstendig proaktiv tjenesteleveranse basert på kjente hendelser og rettigheter."
+    },
+    "q9-legal-competence": {
+      "label": "Vi har tilgang til juridisk kompetanse som trengs for å vurdere og håndtere regulatoriske spørsmål.",
+      "description": "Velg alternativet som best beskriver organisasjonens nåværende modenhet når det gjelder lovlig datagjenbruk og samtykkemekanismer.",
+      "options": {
+        "a": "Vi har ikke definert det rettslige grunnlaget, samtykkemekanismer eller kommunikasjonstilnærmingen.",
+        "b": "Vi har identifisert det rettslige grunnlaget, men samtykkemekanismer og klartekstforklaringer er ennå ikke utviklet.",
+        "c": "Vi har definert det rettslige grunnlaget og utvikler samtykkemekanismer og kommunikasjonsmateriell.",
+        "d": "Vi har definert det rettslige grunnlaget og opprettet samtykkemekanismer, men klartekstkommunikasjon er fortsatt under forbedring.",
+        "e": "Vi har fullt ut definert det rettslige grunnlaget, implementert mekanismer for visning/endring av samtykke, og utarbeidet tydelige klartekstforklaringer."
+      }
+    },
+    "q10-data-quality-budget": {
+      "label": "Finnes det et dedikert budsjett og kapasitet for å opprettholde datakvalitet?",
+      "description": "Vurder om det er en årlig tildeling spesifikt for kvalitetssikring av data."
+    },
+    "q11-upfront-transparency": {
+      "label": "Brukeren kan enkelt se de essensielle stegene, beslutningene og informasjonen de trenger på forhånd, og forstå hva som skjer videre og hvorfor.",
+      "description": "Vurder om brukerne vet fra starten hva prosessen innebærer, hvor lang tid det tar, og hva som forventes av dem."
+    },
+    "q12-human-checks": {
+      "label": "Har dere bygget inn menneskelige kontroller og tilbakemeldinger fra brukere for å identifisere hvor effektivisering og automatisering kan forårsake skjevheter og ulemper for folk?",
+      "description": "Vurder om det finnes mekanismer for å oppdage når hastighet eller automatisering gir urettferdige resultater."
+    },
+    "q13-journey-owner-budget": {
+      "label": "Eieren av tjenestens brukerreise har tilstrekkelig budsjett og ressurser.",
+      "description": "Vurder om reiseeieren har de praktiske midlene — ikke bare mandatet — til å vedlikeholde og forbedre tjenesten."
+    },
+    "q14-stakeholder-cooperation": {
+      "label": "Samarbeider dere med og involverer dere kontinuerlig relevante interessenter?",
+      "description": "Vurder om dere systematisk identifiserer og involverer nøkkelgrupper, inkludert de som er mest berørt av tjenesten."
+    },
+    "q15-offline-routes": {
+      "label": "Når digitale tjenester ikke er tilstrekkelige for brukeren, kan de få tilgang til assisterte eller offline-ruter som gir de samme resultatene uten ekstra belastning.",
+      "description": "Vurder om ikke-digitale alternativer virkelig gir like resultater, ikke bare eksisterer som en reserveløsning."
+    },
+    "q16-innovation-function": {
+      "label": "Har organisasjonen etablert en dedikert funksjon, enhet eller rolle (f.eks. innovasjonslab, transformasjonskontor, AI-styringsgruppe) for å muliggjøre eksperimentering og innovasjon?",
+      "description": "Vurder om det finnes en formell struktur som gjør det trygt og forventet å prøve nye tilnærminger."
+    },
+    "q17-data-driven-decisions": {
+      "label": "Vi er datadrevne ved å bruke relevant informasjon og innsikt til å ta beslutninger.",
+      "description": "Vurder om beslutninger er informert av tjenestebruksdata, kvalitative tilbakemeldinger fra brukere, ansattes innspill og analyser."
+    },
+    "q18-user-opt-out": {
+      "label": "Kan brukeren enkelt melde seg av, korrigere data eller endre preferanser?",
+      "description": "Vurder i hvilken grad brukere kan kontrollere sine data og preferanser — automatisk, på forespørsel, eller ikke i det hele tatt."
+    },
+    "q19-future-scenarios": {
+      "label": "Har organisasjonen definert relevante fremtidige behov eller scenarier som kan påvirke arbeidet?",
+      "description": "Vurder om dere aktivt forbereder dere på hvordan folks behov eller teknologi kan endre seg."
+    },
+    "q20-service-explanation": {
+      "label": "Får sluttbrukeren informasjon om hvorfor de ble kontaktet eller mottok en tjeneste, på et klart språk?",
+      "description": "Vurder om brukerne forstår hvorfor en proaktiv handling ble utført og hva det betyr for dem."
+    },
+    "q21-readability-practices": {
+      "label": "Har dere brukt anerkjente praksiser for å sikre lesbarhet og forståelse (f.eks. retningslinjer for klart språk, brukertesting med førstegangslesere, lesbarhetskontroller)?",
+      "description": "Vurder om spesifikke, evidensbaserte metoder brukes for å sikre at kommunikasjonen er forståelig."
+    },
+    "q22-privacy-info-available": {
+      "label": "Er informasjon om personvern, rettigheter og åpenhet tilgjengelig for sluttbrukeren?",
+      "description": "Vurder om brukerne enkelt kan finne og forstå informasjon om hvordan dataene deres håndteres og hvilke rettigheter de har."
+    }
+  },
+  "results": {
+    "title": "Analyserapport",
+    "generated": "Generert:",
+    "expires": "Denne rapporten utløper:",
+    "pdfFilename": "hcg-egenvurdering-rapport"
+  },
+  "report": {
+    "reportTitle": "Menneskesentrert styring — Analyserapport",
+    "sections": {
+      "assessmentSummary": "Sammendrag av vurderingen",
+      "detailedOverview": "Detaljert oversikt per område",
+      "riskAssessment": "Risikovurdering",
+      "implementationRecommendations": "Anbefalinger for implementering",
+      "references": "Referanser"
+    },
+    "summary": {
+      "totalScore": "Total poengsum",
+      "overallLevel": "Overordnet praksisnivå",
+      "keyStrengths": "Viktige styrker",
+      "keyGaps": "Viktige gap som krever oppmerksomhet"
+    },
+    "practiceLevelLabels": {
+      "early": "Tidlig",
+      "partial": "Delvis",
+      "moderate": "Moderat",
+      "advanced": "Avansert"
+    },
+    "riskLabels": {
+      "low": "Lav risiko",
+      "low-medium": "Lav–middels risiko",
+      "medium": "Middels risiko",
+      "high": "Høy risiko"
+    },
+    "priorityLabels": {
+      "critical": "Kritisk",
+      "high": "Høy",
+      "medium": "Middels",
+      "low": "Lav"
+    },
+    "impactLabels": {
+      "minor": "Mindre",
+      "moderate": "Moderat",
+      "major": "Stor",
+      "severe": "Alvorlig"
+    },
+    "areas": {
+      "score": "Poengsum",
+      "keyObservations": "Viktige observasjoner",
+      "topRecommendations": "Topanbefalinger"
+    },
+    "risk": {
+      "overallRiskLevel": "Overordnet risikonivå",
+      "riskDistribution": "Risikofordeling",
+      "riskOverview": "Risikooversikt",
+      "impact": "Konsekvens",
+      "managementStrategies": "Styringsstrategier",
+      "matrixLabels": {
+        "high": "Høy",
+        "medium": "Middels",
+        "low": "Lav"
+      }
+    },
+    "riskCategories": {
+      "transparency": "Åpenhet",
+      "privacy": "Personvern",
+      "discrimination": "Diskriminering",
+      "reliability": "Pålitelighet"
+    },
+    "implementationCategories": {
+      "implementation": "Implementering",
+      "governance-and-management": "Styring og ledelse",
+      "regulatory-adaptation": "Regulatorisk tilpasning"
+    },
+    "citations": {
+      "references": "Referanser",
+      "viewSource": "Se kilde",
+      "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Last ned rapport",
+      "generating": "Genererer rapport...",
+      "error": "Kunne ikke generere rapport",
+      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via det menneskesentrerte spørsmålskompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering."
+    }
+  }
+}

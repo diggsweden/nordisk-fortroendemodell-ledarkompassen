@@ -26,6 +26,10 @@ export const formSlugs: Record<
     is: "sjalfsmat",
     fi: "itsearviointi",
   },
+  "hcg-self-assessment": {
+    en: "human-centric-governance",
+    no: "menneskesentrert-styring",
+  },
 };
 
 /**
