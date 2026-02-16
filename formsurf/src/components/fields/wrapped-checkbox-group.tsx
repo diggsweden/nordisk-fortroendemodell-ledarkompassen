@@ -81,7 +81,6 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
       editSuggestion={editSuggestion}
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
-      fieldId={config.id}
     >
       <fieldset
         className={cn(
