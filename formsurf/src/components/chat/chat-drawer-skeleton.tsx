@@ -11,6 +11,7 @@ export function ChatDrawerSkeleton({ title }: ChatDrawerSkeletonProps) {
     <aside
       aria-label={title}
       aria-busy="true"
+      data-open="true"
       className="
         bg-chat-background fixed z-50 flex flex-col border shadow-lg
         inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-xl border-t
