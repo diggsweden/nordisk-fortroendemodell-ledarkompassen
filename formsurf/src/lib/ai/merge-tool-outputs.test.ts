@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
+import { ValidatedMessages } from "../effect/services/types";
 import { mergeToolOutputs } from "./merge-tool-outputs";
 import type { FormSurfUIMessage } from "./types";
 
+/** Helper to wrap test messages in ValidatedMessages */
+const vm = (messages: FormSurfUIMessage[]) =>
+  new ValidatedMessages({ messages });
+
 describe("mergeToolOutputs", () => {
   it("appends user messages without merging", () => {
-    const stored = [
+    const stored = vm([
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ] as FormSurfUIMessage[];
+    ] as FormSurfUIMessage[]);
     const incoming = {
       id: "2",
       role: "user",
@@ -16,15 +21,15 @@ describe("mergeToolOutputs", () => {
 
     const result = mergeToolOutputs(stored, incoming);
 
-    expect(result.messages).toHaveLength(2);
+    expect(result.messages.messages).toHaveLength(2);
     expect(result.mergedMessage).toBeNull();
     expect(result.mergedIndex).toBeNull();
   });
 
   it("appends assistant messages without tool outputs", () => {
-    const stored = [
+    const stored = vm([
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ] as FormSurfUIMessage[];
+    ] as FormSurfUIMessage[]);
     const incoming = {
       id: "2",
       role: "assistant",
@@ -33,13 +38,13 @@ describe("mergeToolOutputs", () => {
 
     const result = mergeToolOutputs(stored, incoming);
 
-    expect(result.messages).toHaveLength(2);
+    expect(result.messages.messages).toHaveLength(2);
     expect(result.mergedMessage).toBeNull();
   });
 
   it("merges tool outputs into existing assistant message", () => {
     const toolCallId = "call-123";
-    const stored = [
+    const stored = vm([
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
       {
         id: "2",
@@ -55,7 +60,7 @@ describe("mergeToolOutputs", () => {
           },
         ],
       },
-    ] as FormSurfUIMessage[];
+    ] as FormSurfUIMessage[]);
 
     // Client sends back the same message with output added
     const incoming = {
@@ -77,12 +82,12 @@ describe("mergeToolOutputs", () => {
     const result = mergeToolOutputs(stored, incoming);
 
     // Should have same message count (merged, not appended)
-    expect(result.messages).toHaveLength(2);
+    expect(result.messages.messages).toHaveLength(2);
     expect(result.mergedMessage).not.toBeNull();
     expect(result.mergedIndex).toBe(1);
 
     // The merged message should have the output
-    const mergedAssistant = result.messages[1];
+    const mergedAssistant = result.messages.messages[1];
     expect(mergedAssistant.id).toBe("2");
 
     const toolPart = mergedAssistant.parts.find(
@@ -94,9 +99,9 @@ describe("mergeToolOutputs", () => {
   });
 
   it("appends when no matching message ID found", () => {
-    const stored = [
+    const stored = vm([
       { id: "1", role: "user", parts: [{ type: "text", text: "hello" }] },
-    ] as FormSurfUIMessage[];
+    ] as FormSurfUIMessage[]);
 
     // Different ID, no match
     const incoming = {
@@ -116,7 +121,7 @@ describe("mergeToolOutputs", () => {
 
     const result = mergeToolOutputs(stored, incoming);
 
-    expect(result.messages).toHaveLength(2);
+    expect(result.messages.messages).toHaveLength(2);
     expect(result.mergedMessage).toBeNull();
   });
 });

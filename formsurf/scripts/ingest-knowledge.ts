@@ -17,12 +17,13 @@
 
 import "./setup-env";
 import { NodeRuntime } from "@effect/platform-node";
-import { Console, Effect } from "effect";
+import { Console, Effect, Layer } from "effect";
 
 import {
   ChromaConnectionError,
   IngestionError,
 } from "../src/lib/effect/errors";
+import { AIProviderConfigLayer } from "../src/lib/effect/services/AIProviderConfig";
 import { FormKnowledgeService } from "../src/lib/effect/services/FormKnowledgeService";
 
 // =============================================================================
@@ -55,4 +56,8 @@ const main = Effect.gen(function* () {
 // Entry Point
 // =============================================================================
 
-main.pipe(Effect.provide(FormKnowledgeService.Default), NodeRuntime.runMain);
+const IngestLayer = FormKnowledgeService.Default.pipe(
+  Layer.provide(AIProviderConfigLayer),
+);
+
+main.pipe(Effect.provide(IngestLayer), NodeRuntime.runMain);

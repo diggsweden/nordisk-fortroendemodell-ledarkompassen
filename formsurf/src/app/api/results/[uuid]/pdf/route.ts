@@ -7,8 +7,9 @@
  */
 
 import { Readable } from "node:stream";
+import { trace } from "@opentelemetry/api";
 import { renderToStream } from "@react-pdf/renderer";
-import { Effect } from "effect";
+import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
@@ -16,11 +17,7 @@ import { AnalysisReportPDF } from "@/forms/ai-risk-assessment/report-pdf";
 import type { AnalysisReport } from "@/forms/ai-risk-assessment/report-schema";
 import { locales } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
-import {
-  type NotFoundError,
-  SchemaError,
-  type StorageError,
-} from "@/lib/effect/errors";
+import { SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 
@@ -94,34 +91,16 @@ function requestHandler(uuid: string, locale: string) {
       },
     });
   }).pipe(
-    Effect.withSpan("pdf.request", {
-      attributes: { method: "GET", path: "/api/results/pdf" },
-    }),
-    Effect.annotateLogs({ endpoint: "/api/results/pdf" }),
     Effect.catchTags({
-      SchemaError: (e: SchemaError) =>
-        Effect.logWarning("Schema validation error", {
-          schema: e.schema,
-          issues: e.issues,
-        }).pipe(
-          Effect.as(Response.json({ error: "Bad request" }, { status: 400 })),
+      SchemaError: () =>
+        Effect.succeed(
+          Response.json({ error: "Bad request" }, { status: 400 }),
         ),
-      NotFoundError: (e: NotFoundError) =>
-        Effect.logWarning("Report not found", {
-          resource: e.resource,
-          id: e.id,
-        }).pipe(
-          Effect.as(Response.json({ error: "Not found" }, { status: 404 })),
-        ),
-      StorageError: (e: StorageError) =>
-        Effect.logError("Storage error", {
-          operation: e.operation,
-          key: e.key,
-          message: e.message,
-        }).pipe(
-          Effect.as(
-            Response.json({ error: "Service unavailable" }, { status: 503 }),
-          ),
+      NotFoundError: () =>
+        Effect.succeed(Response.json({ error: "Not found" }, { status: 404 })),
+      StorageError: () =>
+        Effect.succeed(
+          Response.json({ error: "Service unavailable" }, { status: 503 }),
         ),
     }),
     Effect.catchAllDefect((defect) =>
@@ -147,5 +126,20 @@ export async function GET(
   const { uuid } = await params;
   const locale = request.nextUrl.searchParams.get("locale") ?? "sv";
 
-  return appRuntime.runPromise(requestHandler(uuid, locale));
+  const handler = requestHandler(uuid, locale);
+
+  const spanContext = trace.getActiveSpan()?.spanContext();
+  const program = spanContext
+    ? handler.pipe(
+        Effect.withParentSpan(
+          Tracer.externalSpan({
+            spanId: spanContext.spanId,
+            traceId: spanContext.traceId,
+            sampled: (spanContext.traceFlags & 1) !== 0,
+          }),
+        ),
+      )
+    : handler;
+
+  return appRuntime.runPromise(program);
 }

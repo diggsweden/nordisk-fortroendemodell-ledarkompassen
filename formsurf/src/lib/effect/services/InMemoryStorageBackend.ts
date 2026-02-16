@@ -4,6 +4,8 @@
  * Provides a StorageBackend implementation using an in-memory Map.
  * Useful for development and testing when Valkey is not available.
  *
+ * INTERNAL MODULE - Used by StorageBackend for backend selection.
+ *
  * Features:
  * - TTL support with automatic cleanup on access
  * - No external dependencies
@@ -11,9 +13,9 @@
  */
 import "server-only";
 
-import { Effect, Layer } from "effect";
+import { Effect } from "effect";
 
-import { type SetOptions, StorageBackend } from "./StorageBackend";
+import type { SetOptions, StorageBackendService } from "./StorageBackend";
 
 // =============================================================================
 // In-Memory Storage
@@ -51,71 +53,75 @@ function isExpired(entry: StoredEntry): boolean {
 }
 
 // =============================================================================
-// In-Memory Storage Backend Layer
+// In-Memory Storage Backend Service
 // =============================================================================
 
 /**
- * Create the in-memory StorageBackend service.
- */
-const makeService = () => ({
-  get: (key: string) =>
-    Effect.sync(() => {
-      console.log("[InMemoryStorage.get] Key:", key);
-      console.log("[InMemoryStorage.get] Store size:", store.size);
-      console.log("[InMemoryStorage.get] Store keys:", [...store.keys()]);
-
-      // Lazy cleanup on read
-      cleanupExpired();
-
-      const entry = store.get(key);
-      if (!entry || isExpired(entry)) {
-        console.log("[InMemoryStorage.get] Entry not found or expired");
-        store.delete(key);
-        return null;
-      }
-      console.log(
-        "[InMemoryStorage.get] Found entry, size:",
-        entry.value.length,
-      );
-      return entry.value;
-    }),
-
-  set: (key: string, value: string, options?: SetOptions) =>
-    Effect.sync(() => {
-      console.log("[InMemoryStorage.set] Key:", key);
-      console.log("[InMemoryStorage.set] Value size:", value.length);
-
-      const expiresAt = options?.ttlSeconds
-        ? Date.now() + options.ttlSeconds * 1000
-        : null;
-
-      store.set(key, { value, expiresAt });
-      console.log("[InMemoryStorage.set] Store size after:", store.size);
-    }),
-
-  delete: (key: string) =>
-    Effect.sync(() => {
-      console.log("[InMemoryStorage.delete] Key:", key);
-      store.delete(key);
-    }),
-});
-
-/**
- * In-memory storage backend layer.
+ * In-memory storage backend service.
  *
  * Provides a StorageBackend implementation using an in-memory Map.
  * No configuration required - always succeeds.
  *
  * @example
  * ```typescript
- * // Use in layer composition for development
- * const DevLayer = Layer.mergeAll(
- *   InMemoryStorageBackendLayer,
- *   // ... other layers
- * );
+ * const backend = yield* InMemoryStorageBackend;
  * ```
  */
-export const InMemoryStorageBackendLayer = Layer.succeed(
-  StorageBackend,
-  makeService(),
-);
+export class InMemoryStorageBackend extends Effect.Service<InMemoryStorageBackend>()(
+  "InMemoryStorageBackend",
+  {
+    succeed: {
+      get: (key: string) =>
+        Effect.gen(function* () {
+          yield* Effect.logDebug("InMemoryStorage.get", {
+            key,
+            storeSize: store.size,
+            storeKeys: [...store.keys()],
+          });
+
+          // Lazy cleanup on read
+          cleanupExpired();
+
+          const entry = store.get(key);
+          if (!entry || isExpired(entry)) {
+            yield* Effect.logDebug("InMemoryStorage.get", {
+              key,
+              status: "notFoundOrExpired",
+            });
+            store.delete(key);
+            return null;
+          }
+          yield* Effect.logDebug("InMemoryStorage.get", {
+            key,
+            status: "found",
+            valueSize: entry.value.length,
+          });
+          return entry.value;
+        }),
+
+      set: (key: string, value: string, options?: SetOptions) =>
+        Effect.gen(function* () {
+          yield* Effect.logDebug("InMemoryStorage.set", {
+            key,
+            valueSize: value.length,
+          });
+
+          const expiresAt = options?.ttlSeconds
+            ? Date.now() + options.ttlSeconds * 1000
+            : null;
+
+          store.set(key, { value, expiresAt });
+          yield* Effect.logDebug("InMemoryStorage.set", {
+            key,
+            storeSizeAfter: store.size,
+          });
+        }),
+
+      delete: (key: string) =>
+        Effect.gen(function* () {
+          yield* Effect.logDebug("InMemoryStorage.delete", { key });
+          store.delete(key);
+        }),
+    } satisfies StorageBackendService,
+  },
+) {}

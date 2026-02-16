@@ -223,7 +223,48 @@ LIVEKIT_API_SECRET=...
 upsun variable:create --name OPENAI_API_KEY --value sk-... --sensitive true
 upsun variable:create --name LIVEKIT_API_KEY --value ... --sensitive true
 upsun variable:create --name LIVEKIT_API_SECRET --value ... --sensitive true
+
 ```
+
+---
+
+## Observability Stack
+
+Traces are collected from the Next.js frontend via OpenTelemetry. Logs are embedded as span events within traces (via `Effect.log*` and `@effect/opentelemetry`).
+
+### Architecture
+
+```
+Local Dev:
+  Frontend (Next.js)  →  OTLP HTTP  →  Jaeger (docker-compose, localhost:4318)
+
+Production (Upsun):
+  Frontend (Next.js)  →  Cloud Trace API  →  Google Cloud Trace
+```
+
+### Local Development
+
+Start Jaeger locally:
+
+```bash
+docker compose up jaeger -d
+```
+
+- **Jaeger UI**: http://localhost:16686
+- **OTLP endpoint**: http://localhost:4318 (set in `.env.development`)
+
+### Production (Upsun)
+
+Traces are exported directly to Google Cloud Trace via the `@google-cloud/opentelemetry-cloud-trace-exporter` package. No self-hosted tracing backend is needed on Upsun.
+
+The exporter is activated when `GCP_CLIENT_EMAIL` and `GCP_PRIVATE_KEY` are set (see `instrumentation.node.ts`). Set these as sensitive Upsun variables:
+
+```bash
+upsun variable:create --name env:GCP_CLIENT_EMAIL --value 'sa@project.iam.gserviceaccount.com' --sensitive true --app frontend
+upsun variable:create --name env:GCP_PRIVATE_KEY --value '-----BEGIN PRIVATE KEY-----\n...' --sensitive true --app frontend
+```
+
+View traces in the [Google Cloud Console](https://console.cloud.google.com/traces) under your project.
 
 ---
 

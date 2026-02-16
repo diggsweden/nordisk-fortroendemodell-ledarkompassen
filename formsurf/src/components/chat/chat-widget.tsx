@@ -301,10 +301,10 @@ const ChatInputWithUpload = ({
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-2 text-center text-[14px] text-muted-foreground">
+      <p className="mt-2 text-center text-xs text-muted-foreground">
         {t("aiDisclaimerText")}
       </p>
-      <p className="mt-1 text-center text-[12px] text-muted-foreground/70">
+      <p className="mt-1 text-center text-[12px] leading-4 text-muted-foreground/70">
         {t("aiModelAttribution")}
       </p>
     </>

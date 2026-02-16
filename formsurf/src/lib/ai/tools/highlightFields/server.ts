@@ -7,6 +7,8 @@
 
 import { tool } from "ai";
 
+import type { ToolContext } from "../types";
+
 import { inputSchema, outputSchema } from "./shared";
 
 /**
@@ -34,3 +36,9 @@ export const highlightFieldsTool = tool({
   inputSchema,
   outputSchema,
 });
+
+/**
+ * Factory for the highlightFields tool.
+ * Client-executed — context is unused but signature is uniform.
+ */
+export const create = (_ctx: ToolContext) => highlightFieldsTool;

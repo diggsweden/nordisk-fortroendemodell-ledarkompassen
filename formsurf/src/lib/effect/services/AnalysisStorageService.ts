@@ -101,7 +101,12 @@ const makeService = (storage: StorageBackendService) => ({
       });
 
       return uuid;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("analysisStorage.store", {
+        attributes: { formId: input.formId },
+      }),
+    ),
 
   /**
    * Retrieve an analysis result by UUID.
@@ -124,7 +129,12 @@ const makeService = (storage: StorageBackendService) => ({
       }
 
       return JSON.parse(result) as StoredAnalysis;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("analysisStorage.get", {
+        attributes: { uuid },
+      }),
+    ),
 });
 
 // =============================================================================
