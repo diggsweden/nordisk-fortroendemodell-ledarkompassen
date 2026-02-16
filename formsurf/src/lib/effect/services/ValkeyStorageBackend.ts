@@ -5,6 +5,8 @@
  * The client is initialized at layer construction time, failing fast if
  * configuration is missing or connection fails.
  *
+ * INTERNAL MODULE - Used by StorageBackend for backend selection.
+ *
  * Configuration via environment variables:
  * - VALKEY_HOST: Server host (required)
  * - VALKEY_PORT: Server port (default: 6379)
@@ -14,13 +16,13 @@
 import "server-only";
 
 import { GlideClient, TimeUnit } from "@valkey/valkey-glide";
-import { Config, Effect, Layer } from "effect";
+import { Config, Effect } from "effect";
 
 import { StorageError } from "../errors";
-import { type SetOptions, StorageBackend } from "./StorageBackend";
+import type { SetOptions, StorageBackendService } from "./StorageBackend";
 
 // =============================================================================
-// Valkey Storage Backend Layer
+// Valkey Client Initialization
 // =============================================================================
 
 /**
@@ -64,7 +66,7 @@ const makeValkeyClient = Effect.gen(function* () {
 /**
  * Create the StorageBackend service from a Valkey client.
  */
-const makeService = (client: GlideClient) => ({
+const makeService = (client: GlideClient): StorageBackendService => ({
   get: (key: string) =>
     Effect.tryPromise({
       try: async () => {
@@ -80,7 +82,10 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to get key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.get", { attributes: { key } }),
+    ),
 
   set: (key: string, value: string, options?: SetOptions) =>
     Effect.tryPromise({
@@ -97,7 +102,10 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to set key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.set", { attributes: { key } }),
+    ),
 
   delete: (key: string) =>
     Effect.tryPromise({
@@ -111,26 +119,31 @@ const makeService = (client: GlideClient) => ({
           message: `Failed to delete key: ${key}`,
           cause,
         }),
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("valkey.delete", { attributes: { key } }),
+    ),
 });
 
+// =============================================================================
+// Valkey Storage Backend Service
+// =============================================================================
+
 /**
- * Valkey storage backend layer.
+ * Valkey storage backend service.
  *
  * Initializes the Valkey client at construction time and provides
- * the StorageBackend service. Fails if VALKEY_HOST is not configured
+ * the storage operations. Fails if VALKEY_HOST is not configured
  * or if connection fails.
  *
  * @example
  * ```typescript
- * // Use in layer composition
- * const AppLayer = Layer.mergeAll(
- *   ValkeyStorageBackendLayer,
- *   // ... other layers
- * );
+ * const backend = yield* ValkeyStorageBackend;
  * ```
  */
-export const ValkeyStorageBackendLayer = Layer.effect(
-  StorageBackend,
-  Effect.map(makeValkeyClient, makeService),
-);
+export class ValkeyStorageBackend extends Effect.Service<ValkeyStorageBackend>()(
+  "ValkeyStorageBackend",
+  {
+    effect: Effect.map(makeValkeyClient, makeService),
+  },
+) {}

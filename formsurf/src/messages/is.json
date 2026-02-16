@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Traustlíkanið - Gagnagátt Svíþjóðar",
+    "description": "Gagnagátt Svíþjóðar til að finna, kanna og nýta gögn frá opinberum og einkareknum geirum",
+    "titleTemplate": "Gagnagátt Svíþjóðar"
+  },
   "common": {
     "submit": "Senda",
     "cancel": "Hætta við",
@@ -23,13 +28,7 @@
     "accept": "Samþykkja",
     "acceptAriaLabel": "Samþykkja tillögu",
     "reject": "Hafna",
-    "rejectAriaLabel": "Hafna tillögu",
-    "reviewStarted": "Fer yfir {count, plural, =1 {1 tillögu} other {# tillögur}}. Tab til að fletta.",
-    "reviewComplete": "Allar tillögur yfirfarnar.",
-    "reviewAriaLabel": "Ýttu á Enter til að samþykkja, Escape til að hafna.",
-    "suggestionsReady": "{count, plural, =1 {1 tillaga} other {# tillögur}} tilbúnar til yfirsýnar. Ýttu á Tab til að byrja.",
-    "pendingSummary": "{count, plural, =1 {1 tillaga} other {# tillögur}} til yfirsýnar",
-    "tabToReview": "Ýttu á Tab til að fara yfir breytingar"
+    "rejectAriaLabel": "Hafna tillögu"
   },
   "chat": {
     "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",

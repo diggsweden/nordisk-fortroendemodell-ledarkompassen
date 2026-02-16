@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "prepare": "husky",
-    "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C livekit-service dev\"",
+    "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C formsurf ai-devtools\" \"pnpm -C livekit-service dev\"",
     "dev:formsurf": "pnpm -C formsurf dev",
     "dev:livekit": "pnpm -C livekit-service dev",
     "lint": "pnpm -C formsurf lint && pnpm -C livekit-service lint",

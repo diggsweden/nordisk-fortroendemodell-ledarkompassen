@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Luottamusmalli - Ruotsin tietoportaali",
+    "description": "Ruotsin kansallinen tietoportaali datan löytämiseen, tutkimiseen ja hyödyntämiseen julkiselta ja yksityiseltä sektorilta",
+    "titleTemplate": "Ruotsin tietoportaali"
+  },
   "common": {
     "submit": "Lähetä",
     "cancel": "Peruuta",
@@ -23,13 +28,7 @@
     "accept": "Hyväksy",
     "acceptAriaLabel": "Hyväksy ehdotus",
     "reject": "Hylkää",
-    "rejectAriaLabel": "Hylkää ehdotus",
-    "reviewStarted": "Tarkastellaan {count, plural, =1 {1 ehdotusta} other {# ehdotusta}}. Tab navigoidaksesi.",
-    "reviewComplete": "Kaikki ehdotukset tarkasteltu.",
-    "reviewAriaLabel": "Paina Enter hyväksyäksesi, Escape hylätäksesi.",
-    "suggestionsReady": "{count, plural, =1 {1 ehdotus} other {# ehdotusta}} valmiina tarkistettavaksi. Paina Tab aloittaaksesi.",
-    "pendingSummary": "{count, plural, =1 {1 ehdotus} other {# ehdotusta}} tarkistettavana",
-    "tabToReview": "Paina Tab tarkastaaksesi muutokset"
+    "rejectAriaLabel": "Hylkää ehdotus"
   },
   "chat": {
     "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeesi kanssa.",

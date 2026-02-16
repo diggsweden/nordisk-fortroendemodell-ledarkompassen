@@ -4,6 +4,7 @@
 # - frontend: Next.js application (formsurf/)
 # - chroma: ChromaDB vector database
 # - livekit-agent: Voice AI agent (livekit-service/)
+# Traces are exported to Google Cloud Trace (via GCP_CLIENT_EMAIL / GCP_PRIVATE_KEY).
 #
 # See docs/DEPLOYMENT.md for detailed deployment instructions.
 

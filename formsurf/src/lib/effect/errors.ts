@@ -11,6 +11,13 @@ import { Data } from "effect";
 // Validation Errors
 // =============================================================================
 
+export class InvalidPayloadError extends Data.TaggedError(
+  "InvalidPayloadError",
+)<{
+  readonly message: string;
+  readonly payload: unknown;
+}> {}
+
 export class ValidationError extends Data.TaggedError("ValidationError")<{
   readonly field: string;
   readonly message: string;

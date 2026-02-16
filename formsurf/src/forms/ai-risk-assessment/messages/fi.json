@@ -231,7 +231,8 @@
   "results": {
     "title": "Analyysiraportti",
     "generated": "Luotu:",
-    "expires": "Tämä raportti vanhenee:"
+    "expires": "Tämä raportti vanhenee:",
+    "pdfFilename": "ai-vaatimustenmukaisuusraportti"
   },
   "report": {
     "reportTitle": "Tekoälyn vaatimustenmukaisuuden analyysiraportti",
@@ -314,6 +315,12 @@
       "references": "Lähteet",
       "viewSource": "Näytä lähde",
       "document": "Asiakirja"
+    },
+    "pdf": {
+      "download": "Lataa raportti",
+      "generating": "Luodaan raporttia...",
+      "error": "Raportin luominen epäonnistui",
+      "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Pohjoismaisen luottamusmallin (dataportal.se) kautta toimitettujen tietojen perusteella. Raportti on tarkoitettu ohjeelliseksi eikä korvaa oikeudellista neuvontaa tai virallista tarkastusta."
     }
   }
 }

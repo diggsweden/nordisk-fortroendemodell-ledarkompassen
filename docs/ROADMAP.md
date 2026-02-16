@@ -204,7 +204,7 @@
 - [ ] AI interaction tracing visualization (NFR-OBS-02)
 - [ ] Performance metrics collection (NFR-OBS-03)
 - [ ] Wide events via OTEL attributes and Effect (NFR-OBS-04)
-- [ ] Trace backend setup (Jaeger, Tempo, or cloud provider)
+- [x] Trace backend setup (Jaeger all-in-one)
 
 ---
 

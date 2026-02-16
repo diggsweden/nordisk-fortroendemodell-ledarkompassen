@@ -231,7 +231,8 @@
   "results": {
     "title": "Analysrapport",
     "generated": "Genererad:",
-    "expires": "Denna rapport förfaller:"
+    "expires": "Denna rapport förfaller:",
+    "pdfFilename": "ai-efterlevnadsrapport"
   },
   "report": {
     "reportTitle": "AI-efterlevnadsanalysrapport",
@@ -314,6 +315,12 @@
       "references": "Referenser",
       "viewSource": "Visa källa",
       "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Ladda ner rapport",
+      "generating": "Genererar rapport...",
+      "error": "Kunde inte generera rapport",
+      "disclaimer": "Denna rapport har genererats automatiskt med hjälp av AI-analys baserad på uppgifter som lämnats via Nordisk förtroendemodell (dataportal.se). Rapporten är avsedd som vägledning och ersätter inte juridisk rådgivning eller formell revision."
     }
   }
 }

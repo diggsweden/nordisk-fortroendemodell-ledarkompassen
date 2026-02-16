@@ -164,14 +164,6 @@ const makeService = () => ({
       // Build public URL
       const url = `${UPLOADS_URL_PREFIX}/${conversationId}/${filename}`;
 
-      console.log("[FileStorageService.save] File saved:", {
-        conversationId,
-        fileId,
-        filename: file.name,
-        size: file.size,
-        url,
-      });
-
       return {
         fileId,
         url,
@@ -179,7 +171,12 @@ const makeService = () => ({
         mediaType: verifiedMimeType,
         size: file.size,
       };
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("fileStorage.save", {
+        attributes: { conversationId, size: file.size },
+      }),
+    ),
 
   /**
    * Read a file from the filesystem.
@@ -221,7 +218,12 @@ const makeService = () => ({
         data: new Uint8Array(data),
         mediaType: getMimeType(ext),
       };
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("fileStorage.read", {
+        attributes: { relativePath },
+      }),
+    ),
 
   /**
    * Get the filesystem path for a file.
@@ -255,10 +257,13 @@ const makeService = () => ({
           }),
       });
 
-      console.log("[FileStorageService.deleteConversation] Deleted:", {
-        conversationId,
-      });
-    }),
+      yield* Effect.logDebug("Deleted", { conversationId });
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("fileStorage.deleteConversation", {
+        attributes: { conversationId },
+      }),
+    ),
 
   /**
    * Check if a URL is for our uploads (not external).

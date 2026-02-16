@@ -40,7 +40,6 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
       editSuggestion={editSuggestion}
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
-      fieldId={config.id}
     >
       <div
         className={cn(

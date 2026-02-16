@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "Tillidsmodellen - Sveriges Dataportal",
+    "description": "Sveriges nationale dataportal til at finde, udforske og anvende data fra den offentlige og private sektor",
+    "titleTemplate": "Sveriges Dataportal"
+  },
   "common": {
     "submit": "Indsend",
     "cancel": "Annuller",
@@ -23,13 +28,7 @@
     "accept": "Accepter",
     "acceptAriaLabel": "Accepter forslag",
     "reject": "Afvis",
-    "rejectAriaLabel": "Afvis forslag",
-    "reviewStarted": "Gennemgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for at navigere.",
-    "reviewComplete": "Alle forslag gennemgået.",
-    "reviewAriaLabel": "Tryk Enter for at acceptere, Escape for at afvise.",
-    "suggestionsReady": "{count, plural, =1 {1 forslag} other {# forslag}} klar til gennemgang. Tryk Tab for at starte.",
-    "pendingSummary": "{count, plural, =1 {1 forslag} other {# forslag}} at gennemgå",
-    "tabToReview": "Tryk Tab for at gennemgå ændringer"
+    "rejectAriaLabel": "Afvis forslag"
   },
   "chat": {
     "blockedMessage": "Beklager, men jeg kan ikke svare på den besked. Prøv at omformulere dit spørgsmål, så hjælper jeg dig gerne med din formular.",

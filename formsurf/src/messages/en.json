@@ -1,4 +1,9 @@
 {
+  "metadata": {
+    "title": "The Trust Model - Sweden's Data Portal",
+    "description": "Sweden's national data portal for finding, exploring, and using data from the public and private sector",
+    "titleTemplate": "Sweden's Data Portal"
+  },
   "common": {
     "submit": "Submit",
     "cancel": "Cancel",
@@ -23,13 +28,7 @@
     "accept": "Accept",
     "acceptAriaLabel": "Accept suggestion",
     "reject": "Reject",
-    "rejectAriaLabel": "Reject suggestion",
-    "reviewStarted": "Reviewing {count, plural, =1 {1 suggestion} other {# suggestions}}. Tab to navigate.",
-    "reviewComplete": "All suggestions reviewed.",
-    "reviewAriaLabel": "Press Enter to accept, Escape to reject.",
-    "suggestionsReady": "{count, plural, =1 {1 suggestion} other {# suggestions}} ready for review. Press Tab to start.",
-    "pendingSummary": "{count, plural, =1 {1 suggestion} other {# suggestions}} to review",
-    "tabToReview": "Press Tab to review changes"
+    "rejectAriaLabel": "Reject suggestion"
   },
   "chat": {
     "blockedMessage": "I'm sorry, but I can't respond to that message. Please try rephrasing your question, and I'll be happy to help you with your form.",

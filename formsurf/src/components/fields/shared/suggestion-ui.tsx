@@ -3,15 +3,14 @@
 /**
  * SuggestionUI - Displays AI edit suggestions with accept/reject buttons.
  *
- * Pure display component with click handlers. All focus management and
- * keyboard navigation is handled by the SuggestionReviewProvider.
+ * Provides accessible controls for users to accept or reject AI-suggested
+ * values for form fields.
  */
 
 import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 import type { EditSuggestion, FieldValue } from "@/hooks/types";
-import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import type {
   ResolvedFieldConfig,
   ResolvedSelectOption,
@@ -71,9 +70,11 @@ function formatValue(
 /**
  * Renders an AI suggestion with accept/reject controls.
  *
- * Pure display component -- no focus or keyboard management.
- * The SuggestionReviewProvider handles all focus, Tab navigation,
- * and Enter/Escape keyboard shortcuts.
+ * Features:
+ * - Displays the suggested value and reasoning
+ * - Accept/reject buttons with keyboard shortcuts (Enter/Escape)
+ * - aria-live for screen reader announcements
+ * - Focus management to accept button
  */
 export function SuggestionUI({
   id,
@@ -84,12 +85,40 @@ export function SuggestionUI({
 }: SuggestionUIProps) {
   const t = useTranslations("suggestion");
   const tCommon = useTranslations("common");
-  const review = useOptionalSuggestionReview();
+  const acceptButtonRef = useRef<HTMLButtonElement>(null);
 
   const optionLabels = useMemo(
     () => ("options" in config ? buildOptionLabelMap(config.options) : null),
     [config],
   );
+
+  // Focus accept button when suggestion appears
+  useEffect(() => {
+    acceptButtonRef.current?.focus();
+  }, []);
+
+  // Handle keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Only handle if this suggestion UI is focused
+      const activeElement = document.activeElement;
+      const container = document.getElementById(id);
+      if (!container?.contains(activeElement)) return;
+
+      if (e.key === "Enter" && onAccept) {
+        e.preventDefault();
+        onAccept();
+      } else if (e.key === "Escape" && onReject) {
+        e.preventDefault();
+        onReject();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [id, onAccept, onReject]);
 
   const suggestedDisplay = formatValue(
     suggestion.suggestedValue,
@@ -98,24 +127,13 @@ export function SuggestionUI({
     optionLabels,
   );
 
-  const hintId = `${id}-hint`;
-  const isReviewing = review?.isReviewActive ?? false;
-
   return (
-    <section
+    <div
       id={id}
-      data-suggestion
-      // tabIndex -1 allows programmatic focus from the review provider
-      // without adding this to the normal tab order
-      tabIndex={-1}
-      aria-describedby={hintId}
+      role="alert"
       aria-live="polite"
-      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"
+      className="rounded-md border border-brown-200 bg-digg-highlight/50 p-3"
     >
-      {/* Keyboard hint read as description when section is focused during review */}
-      <span id={hintId} className="sr-only">
-        {t("reviewAriaLabel")}
-      </span>
       <div className="flex flex-col gap-4">
         <div className="flex items-start gap-2">
           <svg
@@ -145,13 +163,9 @@ export function SuggestionUI({
           </div>
         </div>
 
-        {/* Hide buttons from a11y tree during review mode -- Enter/Escape
-            are handled by the keyboard handler at the section level */}
-        <div
-          className="flex gap-2 flex-wrap"
-          aria-hidden={isReviewing || undefined}
-        >
+        <div className="flex gap-2 flex-wrap">
           <button
+            ref={acceptButtonRef}
             type="button"
             onClick={onAccept}
             className="flex-1 rounded-md bg-digg-green px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-digg-green/90 focus:outline-none focus:ring-2 focus:ring-digg-green focus:ring-offset-2"
@@ -175,6 +189,6 @@ export function SuggestionUI({
           </button>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

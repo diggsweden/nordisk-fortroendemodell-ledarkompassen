@@ -96,20 +96,17 @@ const makeService = (storage: StorageBackendService) => ({
 
       const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
 
-      console.log("[AnalysisStorageService.store] Storing with key:", key);
-      console.log(
-        "[AnalysisStorageService.store] Data size:",
-        JSON.stringify(data).length,
-        "bytes",
-      );
-
       yield* storage.set(key, JSON.stringify(data), {
         ttlSeconds: ANALYSIS_TTL_SECONDS,
       });
 
-      console.log("[AnalysisStorageService.store] Store complete");
       return uuid;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("analysisStorage.store", {
+        attributes: { formId: input.formId },
+      }),
+    ),
 
   /**
    * Retrieve an analysis result by UUID.
@@ -122,27 +119,22 @@ const makeService = (storage: StorageBackendService) => ({
   ): Effect.Effect<StoredAnalysis, NotFoundError | StorageError> =>
     Effect.gen(function* () {
       const key = `${ANALYSIS_KEY_PREFIX}${uuid}`;
-      console.log("[AnalysisStorageService.get] Fetching with key:", key);
-
       const result = yield* storage.get(key);
-      console.log(
-        "[AnalysisStorageService.get] Result:",
-        result ? `${result.length} bytes` : "null",
-      );
 
       if (result === null) {
-        console.log(
-          "[AnalysisStorageService.get] Not found, returning NotFoundError",
-        );
         return yield* new NotFoundError({
           resource: "Analysis",
           id: uuid,
         });
       }
 
-      console.log("[AnalysisStorageService.get] Parsing and returning data");
       return JSON.parse(result) as StoredAnalysis;
-    }),
+    }).pipe(
+      Effect.tapError((error) => Effect.logError(error)),
+      Effect.withSpan("analysisStorage.get", {
+        attributes: { uuid },
+      }),
+    ),
 });
 
 // =============================================================================

@@ -31,10 +31,6 @@ export type FieldHandler = {
   highlight: () => void;
   /** Clear the highlight from this field */
   clearHighlight: () => void;
-  /** Accept the current pending suggestion */
-  confirmSuggestion: () => void;
-  /** Reject the current pending suggestion and restore original value */
-  rejectSuggestion: () => void;
   /** Get the current AI metadata for this field */
   getMetadata: () => FieldMetadata;
 };

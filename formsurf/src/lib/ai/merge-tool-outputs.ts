@@ -1,5 +1,6 @@
 import type { ToolUIPart, UIMessagePart } from "ai";
 import type { FormSurfTools } from "../effect/services/ToolRegistry";
+import { ValidatedMessages } from "../effect/services/types";
 import type { FormSurfDataParts, FormSurfUIMessage } from "./types";
 
 type FormSurfPart = FormSurfUIMessage["parts"][number];
@@ -17,7 +18,7 @@ function isToolInvocationPart(
 }
 
 export type MergeResult = {
-  messages: FormSurfUIMessage[];
+  messages: ValidatedMessages;
   /** If a merge occurred, the updated message that needs to be persisted */
   mergedMessage: FormSurfUIMessage | null;
   /** Index of the merged message in storage (for update operations) */
@@ -25,12 +26,16 @@ export type MergeResult = {
 };
 
 /**
- * Merge an incoming message with stored messages by updating tool parts in place.
+ * Merge an incoming message with validated stored messages by updating tool parts in place.
  *
  * When the client calls `addToolOutput`, it updates the existing tool-call part
  * with `output` and `state`. The client then sends this updated message back.
  * If the server already has the message stored (with just the tool-call, no output),
  * we need to merge rather than append to avoid duplicate tool-call IDs.
+ *
+ * Accepts ValidatedMessages (from storage) and a single incoming message
+ * (already validated by guardrails). Returns ValidatedMessages — merging
+ * two validated sources preserves the validation guarantee.
  *
  * This function:
  * 1. Finds if incoming message ID matches a stored message
@@ -38,13 +43,17 @@ export type MergeResult = {
  * 3. Returns merged messages array and info about what was merged
  */
 export function mergeToolOutputs(
-  storedMessages: FormSurfUIMessage[],
+  stored: ValidatedMessages,
   incomingMessage: FormSurfUIMessage,
 ): MergeResult {
+  const storedMessages = stored.messages;
+
   // Only merge assistant messages with tool parts
   if (incomingMessage.role !== "assistant") {
     return {
-      messages: [...storedMessages, incomingMessage],
+      messages: new ValidatedMessages({
+        messages: [...storedMessages, incomingMessage],
+      }),
       mergedMessage: null,
       mergedIndex: null,
     };
@@ -64,7 +73,9 @@ export function mergeToolOutputs(
   // No tool outputs to merge - just append
   if (toolOutputMap.size === 0) {
     return {
-      messages: [...storedMessages, incomingMessage],
+      messages: new ValidatedMessages({
+        messages: [...storedMessages, incomingMessage],
+      }),
       mergedMessage: null,
       mergedIndex: null,
     };
@@ -107,14 +118,16 @@ export function mergeToolOutputs(
   // No matching tool calls found - just append
   if (mergedMessage === null) {
     return {
-      messages: [...storedMessages, incomingMessage],
+      messages: new ValidatedMessages({
+        messages: [...storedMessages, incomingMessage],
+      }),
       mergedMessage: null,
       mergedIndex: null,
     };
   }
 
   return {
-    messages: result,
+    messages: new ValidatedMessages({ messages: result }),
     mergedMessage,
     mergedIndex,
   };

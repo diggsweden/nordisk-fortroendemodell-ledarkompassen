@@ -51,6 +51,20 @@ type ChatProviderProps = {
 // Server stores full history, client only needs to send new messages
 const chatTransport = new DefaultChatTransport({
   api: "/api/chat",
+  // Workaround for https://github.com/vercel/ai/issues/9256
+  fetch: async (url, init) => {
+    if (!init) return fetch(url);
+    if (init.headers instanceof Headers) {
+      init.headers.delete("user-agent");
+    } else if (Array.isArray(init.headers)) {
+      init.headers = init.headers.filter(
+        ([key]) => key.toLowerCase() !== "user-agent",
+      );
+    } else if (init.headers) {
+      delete init.headers["user-agent"];
+    }
+    return fetch(url, init);
+  },
   prepareSendMessagesRequest: ({ id, messages, body, ...rest }) => {
     const lastMessage = messages[messages.length - 1];
     // Transform to server's expected format: id + single message, preserve other fields

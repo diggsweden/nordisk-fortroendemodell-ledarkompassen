@@ -5,33 +5,29 @@
  * dependency injection. Separate from ToolRegistry (used for chat) to allow different
  * tool sets for analysis vs chat interactions.
  *
+ * The layer is effectful: it captures the fiber runtime at construction time
+ * and passes it to tool factories via a ToolContext.
+ *
  * INTERNAL MODULE - Not exported from services/index.ts
  */
 
 import type { ToolSet } from "ai";
-import { Context, Layer } from "effect";
+import { Context, Effect, Layer } from "effect";
 
-import { searchKnowledgeTool } from "@/lib/ai/tools/searchKnowledge/server";
+import * as searchKnowledge from "@/lib/ai/tools/searchKnowledge/server";
+import type { ToolContext } from "@/lib/ai/tools/types";
+
+import type { FormKnowledgeService } from "./FormKnowledgeService";
 
 // =============================================================================
-// Analysis Tool Registry
+// Analysis Tool Registry Types
 // =============================================================================
 
 /**
- * All available AI tools for analysis generation.
- *
- * This registry is provided to AIService.generateObject via the AnalysisToolRegistry layer.
- * Forms can enable/disable specific tools via analysisConfiguration.tools.
- */
-export const analysisTools = {
-  searchKnowledge: searchKnowledgeTool,
-} satisfies ToolSet;
-
-/**
- * Tool name type derived from the analysis registry.
+ * Tool name type for the analysis registry.
  * Used for type-safe tool configuration in AnalysisConfiguration.
  */
-export type AnalysisToolName = keyof typeof analysisTools;
+export type AnalysisToolName = "searchKnowledge";
 
 // =============================================================================
 // Analysis Tool Registry Service Interface
@@ -44,7 +40,7 @@ export interface AnalysisToolRegistryService {
   /**
    * All available tools for analysis generation.
    */
-  readonly tools: typeof analysisTools;
+  readonly tools: ToolSet;
 }
 
 // =============================================================================
@@ -68,22 +64,27 @@ export class AnalysisToolRegistry extends Context.Tag("AnalysisToolRegistry")<
 // =============================================================================
 
 /**
- * Layer that provides the analysis tool registry.
+ * Effectful layer that provides the analysis tool registry.
+ *
+ * Captures the fiber runtime (with FormKnowledgeService) and passes it
+ * to the searchKnowledge factory via a ToolContext.
  *
  * Currently includes:
  * - searchKnowledge: Query knowledge base (RAG) for citations
  *
- * @example Usage in layer composition
- * ```typescript
- * const AppLayer = Layer.mergeAll(
- *   FormService.Default,
- *   AIService.Default.pipe(
- *     Layer.provide(OpenAiProviderLayer),
- *     Layer.provide(AnalysisToolRegistryLayer)
- *   )
- * );
- * ```
+ * Requires FormKnowledgeService in the environment.
  */
-export const AnalysisToolRegistryLayer = Layer.succeed(AnalysisToolRegistry, {
-  tools: analysisTools,
-});
+export const AnalysisToolRegistryLayer = Layer.effect(
+  AnalysisToolRegistry,
+  Effect.gen(function* () {
+    const runtime = yield* Effect.runtime<FormKnowledgeService>();
+
+    const ctx: ToolContext = { runtime };
+
+    const tools = {
+      searchKnowledge: searchKnowledge.create(ctx),
+    } satisfies ToolSet;
+
+    return { tools };
+  }),
+);
