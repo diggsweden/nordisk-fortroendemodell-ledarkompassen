@@ -9,6 +9,8 @@ function createMockHandler(overrides?: Partial<FieldHandler>): FieldHandler {
     suggestEdit: vi.fn(),
     highlight: vi.fn(),
     clearHighlight: vi.fn(),
+    confirmSuggestion: vi.fn(),
+    rejectSuggestion: vi.fn(),
     getMetadata: vi.fn(() => ({
       isHighlighted: false,
       editSuggestion: null,
