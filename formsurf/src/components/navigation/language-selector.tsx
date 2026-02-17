@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import {
   Select,
@@ -11,16 +11,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getFormIdBySlug, getFormSlug } from "@/forms/slugs";
-import { routing, usePathname, useRouter } from "@/i18n/routing";
+import { locales, usePathname, useRouter } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /**
  * Client component for switching between available locales.
  * Uses the existing shadcn Select component with next-intl routing.
  */
-export function LanguageSelector() {
+export function LanguageSelector({ locale }: { locale: string }) {
   const t = useTranslations("localeSwitcher");
-  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
@@ -51,15 +50,19 @@ export function LanguageSelector() {
   }
 
   return (
-    <Select value={locale} onValueChange={onValueChange} disabled={isPending}>
+    <Select
+      defaultValue={locale}
+      onValueChange={onValueChange}
+      disabled={isPending}
+    >
       <SelectTrigger
         className={cn("w-auto", isPending && "opacity-50")}
         aria-label={t("label")}
       >
-        <SelectValue />
+        <SelectValue>{t("locale", { locale: locale })}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {routing.locales.map((cur) => (
+        {locales.map((cur) => (
           <SelectItem key={cur} value={cur}>
             {t("locale", { locale: cur })}
           </SelectItem>

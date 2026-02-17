@@ -57,7 +57,6 @@ import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
-import { SuggestionReviewCTA } from "./suggestion-review-cta";
 import { ThinkingMessage } from "./thinking-message";
 
 /**
@@ -302,10 +301,10 @@ const ChatInputWithUpload = ({
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-2 text-center text-[14px] text-muted-foreground">
+      <p className="mt-2 text-center text-xs text-muted-foreground">
         {t("aiDisclaimerText")}
       </p>
-      <p className="mt-1 text-center text-[12px] text-muted-foreground/70">
+      <p className="mt-1 text-center text-[12px] leading-4 text-muted-foreground/70">
         {t("aiModelAttribution")}
       </p>
     </>
@@ -505,7 +504,6 @@ const ChatWidget = () => {
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
-      <SuggestionReviewCTA />
       <div className="grid shrink-0 gap-4 pt-4">
         {voiceMode ? (
           <div className="w-full px-4 pb-4">

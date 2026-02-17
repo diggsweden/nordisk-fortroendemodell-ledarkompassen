@@ -148,7 +148,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             </Link>
 
             <Suspense fallback={null}>
-              <LanguageSelector />
+              <LanguageSelector locale={locale} />
             </Suspense>
           </header>
           {children}

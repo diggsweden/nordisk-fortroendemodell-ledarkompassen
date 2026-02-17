@@ -10,56 +10,12 @@
  */
 
 import { MessageSquareIcon, XIcon } from "lucide-react";
-import {
-  createContext,
-  type ReactNode,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import ChatWidget from "./chat-widget";
 
 /** Chat drawer width constant for layout calculations */
 export const CHAT_DRAWER_WIDTH = 400;
-
-type ChatDrawerContextValue = {
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-};
-
-const ChatDrawerContext = createContext<ChatDrawerContextValue | null>(null);
-
-/**
- * Hook to access chat drawer state.
- * Must be used within a ChatDrawerProvider.
- */
-export function useChatDrawer(): ChatDrawerContextValue {
-  const context = useContext(ChatDrawerContext);
-  if (!context) {
-    throw new Error("useChatDrawer must be used within a ChatDrawerProvider");
-  }
-  return context;
-}
-
-type ChatDrawerProviderProps = {
-  children: ReactNode;
-};
-
-/**
- * Provider component that manages chat drawer state.
- * Wrap your layout with this to enable responsive form sizing.
- */
-export function ChatDrawerProvider({ children }: ChatDrawerProviderProps) {
-  const [isOpen, setIsOpen] = useState(true);
-
-  return (
-    <ChatDrawerContext.Provider value={{ isOpen, setIsOpen }}>
-      {children}
-    </ChatDrawerContext.Provider>
-  );
-}
 
 type ChatDrawerProps = {
   /** Title displayed in the drawer header */
@@ -83,7 +39,7 @@ export function ChatDrawer({
   description = "AI assistant to help you fill out the form",
   closeLabel = "Close chat",
 }: ChatDrawerProps) {
-  const { isOpen, setIsOpen } = useChatDrawer();
+  const [isOpen, setIsOpen] = useState(true);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 

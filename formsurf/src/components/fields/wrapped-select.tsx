@@ -52,7 +52,6 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
       editSuggestion={editSuggestion}
       onAcceptSuggestion={confirmEditSuggestion}
       onRejectSuggestion={rejectEditSuggestion}
-      fieldId={config.id}
     >
       <Select
         name={config.id}
