@@ -49,7 +49,13 @@ export function getUniqueSources(
 export function getAllSourcesForReferences(
   sources: SourceDocument[],
 ): SourceDocument[] {
-  return [...sources].sort((a, b) => a.index - b.index);
+  const seen = new Map<number, SourceDocument>();
+  for (const source of sources) {
+    if (!seen.has(source.index)) {
+      seen.set(source.index, source);
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.index - b.index);
 }
 
 export function formatSource(source: SourceDocument): {
