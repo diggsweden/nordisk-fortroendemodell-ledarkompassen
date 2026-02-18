@@ -2,9 +2,13 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import heroImage from "./assets/Hero.webp";
 
-type CardKey = "competence" | "ethics" | "transparency";
+type CardKey = "humanNeeds" | "seamlessExperience" | "transparency";
 
-const cardKeys: CardKey[] = ["competence", "ethics", "transparency"];
+const cardKeys: CardKey[] = [
+  "humanNeeds",
+  "seamlessExperience",
+  "transparency",
+];
 
 export async function FeatureCards() {
   const t = await getTranslations("home.cards");

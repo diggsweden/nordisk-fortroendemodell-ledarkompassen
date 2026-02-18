@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
@@ -15,7 +14,7 @@ export function HeroSection() {
   const t = useTranslations("home");
   const locale = useLocale();
   const formSlug =
-    getFormSlug("ai-risk-assessment", locale) ?? "self-assessment";
+    getFormSlug("hcg-self-assessment", locale) ?? "human-centric-governance";
 
   return (
     <>
@@ -56,36 +55,7 @@ export function HeroSection() {
         </div>
         <div className="lg:w-96">
           <p className="text-sm text-muted-foreground">
-            {t("developedBy")}{" "}
-            <Link
-              className="text-muted-foreground underline"
-              href="https://www.digg.se"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("diggName")}
-            </Link>
-            ,{" "}
-            <Link
-              className="text-muted-foreground underline"
-              href="https://www.digdir.no"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("digdirName")}
-            </Link>{" "}
-            och{" "}
-            <Link
-              className="text-muted-foreground underline"
-              href="https://www.dvv.fi"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t("dvvName")}
-            </Link>{" "}
-            <br />
-            <br />
-            {t("fundedBy")}
+            {t("developedBy")}
             <br />
             <br />
             <IntlLink href="/about" className="text-sm underline">

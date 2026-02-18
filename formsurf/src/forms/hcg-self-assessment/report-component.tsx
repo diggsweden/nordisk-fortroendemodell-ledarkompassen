@@ -195,8 +195,8 @@ function SectionFootnotes({
             <div key={i} className="text-sm">
               <div className="flex items-start gap-2">
                 <div className="shrink-0 text-digg-brown-25">
-                  {citation.sources.map((s) => (
-                    <span key={s.index} className="mr-1">
+                  {citation.sources.map((s, idx) => (
+                    <span key={`${s.index}-${idx}`} className="mr-1">
                       [{s.index + 1}]
                     </span>
                   ))}

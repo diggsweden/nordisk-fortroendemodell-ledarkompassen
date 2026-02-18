@@ -18,14 +18,6 @@ export const formSlugs: Record<
   string,
   Partial<Record<SupportedLocale, string>>
 > = {
-  "ai-risk-assessment": {
-    sv: "sjalvskattning",
-    en: "self-assessment",
-    da: "selvvurdering",
-    no: "selvvurdering",
-    is: "sjalfsmat",
-    fi: "itsearviointi",
-  },
   "hcg-self-assessment": {
     en: "human-centric-governance",
     no: "menneskesentrert-styring",

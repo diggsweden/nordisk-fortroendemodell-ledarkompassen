@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "The Trust Model - Sweden's Data Portal",
-    "description": "Sweden's national data portal for finding, exploring, and using data from the public and private sector",
-    "titleTemplate": "Sweden's Data Portal"
+    "title": "Human-Centric Question Compass",
+    "description": "AI-assisted guide to help leaders assess and improve human-centric governance in digital transformation",
+    "titleTemplate": "HCG Question Compass"
   },
   "common": {
     "submit": "Submit",
@@ -108,8 +108,8 @@
       "statusLines": [
         "Analyzing your answers…",
         "Searching the knowledge base for relevant sources…",
-        "Matching your answers to guidance and references…",
-        "Checking risk indicators and transparency requirements…",
+        "Matching your answers to human-centric governance guidance…",
+        "Assessing practice levels across the nine prompts…",
         "Compiling the analysis report…"
       ]
     },
@@ -141,37 +141,33 @@
   },
   "localeSwitcher": {
     "label": "Change language",
-    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Unknown}}"
+    "locale": "{locale, select, en {English} no {Norsk} other {Unknown}}"
   },
   "home": {
     "badge": "BETA",
-    "title": "Nordic Trust Model for AI Systems",
-    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing services with AI ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
+    "title": "The Human-Centric Question Compass",
+    "description": "An AI-assisted guide to help curious leaders working for digital transformation. Get support and see where you, your organisation, or your team can improve human-centric governance. The analysis is for boosting further reflection and dialogue.",
     "howAiAssistantWorks": "How the AI Assistant Works",
     "startSelfAssessment": "Start the Self-Assessment",
-    "developedBy": "The model is developed by",
-    "diggName": "Swedish Digg, the Agency for Digital Government",
-    "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
-    "dvvName": "Finnish DVV, the Digital and Population Data Services Agency",
-    "fundedBy": "* The beta version was developed as part of a project funded by the Nordic Council of Ministers.",
+    "developedBy": "Developed by Nordic DigiGov Lab, funded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
     "cards": {
-      "competence": {
-        "title": "Is there sufficient AI competence?",
-        "description": "Assess the ability to develop, procure, and use AI services, and identify any competence gaps."
+      "humanNeeds": {
+        "title": "Are human needs at the centre?",
+        "description": "Assess whether your services start from people's life situations and concrete needs, rather than organisational structures."
       },
-      "ethics": {
-        "title": "Is AI used ethically and responsibly?",
-        "description": "Consider what is required for ethical and responsible AI and clarify roles and governance."
+      "seamlessExperience": {
+        "title": "Is the experience seamless?",
+        "description": "Evaluate whether people can move through processes without repeating information or being passed between agencies."
       },
       "transparency": {
-        "title": "Is there sufficient transparency about the AI system?",
-        "description": "Ensure sufficient transparency and access to relevant information about the AI system and the responsible organization."
+        "title": "Is there sufficient transparency?",
+        "description": "Ensure people can trust how their data is handled and understand how decisions are made."
       }
     },
     "dialog": {
       "title": "How the AI Assistant Works",
-      "description": "The self-assessment is supported by an AI assistant that explains concepts, provides guidance, and can suggest answers based on an uploaded system description.",
+      "description": "The self-assessment is supported by an AI assistant that explains concepts, provides guidance on human-centric governance, and can suggest answers based on your context.",
       "tabAsk": "Ask Questions",
       "tabHighlight": "Highlight Fields",
       "tabFillIn": "Let AI Fill In",
@@ -180,7 +176,7 @@
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
-        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand complex concepts in the self-assessment."
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the nine human-centric governance prompts."
       },
       "highlight": {
         "title": "Highlight Fields",
@@ -188,11 +184,11 @@
       },
       "fillIn": {
         "title": "Let AI Fill In Fields",
-        "description": "Paste text describing your AI system and let the AI analyze the content to automatically fill in relevant form fields. You can review and adjust the suggestions before accepting them."
+        "description": "Describe your organisation's current practices and let the AI analyze the content to automatically fill in relevant form fields. You can review and adjust the suggestions before accepting them."
       },
       "upload": {
         "title": "Upload File",
-        "description": "Upload a document describing your AI system (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
+        "description": "Upload a document describing your organisation's governance practices (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
       },
       "voice": {
         "title": "Voice Mode",
@@ -200,14 +196,14 @@
       },
       "language": {
         "title": "Change Language",
-        "description": "The self-assessment is available in several Nordic languages. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
+        "description": "The self-assessment is available in English and Norwegian. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
     }
   },
   "aboutPage": {
     "backToHome": "Back to home",
     "metaTitle": "Privacy policy and cookies",
-    "metaDescription": "How FormSurf processes data, uses cookies, and works with third-party services.",
+    "metaDescription": "How the Question Compass processes data, uses cookies, and works with third-party services.",
     "title": "Privacy policy and cookies",
     "intro": "This page explains what information is processed when you use the self-assessment and the AI assistant, which services are involved, and what cookies (if any) are used.",
     "sections": {
@@ -222,7 +218,7 @@
           "acceptableUse": "Use the service lawfully and do not attempt to disrupt, overload, or misuse it.",
           "noSensitiveData": "Do not enter sensitive personal data unless it is necessary for your self-assessment.",
           "aiLimitations": "AI output is guidance only and is not legal advice. You are responsible for how you use the results.",
-          "betaAsIs": "The service is provided “as is”, may change over time, and may be rate-limited for abuse prevention."
+          "betaAsIs": "The service is provided 'as is', may change over time, and may be rate-limited for abuse prevention."
         }
       },
       "dataWeProcess": {
@@ -246,12 +242,12 @@
           "chroma": "Knowledge base: ChromaDB is used for retrieval of relevant documents (RAG).",
           "livekit": "Voice mode: if enabled, LiveKit and ElevenLabs are used for real-time voice sessions.",
           "rateLimitStore": "Abuse prevention: if enabled, Valkey is used to store rate-limiting counters keyed by IP address.",
-          "matomo": "Analytics: Matomo is used to collect usage statistics for form events (configuration may be cookie-based or cookieless)."
+          "matomo": "Analytics: Matomo may be used to collect usage statistics (configuration may be cookie-based or cookieless)."
         }
       },
       "cookies": {
         "title": "Cookies",
-        "body": "FormSurf does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
+        "body": "The Question Compass does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
       },
       "retention": {
         "title": "Retention",
@@ -289,7 +285,7 @@
         "valueLabel": "{value} of 5"
       },
       "registerQuestion": {
-        "label": "Do you think a register for public sector AI systems would be beneficial?",
+        "label": "Do you think this type of self-assessment tool is useful for your organisation?",
         "options": {
           "yes": "Yes",
           "no": "No",
@@ -313,7 +309,7 @@
         }
       },
       "comment": {
-        "label": "Other views on the trust model",
+        "label": "Other views on the Question Compass",
         "placeholder": "Write your feedback here...",
         "privacyNote": "Please do not include any personal data in your feedback."
       },

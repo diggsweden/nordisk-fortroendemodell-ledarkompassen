@@ -92,10 +92,12 @@ export type StreamTextParams = {
 /**
  * Parameters for generating structured analysis objects.
  *
+ * Uses AI SDK Output.object() for native structured output generation,
+ * combined with tool calling (e.g. searchKnowledge) for RAG.
  * The caller is responsible for guardrails validation before calling generateAnalysisObject.
  */
 export type GenerateAnalysisParams<T> = {
-  /** Zod schema for the output structure */
+  /** Zod schema passed to Output.object() for validated structured output */
   schema: z.ZodType<T>;
   /** The prompt to generate from */
   prompt: string;

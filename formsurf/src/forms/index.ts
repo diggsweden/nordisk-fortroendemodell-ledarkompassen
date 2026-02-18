@@ -6,7 +6,6 @@
  */
 
 import type { SupportedLocale } from "@/i18n/routing";
-import { aiRiskAssessmentForm } from "./ai-risk-assessment";
 import { hcgSelfAssessmentForm } from "./hcg-self-assessment";
 import type { Form } from "./types";
 
@@ -14,7 +13,6 @@ import type { Form } from "./types";
  * Registry of all available forms, keyed by form ID.
  */
 const formRegistry = new Map<string, Form>([
-  [aiRiskAssessmentForm.id, aiRiskAssessmentForm],
   [hcgSelfAssessmentForm.id, hcgSelfAssessmentForm],
 ]);
 
