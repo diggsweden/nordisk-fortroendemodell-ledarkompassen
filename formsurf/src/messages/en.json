@@ -270,6 +270,14 @@
       "ready": "Ready"
     }
   },
+  "loginPage": {
+    "metaTitle": "Login",
+    "title": "Enter password to continue",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter password",
+    "submit": "Continue",
+    "error": "Incorrect password. Please try again."
+  },
   "resultsPage": {
     "feedback": {
       "title": "Give us feedback"

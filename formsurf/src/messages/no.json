@@ -270,6 +270,14 @@
       "ready": "Klar"
     }
   },
+  "loginPage": {
+    "metaTitle": "Logg inn",
+    "title": "Skriv inn passord for å fortsette",
+    "passwordLabel": "Passord",
+    "passwordPlaceholder": "Skriv inn passord",
+    "submit": "Fortsett",
+    "error": "Feil passord. Vennligst prøv igjen."
+  },
   "resultsPage": {
     "feedback": {
       "title": "Gi oss tilbakemelding"

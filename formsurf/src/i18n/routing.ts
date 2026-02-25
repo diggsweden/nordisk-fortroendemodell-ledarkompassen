@@ -41,6 +41,7 @@ export const routing = defineRouting({
       en: "/results/[uuid]",
       no: "/resultater/[uuid]",
     },
+    "/login": "/login",
   },
 });
 
