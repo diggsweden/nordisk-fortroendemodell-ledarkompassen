@@ -13,8 +13,8 @@ import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
-import { AnalysisReportPDF } from "@/forms/ai-risk-assessment/report-pdf";
-import type { AnalysisReport } from "@/forms/ai-risk-assessment/report-schema";
+import { AnalysisReportPDF } from "@/forms/hcg-self-assessment/report-pdf";
+import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
 import { locales } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 import { SchemaError } from "@/lib/effect/errors";
@@ -55,7 +55,7 @@ function requestHandler(uuid: string, locale: string) {
 
     // Report is validated before writing to Valkey; the results page
     // renders it first, so corruption would surface there before download.
-    const report = result.report as AnalysisReport;
+    const report = result.report as HCGAnalysisReport;
 
     // Load translations
     const translator = yield* Effect.promise(() =>

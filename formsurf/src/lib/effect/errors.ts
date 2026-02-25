@@ -63,6 +63,14 @@ export class MistralModerationError extends Data.TaggedError(
 }> {}
 
 // =============================================================================
+// Auth Errors
+// =============================================================================
+
+export class AuthError extends Data.TaggedError("AuthError")<{
+  readonly message: string;
+}> {}
+
+// =============================================================================
 // Resource Errors
 // =============================================================================
 
@@ -172,6 +180,7 @@ export type AppError =
   | RateLimitError
   | GuardrailError
   | MistralModerationError
+  | AuthError
   | NotFoundError
   | ConfigurationError
   | FormSubmissionError
