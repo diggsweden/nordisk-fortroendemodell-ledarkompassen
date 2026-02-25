@@ -184,10 +184,8 @@ export default async function proxy(request: NextRequest) {
   }
 
   const isApiRoute = pathname.startsWith("/api/");
-  const isServerAction =
-    request.method === "POST" && request.headers.has("next-action");
 
-  if (isApiRoute || isServerAction) {
+  if (isApiRoute) {
     return handleApiRequest(request);
   }
 
