@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -10,20 +9,10 @@ import {
 } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
+import NextLink from "next/link";
 import { Suspense } from "react";
 import { LanguageSelector } from "@/components/navigation/language-selector";
-import { Link } from "@/i18n/routing";
 import Logo from "./logo";
-
-/**
- * Cached messages fetch - never revalidates.
- * Locale becomes part of cache key automatically.
- */
-async function getCachedMessages(locale: string) {
-  "use cache";
-  cacheLife("max");
-  return getMessages({ locale });
-}
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -93,7 +82,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
 
-  const messages = await getCachedMessages(locale);
+  const messages = await getMessages({ locale });
 
   return (
     <html lang={locale}>
@@ -102,13 +91,13 @@ export default async function LocaleLayout({ children, params }: Props) {
       >
         <NextIntlClientProvider messages={messages}>
           <header className="flex w-full flex-row justify-between items-center gap-md border-b-4 border-b-primary bg-white px-4 py-5 md:px-10">
-            <Link
+            <NextLink
               href="/"
               aria-label="HCG Question Compass — home"
               className="forced-colors-visible"
             >
               <Logo width={280} height={40} />
-            </Link>
+            </NextLink>
 
             <Suspense fallback={null}>
               <LanguageSelector locale={locale} />
