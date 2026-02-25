@@ -6,6 +6,7 @@
  */
 import "server-only";
 
+import { timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 
@@ -22,7 +23,16 @@ function getAuthSecret(): Uint8Array {
 export function verifyPassword(input: string): boolean {
   const expected = process.env.AUTH_PASSWORD;
   if (!expected) throw new Error("AUTH_PASSWORD is not set");
-  return input === expected;
+
+  const inputBuf = Buffer.from(input);
+  const expectedBuf = Buffer.from(expected);
+
+  if (inputBuf.length !== expectedBuf.length) {
+    timingSafeEqual(expectedBuf, expectedBuf);
+    return false;
+  }
+
+  return timingSafeEqual(inputBuf, expectedBuf);
 }
 
 export async function createAuthToken(): Promise<string> {
