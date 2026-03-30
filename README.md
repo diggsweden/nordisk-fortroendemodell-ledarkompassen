@@ -1,110 +1,112 @@
-# AI-Core: Agentic Coding Example Project
+# HCG Question Compass
 
-An example repository demonstrating best practices for AI-assisted development using **Cursor**, **Claude Code**, and **OpenCode**.
+An AI-assisted self-assessment tool for leaders working on human-centric digital transformation, developed as part of the [Nordic DigiGov Lab](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance) initiative.
 
-## Purpose
+## About
 
-This project serves as a reference implementation for setting up effective agentic AI development workflows. It showcases:
+The **Human Centric Question Compass** (HCG Spørsmålskompass) helps public sector leaders evaluate how well their organisation puts human needs at the centre of digital services. It is built on the [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance) framework developed within the Nordic DigiGov Lab — a collaboration between Nordic government agencies including [DIGG](https://www.digg.se/en) (Sweden) and [Digdir](https://www.digdir.no/digdir/about-us/912) (Norway).
 
-- Modular rule files for consistent AI behavior
-- Cross-tool configuration that maintains a single source of truth
-- Patterns for task decomposition, context management, and error recovery
+The assessment covers **9 governance dimensions** with **22 scored questions** derived from the Nordic Council's recommendations on human-centric digitalisation and the [OECD Recommendations on Human-Centred Administrative Services](https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0503).
 
-## Structure
+### The 9 HCG Dimensions
 
-```
-.
-├── CLAUDE.md                    # Source of truth for all conventions
-├── .cursor/                     # Cursor IDE configuration
-│   ├── README.md                # Cursor-specific documentation
-│   ├── hooks.json               # Automated verification hooks
-│   ├── commands/                # Source of truth for commands
-│   │   ├── fix-issue.md
-│   │   ├── tdd.md
-│   │   ├── plan.md
-│   │   ├── review-pr.md
-│   │   └── refactor.md
-│   ├── plans/                   # Saved implementation plans
-│   └── rules/                   # Context rules (.mdc files)
-│       └── ...                  # 9 rule files (00-90)
-├── .claude/                     # Claude Code configuration
-│   ├── settings.json            # Project settings
-│   ├── commands/                # Synced from .cursor/commands/
-│   └── skills/                  # Detailed implementation patterns
-│       ├── deployment/
-│       ├── effect-patterns/
-│       ├── vercel-react-best-practices/
-│       └── web-design-guidelines/
-├── .opencode/                   # OpenCode configuration
-│   └── README.md
-├── opencode.json                # OpenCode project config with agents
-├── .planning/                   # Project planning
-│   ├── ROADMAP.md
-│   ├── STATE.md
-│   └── todos/
-├── scripts/
-│   └── sync-agent-config.ts     # Sync commands between tools
-└── docs/                        # Project documentation
-    ├── PRD.md                   # Product requirements
-    ├── ARCHITECTURE.md          # Technical architecture
-    ├── STACK.md                 # Tech stack details
-    ├── API.md                   # API design
-    ├── CONVENTIONS.md           # Code style guide
-    ├── ACCESSIBILITY.md         # A11y requirements
-    ├── DEPLOYMENT.md            # Deployment guide
-    ├── PRODUCTION.md            # Production hardening
-    ├── LICENSE-EXCEPTIONS.md    # License policy
-    └── AI-RULES-MAPPING.md      # Rule traceability
-```
+1. Put human needs and everyday life at the centre
+2. Communicate clearly
+3. Give people a seamless experience
+4. Ask once and re-use
+5. Be efficient and predictable
+6. Ensure inclusiveness — leave no one behind
+7. Be ready to transform — for future needs
+8. Think ahead and work proactively
+9. Safeguard privacy and transparency
 
-## Key Concepts
+## How It Works
 
-### Single Source of Truth
-`CLAUDE.md` defines all project conventions. All tool configurations reference and trace back to this document.
+1. **Context** — The leader describes their project, target audience, and role
+2. **Self-assessment** — 22 questions across the 9 HCG dimensions (Likert scales, extent scales, yes/no)
+3. **AI guidance** — A conversational AI assistant helps interpret questions and offers contextual support, powered by a knowledge base of HCG framework documents
+4. **Analysis report** — AI-generated structured analysis with practice levels, strengths, gaps, risk dimensions, and actionable recommendations
+5. **PDF export** — Downloadable report for sharing and follow-up discussion
 
-### Agentic Patterns
-The `50-agentic-patterns.mdc` rule defines:
-- **Task decomposition**: Break complex tasks into atomic, verifiable steps
-- **Tool selection**: Decision matrix for choosing the right tool
-- **Verification checkpoints**: Run checks after each logical change
+The outcome is a starting point for further reflection, dialogue, and improvement — not a final verdict.
 
-### Context Management
-The `60-context-management.mdc` rule covers:
-- Token budget estimation
-- Priority-based context loading
-- RAG query optimization
+## Languages
 
-### Skills
-Detailed implementation patterns in `.claude/skills/`:
+- English
+- Norwegian (Bokmål)
 
-| Skill | Purpose |
-|-------|---------|
-| `deployment` | Caching, Upsun, infrastructure |
-| `effect-patterns` | Effect library error handling |
-| `vercel-react-best-practices` | React/Next.js performance |
-| `web-design-guidelines` | UI compliance |
+## Tech Stack
 
-### Specialized Agents (OpenCode)
-Four domain-specific agents:
-- `architect` - System design
-- `security-reviewer` - Security audit
-- `a11y-auditor` - Accessibility compliance
-- `form-designer` - Zod schema design
+Built with [formsurf](formsurf/), an AI-assisted forms framework:
+
+| Category | Technology |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind 4, shadcn/ui |
+| AI | Vercel AI SDK v6, Mistral, ChromaDB (RAG), LiveKit (voice) |
+| Forms | Zod v4 + React Hook Form |
+| PDF | @react-pdf/renderer |
+| i18n | next-intl |
+| Error Handling | Effect |
+| Testing | Vitest, Playwright |
 
 ## Getting Started
 
-1. **For Cursor**: Rules auto-load from `.cursor/rules/`
-2. **For Claude Code**: Use `/project:` commands (e.g., `/project:review-pr`)
-3. **For OpenCode**: Agents and workflows defined in `opencode.json`
+### Prerequisites
+
+- Node.js 22+
+- [pnpm](https://pnpm.io/)
+- Docker (for ChromaDB)
+
+### Development
+
+```bash
+pnpm install
+
+# Start ChromaDB for the knowledge base
+pnpm --filter formsurf chroma:up
+
+# Ingest HCG knowledge documents
+pnpm --filter formsurf ingest
+
+# Start the dev server
+pnpm dev
+```
+
+### Environment Variables
+
+Copy `.env.example` to `.env.local` and configure the required API keys (LLM provider, LiveKit, etc.).
+
+## Project Structure
+
+```
+formsurf/                        # Next.js application
+  src/
+    forms/
+      hcg-self-assessment/       # HCG form definition
+        schema.ts                # Zod schema (22 questions + 3 context fields)
+        form.ts                  # AI configuration and system prompts
+        report-schema.ts         # Analysis report schema
+        report-component.tsx     # Report UI
+        report-pdf.tsx           # PDF report template
+        knowledge/               # RAG knowledge base documents
+        messages/                # Form-specific translations (en, no)
+    app/
+      api/chat/                  # AI chat endpoint
+      api/results/               # Analysis and PDF generation
+      [locale]/                  # i18n routes (en, no)
+    components/                  # UI components
+    messages/                    # Global translations
+docs/                            # Architecture and requirements documentation
+```
 
 ## Documentation
 
 | Document | Description |
 |----------|-------------|
-| [CLAUDE.md](CLAUDE.md) | Project conventions (source of truth) |
-| [.cursor/README.md](.cursor/README.md) | Cursor configuration guide |
-| [.opencode/README.md](.opencode/README.md) | OpenCode agent documentation |
-| [docs/AI-RULES-MAPPING.md](docs/AI-RULES-MAPPING.md) | Rule-to-source traceability |
+| [docs/PRD.md](docs/PRD.md) | Product requirements |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technical architecture |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | Accessibility requirements (WCAG 2.1 AA) |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment guide |
 
 ## License
 
