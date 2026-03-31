@@ -4,16 +4,15 @@
     "description": "Egenvurdering for menneskesentrert digital styring"
   },
   "sections": {
-    "context": "Om prosjektet ditt",
+    "context": "Om initiativet ditt",
     "prompt-1": "Sett menneskelige behov og hverdagsliv i sentrum",
     "prompt-2": "Kommuniser tydelig",
     "prompt-3": "Gi mennesker en sømløs opplevelse",
     "prompt-4": "Spør én gang og gjenbruk",
     "prompt-5": "Vær effektiv og forutsigbar",
     "prompt-6": "Sikre inkludering — ingen skal utelates",
-    "prompt-7": "Vær klar for transformasjon — for fremtidige behov",
-    "prompt-8": "Tenk fremover og arbeid proaktivt",
-    "prompt-9": "Ivareta personvern og åpenhet"
+    "prompt-7": "Tenk fremover og arbeid proaktivt",
+    "prompt-8": "Ivareta personvern og åpenhet"
   },
   "common": {
     "likert": {
@@ -41,8 +40,8 @@
   },
   "fields": {
     "project-description": {
-      "label": "Hva handler prosjektet ditt om?",
-      "description": "Beskriv den digitale tjenesten, prosjektet eller initiativet du vurderer.",
+      "label": "Hva handler initiativet ditt om?",
+      "description": "Beskriv den digitale tjenesten eller initiativet du vurderer.",
       "placeholder": "f.eks. En innbyggerportal for tilgang til offentlige tjenester på tvers av etater..."
     },
     "target-audience": {
@@ -53,7 +52,7 @@
     "role-in-organization": {
       "label": "Hva er din rolle i organisasjonen?",
       "description": "Beskriv din stilling og hvor du befinner deg i organisasjonen.",
-      "placeholder": "f.eks. Leder for digitale tjenester, prosjektleder for innbyggerportal, CTO..."
+      "placeholder": "f.eks. Leder for digitale tjenester, programleder for innbyggerportalen, CTO..."
     },
     "q1-budget-for-involvement": {
       "label": "Vi har avsatt et konsistent budsjett og tid spesifisert for brukermedvirkning, testing og forbedringer.",
@@ -80,8 +79,8 @@
       "description": "Vurder om data flyter smidig gjennom hele reisen, eller om brukere må legge inn informasjon på nytt ved hvert kontaktpunkt."
     },
     "q7-consistent-experience": {
-      "label": "Vi måler systematisk om brukerne har en konsistent opplevelse på tvers av team og etater.",
-      "description": "Vurder om du bruker klare mål og indikatorer for å spore konsistensen og kvaliteten på brukerreisen over tid."
+      "label": "Vi er oppmerksomme på om brukeropplevelsene er konsistente på tvers av team og etater, og behandler dette som en viktig kvalitetsmarkør.",
+      "description": "Vurder hvilke former for bevis og innsikt du bruker for å vurdere konsistensen og kvaliteten på brukerreisen over tid."
     },
     "q8-data-reuse-extent": {
       "label": "I hvilken grad gjenbruker organisasjonen din eksisterende data (lovlig og med samtykke) for å forhåndsutfylle informasjon eller proaktivt levere tjenester?",
@@ -170,7 +169,7 @@
       "totalScore": "Total poengsum",
       "overallLevel": "Overordnet praksisnivå",
       "keyStrengths": "Viktige styrker",
-      "keyGaps": "Viktige gap som krever oppmerksomhet"
+      "keyGaps": "Viktige usikkerheter"
     },
     "practiceLevelLabels": {
       "early": "Tidlig",

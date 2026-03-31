@@ -62,7 +62,7 @@ export const recommendationSchema = z.object({
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
 // =============================================================================
-// Per-Area Assessment Schema (9 HCG areas)
+// Per-Area Assessment Schema (8 HCG categories)
 // =============================================================================
 
 export const areaAssessmentSchema = z.object({
@@ -71,7 +71,7 @@ export const areaAssessmentSchema = z.object({
     .describe(
       "Name of the HCG area (e.g., 'Put human needs and everyday life at the centre')",
     ),
-  areaNumber: z.number().min(1).max(9).describe("HCG prompt number (1-9)"),
+  areaNumber: z.number().min(1).max(8).describe("HCG category number (1-8)"),
   practiceLevel: practiceLevelSchema.describe(
     "Level of human-centric practice in this area",
   ),
@@ -165,7 +165,7 @@ export const hcgAnalysisReportSchema = z.object({
       .describe("Top 3-5 key strengths identified across all areas"),
     keyGaps: z
       .array(z.string())
-      .describe("Top 3-5 critical gaps requiring attention"),
+      .describe("Top 3-5 key uncertainties to reflect on"),
     citations: citationsSchema
       .optional()
       .describe("Citations supporting the executive summary"),
@@ -174,7 +174,7 @@ export const hcgAnalysisReportSchema = z.object({
   areaAssessments: z
     .array(areaAssessmentSchema)
     .describe(
-      "Detailed assessments for each of the 9 HCG areas, ordered by area number",
+      "Detailed assessments for each of the 8 HCG categories, ordered by area number",
     ),
 
   riskAssessment: z.object({
@@ -202,7 +202,9 @@ export const hcgAnalysisReportSchema = z.object({
 
   metadata: z.object({
     organizationName: z.string().describe("Name of the organisation assessed"),
-    projectName: z.string().describe("Name of the project or service assessed"),
+    projectName: z
+      .string()
+      .describe("Name of the initiative or service assessed"),
     analysisVersion: z
       .string()
       .describe("Version of the analysis framework used"),

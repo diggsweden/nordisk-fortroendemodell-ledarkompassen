@@ -2,7 +2,7 @@
  * HCG Self-Assessment form Zod schema.
  *
  * Schema for the Human Centric Governance self-evaluation questionnaire.
- * Based on 9 HCG prompts with 22 assessment questions plus 3 context questions.
+ * Based on 8 HCG categories with 22 assessment questions plus 3 context questions.
  * Translation keys reference colocated messages files.
  */
 
@@ -21,7 +21,7 @@ export const hcgSelfAssessmentSchema = z.object({
     descriptionKey: "fields.project-description.description",
     placeholderKey: "fields.project-description.placeholder",
     aiHint:
-      "Description of the project or service being assessed for human-centric governance",
+      "Description of the initiative or service being assessed for human-centric governance",
     gridColumn: "full",
     sectionKey: "sections.context",
   }),
@@ -76,6 +76,24 @@ export const hcgSelfAssessmentSchema = z.object({
       descriptionKey: "fields.q2-end-to-end-ownership.description",
       aiHint:
         "Assesses whether there is a clearly defined role responsible for the whole user journey across teams/agencies. Related to HCG Prompt 1.",
+      options: [
+        { value: "1", labelKey: "common.likert.strongly-disagree" },
+        { value: "2", labelKey: "common.likert.disagree" },
+        { value: "3", labelKey: "common.likert.neither" },
+        { value: "4", labelKey: "common.likert.agree" },
+        { value: "5", labelKey: "common.likert.strongly-agree" },
+        { value: "dont-know", labelKey: "common.options.dont-know" },
+      ],
+    }),
+
+  "q17-data-driven-decisions": z
+    .enum(["1", "2", "3", "4", "5", "dont-know"])
+    .register(formRegistry, {
+      inputType: "select",
+      labelKey: "fields.q17-data-driven-decisions.label",
+      descriptionKey: "fields.q17-data-driven-decisions.description",
+      aiHint:
+        "Assesses whether the organisation uses relevant information and insight to make decisions. Related to HCG Prompt 1: Put human needs and everyday life at the centre.",
       options: [
         { value: "1", labelKey: "common.likert.strongly-disagree" },
         { value: "2", labelKey: "common.likert.disagree" },
@@ -175,7 +193,7 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q7-consistent-experience.label",
       descriptionKey: "fields.q7-consistent-experience.description",
       aiHint:
-        "Assesses whether the organisation systematically measures consistency of experience across teams and agencies. Related to HCG Prompt 3.",
+        "Assesses whether the organisation pays attention to consistency of user experience across teams and agencies as an important quality marker, and what evidence and insight inform that assessment. Related to HCG Prompt 3.",
       options: [
         { value: "1", labelKey: "common.likert.strongly-disagree" },
         { value: "2", labelKey: "common.likert.disagree" },
@@ -332,7 +350,7 @@ export const hcgSelfAssessmentSchema = z.object({
     }),
 
   // =============================================================================
-  // Prompt 7: Be ready to transform — for future needs (Questions 16-17)
+  // Prompt 7: Think ahead and work proactively (Questions 16, 19)
   // =============================================================================
 
   "q16-innovation-function": z
@@ -342,56 +360,12 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q16-innovation-function.label",
       descriptionKey: "fields.q16-innovation-function.description",
       aiHint:
-        "Assesses whether the organisation has a dedicated function for experimentation and innovation. Related to HCG Prompt 7: Be ready to transform.",
+        "Assesses whether the organisation has a dedicated function for experimentation and innovation. Related to HCG Prompt 7: Think ahead and work proactively.",
       sectionKey: "sections.prompt-7",
       options: [
         { value: "yes", labelKey: "common.options.yes" },
         { value: "no", labelKey: "common.options.no" },
         { value: "not-relevant", labelKey: "common.options.not-relevant" },
-      ],
-    }),
-
-  "q17-data-driven-decisions": z
-    .enum(["1", "2", "3", "4", "5", "dont-know"])
-    .register(formRegistry, {
-      inputType: "select",
-      labelKey: "fields.q17-data-driven-decisions.label",
-      descriptionKey: "fields.q17-data-driven-decisions.description",
-      aiHint:
-        "Assesses whether the organisation uses relevant information and insight to make decisions. Related to HCG Prompt 7.",
-      options: [
-        { value: "1", labelKey: "common.likert.strongly-disagree" },
-        { value: "2", labelKey: "common.likert.disagree" },
-        { value: "3", labelKey: "common.likert.neither" },
-        { value: "4", labelKey: "common.likert.agree" },
-        { value: "5", labelKey: "common.likert.strongly-agree" },
-        { value: "dont-know", labelKey: "common.options.dont-know" },
-      ],
-    }),
-
-  // =============================================================================
-  // Prompt 8: Think ahead and work proactively (Questions 18-19)
-  // =============================================================================
-
-  "q18-user-opt-out": z
-    .enum(["yes-automatically", "partially-on-request", "no"])
-    .register(formRegistry, {
-      inputType: "radio",
-      labelKey: "fields.q18-user-opt-out.label",
-      descriptionKey: "fields.q18-user-opt-out.description",
-      aiHint:
-        "Assesses whether users can easily opt out, correct data, or change preferences. Related to HCG Prompt 8: Think ahead and work proactively.",
-      sectionKey: "sections.prompt-8",
-      options: [
-        {
-          value: "yes-automatically",
-          labelKey: "common.options.yes-automatically",
-        },
-        {
-          value: "partially-on-request",
-          labelKey: "common.options.partially-on-request",
-        },
-        { value: "no", labelKey: "common.options.no" },
       ],
     }),
 
@@ -402,7 +376,7 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q19-future-scenarios.label",
       descriptionKey: "fields.q19-future-scenarios.description",
       aiHint:
-        "Assesses whether the organisation has defined relevant future needs or scenarios. Related to HCG Prompt 8.",
+        "Assesses whether the organisation has defined relevant future needs or scenarios. Related to HCG Prompt 7: Think ahead and work proactively.",
       options: [
         { value: "yes", labelKey: "common.options.yes" },
         { value: "no", labelKey: "common.options.no" },
@@ -411,7 +385,7 @@ export const hcgSelfAssessmentSchema = z.object({
     }),
 
   // =============================================================================
-  // Prompt 9: Safeguard privacy and transparency (Questions 20-22)
+  // Prompt 8: Safeguard privacy and transparency (Questions 20-22, 18)
   // =============================================================================
 
   "q20-service-explanation": z
@@ -421,8 +395,8 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q20-service-explanation.label",
       descriptionKey: "fields.q20-service-explanation.description",
       aiHint:
-        "Assesses whether end users get information on why they were contacted or delivered a service, in plain language. Related to HCG Prompt 9: Safeguard privacy and transparency.",
-      sectionKey: "sections.prompt-9",
+        "Assesses whether end users get information on why they were contacted or delivered a service, in plain language. Related to HCG Prompt 8: Safeguard privacy and transparency.",
+      sectionKey: "sections.prompt-8",
       options: [
         {
           value: "yes-automatically",
@@ -443,7 +417,7 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q21-readability-practices.label",
       descriptionKey: "fields.q21-readability-practices.description",
       aiHint:
-        "Assesses whether recognized practices are used to ensure readability and understanding (e.g., plain-language guidelines, user testing). Related to HCG Prompt 9.",
+        "Assesses whether recognized practices are used to ensure readability and understanding (e.g., plain-language guidelines, user testing). Related to HCG Prompt 8.",
       options: [
         { value: "yes", labelKey: "common.options.yes" },
         { value: "no", labelKey: "common.options.no" },
@@ -458,11 +432,32 @@ export const hcgSelfAssessmentSchema = z.object({
       labelKey: "fields.q22-privacy-info-available.label",
       descriptionKey: "fields.q22-privacy-info-available.description",
       aiHint:
-        "Assesses whether information about privacy, rights and transparency is available for the end-user. Related to HCG Prompt 9.",
+        "Assesses whether information about privacy, rights and transparency is available for the end-user. Related to HCG Prompt 8.",
       options: [
         { value: "yes", labelKey: "common.options.yes" },
         { value: "no", labelKey: "common.options.no" },
         { value: "not-relevant", labelKey: "common.options.not-relevant" },
+      ],
+    }),
+
+  "q18-user-opt-out": z
+    .enum(["yes-automatically", "partially-on-request", "no"])
+    .register(formRegistry, {
+      inputType: "radio",
+      labelKey: "fields.q18-user-opt-out.label",
+      descriptionKey: "fields.q18-user-opt-out.description",
+      aiHint:
+        "Assesses whether users can easily opt out, correct data, or change preferences. Related to HCG Prompt 8: Safeguard privacy and transparency.",
+      options: [
+        {
+          value: "yes-automatically",
+          labelKey: "common.options.yes-automatically",
+        },
+        {
+          value: "partially-on-request",
+          labelKey: "common.options.partially-on-request",
+        },
+        { value: "no", labelKey: "common.options.no" },
       ],
     }),
 });
