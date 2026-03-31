@@ -8,7 +8,7 @@
  */
 
 import { useTranslations } from "next-intl";
-import React, { type SubmitEventHandler, useCallback } from "react";
+import React, { type SubmitEventHandler, useCallback, useMemo } from "react";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
@@ -55,6 +55,7 @@ const ERROR_CODES = new Set([
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const tCommon = useTranslations("common");
+  const tForms = useTranslations("forms");
 
   // Resolve analysisError code to a translated user-friendly message.
   // Falls back to UNKNOWN_ERROR for any unrecognised code.
@@ -63,6 +64,47 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
         `errors.${ERROR_CODES.has(state.analysisError) ? state.analysisError : "UNKNOWN_ERROR"}`,
       )
     : state.message;
+
+  const numberingMap = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        categoryIndex: number;
+        categoryTotal: number;
+        questionIndex: number;
+        questionTotal: number;
+      }
+    >();
+    const sections: { fields: ResolvedFieldConfig[] }[] = [];
+    let currentGroup: { fields: ResolvedFieldConfig[] } | null = null;
+
+    for (const config of fieldConfigs) {
+      if (config.section) {
+        currentGroup = { fields: [config] };
+        sections.push(currentGroup);
+      } else if (currentGroup) {
+        currentGroup.fields.push(config);
+      }
+    }
+
+    const promptSections = sections.slice(1);
+    const categoryTotal = promptSections.length;
+
+    for (let catIdx = 0; catIdx < promptSections.length; catIdx++) {
+      const section = promptSections[catIdx];
+      const questionTotal = section.fields.length;
+      for (let qIdx = 0; qIdx < section.fields.length; qIdx++) {
+        map.set(section.fields[qIdx].id, {
+          categoryIndex: catIdx + 1,
+          categoryTotal,
+          questionIndex: qIdx + 1,
+          questionTotal,
+        });
+      }
+    }
+
+    return map;
+  }, [fieldConfigs]);
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
@@ -79,19 +121,48 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
-      {fieldConfigs.map((config) => (
-        <React.Fragment key={config.id}>
-          {/* Render section header if field starts a new section */}
-          {config.section && (
-            <h2 className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400">
-              {config.section}
-            </h2>
-          )}
-          <div className={getGridClass(config.gridColumn)}>
-            <FieldRenderer config={config} />
+      {state.errors &&
+        Object.keys(state.errors).length > 0 &&
+        !state.message &&
+        !state.analysisError && (
+          <div
+            role="alert"
+            className="md:col-span-2 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error"
+          >
+            {tCommon("errors.VALIDATION_ERROR")}
           </div>
-        </React.Fragment>
-      ))}
+        )}
+      {fieldConfigs.map((config) => {
+        const numbering = numberingMap.get(config.id);
+        return (
+          <React.Fragment key={config.id}>
+            {config.section && (
+              <h2 className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400">
+                {numbering && (
+                  <span className="text-sm font-normal text-digg-brown-50 block mb-1">
+                    {tForms("numbering.categoryOf", {
+                      index: numbering.categoryIndex,
+                      total: numbering.categoryTotal,
+                    })}
+                  </span>
+                )}
+                {config.section}
+              </h2>
+            )}
+            <div className={getGridClass(config.gridColumn)}>
+              {numbering && (
+                <span className="text-sm text-digg-brown-50">
+                  {tForms("numbering.questionOf", {
+                    index: numbering.questionIndex,
+                    total: numbering.questionTotal,
+                  })}
+                </span>
+              )}
+              <FieldRenderer config={config} />
+            </div>
+          </React.Fragment>
+        );
+      })}
 
       {(state.message || state.analysisError) && (
         <div

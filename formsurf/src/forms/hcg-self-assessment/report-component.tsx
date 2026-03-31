@@ -307,71 +307,73 @@ function AssessmentSummary({
     <section className="mb-10">
       <SectionTitle>{t("sections.assessmentSummary")}</SectionTitle>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="border border-digg-black-10 p-6 text-center">
-          <div
-            className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-          >
-            {data.overallScore}%
+      <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <div
+              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+            >
+              {data.overallScore}%
+            </div>
+            <div className="text-sm text-digg-black-100 mt-2">
+              {t("summary.totalScore")}
+            </div>
+            <Progress
+              value={data.overallScore}
+              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+            />
           </div>
-          <div className="text-sm text-digg-black-100 mt-2">
-            {t("summary.totalScore")}
+
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <Badge
+              variant="outline"
+              className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
+            >
+              {t(`practiceLevelLabels.${data.overallLevel}`)}
+            </Badge>
+            <div className="text-sm text-digg-black-100 mt-3">
+              {t("summary.overallLevel")}
+            </div>
           </div>
-          <Progress
-            value={data.overallScore}
-            className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-          />
         </div>
 
-        <div className="border border-digg-black-10 p-6 text-center">
-          <Badge
-            variant="outline"
-            className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
-          >
-            {t(`practiceLevelLabels.${data.overallLevel}`)}
-          </Badge>
-          <div className="text-sm text-digg-black-100 mt-3">
-            {t("summary.overallLevel")}
-          </div>
-        </div>
-
-        <div className="border border-digg-black-10 p-6">
-          <div className="text-sm text-digg-black-100 mb-2">
+        <div className="border border-digg-black-10 bg-digg-white p-6">
+          <div className="text-sm font-medium text-digg-black-100 mb-2">
             {t("summary.keyStrengths")}
           </div>
           <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyStrengths.slice(0, 3).map((strength) => (
+            {data.keyStrengths.map((strength) => (
               <li key={strength} className="flex items-start gap-2">
                 <span className="text-digg-green-100">&#10003;</span>
-                <span className="line-clamp-1">{strength}</span>
+                <span>{strength}</span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
 
-      {data.keyGaps.length > 0 && (
-        <div className="bg-digg-bg border border-digg-error border-l-4 p-4 mb-6">
-          <div className="text-sm font-medium text-digg-black-100 mb-2">
-            {t("summary.keyGaps")}
+        {data.keyGaps.length > 0 && (
+          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("summary.keyGaps")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.keyGaps.map((gap) => (
+                <li key={gap} className="flex items-start gap-2">
+                  <span>&#9888;</span>
+                  <span>{gap}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyGaps.map((gap) => (
-              <li key={gap} className="flex items-start gap-2">
-                <span>&#9888;</span>
-                <span>{gap}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
 
-      <Paragraph>
-        {data.overallRecommendation}
-        <CitationMarkers citations={data.citations} sources={sources} />
-      </Paragraph>
+        <Paragraph>
+          {data.overallRecommendation}
+          <CitationMarkers citations={data.citations} sources={sources} />
+        </Paragraph>
 
-      <SectionFootnotes citations={data.citations} sources={sources} />
+        <SectionFootnotes citations={data.citations} sources={sources} />
+      </div>
     </section>
   );
 }
@@ -769,8 +771,8 @@ export function HCGSelfAssessmentReport({
         areas={report.areaAssessments}
         sources={sources}
       />
-      <RiskAssessmentSection data={report.riskAssessment} sources={sources} />
       <ImplementationSection data={report.implementationRecommendations} />
+      <RiskAssessmentSection data={report.riskAssessment} sources={sources} />
       <ReferencesSection sources={sources} />
     </article>
   );

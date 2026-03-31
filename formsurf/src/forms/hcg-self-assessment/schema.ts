@@ -52,7 +52,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q1-budget-for-involvement": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q1-budget-for-involvement.label",
       descriptionKey: "fields.q1-budget-for-involvement.description",
       aiHint:
@@ -71,7 +72,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q2-end-to-end-ownership": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q2-end-to-end-ownership.label",
       descriptionKey: "fields.q2-end-to-end-ownership.description",
       aiHint:
@@ -89,7 +91,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q17-data-driven-decisions": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q17-data-driven-decisions.label",
       descriptionKey: "fields.q17-data-driven-decisions.description",
       aiHint:
@@ -111,7 +114,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q3-message-testing": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q3-message-testing.label",
       descriptionKey: "fields.q3-message-testing.description",
       aiHint:
@@ -130,7 +134,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q4-plain-language": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q4-plain-language.label",
       descriptionKey: "fields.q4-plain-language.description",
       aiHint:
@@ -152,7 +157,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q5-journey-owner-mandate": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q5-journey-owner-mandate.label",
       descriptionKey: "fields.q5-journey-owner-mandate.description",
       aiHint:
@@ -171,7 +177,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q6-no-repeat-information": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q6-no-repeat-information.label",
       descriptionKey: "fields.q6-no-repeat-information.description",
       aiHint:
@@ -189,7 +196,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q7-consistent-experience": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q7-consistent-experience.label",
       descriptionKey: "fields.q7-consistent-experience.description",
       aiHint:
@@ -211,7 +219,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q8-data-reuse-extent": z
     .enum(["1", "2", "3", "4", "5"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 1,
       labelKey: "fields.q8-data-reuse-extent.label",
       descriptionKey: "fields.q8-data-reuse-extent.description",
       aiHint:
@@ -262,7 +271,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q11-upfront-transparency": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q11-upfront-transparency.label",
       descriptionKey: "fields.q11-upfront-transparency.description",
       aiHint:
@@ -296,7 +306,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q13-journey-owner-budget": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q13-journey-owner-budget.label",
       descriptionKey: "fields.q13-journey-owner-budget.description",
       aiHint:
@@ -334,7 +345,8 @@ export const hcgSelfAssessmentSchema = z.object({
   "q15-offline-routes": z
     .enum(["1", "2", "3", "4", "5", "dont-know"])
     .register(formRegistry, {
-      inputType: "select",
+      inputType: "radio",
+      optionsColumns: 2,
       labelKey: "fields.q15-offline-routes.label",
       descriptionKey: "fields.q15-offline-routes.description",
       aiHint:

@@ -638,11 +638,11 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
           <AreaAssessmentCard key={area.areaNumber} area={area} t={t} />
         ))}
 
-        <RiskAssessmentSection data={report.riskAssessment} t={t} />
         <ImplementationSection
           data={report.implementationRecommendations}
           t={t}
         />
+        <RiskAssessmentSection data={report.riskAssessment} t={t} />
         <ReferencesSection sources={sources} t={t} />
 
         <Text style={styles.disclaimer}>{t("pdf.disclaimer")}</Text>

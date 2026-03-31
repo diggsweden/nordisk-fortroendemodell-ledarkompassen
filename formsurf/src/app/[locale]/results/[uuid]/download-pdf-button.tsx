@@ -20,6 +20,7 @@ type Props = {
 export function DownloadPdfButton({ uuid, locale }: Props) {
   const t = useTranslations("report");
   const resultsT = useTranslations("results");
+  const resultsPageT = useTranslations("resultsPage");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -84,6 +85,9 @@ export function DownloadPdfButton({ uuid, locale }: Props) {
       {error && (
         <p className="text-sm text-digg-error mt-1">{t("pdf.error")}</p>
       )}
+      <p className="text-xs text-digg-orange-100 mt-2 max-w-xs">
+        {resultsPageT("downloadWarning")}
+      </p>
     </div>
   );
 }

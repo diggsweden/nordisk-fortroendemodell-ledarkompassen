@@ -94,8 +94,8 @@
       "noAttachments": "No attachments"
     },
     "conversation": {
-      "noMessagesTitle": "No messages yet",
-      "noMessagesDescription": "Start a conversation to see messages here"
+      "noMessagesTitle": "Hi! I'm here to help you",
+      "noMessagesDescription": "I can help you fill in this self-assessment. Let me know what you need help with — I can explain concepts, suggest answers, or guide you through the questions."
     },
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
@@ -109,9 +109,13 @@
         "Analyzing your answers…",
         "Searching the knowledge base for relevant sources…",
         "Matching your answers to human-centric governance guidance…",
-        "Assessing practice levels across the nine prompts…",
+        "Assessing practice levels across the eight categories…",
         "Compiling the analysis report…"
       ]
+    },
+    "numbering": {
+      "categoryOf": "Category {index} of {total}",
+      "questionOf": "Question {index} of {total}"
     },
     "validation": {
       "required": "This field is required",
@@ -176,7 +180,7 @@
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
-        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the nine human-centric governance prompts."
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance categories."
       },
       "highlight": {
         "title": "Highlight Fields",
@@ -279,6 +283,7 @@
     "error": "Incorrect password. Please try again."
   },
   "resultsPage": {
+    "downloadWarning": "Your self-assessment report will automatically be deleted within an hour. Make sure to download it to save your results.",
     "feedback": {
       "title": "Give us feedback"
     },
