@@ -67,13 +67,14 @@ export function useHookFormActionState<TState extends ActionState>({
       if (fieldNames.length > 0) {
         requestAnimationFrame(() => {
           const firstField = fieldNames[0];
-          const el = formRef.current?.querySelector(
+          const input = formRef.current?.querySelector(
             `[name="${firstField}"], [data-field-id="${firstField}"]`,
           );
-          if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-            if (el instanceof HTMLElement) {
-              el.focus({ preventScroll: true });
+          if (input) {
+            const wrapper = input.closest("[data-field-wrapper]") ?? input;
+            wrapper.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (input instanceof HTMLElement) {
+              input.focus({ preventScroll: true });
             }
           }
         });
