@@ -38,9 +38,10 @@ const ChatRequestSchema = z.object({
   /** Single message: user input OR assistant tool continuation (validated by AI SDK) */
   message: z.unknown(),
   formId: z.string().min(1, "formId is required"),
-  fieldState: z.record(z.string(), FieldStateSchema),
+  fieldState: z.record(z.string(), FieldStateSchema).default({}),
   locale: z.enum(routing.locales),
   currentStep: z.number().optional(),
+  mode: z.enum(["form", "standalone"]).default("form"),
 });
 
 // Validated request type with properly typed message
@@ -163,13 +164,25 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
 
     const form = yield* FormService.getById(body.formId, body.locale);
 
-    // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
-    const systemPrompt = yield* FormService.buildPromptContext({
-      form,
-      fieldState: body.fieldState,
-      currentStep: body.currentStep,
-      locale: body.locale,
-    });
+    // Build prompt based on mode
+    const systemPrompt =
+      body.mode === "standalone"
+        ? yield* FormService.buildStandalonePromptContext({
+            form,
+            locale: body.locale,
+          })
+        : yield* FormService.buildPromptContext({
+            form,
+            fieldState: body.fieldState,
+            currentStep: body.currentStep,
+            locale: body.locale,
+          });
+
+    // Use standalone AI config for tool filtering
+    const aiConfig =
+      body.mode === "standalone"
+        ? (form.standaloneAiConfiguration ?? form.aiConfiguration)
+        : form.aiConfiguration;
 
     // Merge tool outputs FIRST so they aren't truncated by budget
     // Both sources validated: stored messages (validated on load) + incoming (validated above)
@@ -201,7 +214,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
     const result = yield* aiService.streamText({
       messages: budgetResult.messages,
       systemPrompt,
-      aiConfig: form.aiConfiguration,
+      aiConfig,
       abortSignal: signal,
       context: {
         knowledgeCollection: getKnowledgeCollection(form.id),

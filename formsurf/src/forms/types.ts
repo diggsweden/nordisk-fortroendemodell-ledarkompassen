@@ -197,6 +197,16 @@ export type Form<
    * Common questions users might ask about this form.
    */
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * AI configuration for standalone chat (e.g. landing page, no form context).
+   * When present, used instead of aiConfiguration when mode is "standalone".
+   * Falls back to aiConfiguration if not set.
+   */
+  standaloneAiConfiguration?: AIConfiguration;
+  /**
+   * Suggested prompts for standalone chat, keyed by locale.
+   */
+  standaloneSuggestions?: Partial<Record<SupportedLocale, string[]>>;
 };
 
 /**
@@ -222,6 +232,16 @@ export type FormDefinition<
   analysisConfiguration: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * AI configuration for standalone chat (e.g. landing page, no form context).
+   * When present, used instead of aiConfiguration when mode is "standalone".
+   * Falls back to aiConfiguration if not set.
+   */
+  standaloneAiConfiguration?: AIConfiguration;
+  /**
+   * Suggested prompts for standalone chat, keyed by locale.
+   */
+  standaloneSuggestions?: Partial<Record<SupportedLocale, string[]>>;
 };
 
 /**

@@ -35,6 +35,9 @@
     "blockedFieldMessage": "Some form field values contain content that cannot be processed. Please review and modify your entries before continuing.",
     "title": "AI Assistant",
     "closeLabel": "Close chat",
+    "standaloneTitle": "AI Assistant",
+    "standaloneCloseLabel": "Close chat",
+    "standaloneDescription": "I can help you explore human-centric governance or guide you through the self-assessment.",
     "description": "AI assistant to help you fill out the form",
     "chainOfThought": {
       "title": "Chain of Thought"

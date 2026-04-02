@@ -18,6 +18,7 @@ import { NotFoundError, ValidationError } from "../errors";
 import {
   type FieldStateRecord,
   type PromptContext,
+  type StandalonePromptContext,
   ValidatedSystemPrompt,
 } from "./types";
 
@@ -290,6 +291,34 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             {
               role: "system",
               content: `## Current Field State\n${fieldContext}`,
+            },
+          ];
+
+          return new ValidatedSystemPrompt({ systemPrompt: systemMessages });
+        }),
+
+      /**
+       * Build system prompt for standalone chat mode (no form fields).
+       *
+       * Uses standaloneAiConfiguration if present, falls back to aiConfiguration.
+       * Skips field schema and field state context — only includes base prompt
+       * and locale information.
+       */
+      buildStandalonePromptContext: (
+        context: StandalonePromptContext,
+      ): Effect.Effect<ValidatedSystemPrompt> =>
+        Effect.sync(() => {
+          const { form, locale } = context;
+          const aiConfig =
+            form.standaloneAiConfiguration ?? form.aiConfiguration;
+          const basePromptMessages: SystemModelMessage[] =
+            mergeWithGlobalPrompt(aiConfig.systemPrompt, "standalone");
+
+          const systemMessages: SystemModelMessage[] = [
+            ...basePromptMessages,
+            {
+              role: "system",
+              content: `## Session Information\nLocale: ${locale}`,
             },
           ];
 

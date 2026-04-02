@@ -110,3 +110,11 @@ export function useFieldHandlers(): FieldHandlersContextValue {
 
   return context;
 }
+
+/**
+ * Hook to optionally access field handlers.
+ * Returns null when used outside a FieldHandlersProvider (e.g. standalone chat).
+ */
+export function useOptionalFieldHandlers(): FieldHandlersContextValue | null {
+  return useContext(FieldHandlersContext);
+}

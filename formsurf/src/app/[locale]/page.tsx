@@ -20,7 +20,10 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <main className="block h-[calc(100svh-var(--nav-height))] flex-col bg-digg-background">
+    <main
+      data-slot="home-layout"
+      className="block h-[calc(100svh-var(--nav-height))] flex-col bg-digg-background"
+    >
       <HeroSection />
       <FeatureCards />
     </main>

@@ -35,6 +35,9 @@
     "blockedFieldMessage": "Noen skjemafelt inneholder innhold som ikke kan behandles. Vennligst gjennomgå og endre oppføringene dine før du fortsetter.",
     "title": "AI-assistent",
     "closeLabel": "Lukk chat",
+    "standaloneTitle": "AI-assistent",
+    "standaloneCloseLabel": "Lukk chat",
+    "standaloneDescription": "Jeg kan hjelpe deg med å utforske menneskesentrert styring eller veilede deg gjennom egenvurderingen.",
     "description": "AI-assistent for å hjelpe deg med å fylle ut skjemaet",
     "chainOfThought": {
       "title": "Tankekjede"

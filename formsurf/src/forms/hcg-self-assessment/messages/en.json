@@ -158,6 +158,7 @@
   },
   "report": {
     "reportTitle": "Human Centric Governance — Analysis Report",
+    "implementationIntro": "At the end of this analysis you will find further implementation recommendations for your initiative.",
     "sections": {
       "assessmentSummary": "Assessment Summary",
       "detailedOverview": "Detailed Overview by Area",
@@ -224,7 +225,6 @@
       "regulatory-adaptation": "Regulatory Adaptation"
     },
     "citations": {
-      "references": "References",
       "viewSource": "View source",
       "document": "Document"
     },

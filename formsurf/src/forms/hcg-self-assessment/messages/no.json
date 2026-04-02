@@ -158,6 +158,7 @@
   },
   "report": {
     "reportTitle": "Menneskesentrert styring — Analyserapport",
+    "implementationIntro": "På slutten av denne analysen finner du ytterligere anbefalinger for implementering av ditt initiativ.",
     "sections": {
       "assessmentSummary": "Sammendrag av vurderingen",
       "detailedOverview": "Detaljert oversikt per område",
@@ -224,7 +225,6 @@
       "regulatory-adaptation": "Regulatorisk tilpasning"
     },
     "citations": {
-      "references": "Referanser",
       "viewSource": "Se kilde",
       "document": "Dokument"
     },

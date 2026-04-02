@@ -1,50 +1,11 @@
 /**
- * Citation utilities for resolving HCG report citations to source documents.
+ * Source document utilities for the HCG report references section.
  *
- * Citations in the report reference sources by index. These utilities
- * correlate those indexes with the actual SourceDocument objects from
- * the searchKnowledge tool results.
+ * Deduplicates and formats source documents from RAG retrieval
+ * for the "Further Reading" section of the report.
  */
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import type { Citation } from "./report-schema";
-
-export type ResolvedCitation = {
-  reasoning: string;
-  sources: SourceDocument[];
-};
-
-export function resolveCitations(
-  citations: Citation[] | undefined,
-  sources: SourceDocument[],
-): ResolvedCitation[] {
-  if (!citations || citations.length === 0) {
-    return [];
-  }
-
-  return citations.map((citation) => ({
-    reasoning: citation.reasoning,
-    sources: citation.indexes
-      .map((index) => sources.find((s) => s.index === index))
-      .filter((s): s is SourceDocument => s !== undefined),
-  }));
-}
-
-export function getUniqueSources(
-  citations: Citation[] | undefined,
-  sources: SourceDocument[],
-): SourceDocument[] {
-  if (!citations || citations.length === 0) {
-    return [];
-  }
-
-  const allIndexes = citations.flatMap((c) => c.indexes);
-  const uniqueIndexes = [...new Set(allIndexes)];
-
-  return uniqueIndexes
-    .map((index) => sources.find((s) => s.index === index))
-    .filter((s): s is SourceDocument => s !== undefined);
-}
 
 export function getAllSourcesForReferences(
   sources: SourceDocument[],

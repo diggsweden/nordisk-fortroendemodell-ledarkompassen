@@ -67,6 +67,14 @@ export type PromptContext = {
   locale: string;
 };
 
+/**
+ * Context for standalone prompt building (no form fields).
+ */
+export type StandalonePromptContext = {
+  form: Form;
+  locale: string;
+};
+
 // =============================================================================
 // AI Service Types
 // =============================================================================

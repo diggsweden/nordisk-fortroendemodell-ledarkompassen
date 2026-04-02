@@ -227,19 +227,18 @@
 }
 
 /*
- * Form layout responsive margin for chat drawer
- * Applied via data attribute to avoid SSR hydration issues
- *
- * TODO: Next.js doesn't unmount the element when navigating between pages, so the padding is not removed.
+ * Layout-level chat drawer responsive margin.
+ * The chat drawer lives in the root layout and persists across navigations.
+ * When open on desktop, page content and header shift left to avoid overlay.
  */
 @media (min-width: 1024px) {
-  body:has([data-slot="form-layout"]) > header,
-  [data-slot="form-layout"] {
+  body > header,
+  body main {
     @apply motion-safe:transition-[padding-right] motion-safe:duration-300 motion-safe:ease-in-out;
   }
 
-  body:has(aside[data-open="true"]):has([data-slot="form-layout"]) > header,
-  [data-slot="form-layout"]:has(aside[data-open="true"]) {
+  body:has(aside[data-open="true"]) > header,
+  body:has(aside[data-open="true"]) main {
     padding-right: calc(var(--chat-drawer-width) + 1rem);
   }
 }

@@ -24,6 +24,8 @@ type ChatDrawerProps = {
   closeLabel?: string;
   /** Accessible description for screen readers */
   description?: string;
+  /** Override the empty state description shown when no messages exist */
+  emptyStateDescription?: string;
 };
 
 const chatDrawerClasses = [
@@ -38,6 +40,7 @@ export function ChatDrawer({
   title,
   description = "AI assistant to help you fill out the form",
   closeLabel = "Close chat",
+  emptyStateDescription,
 }: ChatDrawerProps) {
   const [isOpen, setIsOpen] = useState(true);
   const fabRef = useRef<HTMLButtonElement>(null);
@@ -111,7 +114,7 @@ export function ChatDrawer({
 
         {/* Chat content */}
         <div className="flex-1 overflow-hidden">
-          <ChatWidget />
+          <ChatWidget emptyStateDescription={emptyStateDescription} />
         </div>
       </aside>
     </>
