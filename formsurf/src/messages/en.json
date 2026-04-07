@@ -94,9 +94,10 @@
       "noAttachments": "No attachments"
     },
     "conversation": {
-      "noMessagesTitle": "No messages yet",
-      "noMessagesDescription": "Start a conversation to see messages here"
+      "noMessagesTitle": "Hi! I'm here to help you",
+      "noMessagesDescription": "I can help you fill in this self-assessment. Let me know what you need help with — I can explain concepts, suggest answers, or guide you through the questions."
     },
+    "addAttachment": "Add photos or files",
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
     "suggestedTitle": "Suggested questions"
@@ -109,9 +110,13 @@
         "Analyzing your answers…",
         "Searching the knowledge base for relevant sources…",
         "Matching your answers to human-centric governance guidance…",
-        "Assessing practice levels across the nine prompts…",
+        "Assessing practice levels across the eight categories…",
         "Compiling the analysis report…"
       ]
+    },
+    "numbering": {
+      "categoryOf": "Category {index} of {total}",
+      "questionOf": "Question {index} of {total}"
     },
     "validation": {
       "required": "This field is required",
@@ -137,6 +142,9 @@
       "dateMin": "Date must be after {min}",
       "dateMax": "Date must be before {max}",
       "acceptTerms": "You must accept the terms and conditions"
+    },
+    "sectionInfo": {
+      "label": "About this category"
     }
   },
   "localeSwitcher": {
@@ -147,6 +155,7 @@
     "badge": "BETA",
     "title": "The Human-Centric Question Compass",
     "description": "An AI-assisted guide to help curious leaders working for digital transformation. Get support and see where you, your organisation, or your team can improve human-centric governance. The analysis is for boosting further reflection and dialogue.",
+    "guidingNote": "The compass is a reflective tool — it helps you explore and discuss what human-centric governance means in your context. It does not provide definitive answers. The perspectives and material it draws on can evolve over time.",
     "howAiAssistantWorks": "How the AI Assistant Works",
     "startSelfAssessment": "Start the Self-Assessment",
     "developedBy": "Developed by Nordic DigiGov Lab, funded by the Nordic Council of Ministers.",
@@ -176,7 +185,7 @@
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
-        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the nine human-centric governance prompts."
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance categories."
       },
       "highlight": {
         "title": "Highlight Fields",
@@ -279,6 +288,7 @@
     "error": "Incorrect password. Please try again."
   },
   "resultsPage": {
+    "downloadWarning": "Your self-assessment report will automatically be deleted within an hour. Make sure to download it to save your results.",
     "feedback": {
       "title": "Give us feedback"
     },

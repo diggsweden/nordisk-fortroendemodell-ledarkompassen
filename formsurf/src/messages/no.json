@@ -94,9 +94,10 @@
       "noAttachments": "Ingen vedlegg"
     },
     "conversation": {
-      "noMessagesTitle": "Ingen meldinger ennå",
-      "noMessagesDescription": "Start en samtale for å se meldinger her"
+      "noMessagesTitle": "Hei! Jeg er her for å hjelpe deg",
+      "noMessagesDescription": "Jeg kan hjelpe deg med å fylle ut denne egenvurderingen. Si ifra hva du trenger hjelp med — jeg kan forklare begreper, foreslå svar eller veilede deg gjennom spørsmålene."
     },
+    "addAttachment": "Legg til bilder eller filer",
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",
     "suggestedTitle": "Foreslåtte spørsmål"
@@ -109,9 +110,13 @@
         "Analyserer svarene dine…",
         "Søker i kunnskapsbasen etter relevante kilder…",
         "Matcher svarene dine mot veiledning for menneskesentrert styring…",
-        "Vurderer praksisnivåer på tvers av de ni spørsmålene…",
+        "Vurderer praksisnivåer på tvers av de åtte kategoriene…",
         "Sammenstiller analyserapporten…"
       ]
+    },
+    "numbering": {
+      "categoryOf": "Kategori {index} av {total}",
+      "questionOf": "Spørsmål {index} av {total}"
     },
     "validation": {
       "required": "Dette feltet er påkrevd",
@@ -137,6 +142,9 @@
       "dateMin": "Dato må være etter {min}",
       "dateMax": "Dato må være før {max}",
       "acceptTerms": "Du må godta vilkårene og betingelsene"
+    },
+    "sectionInfo": {
+      "label": "Om denne kategorien"
     }
   },
   "localeSwitcher": {
@@ -147,6 +155,7 @@
     "badge": "BETA",
     "title": "Det menneskesentrerte spørsmålskompasset",
     "description": "En AI-assistert guide for nysgjerrige ledere som jobber med digital transformasjon. Få støtte og se hvor du, organisasjonen din eller teamet ditt kan forbedre menneskesentrert styring. Analysen er ment å fremme videre refleksjon og dialog.",
+    "guidingNote": "Kompasset er et refleksjonsverktøy — det hjelper deg å utforske og diskutere hva menneskesentrert styring betyr i din kontekst. Det gir ikke endelige svar. Perspektivene og materialet det bygger på kan utvikle seg over tid.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
     "startSelfAssessment": "Start egenvurderingen",
     "developedBy": "Utviklet av Nordic DigiGov Lab, finansiert av Nordisk ministerråd.",
@@ -176,7 +185,7 @@
       "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
-        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de ni menneskesentrerte styringsoppfordringene."
+        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringskategoriene."
       },
       "highlight": {
         "title": "Fremhev felt",
@@ -279,6 +288,7 @@
     "error": "Feil passord. Vennligst prøv igjen."
   },
   "resultsPage": {
+    "downloadWarning": "Egenvurderingsrapporten din vil automatisk bli slettet innen en time. Sørg for å laste den ned for å lagre resultatene dine.",
     "feedback": {
       "title": "Gi oss tilbakemelding"
     },

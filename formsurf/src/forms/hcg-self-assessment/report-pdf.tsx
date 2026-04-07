@@ -629,6 +629,16 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
     <Document>
       <Page size="A4" style={styles.page}>
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
+        <Text
+          style={{
+            fontSize: 9,
+            color: colors.midGrey,
+            fontStyle: "italic",
+            marginBottom: 12,
+          }}
+        >
+          {t("implementationIntro")}
+        </Text>
         <AssessmentSummary data={report.assessmentSummary} t={t} />
 
         <Text style={styles.sectionTitle}>
@@ -638,11 +648,11 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
           <AreaAssessmentCard key={area.areaNumber} area={area} t={t} />
         ))}
 
-        <RiskAssessmentSection data={report.riskAssessment} t={t} />
         <ImplementationSection
           data={report.implementationRecommendations}
           t={t}
         />
+        <RiskAssessmentSection data={report.riskAssessment} t={t} />
         <ReferencesSection sources={sources} t={t} />
 
         <Text style={styles.disclaimer}>{t("pdf.disclaimer")}</Text>

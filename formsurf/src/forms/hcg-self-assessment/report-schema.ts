@@ -28,24 +28,6 @@ export type Priority = z.infer<typeof prioritySchema>;
 export const scoreSchema = z.number().min(0).max(100);
 
 // =============================================================================
-// Citation Schema
-// =============================================================================
-
-export const citationSchema = z.object({
-  indexes: z
-    .array(z.number())
-    .describe("Document indexes from searchKnowledge tool results to cite"),
-  reasoning: z
-    .string()
-    .describe("Explanation of how and why these sources apply to the claim"),
-});
-export type Citation = z.infer<typeof citationSchema>;
-
-export const citationsSchema = z
-  .array(citationSchema)
-  .describe("Citations from knowledge base with reasoning for each");
-
-// =============================================================================
 // Recommendation Schema
 // =============================================================================
 
@@ -55,14 +37,11 @@ export const recommendationSchema = z.object({
     .string()
     .describe("Detailed description of the recommendation"),
   priority: prioritySchema,
-  citations: citationsSchema
-    .optional()
-    .describe("Citations supporting this recommendation"),
 });
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
 // =============================================================================
-// Per-Area Assessment Schema (9 HCG areas)
+// Per-Area Assessment Schema (8 HCG categories)
 // =============================================================================
 
 export const areaAssessmentSchema = z.object({
@@ -71,7 +50,7 @@ export const areaAssessmentSchema = z.object({
     .describe(
       "Name of the HCG area (e.g., 'Put human needs and everyday life at the centre')",
     ),
-  areaNumber: z.number().min(1).max(9).describe("HCG prompt number (1-9)"),
+  areaNumber: z.number().min(1).max(8).describe("HCG category number (1-8)"),
   practiceLevel: practiceLevelSchema.describe(
     "Level of human-centric practice in this area",
   ),
@@ -86,9 +65,6 @@ export const areaAssessmentSchema = z.object({
   recommendations: z
     .array(recommendationSchema)
     .describe("Top recommendations for this area, ordered by priority"),
-  citations: citationsSchema
-    .optional()
-    .describe("Citations from knowledge base supporting this area assessment"),
 });
 export type AreaAssessment = z.infer<typeof areaAssessmentSchema>;
 
@@ -108,9 +84,6 @@ export const riskCategorySchema = z.object({
   managementStrategies: z
     .array(z.string())
     .describe("Strategies to manage this risk"),
-  citations: citationsSchema
-    .optional()
-    .describe("Citations supporting this risk assessment"),
 });
 export type RiskCategory = z.infer<typeof riskCategorySchema>;
 
@@ -165,16 +138,13 @@ export const hcgAnalysisReportSchema = z.object({
       .describe("Top 3-5 key strengths identified across all areas"),
     keyGaps: z
       .array(z.string())
-      .describe("Top 3-5 critical gaps requiring attention"),
-    citations: citationsSchema
-      .optional()
-      .describe("Citations supporting the executive summary"),
+      .describe("Top 3-5 key uncertainties to reflect on"),
   }),
 
   areaAssessments: z
     .array(areaAssessmentSchema)
     .describe(
-      "Detailed assessments for each of the 9 HCG areas, ordered by area number",
+      "Detailed assessments for each of the 8 HCG categories, ordered by area number",
     ),
 
   riskAssessment: z.object({
@@ -202,7 +172,9 @@ export const hcgAnalysisReportSchema = z.object({
 
   metadata: z.object({
     organizationName: z.string().describe("Name of the organisation assessed"),
-    projectName: z.string().describe("Name of the project or service assessed"),
+    projectName: z
+      .string()
+      .describe("Name of the initiative or service assessed"),
     analysisVersion: z
       .string()
       .describe("Version of the analysis framework used"),

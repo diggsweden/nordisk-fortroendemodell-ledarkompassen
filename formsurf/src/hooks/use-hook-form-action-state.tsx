@@ -55,13 +55,29 @@ export function useHookFormActionState<TState extends ActionState>({
   const [state, actionFn, isPending] = useActionState(action, initialState);
   const form = useForm({ mode: "onBlur" });
 
-  // Sync server errors to RHF for field-level display
+  // Sync server errors to RHF for field-level display, then scroll to first error
   useEffect(() => {
     if (state.errors) {
+      const fieldNames = Object.keys(state.errors);
       for (const [field, messages] of Object.entries(state.errors)) {
         if (messages?.[0]) {
           form.setError(field, { message: messages[0] });
         }
+      }
+      if (fieldNames.length > 0) {
+        requestAnimationFrame(() => {
+          const firstField = fieldNames[0];
+          const input = formRef.current?.querySelector(
+            `[name="${firstField}"], [data-field-id="${firstField}"]`,
+          );
+          if (input) {
+            const wrapper = input.closest("[data-field-wrapper]") ?? input;
+            wrapper.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (input instanceof HTMLElement) {
+              input.focus({ preventScroll: true });
+            }
+          }
+        });
       }
     }
     if (state.success) {

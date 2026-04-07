@@ -27,6 +27,9 @@ export function HeroSection() {
             {t("title")}
           </h1>
           <p className="text-md mt-4 text-digg-text">{t("description")}</p>
+          <p className="text-sm mt-3 text-muted-foreground italic">
+            {t("guidingNote")}
+          </p>
           <div className="flex flex-col md:flex-row gap-4 mt-8 flex-wrap">
             <Button
               size="lg"

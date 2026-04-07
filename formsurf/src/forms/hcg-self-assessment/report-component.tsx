@@ -21,14 +21,9 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import {
-  formatSource,
-  getAllSourcesForReferences,
-  resolveCitations,
-} from "./citation-utils";
+import { formatSource, getAllSourcesForReferences } from "./citation-utils";
 import type {
   AreaAssessment,
-  Citation,
   HCGAnalysisReport,
   PracticeLevel,
   Priority,
@@ -122,114 +117,6 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
-// =============================================================================
-// Citation Components
-// =============================================================================
-
-function CitationMarkers({
-  citations,
-  sources,
-}: {
-  citations: Citation[] | undefined;
-  sources: SourceDocument[];
-}) {
-  if (!citations || citations.length === 0) return null;
-
-  const allIndexes = citations.flatMap((c) => c.indexes);
-  const uniqueIndexes = [...new Set(allIndexes)].sort((a, b) => a - b);
-
-  return (
-    <span className="inline-flex gap-0.5 ml-1">
-      {uniqueIndexes.map((index) => {
-        const source = sources.find((s) => s.index === index);
-        if (!source) return null;
-        return (
-          <sup
-            key={index}
-            className="text-xs text-digg-green font-medium cursor-help"
-            title={source.title}
-          >
-            [{index + 1}]
-          </sup>
-        );
-      })}
-    </span>
-  );
-}
-
-function SectionFootnotes({
-  citations,
-  sources,
-}: {
-  citations: Citation[] | undefined;
-  sources: SourceDocument[];
-}) {
-  const t = useTranslations("report");
-  const resolved = resolveCitations(citations, sources);
-  if (resolved.length === 0) return null;
-
-  return (
-    <div className="mt-6 pt-4 border-t border-digg-black-10">
-      <div className="text-xs text-digg-brown-50 uppercase tracking-wide mb-3">
-        {t("citations.references")}
-      </div>
-      <div className="space-y-3">
-        {resolved.map((citation, i) => {
-          const uniqueTitles = [
-            ...new Set(citation.sources.map((s) => s.title)),
-          ];
-
-          type UrlSource = Extract<SourceDocument, { mediaType: "url" }>;
-          const urlSources = citation.sources.filter(
-            (s): s is UrlSource => s.mediaType === "url",
-          );
-          const uniqueUrls = new Map<string, UrlSource>();
-          for (const source of urlSources) {
-            if (!uniqueUrls.has(source.url)) {
-              uniqueUrls.set(source.url, source);
-            }
-          }
-
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: static content
-            <div key={i} className="text-sm">
-              <div className="flex items-start gap-2">
-                <div className="shrink-0 text-digg-brown-25">
-                  {citation.sources.map((s, idx) => (
-                    <span key={`${s.index}-${idx}`} className="mr-1">
-                      [{s.index + 1}]
-                    </span>
-                  ))}
-                </div>
-                <div>
-                  <div className="text-digg-brown-100 font-medium">
-                    {uniqueTitles.join(", ")}
-                  </div>
-                  <div className="text-digg-brown-50 italic mt-1">
-                    &quot;{citation.reasoning}&quot;
-                  </div>
-                  {[...uniqueUrls.values()].map((s) => (
-                    <a
-                      key={s.url}
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-digg-green hover:underline mt-1 mr-2"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      {t("citations.viewSource")}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 function DateDisplay({ date, locale }: { date: Date; locale: string }) {
   return (
     <time dateTime={date.toISOString()} className="whitespace-nowrap">
@@ -296,10 +183,8 @@ function ReportHeader({
 
 function AssessmentSummary({
   data,
-  sources,
 }: {
   data: HCGAnalysisReport["assessmentSummary"];
-  sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
 
@@ -307,71 +192,68 @@ function AssessmentSummary({
     <section className="mb-10">
       <SectionTitle>{t("sections.assessmentSummary")}</SectionTitle>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="border border-digg-black-10 p-6 text-center">
-          <div
-            className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-          >
-            {data.overallScore}%
+      <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <div
+              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+            >
+              {data.overallScore}%
+            </div>
+            <div className="text-sm text-digg-black-100 mt-2">
+              {t("summary.totalScore")}
+            </div>
+            <Progress
+              value={data.overallScore}
+              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+            />
           </div>
-          <div className="text-sm text-digg-black-100 mt-2">
-            {t("summary.totalScore")}
+
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <Badge
+              variant="outline"
+              className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
+            >
+              {t(`practiceLevelLabels.${data.overallLevel}`)}
+            </Badge>
+            <div className="text-sm text-digg-black-100 mt-3">
+              {t("summary.overallLevel")}
+            </div>
           </div>
-          <Progress
-            value={data.overallScore}
-            className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-          />
         </div>
 
-        <div className="border border-digg-black-10 p-6 text-center">
-          <Badge
-            variant="outline"
-            className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
-          >
-            {t(`practiceLevelLabels.${data.overallLevel}`)}
-          </Badge>
-          <div className="text-sm text-digg-black-100 mt-3">
-            {t("summary.overallLevel")}
-          </div>
-        </div>
-
-        <div className="border border-digg-black-10 p-6">
-          <div className="text-sm text-digg-black-100 mb-2">
+        <div className="border border-digg-black-10 bg-digg-white p-6">
+          <div className="text-sm font-medium text-digg-black-100 mb-2">
             {t("summary.keyStrengths")}
           </div>
           <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyStrengths.slice(0, 3).map((strength) => (
+            {data.keyStrengths.map((strength) => (
               <li key={strength} className="flex items-start gap-2">
                 <span className="text-digg-green-100">&#10003;</span>
-                <span className="line-clamp-1">{strength}</span>
+                <span>{strength}</span>
               </li>
             ))}
           </ul>
         </div>
-      </div>
 
-      {data.keyGaps.length > 0 && (
-        <div className="bg-digg-bg border border-digg-error border-l-4 p-4 mb-6">
-          <div className="text-sm font-medium text-digg-black-100 mb-2">
-            {t("summary.keyGaps")}
+        {data.keyGaps.length > 0 && (
+          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("summary.keyGaps")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.keyGaps.map((gap) => (
+                <li key={gap} className="flex items-start gap-2">
+                  <span>&#9888;</span>
+                  <span>{gap}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyGaps.map((gap) => (
-              <li key={gap} className="flex items-start gap-2">
-                <span>&#9888;</span>
-                <span>{gap}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+        )}
 
-      <Paragraph>
-        {data.overallRecommendation}
-        <CitationMarkers citations={data.citations} sources={sources} />
-      </Paragraph>
-
-      <SectionFootnotes citations={data.citations} sources={sources} />
+        <Paragraph>{data.overallRecommendation}</Paragraph>
+      </div>
     </section>
   );
 }
@@ -380,13 +262,7 @@ function AssessmentSummary({
 // Area Assessment Cards
 // =============================================================================
 
-function AreaAssessmentCard({
-  area,
-  sources,
-}: {
-  area: AreaAssessment;
-  sources: SourceDocument[];
-}) {
+function AreaAssessmentCard({ area }: { area: AreaAssessment }) {
   const t = useTranslations("report");
 
   return (
@@ -424,10 +300,7 @@ function AreaAssessmentCard({
         className={`h-2 mb-4 ${progressColor(area.score)}`}
       />
 
-      <Paragraph>
-        {area.summary}
-        <CitationMarkers citations={area.citations} sources={sources} />
-      </Paragraph>
+      <Paragraph>{area.summary}</Paragraph>
 
       {area.keyObservations.length > 0 && (
         <>
@@ -463,30 +336,18 @@ function AreaAssessmentCard({
           </div>
         </>
       )}
-
-      <SectionFootnotes citations={area.citations} sources={sources} />
     </div>
   );
 }
 
-function AreaAssessmentsSection({
-  areas,
-  sources,
-}: {
-  areas: AreaAssessment[];
-  sources: SourceDocument[];
-}) {
+function AreaAssessmentsSection({ areas }: { areas: AreaAssessment[] }) {
   const t = useTranslations("report");
 
   return (
     <section className="mb-10">
       <SectionTitle>{t("sections.detailedOverview")}</SectionTitle>
       {areas.map((area) => (
-        <AreaAssessmentCard
-          key={area.areaNumber}
-          area={area}
-          sources={sources}
-        />
+        <AreaAssessmentCard key={area.areaNumber} area={area} />
       ))}
     </section>
   );
@@ -496,13 +357,7 @@ function AreaAssessmentsSection({
 // Risk Assessment
 // =============================================================================
 
-function RiskCategoryCard({
-  risk,
-  sources,
-}: {
-  risk: RiskCategory;
-  sources: SourceDocument[];
-}) {
+function RiskCategoryCard({ risk }: { risk: RiskCategory }) {
   const t = useTranslations("report");
 
   return (
@@ -521,10 +376,7 @@ function RiskCategoryCard({
       <div className="text-sm text-digg-brown-50 mb-3">
         {t("risk.impact")}: {t(`impactLabels.${risk.impact}`)}
       </div>
-      <Paragraph>
-        {risk.summary}
-        <CitationMarkers citations={risk.citations} sources={sources} />
-      </Paragraph>
+      <Paragraph>{risk.summary}</Paragraph>
       {risk.managementStrategies.length > 0 && (
         <>
           <div className="text-sm font-medium text-digg-brown-100 mb-2">
@@ -533,17 +385,14 @@ function RiskCategoryCard({
           <BulletList items={risk.managementStrategies} />
         </>
       )}
-      <SectionFootnotes citations={risk.citations} sources={sources} />
     </div>
   );
 }
 
 function RiskAssessmentSection({
   data,
-  sources,
 }: {
   data: HCGAnalysisReport["riskAssessment"];
-  sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
 
@@ -597,7 +446,7 @@ function RiskAssessmentSection({
       <SubsectionTitle>{t("risk.riskOverview")}</SubsectionTitle>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {data.riskCategories.map((risk) => (
-          <RiskCategoryCard key={risk.category} risk={risk} sources={sources} />
+          <RiskCategoryCard key={risk.category} risk={risk} />
         ))}
       </div>
     </section>
@@ -757,6 +606,8 @@ export function HCGSelfAssessmentReport({
   locale,
   createdAt,
 }: Props) {
+  const t = useTranslations("report");
+
   return (
     <article className="max-w-none prose-brown">
       <ReportHeader
@@ -764,13 +615,13 @@ export function HCGSelfAssessmentReport({
         locale={locale}
         createdAt={createdAt}
       />
-      <AssessmentSummary data={report.assessmentSummary} sources={sources} />
-      <AreaAssessmentsSection
-        areas={report.areaAssessments}
-        sources={sources}
-      />
-      <RiskAssessmentSection data={report.riskAssessment} sources={sources} />
+      <p className="text-sm text-digg-brown-50 italic mb-8">
+        {t("implementationIntro")}
+      </p>
+      <AssessmentSummary data={report.assessmentSummary} />
+      <AreaAssessmentsSection areas={report.areaAssessments} />
       <ImplementationSection data={report.implementationRecommendations} />
+      <RiskAssessmentSection data={report.riskAssessment} />
       <ReferencesSection sources={sources} />
     </article>
   );

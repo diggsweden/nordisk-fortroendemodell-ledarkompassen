@@ -115,6 +115,7 @@ export function FieldWrapper({
           isHighlighted && highlightClasses,
         )}
         aria-describedby={describedBy}
+        data-field-wrapper={config.id}
       >
         <legend className="text-md font-medium text-brown-800">
           {config.label}
@@ -161,6 +162,7 @@ export function FieldWrapper({
           "space-y-2 rounded-md",
           isHighlighted && highlightClasses,
         )}
+        data-field-wrapper={config.id}
       >
         <div className="flex items-start gap-3">
           {children}
@@ -206,6 +208,7 @@ export function FieldWrapper({
   return (
     <div
       className={cn("space-y-2 rounded-md", isHighlighted && highlightClasses)}
+      data-field-wrapper={config.id}
     >
       <Label htmlFor={ids.inputId}>
         {config.label}

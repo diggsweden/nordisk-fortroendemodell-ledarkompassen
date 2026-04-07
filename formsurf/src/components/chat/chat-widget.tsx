@@ -1,7 +1,13 @@
 "use client";
 
 import type { FileUIPart } from "ai";
-import { CopyIcon, MicIcon, RefreshCcwIcon, WrenchIcon } from "lucide-react";
+import {
+  CopyIcon,
+  MicIcon,
+  PaperclipIcon,
+  RefreshCcwIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,10 +35,6 @@ import {
 } from "@/components/ai-elements/message";
 import {
   PromptInput,
-  PromptInputActionAddAttachments,
-  PromptInputActionMenu,
-  PromptInputActionMenuContent,
-  PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputButton,
   PromptInputFooter,
@@ -279,12 +281,13 @@ const ChatInputWithUpload = ({
         </PromptInputBody>
         <PromptInputFooter>
           <PromptInputTools>
-            <PromptInputActionMenu>
-              <PromptInputActionMenuTrigger />
-              <PromptInputActionMenuContent>
-                <PromptInputActionAddAttachments />
-              </PromptInputActionMenuContent>
-            </PromptInputActionMenu>
+            <PromptInputButton
+              onClick={() => attachments.openFileDialog()}
+              title={t("addAttachment")}
+            >
+              <PaperclipIcon size={16} />
+              <span className="sr-only">{t("addAttachment")}</span>
+            </PromptInputButton>
             <PromptInputButton
               onClick={() => setVoiceMode(!voiceMode)}
               variant={voiceMode ? "default" : "ghost"}

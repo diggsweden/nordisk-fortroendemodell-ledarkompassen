@@ -4,16 +4,25 @@
     "description": "Self-assessment for human-centric digital governance"
   },
   "sections": {
-    "context": "About your project",
+    "context": "About your initiative",
     "prompt-1": "Put human needs and everyday life at the centre",
     "prompt-2": "Communicate clearly",
     "prompt-3": "Give people a seamless experience",
     "prompt-4": "Ask once and re-use",
     "prompt-5": "Be efficient and predictable",
     "prompt-6": "Ensure inclusiveness — leave no one behind",
-    "prompt-7": "Be ready to transform — for future needs",
-    "prompt-8": "Think ahead and work proactively",
-    "prompt-9": "Safeguard privacy and transparency"
+    "prompt-7": "Think ahead and work proactively",
+    "prompt-8": "Safeguard privacy and transparency",
+    "descriptions": {
+      "prompt-1": "Make it easy for people to understand rights, obligations, and next steps. Ensure you start from people's situations, not your organisational structure. Decide who you'll involve and why; note who is left out; say when in the journey they are included and how you will communicate. Keep listening and testing with real contexts; stop what doesn't work and change what needs to.",
+      "prompt-2": "Use simple and easy-to-understand language so that people can understand it without any prior knowledge of laws, organizations, or technical terms. Make it clear what it is about, what people can do, and what happens next.",
+      "prompt-3": "Provide one clear entry and a seamless path to completion, built around people's life events rather than our organisational structure — coordinate across agencies so people aren't passed around or asked to learn our structure.",
+      "prompt-4": "Use data you already have, lawfully and with consent; prefill to avoid people having to repeat information. This requires agreements and clear responsibility for secure and appropriate data sharing between teams and agencies.",
+      "prompt-5": "People should know what to expect, how long things will take, and what they need to do — while we continuously improve processes and remove unnecessary work.",
+      "prompt-6": "Design for many but expect the hard cases. Treat low-volume, high-stakes cases so that the system flexes to the cases and not the other way around. Test with low-digital-skill users and real cross-agency cases.",
+      "prompt-7": "Use real feedback, data and technology to anticipate people's needs and offer timely, relevant support. Start small, learn quickly and scale what works. Be transparent about why people are contacted, provide simple choices, and ensure safeguards so actions are accurate and fair.",
+      "prompt-8": "Collect only what is needed, explain in plain words how data is used, and give people simple control — see, correct, and withdraw consent where lawful. Be open about decisions, status and improvements."
+    }
   },
   "common": {
     "likert": {
@@ -41,8 +50,8 @@
   },
   "fields": {
     "project-description": {
-      "label": "What is your project about?",
-      "description": "Describe the digital service, project, or initiative you are assessing.",
+      "label": "What is your initiative about?",
+      "description": "Describe the digital service or initiative you are assessing.",
       "placeholder": "e.g., A citizen portal for accessing public services across agencies..."
     },
     "target-audience": {
@@ -53,7 +62,7 @@
     "role-in-organization": {
       "label": "What is your role within the organisation?",
       "description": "Describe your position and where you sit in the organisation.",
-      "placeholder": "e.g., Head of Digital Services, Project Manager for citizen portal, CTO..."
+      "placeholder": "e.g., Head of Digital Services, Programme lead for citizen portal, CTO..."
     },
     "q1-budget-for-involvement": {
       "label": "We have allocated a consistent budget and time specified for user involvement, testing, and improvements.",
@@ -80,8 +89,8 @@
       "description": "Consider whether data flows smoothly across the full journey, or whether users must re-enter information at each touchpoint."
     },
     "q7-consistent-experience": {
-      "label": "We systematically measure whether users have a consistent experience across teams and agencies.",
-      "description": "Consider whether you use clear goals and indicators to track the consistency and quality of the user journey over time."
+      "label": "We pay attention to whether user experiences are consistent across teams and agencies, and treat this as an important quality marker.",
+      "description": "Consider what forms of evidence and insight you draw on to assess the consistency and quality of the user journey over time."
     },
     "q8-data-reuse-extent": {
       "label": "To what extent does your organisation currently re-use existing data (lawfully and with consent) to pre-fill information or proactively deliver services?",
@@ -159,6 +168,7 @@
   },
   "report": {
     "reportTitle": "Human Centric Governance — Analysis Report",
+    "implementationIntro": "At the end of this analysis you will find further implementation recommendations for your initiative.",
     "sections": {
       "assessmentSummary": "Assessment Summary",
       "detailedOverview": "Detailed Overview by Area",
@@ -170,7 +180,7 @@
       "totalScore": "Total Score",
       "overallLevel": "Overall Practice Level",
       "keyStrengths": "Key Strengths",
-      "keyGaps": "Key Gaps Requiring Attention"
+      "keyGaps": "Key Uncertainties"
     },
     "practiceLevelLabels": {
       "early": "Early",
@@ -225,7 +235,6 @@
       "regulatory-adaptation": "Regulatory Adaptation"
     },
     "citations": {
-      "references": "References",
       "viewSource": "View source",
       "document": "Document"
     },
