@@ -56,6 +56,8 @@ type BaseFieldMeta = {
   gridColumn?: GridColumn;
   /** Section header key - displays a section title before this field */
   sectionKey?: string;
+  /** Section description key - displays an info tooltip next to the section header */
+  sectionDescriptionKey?: string;
 };
 
 // =============================================================================
@@ -146,6 +148,8 @@ type BaseResolvedFieldMeta = {
   gridColumn?: GridColumn;
   /** Section header - displays a section title before this field */
   section?: string;
+  /** Section description - displays an info tooltip next to the section header */
+  sectionDescription?: string;
 };
 
 /**

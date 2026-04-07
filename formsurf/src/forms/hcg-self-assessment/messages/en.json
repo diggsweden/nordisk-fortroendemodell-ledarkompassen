@@ -12,7 +12,17 @@
     "prompt-5": "Be efficient and predictable",
     "prompt-6": "Ensure inclusiveness — leave no one behind",
     "prompt-7": "Think ahead and work proactively",
-    "prompt-8": "Safeguard privacy and transparency"
+    "prompt-8": "Safeguard privacy and transparency",
+    "descriptions": {
+      "prompt-1": "Make it easy for people to understand rights, obligations, and next steps. Ensure you start from people's situations, not your organisational structure. Decide who you'll involve and why; note who is left out; say when in the journey they are included and how you will communicate. Keep listening and testing with real contexts; stop what doesn't work and change what needs to.",
+      "prompt-2": "Use simple and easy-to-understand language so that people can understand it without any prior knowledge of laws, organizations, or technical terms. Make it clear what it is about, what people can do, and what happens next.",
+      "prompt-3": "Provide one clear entry and a seamless path to completion, built around people's life events rather than our organisational structure — coordinate across agencies so people aren't passed around or asked to learn our structure.",
+      "prompt-4": "Use data you already have, lawfully and with consent; prefill to avoid people having to repeat information. This requires agreements and clear responsibility for secure and appropriate data sharing between teams and agencies.",
+      "prompt-5": "People should know what to expect, how long things will take, and what they need to do — while we continuously improve processes and remove unnecessary work.",
+      "prompt-6": "Design for many but expect the hard cases. Treat low-volume, high-stakes cases so that the system flexes to the cases and not the other way around. Test with low-digital-skill users and real cross-agency cases.",
+      "prompt-7": "Use real feedback, data and technology to anticipate people's needs and offer timely, relevant support. Start small, learn quickly and scale what works. Be transparent about why people are contacted, provide simple choices, and ensure safeguards so actions are accurate and fair.",
+      "prompt-8": "Collect only what is needed, explain in plain words how data is used, and give people simple control — see, correct, and withdraw consent where lawful. Be open about decisions, status and improvements."
+    }
   },
   "common": {
     "likert": {

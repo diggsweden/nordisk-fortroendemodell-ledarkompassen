@@ -11,12 +11,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import NextLink from "next/link";
 import { Suspense } from "react";
-import { ChatModeProvider } from "@/components/chat/chat-mode";
-import { ChatShell } from "@/components/chat/chat-shell";
 import { LanguageSelector } from "@/components/navigation/language-selector";
-import { getFormById } from "@/forms";
-import type { Form } from "@/forms/types";
-import type { SupportedLocale } from "@/i18n/routing";
 import Logo from "./logo";
 
 const ubuntu = Ubuntu({
@@ -78,19 +73,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-function getSuggestions(
-  form: Form,
-  locale: string,
-  key: "suggestions" | "standaloneSuggestions",
-) {
-  const map = form[key];
-  if (map && locale in map) {
-    const suggestions = map[locale as SupportedLocale];
-    if (suggestions?.length) return suggestions;
-  }
-  return undefined;
-}
-
 export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
 
@@ -102,47 +84,26 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   const messages = await getMessages({ locale });
 
-  // Resolve chat config from the HCG form
-  const form = getFormById("hcg-self-assessment", locale);
-  const formSuggestions = form
-    ? getSuggestions(form, locale, "suggestions")
-    : undefined;
-  const standaloneSuggestions = form
-    ? getSuggestions(form, locale, "standaloneSuggestions")
-    : undefined;
-
   return (
     <html lang={locale}>
       <body
         className={`${ubuntu.variable} antialiased bg-background min-h-screen flex flex-col`}
       >
         <NextIntlClientProvider messages={messages}>
-          <ChatModeProvider>
-            <header className="flex w-full flex-row justify-between items-center gap-md border-b-4 border-b-primary bg-white px-4 py-5 md:px-10">
-              <NextLink
-                href="/"
-                aria-label="HCG Question Compass — home"
-                className="forced-colors-visible"
-              >
-                <Logo width={280} height={40} />
-              </NextLink>
+          <header className="flex w-full flex-row justify-between items-center gap-md border-b-4 border-b-primary bg-white px-4 py-5 md:px-10">
+            <NextLink
+              href="/"
+              aria-label="HCG Question Compass — home"
+              className="forced-colors-visible"
+            >
+              <Logo width={280} height={40} />
+            </NextLink>
 
-              <Suspense fallback={null}>
-                <LanguageSelector locale={locale} />
-              </Suspense>
-            </header>
-            {children}
-            {form && (
-              <Suspense fallback={null}>
-                <ChatShell
-                  formId={form.id}
-                  locale={locale}
-                  formSuggestions={formSuggestions}
-                  standaloneSuggestions={standaloneSuggestions}
-                />
-              </Suspense>
-            )}
-          </ChatModeProvider>
+            <Suspense fallback={null}>
+              <LanguageSelector locale={locale} />
+            </Suspense>
+          </header>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

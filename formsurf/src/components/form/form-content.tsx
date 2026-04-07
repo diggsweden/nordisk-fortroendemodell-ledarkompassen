@@ -7,10 +7,12 @@
  * Supports 2-column grid layout with per-field control via gridColumn property.
  */
 
+import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, { type SubmitEventHandler, useCallback, useMemo } from "react";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
@@ -146,7 +148,27 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
                     })}
                   </span>
                 )}
-                {config.section}
+                <span className="inline-flex items-center gap-2">
+                  {config.section}
+                  {config.sectionDescription && (
+                    <Popover>
+                      <PopoverTrigger
+                        aria-label={tForms("sectionInfo.label")}
+                        className="inline-flex items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        type="button"
+                      >
+                        <InfoIcon className="size-4" />
+                      </PopoverTrigger>
+                      <PopoverContent
+                        side="top"
+                        align="start"
+                        className="max-w-sm text-sm leading-relaxed"
+                      >
+                        {config.sectionDescription}
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </span>
               </h2>
             )}
             <div className={getGridClass(config.gridColumn)}>

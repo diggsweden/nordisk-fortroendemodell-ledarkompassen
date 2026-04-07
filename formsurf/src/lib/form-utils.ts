@@ -116,6 +116,9 @@ function buildFieldConfigs(
       dependencies: meta.dependencies,
       gridColumn: meta.gridColumn,
       section: meta.sectionKey ? t(meta.sectionKey) : undefined,
+      sectionDescription: meta.sectionDescriptionKey
+        ? t(meta.sectionDescriptionKey)
+        : undefined,
     };
 
     // Build config based on input type (preserves discriminated union)

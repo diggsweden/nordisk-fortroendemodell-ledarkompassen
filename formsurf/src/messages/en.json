@@ -35,9 +35,6 @@
     "blockedFieldMessage": "Some form field values contain content that cannot be processed. Please review and modify your entries before continuing.",
     "title": "AI Assistant",
     "closeLabel": "Close chat",
-    "standaloneTitle": "AI Assistant",
-    "standaloneCloseLabel": "Close chat",
-    "standaloneDescription": "I can help you explore human-centric governance or guide you through the self-assessment.",
     "description": "AI assistant to help you fill out the form",
     "chainOfThought": {
       "title": "Chain of Thought"
@@ -100,6 +97,7 @@
       "noMessagesTitle": "Hi! I'm here to help you",
       "noMessagesDescription": "I can help you fill in this self-assessment. Let me know what you need help with — I can explain concepts, suggest answers, or guide you through the questions."
     },
+    "addAttachment": "Add photos or files",
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
     "suggestedTitle": "Suggested questions"
@@ -144,6 +142,9 @@
       "dateMin": "Date must be after {min}",
       "dateMax": "Date must be before {max}",
       "acceptTerms": "You must accept the terms and conditions"
+    },
+    "sectionInfo": {
+      "label": "About this category"
     }
   },
   "localeSwitcher": {
@@ -154,6 +155,7 @@
     "badge": "BETA",
     "title": "The Human-Centric Question Compass",
     "description": "An AI-assisted guide to help curious leaders working for digital transformation. Get support and see where you, your organisation, or your team can improve human-centric governance. The analysis is for boosting further reflection and dialogue.",
+    "guidingNote": "The compass is a reflective tool — it helps you explore and discuss what human-centric governance means in your context. It does not provide definitive answers. The perspectives and material it draws on can evolve over time.",
     "howAiAssistantWorks": "How the AI Assistant Works",
     "startSelfAssessment": "Start the Self-Assessment",
     "developedBy": "Developed by Nordic DigiGov Lab, funded by the Nordic Council of Ministers.",

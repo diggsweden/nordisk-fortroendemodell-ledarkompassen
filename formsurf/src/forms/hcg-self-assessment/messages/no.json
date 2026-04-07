@@ -12,7 +12,17 @@
     "prompt-5": "Vær effektiv og forutsigbar",
     "prompt-6": "Sikre inkludering — ingen skal utelates",
     "prompt-7": "Tenk fremover og arbeid proaktivt",
-    "prompt-8": "Ivareta personvern og åpenhet"
+    "prompt-8": "Ivareta personvern og åpenhet",
+    "descriptions": {
+      "prompt-1": "Gjør det enkelt for folk å forstå rettigheter, plikter og neste steg. Sørg for at dere tar utgangspunkt i folks situasjon, ikke i organisasjonsstrukturen. Bestem hvem dere vil involvere og hvorfor; merk dere hvem som utelates; si når i reisen de inkluderes og hvordan dere vil kommunisere. Fortsett å lytte og teste i virkelige sammenhenger; stopp det som ikke fungerer og endre det som må endres.",
+      "prompt-2": "Bruk enkelt og lettfattelig språk slik at folk kan forstå det uten forkunnskaper om lover, organisasjoner eller faguttrykk. Gjør det tydelig hva det handler om, hva folk kan gjøre, og hva som skjer videre.",
+      "prompt-3": "Tilby én tydelig inngang og en sømløs vei til fullføring, bygget rundt folks livshendelser i stedet for vår organisasjonsstruktur — koordiner på tvers av etater slik at folk ikke sendes rundt eller må lære seg strukturen vår.",
+      "prompt-4": "Bruk data dere allerede har, lovlig og med samtykke; forhåndsutfyll for å unngå at folk må gjenta informasjon. Dette krever avtaler og tydelig ansvar for sikker og hensiktsmessig datadeling mellom team og etater.",
+      "prompt-5": "Folk bør vite hva de kan forvente, hvor lang tid ting tar, og hva de må gjøre — mens vi kontinuerlig forbedrer prosesser og fjerner unødvendig arbeid.",
+      "prompt-6": "Design for mange, men forvent de vanskelige sakene. Behandle lavvolum-saker med høy innsats slik at systemet tilpasser seg sakene og ikke omvendt. Test med brukere med lave digitale ferdigheter og virkelige tverretatlige saker.",
+      "prompt-7": "Bruk reelle tilbakemeldinger, data og teknologi for å forutse folks behov og tilby rettidig, relevant støtte. Start smått, lær raskt og skaler det som fungerer. Vær åpen om hvorfor folk kontaktes, gi enkle valg, og sørg for sikkerhetstiltak slik at handlinger er nøyaktige og rettferdige.",
+      "prompt-8": "Samle kun det som trengs, forklar med enkle ord hvordan data brukes, og gi folk enkel kontroll — se, korrigere og trekke tilbake samtykke der det er lovlig. Vær åpen om beslutninger, status og forbedringer."
+    }
   },
   "common": {
     "likert": {

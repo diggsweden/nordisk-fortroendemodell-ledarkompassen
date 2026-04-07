@@ -1,7 +1,13 @@
 "use client";
 
 import type { FileUIPart } from "ai";
-import { CopyIcon, MicIcon, RefreshCcwIcon, WrenchIcon } from "lucide-react";
+import {
+  CopyIcon,
+  MicIcon,
+  PaperclipIcon,
+  RefreshCcwIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -29,10 +35,6 @@ import {
 } from "@/components/ai-elements/message";
 import {
   PromptInput,
-  PromptInputActionAddAttachments,
-  PromptInputActionMenu,
-  PromptInputActionMenuContent,
-  PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputButton,
   PromptInputFooter,
@@ -49,13 +51,13 @@ import {
   ReasoningContent,
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
-import { useOptionalFieldHandlers } from "@/hooks/use-field-handlers";
+import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
 import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
-import { type ChatContextValue, useChatContext } from "./chat-context";
+import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
 
@@ -170,7 +172,6 @@ const ChatInputWithUpload = ({
   voiceMode,
   setVoiceMode,
   tVoiceMode,
-  hasFieldHandlers,
 }: {
   conversationId: string;
   onSubmit: (
@@ -179,15 +180,13 @@ const ChatInputWithUpload = ({
   ) => void;
   input: string;
   setInput: (value: string) => void;
-  status: ChatContextValue["status"];
-  stop: ChatContextValue["stop"];
+  status: ReturnType<typeof useFormChat>["status"];
+  stop: ReturnType<typeof useFormChat>["stop"];
   voiceMode: boolean;
   setVoiceMode: (value: boolean) => void;
   tVoiceMode: ReturnType<typeof useTranslations>;
-  hasFieldHandlers: boolean;
 }) => {
   const t = useTranslations("chat");
-
   const attachments = usePromptInputAttachments();
   // Map from fileKey (filename:mediaType) to server URL
   const uploadedUrls = useRef(new Map<string, string>());
@@ -282,22 +281,21 @@ const ChatInputWithUpload = ({
         </PromptInputBody>
         <PromptInputFooter>
           <PromptInputTools>
-            <PromptInputActionMenu>
-              <PromptInputActionMenuTrigger />
-              <PromptInputActionMenuContent>
-                <PromptInputActionAddAttachments />
-              </PromptInputActionMenuContent>
-            </PromptInputActionMenu>
-            {hasFieldHandlers && (
-              <PromptInputButton
-                onClick={() => setVoiceMode(!voiceMode)}
-                variant={voiceMode ? "default" : "ghost"}
-                title={tVoiceMode("title")}
-              >
-                <MicIcon size={16} />
-                <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
-              </PromptInputButton>
-            )}
+            <PromptInputButton
+              onClick={() => attachments.openFileDialog()}
+              title={t("addAttachment")}
+            >
+              <PaperclipIcon size={16} />
+              <span className="sr-only">{t("addAttachment")}</span>
+            </PromptInputButton>
+            <PromptInputButton
+              onClick={() => setVoiceMode(!voiceMode)}
+              variant={voiceMode ? "default" : "ghost"}
+              title={tVoiceMode("title")}
+            >
+              <MicIcon size={16} />
+              <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
+            </PromptInputButton>
           </PromptInputTools>
           <PromptInputSubmit
             onStop={() => void stop()}
@@ -316,12 +314,7 @@ const ChatInputWithUpload = ({
   );
 };
 
-type ChatWidgetProps = {
-  /** Override the empty state description text (defaults to form-page text from translations) */
-  emptyStateDescription?: string;
-};
-
-const ChatWidget = ({ emptyStateDescription }: ChatWidgetProps = {}) => {
+const ChatWidget = () => {
   const [input, setInput] = useState("");
   const tTools = useTranslations("chat.tools");
   const tVoiceMode = useTranslations("chat.voiceMode");
@@ -335,16 +328,13 @@ const ChatWidget = ({ emptyStateDescription }: ChatWidgetProps = {}) => {
     regenerate,
     suggestions,
     conversationId,
-  } = useChatContext();
-  const fieldHandlers = useOptionalFieldHandlers();
+  } = useFormChat();
+  const { getAllFieldIds } = useFieldHandlers();
 
   const t = useTranslations("chat");
 
   // TODO: This will be a stable ref forever, so i dunno how we handle changes.
-  const availableFields = useMemo(
-    () => fieldHandlers?.getAllFieldIds() ?? [],
-    [fieldHandlers],
-  );
+  const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
   const lastAssistantMsg = messages.at(-1);
   const hasVisibleText =
@@ -392,18 +382,7 @@ const ChatWidget = ({ emptyStateDescription }: ChatWidgetProps = {}) => {
         <ConversationContent>
           {messages.length === 0 && (
             <>
-              <ConversationEmptyState>
-                {emptyStateDescription ? (
-                  <div className="space-y-1">
-                    <h3 className="font-medium text-sm">
-                      {t("conversation.noMessagesTitle")}
-                    </h3>
-                    <p className="text-muted-foreground text-sm">
-                      {emptyStateDescription}
-                    </p>
-                  </div>
-                ) : undefined}
-              </ConversationEmptyState>
+              <ConversationEmptyState />
               <div>
                 {suggestions && suggestions.length > 0 && (
                   <Suggestions>
@@ -529,7 +508,7 @@ const ChatWidget = ({ emptyStateDescription }: ChatWidgetProps = {}) => {
         <ConversationScrollButton />
       </Conversation>
       <div className="grid shrink-0 gap-4 pt-4">
-        {voiceMode && fieldHandlers ? (
+        {voiceMode ? (
           <div className="w-full px-4 pb-4">
             <LiveKitProvider availableFields={availableFields}>
               <VoiceSession
@@ -557,7 +536,6 @@ const ChatWidget = ({ emptyStateDescription }: ChatWidgetProps = {}) => {
                 voiceMode={voiceMode}
                 setVoiceMode={setVoiceMode}
                 tVoiceMode={tVoiceMode}
-                hasFieldHandlers={fieldHandlers !== null}
               />
             </PromptInputProvider>
           </div>
