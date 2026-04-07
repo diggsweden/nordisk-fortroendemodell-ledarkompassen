@@ -99,7 +99,7 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q1-budget-for-involvement.label",
         descriptionKey: "fields.q1-budget-for-involvement.description",
         aiHint:
@@ -107,11 +107,11 @@ export const hcgSelfAssessmentSchema = z
         sectionKey: "sections.prompt-1",
         sectionDescriptionKey: "sections.descriptions.prompt-1",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -122,17 +122,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q2-end-to-end-ownership.label",
         descriptionKey: "fields.q2-end-to-end-ownership.description",
         aiHint:
           "Assesses whether there is a clearly defined role responsible for the whole user journey across teams/agencies. Related to HCG Prompt 1.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -143,17 +143,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q17-data-driven-decisions.label",
         descriptionKey: "fields.q17-data-driven-decisions.description",
         aiHint:
           "Assesses whether the organisation uses relevant information and insight to make decisions. Related to HCG Prompt 1: Put human needs and everyday life at the centre.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -168,7 +168,7 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q3-message-testing.label",
         descriptionKey: "fields.q3-message-testing.description",
         aiHint:
@@ -176,11 +176,11 @@ export const hcgSelfAssessmentSchema = z
         sectionKey: "sections.prompt-2",
         sectionDescriptionKey: "sections.descriptions.prompt-2",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -191,17 +191,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q4-plain-language.label",
         descriptionKey: "fields.q4-plain-language.description",
         aiHint:
           "Assesses whether all messages about rights, obligations, purpose and next steps are in plain language and tested. Related to HCG Prompt 2.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -216,7 +216,7 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q5-journey-owner-mandate.label",
         descriptionKey: "fields.q5-journey-owner-mandate.description",
         aiHint:
@@ -224,11 +224,11 @@ export const hcgSelfAssessmentSchema = z
         sectionKey: "sections.prompt-3",
         sectionDescriptionKey: "sections.descriptions.prompt-3",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -239,17 +239,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q6-no-repeat-information.label",
         descriptionKey: "fields.q6-no-repeat-information.description",
         aiHint:
           "Assesses whether users can move through the process without repeating information. Related to HCG Prompt 3.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -260,17 +260,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q7-consistent-experience.label",
         descriptionKey: "fields.q7-consistent-experience.description",
         aiHint:
           "Assesses whether the organisation pays attention to consistency of user experience across teams and agencies as an important quality marker, and what evidence and insight inform that assessment. Related to HCG Prompt 3.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -346,7 +346,7 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q11-upfront-transparency.label",
         descriptionKey: "fields.q11-upfront-transparency.description",
         aiHint:
@@ -354,11 +354,11 @@ export const hcgSelfAssessmentSchema = z
         sectionKey: "sections.prompt-5",
         sectionDescriptionKey: "sections.descriptions.prompt-5",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -385,17 +385,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q13-journey-owner-budget.label",
         descriptionKey: "fields.q13-journey-owner-budget.description",
         aiHint:
           "Assesses whether the service journey owner has sufficient budget and resources. Related to HCG Prompt 5.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
@@ -428,17 +428,17 @@ export const hcgSelfAssessmentSchema = z
       .optional()
       .register(formRegistry, {
         inputType: "radio",
-        optionsColumns: 2,
+        optionsColumns: 1,
         labelKey: "fields.q15-offline-routes.label",
         descriptionKey: "fields.q15-offline-routes.description",
         aiHint:
           "Assesses whether assisted or offline routes deliver the same outcomes without extra burden. Related to HCG Prompt 6.",
         options: [
-          { value: "1", labelKey: "common.likert.strongly-disagree" },
-          { value: "2", labelKey: "common.likert.disagree" },
-          { value: "3", labelKey: "common.likert.neither" },
-          { value: "4", labelKey: "common.likert.agree" },
           { value: "5", labelKey: "common.likert.strongly-agree" },
+          { value: "4", labelKey: "common.likert.agree" },
+          { value: "3", labelKey: "common.likert.neither" },
+          { value: "2", labelKey: "common.likert.disagree" },
+          { value: "1", labelKey: "common.likert.strongly-disagree" },
           { value: "dont-know", labelKey: "common.options.dont-know" },
           { value: "not-relevant", labelKey: "common.options.not-relevant" },
         ],
