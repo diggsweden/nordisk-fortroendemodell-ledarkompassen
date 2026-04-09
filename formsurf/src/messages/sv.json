@@ -1,0 +1,343 @@
+{
+  "metadata": {
+    "title": "Människocentrerat frågekompass",
+    "description": "AI-assisterad guide som hjälper ledare att bedöma och förbättra människocentrerad styrning i digital transformation",
+    "titleTemplate": "HCG Frågekompass"
+  },
+  "common": {
+    "submit": "Skicka in",
+    "cancel": "Avbryt",
+    "save": "Spara",
+    "delete": "Ta bort",
+    "edit": "Redigera",
+    "close": "Stäng",
+    "loading": "Laddar…",
+    "yes": "Ja",
+    "no": "Nej",
+    "errors": {
+      "ANALYSIS_ERROR": "Något gick fel vid genereringen av analysen. Försök igen.",
+      "VALIDATION_ERROR": "Det uppstod ett problem med valideringen av din inskickning. Kontrollera dina uppgifter.",
+      "GUARDRAIL_ERROR": "Din inskickning kunde inte behandlas. Granska dina uppgifter.",
+      "STORAGE_ERROR": "Vi kunde inte spara dina resultat. Försök igen.",
+      "NOT_FOUND_ERROR": "Den begärda resursen hittades inte.",
+      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Försök igen."
+    }
+  },
+  "suggestion": {
+    "aiSuggests": "AI föreslår:",
+    "accept": "Godkänn",
+    "acceptAriaLabel": "Godkänn förslag",
+    "reject": "Avvisa",
+    "rejectAriaLabel": "Avvisa förslag"
+  },
+  "chat": {
+    "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga, så hjälper jag dig gärna med ditt formulär.",
+    "blockedFieldMessage": "Vissa formulärfält innehåller innehåll som inte kan behandlas. Granska och ändra dina uppgifter innan du fortsätter.",
+    "title": "AI-assistent",
+    "closeLabel": "Stäng chatt",
+    "description": "AI-assistent som hjälper dig att fylla i formuläret",
+    "chainOfThought": {
+      "title": "Tankekedja"
+    },
+    "voiceMode": {
+      "title": "Växla till röstläge",
+      "ariaLabel": "Röstläge"
+    },
+    "promptInput": {
+      "placeholder": "Vad vill du veta?",
+      "uploadFiles": "Ladda upp filer",
+      "addPhotosOrFiles": "Lägg till bilder eller filer",
+      "submit": "Skicka",
+      "stop": "Stoppa"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Inga filer matchar de godkända typerna.",
+      "allFilesExceedSize": "Alla filer överskrider maximal storlek.",
+      "tooManyFiles": "För många filer. Vissa lades inte till."
+    },
+    "sources": {
+      "usedSources": "Använde {count, plural, =1 {1 källa} other {# källor}}"
+    },
+    "reasoning": {
+      "thinking": "Tänker",
+      "thoughtForFewSeconds": "Tänkte i några sekunder",
+      "thoughtForSeconds": "Tänkte i {duration} sekunder"
+    },
+    "tools": {
+      "editFields": "Redigera fält",
+      "highlightFields": "Markera fält",
+      "navigateForm": "Navigera formulär",
+      "searchKnowledge": "Sök i kunskapsbasen"
+    },
+    "tool": {
+      "statusPending": "Väntar",
+      "statusRunning": "Körs",
+      "statusAwaitingApproval": "Inväntar godkännande",
+      "statusResponded": "Besvarad",
+      "statusCompleted": "Slutförd",
+      "statusError": "Fel",
+      "statusDenied": "Nekad",
+      "parameters": "Parametrar",
+      "result": "Resultat",
+      "error": "Fel"
+    },
+    "message": {
+      "previousBranch": "Föregående gren",
+      "nextBranch": "Nästa gren",
+      "branchPosition": "{current} av {total}"
+    },
+    "attachments": {
+      "source": "Källa",
+      "image": "Bild",
+      "attachment": "Bilaga",
+      "remove": "Ta bort",
+      "noAttachments": "Inga bilagor"
+    },
+    "conversation": {
+      "noMessagesTitle": "Hej! Jag finns här för att hjälpa dig",
+      "noMessagesDescription": "Jag kan hjälpa dig att fylla i denna självskattning. Berätta vad du behöver hjälp med — jag kan förklara begrepp, föreslå svar eller vägleda dig genom frågorna."
+    },
+    "addAttachment": "Lägg till bilder eller filer",
+    "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultaten.",
+    "aiModelAttribution": "AI-modell från franska Mistral",
+    "suggestedTitle": "Föreslagna frågor"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Analyserar din självskattning",
+      "description": "Detta kan ta en minut. Du omdirigeras när analysen är klar.",
+      "statusLines": [
+        "Analyserar dina svar…",
+        "Söker i kunskapsbasen efter relevanta källor…",
+        "Matchar dina svar mot vägledning för människocentrerad styrning…",
+        "Bedömer praktiknivåer inom de åtta kategorierna…",
+        "Sammanställer analysrapporten…"
+      ]
+    },
+    "numbering": {
+      "categoryOf": "Kategori {index} av {total}",
+      "questionOf": "Fråga {index} av {total}"
+    },
+    "validation": {
+      "required": "Detta fält är obligatoriskt",
+      "invalid": "Ogiltigt värde",
+      "invalidType": "Förväntade {expected}, fick {received}",
+      "invalidString": "Ogiltigt strängformat",
+      "invalidEnum": "Ogiltigt val. Förväntade ett av: {options}",
+      "invalidLiteral": "Förväntade {expected}",
+      "invalidUnion": "Ogiltiga indata",
+      "invalidIntersection": "Ogiltiga indata",
+      "unrecognizedKeys": "Okända nycklar: {keys}",
+      "custom": "{message}",
+      "email": "Ange en giltig e-postadress",
+      "url": "Ange en giltig URL",
+      "uuid": "Ange ett giltigt UUID",
+      "regex": "Ogiltigt format",
+      "lengthMin": "Måste vara minst {min} tecken",
+      "lengthMax": "Får vara högst {max} tecken",
+      "arrayMin": "Måste ha minst {min} objekt",
+      "arrayMax": "Får ha högst {max} objekt",
+      "numberMin": "Måste vara minst {min}",
+      "numberMax": "Får vara högst {max}",
+      "dateMin": "Datum måste vara efter {min}",
+      "dateMax": "Datum måste vara före {max}",
+      "acceptTerms": "Du måste godkänna villkoren"
+    },
+    "sectionInfo": {
+      "label": "Om denna kategori"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Byt språk",
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Okänt}}"
+  },
+  "home": {
+    "badge": "BETA",
+    "title": "Det människocentrerade frågekompasset",
+    "description": "En AI-assisterad guide för nyfikna ledare som arbetar med digital transformation. Få stöd och se var du, din organisation eller ditt team kan förbättra den människocentrerade styrningen. Analysen är till för att främja vidare reflektion och dialog.",
+    "guidingNote": "Kompasset är ett reflektionsverktyg — det hjälper dig att utforska och diskutera vad människocentrerad styrning betyder i din kontext. Det ger inte definitiva svar. Perspektiven och materialet det bygger på kan utvecklas över tid.",
+    "howAiAssistantWorks": "Så fungerar AI-assistenten",
+    "startSelfAssessment": "Starta självskattningen",
+    "developedBy": "Utvecklat av Nordic DigiGov Lab, finansierat av Nordiska ministerrådet.",
+    "about": "Integritetspolicy och kakor",
+    "cards": {
+      "humanNeeds": {
+        "title": "Är mänskliga behov i centrum?",
+        "description": "Bedöm om era tjänster utgår från människors livssituationer och konkreta behov, snarare än organisationsstrukturer."
+      },
+      "seamlessExperience": {
+        "title": "Är upplevelsen sömlös?",
+        "description": "Utvärdera om människor kan ta sig genom processer utan att upprepa information eller bli skickade mellan myndigheter."
+      },
+      "transparency": {
+        "title": "Finns det tillräcklig öppenhet?",
+        "description": "Säkerställ att människor kan lita på hur deras data hanteras och förstå hur beslut fattas."
+      }
+    },
+    "dialog": {
+      "title": "Så fungerar AI-assistenten",
+      "description": "Självskattningen stöds av en AI-assistent som förklarar begrepp, ger vägledning om människocentrerad styrning och kan föreslå svar utifrån din kontext.",
+      "tabAsk": "Ställ frågor",
+      "tabHighlight": "Markera fält",
+      "tabFillIn": "Låt AI fylla i",
+      "tabUpload": "Ladda upp fil",
+      "tabVoice": "Röstläge",
+      "tabLanguage": "Byt språk",
+      "ask": {
+        "title": "Ställ förtydligande frågor",
+        "description": "Ställ förtydligande frågor till vår tränade AI-assistent. AI:n kan söka i kunskapsbasen för att ge relevanta svar och hjälpa dig förstå de åtta kategorierna för människocentrerad styrning."
+      },
+      "highlight": {
+        "title": "Markera fält",
+        "description": "Låt AI:n markera relevanta fält i formuläret för att vägleda din uppmärksamhet. AI:n kan visuellt indikera vilka fält som är relaterade till din fråga eller behöver ditt fokus."
+      },
+      "fillIn": {
+        "title": "Låt AI fylla i fält",
+        "description": "Beskriv din organisations nuvarande praxis och låt AI:n analysera innehållet för att automatiskt fylla i relevanta formulärfält. Du kan granska och justera förslagen innan du godkänner dem."
+      },
+      "upload": {
+        "title": "Ladda upp fil",
+        "description": "Ladda upp ett dokument som beskriver din organisations styrningspraxis (PDF, Word eller textfil) och låt AI:n extrahera relevant information för att automatiskt fylla i formulärfälten."
+      },
+      "voice": {
+        "title": "Röstläge",
+        "description": "Använd rösten för att interagera med AI-assistenten. AI:n kan förstå och fylla i formulärfält med hjälp av röstkommandon."
+      },
+      "language": {
+        "title": "Byt språk",
+        "description": "Självskattningen är tillgänglig på engelska, norska och svenska. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassar sig till det valda språket."
+      }
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Tillbaka till startsidan",
+    "metaTitle": "Integritetspolicy och kakor",
+    "metaDescription": "Hur Frågekompasset behandlar data, använder kakor och samverkar med tredjepartstjänster.",
+    "title": "Integritetspolicy och kakor",
+    "intro": "Denna sida förklarar vilken information som behandlas när du använder självskattningen och AI-assistenten, vilka tjänster som är involverade och vilka kakor (om några) som används.",
+    "sections": {
+      "privacy": {
+        "title": "Integritetspolicy",
+        "body": "Tjänsten är utformad för att fungera utan användarkonton. Du kontrollerar vad du skriver i formuläret och vad du delar med AI-assistenten. Undvik att ange känsliga personuppgifter om det inte är nödvändigt för din bedömning."
+      },
+      "terms": {
+        "title": "Användarvillkor",
+        "body": "Genom att använda denna tjänst godkänner du att använda den ansvarsfullt. Tjänsten tillhandahålls som en beta och AI-assistenten kan göra fel.",
+        "items": {
+          "acceptableUse": "Använd tjänsten lagligt och försök inte att störa, överbelasta eller missbruka den.",
+          "noSensitiveData": "Ange inte känsliga personuppgifter om det inte är nödvändigt för din självskattning.",
+          "aiLimitations": "AI-resultat är enbart vägledning och utgör inte juridisk rådgivning. Du ansvarar för hur du använder resultaten.",
+          "betaAsIs": "Tjänsten tillhandahålls i befintligt skick, kan förändras över tid och kan hastighetsbegränsas för att förebygga missbruk."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Data vi behandlar",
+        "items": {
+          "formAnswers": "Formulärsvar och fritext du anger under självskattningen.",
+          "chatMessages": "Chattmeddelanden du skickar till AI-assistenten (inklusive verktygsinteraktioner som fältmarkering och förslag).",
+          "uploads": "Filer eller bilder du laddar upp för att hjälpa assistenten att svara på frågor eller föreslå formuläruppgifter.",
+          "analytics": "Analysdata om hur formuläret används (till exempel stegbyten och interaktioner).",
+          "feedback": "Om du skickar in feedback via ett feedbackformulär behandlar vi den information du inkluderar (såsom kommentarer och valfri kontaktinformation).",
+          "technicalData": "Tekniska data som behövs för att driva och skydda tjänsten, såsom IP-adress (för hastighetsbegränsning) och user-agent.",
+          "telemetry": "Driftsloggar och prestandaspårning (OpenTelemetry). Spårningar exporteras bara om en OTLP-exportörsändpunkt är konfigurerad."
+        }
+      },
+      "thirdParties": {
+        "title": "Tredjepartstjänster",
+        "body": "Beroende på konfiguration kan AI-assistenten och den semantiska sökningen använda externa leverantörer. När du ställer en fråga till assistenten eller laddar upp innehåll kan det innehåll du tillhandahåller skickas till dessa tjänster för att generera ett svar.",
+        "items": {
+          "aiProvider": "AI-leverantör: Mistral behandlar chattmeddelanden och relevant formulärkontext.",
+          "embeddings": "Embeddings-leverantör: Mistral används för att skapa embeddings för kunskapsbasens sökning.",
+          "chroma": "Kunskapsbas: ChromaDB används för att hämta relevanta dokument (RAG).",
+          "livekit": "Röstläge: om aktiverat används LiveKit och ElevenLabs för realtidsröstsessioner.",
+          "rateLimitStore": "Missbruksförebyggande: om aktiverat används Valkey för att lagra hastighetsbegränsande räknare kopplade till IP-adress.",
+          "matomo": "Analys: Matomo kan användas för att samla in användningsstatistik (konfigurationen kan vara kakbaserad eller kakfri)."
+        }
+      },
+      "cookies": {
+        "title": "Kakor",
+        "body": "Frågekompasset sätter inga kakor för att komma ihåg ditt språk (språket ingår i URL:en) och använder inga marknadsföringskakor. Analys kan samlas in med Matomo; beroende på konfiguration kan Matomo använda förstapartskakor eller köras utan kakor. Vissa värdplattformar kan även sätta strikt nödvändiga kakor för säkerhet eller leverans."
+      },
+      "retention": {
+        "title": "Lagring",
+        "body": "Chattsvar strömmas och applikationen lagrar som standard ingen beständig chatthistorik i en databas. Formulärinskickningar valideras på serversidan; under beta kan inskickade data loggas för felsökning beroende på driftsmiljön."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "AVSLUTA SAMTAL",
+    "end": "AVSLUTA",
+    "status": {
+      "connecting": "Ansluter…",
+      "disconnected": "Frånkopplad",
+      "idleDisconnected": "Frånkopplad på grund av inaktivitet",
+      "connectingToAgent": "Ansluter till agent…",
+      "initializing": "Initierar…",
+      "listening": "Lyssnar",
+      "thinking": "Tänker…",
+      "speaking": "Talar",
+      "ready": "Redo"
+    }
+  },
+  "loginPage": {
+    "metaTitle": "Logga in",
+    "title": "Ange lösenord för att fortsätta",
+    "passwordLabel": "Lösenord",
+    "passwordPlaceholder": "Ange lösenord",
+    "submit": "Fortsätt",
+    "error": "Felaktigt lösenord. Försök igen."
+  },
+  "resultsPage": {
+    "downloadWarning": "Din självskattningsrapport raderas automatiskt inom en timme. Se till att ladda ner den för att spara dina resultat.",
+    "feedback": {
+      "title": "Ge oss feedback"
+    },
+    "feedbackForm": {
+      "title": "Din feedback",
+      "description": "För fortsatt utveckling uppskattar vi dina svar på följande frågor",
+      "openButton": "Ge oss din feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "Hur skulle du betygsätta analysen?",
+        "ariaLabel": "Betygsätt {value} av 5 stjärnor",
+        "valueLabel": "{value} av 5"
+      },
+      "registerQuestion": {
+        "label": "Anser du att denna typ av självskattningsverktyg är användbart för din organisation?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "guidance": {
+        "label": "Är analysen tillräckligt vägledande?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "developMore": {
+        "label": "Anser du att analysen bör vidareutvecklas?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Osäker"
+        }
+      },
+      "comment": {
+        "label": "Övriga synpunkter på Frågekompasset",
+        "placeholder": "Skriv din feedback här...",
+        "privacyNote": "Inkludera inga personuppgifter i din feedback."
+      },
+      "submit": "Skicka feedback",
+      "submitting": "Skickar...",
+      "success": {
+        "title": "Tack!",
+        "body": "Din feedback har skickats."
+      },
+      "error": "Något gick fel. Försök igen."
+    }
+  }
+}

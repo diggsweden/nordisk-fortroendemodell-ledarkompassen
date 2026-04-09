@@ -1,0 +1,248 @@
+{
+  "hcg-self-assessment": {
+    "name": "Ihmiskeskeinen kysymyskompassi",
+    "description": "Itsearviointi ihmiskeskeisestä digitaalisesta hallinnosta"
+  },
+  "sections": {
+    "context": "Tietoa hankkeestasi",
+    "prompt-1": "Aseta ihmisten tarpeet ja arki keskiöön",
+    "prompt-2": "Viesti selkeästi",
+    "prompt-3": "Tarjoa ihmisille saumaton kokemus",
+    "prompt-4": "Kysy kerran ja hyödynnä uudelleen",
+    "prompt-5": "Ole tehokas ja ennakoitava",
+    "prompt-6": "Varmista osallisuus — älä jätä ketään ulkopuolelle",
+    "prompt-7": "Ajattele eteenpäin ja toimi ennakoivasti",
+    "prompt-8": "Turvaa yksityisyys ja avoimuus",
+    "descriptions": {
+      "prompt-1": "Tee ihmisille helpoksi ymmärtää oikeutensa, velvollisuutensa ja seuraavat askeleet. Varmista, että lähdet liikkeelle ihmisten tilanteista, ei organisaatiorakenteestasi. Päätä keitä otat mukaan ja miksi; huomioi keitä jää ulkopuolelle; kerro missä vaiheessa heidät otetaan mukaan ja miten viestit. Kuuntele jatkuvasti ja testaa todellisissa yhteyksissä; lopeta mikä ei toimi ja muuta mikä vaatii muutosta.",
+      "prompt-2": "Käytä selkeää ja helposti ymmärrettävää kieltä, jotta ihmiset ymmärtävät sen ilman ennakkotietoa laeista, organisaatioista tai teknisistä termeistä. Tee selväksi, mistä on kyse, mitä ihmiset voivat tehdä ja mitä tapahtuu seuraavaksi.",
+      "prompt-3": "Tarjoa yksi selkeä aloituspiste ja saumaton polku loppuun saakka, joka rakentuu ihmisten elämäntapahtumien ympärille organisaatiorakenteen sijaan — koordinoi virastojen välillä, jotta ihmisiä ei pompotella tai pakoteta oppimaan rakenteitamme.",
+      "prompt-4": "Käytä jo olemassa olevia tietoja lainmukaisesti ja suostumuksella; esitäytä tiedot, jotta ihmisten ei tarvitse toistaa tietojaan. Tämä edellyttää sopimuksia ja selkeää vastuunjakoa turvallisesta ja asianmukaisesta tietojen jakamisesta tiimien ja virastojen välillä.",
+      "prompt-5": "Ihmisten tulisi tietää, mitä odottaa, kuinka kauan asiat kestävät ja mitä heidän on tehtävä — samalla kun kehitämme jatkuvasti prosesseja ja poistamme tarpeetonta työtä.",
+      "prompt-6": "Suunnittele monille, mutta varaudu vaikeisiin tapauksiin. Käsittele vähäisen volyymin mutta korkeiden panosten tapaukset niin, että järjestelmä joustaa tapausten mukaan eikä päinvastoin. Testaa käyttäjillä, joilla on heikot digitaidot, ja todellisilla virastojen välisillä tapauksilla.",
+      "prompt-7": "Käytä todellista palautetta, dataa ja teknologiaa ihmisten tarpeiden ennakoimiseen ja oikea-aikaisen, relevantin tuen tarjoamiseen. Aloita pienestä, opi nopeasti ja skaalaa toimivaa. Ole avoin siitä, miksi ihmisiin otetaan yhteyttä, tarjoa yksinkertaisia valintoja ja varmista suojamekanismit, jotta toiminta on täsmällistä ja oikeudenmukaista.",
+      "prompt-8": "Kerää vain tarpeellinen tieto, selitä selkokielellä miten tietoja käytetään ja anna ihmisille yksinkertainen hallinta — katseluoikeus, oikaisuoikeus ja suostumuksen peruuttaminen silloin kun se on lainmukaista. Ole avoin päätöksistä, tilasta ja parannuksista."
+    }
+  },
+  "common": {
+    "likert": {
+      "strongly-disagree": "Täysin eri mieltä",
+      "disagree": "Eri mieltä",
+      "neither": "Ei samaa eikä eri mieltä",
+      "agree": "Samaa mieltä",
+      "strongly-agree": "Täysin samaa mieltä"
+    },
+    "extent": {
+      "not-at-all": "Ei lainkaan",
+      "small-extent": "Vähäisessä määrin",
+      "some-extent": "Jossain määrin",
+      "great-extent": "Suuressa määrin",
+      "very-great-extent": "Erittäin suuressa määrin"
+    },
+    "options": {
+      "yes": "Kyllä",
+      "no": "Ei",
+      "dont-know": "En tiedä",
+      "not-relevant": "Ei relevantti",
+      "yes-automatically": "Kyllä — automaattisesti",
+      "partially-on-request": "Osittain — pyynnöstä"
+    }
+  },
+  "fields": {
+    "project-description": {
+      "label": "Mistä hankkeessasi on kyse?",
+      "description": "Kuvaile arvioitava digitaalinen palvelu tai hanke.",
+      "placeholder": "esim. Kansalaisportaali julkisten palveluiden käyttöön eri virastojen välillä..."
+    },
+    "target-audience": {
+      "label": "Kenelle palvelu tai tuote on tarkoitettu?",
+      "description": "Kuvaile palvelun ensisijaiset käyttäjät ja hyödynsaajat.",
+      "placeholder": "esim. Kuntapalveluita käyttävät kansalaiset, ikäihmiset, maahanmuuttajat..."
+    },
+    "role-in-organization": {
+      "label": "Mikä on roolisi organisaatiossa?",
+      "description": "Kuvaile asemasi ja sijaintisi organisaatiossa.",
+      "placeholder": "esim. Digipalvelujohtaja, kansalaisportaalin ohjelmajohtaja, teknologiajohtaja..."
+    },
+    "q1-budget-for-involvement": {
+      "label": "Olemme varanneet jatkuvan budjetin ja ajan käyttäjien osallistamiseen, testaukseen ja parannuksiin.",
+      "description": "Pohdi, onko organisaatiollasi ennakoitava, jatkuva budjetti käyttäjien osallistamiseen, testien tekemiseen ja iteratiivisiin parannuksiin — ei vain hankekohtaista rahoitusta."
+    },
+    "q2-end-to-end-ownership": {
+      "label": "On selkeästi määritelty rooli tai toiminto, joka vastaa koko käyttäjäpolusta tiimien ja virastojen välillä.",
+      "description": "Pohdi, onko joku virallisesti vastuussa kokonaisvaltaisesta kokemuksesta käyttäjän ensimmäisestä kontaktista lopulliseen tulokseen, mukaan lukien organisaatioiden väliset siirtymät."
+    },
+    "q3-message-testing": {
+      "label": "Testaamme viestejämme ja viestintäämme säännöllisesti todellisten käyttäjien kanssa varmistaaksemme, että viestimme ymmärretään tarkoitetulla tavalla.",
+      "description": "Pohdi, testaako organisaatiosi järjestelmällisesti viestintää todellisten käyttäjien kanssa todellisissa yhteyksissä ja toimiiko tulosten perusteella."
+    },
+    "q4-plain-language": {
+      "label": "Varmistamme, että kaikki viestit oikeuksista, velvollisuuksista, tarkoituksesta ja seuraavista vaiheista on kirjoitettu selkokielellä ja testattu käyttäjien kanssa ymmärrettävyyden varmistamiseksi.",
+      "description": "Pohdi, onko selkokieliohjeita pelkästään olemassa vai sovelletaanko ja todennetaanko niitä myös käyttäjätestauksen avulla."
+    },
+    "q5-journey-owner-mandate": {
+      "label": "Palvelun käyttäjäpolun omistajalla on tarvittava mandaatti ja toimivalta virastojen välisten asioiden käsittelyyn.",
+      "description": "Pohdi, voiko käyttäjäpolusta vastaava henkilö tosiasiallisesti tehdä päätöksiä ja kohdentaa resursseja organisaatiorajojen yli."
+    },
+    "q6-no-repeat-information": {
+      "label": "Käyttäjät voivat edetä koko prosessin läpi ilman, että heidän tarvitsee toistaa jo antamiaan tietoja riippumatta mukana olevista tiimeistä tai virastoista.",
+      "description": "Pohdi, kulkeeko tieto sujuvasti koko polun läpi, vai joutuvatko käyttäjät syöttämään tiedot uudelleen jokaisessa kontaktipisteessä."
+    },
+    "q7-consistent-experience": {
+      "label": "Kiinnitämme huomiota siihen, ovatko käyttäjäkokemukset yhdenmukaisia tiimien ja virastojen välillä, ja pidämme tätä tärkeänä laatumerkkinä.",
+      "description": "Pohdi, millaisia todistusaineistoja ja näkemyksiä käytätte arvioidessanne käyttäjäpolun yhdenmukaisuutta ja laatua ajan mittaan."
+    },
+    "q8-data-reuse-extent": {
+      "label": "Missä määrin organisaatiosi hyödyntää nykyisin olemassa olevia tietoja (lainmukaisesti ja suostumuksella) tietojen esitäyttöön tai palvelujen ennakoivaan tuottamiseen?",
+      "description": "Pohdi koko kirjoa tietojen hyödyntämättömyydestä täysin ennakoivaan palvelutuotantoon tunnettujen tapahtumien ja kelpoisuuden perusteella."
+    },
+    "q9-legal-competence": {
+      "label": "Meillä on käytettävissä oikeudellista osaamista sääntelykysymysten arviointiin ja käsittelyyn.",
+      "description": "Valitse vaihtoehto, joka parhaiten kuvaa organisaatiosi nykyistä kypsyystasoa lainmukaisen tietojen uudelleenkäytön ja suostumusmekanismien osalta.",
+      "options": {
+        "a": "Emme ole määritelleet oikeusperustaa, suostumusmekanismeja tai viestintätapaa.",
+        "b": "Olemme tunnistaneet oikeusperustan, mutta suostumusmekanismeja ja selkokielisiä selityksiä ei ole vielä kehitetty.",
+        "c": "Olemme määritelleet oikeusperustan ja kehitämme parhaillaan suostumusmekanismeja ja viestintämateriaaleja.",
+        "d": "Olemme määritelleet oikeusperustan ja luoneet suostumusmekanismit, mutta selkokielistä viestintää parannetaan edelleen.",
+        "e": "Olemme täysin määritelleet oikeusperustan, toteuttaneet suostumuksen katselu- ja muutosmekanismit sekä laatineet selkeät selkokieliset selitykset."
+      }
+    },
+    "q10-data-quality-budget": {
+      "label": "Onko tietojen laadun ylläpitoon varattu erillinen budjetti ja kapasiteetti?",
+      "description": "Pohdi, onko olemassa vuotuinen korvamerkitty määräraha nimenomaan tietojen laadunvarmistukseen."
+    },
+    "q11-upfront-transparency": {
+      "label": "Käyttäjä näkee helposti olennaiset vaiheet, päätökset ja tarvittavat tiedot etukäteen sekä ymmärtää, mitä tapahtuu seuraavaksi ja miksi.",
+      "description": "Pohdi, tietävätkö käyttäjät alusta alkaen, mitä prosessi sisältää, kuinka kauan se kestää ja mitä heiltä odotetaan."
+    },
+    "q12-human-checks": {
+      "label": "Oletko rakentanut ihmisten suorittamia tarkistuksia ja käyttäjäpalautetta tunnistaaksesi, missä tehokkuus ja automaatio voivat aiheuttaa vinoumaa ja asettaa ihmisiä eriarvoiseen asemaan?",
+      "description": "Pohdi, onko olemassa mekanismeja havaita, milloin nopeus tai automaatio tuottaa epäoikeudenmukaisia tuloksia."
+    },
+    "q13-journey-owner-budget": {
+      "label": "Palvelun käyttäjäpolun omistajalla on riittävä budjetti ja resurssit.",
+      "description": "Pohdi, onko polun omistajalla käytännön keinot — ei vain mandaatti — palvelun ylläpitoon ja kehittämiseen."
+    },
+    "q14-stakeholder-cooperation": {
+      "label": "Teettekö yhteistyötä ja osallistatteko jatkuvasti asiaankuuluvia sidosryhmiä?",
+      "description": "Pohdi, tunnistatteko ja osallistatteko järjestelmällisesti keskeiset ryhmät, mukaan lukien ne, joihin palvelu vaikuttaa eniten."
+    },
+    "q15-offline-routes": {
+      "label": "Kun digitaaliset palvelut eivät riitä käyttäjälle, hän pääsee avustettuihin tai ei-digitaalisiin vaihtoehtoihin, jotka tuottavat saman tuloksen ilman ylimääräistä rasitetta.",
+      "description": "Pohdi, tarjoavatko ei-digitaaliset vaihtoehdot aidosti samat tulokset vai ovatko ne vain muodollinen varapolku."
+    },
+    "q16-innovation-function": {
+      "label": "Onko organisaatio perustanut erillisen toiminnon, yksikön tai roolin (esim. innovaatiolaboratorion, muutostoimiston, tekoälyhallintoryhmän) kokeilun ja innovaation mahdollistamiseksi?",
+      "description": "Pohdi, onko olemassa virallinen rakenne, joka tekee uusien lähestymistapojen kokeilun turvalliseksi ja odotetuksi."
+    },
+    "q17-data-driven-decisions": {
+      "label": "Toimimme tietoperusteisesti käyttämällä relevanttia informaatiota ja näkemyksiä päätöksenteon tukena.",
+      "description": "Pohdi, perustuvatko päätökset palvelun käyttödataan, laadulliseen käyttäjäpalautteeseen, työntekijöiden panokseen ja analytiikkaan."
+    },
+    "q18-user-opt-out": {
+      "label": "Voiko käyttäjä helposti kieltäytyä, korjata tietojaan tai muuttaa asetuksiaan?",
+      "description": "Pohdi, missä määrin käyttäjät voivat hallita tietojaan ja asetuksiaan — automaattisesti, pyynnöstä vai ei lainkaan."
+    },
+    "q19-future-scenarios": {
+      "label": "Onko organisaatio määritellyt olennaisia tulevia tarpeita tai skenaarioita, jotka voivat vaikuttaa työhön?",
+      "description": "Pohdi, varaudutteko aktiivisesti siihen, miten ihmisten tarpeet tai teknologia voivat muuttua."
+    },
+    "q20-service-explanation": {
+      "label": "Saako loppukäyttäjä selkokielisen tiedon siitä, miksi häneen otettiin yhteyttä tai miksi hänelle tuotettiin palvelu?",
+      "description": "Pohdi, ymmärtävätkö käyttäjät, miksi ennakoiva toimenpide tehtiin ja mitä se merkitsee heille."
+    },
+    "q21-readability-practices": {
+      "label": "Oletko käyttänyt tunnustettuja käytäntöjä luettavuuden ja ymmärrettävyyden varmistamiseksi (esim. selkokieliohjeita, käyttäjätestausta ensilukijoilla, luettavuustarkistuksia)?",
+      "description": "Pohdi, käytetäänkö konkreettisia, näyttöön perustuvia menetelmiä viestinnän ymmärrettävyyden varmistamiseksi."
+    },
+    "q22-privacy-info-available": {
+      "label": "Onko tietoa yksityisyydestä, oikeuksista ja avoimuudesta saatavilla loppukäyttäjälle?",
+      "description": "Pohdi, voivatko käyttäjät helposti löytää ja ymmärtää tietoa siitä, miten heidän tietojaan käsitellään ja mitkä heidän oikeutensa ovat."
+    }
+  },
+  "results": {
+    "title": "Analyysiraportti",
+    "generated": "Luotu:",
+    "expires": "Tämä raportti vanhenee:",
+    "pdfFilename": "hcg-itsearviointi-raportti"
+  },
+  "report": {
+    "reportTitle": "Ihmiskeskeinen hallinto — Analyysiraportti",
+    "implementationIntro": "Tämän analyysin lopussa löydät lisää toteutussuosituksia hankkeellesi.",
+    "sections": {
+      "assessmentSummary": "Arvioinnin yhteenveto",
+      "detailedOverview": "Yksityiskohtainen osa-aluekohtainen katsaus",
+      "riskAssessment": "Riskiarviointi",
+      "implementationRecommendations": "Toteutussuositukset",
+      "references": "Lähteet"
+    },
+    "summary": {
+      "totalScore": "Kokonaispisteet",
+      "overallLevel": "Yleinen käytäntötaso",
+      "keyStrengths": "Keskeiset vahvuudet",
+      "keyGaps": "Keskeiset epävarmuudet"
+    },
+    "practiceLevelLabels": {
+      "early": "Alkuvaihe",
+      "partial": "Osittainen",
+      "moderate": "Kohtalainen",
+      "advanced": "Edistynyt"
+    },
+    "riskLabels": {
+      "low": "Matala riski",
+      "low-medium": "Matala–kohtalainen riski",
+      "medium": "Kohtalainen riski",
+      "high": "Korkea riski"
+    },
+    "priorityLabels": {
+      "critical": "Kriittinen",
+      "high": "Korkea",
+      "medium": "Kohtalainen",
+      "low": "Matala"
+    },
+    "impactLabels": {
+      "minor": "Vähäinen",
+      "moderate": "Kohtalainen",
+      "major": "Merkittävä",
+      "severe": "Vakava"
+    },
+    "areas": {
+      "score": "Pisteet",
+      "keyObservations": "Keskeiset havainnot",
+      "topRecommendations": "Tärkeimmät suositukset"
+    },
+    "risk": {
+      "overallRiskLevel": "Kokonaisriskitaso",
+      "riskDistribution": "Riskijakauma",
+      "riskOverview": "Riskikatsaus",
+      "impact": "Vaikutus",
+      "managementStrategies": "Hallintastrategiat",
+      "matrixLabels": {
+        "high": "Korkea",
+        "medium": "Kohtalainen",
+        "low": "Matala"
+      }
+    },
+    "riskCategories": {
+      "transparency": "Avoimuus",
+      "privacy": "Yksityisyys",
+      "discrimination": "Syrjintä",
+      "reliability": "Luotettavuus"
+    },
+    "implementationCategories": {
+      "implementation": "Toteutus",
+      "governance-and-management": "Hallinto ja johtaminen",
+      "regulatory-adaptation": "Sääntelyyn sopeutuminen"
+    },
+    "citations": {
+      "viewSource": "Näytä lähde",
+      "document": "Asiakirja"
+    },
+    "pdf": {
+      "download": "Lataa raportti",
+      "generating": "Luodaan raporttia...",
+      "error": "Raportin luominen epäonnistui",
+      "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Ihmiskeskeisen kysymyskompassin kautta lähetettyjen tietojen perusteella. Se on tarkoitettu lähtökohdaksi reflektiolle ja vuoropuhelulle, eikä se korvaa ammattimaista hallinnon arviointia."
+    }
+  }
+}

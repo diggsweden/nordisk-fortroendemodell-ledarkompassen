@@ -4,12 +4,16 @@ import { defineRouting } from "next-intl/routing";
 /**
  * Site-wide supported locales.
  */
-export const locales = ["en", "no"] as const;
+export const locales = ["en", "no", "sv", "fi", "da", "is"] as const;
 
 /** Maps ISO locale codes to full language names */
 const LOCALE_TO_LANGUAGE: Record<string, string> = {
   en: "English",
   no: "Norwegian",
+  sv: "Swedish",
+  fi: "Finnish",
+  da: "Danish",
+  is: "Icelandic",
 };
 
 /** Gets the full language name from a locale code */
@@ -32,14 +36,26 @@ export const routing = defineRouting({
     "/about": {
       en: "/privacy-policy",
       no: "/personvernpolicy",
+      sv: "/integritetspolicy",
+      fi: "/tietosuojakaytanto",
+      da: "/privatlivspolitik",
+      is: "/personuverndarstefna",
     },
     "/form/[formSlug]": {
       en: "/form/[formSlug]",
       no: "/skjema/[formSlug]",
+      sv: "/formular/[formSlug]",
+      fi: "/lomake/[formSlug]",
+      da: "/formular/[formSlug]",
+      is: "/eydhublad/[formSlug]",
     },
     "/results/[uuid]": {
       en: "/results/[uuid]",
       no: "/resultater/[uuid]",
+      sv: "/resultat/[uuid]",
+      fi: "/tulokset/[uuid]",
+      da: "/resultater/[uuid]",
+      is: "/nidurstodur/[uuid]",
     },
     "/login": "/login",
   },

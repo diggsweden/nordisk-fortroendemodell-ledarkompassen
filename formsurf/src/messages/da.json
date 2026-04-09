@@ -1,0 +1,343 @@
+{
+  "metadata": {
+    "title": "Menneskecentreret spørgsmålskompass",
+    "description": "AI-assisteret guide til at hjælpe ledere med at vurdere og forbedre menneskecentreret styring i digital transformation",
+    "titleTemplate": "HCG Spørgsmålskompass"
+  },
+  "common": {
+    "submit": "Indsend",
+    "cancel": "Annuller",
+    "save": "Gem",
+    "delete": "Slet",
+    "edit": "Rediger",
+    "close": "Luk",
+    "loading": "Indlæser…",
+    "yes": "Ja",
+    "no": "Nej",
+    "errors": {
+      "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
+      "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Kontrollér venligst dine oplysninger.",
+      "GUARDRAIL_ERROR": "Din indsendelse kunne ikke behandles. Gennemgå venligst dine oplysninger.",
+      "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
+      "NOT_FOUND_ERROR": "Den anmodede ressource blev ikke fundet.",
+      "UNKNOWN_ERROR": "En uventet fejl opstod. Prøv venligst igen."
+    }
+  },
+  "suggestion": {
+    "aiSuggests": "AI foreslår:",
+    "accept": "Acceptér",
+    "acceptAriaLabel": "Acceptér forslag",
+    "reject": "Afvis",
+    "rejectAriaLabel": "Afvis forslag"
+  },
+  "chat": {
+    "blockedMessage": "Beklager, men jeg kan ikke svare på den besked. Prøv at omformulere dit spørgsmål, så hjælper jeg dig gerne med din formular.",
+    "blockedFieldMessage": "Nogle formularfelter indeholder indhold, der ikke kan behandles. Gennemgå og ret venligst dine indtastninger, før du fortsætter.",
+    "title": "AI-assistent",
+    "closeLabel": "Luk chat",
+    "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
+    "chainOfThought": {
+      "title": "Tankekæde"
+    },
+    "voiceMode": {
+      "title": "Skift til stemmetilstand",
+      "ariaLabel": "Stemmetilstand"
+    },
+    "promptInput": {
+      "placeholder": "Hvad vil du gerne vide?",
+      "uploadFiles": "Upload filer",
+      "addPhotosOrFiles": "Tilføj billeder eller filer",
+      "submit": "Indsend",
+      "stop": "Stop"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Ingen filer matcher de accepterede typer.",
+      "allFilesExceedSize": "Alle filer overskrider den maksimale størrelse.",
+      "tooManyFiles": "For mange filer. Nogle blev ikke tilføjet."
+    },
+    "sources": {
+      "usedSources": "Brugte {count, plural, =1 {1 kilde} other {# kilder}}"
+    },
+    "reasoning": {
+      "thinking": "Tænker",
+      "thoughtForFewSeconds": "Tænkte i nogle sekunder",
+      "thoughtForSeconds": "Tænkte i {duration} sekunder"
+    },
+    "tools": {
+      "editFields": "Rediger felter",
+      "highlightFields": "Fremhæv felter",
+      "navigateForm": "Formularnavigation",
+      "searchKnowledge": "Videnssøgning"
+    },
+    "tool": {
+      "statusPending": "Afventer",
+      "statusRunning": "Kører",
+      "statusAwaitingApproval": "Afventer godkendelse",
+      "statusResponded": "Besvaret",
+      "statusCompleted": "Fuldført",
+      "statusError": "Fejl",
+      "statusDenied": "Afvist",
+      "parameters": "Parametre",
+      "result": "Resultat",
+      "error": "Fejl"
+    },
+    "message": {
+      "previousBranch": "Forrige gren",
+      "nextBranch": "Næste gren",
+      "branchPosition": "{current} af {total}"
+    },
+    "attachments": {
+      "source": "Kilde",
+      "image": "Billede",
+      "attachment": "Vedhæftning",
+      "remove": "Fjern",
+      "noAttachments": "Ingen vedhæftninger"
+    },
+    "conversation": {
+      "noMessagesTitle": "Hej! Jeg er her for at hjælpe dig",
+      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene."
+    },
+    "addAttachment": "Tilføj billeder eller filer",
+    "aiDisclaimerText": "AI kan begå fejl. Kontrollér altid resultaterne.",
+    "aiModelAttribution": "AI-model fra franske Mistral",
+    "suggestedTitle": "Foreslåede spørgsmål"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Analyserer din selvevaluering",
+      "description": "Dette kan tage et minut. Du bliver omdirigeret, når analysen er klar.",
+      "statusLines": [
+        "Analyserer dine svar…",
+        "Søger i vidensbasen efter relevante kilder…",
+        "Matcher dine svar med vejledning om menneskecentreret styring…",
+        "Vurderer praksisniveauer på tværs af de otte kategorier…",
+        "Sammenstiller analyserapporten…"
+      ]
+    },
+    "numbering": {
+      "categoryOf": "Kategori {index} af {total}",
+      "questionOf": "Spørgsmål {index} af {total}"
+    },
+    "validation": {
+      "required": "Dette felt er påkrævet",
+      "invalid": "Ugyldig værdi",
+      "invalidType": "Forventede {expected}, modtog {received}",
+      "invalidString": "Ugyldigt strengformat",
+      "invalidEnum": "Ugyldigt valg. Forventede en af: {options}",
+      "invalidLiteral": "Forventede {expected}",
+      "invalidUnion": "Ugyldigt input",
+      "invalidIntersection": "Ugyldigt input",
+      "unrecognizedKeys": "Ukendte nøgler: {keys}",
+      "custom": "{message}",
+      "email": "Indtast venligst en gyldig e-mailadresse",
+      "url": "Indtast venligst en gyldig URL",
+      "uuid": "Indtast venligst et gyldigt UUID",
+      "regex": "Ugyldigt format",
+      "lengthMin": "Skal være mindst {min} tegn",
+      "lengthMax": "Må højst være {max} tegn",
+      "arrayMin": "Skal have mindst {min} elementer",
+      "arrayMax": "Må højst have {max} elementer",
+      "numberMin": "Skal være mindst {min}",
+      "numberMax": "Må højst være {max}",
+      "dateMin": "Dato skal være efter {min}",
+      "dateMax": "Dato skal være før {max}",
+      "acceptTerms": "Du skal acceptere vilkårene og betingelserne"
+    },
+    "sectionInfo": {
+      "label": "Om denne kategori"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Skift sprog",
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukendt}}"
+  },
+  "home": {
+    "badge": "BETA",
+    "title": "Det menneskecentrerede spørgsmålskompass",
+    "description": "En AI-assisteret guide for nysgerrige ledere, der arbejder med digital transformation. Få støtte og se, hvor du, din organisation eller dit team kan forbedre menneskecentreret styring. Analysen er beregnet til at fremme yderligere refleksion og dialog.",
+    "guidingNote": "Kompasset er et refleksionsværktøj — det hjælper dig med at udforske og diskutere, hvad menneskecentreret styring betyder i din kontekst. Det giver ikke endegyldige svar. Perspektiverne og materialet, det bygger på, kan udvikle sig over tid.",
+    "howAiAssistantWorks": "Sådan fungerer AI-assistenten",
+    "startSelfAssessment": "Start selvevalueringen",
+    "developedBy": "Udviklet af Nordic DigiGov Lab, finansieret af Nordisk Ministerråd.",
+    "about": "Privatlivspolitik og cookies",
+    "cards": {
+      "humanNeeds": {
+        "title": "Er menneskelige behov i centrum?",
+        "description": "Vurdér, om jeres tjenester tager udgangspunkt i folks livssituationer og konkrete behov, frem for organisationsstrukturer."
+      },
+      "seamlessExperience": {
+        "title": "Er oplevelsen sammenhængende?",
+        "description": "Evaluér, om folk kan bevæge sig gennem processer uden at gentage oplysninger eller blive sendt rundt mellem myndigheder."
+      },
+      "transparency": {
+        "title": "Er der tilstrækkelig gennemsigtighed?",
+        "description": "Sikr, at folk kan stole på, hvordan deres data håndteres, og forstå, hvordan beslutninger træffes."
+      }
+    },
+    "dialog": {
+      "title": "Sådan fungerer AI-assistenten",
+      "description": "Selvevalueringen understøttes af en AI-assistent, der forklarer begreber, giver vejledning om menneskecentreret styring og kan foreslå svar baseret på din kontekst.",
+      "tabAsk": "Stil spørgsmål",
+      "tabHighlight": "Fremhæv felter",
+      "tabFillIn": "Lad AI udfylde",
+      "tabUpload": "Upload fil",
+      "tabVoice": "Stemmetilstand",
+      "tabLanguage": "Skift sprog",
+      "ask": {
+        "title": "Stil afklarende spørgsmål",
+        "description": "Stil afklarende spørgsmål til vores trænede AI-assistent. AI'en kan søge i vidensbasen for at give relevante svar og hjælpe dig med at forstå de otte kategorier for menneskecentreret styring."
+      },
+      "highlight": {
+        "title": "Fremhæv felter",
+        "description": "Lad AI'en fremhæve relevante felter i formularen for at guide din opmærksomhed. AI'en kan visuelt angive, hvilke felter der er relateret til dit spørgsmål, eller som kræver dit fokus."
+      },
+      "fillIn": {
+        "title": "Lad AI udfylde felter",
+        "description": "Beskriv din organisations nuværende praksis, og lad AI'en analysere indholdet for automatisk at udfylde relevante formularfelter. Du kan gennemgå og justere forslagene, før du accepterer dem."
+      },
+      "upload": {
+        "title": "Upload fil",
+        "description": "Upload et dokument, der beskriver din organisations styringspraksis (PDF, Word eller tekstfil), og lad AI'en udtrække relevant information for automatisk at udfylde formularfelterne."
+      },
+      "voice": {
+        "title": "Stemmetilstand",
+        "description": "Brug stemme til at interagere med AI-assistenten. AI'en kan forstå og udfylde formularfelter ved hjælp af stemmekommandoer."
+      },
+      "language": {
+        "title": "Skift sprog",
+        "description": "Selvevalueringen er tilgængelig på flere nordiske sprog samt engelsk. Du skifter sprog med sprogvælgeren øverst til højre. Både brugerfladen og AI-assistenten tilpasser sig det valgte sprog."
+      }
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Tilbage til forsiden",
+    "metaTitle": "Privatlivspolitik og cookies",
+    "metaDescription": "Hvordan Spørgsmålskompasset behandler data, bruger cookies og samarbejder med tredjepartstjenester.",
+    "title": "Privatlivspolitik og cookies",
+    "intro": "Denne side forklarer, hvilke oplysninger der behandles, når du bruger selvevalueringen og AI-assistenten, hvilke tjenester der er involveret, og hvilke cookies (hvis nogen) der anvendes.",
+    "sections": {
+      "privacy": {
+        "title": "Privatlivspolitik",
+        "body": "Tjenesten er designet til at fungere uden brugerkonti. Du bestemmer selv, hvad du skriver i formularen, og hvad du deler med AI-assistenten. Undgå at indtaste følsomme personoplysninger, medmindre det er nødvendigt for din vurdering."
+      },
+      "terms": {
+        "title": "Brugsbetingelser",
+        "body": "Ved at bruge denne tjeneste accepterer du at bruge den ansvarligt. Tjenesten leveres som en beta, og AI-assistenten kan begå fejl.",
+        "items": {
+          "acceptableUse": "Brug tjenesten lovligt, og forsøg ikke at forstyrre, overbelaste eller misbruge den.",
+          "noSensitiveData": "Indtast ikke følsomme personoplysninger, medmindre det er nødvendigt for din selvevaluering.",
+          "aiLimitations": "AI-output er kun vejledning og er ikke juridisk rådgivning. Du er ansvarlig for, hvordan du bruger resultaterne.",
+          "betaAsIs": "Tjenesten leveres \"som den er\", kan ændre sig over tid og kan blive hastighedsbegrænset for at forhindre misbrug."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Data vi behandler",
+        "items": {
+          "formAnswers": "Formularsvar og fritekst, du indtaster under selvevalueringen.",
+          "chatMessages": "Chatbeskeder, du sender til AI-assistenten (herunder værktøjsinteraktioner som feltfremhævning og forslag).",
+          "uploads": "Filer eller billeder, du uploader, for at hjælpe assistenten med at besvare spørgsmål eller foreslå formularindtastninger.",
+          "analytics": "Analysedata om, hvordan formularen bruges (f.eks. trinændringer og interaktioner).",
+          "feedback": "Hvis du indsender feedback via en feedbackformular, behandler vi de oplysninger, du inkluderer (såsom kommentarer og valgfri kontaktoplysninger).",
+          "technicalData": "Tekniske data, der er nødvendige for at drive og beskytte tjenesten, såsom IP-adresse (brugt til hastighedsbegrænsning) og user-agent.",
+          "telemetry": "Driftslogfiler og ydelsessporing (OpenTelemetry). Sporinger eksporteres kun, hvis et OTLP-eksportørendepunkt er konfigureret."
+        }
+      },
+      "thirdParties": {
+        "title": "Tredjepartstjenester",
+        "body": "Afhængigt af konfigurationen kan AI-assistenten og semantisk søgning anvende eksterne udbydere. Når du stiller assistenten et spørgsmål eller uploader indhold, kan det indhold, du leverer, blive sendt til disse tjenester for at generere et svar.",
+        "items": {
+          "aiProvider": "AI-udbyder: Mistral behandler chatbeskeder og relevant formularkontekst.",
+          "embeddings": "Embeddings-udbyder: Mistral bruges til at oprette embeddings til videnbasesøgning.",
+          "chroma": "Vidensbase: ChromaDB bruges til at hente relevante dokumenter (RAG).",
+          "livekit": "Stemmetilstand: hvis aktiveret, bruges LiveKit og ElevenLabs til realtids-stemmesessioner.",
+          "rateLimitStore": "Misbrugsforebyggelse: hvis aktiveret, bruges Valkey til at lagre hastighedsbegrænsningstællere baseret på IP-adresse.",
+          "matomo": "Analyse: Matomo kan bruges til at indsamle brugsstatistik (konfiguration kan være cookiebaseret eller cookiefri)."
+        }
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "Spørgsmålskompasset sætter ikke cookies for at huske dit sprog (sproget er en del af URL'en) og bruger ikke markedsføringscookies. Analyse kan indsamles med Matomo; afhængigt af konfigurationen kan Matomo bruge førstepartscookies eller køre uden cookies. Nogle hostingplatforme kan også sætte strengt nødvendige cookies af hensyn til sikkerhed eller levering."
+      },
+      "retention": {
+        "title": "Opbevaring",
+        "body": "Chatsvar streames, og applikationen gemmer som standard ikke en vedvarende chathistorik i en database. Formularindsendelser valideres på serversiden; under betaperioden kan indsendte data logges til fejlfinding afhængigt af implementeringen."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "AFSLUT OPKALD",
+    "end": "AFSLUT",
+    "status": {
+      "connecting": "Opretter forbindelse…",
+      "disconnected": "Afbrudt",
+      "idleDisconnected": "Afbrudt på grund af inaktivitet",
+      "connectingToAgent": "Opretter forbindelse til agent…",
+      "initializing": "Initialiserer…",
+      "listening": "Lytter",
+      "thinking": "Tænker…",
+      "speaking": "Taler",
+      "ready": "Klar"
+    }
+  },
+  "loginPage": {
+    "metaTitle": "Log ind",
+    "title": "Indtast adgangskode for at fortsætte",
+    "passwordLabel": "Adgangskode",
+    "passwordPlaceholder": "Indtast adgangskode",
+    "submit": "Fortsæt",
+    "error": "Forkert adgangskode. Prøv venligst igen."
+  },
+  "resultsPage": {
+    "downloadWarning": "Din selvevalueringsrapport vil automatisk blive slettet inden for en time. Sørg for at downloade den for at gemme dine resultater.",
+    "feedback": {
+      "title": "Giv os feedback"
+    },
+    "feedbackForm": {
+      "title": "Din feedback",
+      "description": "Med henblik på fortsat udvikling vil vi sætte pris på dine svar på følgende spørgsmål",
+      "openButton": "Giv os din feedback",
+      "stickyTab": "Feedback",
+      "rating": {
+        "label": "Hvordan vil du vurdere analysen?",
+        "ariaLabel": "Bedøm {value} ud af 5 stjerner",
+        "valueLabel": "{value} af 5"
+      },
+      "registerQuestion": {
+        "label": "Mener du, at denne type selvevalueringsværktøj er nyttigt for din organisation?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "guidance": {
+        "label": "Er analysen tilstrækkeligt vejledende?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "developMore": {
+        "label": "Mener du, at analysen bør videreudvikles?",
+        "options": {
+          "yes": "Ja",
+          "no": "Nej",
+          "unsure": "Usikker"
+        }
+      },
+      "comment": {
+        "label": "Andre synspunkter på Spørgsmålskompasset",
+        "placeholder": "Skriv din feedback her...",
+        "privacyNote": "Medtag venligst ikke personoplysninger i din feedback."
+      },
+      "submit": "Indsend feedback",
+      "submitting": "Indsender...",
+      "success": {
+        "title": "Tak!",
+        "body": "Din feedback er blevet indsendt."
+      },
+      "error": "Noget gik galt. Prøv venligst igen."
+    }
+  }
+}

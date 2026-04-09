@@ -21,6 +21,10 @@ export const formSlugs: Record<
   "hcg-self-assessment": {
     en: "human-centric-governance",
     no: "menneskesentrert-styring",
+    sv: "manniskocentrerad-styrning",
+    fi: "ihmiskeskeinen-hallinto",
+    da: "menneskecentreret-styring",
+    is: "mannmidad-stjornun",
   },
 };
 

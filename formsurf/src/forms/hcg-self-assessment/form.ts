@@ -155,6 +155,10 @@ The report structure is defined by the schema — the UI handles all visual form
   messages: {
     en: () => import("./messages/en.json"),
     no: () => import("./messages/no.json"),
+    sv: () => import("./messages/sv.json"),
+    fi: () => import("./messages/fi.json"),
+    da: () => import("./messages/da.json"),
+    is: () => import("./messages/is.json"),
   },
   suggestions: {
     en: [
@@ -170,6 +174,34 @@ The report structure is defined by the schema — the UI handles all visual form
       "Hvordan vurderer jeg samarbeid på tvers av etater?",
       "Hva er forskjellen mellom effektiv og forutsigbar?",
       "Hvordan bør jeg vurdere vår inkludering?",
+    ],
+    sv: [
+      "Vad är det människocentrerade frågekompasset?",
+      "Vad innebär det att sätta mänskliga behov i centrum i praktiken?",
+      "Hur bedömer jag samordning mellan myndigheter?",
+      "Vad är skillnaden mellan effektiv och förutsägbar?",
+      "Hur bör jag utvärdera vår inkludering?",
+    ],
+    fi: [
+      "Mikä on ihmiskeskeinen kysymyskompassi?",
+      "Mitä tarkoittaa ihmisten tarpeiden asettaminen keskiöön käytännössä?",
+      "Miten arvioin virastojen välistä yhteistyötä?",
+      "Mikä on ero tehokkuuden ja ennakoitavuuden välillä?",
+      "Miten minun tulisi arvioida osallisuuttamme?",
+    ],
+    da: [
+      "Hvad er det menneskecentrerede spørgsmålskompass?",
+      "Hvad betyder det at sætte menneskelige behov i centrum i praksis?",
+      "Hvordan vurderer jeg samarbejde på tværs af myndigheder?",
+      "Hvad er forskellen mellem effektiv og forudsigelig?",
+      "Hvordan bør jeg evaluere vores inklusion?",
+    ],
+    is: [
+      "Hvað er mannmiðað spurningakompassið?",
+      "Hvað þýðir að setja mannleg þörf í forgang í framkvæmd?",
+      "Hvernig met ég samstarf milli stofnana?",
+      "Hver er munurinn á skilvirkni og fyrirsjáanleika?",
+      "Hvernig ætti ég að meta aðgengi okkar?",
     ],
   },
 });
