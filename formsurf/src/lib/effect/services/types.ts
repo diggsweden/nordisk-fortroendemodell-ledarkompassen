@@ -125,4 +125,4 @@ export type GenerateAnalysisResult<T> = {
 };
 
 // Re-export types that are commonly used with services
-export type { Form, AIConfiguration };
+export type { AIConfiguration, Form };

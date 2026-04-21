@@ -16,7 +16,7 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.0"
+    "lint-staged": "^15.5.2"
   },
   "lint-staged": {
     "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint",
