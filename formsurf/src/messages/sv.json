@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "Vi kunde inte spara dina resultat. Vänligen försök igen.",
       "NOT_FOUND_ERROR": "Den begärda resursen hittades inte.",
       "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen."
-    }
+    },
+    "pendingSuggestions": "Vänligen acceptera eller avvisa alla AI-förslag innan du skickar in."
   },
   "suggestion": {
     "aiSuggests": "AI föreslår:",

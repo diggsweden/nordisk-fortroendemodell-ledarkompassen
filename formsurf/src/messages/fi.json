@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "Tuloksiasi ei voitu tallentaa. Yritä uudelleen.",
       "NOT_FOUND_ERROR": "Pyydettyä resurssia ei löytynyt.",
       "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen."
-    }
+    },
+    "pendingSuggestions": "Hyväksy tai hylkää kaikki AI-ehdotukset ennen lähettämistä."
   },
   "suggestion": {
     "aiSuggests": "Tekoäly ehdottaa:",

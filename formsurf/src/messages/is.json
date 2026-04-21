@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "Ekki var hægt að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
       "NOT_FOUND_ERROR": "Umbeðin úrræði fannst ekki.",
       "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur."
-    }
+    },
+    "pendingSuggestions": "Vinsamlegast samþykktu eða hafnaðu öllum AI-tillögum áður en þú sendir inn."
   },
   "suggestion": {
     "aiSuggests": "Gervigreind leggur til:",

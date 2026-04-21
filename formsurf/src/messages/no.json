@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "Vi kunne ikke lagre resultatene dine. Vennligst prøv igjen.",
       "NOT_FOUND_ERROR": "Den forespurte ressursen ble ikke funnet.",
       "UNKNOWN_ERROR": "En uventet feil oppstod. Vennligst prøv igjen."
-    }
+    },
+    "pendingSuggestions": "Vennligst godta eller avvis alle AI-forslag før du sender inn."
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",

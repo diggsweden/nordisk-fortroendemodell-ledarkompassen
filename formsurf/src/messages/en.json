@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "We could not save your results. Please try again.",
       "NOT_FOUND_ERROR": "The requested resource was not found.",
       "UNKNOWN_ERROR": "An unexpected error occurred. Please try again."
-    }
+    },
+    "pendingSuggestions": "Please accept or reject all AI suggestions before submitting."
   },
   "suggestion": {
     "aiSuggests": "AI suggests:",

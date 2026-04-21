@@ -21,7 +21,8 @@
       "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
       "NOT_FOUND_ERROR": "Den ønskede ressource blev ikke fundet.",
       "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen."
-    }
+    },
+    "pendingSuggestions": "Acceptér eller afvis venligst alle AI-forslag, før du indsender."
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",

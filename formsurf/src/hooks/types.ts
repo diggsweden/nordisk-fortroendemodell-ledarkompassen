@@ -49,4 +49,6 @@ export type FieldHandlersContextValue = {
   getAllFieldIds: () => string[];
   /** Collect AI metadata for all fields (for context building) */
   getAllMetadata: () => Record<string, FieldMetadata>;
+  /** Check if any field has a pending (unconfirmed) AI suggestion */
+  hasPendingSuggestions: () => boolean;
 };

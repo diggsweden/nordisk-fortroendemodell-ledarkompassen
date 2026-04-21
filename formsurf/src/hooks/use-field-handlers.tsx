@@ -80,12 +80,20 @@ export function FieldHandlersProvider({
     return metadata;
   }, []);
 
+  const hasPendingSuggestions = useCallback(() => {
+    const metadata = getAllMetadata();
+    return Object.values(metadata).some(
+      (m) => m.editSuggestion?.status === "pending",
+    );
+  }, [getAllMetadata]);
+
   const value: FieldHandlersContextValue = {
     registerHandler,
     unregisterHandler,
     getHandler,
     getAllFieldIds,
     getAllMetadata,
+    hasPendingSuggestions,
   };
 
   return (
