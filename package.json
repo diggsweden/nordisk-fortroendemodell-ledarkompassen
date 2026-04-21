@@ -1,6 +1,7 @@
 {
   "name": "ai-core-root",
   "private": true,
+  "type": "module",
   "scripts": {
     "prepare": "husky",
     "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C formsurf ai-devtools\" \"pnpm -C livekit-service dev\"",
@@ -8,7 +9,11 @@
     "dev:livekit": "pnpm -C livekit-service dev",
     "lint": "pnpm -C formsurf lint && pnpm -C livekit-service lint",
     "install:all": "pnpm -C formsurf install && pnpm -C livekit-service install",
-    "typecheck": "pnpm -C formsurf typecheck && pnpm -C livekit-service typecheck"
+    "typecheck": "pnpm -C formsurf typecheck && pnpm -C livekit-service typecheck",
+    "test:smoke": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build && node --test tests/smoke.test.ts; EXIT=$?; docker compose -f docker-compose.test.yml down -v; exit $EXIT",
+    "test:smoke:up": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build",
+    "test:smoke:run": "node --test tests/smoke.test.ts",
+    "test:smoke:down": "docker compose -f docker-compose.test.yml down -v"
   },
   "dependencies": {
     "@ai-sdk/devtools": "^0.0.11"
@@ -16,7 +21,8 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.2"
+    "lint-staged": "^15.5.2",
+    "livekit-server-sdk": "^2.15.1"
   },
   "lint-staged": {
     "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint",

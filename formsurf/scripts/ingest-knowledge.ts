@@ -24,6 +24,7 @@ import {
   IngestionError,
 } from "../src/lib/effect/errors";
 import { AIProviderConfigLayer } from "../src/lib/effect/services/AIProviderConfig";
+import { ChromaProvider } from "../src/lib/effect/services/ChromaProvider";
 import { FormKnowledgeService } from "../src/lib/effect/services/FormKnowledgeService";
 
 // =============================================================================
@@ -57,6 +58,7 @@ const main = Effect.gen(function* () {
 // =============================================================================
 
 const IngestLayer = FormKnowledgeService.Default.pipe(
+  Layer.provide(ChromaProvider.Default),
   Layer.provide(AIProviderConfigLayer),
 );
 

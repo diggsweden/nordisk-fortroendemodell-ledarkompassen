@@ -7,152 +7,84 @@
 | Category            | Details                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
-| **AI**              | Vercel AI SDK v6, ChromaDB (RAG), LiveKit (voice)                                       |
+| **AI**              | Vercel AI SDK v6, Mistral (LLM + embeddings + rerank), ChromaDB (RAG), LiveKit (voice)  |
 | **Forms**           | Zod v4 + React Hook Form                                                                |
 | **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
-| **i18n**            | next-intl                                                                               |
+| **i18n**            | next-intl (sv, en, da, no, is, fi)                                                      |
 | **Package Manager** | pnpm (preferred)                                                                        |
-| **Testing**         | Vitest + @testing-library/react (unit), Playwright (e2e)                                |
-| **Security**        | Arcjet (bot protection), Upstash (rate limiting), `@t3-oss/env-nextjs` (env validation) |
-| **Caching**         | Upsun hosted Redis-like (Valkey), Next.js ISR, LRU                                      |
-| **Deploy**          | Upsun (primary), Kubernetes (supported)                                                 |
+| **Testing**         | Vitest + @testing-library/react (unit), Vitest (integration, real ChromaDB + Valkey), Playwright (e2e) |
+| **Security**        | rate-limiter-flexible + Valkey, GuardrailsService (injection detection + Mistral moderation) |
+| **Caching**         | Valkey (Upsun-hosted, Redis-compatible), Next.js ISR                                    |
+| **Deploy**          | Upsun (primary)                                                                         |
 
 ---
 
-## Architecture Overview
+## Key Concepts
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      Client Layer                           │
-│  React UI → React Hook Form → AI-Wrapped Inputs             │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-┌─────────────────────▼───────────────────────────────────────┐
-│                      API Layer                              │
-│  /api/chat/route.ts → tools.ts → prompt.ts                  │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-┌─────────────────────▼───────────────────────────────────────┐
-│                      AI Layer                               │
-│  Vercel AI SDK v6 → LLM Provider                            │
-│         ↓                                                   │
-│  ChromaDB (RAG) ← Document embeddings                       │
-└─────────────────────────────────────────────────────────────┘
-```
+### Form-Owned Analysis Pipelines
 
----
+Each form owns its analysis implementation via `analysisConfiguration.analyze()`. The AI Risk Assessment form uses a 3-phase dependency-aware pipeline:
+- **Phase 0**: Parallel retrieval (ChromaDB) + compliance area planning
+- **Phase 1**: Unbounded parallel generation — per-area compliance, risks, regulatory, roadmap sections
+- **Phase 2**: Executive summary synthesized from actual Phase 1 results
 
-## Project Structure
+Forms without analysis simply omit `analysisConfiguration`. New forms implement their own `analyze()` function using shared services.
 
-```
-src/
-├── forms/                 # Form definitions
-├── app/
-│   ├── api/chat/          # AI chat endpoint
-│   │   ├── route.ts       # Streaming chat handler
-│   │   └── tools.ts       # AI tool definitions
-│   └── [locale]/          # i18n routes
-├── components/
-│   ├── ui/                # shadcn components
-│   └── inputs/            # AI-interactable inputs
-│       └── wrapper/       # Input wrapper components
-├── hooks/                 # Form field hooks (useFieldState, useFieldHandlers, useClientTools)
-├── lib/
-│   ├── effect/            # Effect error handling for server-side (see .claude/skills/effect-patterns/SKILL.md)
-│   ├── ai/
-│   │   ├── guardrails.ts  # AI input/output guardrails
-│   │   └── cost-control.ts # LLM spend tracking
-│   ├── rate-limit.ts      # Rate limiting utilities
-│   ├── cache.ts           # Caching strategies
-│   └── fingerprint.ts     # Request fingerprinting
-├── env.mjs                # Environment validation (build-time)
-├── middleware.ts          # Edge middleware (bot protection)
-└── messages/              # NextIntl translation files
-```
+### Effect Service Architecture
 
----
+All server-side logic uses Effect for typed errors, dependency injection, and composition. Key services:
 
-## Core Types
+| Service | Purpose |
+|---------|---------|
+| `RetrievalService` | Coverage-aware search, Mistral rerank, document browsing |
+| `GenerationService` | Structured output generation with retry |
+| `CitationService` | Inline `[§N]` citation validation and source collection |
+| `FormKnowledgeService` | ChromaDB operations, contextual chunking, ingestion |
+| `AIService` | Chat streaming, tool execution, context assembly |
+| `GuardrailsService` | Injection pattern detection, Mistral moderation |
+| `ConversationService` | Message persistence, merging, truncation |
+| `ContextBudgetService` | Token budget management across messages and RAG |
+| `AnalysisStorageService` | Report persistence in Valkey with TTL |
+| `FormService` | Form registry, prompt building |
+
+Services compose via `AppLayer` in `lib/effect/services/index.ts`. See `.claude/skills/effect-ts/` for patterns.
+
+### AI Chat Tools
+
+The chat endpoint (`/api/chat/route.ts`) uses four tools, managed by `ToolRegistry`:
+
+| Tool | Execution | Description |
+|------|-----------|-------------|
+| `editFields` | Client (batch) | Suggest values for form fields |
+| `highlightFields` | Client (batch) | Highlight fields visually |
+| `searchKnowledge` | Server | Query ChromaDB knowledge base |
+| `navigateForm` | Client | Navigate multi-step forms |
+
+Client-executed tools use `clientRegistry.tsx` with `getClientToolExecutor()`, invoked from `ChatProvider.onToolCall()`.
+
+### Field Components
+
+Form fields live in `components/fields/`:
+- `wrapped-text.tsx`, `wrapped-select.tsx`, `wrapped-checkbox.tsx`, etc.
+- Shared `FieldWrapper` component (`fields/shared/field-wrapper.tsx`) with variants: `stacked | inline | fieldset`
+- Each field uses `useFieldState(fieldId)` for isolated AI state (highlights, suggestions)
+- `useFieldIds(fieldId)` generates consistent IDs for aria attributes
+
+### Zod Schema Registration
+
+Fields use `.register(formRegistry, {...})` for rendering metadata — **not** `.meta()`:
 
 ```typescript
-type Form = {
-  schema: ZodObject;
-  name: string; // Human readable name for page metadata
-  id: string; // Used for matching an incoming request
-  aiConfiguration: AIConfiguration;
-};
-
-type AIConfiguration = {
-  tools?: AIToolConfiguration[];
-  systemPrompt: string;
-};
-
-// Attached to Zod fields via .register() for rendering configuration
-type FieldMeta = {
-  inputType:
-    | "text"
-    | "email"
-    | "password"
-    | "tel"
-    | "url"
-    | "number"
-    | "textarea"
-    | "select"
-    | "radio"
-    | "checkbox"
-    | "checkbox-group";
-  labelKey: string; // i18n translation key
-  descriptionKey?: string; // Optional description key
-  placeholderKey?: string; // Optional placeholder key
-  options?: SelectOption[]; // Required for select, radio, checkbox-group
-  dependencies?: string[]; // Field names this field depends on
-  condition?: FieldCondition; // Conditional visibility
-  aiHint?: string; // Hint for AI assistant
-  // Layout options
-  gridColumn?: "full" | "half" | "start" | "end"; // Form grid positioning
-  sectionKey?: string; // Section header translation key
-  optionsColumns?: 1 | 2 | 3; // Multi-column options (radio/checkbox-group)
-};
-
-// Shared value type for all form fields
-type FieldValue = string | string[] | boolean | number;
+z.string().register(formRegistry, {
+  inputType: "text",
+  labelKey: "fields.name.label",
+  aiHint: "Full legal name",
+  gridColumn: "half",
+  sectionKey: "sections.general",
+});
 ```
 
----
-
-## Main Deliverables
-
-### AI Chat with Form Integration
-
-The core application is an AI agent that interacts with forms via tool calls:
-
-- **editField** — Suggest edits to form fields based on user input
-- **highlightField** — Highlight fields for visual aid
-- **searchKnowledge** — Query external knowledge base (ChromaDB RAG)
-- **navigateForm** — Traverse multi-step forms programmatically
-
-### Voice Mode
-
-LiveKit integration for LLM voice pipelines, toggled in the UI.
-
-### Zod-Rendered Forms
-
-Forms are defined as Zod v4 schemas with `ZodFieldMeta` attached via `.meta()`. Runtime AI state (highlights, suggestions) is managed by hooks.
-
-### Analysis Page
-
-Structured output generation for form analysis reports.
-
-### Context Management
-
-The system manages context at multiple levels:
-
-| Layer          | Source                            | Updates                |
-| -------------- | --------------------------------- | ---------------------- |
-| Form Schema    | Zod definition with `.meta()`     | Static (per form type) |
-| Field State    | React Hook Form values + AI state | Real-time              |
-| Conversation   | Chat history with AI              | Per message            |
-| Knowledge Base | ChromaDB RAG retrieval            | Per query              |
+Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1 | 2 | 3`), `sectionKey` (groups fields under section headers).
 
 ---
 
@@ -172,6 +104,7 @@ The system manages context at multiple levels:
 - Use `useState` in `FieldHandlersProvider` (must be ref-based)
 - Use comments like "SERVER-SIDE USE ONLY" to protect server modules — use `import "server-only"` instead (enforced at build time)
 - Add dark mode / `dark:` Tailwind classes — dark theme is intentionally removed until the design system provides dark mode colors
+- Use non-European AI providers for embeddings/reranking (Mistral only, no Cohere/Jina/OpenAI)
 
 ---
 
@@ -193,7 +126,7 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 | Skill                         | When to Use                                          |
 | ----------------------------- | ---------------------------------------------------- |
-| `effect-patterns`             | Server-side error handling, services, Effect library |
+| `effect-ts`                   | Server-side error handling, services, Effect library |
 | `deployment`                  | Docker, Upsun, caching, infrastructure               |
 | `vercel-react-best-practices` | React/Next.js performance optimization               |
 | `web-design-guidelines`       | UI review, accessibility audits, design compliance   |
@@ -202,14 +135,9 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 ## Documentation
 
-| Document                                       | Purpose                     |
-| ---------------------------------------------- | --------------------------- |
-| [docs/PRD.md](docs/PRD.md)                     | Product requirements        |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)   | Technical architecture      |
-| [docs/STACK.md](docs/STACK.md)                 | Tech stack details          |
-| [docs/CONVENTIONS.md](docs/CONVENTIONS.md)     | Code style guide            |
-| [docs/API.md](docs/API.md)                     | API design & tools          |
-| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | A11y requirements           |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)       | Deployment requirements     |
-| [docs/PRODUCTION.md](docs/PRODUCTION.md)       | Production hardening guide  |
-| [.cursor/rules/](.cursor/rules/)               | AI agent coding conventions |
+| Document                                                     | Purpose                     |
+| ------------------------------------------------------------ | --------------------------- |
+| [docs/PRD.md](docs/PRD.md)                                   | Product requirements        |
+| [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)               | Accessibility standards     |
+| [docs/VOICE-INTEGRATION.md](docs/VOICE-INTEGRATION.md)       | LiveKit voice architecture  |
+| [docs/LICENSE-EXCEPTIONS.md](docs/LICENSE-EXCEPTIONS.md)      | License policy              |

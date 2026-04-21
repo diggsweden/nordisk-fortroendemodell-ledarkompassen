@@ -10,15 +10,20 @@
 import "server-only";
 
 import { Layer } from "effect";
+import { AIProviderLayer } from "./AIProvider";
 import { AIProviderConfigLayer } from "./AIProviderConfig";
 import { AIService } from "./AIService";
 import { AnalysisStorageService } from "./AnalysisStorageService";
+import { ChromaProvider } from "./ChromaProvider";
+import { CitationService } from "./CitationService";
 import { ContextBudgetService } from "./ContextBudgetService";
 import { ConversationService } from "./ConversationService";
 import { FileStorageService } from "./FileStorageService";
 import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
+import { GenerationService } from "./GenerationService";
 import { GuardrailsService } from "./GuardrailsService";
+import { RetrievalService } from "./RetrievalService";
 import { StorageBackendLayer } from "./StorageBackend";
 
 /**
@@ -43,8 +48,13 @@ export const AppLayer = Layer.mergeAll(
   ContextBudgetService.Default,
   GuardrailsService.Default,
   FileStorageService.Default,
+  RetrievalService.Default,
+  GenerationService.Default,
+  CitationService.Default,
 ).pipe(
   Layer.provideMerge(FormKnowledgeService.Default),
+  Layer.provideMerge(ChromaProvider.Default),
   Layer.provideMerge(StorageBackendLayer),
+  Layer.provideMerge(AIProviderLayer),
   Layer.provide(AIProviderConfigLayer),
 );

@@ -1,6 +1,6 @@
 # /project:review-pr — PR Review Workflow
 
-<!-- Source: docs/PRODUCTION.md, docs/ACCESSIBILITY.md -->
+<!-- Source: CLAUDE.md, docs/ACCESSIBILITY.md -->
 
 You are reviewing a pull request. Follow this workflow to ensure comprehensive review.
 
@@ -20,12 +20,11 @@ You are reviewing a pull request. Follow this workflow to ensure comprehensive r
 - [ ] No inline styles (Tailwind only)
 - [ ] Named files in subdirectories (not just index.ts)
 
-### Security (per docs/PRODUCTION.md)
-- [ ] Rate limiting on new API endpoints (`@upstash/ratelimit`)
-- [ ] Input sanitization for user data (`guardrails.input.sanitize`)
-- [ ] No hardcoded secrets (use `env.mjs` validation)
-- [ ] PII redaction for AI responses (`guardrails.output.piiRedaction`)
-- [ ] Bot protection where needed (`arcjet`)
+### Security
+- [ ] Rate limiting on new API endpoints (`rate-limiter-flexible` + Valkey)
+- [ ] Input validation via `GuardrailsService` for user data passed to AI
+- [ ] No hardcoded secrets (use environment variables)
+- [ ] `import "server-only"` on server modules
 
 ### Accessibility (per docs/ACCESSIBILITY.md)
 - [ ] WCAG 2.1 AA compliance

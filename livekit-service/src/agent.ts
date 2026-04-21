@@ -15,6 +15,7 @@ import * as openai from "@livekit/agents-plugin-openai";
 import * as silero from "@livekit/agents-plugin-silero";
 import nextEnv from "@next/env";
 import { FormsurfLLM } from "./formsurf-llm.ts";
+import { parseParticipantMetadata } from "./metadata.ts";
 import { filterMarkdown } from "./tts-transforms.ts";
 
 // Load env files in Next.js priority order:
@@ -40,42 +41,6 @@ const FORMSURF_API_URL = process.env.FORMSURF_API_URL;
 const STT_MODEL = process.env.STT_MODEL ?? "whisper-1";
 const TTS_MODEL = process.env.TTS_MODEL ?? "eleven_flash_v2_5";
 const TTS_VOICE_ID = process.env.TTS_VOICE_ID ?? "JBFqnCBsd6RMkjVDRZzb";
-
-// =============================================================================
-// Types
-// =============================================================================
-
-/**
- * Metadata passed from the frontend via participant token.
- * Contains form context and configuration for the agent.
- */
-type ParticipantMetadata = {
-  formId: string;
-  locale: string;
-  availableFields: string[];
-  systemPromptExtension?: string;
-};
-
-// =============================================================================
-// Helper Functions
-// =============================================================================
-
-/**
- * Parse participant metadata from JSON string.
- */
-function parseParticipantMetadata(
-  metadataJson: string | undefined,
-): ParticipantMetadata | null {
-  if (!metadataJson) {
-    return null;
-  }
-  try {
-    return JSON.parse(metadataJson) as ParticipantMetadata;
-  } catch (error) {
-    console.error(`${LOG_PREFIX} Failed to parse participant metadata:`, error);
-    return null;
-  }
-}
 
 // =============================================================================
 // Form Assistant

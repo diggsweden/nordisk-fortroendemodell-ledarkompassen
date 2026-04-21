@@ -1,6 +1,9 @@
 .plans/*
 !.plans/.gitkeep
 
+# API keys for test stack
+.env.test
+
 node_modules
 
 .pnpm

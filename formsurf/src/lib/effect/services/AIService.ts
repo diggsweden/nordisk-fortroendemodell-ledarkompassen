@@ -23,25 +23,17 @@ import * as path from "node:path";
 import {
   convertToModelMessages,
   type Experimental_DownloadFunction,
-  generateText,
-  Output,
   smoothStream,
   stepCountIs,
   streamText,
 } from "ai";
-import { Effect, Runtime, Schedule } from "effect";
-import { getLanguageName } from "@/i18n/routing";
+import { Effect, Runtime } from "effect";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
-import {
-  AnalysisToolRegistry,
-  AnalysisToolRegistryLayer,
-} from "./AnalysisToolRegistry";
-import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
-import type { GenerateAnalysisParams, StreamTextParams } from "./types";
+import type { StreamTextParams } from "./types";
 
 // =============================================================================
 // File Download Utilities
@@ -160,13 +152,12 @@ const downloadFile = (url: URL) =>
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [AIProviderLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
+  dependencies: [AIProviderLayer, ToolRegistryLayer],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
     const config = yield* AIProviderConfig;
     const registry = yield* ToolRegistry;
-    const analysisRegistry = yield* AnalysisToolRegistry;
 
     // Capture runtime for bridging Effect programs into AI SDK callbacks.
     // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
@@ -252,178 +243,6 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }).pipe(
           Effect.tapError((error) => Effect.logError(error)),
           Effect.withSpan("ai.streamText", {
-            attributes: { provider: config.providerName },
-          }),
-        ),
-
-      /**
-       * Generate a structured analysis object using Output.object().
-       *
-       * Uses the AI SDK's native structured output combined with tool calling:
-       * 1. Model calls searchKnowledge tool to gather sources for citations
-       * 2. Model generates the structured report via Output.object() (validated by SDK)
-       *
-       * Returns both the generated report and collected source documents from
-       * searchKnowledge tool calls for citation correlation.
-       *
-       * @param params - Analysis generation parameters including schema
-       * @returns Effect that yields { output, sources } or fails with AIError
-       */
-      generateAnalysisObject: <T>(params: GenerateAnalysisParams<T>) =>
-        Effect.gen(function* () {
-          const { tools: registryTools } = analysisRegistry;
-
-          const MAX_SEARCH_CALLS = 3;
-
-          // Wrap searchKnowledge with an execution guard.
-          // The AI SDK uses the original `tools` object for parsing and execution,
-          // NOT the filtered `stepTools` from prepareStep. This means the model can
-          // hallucinate a searchKnowledge call even when activeTools is empty,
-          // and the SDK will still execute it. The guard prevents actual KB queries
-          // after the limit and returns an empty result instead.
-          let searchCallsExecuted = 0;
-          const originalSearchExecute =
-            // biome-ignore lint/style/noNonNullAssertion: registryTools.searchKnowledge always has execute
-            registryTools.searchKnowledge.execute!;
-
-          const tools = {
-            ...registryTools,
-            searchKnowledge: {
-              ...registryTools.searchKnowledge,
-              execute: (...args: Parameters<typeof originalSearchExecute>) =>
-                Runtime.runPromise(rt)(
-                  Effect.gen(function* () {
-                    searchCallsExecuted++;
-                    if (searchCallsExecuted > MAX_SEARCH_CALLS) {
-                      yield* Effect.logWarning("searchKnowledge blocked", {
-                        callCount: searchCallsExecuted,
-                        limit: MAX_SEARCH_CALLS,
-                      });
-                      return { documents: [] };
-                    }
-                    return yield* Effect.promise(async () =>
-                      originalSearchExecute(...args),
-                    );
-                  }),
-                ),
-            },
-          };
-
-          // --- System prompt (pure) ---
-
-          const systemPrompt =
-            (params.systemPrompt ?? "") +
-            (params.context?.locale
-              ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
-              : "\n\nWrite the analysis in the same language the user is using.");
-
-          // --- generateText call (async AI SDK boundary) ---
-
-          const result = yield* Effect.tryPromise({
-            try: () =>
-              generateText({
-                model: provider.languageModel,
-                tools,
-                output: Output.object({
-                  schema: params.schema,
-                }),
-                activeTools: params.activeTools,
-                stopWhen: stepCountIs(10),
-                experimental_context: params.context,
-                prompt: params.prompt,
-                system: systemPrompt,
-                temperature: params.temperature ?? 0.3,
-                maxOutputTokens: params.maxTokens,
-                providerOptions: {
-                  mistral: {
-                    parallelToolCalls: true,
-                    structuredOutputs: true,
-                  },
-                  openai: { parallelToolCalls: false },
-                },
-                // Defense-in-depth: limit searchKnowledge calls.
-                // 1) system prompt override, 2) activeTools removal, 3) execution guard above.
-                prepareStep: ({ steps, stepNumber }) =>
-                  Runtime.runSync(rt)(
-                    Effect.gen(function* () {
-                      const searchCallCount = steps
-                        .flatMap((step) => step.toolCalls)
-                        .filter(
-                          (tc) => tc.toolName === "searchKnowledge",
-                        ).length;
-
-                      yield* Effect.logDebug("prepareStep", {
-                        stepNumber,
-                        searchCallCount,
-                      });
-
-                      if (searchCallCount >= MAX_SEARCH_CALLS) {
-                        yield* Effect.logDebug(
-                          "Max searches reached, generating output",
-                        );
-                        return {
-                          activeTools: [],
-                          system:
-                            systemPrompt +
-                            "\n\nYou have completed all knowledge base research. " +
-                            "Generate your complete analysis report now based on all gathered information.",
-                        };
-                      }
-
-                      return {};
-                    }),
-                  ),
-              }),
-            catch: (cause) =>
-              new AIError({
-                cause,
-                message:
-                  cause instanceof Error
-                    ? cause.message
-                    : "Analysis generation failed",
-                provider: config.providerName,
-              }),
-          });
-
-          // --- Validate structured output ---
-
-          if (!result.output) {
-            return yield* new AIError({
-              cause: null,
-              message: "Model did not generate a valid analysis object.",
-              retryable: true,
-              provider: config.providerName,
-            });
-          }
-
-          // --- Collect sources (pure) ---
-
-          const sources: SourceDocument[] = result.steps
-            .flatMap((step) => step.toolResults)
-            .filter(
-              (
-                toolResult,
-              ): toolResult is typeof toolResult & {
-                toolName: "searchKnowledge";
-              } => toolResult.toolName === "searchKnowledge",
-            )
-            .flatMap((toolResult) => {
-              const output = toolResult.output as {
-                documents?: SourceDocument[];
-              };
-              return output.documents ?? [];
-            });
-
-          return { output: result.output as T, sources };
-        }).pipe(
-          Effect.retry({
-            times: 2,
-            schedule: Schedule.exponential("1 second"),
-            while: (error) =>
-              error._tag === "AIError" && error.retryable === true,
-          }),
-          Effect.tapError((error) => Effect.logError(error)),
-          Effect.withSpan("ai.generateAnalysisObject", {
             attributes: { provider: config.providerName },
           }),
         ),

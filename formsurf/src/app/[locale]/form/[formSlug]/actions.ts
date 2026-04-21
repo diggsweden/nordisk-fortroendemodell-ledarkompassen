@@ -11,9 +11,8 @@ import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/routing";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { SchemaError } from "@/lib/effect/errors";
+import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
-import { AIService } from "@/lib/effect/services/AIService";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
@@ -144,26 +143,26 @@ const analyzeFormProgram = (
     const guardrails = yield* GuardrailsService;
     yield* guardrails.validateFormData(data);
 
+    if (!form.analysisConfiguration) {
+      return yield* new NotFoundError({
+        resource: "AnalysisConfiguration",
+        id: formId,
+      });
+    }
+
     const prompt = yield* FormService.buildAnalysisPrompt(form, data, locale);
 
-    const aiService = yield* AIService;
-    const { output: report, sources } = yield* aiService.generateAnalysisObject(
-      {
-        schema: form.analysisConfiguration.reportSchema,
-        prompt,
-        temperature: form.analysisConfiguration.temperature,
-        activeTools: form.analysisConfiguration.tools,
-        context: {
-          knowledgeCollection: getKnowledgeCollection(formId),
-          locale,
-        },
-      },
-    );
+    const { report, sources } = yield* form.analysisConfiguration.analyze({
+      formData: data as Record<string, import("@/forms/types").FieldValue>,
+      prompt,
+      locale,
+      knowledgeCollection: getKnowledgeCollection(formId),
+    });
 
     const uuid = yield* AnalysisStorageService.store({
       formId,
       report,
-      sources,
+      sources: [...sources],
     });
 
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
@@ -196,6 +195,21 @@ export async function submitAndAnalyze(
           errors: schemaErrorToFieldErrors(e),
         }),
       AIError: () =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: "ANALYSIS_ERROR" as const,
+        }),
+      ChromaConnectionError: () =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: "ANALYSIS_ERROR" as const,
+        }),
+      ChromaQueryError: () =>
+        Effect.succeed({
+          success: false as const,
+          analysisError: "ANALYSIS_ERROR" as const,
+        }),
+      CitationValidationError: () =>
         Effect.succeed({
           success: false as const,
           analysisError: "ANALYSIS_ERROR" as const,

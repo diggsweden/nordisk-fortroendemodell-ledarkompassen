@@ -101,6 +101,8 @@ export interface SearchKnowledgeParams {
   readonly locale?: string;
   /** Starting index for document numbering (for multi-call citation continuity) */
   readonly startIndex?: number;
+  /** Filter results to a specific source file by filename */
+  readonly filename?: string;
 }
 
 /**
@@ -204,6 +206,53 @@ function parseKnowledgeFile(
 }
 
 /**
+ * Extract markdown heading hierarchy from content.
+ * Returns array of { level, text, offset } for building heading paths.
+ */
+function extractHeadings(
+  content: string,
+): Array<{ level: number; text: string; offset: number }> {
+  const headings: Array<{ level: number; text: string; offset: number }> = [];
+  const lines = content.split("\n");
+  let offset = 0;
+  for (const line of lines) {
+    const match = line.match(/^(#{1,6})\s+(.+)$/);
+    if (match) {
+      headings.push({
+        level: match[1].length,
+        text: match[2].trim(),
+        offset,
+      });
+    }
+    offset += line.length + 1;
+  }
+  return headings;
+}
+
+/**
+ * Build the heading hierarchy path for a given character offset.
+ * Returns a string like "[Title > Section > Subsection] ".
+ */
+function buildHeadingPath(
+  headings: Array<{ level: number; text: string; offset: number }>,
+  chunkOffset: number,
+): string {
+  const activeHeadings: Array<{ level: number; text: string }> = [];
+  for (const heading of headings) {
+    if (heading.offset > chunkOffset) break;
+    while (
+      activeHeadings.length > 0 &&
+      activeHeadings[activeHeadings.length - 1].level >= heading.level
+    ) {
+      activeHeadings.pop();
+    }
+    activeHeadings.push({ level: heading.level, text: heading.text });
+  }
+  if (activeHeadings.length === 0) return "";
+  return `[${activeHeadings.map((h) => h.text).join(" > ")}] `;
+}
+
+/**
  * Find the directory name for a form by searching for its ID in form.ts files.
  */
 function findFormDirectory(formId: string): string | undefined {
@@ -291,7 +340,6 @@ const MIN_RELEVANCE = 0.3;
 export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()(
   "FormKnowledgeService",
   {
-    dependencies: [ChromaProvider.Default],
     effect: Effect.gen(function* () {
       const { client, embeddingFunction, providerName } = yield* ChromaProvider;
 
@@ -326,24 +374,40 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
         collectionName: string,
       ) =>
         Effect.gen(function* () {
-          const chunks = yield* Effect.promise(() =>
+          const rawChunks = yield* Effect.promise(() =>
             textSplitter.splitText(file.content),
           );
 
-          if (chunks.length === 0) return 0;
+          if (rawChunks.length === 0) return 0;
+
+          // Extract heading structure for contextual prepending
+          const headings = extractHeadings(file.content);
 
           const ids: string[] = [];
           const documents: string[] = [];
           const metadatas: KnowledgeMetadata[] = [];
 
-          for (let i = 0; i < chunks.length; i++) {
+          // Track character offset for heading path computation
+          let searchOffset = 0;
+          for (let i = 0; i < rawChunks.length; i++) {
+            const rawChunk = rawChunks[i];
+            // Find this chunk's position in the original content
+            const chunkOffset = file.content.indexOf(rawChunk, searchOffset);
+            const effectiveOffset =
+              chunkOffset >= 0 ? chunkOffset : searchOffset;
+            searchOffset = effectiveOffset + rawChunk.length;
+
+            // Prepend heading hierarchy for contextual embedding
+            const headingPath = buildHeadingPath(headings, effectiveOffset);
+            const contextualChunk = headingPath + rawChunk;
+
             ids.push(`${hashString(file.filePath)}-${String(i)}`);
-            documents.push(chunks[i]);
+            documents.push(contextualChunk);
             metadatas.push({
               filename: file.filename,
               title: file.title,
               chunk_index: String(i),
-              total_chunks: String(chunks.length),
+              total_chunks: String(rawChunks.length),
               content_hash: contentHash,
               ...(file.url && { url: file.url }),
               ...(file.eurLexUri && { eurLexUri: file.eurLexUri }),
@@ -360,27 +424,24 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               batchStart + EMBEDDING_BATCH_SIZE,
               ids.length,
             );
-            const batchIds = ids.slice(batchStart, batchEnd);
-            const batchDocs = documents.slice(batchStart, batchEnd);
-            const batchMeta = metadatas.slice(batchStart, batchEnd);
 
             yield* Effect.tryPromise({
               try: () =>
                 collection.add({
-                  ids: batchIds,
-                  documents: batchDocs,
-                  metadatas: batchMeta,
+                  ids: ids.slice(batchStart, batchEnd),
+                  documents: documents.slice(batchStart, batchEnd),
+                  metadatas: metadatas.slice(batchStart, batchEnd),
                 }),
               catch: (cause) =>
                 new ChromaIngestError({
                   collection: collectionName,
-                  documentCount: batchDocs.length,
+                  documentCount: batchEnd - batchStart,
                   cause,
                 }),
             });
           }
 
-          return chunks.length;
+          return rawChunks.length;
         });
 
       const ingestFormKnowledge = (formId: string) =>
@@ -645,6 +706,9 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               collection.query<KnowledgeMetadata>({
                 queryTexts: [params.query],
                 nResults: maxResults,
+                ...(params.filename && {
+                  where: { filename: params.filename },
+                }),
               }),
             catch: (cause) =>
               new ChromaQueryError({
@@ -732,11 +796,122 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
           Effect.withSpan("formKnowledge.checkHealth"),
         );
 
+      const listDocuments = (
+        collectionName: string,
+      ): Effect.Effect<
+        Array<{
+          filename: string;
+          title: string;
+          url: string | null;
+          chunkCount: number;
+        }>,
+        ChromaConnectionError | ChromaQueryError
+      > =>
+        Effect.gen(function* () {
+          const collection = yield* Effect.tryPromise({
+            try: () =>
+              client.getCollection({
+                name: collectionName,
+                embeddingFunction,
+              }),
+            catch: (cause) =>
+              new ChromaConnectionError({ url: "ChromaDB", cause }),
+          });
+
+          const results = yield* Effect.tryPromise({
+            try: () => collection.get({ include: ["metadatas"] }),
+            catch: (cause) =>
+              new ChromaQueryError({
+                collection: collectionName,
+                query: "listDocuments",
+                cause,
+              }),
+          });
+
+          const docMap = new Map<
+            string,
+            { title: string; url: string | null; chunkCount: number }
+          >();
+          for (const meta of results.metadatas) {
+            const m = meta as KnowledgeMetadata | null;
+            if (!m?.filename || !m.title) continue;
+            const existing = docMap.get(m.filename);
+            if (existing) {
+              existing.chunkCount++;
+            } else {
+              docMap.set(m.filename, {
+                title: m.title,
+                url: m.url ?? null,
+                chunkCount: 1,
+              });
+            }
+          }
+
+          return Array.from(docMap.entries()).map(([filename, info]) => ({
+            filename,
+            ...info,
+          }));
+        }).pipe(
+          Effect.withSpan("formKnowledge.listDocuments", {
+            attributes: { collection: collectionName },
+          }),
+        );
+
+      const getDocumentOutline = (
+        formId: string,
+        filename: string,
+      ): Effect.Effect<
+        {
+          filename: string;
+          title: string;
+          headings: Array<{ level: number; text: string }>;
+        },
+        NotFoundError
+      > =>
+        Effect.gen(function* () {
+          const dirName = findFormDirectory(formId);
+          if (!dirName) {
+            return yield* new NotFoundError({ resource: "Form", id: formId });
+          }
+
+          const knowledgeDir = path.join(FORMS_DIR, dirName, "knowledge");
+          const filePath = path.join(knowledgeDir, filename);
+
+          if (!fs.existsSync(filePath)) {
+            return yield* new NotFoundError({
+              resource: "KnowledgeFile",
+              id: filename,
+            });
+          }
+
+          const rawContent = fs.readFileSync(filePath, "utf-8");
+          const parsed = parseKnowledgeFile(rawContent, filename);
+          if (!parsed) {
+            return yield* new NotFoundError({
+              resource: "KnowledgeFile",
+              id: filename,
+            });
+          }
+
+          const headings = extractHeadings(parsed.content);
+          return {
+            filename,
+            title: parsed.title,
+            headings: headings.map(({ level, text }) => ({ level, text })),
+          };
+        }).pipe(
+          Effect.withSpan("formKnowledge.getDocumentOutline", {
+            attributes: { formId, filename },
+          }),
+        );
+
       return {
         getKnowledgeFiles,
         ingestFormKnowledge,
         ingestAllForms,
         searchKnowledge,
+        listDocuments,
+        getDocumentOutline,
         checkHealth,
       };
     }),
