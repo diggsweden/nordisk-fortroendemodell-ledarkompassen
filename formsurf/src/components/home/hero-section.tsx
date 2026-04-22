@@ -18,55 +18,42 @@ export function HeroSection() {
 
   return (
     <>
-      <div className="flex lg:flex-row flex-col items-end justify-between gap-4 px-10 py-10 w-full">
-        <div className="lg:w-[50%] w-full">
-          <Badge variant="outline" className="bg-digg-green text-white mb-2">
-            {t("badge")}
-          </Badge>
-          <h1 className="text-2xl font-bold mb-2 leading-tight font-heading text-digg-text">
-            {t("title")}
-          </h1>
-          <p className="text-md mt-4 text-digg-text">{t("description")}</p>
-          <p className="text-sm mt-3 text-muted-foreground italic">
-            {t("guidingNote")}
-          </p>
-          <div className="flex flex-col md:flex-row gap-4 mt-8 flex-wrap">
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={() => setIsDialogOpen(true)}
-              aria-label={t("howAiAssistantWorks")}
-              className="text-md"
+      <section className="px-10 py-10 w-full max-w-4xl">
+        <Badge variant="outline" className="bg-digg-green text-white mb-2">
+          {t("badge")}
+        </Badge>
+        <h1 className="text-3xl lg:text-4xl font-bold mb-4 leading-tight font-heading text-digg-text">
+          {t("title")}
+        </h1>
+        <p className="text-lg text-digg-text mb-6">{t("intro")}</p>
+        <div className="space-y-4 text-digg-text mb-8">
+          <p>{t("bodyParagraph1")}</p>
+          <p>{t("bodyParagraph2")}</p>
+          <p>{t("bodyParagraph3")}</p>
+        </div>
+        <div className="flex flex-col md:flex-row gap-4 flex-wrap">
+          <Button className="text-md" size="lg" variant="default" asChild>
+            <IntlLink
+              href={{ pathname: "/form/[formSlug]", params: { formSlug } }}
+              aria-label={t("startSelfAssessment")}
+              className="relative pr-14 group"
             >
-              <CircleHelpIcon className="w-6 h-6 text-primary" />
-              {t("howAiAssistantWorks")}
-            </Button>
-            <Button className="text-md" size="lg" variant="default" asChild>
-              <IntlLink
-                href={{
-                  pathname: "/form/[formSlug]",
-                  params: { formSlug },
-                }}
-                aria-label={t("startSelfAssessment")}
-                className="relative pr-14 group"
-              >
-                {t("startSelfAssessment")}
-                <ArrowRightIcon className="w-6 h-6 text-white" />
-              </IntlLink>
-            </Button>
-          </div>
-        </div>
-        <div className="lg:w-96">
-          <p className="text-sm text-muted-foreground">
-            {t("developedBy")}
-            <br />
-            <br />
-            <IntlLink href="/about" className="text-sm underline">
-              {t("about")}
+              {t("startSelfAssessment")}
+              <ArrowRightIcon className="w-6 h-6 text-white" />
             </IntlLink>
-          </p>
+          </Button>
         </div>
-      </div>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => setIsDialogOpen(true)}
+          aria-label={t("howAiAssistantWorks")}
+          className="mt-4 text-sm text-digg-text underline underline-offset-4 hover:bg-transparent px-0"
+        >
+          <CircleHelpIcon className="w-4 h-4 text-primary" />
+          {t("howAiAssistantWorks")}
+        </Button>
+      </section>
 
       <InfoDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>

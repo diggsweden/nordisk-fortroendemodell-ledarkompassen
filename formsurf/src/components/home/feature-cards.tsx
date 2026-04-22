@@ -1,42 +1,39 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
-import heroImage from "./assets/Hero.webp";
+import iconAssess from "./assets/icon-assess.png";
+import iconHands from "./assets/icon-hands.png";
+import iconInsight from "./assets/icon-insight.png";
 
-type CardKey = "humanNeeds" | "seamlessExperience" | "transparency";
+type CardKey = "assess" | "identify" | "support";
 
-const cardKeys: CardKey[] = [
-  "humanNeeds",
-  "seamlessExperience",
-  "transparency",
+const cards: { key: CardKey; icon: StaticImageData }[] = [
+  { key: "assess", icon: iconAssess },
+  { key: "identify", icon: iconInsight },
+  { key: "support", icon: iconHands },
 ];
 
 export async function FeatureCards() {
-  const t = await getTranslations("home.cards");
+  const t = await getTranslations("home.whatYouGet");
 
   return (
-    <div className="p-6 w-full">
-      <div className="relative w-full min-h-[50vh] z-10 p-4 flex items-center justify-center">
-        <div className="w-full h-[80%] flex flex-row flex-wrap gap-4 justify-center py-4 relative z-10">
-          {cardKeys.map((key) => (
-            <div
-              key={key}
-              className="bg-brown-600 text-white rounded-lg p-4 w-72 min-h-72 flex flex-col items-start justify-start gap-2"
-            >
-              <h2 className="text-lg mt-2">{t(`${key}.title`)}</h2>
-              <p className="text-sm mt-2">{t(`${key}.description`)}</p>
-            </div>
-          ))}
-        </div>
-
-        <Image
-          className="absolute top-0 left-0 w-full h-full object-cover z-0 rounded-2xl"
-          src={heroImage}
-          alt="FormSurf AI"
-          fill
-          sizes="100vw"
-          preload
-        />
+    <section className="px-10 py-10 w-full">
+      <h2 className="text-2xl font-bold mb-6 font-heading text-digg-text">
+        {t("title")}
+      </h2>
+      <div className="grid gap-6 md:grid-cols-3">
+        {cards.map(({ key, icon }) => (
+          <article
+            key={key}
+            className="bg-digg-white border border-digg-black-10 p-6 rounded-lg flex flex-col items-start"
+          >
+            <Image src={icon} alt="" width={64} height={64} className="mb-4" />
+            <h3 className="text-lg font-semibold mb-2 text-digg-text">
+              {t(`${key}.title`)}
+            </h3>
+            <p className="text-sm text-digg-text">{t(`${key}.body`)}</p>
+          </article>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }

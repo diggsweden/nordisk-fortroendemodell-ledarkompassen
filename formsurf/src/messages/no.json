@@ -154,24 +154,63 @@
   "home": {
     "badge": "BETA",
     "title": "Det menneskesentrerte kompasset",
-    "description": "En AI-assistert guide for nysgjerrige ledere som jobber med digital transformasjon. Få støtte og se hvor du, organisasjonen din eller teamet ditt kan forbedre menneskesentrert styring. Analysen er ment å fremme videre refleksjon og dialog.",
-    "guidingNote": "Kompasset er et refleksjonsverktøy — det hjelper deg å utforske og diskutere hva menneskesentrert styring betyr i din kontekst. Det gir ikke endelige svar. Perspektivene og materialet det bygger på kan utvikle seg over tid.",
-    "howAiAssistantWorks": "Slik fungerer AI-assistenten",
+    "intro": "Forstå og forbedre hvor menneskesentrerte tjenestene og initiativene dine egentlig er.",
+    "bodyParagraph1": "Dette verktøyet kombinerer en strukturert egenvurdering med en AI-assistent for å støtte refleksjon, dialog og bedre beslutninger.",
+    "bodyParagraph2": "Det hjelper deg med å utforme tjenester rundt reelle brukerbehov, ikke rundt organisasjonsstrukturer.",
+    "bodyParagraph3": "Menneskesentrert styring handler om å utvikle tjenester som fungerer i det virkelige livet. På tvers av organisasjoner, over tid, og for alle.",
     "startSelfAssessment": "Start egenvurderingen",
-    "developedBy": "Utviklet av Nordic DigiGov Lab, finansiert av Nordisk ministerråd.",
+    "howAiAssistantWorks": "Slik fungerer AI-assistenten",
+    "developedBy": "Utviklet av Nordic DigiGov Lab, grunnlagt av Nordisk ministerråd.",
     "about": "Personvernerklæring og informasjonskapsler",
-    "cards": {
-      "humanNeeds": {
-        "title": "Er menneskelige behov i sentrum?",
-        "description": "Vurder om tjenestene deres tar utgangspunkt i folks livssituasjoner og konkrete behov, fremfor organisasjonsstrukturer."
+    "boxes": {
+      "research": {
+        "title": "Bygget på forskning og beste praksis",
+        "body": "Dette verktøyet er basert på ledende internasjonalt arbeid med menneskesentrert digital transformasjon, inkludert OECD-anbefalinger og nordisk forskning og praksis."
       },
-      "seamlessExperience": {
-        "title": "Er opplevelsen sømløs?",
-        "description": "Evaluer om folk kan bevege seg gjennom prosesser uten å gjenta informasjon eller bli sendt mellom etater."
+      "dimensions": {
+        "title": "3 nøkkeldimensjoner for å lykkes med menneskesentrert transformasjon",
+        "intro": "Menneskesentrert styring, tjenester og innovasjon henger tett sammen. Sammen former de hvordan offentlige tjenester utformes, leveres og forbedres over tid.",
+        "governance": {
+          "title": "Menneskesentrert styring",
+          "body": "Sette retning, prioriteringer og samarbeid på tvers av organisasjoner."
+        },
+        "services": {
+          "title": "Menneskesentrerte tjenester",
+          "body": "Utforme tjenester rundt reelle livssituasjoner og brukerbehov."
+        },
+        "innovation": {
+          "title": "Innovasjon og reform",
+          "body": "Muliggjøre kontinuerlig forbedring og nye arbeidsmåter."
+        }
       },
-      "transparency": {
-        "title": "Er det tilstrekkelig åpenhet?",
-        "description": "Sikre at folk kan stole på hvordan dataene deres håndteres og forstå hvordan beslutninger tas."
+      "principles": {
+        "title": "8 prinsipper for en menneskesentrert tilnærming",
+        "intro": "Egenvurderingen er strukturert rundt åtte praktiske prinsipper som støtter bedre beslutninger:",
+        "items": {
+          "1": "Sett menneskelige behov i sentrum",
+          "2": "Kommuniser tydelig",
+          "3": "Gi folk en sømløs opplevelse",
+          "4": "Spør én gang, gjenbruk",
+          "5": "Vær effektiv og forutsigbar",
+          "6": "Sørg for inkludering — la ingen falle utenfor",
+          "7": "Tenk fremover og arbeid proaktivt",
+          "8": "Ivareta personvern og åpenhet"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Hva du får",
+      "assess": {
+        "title": "Vurder tjenesten din",
+        "body": "Få en strukturert oversikt over hvor menneskesentrert tjenesten eller initiativet ditt er."
+      },
+      "identify": {
+        "title": "Identifiser gap",
+        "body": "Oppdag styrker og områder der forbedring anbefales."
+      },
+      "support": {
+        "title": "Støtt bedre beslutninger",
+        "body": "Bruk vurderingsresultatene til å veilede diskusjoner, prioriteringer og neste steg."
       }
     },
     "dialog": {

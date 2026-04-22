@@ -154,24 +154,63 @@
   "home": {
     "badge": "BETA",
     "title": "The Human-Centric Compass",
-    "description": "An AI-assisted guide to help curious leaders working for digital transformation. Get support and see where you, your organisation, or your team can improve human-centric governance. The analysis is for boosting further reflection and dialogue.",
-    "guidingNote": "The compass is a reflective tool — it helps you explore and discuss what human-centric governance means in your context. It does not provide definitive answers. The perspectives and material it draws on can evolve over time.",
-    "howAiAssistantWorks": "How the AI Assistant Works",
-    "startSelfAssessment": "Start the Self-Assessment",
-    "developedBy": "Developed by Nordic DigiGov Lab, funded by the Nordic Council of Ministers.",
+    "intro": "Understand and improve how human-centered your services and initiatives really are.",
+    "bodyParagraph1": "This tool combines a structured self-assessment with an AI assistant to support reflection, dialogue, and better decision making.",
+    "bodyParagraph2": "It helps you design services around real user needs, not organisational structures.",
+    "bodyParagraph3": "Human-centred governance is about developing services that work in real life. Across organisations, over time, and for everyone.",
+    "startSelfAssessment": "Start your self-assessment",
+    "howAiAssistantWorks": "Learn how the AI assistant works",
+    "developedBy": "Developed by the Nordic DigiGov Lab, founded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
-    "cards": {
-      "humanNeeds": {
-        "title": "Are human needs at the centre?",
-        "description": "Assess whether your services start from people's life situations and concrete needs, rather than organisational structures."
+    "boxes": {
+      "research": {
+        "title": "Built on research and best practice",
+        "body": "This tool is based on leading international work on human-centred digital transformation, including OECD recommendations and Nordic research and practice."
       },
-      "seamlessExperience": {
-        "title": "Is the experience seamless?",
-        "description": "Evaluate whether people can move through processes without repeating information or being passed between agencies."
+      "dimensions": {
+        "title": "3 key dimensions to succeed with human-centered transformation",
+        "intro": "Human-centred governance, services, and innovation are closely connected. Together, they shape how public services are designed, delivered, and improved over time.",
+        "governance": {
+          "title": "Human-centred governance",
+          "body": "Setting direction, priorities, and collaboration across organisations."
+        },
+        "services": {
+          "title": "Human-centred services",
+          "body": "Designing services around real-life situations and user needs."
+        },
+        "innovation": {
+          "title": "Innovation and reform",
+          "body": "Enabling continuous improvement and new ways of working."
+        }
       },
-      "transparency": {
-        "title": "Is there sufficient transparency?",
-        "description": "Ensure people can trust how their data is handled and understand how decisions are made."
+      "principles": {
+        "title": "8 principles to foster a human-centered approach",
+        "intro": "The self-assessment is structured around eight practical principles that support better decisions:",
+        "items": {
+          "1": "Put human needs at the centre",
+          "2": "Communicate clearly",
+          "3": "Give people a seamless experience",
+          "4": "Ask once and re-use",
+          "5": "Be efficient and predictable",
+          "6": "Ensure inclusiveness — leave no one behind",
+          "7": "Think ahead and work proactively",
+          "8": "Safeguard privacy and transparency"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "What you'll get",
+      "assess": {
+        "title": "Assess your service",
+        "body": "Get a structured overview of how human-centred your service or initiative is."
+      },
+      "identify": {
+        "title": "Identify gaps",
+        "body": "Discover strengths and areas where improvement is recommended."
+      },
+      "support": {
+        "title": "Support better decisions",
+        "body": "Use the assessment results to guide discussions, prioritisation, and next steps."
       }
     },
     "dialog": {
