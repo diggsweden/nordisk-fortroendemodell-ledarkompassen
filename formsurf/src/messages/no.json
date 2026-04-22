@@ -95,7 +95,7 @@
     },
     "conversation": {
       "noMessagesTitle": "Hei! Jeg er her for å hjelpe deg",
-      "noMessagesDescription": "Jeg kan hjelpe deg med å fylle ut denne egenvurderingen. Si ifra hva du trenger hjelp med — jeg kan forklare begreper, foreslå svar eller veilede deg gjennom spørsmålene."
+      "noMessagesDescription": "Trenger du hjelp med å svare på spørsmålene i egenvurderingen? Jeg kan forklare hva et spørsmål betyr, foreslå hvordan du kan vurdere din situasjon eller gi eksempler på god praksis. Hvis du laster opp relevante filer eller dokumentasjon, kan jeg hjelpe deg med å fylle ut spørsmålene."
     },
     "addAttachment": "Legg til bilder eller filer",
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
