@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Menneskesentrert spørsmålskompass",
+    "title": "Det menneskesentrerte kompasset",
     "description": "AI-assistert guide som hjelper ledere å vurdere og forbedre menneskesentrert styring i digital transformasjon",
-    "titleTemplate": "HCG Spørsmålskompass"
+    "titleTemplate": "Menneskesentrert kompass"
   },
   "common": {
     "submit": "Send inn",
@@ -153,7 +153,7 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Det menneskesentrerte spørsmålskompasset",
+    "title": "Det menneskesentrerte kompasset",
     "description": "En AI-assistert guide for nysgjerrige ledere som jobber med digital transformasjon. Få støtte og se hvor du, organisasjonen din eller teamet ditt kan forbedre menneskesentrert styring. Analysen er ment å fremme videre refleksjon og dialog.",
     "guidingNote": "Kompasset er et refleksjonsverktøy — det hjelper deg å utforske og diskutere hva menneskesentrert styring betyr i din kontekst. Det gir ikke endelige svar. Perspektivene og materialet det bygger på kan utvikle seg over tid.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
@@ -212,7 +212,7 @@
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
-    "metaDescription": "Hvordan Spørsmålskompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
+    "metaDescription": "Hvordan Det menneskesentrerte kompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",
     "intro": "Denne siden forklarer hvilken informasjon som behandles når du bruker egenvurderingen og AI-assistenten, hvilke tjenester som er involvert, og hvilke informasjonskapsler (hvis noen) som brukes.",
     "sections": {
@@ -256,7 +256,7 @@
       },
       "cookies": {
         "title": "Informasjonskapsler",
-        "body": "Spørsmålskompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
+        "body": "Det menneskesentrerte kompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
       },
       "retention": {
         "title": "Oppbevaring",
@@ -327,7 +327,7 @@
         }
       },
       "comment": {
-        "label": "Andre synspunkter på Spørsmålskompasset",
+        "label": "Andre synspunkter på Det menneskesentrerte kompasset",
         "placeholder": "Skriv din tilbakemelding her...",
         "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
       },

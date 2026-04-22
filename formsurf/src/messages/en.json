@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Human-Centric Question Compass",
+    "title": "The Human-Centric Compass",
     "description": "AI-assisted guide to help leaders assess and improve human-centric governance in digital transformation",
-    "titleTemplate": "HCG Question Compass"
+    "titleTemplate": "Human-Centric Compass"
   },
   "common": {
     "submit": "Submit",
@@ -153,7 +153,7 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "The Human-Centric Question Compass",
+    "title": "The Human-Centric Compass",
     "description": "An AI-assisted guide to help curious leaders working for digital transformation. Get support and see where you, your organisation, or your team can improve human-centric governance. The analysis is for boosting further reflection and dialogue.",
     "guidingNote": "The compass is a reflective tool — it helps you explore and discuss what human-centric governance means in your context. It does not provide definitive answers. The perspectives and material it draws on can evolve over time.",
     "howAiAssistantWorks": "How the AI Assistant Works",
@@ -212,7 +212,7 @@
   "aboutPage": {
     "backToHome": "Back to home",
     "metaTitle": "Privacy policy and cookies",
-    "metaDescription": "How the Question Compass processes data, uses cookies, and works with third-party services.",
+    "metaDescription": "How the Human-Centric Compass processes data, uses cookies, and works with third-party services.",
     "title": "Privacy policy and cookies",
     "intro": "This page explains what information is processed when you use the self-assessment and the AI assistant, which services are involved, and what cookies (if any) are used.",
     "sections": {
@@ -256,7 +256,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "The Question Compass does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
+        "body": "The Human-Centric Compass does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
       },
       "retention": {
         "title": "Retention",
@@ -327,7 +327,7 @@
         }
       },
       "comment": {
-        "label": "Other views on the Question Compass",
+        "label": "Other views on the Human-Centric Compass",
         "placeholder": "Write your feedback here...",
         "privacyNote": "Please do not include any personal data in your feedback."
       },

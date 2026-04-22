@@ -93,7 +93,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           <header className="flex w-full flex-row justify-between items-center gap-md border-b-4 border-b-primary bg-white px-4 py-5 md:px-10">
             <NextLink
               href="/"
-              aria-label="HCG Question Compass — home"
+              aria-label="The Human-Centric Compass — home"
               className="forced-colors-visible"
             >
               <Logo width={280} height={40} />

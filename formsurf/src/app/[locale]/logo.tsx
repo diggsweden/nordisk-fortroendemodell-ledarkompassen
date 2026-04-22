@@ -9,7 +9,7 @@ export default function Logo(props: SVGProps<SVGSVGElement>) {
       viewBox="0 0 320 40"
       {...props}
     >
-      <title>HCG Question Compass</title>
+      <title>The Human-Centric Compass</title>
       <text
         x="0"
         y="28"
@@ -18,7 +18,7 @@ export default function Logo(props: SVGProps<SVGSVGElement>) {
         fontSize="22"
         fontWeight="600"
       >
-        HCG Question Compass
+        The Human-Centric Compass
       </text>
     </svg>
   );

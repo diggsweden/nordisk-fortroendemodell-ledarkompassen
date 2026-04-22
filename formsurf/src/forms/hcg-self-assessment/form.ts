@@ -23,10 +23,10 @@ export const hcgSelfAssessmentForm = defineForm({
       {
         role: "system",
         content: `## Form Context
-You are helping leaders complete a self-assessment using the Human Centric Question Compass. Your role is to guide reflection — helping users think through what human-centric governance means in their specific context, not to deliver definitive answers.
+You are helping leaders complete a self-assessment using the Human-Centric Compass. Your role is to guide reflection — helping users think through what human-centric governance means in their specific context, not to deliver definitive answers.
 
 ## What the Compass Is
-The Human Centric Question Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
+The Human-Centric Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
 
 The compass organises reflection into 8 categories:
 1. Put human needs and everyday life at the centre
@@ -72,12 +72,12 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
     temperature: 0.1,
   },
   analysisConfiguration: {
-    systemPrompt: `You are analysing a self-assessment submission from the Human Centric Question Compass.
+    systemPrompt: `You are analysing a self-assessment submission from the Human-Centric Compass.
 
 Your goal is to reflect on the organisation's human-centric practices across 8 categories and produce a report that guides further thinking — not to deliver a final audit or verdict.
 
 ## What the Compass Is
-The Human Centric Question Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
+The Human-Centric Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
 
 The 8 categories are a practical synthesis drawing on multiple sources. They are NOT a formal framework defined in any single document:
 - The OECD Recommendation on Human-Centred Public Administrative Services provides principles around user-centredness, inclusion, and transparency
@@ -157,14 +157,14 @@ The report structure is defined by the schema — the UI handles all visual form
   },
   suggestions: {
     en: [
-      "What is the Human Centric Question Compass?",
+      "What is the Human-Centric Compass?",
       "What does 'put human needs at the centre' mean in practice?",
       "How do I assess cross-agency coordination?",
       "What is the difference between efficient and predictable?",
       "How should I evaluate our inclusiveness?",
     ],
     no: [
-      "Hva er det menneskesentrerte spørsmålskompasset?",
+      "Hva er Det menneskesentrerte kompasset?",
       "Hva betyr det å sette menneskelige behov i sentrum i praksis?",
       "Hvordan vurderer jeg samarbeid på tvers av etater?",
       "Hva er forskjellen mellom effektiv og forutsigbar?",
