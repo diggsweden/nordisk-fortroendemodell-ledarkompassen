@@ -97,14 +97,14 @@
       "description": "Consider the full spectrum from no data reuse to fully proactive service delivery based on known events and eligibility."
     },
     "q9-legal-competence": {
-      "label": "We have access to legal competence needed to evaluate and address regulatory issues.",
-      "description": "Select the option that best describes your organisation's current maturity regarding lawful data reuse and consent mechanisms.",
+      "label": "We have the legal competence needed to handle data reuse and consent in our initiative.",
+      "description": "Consider whether your organisation has defined the legal basis for data reuse, implemented consent mechanisms, and explains these clearly to users in plain language.",
       "options": {
-        "a": "We have not defined the lawful basis, consent mechanisms, or communication approach.",
-        "b": "We have identified the lawful basis, but consent mechanisms and plain-language explanations are not yet developed.",
-        "c": "We have defined the lawful basis and are developing consent mechanisms and communication materials.",
-        "d": "We have defined the lawful basis and created consent mechanisms, but plain-language communication is still being improved.",
-        "e": "We have fully defined the lawful basis, implemented consent viewing/changing mechanisms, and prepared clear plain-language explanations."
+        "a": "We have not defined the legal basis or consent approach",
+        "b": "We have identified the legal basis, but not developed consent mechanisms or communication",
+        "c": "We are developing consent mechanisms and communication",
+        "d": "We have implemented consent mechanisms, but communication can be improved",
+        "e": "We have fully implemented consent mechanisms and clear communication"
       }
     },
     "q10-data-quality-budget": {
