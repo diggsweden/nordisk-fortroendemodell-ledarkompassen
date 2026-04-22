@@ -27,7 +27,6 @@ import type {
   HCGAnalysisReport,
   PracticeLevel,
   Priority,
-  RiskCategory,
   RiskLevel,
 } from "./report-schema";
 
@@ -354,106 +353,6 @@ function AreaAssessmentsSection({ areas }: { areas: AreaAssessment[] }) {
 }
 
 // =============================================================================
-// Risk Assessment
-// =============================================================================
-
-function RiskCategoryCard({ risk }: { risk: RiskCategory }) {
-  const t = useTranslations("report");
-
-  return (
-    <div className="bg-digg-white border border-digg-black-10 p-6">
-      <div className="flex items-start justify-between mb-3">
-        <h4 className="font-medium text-digg-black-100 capitalize">
-          {t(`riskCategories.${risk.category}`)}
-        </h4>
-        <Badge
-          variant="outline"
-          className={`text-xs ${riskColors[risk.riskLevel]}`}
-        >
-          {t(`riskLabels.${risk.riskLevel}`)}
-        </Badge>
-      </div>
-      <div className="text-sm text-digg-brown-50 mb-3">
-        {t("risk.impact")}: {t(`impactLabels.${risk.impact}`)}
-      </div>
-      <Paragraph>{risk.summary}</Paragraph>
-      {risk.managementStrategies.length > 0 && (
-        <>
-          <div className="text-sm font-medium text-digg-brown-100 mb-2">
-            {t("risk.managementStrategies")}
-          </div>
-          <BulletList items={risk.managementStrategies} />
-        </>
-      )}
-    </div>
-  );
-}
-
-function RiskAssessmentSection({
-  data,
-}: {
-  data: HCGAnalysisReport["riskAssessment"];
-}) {
-  const t = useTranslations("report");
-
-  return (
-    <section className="mb-10">
-      <SectionTitle>{t("sections.riskAssessment")}</SectionTitle>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <div className="bg-digg-white border border-digg-black-10 p-6">
-          <SubsectionTitle>{t("risk.overallRiskLevel")}</SubsectionTitle>
-          <Badge
-            variant="outline"
-            className={`text-lg px-4 py-2 mb-4 ${riskColors[data.overallRiskLevel]}`}
-          >
-            {t(`riskLabels.${data.overallRiskLevel}`)}
-          </Badge>
-          <Paragraph>{data.riskSummary}</Paragraph>
-        </div>
-
-        <div className="bg-digg-white border border-digg-black-10 p-6">
-          <SubsectionTitle>{t("risk.riskDistribution")}</SubsectionTitle>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div className="p-3 bg-digg-pink-10">
-              <div className="text-2xl font-bold text-digg-error">
-                {data.riskCount.high}
-              </div>
-              <div className="text-xs text-digg-error">
-                {t("risk.matrixLabels.high")}
-              </div>
-            </div>
-            <div className="p-3 bg-digg-orange-10">
-              <div className="text-2xl font-bold text-digg-orange-100">
-                {data.riskCount.medium}
-              </div>
-              <div className="text-xs text-digg-orange-100">
-                {t("risk.matrixLabels.medium")}
-              </div>
-            </div>
-            <div className="p-3 bg-digg-green-10">
-              <div className="text-2xl font-bold text-digg-green-100">
-                {data.riskCount.low}
-              </div>
-              <div className="text-xs text-digg-green-100">
-                {t("risk.matrixLabels.low")}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <SubsectionTitle>{t("risk.riskOverview")}</SubsectionTitle>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {data.riskCategories.map((risk) => (
-          <RiskCategoryCard key={risk.category} risk={risk} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// =============================================================================
 // Implementation Recommendations
 // =============================================================================
 
@@ -621,7 +520,6 @@ export function HCGSelfAssessmentReport({
       <AssessmentSummary data={report.assessmentSummary} />
       <AreaAssessmentsSection areas={report.areaAssessments} />
       <ImplementationSection data={report.implementationRecommendations} />
-      <RiskAssessmentSection data={report.riskAssessment} />
       <ReferencesSection sources={sources} />
     </article>
   );

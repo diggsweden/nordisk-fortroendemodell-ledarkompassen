@@ -69,25 +69,6 @@ export const areaAssessmentSchema = z.object({
 export type AreaAssessment = z.infer<typeof areaAssessmentSchema>;
 
 // =============================================================================
-// Risk Category Assessment Schema
-// =============================================================================
-
-export const riskCategorySchema = z.object({
-  category: z
-    .enum(["transparency", "privacy", "discrimination", "reliability"])
-    .describe("Risk category"),
-  riskLevel: riskLevelSchema,
-  impact: z
-    .enum(["minor", "moderate", "major", "severe"])
-    .describe("Impact level"),
-  summary: z.string().describe("Summary of the risk in this category"),
-  managementStrategies: z
-    .array(z.string())
-    .describe("Strategies to manage this risk"),
-});
-export type RiskCategory = z.infer<typeof riskCategorySchema>;
-
-// =============================================================================
 // Implementation Recommendation Schema
 // =============================================================================
 
@@ -146,23 +127,6 @@ export const hcgAnalysisReportSchema = z.object({
     .describe(
       "Detailed assessments for each of the 8 HCG categories, ordered by area number",
     ),
-
-  riskAssessment: z.object({
-    overallRiskLevel: riskLevelSchema.describe("Overall risk level"),
-    riskCount: z.object({
-      high: z.number().describe("Number of high risks"),
-      medium: z.number().describe("Number of medium risks"),
-      low: z.number().describe("Number of low risks"),
-    }),
-    riskSummary: z
-      .string()
-      .describe("Summary paragraph of the overall risk profile"),
-    riskCategories: z
-      .array(riskCategorySchema)
-      .describe(
-        "Risk assessment by category: transparency, privacy, discrimination, reliability",
-      ),
-  }),
 
   implementationRecommendations: z
     .array(implementationCategorySchema)

@@ -13,7 +13,6 @@ import type {
   HCGAnalysisReport,
   PracticeLevel,
   Priority,
-  RiskCategory,
   RiskLevel,
 } from "./report-schema";
 
@@ -226,33 +225,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
     color: colors.darkGrey,
   },
-  // Risk grid
-  riskGrid: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 12,
-  },
-  riskCard: {
-    flex: 1,
-    border: `1px solid ${colors.lightGrey}`,
-    padding: 10,
-  },
-  riskCount: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: 8,
-  },
-  riskCountItem: {
-    alignItems: "center",
-  },
-  riskCountNumber: {
-    fontSize: 18,
-    fontFamily: "Helvetica-Bold",
-  },
-  riskCountLabel: {
-    fontSize: 7,
-    marginTop: 2,
-  },
   // Footer
   footer: {
     position: "absolute",
@@ -447,98 +419,6 @@ function AreaAssessmentCard({
   );
 }
 
-function RiskAssessmentSection({
-  data,
-  t,
-}: {
-  data: HCGAnalysisReport["riskAssessment"];
-  t: Props["t"];
-}) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{t("sections.riskAssessment")}</Text>
-
-      <View style={styles.riskGrid}>
-        <View style={styles.riskCard}>
-          <Text style={styles.subsectionTitle}>
-            {t("risk.overallRiskLevel")}
-          </Text>
-          <Badge
-            label={t(`riskLabels.${data.overallRiskLevel}`)}
-            color={riskLevelColors[data.overallRiskLevel]}
-          />
-          <Text style={[styles.paragraph, { marginTop: 6 }]}>
-            {data.riskSummary}
-          </Text>
-        </View>
-
-        <View style={styles.riskCard}>
-          <Text style={styles.subsectionTitle}>
-            {t("risk.riskDistribution")}
-          </Text>
-          <View style={styles.riskCount}>
-            <View style={styles.riskCountItem}>
-              <Text style={[styles.riskCountNumber, { color: colors.red }]}>
-                {data.riskCount.high}
-              </Text>
-              <Text style={[styles.riskCountLabel, { color: colors.red }]}>
-                {t("risk.matrixLabels.high")}
-              </Text>
-            </View>
-            <View style={styles.riskCountItem}>
-              <Text style={[styles.riskCountNumber, { color: colors.orange }]}>
-                {data.riskCount.medium}
-              </Text>
-              <Text style={[styles.riskCountLabel, { color: colors.orange }]}>
-                {t("risk.matrixLabels.medium")}
-              </Text>
-            </View>
-            <View style={styles.riskCountItem}>
-              <Text style={[styles.riskCountNumber, { color: colors.green }]}>
-                {data.riskCount.low}
-              </Text>
-              <Text style={[styles.riskCountLabel, { color: colors.green }]}>
-                {t("risk.matrixLabels.low")}
-              </Text>
-            </View>
-          </View>
-        </View>
-      </View>
-
-      {data.riskCategories.map((risk: RiskCategory) => (
-        <View
-          key={risk.category}
-          style={[styles.areaCard, { marginBottom: 6 }]}
-          wrap={false}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              marginBottom: 4,
-            }}
-          >
-            <Text style={{ fontSize: 10, fontFamily: "Helvetica-Bold" }}>
-              {t(`riskCategories.${risk.category}`)}
-            </Text>
-            <Badge
-              label={t(`riskLabels.${risk.riskLevel}`)}
-              color={riskLevelColors[risk.riskLevel]}
-            />
-          </View>
-          <Text style={[styles.paragraph, { fontSize: 8 }]}>
-            {t("risk.impact")}: {t(`impactLabels.${risk.impact}`)}
-          </Text>
-          <Text style={styles.paragraph}>{risk.summary}</Text>
-          {risk.managementStrategies.length > 0 && (
-            <BulletList items={risk.managementStrategies} />
-          )}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 function ImplementationSection({
   data,
   t,
@@ -652,7 +532,6 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
           data={report.implementationRecommendations}
           t={t}
         />
-        <RiskAssessmentSection data={report.riskAssessment} t={t} />
         <ReferencesSection sources={sources} t={t} />
 
         <Text style={styles.disclaimer}>{t("pdf.disclaimer")}</Text>

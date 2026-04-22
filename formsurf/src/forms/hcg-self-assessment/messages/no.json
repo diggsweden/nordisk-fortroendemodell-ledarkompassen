@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Sammendrag av vurderingen",
       "detailedOverview": "Detaljert oversikt per område",
-      "riskAssessment": "Risikovurdering",
       "implementationRecommendations": "Anbefalinger for implementering",
       "references": "Referanser"
     },
@@ -200,34 +199,10 @@
       "medium": "Middels",
       "low": "Lav"
     },
-    "impactLabels": {
-      "minor": "Mindre",
-      "moderate": "Moderat",
-      "major": "Stor",
-      "severe": "Alvorlig"
-    },
     "areas": {
       "score": "Poengsum",
       "keyObservations": "Viktige observasjoner",
       "topRecommendations": "Topanbefalinger"
-    },
-    "risk": {
-      "overallRiskLevel": "Overordnet risikonivå",
-      "riskDistribution": "Risikofordeling",
-      "riskOverview": "Risikooversikt",
-      "impact": "Konsekvens",
-      "managementStrategies": "Styringsstrategier",
-      "matrixLabels": {
-        "high": "Høy",
-        "medium": "Middels",
-        "low": "Lav"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Åpenhet",
-      "privacy": "Personvern",
-      "discrimination": "Diskriminering",
-      "reliability": "Pålitelighet"
     },
     "implementationCategories": {
       "implementation": "Implementering",

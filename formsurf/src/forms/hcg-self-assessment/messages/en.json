@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Assessment Summary",
       "detailedOverview": "Detailed Overview by Area",
-      "riskAssessment": "Risk Assessment",
       "implementationRecommendations": "Implementation Recommendations",
       "references": "References"
     },
@@ -200,34 +199,10 @@
       "medium": "Medium",
       "low": "Low"
     },
-    "impactLabels": {
-      "minor": "Minor",
-      "moderate": "Moderate",
-      "major": "Major",
-      "severe": "Severe"
-    },
     "areas": {
       "score": "Score",
       "keyObservations": "Key Observations",
       "topRecommendations": "Top Recommendations"
-    },
-    "risk": {
-      "overallRiskLevel": "Overall Risk Level",
-      "riskDistribution": "Risk Distribution",
-      "riskOverview": "Risk Overview",
-      "impact": "Impact",
-      "managementStrategies": "Management Strategies",
-      "matrixLabels": {
-        "high": "High",
-        "medium": "Medium",
-        "low": "Low"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Transparency",
-      "privacy": "Privacy",
-      "discrimination": "Discrimination",
-      "reliability": "Reliability"
     },
     "implementationCategories": {
       "implementation": "Implementation",

@@ -128,7 +128,6 @@ The final report must include:
 - Overall practice level (early/partial/moderate/advanced) with percentage score
 - Key strengths and areas of uncertainty
 - Per-area assessments for all 8 categories with practice level, risk, score, observations, and recommendations
-- Risk assessment across transparency, privacy, discrimination, and reliability
 - Implementation recommendations grouped by: implementation, governance and management, regulatory adaptation
 - References to relevant sources for further reading (summarised, never quoted)
 
