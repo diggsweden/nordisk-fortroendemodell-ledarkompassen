@@ -9,7 +9,7 @@ export async function InfoBoxes() {
   return (
     <aside
       aria-label={t("principles.title")}
-      className="bg-digg-white border border-digg-black-10 rounded-lg p-8 divide-y divide-digg-black-10 self-start"
+      className="bg-digg-white border border-digg-black-10 rounded-lg p-8 divide-y divide-digg-black-10 lg:h-full lg:overflow-y-auto lg:min-h-0"
     >
       {/* Box 1 — Research */}
       <section className="pb-6">

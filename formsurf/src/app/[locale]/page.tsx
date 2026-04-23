@@ -23,7 +23,7 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <main className="flex min-h-[calc(100svh-var(--nav-height))] flex-col bg-digg-background">
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start px-10 py-10">
+      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-8 lg:gap-12 px-10 py-10 lg:h-[calc(100svh-var(--nav-height))]">
         <HeroSection />
         <InfoBoxes />
       </section>
