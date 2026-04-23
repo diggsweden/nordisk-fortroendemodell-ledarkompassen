@@ -1,10 +1,10 @@
-# HCG Question Compass
+# The Human-Centric Compass
 
 An AI-assisted self-assessment tool for leaders working on human-centric digital transformation, developed as part of the [Nordic DigiGov Lab](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance) initiative.
 
 ## About
 
-The **Human Centric Question Compass** (HCG Spørsmålskompass) helps public sector leaders evaluate how well their organisation puts human needs at the centre of digital services. It is built on the [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance) framework developed within the Nordic DigiGov Lab — a collaboration between Nordic government agencies including [DIGG](https://www.digg.se/en) (Sweden) and [Digdir](https://www.digdir.no/digdir/about-us/912) (Norway).
+**The Human-Centric Compass** (Det menneskesentrerte kompasset) helps public sector leaders evaluate how well their organisation puts human needs at the centre of digital services. It is built on the [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance) framework developed within the Nordic DigiGov Lab — a collaboration between Nordic government agencies including [DIGG](https://www.digg.se/en) (Sweden) and [Digdir](https://www.digdir.no/digdir/about-us/912) (Norway).
 
 The assessment covers **9 governance dimensions** with **22 scored questions** derived from the Nordic Council's recommendations on human-centric digitalisation and the [OECD Recommendations on Human-Centred Administrative Services](https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0503).
 

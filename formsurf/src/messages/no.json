@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Menneskesentrert spørsmålskompass",
+    "title": "Det menneskesentrerte kompasset",
     "description": "AI-assistert guide som hjelper ledere å vurdere og forbedre menneskesentrert styring i digital transformasjon",
-    "titleTemplate": "HCG Spørsmålskompass"
+    "titleTemplate": "Menneskesentrert kompass"
   },
   "common": {
     "submit": "Send inn",
@@ -95,7 +95,7 @@
     },
     "conversation": {
       "noMessagesTitle": "Hei! Jeg er her for å hjelpe deg",
-      "noMessagesDescription": "Jeg kan hjelpe deg med å fylle ut denne egenvurderingen. Si ifra hva du trenger hjelp med — jeg kan forklare begreper, foreslå svar eller veilede deg gjennom spørsmålene."
+      "noMessagesDescription": "Trenger du hjelp med å svare på spørsmålene i egenvurderingen? Jeg kan forklare hva et spørsmål betyr, foreslå hvordan du kan vurdere din situasjon eller gi eksempler på god praksis. Hvis du laster opp relevante filer eller dokumentasjon, kan jeg hjelpe deg med å fylle ut spørsmålene."
     },
     "addAttachment": "Legg til bilder eller filer",
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
@@ -153,25 +153,64 @@
   },
   "home": {
     "badge": "BETA",
-    "title": "Det menneskesentrerte spørsmålskompasset",
-    "description": "En AI-assistert guide for nysgjerrige ledere som jobber med digital transformasjon. Få støtte og se hvor du, organisasjonen din eller teamet ditt kan forbedre menneskesentrert styring. Analysen er ment å fremme videre refleksjon og dialog.",
-    "guidingNote": "Kompasset er et refleksjonsverktøy — det hjelper deg å utforske og diskutere hva menneskesentrert styring betyr i din kontekst. Det gir ikke endelige svar. Perspektivene og materialet det bygger på kan utvikle seg over tid.",
-    "howAiAssistantWorks": "Slik fungerer AI-assistenten",
+    "title": "Det menneskesentrerte kompasset",
+    "intro": "Forstå og forbedre hvor menneskesentrerte tjenestene og initiativene dine egentlig er.",
+    "bodyParagraph1": "Dette verktøyet kombinerer en strukturert egenvurdering med en AI-assistent for å støtte refleksjon, dialog og bedre beslutninger.",
+    "bodyParagraph2": "Det hjelper deg med å utforme tjenester rundt reelle brukerbehov, ikke rundt organisasjonsstrukturer.",
+    "bodyParagraph3": "Menneskesentrert styring handler om å utvikle tjenester som fungerer i det virkelige livet. På tvers av organisasjoner, over tid, og for alle.",
     "startSelfAssessment": "Start egenvurderingen",
-    "developedBy": "Utviklet av Nordic DigiGov Lab, finansiert av Nordisk ministerråd.",
+    "howAiAssistantWorks": "Slik fungerer AI-assistenten",
+    "developedBy": "Utviklet av Nordic DigiGov Lab, grunnlagt av Nordisk ministerråd.",
     "about": "Personvernerklæring og informasjonskapsler",
-    "cards": {
-      "humanNeeds": {
-        "title": "Er menneskelige behov i sentrum?",
-        "description": "Vurder om tjenestene deres tar utgangspunkt i folks livssituasjoner og konkrete behov, fremfor organisasjonsstrukturer."
+    "boxes": {
+      "research": {
+        "title": "Bygget på forskning og beste praksis",
+        "body": "Dette verktøyet er basert på ledende internasjonalt arbeid med menneskesentrert digital transformasjon, inkludert OECD-anbefalinger og nordisk forskning og praksis."
       },
-      "seamlessExperience": {
-        "title": "Er opplevelsen sømløs?",
-        "description": "Evaluer om folk kan bevege seg gjennom prosesser uten å gjenta informasjon eller bli sendt mellom etater."
+      "dimensions": {
+        "title": "3 nøkkeldimensjoner for å lykkes med menneskesentrert transformasjon",
+        "intro": "Menneskesentrert styring, tjenester og innovasjon henger tett sammen. Sammen former de hvordan offentlige tjenester utformes, leveres og forbedres over tid.",
+        "governance": {
+          "title": "Menneskesentrert styring",
+          "body": "Sette retning, prioriteringer og samarbeid på tvers av organisasjoner."
+        },
+        "services": {
+          "title": "Menneskesentrerte tjenester",
+          "body": "Utforme tjenester rundt reelle livssituasjoner og brukerbehov."
+        },
+        "innovation": {
+          "title": "Innovasjon og reform",
+          "body": "Muliggjøre kontinuerlig forbedring og nye arbeidsmåter."
+        }
       },
-      "transparency": {
-        "title": "Er det tilstrekkelig åpenhet?",
-        "description": "Sikre at folk kan stole på hvordan dataene deres håndteres og forstå hvordan beslutninger tas."
+      "principles": {
+        "title": "8 prinsipper for en menneskesentrert tilnærming",
+        "intro": "Egenvurderingen er strukturert rundt åtte praktiske prinsipper som støtter bedre beslutninger:",
+        "items": {
+          "1": "Sett menneskelige behov i sentrum",
+          "2": "Kommuniser tydelig",
+          "3": "Gi folk en sømløs opplevelse",
+          "4": "Spør én gang, gjenbruk",
+          "5": "Vær effektiv og forutsigbar",
+          "6": "Sørg for inkludering — la ingen falle utenfor",
+          "7": "Tenk fremover og arbeid proaktivt",
+          "8": "Ivareta personvern og åpenhet"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Hva du får",
+      "assess": {
+        "title": "Vurder tjenesten din",
+        "body": "Få en strukturert oversikt over hvor menneskesentrert tjenesten eller initiativet ditt er."
+      },
+      "identify": {
+        "title": "Identifiser gap",
+        "body": "Oppdag styrker og områder der forbedring anbefales."
+      },
+      "support": {
+        "title": "Støtt bedre beslutninger",
+        "body": "Bruk vurderingsresultatene til å veilede diskusjoner, prioriteringer og neste steg."
       }
     },
     "dialog": {
@@ -212,7 +251,7 @@
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
-    "metaDescription": "Hvordan Spørsmålskompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
+    "metaDescription": "Hvordan Det menneskesentrerte kompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",
     "intro": "Denne siden forklarer hvilken informasjon som behandles når du bruker egenvurderingen og AI-assistenten, hvilke tjenester som er involvert, og hvilke informasjonskapsler (hvis noen) som brukes.",
     "sections": {
@@ -256,7 +295,7 @@
       },
       "cookies": {
         "title": "Informasjonskapsler",
-        "body": "Spørsmålskompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
+        "body": "Det menneskesentrerte kompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
       },
       "retention": {
         "title": "Oppbevaring",
@@ -327,7 +366,7 @@
         }
       },
       "comment": {
-        "label": "Andre synspunkter på Spørsmålskompasset",
+        "label": "Andre synspunkter på Det menneskesentrerte kompasset",
         "placeholder": "Skriv din tilbakemelding her...",
         "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
       },

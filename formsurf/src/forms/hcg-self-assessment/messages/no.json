@@ -1,7 +1,7 @@
 {
   "hcg-self-assessment": {
-    "name": "Menneskesentrert spørsmålskompass",
-    "description": "Egenvurdering for menneskesentrert digital styring"
+    "name": "Menneskesentrert kompass",
+    "description": "Egenvurdering for menneskesentrert styring og initiativer, strukturert rundt åtte praktiske prinsipper som støtter bedre beslutninger"
   },
   "sections": {
     "context": "Om initiativet ditt",
@@ -97,14 +97,14 @@
       "description": "Vurder hele spekteret fra ingen datagjenbruk til fullstendig proaktiv tjenesteleveranse basert på kjente hendelser og rettigheter."
     },
     "q9-legal-competence": {
-      "label": "Vi har tilgang til juridisk kompetanse som trengs for å vurdere og håndtere regulatoriske spørsmål.",
-      "description": "Velg alternativet som best beskriver organisasjonens nåværende modenhet når det gjelder lovlig datagjenbruk og samtykkemekanismer.",
+      "label": "Vi har den juridiske kompetansen som trengs for å håndtere datagjenbruk og samtykke i vårt initiativ.",
+      "description": "Vurder om organisasjonen har definert det rettslige grunnlaget for datagjenbruk, implementert samtykkemekanismer, og forklarer disse tydelig til brukerne på et enkelt språk.",
       "options": {
-        "a": "Vi har ikke definert det rettslige grunnlaget, samtykkemekanismer eller kommunikasjonstilnærmingen.",
-        "b": "Vi har identifisert det rettslige grunnlaget, men samtykkemekanismer og klartekstforklaringer er ennå ikke utviklet.",
-        "c": "Vi har definert det rettslige grunnlaget og utvikler samtykkemekanismer og kommunikasjonsmateriell.",
-        "d": "Vi har definert det rettslige grunnlaget og opprettet samtykkemekanismer, men klartekstkommunikasjon er fortsatt under forbedring.",
-        "e": "Vi har fullt ut definert det rettslige grunnlaget, implementert mekanismer for visning/endring av samtykke, og utarbeidet tydelige klartekstforklaringer."
+        "a": "Vi har ikke definert det rettslige grunnlaget eller samtykketilnærmingen",
+        "b": "Vi har identifisert det rettslige grunnlaget, men ikke utviklet samtykkemekanismer eller kommunikasjon",
+        "c": "Vi utvikler samtykkemekanismer og kommunikasjon",
+        "d": "Vi har implementert samtykkemekanismer, men kommunikasjonen kan forbedres",
+        "e": "Vi har fullt ut implementert samtykkemekanismer og tydelig kommunikasjon"
       }
     },
     "q10-data-quality-budget": {
@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Sammendrag av vurderingen",
       "detailedOverview": "Detaljert oversikt per område",
-      "riskAssessment": "Risikovurdering",
       "implementationRecommendations": "Anbefalinger for implementering",
       "references": "Referanser"
     },
@@ -200,34 +199,10 @@
       "medium": "Middels",
       "low": "Lav"
     },
-    "impactLabels": {
-      "minor": "Mindre",
-      "moderate": "Moderat",
-      "major": "Stor",
-      "severe": "Alvorlig"
-    },
     "areas": {
       "score": "Poengsum",
       "keyObservations": "Viktige observasjoner",
       "topRecommendations": "Topanbefalinger"
-    },
-    "risk": {
-      "overallRiskLevel": "Overordnet risikonivå",
-      "riskDistribution": "Risikofordeling",
-      "riskOverview": "Risikooversikt",
-      "impact": "Konsekvens",
-      "managementStrategies": "Styringsstrategier",
-      "matrixLabels": {
-        "high": "Høy",
-        "medium": "Middels",
-        "low": "Lav"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Åpenhet",
-      "privacy": "Personvern",
-      "discrimination": "Diskriminering",
-      "reliability": "Pålitelighet"
     },
     "implementationCategories": {
       "implementation": "Implementering",
@@ -242,7 +217,7 @@
       "download": "Last ned rapport",
       "generating": "Genererer rapport...",
       "error": "Kunne ikke generere rapport",
-      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via det menneskesentrerte spørsmålskompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering."
+      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Det menneskesentrerte kompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering."
     }
   }
 }

@@ -310,7 +310,7 @@ export const hcgSelfAssessmentSchema = z
         labelKey: "fields.q9-legal-competence.label",
         descriptionKey: "fields.q9-legal-competence.description",
         aiHint:
-          "Assesses the maturity of legal competence for evaluating regulatory issues around data reuse, consent mechanisms, and plain-language communication. Related to HCG Prompt 4.",
+          "Assesses whether the organisation has the legal competence to handle data reuse and consent in the initiative — specifically the legal basis, consent mechanisms, and plain-language communication to users. Related to HCG Prompt 4.",
         options: [
           { value: "a", labelKey: "fields.q9-legal-competence.options.a" },
           { value: "b", labelKey: "fields.q9-legal-competence.options.b" },
