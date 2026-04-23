@@ -18,7 +18,7 @@ export function HeroSection() {
 
   return (
     <>
-      <section className="px-10 py-10 w-full max-w-4xl">
+      <div>
         <Badge variant="outline" className="bg-digg-green text-white mb-2">
           {t("badge")}
         </Badge>
@@ -53,7 +53,7 @@ export function HeroSection() {
           <CircleHelpIcon className="w-4 h-4 text-primary" />
           {t("howAiAssistantWorks")}
         </Button>
-      </section>
+      </div>
 
       <InfoDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
     </>
