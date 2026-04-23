@@ -7,49 +7,61 @@ export async function InfoBoxes() {
   const principleNumbers = ["1", "2", "3", "4", "5", "6", "7", "8"] as const;
 
   return (
-    <aside aria-label={t("principles.title")} className="flex flex-col gap-4">
+    <aside
+      aria-label={t("principles.title")}
+      className="bg-digg-white border border-digg-black-10 rounded-lg p-8 divide-y divide-digg-black-10 self-start"
+    >
       {/* Box 1 — Research */}
-      <article className="bg-digg-white border border-digg-black-10 p-6 rounded-lg">
-        <h2 className="text-lg font-semibold mb-3 text-digg-text">
+      <section className="pb-6">
+        <h2 className="text-base font-semibold mb-2 text-digg-text">
           {t("research.title")}
         </h2>
-        <p className="text-sm text-digg-text">{t("research.body")}</p>
-      </article>
+        <p className="text-sm leading-relaxed text-digg-text">
+          {t("research.body")}
+        </p>
+      </section>
 
       {/* Box 2 — 3 key dimensions */}
-      <article className="bg-digg-white border border-digg-black-10 p-6 rounded-lg">
-        <h2 className="text-lg font-semibold mb-3 text-digg-text">
+      <section className="py-6">
+        <h2 className="text-base font-semibold mb-3 text-digg-text">
           {t("dimensions.title")}
         </h2>
-        <ul className="space-y-3 mb-4">
+        <dl className="space-y-2.5">
           {dimensionKeys.map((key) => (
-            <li key={key}>
-              <h3 className="text-sm font-medium text-digg-text">
+            <div key={key}>
+              <dt className="text-sm font-medium text-digg-text">
                 {t(`dimensions.${key}.title`)}
-              </h3>
-              <p className="text-sm text-muted-foreground">
+              </dt>
+              <dd className="text-sm text-muted-foreground leading-snug">
                 {t(`dimensions.${key}.body`)}
-              </p>
-            </li>
+              </dd>
+            </div>
           ))}
-        </ul>
-        <p className="text-xs text-muted-foreground italic">
+        </dl>
+        <p className="text-xs text-muted-foreground italic mt-4 leading-relaxed">
           {t("dimensions.intro")}
         </p>
-      </article>
+      </section>
 
       {/* Box 3 — 8 principles */}
-      <article className="bg-digg-white border border-digg-black-10 p-6 rounded-lg">
-        <h2 className="text-lg font-semibold mb-3 text-digg-text">
+      <section className="pt-6">
+        <h2 className="text-base font-semibold mb-2 text-digg-text">
           {t("principles.title")}
         </h2>
-        <p className="text-sm text-digg-text mb-3">{t("principles.intro")}</p>
-        <ol className="list-decimal pl-5 space-y-1 text-sm text-digg-text">
+        <p className="text-sm text-digg-text mb-3 leading-relaxed">
+          {t("principles.intro")}
+        </p>
+        <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-digg-text tabular-nums">
           {principleNumbers.map((n) => (
-            <li key={n}>{t(`principles.items.${n}`)}</li>
+            <li key={n} className="flex gap-2">
+              <span className="text-muted-foreground font-medium w-4 shrink-0">
+                {n}.
+              </span>
+              <span className="leading-snug">{t(`principles.items.${n}`)}</span>
+            </li>
           ))}
         </ol>
-      </article>
+      </section>
     </aside>
   );
 }

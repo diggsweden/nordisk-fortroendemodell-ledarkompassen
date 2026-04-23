@@ -30,22 +30,22 @@ export async function FeatureCards() {
           sizes="100vw"
           placeholder="blur"
         />
-        <div className="absolute inset-0 bg-black/20" aria-hidden="true" />
-        <div className="relative z-10 flex flex-row flex-wrap gap-4 justify-center items-center p-8 min-h-[50vh]">
+        <div className="absolute inset-0 bg-black/30" aria-hidden="true" />
+        <div className="relative z-10 grid gap-6 md:grid-cols-3 max-w-5xl mx-auto p-8 min-h-[50vh] content-center">
           {cards.map(({ key, icon }) => (
             <article
               key={key}
-              className="bg-brown-600/90 backdrop-blur-sm text-white rounded-lg p-6 w-72 min-h-64 flex flex-col items-start gap-3"
+              className="bg-brown-600/85 backdrop-blur-sm text-white rounded-xl p-6 flex flex-col items-start gap-4 ring-1 ring-white/10"
             >
-              <Image
-                src={icon}
-                alt=""
-                width={48}
-                height={48}
-                className="bg-white/90 rounded-md p-1"
-              />
-              <h3 className="text-lg font-semibold">{t(`${key}.title`)}</h3>
-              <p className="text-sm">{t(`${key}.body`)}</p>
+              <div className="bg-digg-white rounded-full w-14 h-14 flex items-center justify-center shadow-sm">
+                <Image src={icon} alt="" width={36} height={36} />
+              </div>
+              <h3 className="text-lg font-semibold leading-tight">
+                {t(`${key}.title`)}
+              </h3>
+              <p className="text-sm leading-relaxed text-white/90">
+                {t(`${key}.body`)}
+              </p>
             </article>
           ))}
         </div>
