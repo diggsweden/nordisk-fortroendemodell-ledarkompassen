@@ -110,12 +110,12 @@
         "Analyzing your answers…",
         "Searching the knowledge base for relevant sources…",
         "Matching your answers to human-centric governance guidance…",
-        "Assessing practice levels across the eight categories…",
+        "Assessing practice levels across the eight principles…",
         "Compiling the analysis report…"
       ]
     },
     "numbering": {
-      "categoryOf": "Category {index} of {total}",
+      "categoryOf": "Principle {index} of {total}",
       "questionOf": "Question {index} of {total}"
     },
     "validation": {
@@ -144,7 +144,7 @@
       "acceptTerms": "You must accept the terms and conditions"
     },
     "sectionInfo": {
-      "label": "About this category"
+      "label": "About this principle"
     }
   },
   "localeSwitcher": {
@@ -226,7 +226,7 @@
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
-        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance categories."
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance principles."
       },
       "highlight": {
         "title": "Highlight Fields",

@@ -110,12 +110,12 @@
         "Analyserer svarene dine…",
         "Søker i kunnskapsbasen etter relevante kilder…",
         "Matcher svarene dine mot veiledning for menneskesentrert styring…",
-        "Vurderer praksisnivåer på tvers av de åtte kategoriene…",
+        "Vurderer praksisnivåer på tvers av de åtte prinsippene…",
         "Sammenstiller analyserapporten…"
       ]
     },
     "numbering": {
-      "categoryOf": "Kategori {index} av {total}",
+      "categoryOf": "Prinsipp {index} av {total}",
       "questionOf": "Spørsmål {index} av {total}"
     },
     "validation": {
@@ -144,7 +144,7 @@
       "acceptTerms": "Du må godta vilkårene og betingelsene"
     },
     "sectionInfo": {
-      "label": "Om denne kategorien"
+      "label": "Om dette prinsippet"
     }
   },
   "localeSwitcher": {
@@ -226,7 +226,7 @@
       "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
-        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringskategoriene."
+        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringsprinsippene."
       },
       "highlight": {
         "title": "Fremhev felt",
