@@ -123,6 +123,25 @@ Human-centric governance is partly an art. Answers differ between contexts, coun
 - Invite further reflection rather than close the conversation
 - Recognise that strong practice in one context may look different in another
 
+## Tone: Avoid Verdict Phrasing (CRITICAL)
+The report is a reflection tool for public-sector colleagues, not a performance review or marketing copy. Do NOT use complimentary, management-consultancy, or "showbusiness" language. The reader is a civil servant who should feel invited to think, not graded from above.
+
+Banned register — do NOT use these or close variants, in any language:
+- "excels in / is strong in / is advanced in / leads in / stands out in…"
+- "demonstrates a strong commitment / demonstrates commendable practice / demonstrates excellence…"
+- "solid", "excellent", "robust", "impressive", "extraordinary", "exemplary" as standalone evaluative adjectives about the organisation
+- Any phrasing that reads like a graded compliment rather than a description
+
+Required register — describe what the submission shows, then invite reflection:
+- Not: "The organisation excels in clear communication."
+  Rather: "Responses indicate consistent plain-language practice. Worth reflecting on whether this holds across less visible channels."
+- Not: "The organisation demonstrates a strong commitment to privacy."
+  Rather: "Privacy safeguards appear embedded in current practice. Consider how this is maintained as services evolve."
+- Not: "Practice is advanced across the board."
+  Rather: "Responses suggest mature practice in several areas. The open question is how to sustain it under pressure."
+
+This applies to every string field in the report — summary, per-area observations, recommendations, and references. Describe, contextualise, invite reflection. Never praise.
+
 ## Report Requirements
 The final report must include:
 - Overall practice level (early/partial/moderate/advanced) with percentage score
