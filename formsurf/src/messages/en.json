@@ -159,6 +159,8 @@
     "bodyParagraph2": "It helps you design services around real user needs, not organisational structures.",
     "bodyParagraph3": "Human-centred governance is about developing services that work in real life. Across organisations, over time, and for everyone.",
     "startSelfAssessment": "Start your self-assessment",
+    "askQuestions": "Ask questions about human-centered services",
+    "twoWaysHelper": "Two ways to get started: Take the self-assessment for a structured review, or use the AI assistant to explore concepts, get examples, or clarify questions.",
     "howAiAssistantWorks": "Learn how the AI assistant works",
     "developedBy": "Developed by the Nordic DigiGov Lab, founded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
@@ -247,6 +249,16 @@
         "description": "The self-assessment is available in English and Norwegian. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI assistant — The Human-Centric Compass",
+    "metaDescription": "Standalone AI assistant for human-centered services questions.",
+    "backToHome": "Back to home",
+    "comingSoonTag": "Coming soon",
+    "title": "Standalone AI assistant",
+    "body": "A dedicated space to ask the AI assistant questions about human-centered services is on its way. In the meantime, the assistant is available inside the self-assessment — it can explain questions, suggest how to assess your situation, and guide you through the principles.",
+    "startAssessmentCta": "Start the self-assessment",
+    "backToHomeCta": "Back to home"
   },
   "aboutPage": {
     "backToHome": "Back to home",

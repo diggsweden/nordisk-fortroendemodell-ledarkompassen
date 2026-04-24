@@ -159,6 +159,8 @@
     "bodyParagraph2": "Det hjelper deg med å utforme tjenester rundt reelle brukerbehov, ikke rundt organisasjonsstrukturer.",
     "bodyParagraph3": "Menneskesentrert styring handler om å utvikle tjenester som fungerer i det virkelige livet. På tvers av organisasjoner, over tid, og for alle.",
     "startSelfAssessment": "Start egenvurderingen",
+    "askQuestions": "Still spørsmål om menneskesentrerte tjenester",
+    "twoWaysHelper": "To måter å komme i gang på: Ta egenvurderingen for en strukturert gjennomgang, eller bruk AI-assistenten for å utforske konsepter, få eksempler eller avklare spørsmål.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
     "developedBy": "Utviklet av Nordic DigiGov Lab, grunnlagt av Nordisk ministerråd.",
     "about": "Personvernerklæring og informasjonskapsler",
@@ -247,6 +249,16 @@
         "description": "Egenvurderingen er tilgjengelig på engelsk og norsk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent — The Human-Centric Compass",
+    "metaDescription": "Frittstående AI-assistent for spørsmål om menneskesentrerte tjenester.",
+    "backToHome": "Tilbake til startsiden",
+    "comingSoonTag": "Kommer snart",
+    "title": "Frittstående AI-assistent",
+    "body": "Et eget rom for å stille AI-assistenten spørsmål om menneskesentrerte tjenester er på vei. I mellomtiden er assistenten tilgjengelig inne i egenvurderingen — den kan forklare spørsmål, foreslå hvordan du vurderer situasjonen, og veilede deg gjennom prinsippene.",
+    "startAssessmentCta": "Start egenvurderingen",
+    "backToHomeCta": "Tilbake til startsiden"
   },
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",
