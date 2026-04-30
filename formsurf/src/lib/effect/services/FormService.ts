@@ -313,24 +313,20 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         locale: string,
       ): Effect.Effect<string, ValidationError> =>
         Effect.gen(function* () {
-          const config = form.analysisConfiguration;
-          if (!config) {
+          if (!form.analysisConfiguration) {
             return yield* new ValidationError({
               field: "form",
               message: "Form does not support analysis",
             });
           }
 
-          // Get resolved field configs with translated labels
           const fieldConfigs = yield* Effect.promise(() =>
             prepareFieldConfigs(form.id, locale),
           );
 
-          // Format data with field labels
           const formattedData = formatDataWithLabels(data, fieldConfigs);
 
-          // Combine system prompt with formatted data
-          return `${config.systemPrompt}\n\n## Form Submission Data\n\n${formattedData}`;
+          return `## Form Submission Data\n\n${formattedData}`;
         }),
     };
   }),

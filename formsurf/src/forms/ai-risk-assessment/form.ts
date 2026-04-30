@@ -5,8 +5,8 @@
 
 import { formSlugs } from "../slugs";
 import { defineForm } from "../types";
+import { analyze } from "./analyze";
 import { AIRiskAssessmentReport } from "./report-component";
-import { analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
 
 export const aiRiskAssessmentForm = defineForm({
@@ -41,45 +41,8 @@ Be particularly careful with:
     temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   analysisConfiguration: {
-    systemPrompt: `You are an AI compliance expert analyzing a Trust Model self-assessment form submission.
-
-Your goal is to evaluate the AI system's compliance and ethics in the context of current AI legislation in the EU and Sweden.
-
-## Analysis Framework
-Evaluate the submission against:
-1. **EU AI Act** - Risk classification, prohibited practices, high-risk requirements
-2. **GDPR** - Data protection, lawful processing, transparency
-3. **Swedish National Regulations** - Local requirements and guidelines
-
-## Research Topics
-When researching, search for information about:
-- EU AI Act requirements relevant to the AI system type described in the form
-- GDPR requirements for the data processing activities described
-- Risk assessment guidelines applicable to the system's risk category
-- Any specific regulations mentioned in the form answers
-
-## Report Requirements
-The final report must include:
-- Overall compliance score (0-100)
-- Key strengths and critical gaps
-- Compliance area assessments with citations
-- Risk evaluations with likelihood and impact
-- Actionable implementation roadmap
-- Specific regulatory article references
-
-Be thorough but practical. Focus on actionable recommendations backed by research.
-
-## Output Formatting
-All text content in the report must be plain text only. Do NOT use markdown formatting such as:
-- Bold (**text**), italic (*text*), or other emphasis markers
-- Headings (#, ##, etc.)
-- Bullet points or numbered lists within string fields (use the structured array fields instead)
-- Code blocks, links, or any other markdown syntax
-The report structure is defined by the schema — the UI handles all visual formatting.`,
-    reportSchema: analysisReportSchema,
+    analyze,
     ReportComponent: AIRiskAssessmentReport,
-    temperature: 0.3,
-    tools: ["searchKnowledge"],
   },
   messages: {
     sv: () => import("./messages/sv.json"),

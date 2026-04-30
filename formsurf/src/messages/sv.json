@@ -29,7 +29,8 @@
       "UPLOAD_INVALID_ID": "Ogiltig begäran.",
       "UPLOAD_EXTRACTION_FAILED": "Kunde inte bearbeta dokumentet. Försök med ett annat filformat.",
       "UPLOAD_FAILED": "Filuppladdningen misslyckades. Försök igen."
-    }
+    },
+    "pendingSuggestions": "Vänligen acceptera eller avvisa alla AI-förslag innan du skickar in."
   },
   "suggestion": {
     "aiSuggests": "AI föreslår:",

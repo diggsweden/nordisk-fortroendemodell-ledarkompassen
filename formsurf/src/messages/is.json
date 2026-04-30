@@ -29,7 +29,8 @@
       "UPLOAD_INVALID_ID": "Ógild beiðni.",
       "UPLOAD_EXTRACTION_FAILED": "Ekki tókst að vinna úr skjalinu. Vinsamlegast reyndu annað skráarsnið.",
       "UPLOAD_FAILED": "Skráarupphleðsla mistókst. Vinsamlegast reyndu aftur."
-    }
+    },
+    "pendingSuggestions": "Vinsamlegast samþykktu eða hafnaðu öllum AI-tillögum áður en þú sendir inn."
   },
   "suggestion": {
     "aiSuggests": "Gervigreind leggur til:",

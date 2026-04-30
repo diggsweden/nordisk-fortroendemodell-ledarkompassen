@@ -22,27 +22,19 @@ import "server-only";
 import {
   convertToModelMessages,
   type Experimental_DownloadFunction,
-  generateText,
-  hasToolCall,
   smoothStream,
   stepCountIs,
   streamText,
-  tool,
 } from "ai";
-import { Effect, Runtime, Schedule } from "effect";
-import { getLanguageName } from "@/i18n/routing";
+import { Effect, Runtime } from "effect";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
-import {
-  AnalysisToolRegistry,
-  AnalysisToolRegistryLayer,
-} from "./AnalysisToolRegistry";
+
 import { FileStorageService } from "./FileStorageService";
-import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
-import type { GenerateAnalysisParams, StreamTextParams } from "./types";
+import type { StreamTextParams } from "./types";
 
 /**
  * Force download files from filesystem instead of letting model fetch URLs.
@@ -81,7 +73,6 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
   dependencies: [
     AIProviderLayer,
     ToolRegistryLayer,
-    AnalysisToolRegistryLayer,
     FileStorageService.Default,
   ],
   effect: Effect.gen(function* () {
@@ -89,7 +80,6 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
     const provider = yield* AIProvider;
     const config = yield* AIProviderConfig;
     const registry = yield* ToolRegistry;
-    const analysisRegistry = yield* AnalysisToolRegistry;
 
     const fileStorage = yield* FileStorageService;
 
@@ -189,195 +179,6 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }).pipe(
           Effect.tapError((error) => Effect.logError(error)),
           Effect.withSpan("ai.streamText", {
-            attributes: { provider: config.providerName },
-          }),
-        ),
-
-      /**
-       * Generate a structured analysis object using a tool-based approach.
-       *
-       * Uses a two-phase flow:
-       * 1. Model calls searchKnowledge tool to gather sources for citations
-       * 2. Model calls submitAnalysis tool to output the structured report
-       *
-       * This approach is more reliable than Output.object() when combining
-       * research tools with structured output generation.
-       *
-       * Returns both the generated report and collected source documents from
-       * searchKnowledge tool calls for citation correlation.
-       *
-       * @param params - Analysis generation parameters including schema
-       * @returns Effect that yields { output, sources } or fails with AIError
-       */
-      generateAnalysisObject: <T>(params: GenerateAnalysisParams<T>) =>
-        Effect.gen(function* () {
-          const { tools: registryTools } = analysisRegistry;
-
-          const submitAnalysisTool = tool({
-            description:
-              "Submit the final analysis report after completing research. Call this tool ONLY after you have gathered all necessary information from searchKnowledge.",
-            inputSchema: params.schema,
-          });
-
-          const MAX_SEARCH_CALLS = 3;
-
-          // Wrap searchKnowledge with an execution guard.
-          // The AI SDK uses the original `tools` object for parsing and execution,
-          // NOT the filtered `stepTools` from prepareStep. This means the model can
-          // hallucinate a searchKnowledge call even when only submitAnalysis is active,
-          // and the SDK will still execute it. The guard prevents actual KB queries
-          // after the limit and returns an empty result instead.
-          let searchCallsExecuted = 0;
-          const originalSearchExecute =
-            // biome-ignore lint/style/noNonNullAssertion: Vilgot explain pls :-)
-            registryTools.searchKnowledge.execute!;
-
-          const allTools = {
-            ...registryTools,
-            searchKnowledge: {
-              ...registryTools.searchKnowledge,
-              execute: (...args: Parameters<typeof originalSearchExecute>) =>
-                Runtime.runPromise(rt)(
-                  Effect.gen(function* () {
-                    searchCallsExecuted++;
-                    if (searchCallsExecuted > MAX_SEARCH_CALLS) {
-                      yield* Effect.logWarning("searchKnowledge blocked", {
-                        callCount: searchCallsExecuted,
-                        limit: MAX_SEARCH_CALLS,
-                      });
-                      return { documents: [] };
-                    }
-                    return yield* Effect.promise(async () =>
-                      originalSearchExecute(...args),
-                    );
-                  }),
-                ),
-            },
-            submitAnalysis: submitAnalysisTool,
-          };
-
-          // --- System prompt (pure) ---
-
-          const systemPrompt =
-            (params.systemPrompt ?? "") +
-            (params.context?.locale
-              ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
-              : "\n\nWrite the analysis in the same language the user is using.");
-
-          // --- generateText call (async AI SDK boundary) ---
-
-          const result = yield* Effect.tryPromise({
-            try: () =>
-              generateText({
-                model: provider.languageModel,
-                tools: allTools,
-                activeTools: [...(params.activeTools ?? []), "submitAnalysis"],
-                stopWhen: [hasToolCall("submitAnalysis"), stepCountIs(10)],
-                experimental_context: params.context,
-                prompt: params.prompt,
-                system: systemPrompt,
-                temperature: params.temperature ?? 0.3,
-                maxOutputTokens: params.maxTokens,
-                providerOptions: {
-                  mistral: {
-                    parallelToolCalls: false,
-                    structuredOutputs: true,
-                  },
-                  openai: { parallelToolCalls: false },
-                },
-                // Defense-in-depth: limit searchKnowledge calls and force submitAnalysis.
-                // 1) system prompt override, 2) activeTools + toolChoice, 3) execution guard above.
-                prepareStep: ({ steps, stepNumber }) =>
-                  Runtime.runSync(rt)(
-                    Effect.gen(function* () {
-                      const searchCallCount = steps
-                        .flatMap((step) => step.toolCalls)
-                        .filter(
-                          (tc) => tc.toolName === "searchKnowledge",
-                        ).length;
-
-                      yield* Effect.logDebug("prepareStep", {
-                        stepNumber,
-                        searchCallCount,
-                      });
-
-                      if (searchCallCount >= MAX_SEARCH_CALLS) {
-                        yield* Effect.logDebug(
-                          "Max searches reached, forcing submitAnalysis",
-                        );
-                        return {
-                          activeTools: ["submitAnalysis"],
-                          toolChoice: {
-                            type: "tool" as const,
-                            toolName: "submitAnalysis",
-                          },
-                          system:
-                            systemPrompt +
-                            "\n\nCRITICAL INSTRUCTION: You have completed all knowledge base research. " +
-                            "Do NOT call searchKnowledge again. You MUST call the submitAnalysis tool NOW " +
-                            "with your complete analysis report. This is your only remaining action.",
-                        };
-                      }
-
-                      return {};
-                    }),
-                  ),
-              }),
-            catch: (cause) =>
-              new AIError({
-                cause,
-                message:
-                  cause instanceof Error
-                    ? cause.message
-                    : "Analysis generation failed",
-                provider: config.providerName,
-              }),
-          });
-
-          // --- Extract submitAnalysis result (typed error) ---
-
-          const submitCall = result.toolCalls.find(
-            (tc) => tc.toolName === "submitAnalysis",
-          );
-
-          if (!submitCall) {
-            return yield* new AIError({
-              cause: null,
-              message:
-                "Model did not call submitAnalysis tool. The analysis was not generated.",
-              retryable: true,
-              provider: config.providerName,
-            });
-          }
-
-          // --- Collect sources (pure) ---
-
-          const sources: SourceDocument[] = result.steps
-            .flatMap((step) => step.toolResults)
-            .filter(
-              (
-                toolResult,
-              ): toolResult is typeof toolResult & {
-                toolName: "searchKnowledge";
-              } => toolResult.toolName === "searchKnowledge",
-            )
-            .flatMap((toolResult) => {
-              const output = toolResult.output as {
-                documents?: SourceDocument[];
-              };
-              return output.documents ?? [];
-            });
-
-          return { output: submitCall.input as T, sources };
-        }).pipe(
-          Effect.retry({
-            times: 2,
-            schedule: Schedule.exponential("1 second"),
-            while: (error) =>
-              error._tag === "AIError" && error.retryable === true,
-          }),
-          Effect.tapError((error) => Effect.logError(error)),
-          Effect.withSpan("ai.generateAnalysisObject", {
             attributes: { provider: config.providerName },
           }),
         ),

@@ -24,6 +24,18 @@
             "timeout": 30000
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "if": "Bash(*git commit:*)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{ echo 'A git commit was just created. Check if any documentation needs updating.'; echo; echo 'DIFF:'; git diff HEAD~1 2>/dev/null | head -200; echo; echo 'DOCS:'; cat CLAUDE.md docs/*.md 2>/dev/null; echo; echo 'Check if the code changes invalidate any claims the docs make (wrong file paths, removed features, renamed components, changed APIs, new services not documented). ONLY flag genuine staleness. If issues found, list them concisely. If consistent, say exactly: No documentation updates needed.'; } | claude -p --model claude-sonnet-4-6 2>/dev/null | head -20 | jq -Rs '{systemMessage: .}'",
+            "timeout": 120,
+            "statusMessage": "Checking docs for staleness..."
+          }
+        ]
       }
     ]
   },

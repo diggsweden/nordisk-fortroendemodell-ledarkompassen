@@ -29,7 +29,8 @@
       "UPLOAD_INVALID_ID": "Ugyldig forespørsel.",
       "UPLOAD_EXTRACTION_FAILED": "Kunne ikke behandle dokumentet. Vennligst prøv et annet filformat.",
       "UPLOAD_FAILED": "Filopplasting mislyktes. Vennligst prøv igjen."
-    }
+    },
+    "pendingSuggestions": "Vennligst godta eller avvis alle AI-forslag før du sender inn."
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",

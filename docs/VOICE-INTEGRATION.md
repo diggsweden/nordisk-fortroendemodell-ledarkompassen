@@ -22,10 +22,10 @@ The voice integration enables users to interact with forms using natural speech.
 
 ### Proxy Architecture
 
-The voice agent does **not** run its own LLM inference. Instead, it **proxies** to formsurf's `/api/chat/voice` endpoint:
+The voice agent does **not** run its own LLM inference. Instead, it **proxies** to formsurf's `/api/chat` endpoint:
 
 ```
-User Speech → STT (Whisper) → Voice Agent → /api/chat/voice → AI SDK → LLM
+User Speech → STT (Whisper) → Voice Agent → /api/chat → AI SDK → LLM
                                     ↑                              ↓
                                     └──── Tool Results ←───── Tool Calls
 ```
@@ -40,7 +40,7 @@ User Speech → STT (Whisper) → Voice Agent → /api/chat/voice → AI SDK →
 When the AI makes tool calls (e.g., "fill in my name as John"), the voice agent implements an iterative loop:
 
 ```
-1. Call /api/chat/voice → Get text + tool_calls
+1. Call /api/chat → Get text + tool_calls
 2. If client-side tool calls exist:
    a. Execute tools via RPC to frontend
    b. Collect results
@@ -66,7 +66,7 @@ The loop terminates when:
 │  └─────────────┘     └──────────────────┘     └─────────────────────────┘  │
 │                                                          │                  │
 │  ┌───────────────────────────────────────────────────────┼──────────────┐  │
-│  │                    /api/chat/voice                    ▼              │  │
+│  │                    /api/chat                    ▼              │  │
 │  │  ┌─────────────────┐     ┌─────────────────┐     ┌───────────────┐  │  │
 │  │  │ Parse messages  │────▶│ convertToModel  │────▶│   streamText  │  │  │
 │  │  │ (UIMessage fmt) │     │    Messages()   │     │   (AI SDK)    │  │  │
@@ -83,7 +83,7 @@ The loop terminates when:
 │   - RPC relay         │    │    ↓                                          │
 └───────────────────────┘    │  ┌─────────────────────────────────────────┐  │
                              │  │  Tool Result Loop                       │  │
-                             │  │  1. Call /api/chat/voice                │  │
+                             │  │  1. Call /api/chat                │  │
                              │  │  2. Collect text + tool_calls           │  │
                              │  │  3. Execute client tools via RPC        │  │
                              │  │  4. Resubmit with results → repeat      │  │
@@ -103,7 +103,7 @@ The AI SDK uses two message formats. Understanding this is critical:
 | **ModelMessage** | LLM input (internal) | Includes `tool` | Array of content parts |
 
 **Voice agent flow:**
-1. Agent sends **UIMessage** format to `/api/chat/voice`
+1. Agent sends **UIMessage** format to `/api/chat`
 2. API calls `convertToModelMessages(uiMessages)` → **ModelMessage**
 3. `streamText()` sends to LLM
 4. Response streamed back as NDJSON
@@ -211,7 +211,7 @@ User: "Fill in my name as John"
          │
          ▼
 ┌─────────────────────────────────────────────────────────┐
-│  Voice Agent calls /api/chat/voice                      │
+│  Voice Agent calls /api/chat                      │
 │  → AI returns: tool_call(editField, {name: "John"})     │
 │  → No tool_result (client-side tool)                    │
 └─────────────────────────────────────────────────────────┘
@@ -225,7 +225,7 @@ User: "Fill in my name as John"
          │
          ▼
 ┌─────────────────────────────────────────────────────────┐
-│  Agent resubmits to /api/chat/voice with:               │
+│  Agent resubmits to /api/chat with:               │
 │  - Original user message                                │
 │  - Assistant message with ToolUIPart (input + output)   │
 │  → AI returns: "Done! I've filled in your name..."      │
@@ -269,7 +269,7 @@ room.registerRpcMethod("getFullFormContext", getFullFormContextHandler);
 ### Current State (Development)
 - LiveKit Cloud handles signaling/media
 - Voice agent runs locally (`pnpm dev` in livekit-service)
-- formsurf runs locally with `/api/chat/voice` endpoint
+- formsurf runs locally with `/api/chat` endpoint
 
 ### Production Deployment
 ```
@@ -279,7 +279,7 @@ room.registerRpcMethod("getFullFormContext", getFullFormContextHandler);
 │  │     formsurf        │    │      livekit-service        │ │
 │  │   (Next.js app)     │◀──▶│     (Node.js agent)         │ │
 │  │                     │    │                             │ │
-│  │  /api/chat/voice    │    │  Connects to LiveKit Cloud  │ │
+│  │  /api/chat    │    │  Connects to LiveKit Cloud  │ │
 │  └─────────────────────┘    └─────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
                                         │

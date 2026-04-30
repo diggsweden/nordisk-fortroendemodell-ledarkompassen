@@ -29,7 +29,8 @@
       "UPLOAD_INVALID_ID": "Virheellinen pyyntö.",
       "UPLOAD_EXTRACTION_FAILED": "Asiakirjan käsittely epäonnistui. Kokeile toista tiedostomuotoa.",
       "UPLOAD_FAILED": "Tiedoston lataus epäonnistui. Yritä uudelleen."
-    }
+    },
+    "pendingSuggestions": "Hyväksy tai hylkää kaikki AI-ehdotukset ennen lähettämistä."
   },
   "suggestion": {
     "aiSuggests": "Tekoäly ehdottaa:",

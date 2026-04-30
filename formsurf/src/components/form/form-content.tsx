@@ -9,6 +9,7 @@
 
 import { useTranslations } from "next-intl";
 import React, { type SubmitEventHandler, useCallback } from "react";
+import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { FieldRenderer } from "./field-renderer";
@@ -54,6 +55,7 @@ const ERROR_CODES = new Set([
 
 export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
+  const { hasPendingSuggestions } = useFieldHandlers();
   const tCommon = useTranslations("common");
 
   // Resolve analysisError code to a translated user-friendly message.
@@ -66,9 +68,14 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
+      if (hasPendingSuggestions()) {
+        e.preventDefault();
+        alert(tCommon("pendingSuggestions"));
+        return;
+      }
       void form.handleSubmit(runAction)(e);
     },
-    [form, runAction],
+    [form, runAction, hasPendingSuggestions, tCommon],
   );
 
   return (

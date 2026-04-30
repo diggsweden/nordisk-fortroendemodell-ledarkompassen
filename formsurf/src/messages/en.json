@@ -29,7 +29,8 @@
       "UPLOAD_INVALID_ID": "Invalid request.",
       "UPLOAD_EXTRACTION_FAILED": "Failed to process the document. Please try a different file format.",
       "UPLOAD_FAILED": "File upload failed. Please try again."
-    }
+    },
+    "pendingSuggestions": "Please accept or reject all AI suggestions before submitting."
   },
   "suggestion": {
     "aiSuggests": "AI suggests:",
