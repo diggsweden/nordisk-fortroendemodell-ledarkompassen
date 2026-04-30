@@ -85,7 +85,4 @@ pnpm ingest         # Ingest knowledge base documents
 
 ## Documentation
 
-- [docs/PRD.md](docs/PRD.md) - Product requirements
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Technical architecture
-- [docs/STACK.md](docs/STACK.md) - Tech stack details
-- [docs/CONVENTIONS.md](docs/CONVENTIONS.md) - Code style guide
+See the root [CLAUDE.md](../CLAUDE.md) for stack, conventions, and architecture, and [`../docs/`](../docs/) for PRD, voice integration, accessibility, and license policy.
