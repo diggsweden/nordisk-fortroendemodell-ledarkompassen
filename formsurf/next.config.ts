@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   }),
   serverExternalPackages: ["@valkey/valkey-glide"],
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "11mb",
+    },
+  },
   turbopack: {
     root: __dirname,
   },

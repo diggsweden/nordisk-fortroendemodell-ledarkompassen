@@ -20,7 +20,15 @@
       "GUARDRAIL_ERROR": "Your submission could not be processed. Please review your inputs.",
       "STORAGE_ERROR": "We could not save your results. Please try again.",
       "NOT_FOUND_ERROR": "The requested resource was not found.",
-      "UNKNOWN_ERROR": "An unexpected error occurred. Please try again."
+      "UNKNOWN_ERROR": "An unexpected error occurred. Please try again.",
+      "UPLOAD_FILE_REQUIRED": "A file is required.",
+      "UPLOAD_READ_FAILED": "Failed to read the file.",
+      "UPLOAD_DETECTION_FAILED": "Could not determine the file type.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "This file type is not accepted. Accepted: images, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "The file is too large. Maximum size is {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Invalid request.",
+      "UPLOAD_EXTRACTION_FAILED": "Failed to process the document. Please try a different file format.",
+      "UPLOAD_FAILED": "File upload failed. Please try again."
     }
   },
   "suggestion": {

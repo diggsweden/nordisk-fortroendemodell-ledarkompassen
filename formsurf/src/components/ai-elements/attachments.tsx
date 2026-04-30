@@ -43,6 +43,35 @@ export type AttachmentVariant = "grid" | "inline" | "list";
 // Utility Functions
 // ============================================================================
 
+/**
+ * Map a raw MIME type to a short, human-readable label.
+ * Falls back to the raw string for unrecognized types.
+ */
+const FRIENDLY_MIME_NAMES: Record<string, string> = {
+  "image/jpeg": "JPEG",
+  "image/png": "PNG",
+  "image/gif": "GIF",
+  "image/webp": "WebP",
+  "image/svg+xml": "SVG",
+  "application/pdf": "PDF",
+  "text/plain": "Text",
+  "text/markdown": "Markdown",
+  "text/csv": "CSV",
+  "application/json": "JSON",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "Word",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "Excel",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+    "PowerPoint",
+  "application/msword": "Word",
+  "application/vnd.ms-excel": "Excel",
+  "application/vnd.ms-powerpoint": "PowerPoint",
+};
+
+export function getFriendlyMediaType(mediaType: string): string {
+  return FRIENDLY_MIME_NAMES[mediaType] ?? mediaType;
+}
+
 export const getMediaCategory = (
   data: AttachmentData,
 ): AttachmentMediaCategory => {
@@ -310,7 +339,7 @@ export const AttachmentInfo = ({
       <span className="block truncate">{label}</span>
       {showMediaType && data.mediaType && (
         <span className="block truncate text-muted-foreground text-xs">
-          {data.mediaType}
+          {getFriendlyMediaType(data.mediaType)}
         </span>
       )}
     </div>

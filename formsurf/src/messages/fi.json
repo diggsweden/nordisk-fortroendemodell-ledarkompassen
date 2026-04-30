@@ -20,7 +20,15 @@
       "GUARDRAIL_ERROR": "Lähetystäsi ei voitu käsitellä. Tarkista tietosi.",
       "STORAGE_ERROR": "Tuloksiasi ei voitu tallentaa. Yritä uudelleen.",
       "NOT_FOUND_ERROR": "Pyydettyä resurssia ei löytynyt.",
-      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen."
+      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen.",
+      "UPLOAD_FILE_REQUIRED": "Tiedosto vaaditaan.",
+      "UPLOAD_READ_FAILED": "Tiedoston lukeminen epäonnistui.",
+      "UPLOAD_DETECTION_FAILED": "Tiedostotyyppiä ei voitu tunnistaa.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Tätä tiedostotyyppiä ei hyväksytä. Hyväksytyt: kuvat, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Tiedosto on liian suuri. Enimmäiskoko on {maxSize} Mt.",
+      "UPLOAD_INVALID_ID": "Virheellinen pyyntö.",
+      "UPLOAD_EXTRACTION_FAILED": "Asiakirjan käsittely epäonnistui. Kokeile toista tiedostomuotoa.",
+      "UPLOAD_FAILED": "Tiedoston lataus epäonnistui. Yritä uudelleen."
     }
   },
   "suggestion": {

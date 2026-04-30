@@ -20,7 +20,15 @@
       "GUARDRAIL_ERROR": "Ekki var hægt að vinna úr innsendingu þinni. Vinsamlegast farðu yfir upplýsingarnar þínar.",
       "STORAGE_ERROR": "Ekki var hægt að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
       "NOT_FOUND_ERROR": "Umbeðin úrræði fannst ekki.",
-      "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur."
+      "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur.",
+      "UPLOAD_FILE_REQUIRED": "Skrá er nauðsynleg.",
+      "UPLOAD_READ_FAILED": "Ekki tókst að lesa skrána.",
+      "UPLOAD_DETECTION_FAILED": "Ekki var hægt að ákvarða skráargerð.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Þessi skráargerð er ekki samþykkt. Samþykkt: myndir, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Skráin er of stór. Hámarksstærð er {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ógild beiðni.",
+      "UPLOAD_EXTRACTION_FAILED": "Ekki tókst að vinna úr skjalinu. Vinsamlegast reyndu annað skráarsnið.",
+      "UPLOAD_FAILED": "Skráarupphleðsla mistókst. Vinsamlegast reyndu aftur."
     }
   },
   "suggestion": {

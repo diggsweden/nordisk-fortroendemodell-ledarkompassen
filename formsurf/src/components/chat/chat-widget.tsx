@@ -1,9 +1,19 @@
 "use client";
 
 import type { FileUIPart } from "ai";
-import { CopyIcon, MicIcon, RefreshCcwIcon, WrenchIcon } from "lucide-react";
+import {
+  AlertCircleIcon,
+  CopyIcon,
+  MicIcon,
+  RefreshCcwIcon,
+  WrenchIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  deleteUploadedFile,
+  uploadFile as uploadFileAction,
+} from "@/app/actions/upload";
 import {
   Attachment,
   AttachmentHoverCard,
@@ -49,6 +59,11 @@ import {
   ReasoningContent,
   ReasoningTrigger,
 } from "@/components/ai-elements/reasoning";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
@@ -59,9 +74,21 @@ import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { ThinkingMessage } from "./thinking-message";
 
+/** Error carrying i18n key and params from a failed upload. */
+class UploadError extends Error {
+  readonly errorKey: string;
+  readonly errorParams?: Record<string, string | number>;
+
+  constructor(key: string, params?: Record<string, string | number>) {
+    super(key);
+    this.errorKey = key;
+    this.errorParams = params;
+  }
+}
+
 /**
- * Upload a file to the server.
- * Fetches the blob URL to get the file data, then uploads to /api/upload.
+ * Upload a file to the server via server action.
+ * Fetches the blob URL to get file data, then calls the upload action.
  */
 async function uploadFile(
   file: { id: string; url: string; filename?: string; mediaType?: string },
@@ -78,25 +105,39 @@ async function uploadFile(
   );
   formData.append("id", conversationId);
 
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData,
-  });
+  const result = await uploadFileAction(formData);
 
-  if (!res.ok) {
-    throw new Error(`Upload failed: ${res.statusText}`);
+  if (!result.success) {
+    throw new UploadError(result.errorKey, result.errorParams);
   }
 
-  const data = (await res.json()) as { url: string };
-  return data.url;
+  return result.url;
 }
+
+const UPLOAD_ERROR_KEYS = new Set([
+  "UPLOAD_FILE_REQUIRED",
+  "UPLOAD_READ_FAILED",
+  "UPLOAD_DETECTION_FAILED",
+  "UPLOAD_TYPE_NOT_ALLOWED",
+  "UPLOAD_TOO_LARGE",
+  "UPLOAD_INVALID_ID",
+  "UPLOAD_EXTRACTION_FAILED",
+  "UPLOAD_FAILED",
+]);
 
 const PromptInputAttachmentsDisplay = ({
   uploading,
+  failedUploads,
 }: {
   uploading: Set<string>;
+  failedUploads: Map<
+    string,
+    { key: string; params?: Record<string, string | number> }
+  >;
 }) => {
   const attachments = usePromptInputAttachments();
+  const tErrors = useTranslations("common.errors");
+
   if (attachments.files.length === 0) {
     return null;
   }
@@ -104,8 +145,10 @@ const PromptInputAttachmentsDisplay = ({
     <Attachments variant="inline">
       {attachments.files.map((attachment) => {
         const isImage = attachment.mediaType?.startsWith("image/");
+        const errorInfo = failedUploads.get(attachment.id);
         const content = (
           <Attachment
+            className={errorInfo ? "ring-1 ring-destructive/50" : undefined}
             data={attachment}
             key={attachment.id}
             onRemove={() => {
@@ -114,9 +157,24 @@ const PromptInputAttachmentsDisplay = ({
           >
             <AttachmentPreview />
             <AttachmentInfo />
+            {errorInfo && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <AlertCircleIcon className="size-3.5 shrink-0 text-destructive" />
+                </TooltipTrigger>
+                <TooltipContent side="top">
+                  {tErrors(
+                    UPLOAD_ERROR_KEYS.has(errorInfo.key)
+                      ? errorInfo.key
+                      : "UPLOAD_FAILED",
+                    errorInfo.params,
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            )}
             <AttachmentRemove />
             {uploading.has(attachment.id) && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/50 rounded">
+              <div className="absolute inset-0 flex items-center justify-center rounded bg-background/50">
                 <div className="size-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
               </div>
             )}
@@ -131,7 +189,6 @@ const PromptInputAttachmentsDisplay = ({
                 {content}
               </AttachmentHoverCardTrigger>
               <AttachmentHoverCardContent>
-                {/* biome-ignore lint/performance/noImgElement: hover preview */}
                 <img
                   alt={attachment.filename || "Preview"}
                   className="max-h-48 max-w-64 rounded object-contain"
@@ -190,6 +247,13 @@ const ChatInputWithUpload = ({
   const uploadedUrls = useRef(new Map<string, string>());
   // Set of file IDs currently being uploaded (for UI indicator)
   const [uploading, setUploading] = useState(new Set<string>());
+  // Map of file IDs that failed upload to their i18n error info
+  const [failedUploads, setFailedUploads] = useState(
+    new Map<
+      string,
+      { key: string; params?: Record<string, string | number> }
+    >(),
+  );
   // Track which file IDs have been processed to avoid re-uploading
   const processedIds = useRef(new Set<string>());
 
@@ -219,11 +283,22 @@ const ChatInputWithUpload = ({
         })
         .catch((error) => {
           console.error("File upload failed:", error);
-          // Remove from processed so user can retry
+          // Remove from processed so user can retry after removing and re-adding
           processedIds.current.delete(file.id);
           setUploading((prev) => {
             const next = new Set(prev);
             next.delete(file.id);
+            return next;
+          });
+          // Track the failure for UI display
+          setFailedUploads((prev) => {
+            const next = new Map(prev);
+            next.set(
+              file.id,
+              error instanceof UploadError
+                ? { key: error.errorKey, params: error.errorParams }
+                : { key: "UPLOAD_FAILED" },
+            );
             return next;
           });
         });
@@ -242,17 +317,35 @@ const ChatInputWithUpload = ({
       }
     }
 
-    // Clean up uploadedUrls
-    for (const key of uploadedUrls.current.keys()) {
+    // Clean up uploadedUrls and delete from server
+    for (const [key, serverUrl] of uploadedUrls.current.entries()) {
       if (!currentKeys.has(key)) {
+        void deleteUploadedFile(serverUrl, conversationId).catch((err) =>
+          console.error("Failed to delete uploaded file:", err),
+        );
         uploadedUrls.current.delete(key);
       }
     }
-  }, [attachments.files]);
+
+    // Clean up failed uploads
+    if (failedUploads.size > 0) {
+      setFailedUploads((prev) => {
+        let changed = false;
+        const next = new Map(prev);
+        for (const id of next.keys()) {
+          if (!currentIds.has(id)) {
+            next.delete(id);
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    }
+  }, [attachments.files, conversationId, failedUploads.size]);
 
   const handleSubmit = (message: PromptInputMessage) => {
-    // Block submission while uploads are in progress
-    if (uploading.size > 0) {
+    // Block submission while uploads are in progress or have failed
+    if (uploading.size > 0 || failedUploads.size > 0) {
       return;
     }
     onSubmit(message, uploadedUrls.current);
@@ -267,7 +360,10 @@ const ChatInputWithUpload = ({
         accept={UPLOAD_ACCEPT}
       >
         <PromptInputHeader>
-          <PromptInputAttachmentsDisplay uploading={uploading} />
+          <PromptInputAttachmentsDisplay
+            failedUploads={failedUploads}
+            uploading={uploading}
+          />
         </PromptInputHeader>
         <PromptInputBody>
           <PromptInputTextarea

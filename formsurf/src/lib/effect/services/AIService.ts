@@ -5,6 +5,7 @@
  * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
  * - AIProviderConfig: Provider configuration (provider name)
  * - ToolRegistry: Available tools for AI interactions
+ * - FileStorageService: For reading uploaded files (experimental_download)
  *
  * Configuration is read from environment variables:
  * - AI_PROVIDER: "mistral" | "openai" (required)
@@ -18,8 +19,6 @@
  */
 import "server-only";
 
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
 import {
   convertToModelMessages,
   type Experimental_DownloadFunction,
@@ -40,99 +39,16 @@ import {
   AnalysisToolRegistry,
   AnalysisToolRegistryLayer,
 } from "./AnalysisToolRegistry";
+import { FileStorageService } from "./FileStorageService";
 import type { SourceDocument } from "./FormKnowledgeService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type { GenerateAnalysisParams, StreamTextParams } from "./types";
-
-// =============================================================================
-// File Download Utilities
-// =============================================================================
-
-/**
- * Public URL path prefix for uploads (from env or default).
- */
-const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
-
-/**
- * Base directory for uploads (from env or default).
- */
-const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
-
-/**
- * Get MIME type from file extension.
- */
-function getMimeType(ext: string): string {
-  const mimeTypes: Record<string, string> = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".pdf": "application/pdf",
-  };
-  return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
-}
-
-/**
- * Check if a URL is for our internal uploads.
- */
-function isInternalUploadUrl(url: URL): boolean {
-  return url.toString().startsWith(UPLOADS_PUBLIC_PATH);
-}
-
-/**
- * Extract relative path from an upload URL.
- */
-function getRelativePathFromUrl(url: URL): string | null {
-  // Handle both full URLs and path-only URLs
-  const pathname = url.pathname;
-  if (!pathname.startsWith("/uploads/")) {
-    // Try matching against UPLOADS_PUBLIC_PATH for full URLs
-    const urlString = url.toString();
-    const idx = urlString.indexOf("/uploads/");
-    if (idx === -1) return null;
-    return urlString.slice(idx + "/uploads/".length);
-  }
-  return pathname.slice("/uploads/".length);
-}
 
 /**
  * Force download files from filesystem instead of letting model fetch URLs.
  * Required when the server is behind basic auth (model can't authenticate).
  */
 const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
-
-/**
- * Download a file from the local uploads directory.
- *
- * Pure Effect program — logging and I/O flow through Effect.
- * Bridged to the AI SDK's callback type via Runtime.runPromise at the call site.
- */
-const downloadFile = (url: URL) =>
-  Effect.gen(function* () {
-    if (!isInternalUploadUrl(url)) return null;
-
-    const relativePath = getRelativePathFromUrl(url);
-    if (!relativePath) {
-      yield* Effect.logWarning("Could not extract path from URL", {
-        url: url.toString(),
-      });
-      return null;
-    }
-
-    const filePath = path.join(UPLOADS_DIR, relativePath);
-    const ext = path.extname(filePath);
-    const data = yield* Effect.tryPromise(() => fs.readFile(filePath)).pipe(
-      Effect.catchAll((error) =>
-        Effect.logError("Failed to read file", { error, relativePath }).pipe(
-          Effect.as(null),
-        ),
-      ),
-    );
-
-    if (!data) return null;
-    return { data: new Uint8Array(data), mediaType: getMimeType(ext) };
-  });
 
 // =============================================================================
 // AI Service
@@ -148,6 +64,7 @@ const downloadFile = (url: URL) =>
  * - AIProvider: For the configured AI provider instance (Mistral or OpenAI)
  * - AIProviderConfig: For provider configuration values
  * - ToolRegistry: For available tools and filtering
+ * - FileStorageService: For reading uploaded files via readByUrl
  *
  * @example
  * ```typescript
@@ -161,7 +78,12 @@ const downloadFile = (url: URL) =>
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [AIProviderLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
+  dependencies: [
+    AIProviderLayer,
+    ToolRegistryLayer,
+    AnalysisToolRegistryLayer,
+    FileStorageService.Default,
+  ],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
@@ -169,26 +91,37 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
     const registry = yield* ToolRegistry;
     const analysisRegistry = yield* AnalysisToolRegistry;
 
+    const fileStorage = yield* FileStorageService;
+
     // Capture runtime for bridging Effect programs into AI SDK callbacks.
     // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
     // Effect so logging, spans, and error handling flow through OTel.
     const rt = yield* Effect.runtime();
 
-    const handleDownload: Experimental_DownloadFunction = (options) =>
-      Runtime.runPromise(rt)(
-        Effect.all(
-          options.map(({ url, isUrlSupportedByModel }) =>
-            isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES
-              ? Effect.succeed(null)
-              : downloadFile(url),
+    /**
+     * Create a download handler bound to a specific conversation.
+     * Enforces that file downloads are scoped to the current conversation.
+     * Delegates to FileStorageService.readByUrl for path resolution and I/O.
+     */
+    const createDownloadHandler = (
+      conversationId?: string,
+    ): Experimental_DownloadFunction => {
+      return (options) =>
+        Runtime.runPromise(rt)(
+          Effect.all(
+            options.map(({ url, isUrlSupportedByModel }) =>
+              isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES
+                ? Effect.succeed(null)
+                : fileStorage.readByUrl(url, conversationId),
+            ),
+            { concurrency: "unbounded" },
+          ).pipe(
+            Effect.withSpan("ai.downloadFiles", {
+              attributes: { fileCount: options.length, conversationId },
+            }),
           ),
-          { concurrency: "unbounded" },
-        ).pipe(
-          Effect.withSpan("ai.downloadFiles", {
-            attributes: { fileCount: options.length },
-          }),
-        ),
-      );
+        );
+    };
 
     return {
       /**
@@ -215,6 +148,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
           });
 
           const tools = registry.tools;
+          const conversationId = params.context?.conversationId as
+            | string
+            | undefined;
 
           return yield* Effect.try({
             try: () =>
@@ -224,7 +160,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 messages,
                 activeTools: params.aiConfig.tools,
                 experimental_transform: smoothStream({ chunking: "word" }),
-                experimental_download: handleDownload,
+                experimental_download: createDownloadHandler(conversationId),
                 tools,
                 abortSignal: params.abortSignal,
                 experimental_context: params.context,
