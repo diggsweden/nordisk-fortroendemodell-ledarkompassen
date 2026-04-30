@@ -20,15 +20,30 @@
       "GUARDRAIL_ERROR": "Din inskickning kunde inte behandlas. Vänligen granska dina uppgifter.",
       "STORAGE_ERROR": "Vi kunde inte spara dina resultat. Vänligen försök igen.",
       "NOT_FOUND_ERROR": "Den begärda resursen hittades inte.",
-      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen."
-    }
+      "UNKNOWN_ERROR": "Ett oväntat fel inträffade. Vänligen försök igen.",
+      "UPLOAD_FILE_REQUIRED": "En fil krävs.",
+      "UPLOAD_READ_FAILED": "Kunde inte läsa filen.",
+      "UPLOAD_DETECTION_FAILED": "Kunde inte fastställa filtypen.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Denna filtyp accepteras inte. Godkända: bilder, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Filen är för stor. Maximal storlek är {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ogiltig begäran.",
+      "UPLOAD_EXTRACTION_FAILED": "Kunde inte bearbeta dokumentet. Försök med ett annat filformat.",
+      "UPLOAD_FAILED": "Filuppladdningen misslyckades. Försök igen."
+    },
+    "pendingSuggestions": "Vänligen acceptera eller avvisa alla AI-förslag innan du skickar in."
   },
   "suggestion": {
     "aiSuggests": "AI föreslår:",
     "accept": "Acceptera",
     "acceptAriaLabel": "Acceptera förslag",
     "reject": "Avvisa",
-    "rejectAriaLabel": "Avvisa förslag"
+    "rejectAriaLabel": "Avvisa förslag",
+    "reviewStarted": "Granskar {count, plural, =1 {1 förslag} other {# förslag}}. Tabb för att navigera.",
+    "reviewComplete": "Alla förslag granskade.",
+    "reviewAriaLabel": "Tryck Enter för att acceptera, Escape för att avvisa.",
+    "suggestionsReady": "{count, plural, =1 {1 förslag} other {# förslag}} redo att granska. Tryck Tabb för att börja.",
+    "pendingSummary": "{count, plural, =1 {1 förslag} other {# förslag}} att granska",
+    "tabToReview": "Tryck Tabb för att granska ändringar"
   },
   "chat": {
     "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga så hjälper jag dig gärna med ditt formulär.",

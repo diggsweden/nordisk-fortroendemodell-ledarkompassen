@@ -4,16 +4,15 @@
  * Server Actions for form submission and analysis.
  */
 
-import { Effect } from "effect";
+import { Cause, Effect } from "effect";
 import { revalidateTag } from "next/cache";
 import type { z } from "zod";
 import { type Form, getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/routing";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { SchemaError } from "@/lib/effect/errors";
+import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
-import { AIService } from "@/lib/effect/services/AIService";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
@@ -137,38 +136,64 @@ const analyzeFormProgram = (
   formData: FormData,
 ) =>
   Effect.gen(function* () {
+    yield* Effect.log(
+      `[submitAndAnalyze] start formId=${formId} locale=${locale} fields=${String(Array.from(formData.keys()).length)}`,
+    );
+
     const form = yield* FormService.getById(formId, locale);
+    yield* Effect.log("[submitAndAnalyze] form loaded");
+
     const data = yield* validateFormData(formData, form);
+    yield* Effect.log(
+      `[submitAndAnalyze] schema validated keys=${String(Object.keys(data).length)}`,
+    );
 
     // Validate for injection patterns before passing to AI
     const guardrails = yield* GuardrailsService;
     yield* guardrails.validateFormData(data);
+    yield* Effect.log("[submitAndAnalyze] guardrails passed");
+
+    if (!form.analysisConfiguration) {
+      return yield* new NotFoundError({
+        resource: "AnalysisConfiguration",
+        id: formId,
+      });
+    }
 
     const prompt = yield* FormService.buildAnalysisPrompt(form, data, locale);
+    yield* Effect.log(
+      `[submitAndAnalyze] prompt built chars=${String(prompt.length)}`,
+    );
 
-    const aiService = yield* AIService;
-    const { output: report, sources } = yield* aiService.generateAnalysisObject(
-      {
-        schema: form.analysisConfiguration.reportSchema,
-        prompt,
-        temperature: form.analysisConfiguration.temperature,
-        activeTools: form.analysisConfiguration.tools,
-        context: {
-          knowledgeCollection: getKnowledgeCollection(formId),
-          locale,
-        },
-      },
+    yield* Effect.log("[submitAndAnalyze] entering analyze pipeline");
+    const { report, sources } = yield* form.analysisConfiguration.analyze({
+      formData: data as Record<string, import("@/forms/types").FieldValue>,
+      prompt,
+      locale,
+      knowledgeCollection: getKnowledgeCollection(formId),
+    });
+    yield* Effect.log(
+      `[submitAndAnalyze] analyze complete sources=${String(sources.length)}`,
     );
 
     const uuid = yield* AnalysisStorageService.store({
       formId,
       report,
-      sources,
+      sources: [...sources],
     });
+    yield* Effect.log(`[submitAndAnalyze] stored uuid=${uuid}`);
 
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
     return { uuid, locale };
-  });
+  }).pipe(
+    Effect.tapErrorCause((cause) =>
+      Effect.logError("[submitAndAnalyze] pipeline failed", {
+        formId,
+        locale,
+        cause: Cause.pretty(cause),
+      }),
+    ),
+  );
 
 /**
  * Submit form data for validation and AI analysis.
@@ -191,35 +216,127 @@ export async function submitAndAnalyze(
   const program = analyzeFormProgram(formId, locale, formData).pipe(
     Effect.catchTags({
       SchemaError: (e) =>
-        Effect.succeed({
-          success: false as const,
-          errors: schemaErrorToFieldErrors(e),
-        }),
-      AIError: () =>
-        Effect.succeed({
-          success: false as const,
-          analysisError: "ANALYSIS_ERROR" as const,
-        }),
-      GuardrailError: () =>
-        Effect.succeed({
-          success: false as const,
-          analysisError: "GUARDRAIL_ERROR" as const,
-        }),
-      ValidationError: () =>
-        Effect.succeed({
-          success: false as const,
-          analysisError: "VALIDATION_ERROR" as const,
-        }),
-      NotFoundError: () =>
-        Effect.succeed({
-          success: false as const,
-          analysisError: "NOT_FOUND_ERROR" as const,
-        }),
-      StorageError: () =>
-        Effect.succeed({
-          success: false as const,
-          analysisError: "STORAGE_ERROR" as const,
-        }),
+        Effect.logWarning("[submitAndAnalyze] SchemaError", {
+          formId,
+          schema: e.schema,
+          message: e.message,
+          issues: e.issues,
+        }).pipe(
+          Effect.as({
+            success: false as const,
+            errors: schemaErrorToFieldErrors(e),
+          }),
+        ),
+      AIError: (e) =>
+        Effect.logError("[submitAndAnalyze] AIError -> ANALYSIS_ERROR", {
+          formId,
+          provider: e.provider,
+          retryable: e.retryable,
+          message: e.message,
+          cause: String(e.cause),
+        }).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "ANALYSIS_ERROR" as const,
+          }),
+        ),
+      ChromaConnectionError: (e) =>
+        Effect.logError(
+          "[submitAndAnalyze] ChromaConnectionError -> ANALYSIS_ERROR",
+          {
+            formId,
+            url: e.url,
+            cause: String(e.cause),
+          },
+        ).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "ANALYSIS_ERROR" as const,
+          }),
+        ),
+      ChromaQueryError: (e) =>
+        Effect.logError(
+          "[submitAndAnalyze] ChromaQueryError -> ANALYSIS_ERROR",
+          {
+            formId,
+            collection: e.collection,
+            query: e.query,
+            cause: String(e.cause),
+          },
+        ).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "ANALYSIS_ERROR" as const,
+          }),
+        ),
+      CitationValidationError: (e) =>
+        Effect.logError(
+          "[submitAndAnalyze] CitationValidationError -> ANALYSIS_ERROR",
+          {
+            formId,
+            message: e.message,
+            invalidIndexes: e.invalidIndexes,
+          },
+        ).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "ANALYSIS_ERROR" as const,
+          }),
+        ),
+      GuardrailError: (e) =>
+        Effect.logWarning(
+          "[submitAndAnalyze] GuardrailError -> GUARDRAIL_ERROR",
+          {
+            formId,
+            type: e.type,
+            guardrail: e.guardrail,
+            category: e.category,
+            message: e.message,
+          },
+        ).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "GUARDRAIL_ERROR" as const,
+          }),
+        ),
+      ValidationError: (e) =>
+        Effect.logError(
+          "[submitAndAnalyze] ValidationError -> VALIDATION_ERROR",
+          {
+            formId,
+            field: e.field,
+            message: e.message,
+          },
+        ).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "VALIDATION_ERROR" as const,
+          }),
+        ),
+      NotFoundError: (e) =>
+        Effect.logError("[submitAndAnalyze] NotFoundError -> NOT_FOUND_ERROR", {
+          formId,
+          resource: e.resource,
+          id: e.id,
+        }).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "NOT_FOUND_ERROR" as const,
+          }),
+        ),
+      StorageError: (e) =>
+        Effect.logError("[submitAndAnalyze] StorageError -> STORAGE_ERROR", {
+          formId,
+          operation: e.operation,
+          key: e.key,
+          message: e.message,
+          cause: String(e.cause),
+        }).pipe(
+          Effect.as({
+            success: false as const,
+            analysisError: "STORAGE_ERROR" as const,
+          }),
+        ),
     }),
   );
 

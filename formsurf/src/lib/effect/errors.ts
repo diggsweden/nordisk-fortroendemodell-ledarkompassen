@@ -116,6 +116,13 @@ export class IngestionError extends Data.TaggedError("IngestionError")<{
   readonly failed: number;
 }> {}
 
+export class CitationValidationError extends Data.TaggedError(
+  "CitationValidationError",
+)<{
+  readonly message: string;
+  readonly invalidIndexes: readonly number[];
+}> {}
+
 export type KnowledgeError =
   | ChromaConnectionError
   | ChromaQueryError
@@ -178,6 +185,7 @@ export type AppError =
   | ChromaConnectionError
   | ChromaQueryError
   | ChromaIngestError
+  | CitationValidationError
   | StorageError
   | ContextBudgetError
   | MessageTamperingError;

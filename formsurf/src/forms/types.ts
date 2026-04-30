@@ -9,7 +9,6 @@ import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
-import type { AnalysisToolName } from "@/lib/effect/services/AnalysisToolRegistry";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
 /**
@@ -56,29 +55,26 @@ export type AIConfiguration = {
 /**
  * Base analysis configuration used in the registry-compatible Form type.
  *
- * Uses `unknown` for report types to avoid variance issues when storing
- * different form types in a single registry.
+ * The analyze function is an Effect program that takes form data and returns
+ * a structured report. Forms own their pipeline — the framework only defines
+ * the input/output contract.
  */
 export type AnalysisConfigurationBase = {
   /**
-   * System prompt for analysis.
-   *
-   * This is a single string (not an array of messages) that instructs the AI
-   * on how to analyze the form data and generate the report.
+   * The form's analysis pipeline as an Effect program.
    */
-  systemPrompt: string;
-  /**
-   * Zod schema for the structured analysis output.
-   *
-   * The AI will generate output conforming to this schema.
-   * Use `.describe()` on fields to guide the AI's output.
-   */
-  reportSchema: z.ZodType<unknown>;
+  analyze: (
+    input: import("@/lib/effect/services/analysis-types").AnalysisInput,
+  ) => import("effect").Effect.Effect<
+    import("@/lib/effect/services/analysis-types").AnalysisResult<unknown>,
+    import("@/lib/effect/services/analysis-types").AnalysisError,
+    | import("@/lib/effect/services/RetrievalService").RetrievalService
+    | import("@/lib/effect/services/GenerationService").GenerationService
+    | import("@/lib/effect/services/CitationService").CitationService
+    | import("@/lib/effect/services/AIProvider").AIProvider
+  >;
   /**
    * React component for rendering the analysis report.
-   *
-   * At runtime, this receives the actual report type. The `unknown` typing
-   * here allows storing any form in registries without variance errors.
    */
   ReportComponent: React.ComponentType<{
     // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
@@ -87,58 +83,30 @@ export type AnalysisConfigurationBase = {
     sources: SourceDocument[];
     createdAt: string;
   }>;
-  /**
-   * Override the AI model for analysis (defaults to OPENAI_OBJECT_MODEL).
-   */
-  model?: string;
-  /**
-   * Temperature for analysis generation (0-1).
-   * Lower values (0.2-0.4) produce more consistent, structured output.
-   * @default 0.3
-   */
-  temperature?: number;
-  /**
-   * Maximum tokens for the analysis response.
-   */
-  maxTokens?: number;
-  /**
-   * AI tools available during analysis (e.g., for RAG searches).
-   */
-  tools?: AnalysisToolName[];
 };
 
 /**
  * Type-safe analysis configuration for use with `defineForm()`.
  *
- * This generic version validates that `ReportComponent` accepts props
- * matching the `reportSchema` output type.
- *
- * @template TReport - The type of the analysis report (inferred from reportSchema)
- *
- * @example
- * ```typescript
- * analysisConfiguration: {
- *   systemPrompt: "Analyze the following AI system data for compliance...",
- *   reportSchema: analysisReportSchema,
- *   ReportComponent: AIRiskAssessmentReport, // Must accept { report: AnalysisReport }
- *   temperature: 0.3,
- * }
- * ```
+ * @template TReport - The type of the analysis report
  */
 export type AnalysisConfiguration<TReport> = {
-  systemPrompt: string;
-  reportSchema: z.ZodType<TReport>;
+  analyze: (
+    input: import("@/lib/effect/services/analysis-types").AnalysisInput,
+  ) => import("effect").Effect.Effect<
+    import("@/lib/effect/services/analysis-types").AnalysisResult<TReport>,
+    import("@/lib/effect/services/analysis-types").AnalysisError,
+    | import("@/lib/effect/services/RetrievalService").RetrievalService
+    | import("@/lib/effect/services/GenerationService").GenerationService
+    | import("@/lib/effect/services/CitationService").CitationService
+    | import("@/lib/effect/services/AIProvider").AIProvider
+  >;
   ReportComponent: React.ComponentType<{
     report: TReport;
     locale: string;
     sources: SourceDocument[];
     createdAt: string;
   }>;
-  model?: string;
-  temperature?: number;
-  maxTokens?: number;
-  /** AI tools available during analysis (e.g., for RAG searches). */
-  tools?: AnalysisToolName[];
 };
 
 /**
@@ -185,7 +153,7 @@ export type Form<
    * Note: The ReportComponent accepts `unknown` at this level for registry
    * compatibility. Use `defineForm()` for type-safe component validation.
    */
-  analysisConfiguration: AnalysisConfigurationBase;
+  analysisConfiguration?: AnalysisConfigurationBase;
   /**
    * Message loaders keyed by locale.
    * Only global SupportedLocale keys are allowed, but not all are required.
@@ -219,7 +187,7 @@ export type FormDefinition<
   schema: TSchema;
   aiConfiguration: AIConfiguration;
   /** Type-safe analysis configuration with validated ReportComponent */
-  analysisConfiguration: AnalysisConfiguration<TReport>;
+  analysisConfiguration?: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
 };

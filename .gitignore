@@ -1,7 +1,21 @@
 .plans/*
 !.plans/.gitkeep
 
+# Local env overrides — secrets only here, never in tracked .env files.
+# Convention (Next.js): .env / .env.{development,production} are committed
+# public defaults; .env.local / .env.{env}.local are gitignored secret files.
+.env.local
+.env.*.local
+**/.env.local
+**/.env.*.local
+
+# API keys for test stack
+.env.test
+
 node_modules
 
 .pnpm
 .pnpm-store
+
+# Audit reports — may contain sensitive internal findings
+audit-reports/

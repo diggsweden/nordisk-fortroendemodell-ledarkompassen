@@ -20,15 +20,30 @@
       "GUARDRAIL_ERROR": "Ekki var hægt að vinna úr innsendingu þinni. Vinsamlegast farðu yfir upplýsingarnar þínar.",
       "STORAGE_ERROR": "Ekki var hægt að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
       "NOT_FOUND_ERROR": "Umbeðin úrræði fannst ekki.",
-      "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur."
-    }
+      "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur.",
+      "UPLOAD_FILE_REQUIRED": "Skrá er nauðsynleg.",
+      "UPLOAD_READ_FAILED": "Ekki tókst að lesa skrána.",
+      "UPLOAD_DETECTION_FAILED": "Ekki var hægt að ákvarða skráargerð.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Þessi skráargerð er ekki samþykkt. Samþykkt: myndir, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Skráin er of stór. Hámarksstærð er {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ógild beiðni.",
+      "UPLOAD_EXTRACTION_FAILED": "Ekki tókst að vinna úr skjalinu. Vinsamlegast reyndu annað skráarsnið.",
+      "UPLOAD_FAILED": "Skráarupphleðsla mistókst. Vinsamlegast reyndu aftur."
+    },
+    "pendingSuggestions": "Vinsamlegast samþykktu eða hafnaðu öllum AI-tillögum áður en þú sendir inn."
   },
   "suggestion": {
     "aiSuggests": "Gervigreind leggur til:",
     "accept": "Samþykkja",
     "acceptAriaLabel": "Samþykkja tillögu",
     "reject": "Hafna",
-    "rejectAriaLabel": "Hafna tillögu"
+    "rejectAriaLabel": "Hafna tillögu",
+    "reviewStarted": "Fer yfir {count, plural, =1 {1 tillögu} other {# tillögur}}. Tab til að fletta.",
+    "reviewComplete": "Allar tillögur yfirfarnar.",
+    "reviewAriaLabel": "Ýttu á Enter til að samþykkja, Escape til að hafna.",
+    "suggestionsReady": "{count, plural, =1 {1 tillaga} other {# tillögur}} tilbúnar til yfirsýnar. Ýttu á Tab til að byrja.",
+    "pendingSummary": "{count, plural, =1 {1 tillaga} other {# tillögur}} til yfirsýnar",
+    "tabToReview": "Ýttu á Tab til að fara yfir breytingar"
   },
   "chat": {
     "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",

@@ -31,6 +31,7 @@ import { useFormContext } from "react-hook-form";
 
 import type { EditSuggestion, FieldMetadata, FieldValue } from "./types";
 import { useFieldHandlers } from "./use-field-handlers";
+import { useOptionalSuggestionReview } from "./use-suggestion-review";
 
 export type UseFieldStateReturn = {
   /** RHF register function - spread on input */
@@ -57,6 +58,7 @@ export type UseFieldStateReturn = {
 export function useFieldState(fieldId: string): UseFieldStateReturn {
   const { formState, setValue, getValues, register } = useFormContext();
   const { registerHandler, unregisterHandler } = useFieldHandlers();
+  const suggestionReview = useOptionalSuggestionReview();
 
   // Access error directly via path to scope subscription
   const fieldError = formState.errors[fieldId];
@@ -91,8 +93,9 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         status: "confirmed",
       });
       setIsHighlighted(false);
+      suggestionReview?.removePending(fieldId);
     }
-  }, [editSuggestion]);
+  }, [editSuggestion, fieldId, suggestionReview]);
 
   // Reject the AI suggestion - restore original value
   const rejectEditSuggestion = useCallback(() => {
@@ -104,13 +107,23 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         status: "rejected",
       });
       setIsHighlighted(false);
+      suggestionReview?.removePending(fieldId);
     }
-  }, [editSuggestion, fieldId, setValue]);
+  }, [editSuggestion, fieldId, setValue, suggestionReview]);
 
   // Clear highlight state
   const clearHighlight = useCallback(() => {
     setIsHighlighted(false);
   }, []);
+
+  // Stable refs for confirm/reject so the handler registration doesn't
+  // re-run every time editSuggestion changes
+  const confirmRef = useRef(confirmEditSuggestion);
+  const rejectRef = useRef(rejectEditSuggestion);
+  useEffect(() => {
+    confirmRef.current = confirmEditSuggestion;
+    rejectRef.current = rejectEditSuggestion;
+  }, [confirmEditSuggestion, rejectEditSuggestion]);
 
   // Register handler with FieldHandlersProvider on mount
   useEffect(() => {
@@ -132,6 +145,9 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
 
         // Highlight the field
         setIsHighlighted(true);
+
+        // Notify review provider of new pending suggestion
+        suggestionReview?.addPending(fieldId);
       },
 
       highlight: () => {
@@ -142,13 +158,28 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         setIsHighlighted(false);
       },
 
+      confirmSuggestion: () => {
+        confirmRef.current();
+      },
+
+      rejectSuggestion: () => {
+        rejectRef.current();
+      },
+
       getMetadata: () => metadataRef.current,
     });
 
     return () => {
       unregisterHandler(fieldId);
     };
-  }, [fieldId, registerHandler, unregisterHandler, getValues, setValue]);
+  }, [
+    fieldId,
+    registerHandler,
+    unregisterHandler,
+    getValues,
+    setValue,
+    suggestionReview,
+  ]);
 
   return {
     register,

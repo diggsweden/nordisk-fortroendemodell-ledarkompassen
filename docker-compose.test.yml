@@ -1,0 +1,123 @@
+# =============================================================================
+# Full integration test stack
+# =============================================================================
+# Mirrors the production deployment: formsurf + voice agent + all backing services.
+# Everything runs in Docker — no local dev servers needed.
+#
+# Usage:
+#   docker compose -f docker-compose.test.yml up -d --wait --build   # Build & start
+#   docker compose -f docker-compose.test.yml down -v                # Tear down
+#
+# Required: .env.test at repo root with API keys (see .env.test.example)
+#
+# Services:
+#   formsurf-test     - Next.js app on port 3100
+#   agent-test        - LiveKit voice agent (connects to livekit-test + formsurf-test)
+#   livekit-test      - LiveKit server on port 7890
+#   chroma-test       - ChromaDB on port 8001
+#   valkey-test       - Valkey on port 6380
+
+services:
+  # ---------------------------------------------------------------------------
+  # ChromaDB — vector store for RAG knowledge base
+  # ---------------------------------------------------------------------------
+  chroma-test:
+    image: chromadb/chroma:latest
+    ports:
+      - "8001:8000"
+    environment:
+      - IS_PERSISTENT=FALSE
+      - ANONYMIZED_TELEMETRY=FALSE
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # Valkey — Redis-compatible store for conversations + analysis reports
+  # ---------------------------------------------------------------------------
+  valkey-test:
+    image: valkey/valkey:8-alpine
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # LiveKit — WebRTC SFU for voice pipeline
+  # ---------------------------------------------------------------------------
+  livekit-test:
+    image: livekit/livekit-server:latest
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7890:7880"
+    environment:
+      - "LIVEKIT_KEYS=devkey: secret"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7880"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # Formsurf — Next.js application (built from source)
+  # ---------------------------------------------------------------------------
+  formsurf-test:
+    build:
+      context: ./formsurf
+      dockerfile: Dockerfile
+    ports:
+      - "3100:3000"
+    environment:
+      - AI_PROVIDER=mistral
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - MISTRAL_MODEL_NAME=mistral-small-latest
+      - MISTRAL_EMBEDDING_MODEL=mistral-embed
+      - CHROMA_HOST=chroma-test
+      - CHROMA_PORT=8000
+      - VALKEY_HOST=valkey-test
+      - VALKEY_PORT=6379
+      - LIVEKIT_URL=ws://livekit-test:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - UPLOADS_URL_PREFIX=/uploads
+      - UPLOADS_DISK_PATH=./uploads
+    depends_on:
+      chroma-test:
+        condition: service_healthy
+      valkey-test:
+        condition: service_healthy
+      livekit-test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # ---------------------------------------------------------------------------
+  # Voice Agent — LiveKit agent that proxies to formsurf /api/chat
+  # ---------------------------------------------------------------------------
+  agent-test:
+    build:
+      context: ./livekit-service
+      dockerfile: Dockerfile
+    environment:
+      - LIVEKIT_URL=ws://livekit-test:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - FORMSURF_API_URL=http://formsurf-test:3000
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ELEVEN_API_KEY=${ELEVEN_API_KEY}
+      - NODE_ENV=development
+    depends_on:
+      livekit-test:
+        condition: service_healthy
+      formsurf-test:
+        condition: service_healthy

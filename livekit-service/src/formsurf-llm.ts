@@ -5,6 +5,11 @@ import {
   llm,
 } from "@livekit/agents";
 import { parseJsonEventStream, uiMessageChunkSchema } from "ai";
+import {
+  buildToolResultParts,
+  type PendingToolCall,
+  type ToolResult,
+} from "./message-builder.ts";
 
 // =============================================================================
 // Configuration
@@ -34,25 +39,6 @@ type FormContext = {
 type StreamResult = {
   clientToolCalls: PendingToolCall[];
   messageId: string | null;
-};
-
-/**
- * Pending tool call that may need to be forwarded to the client.
- */
-type PendingToolCall = {
-  name: string;
-  arguments: Record<string, unknown>;
-  toolCallId: string;
-};
-
-/**
- * Tool result from RPC execution.
- */
-type ToolResult = {
-  toolCallId: string;
-  toolName: string;
-  result: unknown;
-  success: boolean;
 };
 
 /**
@@ -476,29 +462,4 @@ class FormsurfLLMStream extends llm.LLMStream {
 
     return Promise.all(promises);
   }
-}
-
-// =============================================================================
-// Helpers
-// =============================================================================
-
-/**
- * Build ToolUIPart format parts for resubmission with tool results.
- */
-function buildToolResultParts(
-  toolCalls: PendingToolCall[],
-  toolResults: ToolResult[],
-): ChatApiMessage["parts"] {
-  const resultMap = new Map(toolResults.map((tr) => [tr.toolCallId, tr]));
-
-  return toolCalls.map((tc) => {
-    const result = resultMap.get(tc.toolCallId);
-    return {
-      type: `tool-${tc.name}` as const,
-      toolCallId: tc.toolCallId,
-      state: "output-available" as const,
-      input: tc.arguments,
-      output: result?.result ?? null,
-    };
-  });
 }

@@ -17,10 +17,9 @@ This skill covers deployment patterns, caching strategies, and infrastructure ar
 
 | Data Type | Strategy | TTL | Provider |
 |-----------|----------|-----|----------|
-| Embeddings | Redis | 24h | Upsun hosted Redis-like (Valkey) |
-| RAG results | LRU | 1h | In-memory |
-| Form schemas | ISR | 1h | CDN (Fastly/Upsun) |
-| User sessions | Redis | 30m | Upsun hosted Redis-like (Valkey) |
+| Conversations | Valkey | 24h | Upsun Valkey service |
+| Analysis reports | Valkey | 7d | Upsun Valkey service |
+| Form schemas | ISR | 1h | Next.js ISR |
 | AI responses | No cache | - | - |
 
 ## Architecture (Upsun / Kubernetes)
@@ -28,12 +27,12 @@ This skill covers deployment patterns, caching strategies, and infrastructure ar
 ```
 +-------------------------------------------------------------+
 |                      Edge Layer                              |
-|  Fastly CDN (Upsun) / Ingress -> Rate Limit -> Bot Detection |
+|  Upsun Routes / Ingress -> rate-limiter-flexible             |
 +------------------------------+------------------------------+
                                |
 +------------------------------v------------------------------+
 |                      Cache Layer                             |
-|  Redis (Upstash or Upsun Redis service)                      |
+|  Valkey (Upsun service, Redis-compatible)                    |
 +------------------------------+------------------------------+
                                |
 +------------------------------v------------------------------+

@@ -5,6 +5,7 @@
  * - AIProvider: Configured AI provider instance (Mistral or OpenAI)
  * - AIProviderConfig: Provider configuration (provider name)
  * - ToolRegistry: Available tools for AI interactions
+ * - FileStorageService: For reading uploaded files (experimental_download)
  *
  * Configuration is read from environment variables:
  * - AI_PROVIDER: "mistral" | "openai" (required)
@@ -18,120 +19,28 @@
  */
 import "server-only";
 
-import * as fs from "node:fs/promises";
-import * as path from "node:path";
 import {
   convertToModelMessages,
   type Experimental_DownloadFunction,
-  generateText,
-  Output,
   smoothStream,
   stepCountIs,
   streamText,
 } from "ai";
-import { Effect, Runtime, Schedule } from "effect";
-import { getLanguageName } from "@/i18n/routing";
+import { Effect, Runtime } from "effect";
 
 import { AIError } from "../errors";
 import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
-import {
-  AnalysisToolRegistry,
-  AnalysisToolRegistryLayer,
-} from "./AnalysisToolRegistry";
-import type { SourceDocument } from "./FormKnowledgeService";
+
+import { FileStorageService } from "./FileStorageService";
 import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
-import type { GenerateAnalysisParams, StreamTextParams } from "./types";
-
-// =============================================================================
-// File Download Utilities
-// =============================================================================
-
-/**
- * Public URL path prefix for uploads (from env or default).
- */
-const UPLOADS_PUBLIC_PATH = process.env.UPLOADS_PUBLIC_PATH ?? "/uploads";
-
-/**
- * Base directory for uploads (from env or default).
- */
-const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "./uploads";
-
-/**
- * Get MIME type from file extension.
- */
-function getMimeType(ext: string): string {
-  const mimeTypes: Record<string, string> = {
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".png": "image/png",
-    ".gif": "image/gif",
-    ".webp": "image/webp",
-    ".pdf": "application/pdf",
-  };
-  return mimeTypes[ext.toLowerCase()] ?? "application/octet-stream";
-}
-
-/**
- * Check if a URL is for our internal uploads.
- */
-function isInternalUploadUrl(url: URL): boolean {
-  return url.toString().startsWith(UPLOADS_PUBLIC_PATH);
-}
-
-/**
- * Extract relative path from an upload URL.
- */
-function getRelativePathFromUrl(url: URL): string | null {
-  // Handle both full URLs and path-only URLs
-  const pathname = url.pathname;
-  if (!pathname.startsWith("/uploads/")) {
-    // Try matching against UPLOADS_PUBLIC_PATH for full URLs
-    const urlString = url.toString();
-    const idx = urlString.indexOf("/uploads/");
-    if (idx === -1) return null;
-    return urlString.slice(idx + "/uploads/".length);
-  }
-  return pathname.slice("/uploads/".length);
-}
+import type { StreamTextParams } from "./types";
 
 /**
  * Force download files from filesystem instead of letting model fetch URLs.
  * Required when the server is behind basic auth (model can't authenticate).
  */
 const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
-
-/**
- * Download a file from the local uploads directory.
- *
- * Pure Effect program — logging and I/O flow through Effect.
- * Bridged to the AI SDK's callback type via Runtime.runPromise at the call site.
- */
-const downloadFile = (url: URL) =>
-  Effect.gen(function* () {
-    if (!isInternalUploadUrl(url)) return null;
-
-    const relativePath = getRelativePathFromUrl(url);
-    if (!relativePath) {
-      yield* Effect.logWarning("Could not extract path from URL", {
-        url: url.toString(),
-      });
-      return null;
-    }
-
-    const filePath = path.join(UPLOADS_DIR, relativePath);
-    const ext = path.extname(filePath);
-    const data = yield* Effect.tryPromise(() => fs.readFile(filePath)).pipe(
-      Effect.catchAll((error) =>
-        Effect.logError("Failed to read file", { error, relativePath }).pipe(
-          Effect.as(null),
-        ),
-      ),
-    );
-
-    if (!data) return null;
-    return { data: new Uint8Array(data), mediaType: getMimeType(ext) };
-  });
 
 // =============================================================================
 // AI Service
@@ -147,6 +56,7 @@ const downloadFile = (url: URL) =>
  * - AIProvider: For the configured AI provider instance (Mistral or OpenAI)
  * - AIProviderConfig: For provider configuration values
  * - ToolRegistry: For available tools and filtering
+ * - FileStorageService: For reading uploaded files via readByUrl
  *
  * @example
  * ```typescript
@@ -160,34 +70,48 @@ const downloadFile = (url: URL) =>
  * ```
  */
 export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [AIProviderLayer, ToolRegistryLayer, AnalysisToolRegistryLayer],
+  dependencies: [
+    AIProviderLayer,
+    ToolRegistryLayer,
+    FileStorageService.Default,
+  ],
   effect: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
     const config = yield* AIProviderConfig;
     const registry = yield* ToolRegistry;
-    const analysisRegistry = yield* AnalysisToolRegistry;
+
+    const fileStorage = yield* FileStorageService;
 
     // Capture runtime for bridging Effect programs into AI SDK callbacks.
     // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
     // Effect so logging, spans, and error handling flow through OTel.
     const rt = yield* Effect.runtime();
 
-    const handleDownload: Experimental_DownloadFunction = (options) =>
-      Runtime.runPromise(rt)(
-        Effect.all(
-          options.map(({ url, isUrlSupportedByModel }) =>
-            isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES
-              ? Effect.succeed(null)
-              : downloadFile(url),
+    /**
+     * Create a download handler bound to a specific conversation.
+     * Enforces that file downloads are scoped to the current conversation.
+     * Delegates to FileStorageService.readByUrl for path resolution and I/O.
+     */
+    const createDownloadHandler = (
+      conversationId?: string,
+    ): Experimental_DownloadFunction => {
+      return (options) =>
+        Runtime.runPromise(rt)(
+          Effect.all(
+            options.map(({ url, isUrlSupportedByModel }) =>
+              isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES
+                ? Effect.succeed(null)
+                : fileStorage.readByUrl(url, conversationId),
+            ),
+            { concurrency: "unbounded" },
+          ).pipe(
+            Effect.withSpan("ai.downloadFiles", {
+              attributes: { fileCount: options.length, conversationId },
+            }),
           ),
-          { concurrency: "unbounded" },
-        ).pipe(
-          Effect.withSpan("ai.downloadFiles", {
-            attributes: { fileCount: options.length },
-          }),
-        ),
-      );
+        );
+    };
 
     return {
       /**
@@ -214,6 +138,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
           });
 
           const tools = registry.tools;
+          const conversationId = params.context?.conversationId as
+            | string
+            | undefined;
 
           return yield* Effect.try({
             try: () =>
@@ -223,7 +150,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 messages,
                 activeTools: params.aiConfig.tools,
                 experimental_transform: smoothStream({ chunking: "word" }),
-                experimental_download: handleDownload,
+                experimental_download: createDownloadHandler(conversationId),
                 tools,
                 abortSignal: params.abortSignal,
                 experimental_context: params.context,
@@ -252,178 +179,6 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
         }).pipe(
           Effect.tapError((error) => Effect.logError(error)),
           Effect.withSpan("ai.streamText", {
-            attributes: { provider: config.providerName },
-          }),
-        ),
-
-      /**
-       * Generate a structured analysis object using Output.object().
-       *
-       * Uses the AI SDK's native structured output combined with tool calling:
-       * 1. Model calls searchKnowledge tool to gather sources for citations
-       * 2. Model generates the structured report via Output.object() (validated by SDK)
-       *
-       * Returns both the generated report and collected source documents from
-       * searchKnowledge tool calls for citation correlation.
-       *
-       * @param params - Analysis generation parameters including schema
-       * @returns Effect that yields { output, sources } or fails with AIError
-       */
-      generateAnalysisObject: <T>(params: GenerateAnalysisParams<T>) =>
-        Effect.gen(function* () {
-          const { tools: registryTools } = analysisRegistry;
-
-          const MAX_SEARCH_CALLS = 3;
-
-          // Wrap searchKnowledge with an execution guard.
-          // The AI SDK uses the original `tools` object for parsing and execution,
-          // NOT the filtered `stepTools` from prepareStep. This means the model can
-          // hallucinate a searchKnowledge call even when activeTools is empty,
-          // and the SDK will still execute it. The guard prevents actual KB queries
-          // after the limit and returns an empty result instead.
-          let searchCallsExecuted = 0;
-          const originalSearchExecute =
-            // biome-ignore lint/style/noNonNullAssertion: registryTools.searchKnowledge always has execute
-            registryTools.searchKnowledge.execute!;
-
-          const tools = {
-            ...registryTools,
-            searchKnowledge: {
-              ...registryTools.searchKnowledge,
-              execute: (...args: Parameters<typeof originalSearchExecute>) =>
-                Runtime.runPromise(rt)(
-                  Effect.gen(function* () {
-                    searchCallsExecuted++;
-                    if (searchCallsExecuted > MAX_SEARCH_CALLS) {
-                      yield* Effect.logWarning("searchKnowledge blocked", {
-                        callCount: searchCallsExecuted,
-                        limit: MAX_SEARCH_CALLS,
-                      });
-                      return { documents: [] };
-                    }
-                    return yield* Effect.promise(async () =>
-                      originalSearchExecute(...args),
-                    );
-                  }),
-                ),
-            },
-          };
-
-          // --- System prompt (pure) ---
-
-          const systemPrompt =
-            (params.systemPrompt ?? "") +
-            (params.context?.locale
-              ? `\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${getLanguageName(params.context.locale)}. All text, headings, and content must be in ${getLanguageName(params.context.locale)}. Do not use any other language.`
-              : "\n\nWrite the analysis in the same language the user is using.");
-
-          // --- generateText call (async AI SDK boundary) ---
-
-          const result = yield* Effect.tryPromise({
-            try: () =>
-              generateText({
-                model: provider.languageModel,
-                tools,
-                output: Output.object({
-                  schema: params.schema,
-                }),
-                activeTools: params.activeTools,
-                stopWhen: stepCountIs(10),
-                experimental_context: params.context,
-                prompt: params.prompt,
-                system: systemPrompt,
-                temperature: params.temperature ?? 0.3,
-                maxOutputTokens: params.maxTokens,
-                providerOptions: {
-                  mistral: {
-                    parallelToolCalls: true,
-                    structuredOutputs: true,
-                  },
-                  openai: { parallelToolCalls: false },
-                },
-                // Defense-in-depth: limit searchKnowledge calls.
-                // 1) system prompt override, 2) activeTools removal, 3) execution guard above.
-                prepareStep: ({ steps, stepNumber }) =>
-                  Runtime.runSync(rt)(
-                    Effect.gen(function* () {
-                      const searchCallCount = steps
-                        .flatMap((step) => step.toolCalls)
-                        .filter(
-                          (tc) => tc.toolName === "searchKnowledge",
-                        ).length;
-
-                      yield* Effect.logDebug("prepareStep", {
-                        stepNumber,
-                        searchCallCount,
-                      });
-
-                      if (searchCallCount >= MAX_SEARCH_CALLS) {
-                        yield* Effect.logDebug(
-                          "Max searches reached, generating output",
-                        );
-                        return {
-                          activeTools: [],
-                          system:
-                            systemPrompt +
-                            "\n\nYou have completed all knowledge base research. " +
-                            "Generate your complete analysis report now based on all gathered information.",
-                        };
-                      }
-
-                      return {};
-                    }),
-                  ),
-              }),
-            catch: (cause) =>
-              new AIError({
-                cause,
-                message:
-                  cause instanceof Error
-                    ? cause.message
-                    : "Analysis generation failed",
-                provider: config.providerName,
-              }),
-          });
-
-          // --- Validate structured output ---
-
-          if (!result.output) {
-            return yield* new AIError({
-              cause: null,
-              message: "Model did not generate a valid analysis object.",
-              retryable: true,
-              provider: config.providerName,
-            });
-          }
-
-          // --- Collect sources (pure) ---
-
-          const sources: SourceDocument[] = result.steps
-            .flatMap((step) => step.toolResults)
-            .filter(
-              (
-                toolResult,
-              ): toolResult is typeof toolResult & {
-                toolName: "searchKnowledge";
-              } => toolResult.toolName === "searchKnowledge",
-            )
-            .flatMap((toolResult) => {
-              const output = toolResult.output as {
-                documents?: SourceDocument[];
-              };
-              return output.documents ?? [];
-            });
-
-          return { output: result.output as T, sources };
-        }).pipe(
-          Effect.retry({
-            times: 2,
-            schedule: Schedule.exponential("1 second"),
-            while: (error) =>
-              error._tag === "AIError" && error.retryable === true,
-          }),
-          Effect.tapError((error) => Effect.logError(error)),
-          Effect.withSpan("ai.generateAnalysisObject", {
             attributes: { provider: config.providerName },
           }),
         ),
