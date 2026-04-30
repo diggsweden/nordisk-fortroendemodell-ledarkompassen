@@ -72,6 +72,7 @@ import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
+import { SuggestionReviewCTA } from "./suggestion-review-cta";
 import { ThinkingMessage } from "./thinking-message";
 
 /** Error carrying i18n key and params from a failed upload. */
@@ -600,6 +601,7 @@ const ChatWidget = () => {
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
+      <SuggestionReviewCTA />
       <div className="grid shrink-0 gap-4 pt-4">
         {voiceMode ? (
           <div className="w-full px-4 pb-4">
