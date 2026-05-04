@@ -511,21 +511,23 @@ const ChatWidget = () => {
                 )}
                 {/* Render file attachments above user message */}
                 {message.role === "user" && fileParts.length > 0 && (
-                  <div className="mb-2 flex justify-end">
-                    <Attachments variant="list">
-                      {fileParts.map((file, i) => (
-                        <Attachment
-                          key={`${message.id}-file-${i.toString()}`}
-                          data={{
-                            ...file,
-                            id: `${message.id}-file-${i.toString()}`,
-                          }}
-                        >
-                          <AttachmentPreview />
-                          <AttachmentInfo showMediaType />
-                        </Attachment>
-                      ))}
-                    </Attachments>
+                  <div className="mb-2 flex w-full justify-end">
+                    <div className="w-full min-w-0 max-w-[95%]">
+                      <Attachments variant="list">
+                        {fileParts.map((file, i) => (
+                          <Attachment
+                            key={`${message.id}-file-${i.toString()}`}
+                            data={{
+                              ...file,
+                              id: `${message.id}-file-${i.toString()}`,
+                            }}
+                          >
+                            <AttachmentPreview />
+                            <AttachmentInfo showMediaType />
+                          </Attachment>
+                        ))}
+                      </Attachments>
+                    </div>
                   </div>
                 )}
                 {message.parts.map((part, i) => {

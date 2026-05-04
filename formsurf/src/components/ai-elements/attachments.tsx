@@ -166,8 +166,8 @@ export const Attachments = ({
     <AttachmentsContext.Provider value={contextValue}>
       <div
         className={cn(
-          "flex items-start",
-          variant === "list" ? "flex-col gap-2" : "flex-wrap gap-2",
+          "flex min-w-0 max-w-full items-start",
+          variant === "list" ? "w-full flex-col gap-2" : "flex-wrap gap-2",
           variant === "grid" && "ml-auto w-fit",
           className,
         )}
@@ -210,13 +210,13 @@ export const Attachment = ({
           "group relative",
           variant === "grid" && "size-24 overflow-hidden rounded-lg",
           variant === "inline" && [
-            "flex h-8 cursor-pointer select-none items-center gap-1.5",
-            "rounded-md border border-border px-1.5",
+            "flex h-8 max-w-full min-w-0 cursor-pointer select-none items-center gap-1.5 sm:max-w-[18rem]",
+            "overflow-hidden rounded-md border border-border px-1.5",
             "font-medium text-sm transition-all",
             "hover:bg-accent hover:text-accent-foreground",
           ],
           variant === "list" && [
-            "flex w-full items-center gap-3 rounded-lg border p-3",
+            "flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border p-3",
             "hover:bg-accent/50",
           ],
           className,
