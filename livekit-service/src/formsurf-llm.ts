@@ -3,6 +3,7 @@ import {
   DEFAULT_API_CONNECT_OPTIONS,
   getJobContext,
   llm,
+  log,
 } from "@livekit/agents";
 import { parseJsonEventStream, uiMessageChunkSchema } from "ai";
 import {
@@ -15,7 +16,11 @@ import {
 // Configuration
 // =============================================================================
 
-const LOG_PREFIX = "[FormsurfLLM]";
+// Module tag attached to every structured log entry from this file.
+// `log()` returns the LiveKit Agents pino logger initialized by the
+// CLI runtime. Sensitive payload content (user STT text, tool args,
+// RPC bodies, full URLs) is only emitted at `debug` level.
+const LOG_MODULE = "FormsurfLLM";
 
 // =============================================================================
 // Types
@@ -206,26 +211,40 @@ class FormsurfLLMStream extends llm.LLMStream {
     const lastMessage = chatMessages.at(-1);
 
     if (!lastMessage?.textContent) {
-      console.warn(`${LOG_PREFIX} No last message text content`);
+      log().warn(
+        { module: LOG_MODULE },
+        "no last message text content; skipping run",
+      );
       return;
     }
 
-    console.log(`${LOG_PREFIX} run() called`, {
-      messageCount: chatMessages.length,
-      lastMessage: lastMessage.textContent.slice(0, 100),
-    });
+    log().info(
+      { module: LOG_MODULE, messageCount: chatMessages.length },
+      "formsurf llm stream starting",
+    );
+    log().debug(
+      {
+        module: LOG_MODULE,
+        sttPreview: lastMessage.textContent.slice(0, 100),
+      },
+      "last user message preview",
+    );
 
     try {
       // 1. Get form context via RPC
-      console.log(`${LOG_PREFIX} Fetching form context via RPC...`);
+      log().debug({ module: LOG_MODULE }, "fetching form context via rpc");
       const formContextJson = await callFrontendRpc("getFullFormContext", {});
       const formContext: FormContext = JSON.parse(formContextJson);
 
-      console.log(`${LOG_PREFIX} Form context received`, {
-        formId: formContext.formId,
-        locale: formContext.locale,
-        fieldCount: Object.keys(formContext.fieldState).length,
-      });
+      log().info(
+        {
+          module: LOG_MODULE,
+          formId: formContext.formId,
+          locale: formContext.locale,
+          fieldCount: Object.keys(formContext.fieldState).length,
+        },
+        "form context received",
+      );
 
       // 2. First call: user message — text-deltas push ChatChunks to queue
       let result = await this.callChatApi(streamId, formContext, {
@@ -239,8 +258,13 @@ class FormsurfLLMStream extends llm.LLMStream {
 
       while (result.clientToolCalls.length > 0) {
         iteration++;
-        console.log(
-          `${LOG_PREFIX} Client tools to execute: ${String(result.clientToolCalls.length)}, iteration ${String(iteration)}`,
+        log().info(
+          {
+            module: LOG_MODULE,
+            clientToolCount: result.clientToolCalls.length,
+            iteration,
+          },
+          "executing client tools",
         );
 
         // Execute client tools via RPC
@@ -269,9 +293,10 @@ class FormsurfLLMStream extends llm.LLMStream {
         });
       }
 
-      console.log(`${LOG_PREFIX} Stream complete`, {
-        totalIterations: iteration,
-      });
+      log().info(
+        { module: LOG_MODULE, totalIterations: iteration },
+        "formsurf llm stream complete",
+      );
     } catch (error) {
       // Push friendly error message for TTS
       this.queue.put({
@@ -297,10 +322,14 @@ class FormsurfLLMStream extends llm.LLMStream {
     message: ChatApiMessage,
   ): Promise<StreamResult> {
     const apiUrl = `${this.apiUrl}/api/chat`;
-    console.log(`${LOG_PREFIX} Calling formsurf API`, {
-      url: apiUrl,
-      messageRole: message.role,
-    });
+    log().info(
+      { module: LOG_MODULE, messageRole: message.role },
+      "calling formsurf chat api",
+    );
+    log().debug(
+      { module: LOG_MODULE, url: apiUrl, messageRole: message.role },
+      "formsurf chat api request",
+    );
 
     const response = await fetch(apiUrl, {
       method: "POST",
@@ -317,14 +346,21 @@ class FormsurfLLMStream extends llm.LLMStream {
       signal: this.abortController.signal,
     });
 
-    console.log(`${LOG_PREFIX} API response`, {
-      status: response.status,
-      ok: response.ok,
-    });
+    log().info(
+      { module: LOG_MODULE, status: response.status, ok: response.ok },
+      "formsurf chat api response",
+    );
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`${LOG_PREFIX} API error:`, errorText);
+      log().error(
+        { module: LOG_MODULE, status: response.status },
+        "formsurf chat api returned non-ok response",
+      );
+      log().debug(
+        { module: LOG_MODULE, status: response.status, body: errorText },
+        "formsurf chat api error body",
+      );
       throw new Error(`API error: ${response.status} - ${errorText}`);
     }
 
@@ -367,9 +403,9 @@ class FormsurfLLMStream extends llm.LLMStream {
 
     for await (const parseResult of chunkStream) {
       if (!parseResult.success) {
-        console.error(
-          `${LOG_PREFIX} Failed to parse SSE chunk:`,
-          parseResult.error,
+        log().warn(
+          { module: LOG_MODULE, error: parseResult.error },
+          "failed to parse sse chunk",
         );
         continue;
       }
@@ -403,12 +439,16 @@ class FormsurfLLMStream extends llm.LLMStream {
       (tc) => !executedToolCallIds.has(tc.toolCallId),
     );
 
-    console.log(`${LOG_PREFIX} SSE stream parsed`, {
-      totalToolCalls: pendingTools.size,
-      clientToolCalls: clientToolCalls.length,
-      serverToolCalls: executedToolCallIds.size,
-      messageId,
-    });
+    log().info(
+      {
+        module: LOG_MODULE,
+        totalToolCalls: pendingTools.size,
+        clientToolCalls: clientToolCalls.length,
+        serverToolCalls: executedToolCallIds.size,
+        messageId,
+      },
+      "sse stream parsed",
+    );
 
     return { clientToolCalls, messageId };
   }
@@ -420,22 +460,46 @@ class FormsurfLLMStream extends llm.LLMStream {
     toolCalls: PendingToolCall[],
   ): Promise<ToolResult[]> {
     const promises = toolCalls.map(async (toolCall) => {
-      console.log(`${LOG_PREFIX} Executing client tool`, {
-        tool: toolCall.name,
-        args: toolCall.arguments,
-        toolCallId: toolCall.toolCallId,
-      });
+      log().info(
+        {
+          module: LOG_MODULE,
+          tool: toolCall.name,
+          toolCallId: toolCall.toolCallId,
+        },
+        "executing client tool",
+      );
+      log().debug(
+        {
+          module: LOG_MODULE,
+          tool: toolCall.name,
+          toolCallId: toolCall.toolCallId,
+          args: toolCall.arguments,
+        },
+        "client tool arguments",
+      );
 
       try {
         const rpcResult = await callFrontendRpc(
           toolCall.name,
           toolCall.arguments,
         );
-        console.log(`${LOG_PREFIX} Tool executed successfully`, {
-          tool: toolCall.name,
-          toolCallId: toolCall.toolCallId,
-          result: rpcResult.slice(0, 100),
-        });
+        log().info(
+          {
+            module: LOG_MODULE,
+            tool: toolCall.name,
+            toolCallId: toolCall.toolCallId,
+          },
+          "client tool executed successfully",
+        );
+        log().debug(
+          {
+            module: LOG_MODULE,
+            tool: toolCall.name,
+            toolCallId: toolCall.toolCallId,
+            resultPreview: rpcResult.slice(0, 100),
+          },
+          "client tool result preview",
+        );
 
         return {
           toolCallId: toolCall.toolCallId,
@@ -444,12 +508,16 @@ class FormsurfLLMStream extends llm.LLMStream {
           success: true,
         };
       } catch (rpcError) {
-        console.error(`${LOG_PREFIX} Tool execution failed`, {
-          tool: toolCall.name,
-          toolCallId: toolCall.toolCallId,
-          error:
-            rpcError instanceof Error ? rpcError.message : String(rpcError),
-        });
+        log().error(
+          {
+            module: LOG_MODULE,
+            tool: toolCall.name,
+            toolCallId: toolCall.toolCallId,
+            error:
+              rpcError instanceof Error ? rpcError.message : String(rpcError),
+          },
+          "client tool execution failed",
+        );
 
         return {
           toolCallId: toolCall.toolCallId,

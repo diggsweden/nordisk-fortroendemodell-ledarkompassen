@@ -75,7 +75,15 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
   // Bypass Next.js internal requests (we can call ourselves in certain scenarios).
   if (!clientIp) return NextResponse.next();
 
-  // If a non-standard user-agent is used, (politely) tell the requester to fuck off.
+  // Reject requests without a browser-like User-Agent (returns 403 when
+  // the UA header is missing or does not parse as a known browser).
+  //
+  // This is a lightweight abuse-mitigation measure for environments
+  // without a full WAF or API authentication in front of these routes.
+  // Legitimate non-browser clients (curl, uptime probes, integration
+  // tests) must either set a browser-like User-Agent or be allow-listed
+  // upstream via the X-Api-Access-Token check above. See SECURITY.md
+  // (DRAFT) for the broader hardening roadmap.
   const ua = userAgent(request);
   if (!ua.browser.name) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -132,7 +140,11 @@ function isTrustedRequest(request: NextRequest): boolean {
   );
 }
 
-// TODO: Could kill all incoming requests outside of our expected visitors using the 'client-country' request header that Upsun sets.
+// Future hardening: when self-hosted on Upsun, the platform sets
+// `x-client-country` on inbound requests. We could allow-list expected
+// regions via that header and reject the rest before they reach the
+// downstream handlers. Self-hosted deployments outside Upsun would not
+// receive this header, so any check added here must remain optional.
 export default async function proxy(request: NextRequest) {
   if (isTrustedRequest(request)) {
     return NextResponse.next();
