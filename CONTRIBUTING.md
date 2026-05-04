@@ -25,7 +25,7 @@ short version is:
 
 ```bash
 git clone <repo-url>
-cd ai-core
+cd <repo-directory>
 pnpm install:all
 cp formsurf/.env.example formsurf/.env.local
 cp livekit-service/.env.example livekit-service/.env.local

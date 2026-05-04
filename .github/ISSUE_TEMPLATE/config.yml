@@ -1,6 +1,5 @@
 # DRAFT — pending CAIO review and internal policy reconciliation. Issues, omissions, and rewordings are expected.
+# Once the public GitHub org/repo URL is confirmed, restore a contact_links
+# entry routing security disclosures to SECURITY.md.
+
 blank_issues_enabled: false
-contact_links:
-  - name: Report a security vulnerability
-    url: https://github.com/digitalist-se/formsurf/blob/main/SECURITY.md
-    about: Please follow SECURITY.md to report security issues privately rather than opening a public issue.
