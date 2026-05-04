@@ -1,33 +1,37 @@
-# Node.js dependencies
+# Files excluded from the Docker build context for the voice agent.
+# Keeps the build context small and prevents secrets, build artefacts,
+# and developer state from leaking into the published image.
+
+# Dependencies — installed cleanly inside the image
 node_modules
-npm-debug.log
-yarn-error.log
-pnpm-debug.log
+pnpm-store
+.pnpm-store
 
 # Build outputs
 dist
 build
 coverage
+*.tsbuildinfo
 
-# Local environment & config files
+# Local env & secrets
 .env
-.env.local
-.DS_Store
+.env.*
+!.env.example
 
-# Logs & temp files
+# VCS, OS, editor noise
+.git
+.gitignore
+.DS_Store
+.vscode
+.idea
 *.log
 *.gz
 *.tgz
+
+# Tooling / agent artefacts not needed in the image
 .tmp
 .cache
 
-# Docker artifacts
-Dockerfile*
+# Container artefacts
+Dockerfile
 .dockerignore
-
-# Git & Editor files
-.git
-.gitignore
-.idea
-.vscode
-
