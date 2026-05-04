@@ -13,6 +13,86 @@ import {
 } from "./message-builder.ts";
 
 // =============================================================================
+// Pure Helpers (exported for testing)
+// =============================================================================
+
+/**
+ * Build the HTTP error thrown when /api/chat returns a non-OK response.
+ *
+ * Only the status code is included — the response body is intentionally NOT
+ * embedded in the message. Bodies may contain user input, partial prompts, or
+ * other potentially sensitive context, and this Error eventually reaches logs
+ * and TTS-facing fallback paths.
+ */
+export function buildChatApiHttpError(status: number): Error {
+  return new Error(`formsurf chat api error: HTTP ${status}`);
+}
+
+/**
+ * Format the string returned to the model as a tool result when a client-side
+ * RPC fails. We deliberately use the error's `name` (e.g. `"TypeError"`) rather
+ * than its `message`, because messages can include user-supplied data.
+ */
+export function formatToolErrorResult(rpcError: unknown): string {
+  const name = rpcError instanceof Error ? rpcError.name : "Unknown error";
+  return `Error: ${name}`;
+}
+
+/**
+ * Parse one SSE response from `/api/chat` into structured stream output.
+ *
+ * Pure helper: the caller provides `onTextDelta` to handle text-delta chunks
+ * (e.g. push to a queue). The return value carries client-side tool calls and
+ * the message id. Callers should ignore parse failures of individual chunks.
+ */
+export async function parseFormsurfSseStream(
+  body: ReadableStream<Uint8Array>,
+  onTextDelta: (delta: string) => void,
+): Promise<{
+  clientToolCalls: PendingToolCall[];
+  messageId: string | null;
+}> {
+  const pendingTools = new Map<string, PendingToolCall>();
+  const executedToolCallIds = new Set<string>();
+  let messageId: string | null = null;
+
+  const chunkStream = parseJsonEventStream({
+    stream: body,
+    schema: uiMessageChunkSchema,
+  });
+
+  for await (const parseResult of chunkStream) {
+    if (!parseResult.success) continue;
+    const chunk = parseResult.value;
+
+    switch (chunk.type) {
+      case "start":
+        messageId = chunk.messageId ?? null;
+        break;
+      case "text-delta":
+        onTextDelta(chunk.delta);
+        break;
+      case "tool-input-available":
+        pendingTools.set(chunk.toolCallId, {
+          name: chunk.toolName,
+          arguments: chunk.input as Record<string, unknown>,
+          toolCallId: chunk.toolCallId,
+        });
+        break;
+      case "tool-output-available":
+        executedToolCallIds.add(chunk.toolCallId);
+        break;
+    }
+  }
+
+  const clientToolCalls = Array.from(pendingTools.values()).filter(
+    (tc) => !executedToolCallIds.has(tc.toolCallId),
+  );
+
+  return { clientToolCalls, messageId };
+}
+
+// =============================================================================
 // Configuration
 // =============================================================================
 
@@ -361,7 +441,7 @@ class FormsurfLLMStream extends llm.LLMStream {
         { module: LOG_MODULE, status: response.status, body: errorText },
         "formsurf chat api error body",
       );
-      throw new Error(`formsurf chat api error: HTTP ${response.status}`);
+      throw buildChatApiHttpError(response.status);
     }
 
     if (!response.body) {
@@ -392,65 +472,23 @@ class FormsurfLLMStream extends llm.LLMStream {
     streamId: string,
     body: ReadableStream<Uint8Array>,
   ): Promise<StreamResult> {
-    const pendingTools = new Map<string, PendingToolCall>();
-    const executedToolCallIds = new Set<string>();
-    let messageId: string | null = null;
-
-    const chunkStream = parseJsonEventStream({
-      stream: body,
-      schema: uiMessageChunkSchema,
+    const result = await parseFormsurfSseStream(body, (delta) => {
+      this.queue.put({
+        id: streamId,
+        delta: { role: "assistant", content: delta },
+      });
     });
-
-    for await (const parseResult of chunkStream) {
-      if (!parseResult.success) {
-        log().warn(
-          { module: LOG_MODULE, error: parseResult.error },
-          "failed to parse sse chunk",
-        );
-        continue;
-      }
-      const chunk = parseResult.value;
-
-      switch (chunk.type) {
-        case "start":
-          messageId = chunk.messageId ?? null;
-          break;
-        case "text-delta":
-          this.queue.put({
-            id: streamId,
-            delta: { role: "assistant", content: chunk.delta },
-          });
-          break;
-        case "tool-input-available":
-          pendingTools.set(chunk.toolCallId, {
-            name: chunk.toolName,
-            arguments: chunk.input as Record<string, unknown>,
-            toolCallId: chunk.toolCallId,
-          });
-          break;
-        case "tool-output-available":
-          executedToolCallIds.add(chunk.toolCallId);
-          break;
-      }
-    }
-
-    // Client tools = those without server-side results
-    const clientToolCalls = Array.from(pendingTools.values()).filter(
-      (tc) => !executedToolCallIds.has(tc.toolCallId),
-    );
 
     log().info(
       {
         module: LOG_MODULE,
-        totalToolCalls: pendingTools.size,
-        clientToolCalls: clientToolCalls.length,
-        serverToolCalls: executedToolCallIds.size,
-        messageId,
+        clientToolCalls: result.clientToolCalls.length,
+        messageId: result.messageId,
       },
       "sse stream parsed",
     );
 
-    return { clientToolCalls, messageId };
+    return result;
   }
 
   /**
@@ -521,7 +559,7 @@ class FormsurfLLMStream extends llm.LLMStream {
         return {
           toolCallId: toolCall.toolCallId,
           toolName: toolCall.name,
-          result: `Error: ${rpcError instanceof Error ? rpcError.name : "Unknown error"}`,
+          result: formatToolErrorResult(rpcError),
           success: false,
         };
       }

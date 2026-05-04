@@ -30,6 +30,10 @@ services:
       - "7881:7881"   # WebRTC over TCP
       - "7882:7882/udp"  # WebRTC over UDP (simplified for local dev)
     environment:
+      # LOCAL DEV ONLY — these credentials are intended for `localhost` development
+      # against the `--dev` LiveKit server. Do NOT use them on any host that is
+      # reachable beyond the developer's machine. Production / staging keys belong
+      # in the deployment platform's secret store (e.g. Upsun env vars).
       - "LIVEKIT_KEYS=devkey: secret"
     restart: unless-stopped
 
