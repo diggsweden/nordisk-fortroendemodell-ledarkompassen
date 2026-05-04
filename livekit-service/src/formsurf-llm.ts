@@ -361,7 +361,7 @@ class FormsurfLLMStream extends llm.LLMStream {
         { module: LOG_MODULE, status: response.status, body: errorText },
         "formsurf chat api error body",
       );
-      throw new Error(`API error: ${response.status} - ${errorText}`);
+      throw new Error(`formsurf chat api error: HTTP ${response.status}`);
     }
 
     if (!response.body) {
@@ -513,8 +513,7 @@ class FormsurfLLMStream extends llm.LLMStream {
             module: LOG_MODULE,
             tool: toolCall.name,
             toolCallId: toolCall.toolCallId,
-            error:
-              rpcError instanceof Error ? rpcError.message : String(rpcError),
+            error: rpcError,
           },
           "client tool execution failed",
         );
