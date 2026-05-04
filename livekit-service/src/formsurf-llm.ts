@@ -521,7 +521,7 @@ class FormsurfLLMStream extends llm.LLMStream {
         return {
           toolCallId: toolCall.toolCallId,
           toolName: toolCall.name,
-          result: `Error: ${rpcError instanceof Error ? rpcError.message : "Unknown error"}`,
+          result: `Error: ${rpcError instanceof Error ? rpcError.name : "Unknown error"}`,
           success: false,
         };
       }
