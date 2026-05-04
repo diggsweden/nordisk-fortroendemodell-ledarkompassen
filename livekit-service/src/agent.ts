@@ -39,6 +39,7 @@ const FORMSURF_API_URL = process.env.FORMSURF_API_URL;
  * These allow runtime configuration without code changes.
  */
 const STT_MODEL = process.env.STT_MODEL ?? "whisper-1";
+const STT_BASE_URL = process.env.STT_BASE_URL;
 const TTS_MODEL = process.env.TTS_MODEL ?? "eleven_flash_v2_5";
 const TTS_VOICE_ID = process.env.TTS_VOICE_ID ?? "JBFqnCBsd6RMkjVDRZzb";
 
@@ -124,6 +125,7 @@ export default defineAgent({
       stt: new openai.STT({
         model: STT_MODEL,
         language,
+        ...(STT_BASE_URL ? { baseURL: STT_BASE_URL } : {}),
       }),
 
       // LLM - proxied to formsurf /api/chat for consistent behavior

@@ -318,7 +318,40 @@ LIVEKIT_API_KEY=devkey
 LIVEKIT_API_SECRET=secret
 OPENAI_API_KEY=sk-...
 ELEVEN_API_KEY=sk_...
+
+# Optional — see "EU-Hosted STT Provider" below
+# STT_BASE_URL=https://models.think.evroc.com/v1
+# STT_MODEL=whisper-1
 ```
+
+### EU-Hosted STT Provider
+
+The OpenAI STT plugin is wire-compatible with any Whisper-style endpoint that
+implements `POST /v1/audio/transcriptions`. To route speech recognition through
+an EU-hosted provider (default for production data-residency reasons), set:
+
+```bash
+# livekit-service/.env.local
+STT_BASE_URL=https://models.think.evroc.com/v1
+STT_MODEL=whisper-1                # adjust to whatever model the endpoint serves
+OPENAI_API_KEY=<token-the-endpoint-expects>
+```
+
+Behaviour:
+
+- When `STT_BASE_URL` is set, the agent passes it to `new openai.STT({ baseURL })`
+  and all transcription requests go to that host instead of `api.openai.com`.
+  TTS (ElevenLabs) and the LLM proxy are unaffected.
+- `OPENAI_API_KEY` is still required by the SDK — it sends a `Bearer` header on
+  every request. Set it to whatever token the endpoint expects (or any non-empty
+  string for an open endpoint).
+- `STT_MODEL` defaults to `whisper-1`. If the EU endpoint exposes a different
+  model name (e.g. `whisper-large-v3`), set `STT_MODEL` to match — otherwise the
+  endpoint will return a 4xx.
+
+Wiring is in `livekit-service/src/agent.ts` (`new openai.STT({ ..., baseURL })`).
+There is no further configuration on the formsurf side; STT is fully owned by
+the voice agent.
 
 ### Running Locally
 
