@@ -3,6 +3,23 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "description": "FormSurf — AI-assisted forms framework (Next.js application)",
+  "license": "MIT",
+  "author": "Digitalist Open Tech AB and contributors",
+  "repository": {
+    "type": "git",
+    "url": "",
+    "directory": "formsurf"
+  },
+  "keywords": [
+    "formsurf",
+    "forms",
+    "ai",
+    "nextjs",
+    "rag",
+    "effect-ts",
+    "voice"
+  ],
   "scripts": {
     "dev": "next dev",
     "ai-devtools": "devtools",

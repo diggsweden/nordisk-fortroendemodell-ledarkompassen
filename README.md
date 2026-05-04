@@ -1,4 +1,4 @@
-# AI-Core
+# FormSurf
 
 An AI-assisted forms framework with real-time guidance, voice interactions, and structured analysis via LLM.
 

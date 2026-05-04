@@ -1,4 +1,4 @@
-# Local development services for AI-Core
+# Local development services for FormSurf
 #
 # Usage:
 #   docker compose up chroma      # Start ChromaDB server
