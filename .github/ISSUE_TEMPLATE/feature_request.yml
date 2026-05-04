@@ -9,6 +9,7 @@ body:
       value: |
         > [!WARNING]
         > **DRAFT — pending review.** This issue template is a starting scaffold and is pending CAIO review and reconciliation with internal policy. Fields and wording are likely to change.
+
         Thanks for proposing an improvement. Please describe the problem and proposed change so we can evaluate fit and priority.
   - type: textarea
     id: problem

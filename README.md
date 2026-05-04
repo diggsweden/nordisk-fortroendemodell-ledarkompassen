@@ -23,7 +23,7 @@ An AI-assisted forms framework with real-time guidance, voice interactions, and 
 
 ## Getting Started
 
-Prerequisites: Node.js 20+, pnpm 10+, Docker.
+Prerequisites: Node.js 24+, pnpm 10+, Docker.
 
 ```bash
 # 1. Install workspace dependencies

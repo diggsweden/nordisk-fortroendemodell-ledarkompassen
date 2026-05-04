@@ -59,15 +59,16 @@ pnpm -C formsurf test
 pnpm -C livekit-service test
 ```
 
-Husky runs a subset of these as a pre-commit hook; running them yourself
-first keeps the loop tight.
+The Husky pre-commit hook runs `lint-staged`, which lints changed files
+only — typecheck and tests are NOT part of the hook, so run them yourself
+before pushing.
 
 ## License compatibility
 
 FormSurf ships under the MIT License (see [`LICENSE`](./LICENSE)). New
-runtime dependencies must be available under a permissive license:
-**MIT**, **Apache-2.0**, **BSD**, or **ISC**. Before adding a dependency,
-run:
+runtime dependencies must be available under a license on the allow-list
+in [`docs/LICENSE-EXCEPTIONS.md`](./docs/LICENSE-EXCEPTIONS.md). Before
+adding a dependency, run:
 
 ```bash
 pnpm licenses list

@@ -13,8 +13,7 @@ once a stable release is cut.
 
 ### Added
 
-- Root, `formsurf/`, and `livekit-service/` `LICENSE` files (MIT,
-  Digitalist Open Tech AB).
+- Root and `formsurf/` `LICENSE` files (MIT, Digitalist Open Tech AB).
 - Root `NOTICE` attributing Apache-2.0 portions of
   `livekit-service/src/tts-transforms.ts` and acknowledging LiveKit
   runtime SDK dependencies.
