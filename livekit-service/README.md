@@ -138,14 +138,14 @@ Once you've started your own project based on this repo, you should:
 
 ## Deploying to Production (Upsun)
 
-This project deploys to Upsun as a worker alongside the main formsurf application. The LiveKit media server runs separately on a GCE VM (`livekit.stacken.ai`).
+This project deploys to Upsun as a worker alongside the main formsurf application. The LiveKit media server runs separately (e.g. on a VM at `livekit.example.com`).
 
 ### Architecture
 
 ```
 ┌─────────────┐      WebRTC       ┌──────────────────────┐
 │   Browser   │◄────────────────►│  LiveKit Server (VM) │
-└─────────────┘                   │  livekit.stacken.ai  │
+└─────────────┘                   │ livekit.example.com  │
                                   └──────────┬───────────┘
                                              │ WebSocket (TCP)
                                              ▼
@@ -167,7 +167,7 @@ Set environment variables via Upsun CLI:
 
 ```bash
 # LiveKit connection
-upsun variable:create --name LIVEKIT_URL --value "wss://livekit.stacken.ai"
+upsun variable:create --name LIVEKIT_URL --value "wss://your-livekit-host.example.com"
 upsun variable:create --name LIVEKIT_API_KEY --value "your-api-key"
 upsun variable:create --name LIVEKIT_API_SECRET --value "your-secret" --sensitive true
 
