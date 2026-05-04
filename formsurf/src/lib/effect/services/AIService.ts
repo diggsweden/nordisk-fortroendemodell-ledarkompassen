@@ -99,11 +99,16 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
       return (options) =>
         Runtime.runPromise(rt)(
           Effect.all(
-            options.map(({ url, isUrlSupportedByModel }) =>
-              isUrlSupportedByModel && !FORCE_DOWNLOAD_FILES
-                ? Effect.succeed(null)
-                : fileStorage.readByUrl(url, conversationId),
-            ),
+            options.map(({ url, isUrlSupportedByModel }) => {
+              // Internal upload URLs (e.g. http://localhost/uploads/…) are
+              // unreachable from the model provider — Mistral rejects non-https
+              // URLs outright. Always inline these so the model gets the bytes.
+              const mustInline =
+                FORCE_DOWNLOAD_FILES || fileStorage.isInternalUploadUrl(url);
+              return !isUrlSupportedByModel || mustInline
+                ? fileStorage.readByUrl(url, conversationId)
+                : Effect.succeed(null);
+            }),
             { concurrency: "unbounded" },
           ).pipe(
             Effect.withSpan("ai.downloadFiles", {

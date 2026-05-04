@@ -350,6 +350,11 @@ const ChatInputWithUpload = ({
       return;
     }
     onSubmit(message, uploadedUrls.current);
+    // Hand ownership of submitted files to the conversation: PromptInput's
+    // post-submit clear() empties attachments.files, which would otherwise
+    // trip the cleanup effect into deleting files the AI hasn't read yet.
+    uploadedUrls.current.clear();
+    processedIds.current.clear();
   };
 
   return (
