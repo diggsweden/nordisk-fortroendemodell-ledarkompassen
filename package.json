@@ -7,10 +7,17 @@
   "license": "MIT",
   "author": "Digitalist Open Tech AB and contributors",
   "repository": {
-    "type": "git",
-    "url": ""
+    "type": "git"
   },
-  "keywords": ["formsurf", "forms", "ai", "nextjs", "livekit", "rag", "effect-ts"],
+  "keywords": [
+    "formsurf",
+    "forms",
+    "ai",
+    "nextjs",
+    "livekit",
+    "rag",
+    "effect-ts"
+  ],
   "scripts": {
     "prepare": "husky",
     "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C formsurf ai-devtools\" \"pnpm -C livekit-service dev\"",
