@@ -1,74 +1,143 @@
 # FormSurf
 
-An AI-assisted forms framework with real-time guidance, voice interactions, and structured analysis via LLM.
+FormSurf is an AI-assisted forms framework. It pairs structured form
+definitions (Zod + React Hook Form) with a streaming chat assistant, an
+optional voice agent, and a RAG-backed knowledge layer so users can fill
+out complex forms by typing, talking, or asking the form to explain
+itself. Forms can also produce a structured analysis report — the
+included AI Risk Assessment form, for example, runs a multi-phase
+generation pipeline that returns a citable, source-referenced report.
 
-## Repository Layout
+## Status
 
-```
+Early, in-progress open-source pass. The framework has been driving an
+internal Digitalist product for a while; this repository is a public
+extraction. Expect rough edges, especially around extension points,
+deployment outside Upsun, and English-first defaults.
+
+The governance documents (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+`SECURITY.md`, `CHANGELOG.md`) are marked **DRAFT — pending CAIO review**.
+They are the current best-effort policy but should not be cited as
+binding until the review banner is removed.
+
+## Repository layout
+
+```text
 .
-├── CLAUDE.md              # Project conventions (single source of truth)
-├── .claude/               # Claude Code configuration (commands, skills)
-├── formsurf/              # Next.js app — the forms framework
-├── livekit-service/       # LiveKit voice agent
-├── docker-compose.yml     # Local services (Chroma, Valkey, LiveKit, Tika, Jaeger, uploads)
-├── docker-compose.test.yml# Services for the integration / smoke test suite
-├── .upsun/                # Upsun deployment configuration
-├── tests/                 # Cross-service smoke tests
-└── docs/                  # Architecture and policy docs
-    ├── PRD.md
-    ├── VOICE-INTEGRATION.md
-    ├── ACCESSIBILITY.md
-    └── LICENSE-EXCEPTIONS.md
+├── formsurf/             # Next.js 16 application — chat, forms, RAG
+│   ├── src/              # App Router, components, Effect services
+│   ├── docs/             # App-level architecture notes
+│   └── scripts/          # Knowledge ingestion CLI
+├── livekit-service/      # LiveKit Agents worker — voice mode (Node.js)
+│   └── src/              # Agent entry, FormsurfLLM proxy, TTS transforms
+├── docs/                 # Cross-cutting docs (PRD, architecture, deploy)
+│   ├── ARCHITECTURE.md
+│   ├── PRD.md
+│   ├── VOICE-INTEGRATION.md
+│   ├── ACCESSIBILITY.md
+│   ├── LICENSE-EXCEPTIONS.md
+│   └── deploy/
+│       └── upsun.md
+├── chroma/               # ChromaDB Upsun app definition (source root)
+├── tests/                # Cross-service smoke tests
+├── .github/              # Issue/PR templates, CODEOWNERS, workflows
+├── .upsun/               # Upsun deployment configuration
+├── docker-compose.yml    # Local backing services (Chroma, Valkey, …)
+├── docker-compose.test.yml
+├── CLAUDE.md             # Internal agent-assistant primer
+├── CONTRIBUTING.md       # Contributor guide (DRAFT)
+├── SECURITY.md           # Security policy (DRAFT)
+├── CODE_OF_CONDUCT.md    # Contributor Covenant 2.1 (DRAFT)
+├── CHANGELOG.md          # Keep a Changelog (DRAFT)
+├── LICENSE               # MIT
+└── NOTICE                # Third-party attributions
 ```
 
-## Getting Started
+## Quickstart
 
-Prerequisites: Node.js 24+, pnpm 10+, Docker.
+Prerequisites: **Node.js 24+**, **pnpm 10+**, **Docker** (for the local
+ChromaDB / Valkey / LiveKit stack).
 
 ```bash
+git clone <repo-url> formsurf
+cd formsurf
+
 # 1. Install workspace dependencies
 pnpm install:all
 
-# 2. Configure env files for each service
+# 2. Configure env files for each workspace
 cp formsurf/.env.example formsurf/.env.local
-# edit formsurf/.env.local — set AI_PROVIDER and the matching API key
-# (see livekit-service/.env.example for the voice agent if you need voice)
+cp livekit-service/.env.example livekit-service/.env.local
+# Edit formsurf/.env.local — set AI_PROVIDER and the matching API key.
+# Voice mode also needs OPENAI_API_KEY + ELEVEN_API_KEY in
+# livekit-service/.env.local.
 
-# 3. Start local backing services (Chroma, Valkey, LiveKit, Tika, …)
+# 3. Start local backing services
 docker compose up -d
 
-# 4. Ingest the form knowledge base into Chroma
-#    (required — analysis fails with ANALYSIS_ERROR if collections are missing)
+# 4. Ingest the knowledge base into ChromaDB
+#    Required — analysis fails with ANALYSIS_ERROR if collections are missing.
 pnpm -C formsurf ingest
 
-# 5. Run everything
+# 5. Run the dev stack (Next.js + AI SDK devtools + voice agent)
 pnpm dev
 ```
 
-`pnpm dev` runs the `formsurf` Next.js dev server, the AI SDK devtools, and the `livekit-service` voice agent concurrently. To run a single service, use `pnpm dev:formsurf` or `pnpm dev:livekit`. See [`formsurf/README.md`](formsurf/README.md) for standalone setup of just the app.
+Open <http://localhost:3000>. To run a single service, use
+`pnpm dev:formsurf` or `pnpm dev:livekit`. For the full setup walk-through
+(env vars, troubleshooting, model selection), see
+[`CONTRIBUTING.md`](./CONTRIBUTING.md) and the per-workspace READMEs.
 
-## Common Scripts
+## Common scripts
 
-```bash
-pnpm install:all       # Install deps across formsurf + livekit-service
-pnpm dev               # Run formsurf, devtools, and livekit-service together
-pnpm dev:formsurf      # Just the Next.js app
-pnpm dev:livekit       # Just the voice agent
-pnpm lint              # Lint both workspaces
-pnpm typecheck         # Type-check both workspaces
-pnpm test:smoke        # Bring up test stack, run smoke tests, tear down
-```
+| Script                  | Purpose                                              |
+| ----------------------- | ---------------------------------------------------- |
+| `pnpm install:all`      | Install deps in `formsurf/` + `livekit-service/`     |
+| `pnpm dev`              | Run formsurf, AI SDK devtools, and the voice agent   |
+| `pnpm dev:formsurf`     | Just the Next.js app                                 |
+| `pnpm dev:livekit`      | Just the voice agent                                 |
+| `pnpm lint`             | Lint both workspaces (Biome)                         |
+| `pnpm typecheck`        | Type-check both workspaces                           |
+| `pnpm test:smoke`       | Bring up the test stack, run smoke tests, tear down  |
 
-Per-workspace scripts (build, unit/integration/e2e tests, knowledge ingestion, etc.) live in [`formsurf/README.md`](formsurf/README.md).
+Per-workspace scripts (build, unit/integration/e2e tests, ingest, …)
+live in [`formsurf/README.md`](./formsurf/README.md) and
+[`livekit-service/README.md`](./livekit-service/README.md).
+
+## Stack snapshot
+
+- **Next.js 16** with the App Router, React 19, TypeScript, Tailwind, shadcn/ui
+- **Effect-TS** for typed errors, dependency injection, and service composition on the server
+- **Vercel AI SDK v6** for streaming chat, tool calls, and structured output
+- **Mistral** as the default LLM, embedding, and rerank provider (OpenAI also supported)
+- **ChromaDB** for the RAG vector store
+- **LiveKit Agents** (worker in `livekit-service/`) for voice mode
+- **Valkey** (Redis-compatible) for analysis storage and rate limiting
+- **Apache Tika** for document text extraction during ingestion
+- **next-intl** for i18n (sv, en, da, no, is, fi)
 
 ## Documentation
 
-- [CLAUDE.md](CLAUDE.md) — project conventions, stack, architecture primer
-- [docs/PRD.md](docs/PRD.md) — product vision and requirements
-- [docs/VOICE-INTEGRATION.md](docs/VOICE-INTEGRATION.md) — LiveKit voice architecture
-- [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) — WCAG targets and testing
-- [docs/LICENSE-EXCEPTIONS.md](docs/LICENSE-EXCEPTIONS.md) — dependency license policy
+Architecture and deployment:
+
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system-level architecture, service boundaries, data flows
+- [`formsurf/docs/architecture.md`](./formsurf/docs/architecture.md) — Next.js app internals (App Router, Effect services, forms)
+- [`docs/deploy/upsun.md`](./docs/deploy/upsun.md) — deploying to Upsun
+- [`docs/VOICE-INTEGRATION.md`](./docs/VOICE-INTEGRATION.md) — LiveKit voice architecture
+
+Product, policy, contributors:
+
+- [`docs/PRD.md`](./docs/PRD.md) — product requirements
+- [`docs/ACCESSIBILITY.md`](./docs/ACCESSIBILITY.md) — WCAG targets, screen-reader walkthroughs, testing
+- [`docs/LICENSE-EXCEPTIONS.md`](./docs/LICENSE-EXCEPTIONS.md) — dependency license policy
+- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — contributor guide (DRAFT)
+- [`SECURITY.md`](./SECURITY.md) — security policy (DRAFT)
+- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — community standards (DRAFT)
+- [`CHANGELOG.md`](./CHANGELOG.md) — release notes (DRAFT)
 
 ## License
 
-MIT
+FormSurf is released under the [MIT License](./LICENSE). Third-party
+attributions, including the Apache-2.0 portions in
+`livekit-service/src/tts-transforms.ts`, are recorded in
+[`NOTICE`](./NOTICE).

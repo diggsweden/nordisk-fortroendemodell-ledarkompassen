@@ -22,12 +22,33 @@ once a stable release is cut.
 - DRAFT GitHub templates under `.github/`: `ISSUE_TEMPLATE/bug_report.yml`,
   `ISSUE_TEMPLATE/feature_request.yml`, `ISSUE_TEMPLATE/config.yml`,
   `PULL_REQUEST_TEMPLATE.md`, and `CODEOWNERS`.
+- `docs/ARCHITECTURE.md` — system-wide architecture, service
+  boundaries, data flows, RAG ingestion/retrieval, security
+  boundaries, observability.
+- `formsurf/docs/architecture.md` — Next.js application architecture
+  (App Router, Effect services, forms domain, chat/RAG flow,
+  component conventions).
+- `docs/deploy/upsun.md` — dedicated Upsun deployment guide
+  (consolidates the recipe previously embedded in the
+  `livekit-service` README).
 
 ### Changed
 
-- Rebranded the monorepo from `ai-core` to `formsurf` across
-  `package.json` (root + both workspaces), `README.md`, `CLAUDE.md`,
-  `.upsun/config.yaml`, and `docker-compose.yml`.
+- Rewrote `README.md`, `formsurf/README.md`, and
+  `livekit-service/README.md` for external contributors: structured
+  intros, status callouts, repository layout, quickstart, scripts
+  tables, and cross-links to architecture / deployment docs. Removed
+  Upsun-specific content from `livekit-service/README.md` in favour of
+  `docs/deploy/upsun.md`. Added a third-party attributions section to
+  `livekit-service/README.md` linking to the root `NOTICE`.
+- Expanded `docs/ACCESSIBILITY.md` with screen-reader walkthroughs
+  (VoiceOver, NVDA, JAWS), a keyboard navigation map, voice-mode
+  accessibility rules, automated/manual testing notes, and an honest
+  list of known gaps.
+- Rebranded the monorepo to `formsurf` (from its prior internal
+  working name) across `package.json` (root + both workspaces),
+  `README.md`, `CLAUDE.md`, `.upsun/config.yaml`, and
+  `docker-compose.yml`.
 - Replaced LiveKit Inc. copyright in `livekit-service/LICENSE` with the
   project's own MIT license header.
 - Aligned `package.json` keyword formatting across the root and
@@ -43,3 +64,4 @@ once a stable release is cut.
 
 - Developer-local path leak in
   `superpowers/comprehensive-live-test-suite` plan.
+- Typo in `docs/PRD.md` ("cant" → "can't").
