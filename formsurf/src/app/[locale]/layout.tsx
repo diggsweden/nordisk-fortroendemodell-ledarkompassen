@@ -98,6 +98,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   // Load messages - cached forever, never revalidates
   const messages = await getCachedMessages(locale);
+  const tCommon = await getTranslations("common");
 
   return (
     <html lang={locale}>
@@ -108,7 +109,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <NextIntlClientProvider messages={messages}>
           <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-4 py-5 md:px-10">
             <Link
-              aria-label="Dataportal logga länk till startsida"
+              aria-label={tCommon("logoAriaLabel")}
               className="forced-colors-visible"
               href="https://www.dataportal.se/"
             >

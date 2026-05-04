@@ -14,6 +14,7 @@
     "loading": "Indlæser…",
     "yes": "Ja",
     "no": "Nej",
+    "logoAriaLabel": "Dataportal-logo, link til forsiden",
     "errors": {
       "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
       "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Tjek venligst dine oplysninger.",
@@ -51,8 +52,16 @@
     "title": "AI-assistent",
     "closeLabel": "Luk chat",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
+    "fabAriaLabel": "Åbn chat-assistenten",
     "chainOfThought": {
       "title": "Tankekæde"
+    },
+    "context": {
+      "usageAriaLabel": "Modellens kontekstforbrug"
+    },
+    "inlineCitation": {
+      "previous": "Forrige",
+      "next": "Næste"
     },
     "voiceMode": {
       "title": "Skift til stemmetilstand",
@@ -152,6 +161,9 @@
       "dateMin": "Dato skal være efter {min}",
       "dateMax": "Dato skal være før {max}",
       "acceptTerms": "Du skal acceptere vilkårene og betingelserne"
+    },
+    "notFound": {
+      "title": "Formularen blev ikke fundet"
     }
   },
   "localeSwitcher": {
@@ -168,6 +180,7 @@
     "diggName": "Svenske Digg, Myndigheden for digital forvaltning",
     "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
     "dvvName": "Finske DVV, Myndigheden for digitalisering og befolkningsdata",
+    "conjunctionAnd": "og",
     "fundedBy": "* Betaversionen blev udviklet som en del af et projekt finansieret af Nordisk Ministerråd.",
     "about": "Privatlivspolitik og cookies",
     "cards": {
@@ -277,6 +290,10 @@
   "voiceMode": {
     "endCall": "AFSLUT OPKALD",
     "end": "AFSLUT",
+    "toggleMicrophone": "Skift mikrofon",
+    "toggleCamera": "Skift kamera",
+    "toggleScreenShare": "Skift skærmdeling",
+    "toggleTranscript": "Skift transskription",
     "status": {
       "connecting": "Forbinder…",
       "disconnected": "Afbrudt",

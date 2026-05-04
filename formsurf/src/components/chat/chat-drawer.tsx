@@ -10,6 +10,7 @@
  */
 
 import { MessageSquareIcon, XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import ChatWidget from "./chat-widget";
@@ -39,6 +40,7 @@ export function ChatDrawer({
   description = "AI assistant to help you fill out the form",
   closeLabel = "Close chat",
 }: ChatDrawerProps) {
+  const t = useTranslations("chat");
   const [isOpen, setIsOpen] = useState(true);
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -75,9 +77,10 @@ export function ChatDrawer({
         ref={fabRef}
         onClick={() => setIsOpen(true)}
         data-open={isOpen}
+        data-testid="chat-fab"
         size="icon"
         className="fixed bottom-6 right-6 z-40 size-14 rounded-full shadow-lg transition-opacity duration-200 motion-reduce:transition-none data-[open=true]:opacity-0 data-[open=true]:pointer-events-none"
-        aria-label="Open chat assistant"
+        aria-label={t("fabAriaLabel")}
         aria-expanded={isOpen}
         aria-controls="chat-drawer"
         tabIndex={isOpen ? -1 : 0}

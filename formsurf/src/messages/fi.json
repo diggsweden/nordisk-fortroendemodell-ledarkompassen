@@ -14,6 +14,7 @@
     "loading": "Ladataan…",
     "yes": "Kyllä",
     "no": "Ei",
+    "logoAriaLabel": "Dataportal-logo, linkki etusivulle",
     "errors": {
       "ANALYSIS_ERROR": "Jokin meni pieleen analyysia luotaessa. Yritä uudelleen.",
       "VALIDATION_ERROR": "Lähetyksesi vahvistuksessa ilmeni ongelma. Tarkista tietosi.",
@@ -51,8 +52,16 @@
     "title": "Tekoälyavustaja",
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua täyttämään lomakkeen",
+    "fabAriaLabel": "Avaa keskusteluavustaja",
     "chainOfThought": {
       "title": "Ajatusketju"
+    },
+    "context": {
+      "usageAriaLabel": "Mallin kontekstin käyttö"
+    },
+    "inlineCitation": {
+      "previous": "Edellinen",
+      "next": "Seuraava"
     },
     "voiceMode": {
       "title": "Vaihda äänitilaan",
@@ -152,6 +161,9 @@
       "dateMin": "Päivämäärän täytyy olla {min} jälkeen",
       "dateMax": "Päivämäärän täytyy olla ennen {max}",
       "acceptTerms": "Sinun täytyy hyväksyä käyttöehdot"
+    },
+    "notFound": {
+      "title": "Lomaketta ei löytynyt"
     }
   },
   "localeSwitcher": {
@@ -168,6 +180,7 @@
     "diggName": "Ruotsin Digg, Digitaalisen hallinnon virasto",
     "digdirName": "Norjan Digdir, Digitalisointivirasto",
     "dvvName": "Suomen DVV, Digi- ja väestötietovirasto",
+    "conjunctionAnd": "ja",
     "fundedBy": "* Beta-versio kehitettiin osana Pohjoismaiden ministerineuvoston rahoittamaa hanketta.",
     "about": "Tietosuojakäytäntö ja evästeet",
     "cards": {
@@ -277,6 +290,10 @@
   "voiceMode": {
     "endCall": "LOPETA PUHELU",
     "end": "LOPETA",
+    "toggleMicrophone": "Vaihda mikrofoni",
+    "toggleCamera": "Vaihda kamera",
+    "toggleScreenShare": "Vaihda näytön jakaminen",
+    "toggleTranscript": "Vaihda litterointi",
     "status": {
       "connecting": "Yhdistetään…",
       "disconnected": "Yhteys katkaistu",

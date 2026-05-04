@@ -322,7 +322,7 @@ export function AgentControlBar({
             <AgentTrackControl
               variant={variant === "outline" ? "outline" : "default"}
               kind="audioinput"
-              aria-label="Toggle microphone"
+              aria-label={t("toggleMicrophone")}
               source={Track.Source.Microphone}
               pressed={microphoneToggle.enabled}
               disabled={microphoneToggle.pending}
@@ -344,7 +344,7 @@ export function AgentControlBar({
             <AgentTrackControl
               variant={variant === "outline" ? "outline" : "default"}
               kind="videoinput"
-              aria-label="Toggle camera"
+              aria-label={t("toggleCamera")}
               source={Track.Source.Camera}
               pressed={cameraToggle.enabled}
               pending={cameraToggle.pending}
@@ -365,7 +365,7 @@ export function AgentControlBar({
           {visibleControls.screenShare && (
             <AgentTrackToggle
               variant={variant === "outline" ? "outline" : "default"}
-              aria-label="Toggle screen share"
+              aria-label={t("toggleScreenShare")}
               source={Track.Source.ScreenShare}
               pressed={screenShareToggle.enabled}
               disabled={screenShareToggle.pending}
@@ -381,7 +381,7 @@ export function AgentControlBar({
             <Toggle
               variant={variant === "outline" ? "outline" : "default"}
               pressed={isChatOpen || isChatOpenUncontrolled}
-              aria-label="Toggle transcript"
+              aria-label={t("toggleTranscript")}
               onPressedChange={(state) => {
                 if (!onIsChatOpenChange) setIsChatOpenUncontrolled(state);
                 else onIsChatOpenChange(state);

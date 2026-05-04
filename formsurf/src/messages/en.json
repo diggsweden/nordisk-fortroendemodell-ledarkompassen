@@ -14,6 +14,7 @@
     "loading": "Loading…",
     "yes": "Yes",
     "no": "No",
+    "logoAriaLabel": "Dataportal logo, link to home page",
     "errors": {
       "ANALYSIS_ERROR": "Something went wrong while generating the analysis. Please try again.",
       "VALIDATION_ERROR": "There was an issue validating your submission. Please check your inputs.",
@@ -51,8 +52,16 @@
     "title": "AI Assistant",
     "closeLabel": "Close chat",
     "description": "AI assistant to help you fill out the form",
+    "fabAriaLabel": "Open chat assistant",
     "chainOfThought": {
       "title": "Chain of Thought"
+    },
+    "context": {
+      "usageAriaLabel": "Model context usage"
+    },
+    "inlineCitation": {
+      "previous": "Previous",
+      "next": "Next"
     },
     "voiceMode": {
       "title": "Switch to voice mode",
@@ -128,6 +137,9 @@
         "Compiling the analysis report…"
       ]
     },
+    "notFound": {
+      "title": "Form not found"
+    },
     "validation": {
       "required": "This field is required",
       "invalid": "Invalid value",
@@ -168,6 +180,7 @@
     "diggName": "Swedish Digg, the Agency for Digital Government",
     "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
     "dvvName": "Finnish DVV, the Digital and Population Data Services Agency",
+    "conjunctionAnd": "and",
     "fundedBy": "* The beta version was developed as part of a project funded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
     "cards": {
@@ -277,6 +290,10 @@
   "voiceMode": {
     "endCall": "END CALL",
     "end": "END",
+    "toggleMicrophone": "Toggle microphone",
+    "toggleCamera": "Toggle camera",
+    "toggleScreenShare": "Toggle screen share",
+    "toggleTranscript": "Toggle transcript",
     "status": {
       "connecting": "Connecting…",
       "disconnected": "Disconnected",

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   type ComponentProps,
   createContext,
@@ -190,6 +191,7 @@ export const InlineCitationCarouselPrev = ({
   className,
   ...props
 }: InlineCitationCarouselPrevProps) => {
+  const t = useTranslations("chat.inlineCitation");
   const api = useCarouselApi();
 
   const handleClick = useCallback(() => {
@@ -200,7 +202,7 @@ export const InlineCitationCarouselPrev = ({
 
   return (
     <button
-      aria-label="Previous"
+      aria-label={t("previous")}
       className={cn("shrink-0", className)}
       onClick={handleClick}
       type="button"
@@ -217,6 +219,7 @@ export const InlineCitationCarouselNext = ({
   className,
   ...props
 }: InlineCitationCarouselNextProps) => {
+  const t = useTranslations("chat.inlineCitation");
   const api = useCarouselApi();
 
   const handleClick = useCallback(() => {
@@ -227,7 +230,7 @@ export const InlineCitationCarouselNext = ({
 
   return (
     <button
-      aria-label="Next"
+      aria-label={t("next")}
       className={cn("shrink-0", className)}
       onClick={handleClick}
       type="button"

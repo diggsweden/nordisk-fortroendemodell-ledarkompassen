@@ -14,6 +14,7 @@
     "loading": "Hleður…",
     "yes": "Já",
     "no": "Nei",
+    "logoAriaLabel": "Dataportal-merki, tengill á forsíðu",
     "errors": {
       "ANALYSIS_ERROR": "Eitthvað fór úrskeiðis við gerð greiningarinnar. Vinsamlegast reyndu aftur.",
       "VALIDATION_ERROR": "Vandamál kom upp við staðfestingu á innsendingu þinni. Vinsamlegast athugaðu upplýsingarnar þínar.",
@@ -51,8 +52,16 @@
     "title": "Gervigreindaraðstoð",
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",
+    "fabAriaLabel": "Opna spjallaðstoðina",
     "chainOfThought": {
       "title": "Hugsanaferli"
+    },
+    "context": {
+      "usageAriaLabel": "Samhengisnotkun líkans"
+    },
+    "inlineCitation": {
+      "previous": "Fyrri",
+      "next": "Næsta"
     },
     "voiceMode": {
       "title": "Skipta yfir í raddstillingu",
@@ -152,6 +161,9 @@
       "dateMin": "Dagsetning verður að vera eftir {min}",
       "dateMax": "Dagsetning verður að vera fyrir {max}",
       "acceptTerms": "Þú verður að samþykkja skilmálana"
+    },
+    "notFound": {
+      "title": "Eyðublaðið fannst ekki"
     }
   },
   "localeSwitcher": {
@@ -168,6 +180,7 @@
     "diggName": "Sænska Digg, Stofnun fyrir stafræna stjórnsýslu",
     "digdirName": "Norska Digdir, Stafræningarstefnustofnunin",
     "dvvName": "Finnska DVV, Stofnun fyrir stafræna þjónustu og íbúaskrá",
+    "conjunctionAnd": "og",
     "fundedBy": "* Betaútgáfan var þróuð sem hluti af verkefni sem styrkt er af Norrænu ráðherranefndinni.",
     "about": "Persónuverndarstefna og vafrakökur",
     "cards": {
@@ -277,6 +290,10 @@
   "voiceMode": {
     "endCall": "LJÚKA SÍMTALI",
     "end": "LJÚKA",
+    "toggleMicrophone": "Skipta um hljóðnema",
+    "toggleCamera": "Skipta um myndavél",
+    "toggleScreenShare": "Skipta um skjámiðlun",
+    "toggleTranscript": "Skipta um umritun",
     "status": {
       "connecting": "Tengist…",
       "disconnected": "Aftengdur",
