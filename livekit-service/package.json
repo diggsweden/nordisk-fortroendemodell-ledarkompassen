@@ -1,8 +1,23 @@
 {
-  "name": "agent-starter-node",
+  "name": "formsurf-voice-agent",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "FormSurf voice agent — LiveKit Agents worker that proxies STT/TTS to the FormSurf chat API",
+  "license": "MIT",
+  "author": "Digitalist Open Tech AB and contributors",
+  "repository": {
+    "type": "git",
+    "directory": "livekit-service"
+  },
+  "keywords": [
+    "formsurf",
+    "livekit",
+    "voice",
+    "agent",
+    "stt",
+    "tts"
+  ],
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",

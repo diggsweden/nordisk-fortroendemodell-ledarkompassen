@@ -54,10 +54,11 @@ const parseRequestBody = (
   Effect.gen(function* () {
     const json: unknown = yield* Effect.tryPromise({
       try: () => request.json() as Promise<unknown>,
-      catch: () =>
+      catch: (error) =>
         new InvalidPayloadError({
-          payload: json,
+          payload: undefined,
           message: "Invalid request body",
+          cause: error,
         }),
     });
 

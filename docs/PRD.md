@@ -23,7 +23,7 @@ Complex forms are frustrating:
 - No contextual help when users are stuck
 - Accessibility is often an afterthought
 - Mobile form experiences are poor
-- I cant talk to the form
+- I can't talk to the form
 - Complex terminology and ambiguity in how questions are interpreted
 
 ### Solution

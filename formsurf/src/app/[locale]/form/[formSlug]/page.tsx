@@ -12,7 +12,7 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { ChatDrawer } from "@/components/chat/chat-drawer";
 import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
@@ -50,7 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const form = getFormBySlug(formSlug, locale);
 
   if (!form) {
-    return { title: "Form Not Found" };
+    setRequestLocale(locale);
+    const tNotFound = await getTranslations({
+      locale,
+      namespace: "forms.notFound",
+    });
+    return { title: tNotFound("title") };
   }
 
   setRequestLocale(locale);

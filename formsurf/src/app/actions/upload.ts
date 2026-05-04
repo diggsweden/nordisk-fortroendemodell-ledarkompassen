@@ -132,18 +132,6 @@ function uploadProgram(formData: FormData) {
       }
     }
 
-    // TODO: REMOVE — temporary rejection for testing 422 error UI
-    if (
-      detectedType?.mime ===
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    ) {
-      return {
-        success: false as const,
-        errorKey: "UPLOAD_EXTRACTION_FAILED",
-        status: 422 as const,
-      };
-    }
-
     // Validate detected MIME type
     if (!detectedType || !isAllowedMimeType(detectedType.mime)) {
       return yield* new ValidationError({

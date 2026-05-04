@@ -14,6 +14,7 @@
     "loading": "Laddar…",
     "yes": "Ja",
     "no": "Nej",
+    "logoAriaLabel": "Dataportal logga, länk till startsida",
     "errors": {
       "ANALYSIS_ERROR": "Något gick fel vid genereringen av analysen. Vänligen försök igen.",
       "VALIDATION_ERROR": "Det uppstod ett problem vid validering av din inskickning. Kontrollera dina uppgifter.",
@@ -51,8 +52,16 @@
     "title": "AI-assistent",
     "closeLabel": "Stäng chatt",
     "description": "AI-assistent för att hjälpa dig fylla ut formuläret",
+    "fabAriaLabel": "Öppna chattassistenten",
     "chainOfThought": {
       "title": "Tankekedja"
+    },
+    "context": {
+      "usageAriaLabel": "Modellens kontextanvändning"
+    },
+    "inlineCitation": {
+      "previous": "Föregående",
+      "next": "Nästa"
     },
     "voiceMode": {
       "title": "Byt till röstläge",
@@ -128,6 +137,9 @@
         "Sammanställer analysrapporten…"
       ]
     },
+    "notFound": {
+      "title": "Formuläret hittades inte"
+    },
     "validation": {
       "required": "Detta fält är obligatoriskt",
       "invalid": "Ogiltigt värde",
@@ -168,6 +180,7 @@
     "diggName": "Svenska Digg, Myndigheten för digital förvaltning",
     "digdirName": "Norska Digdir, Digitaliseringsdirektoratet",
     "dvvName": "Finska DVV, Myndigheten för digitalisering och befolkningsdata.",
+    "conjunctionAnd": "och",
     "fundedBy": "* Betaversionen är framtagen i ett projekt finansierat av Nordiska ministerrådet.",
     "about": "Integritetspolicy och cookies",
     "cards": {
@@ -277,6 +290,10 @@
   "voiceMode": {
     "endCall": "AVSLUTA SAMTAL",
     "end": "AVSLUTA",
+    "toggleMicrophone": "Växla mikrofon",
+    "toggleCamera": "Växla kamera",
+    "toggleScreenShare": "Växla skärmdelning",
+    "toggleTranscript": "Växla transkription",
     "status": {
       "connecting": "Ansluter…",
       "disconnected": "Frånkopplad",

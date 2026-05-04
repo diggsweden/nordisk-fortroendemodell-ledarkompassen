@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import { AnalysisReportPDF } from "@/forms/ai-risk-assessment/report-pdf";
 import type { AnalysisReport } from "@/forms/ai-risk-assessment/report-schema";
-import { locales } from "@/i18n/routing";
+import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 import { SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
@@ -116,6 +116,54 @@ function requestHandler(uuid: string, locale: string) {
 }
 
 // =============================================================================
+// Locale Resolution
+// =============================================================================
+
+/**
+ * Pick a supported locale from an `Accept-Language` header value.
+ *
+ * Returns the first matching locale (by base language) or `null` if none of
+ * the supported locales appear in the header. We deliberately ignore quality
+ * factors (`;q=...`) and rely on header order, which mirrors browser intent
+ * for typical clients.
+ */
+function pickLocaleFromAcceptLanguage(
+  header: string | null,
+): SupportedLocale | null {
+  if (!header) return null;
+  const supported = new Set<string>(locales);
+  for (const part of header.split(",")) {
+    const tag = part.split(";")[0]?.trim().toLowerCase();
+    if (!tag) continue;
+    const base = tag.split("-")[0];
+    if (base && supported.has(base)) {
+      return base as SupportedLocale;
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolve the PDF rendering locale from the request.
+ *
+ * Order of precedence:
+ *   1. `?locale=` query parameter (explicit user choice from the UI).
+ *   2. `Accept-Language` request header (browser preference).
+ *   3. The site default locale.
+ */
+function resolveLocale(request: NextRequest): string {
+  const queryLocale = request.nextUrl.searchParams.get("locale");
+  if (queryLocale) return queryLocale;
+
+  const fromHeader = pickLocaleFromAcceptLanguage(
+    request.headers.get("accept-language"),
+  );
+  if (fromHeader) return fromHeader;
+
+  return routing.defaultLocale;
+}
+
+// =============================================================================
 // Route Handler
 // =============================================================================
 
@@ -124,7 +172,7 @@ export async function GET(
   { params }: { params: Promise<{ uuid: string }> },
 ): Promise<Response> {
   const { uuid } = await params;
-  const locale = request.nextUrl.searchParams.get("locale") ?? "sv";
+  const locale = resolveLocale(request);
 
   const handler = requestHandler(uuid, locale);
 

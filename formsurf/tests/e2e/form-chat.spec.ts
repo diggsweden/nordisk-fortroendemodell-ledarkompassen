@@ -10,7 +10,8 @@ import { expect, test } from "@playwright/test";
  *   - Textarea: [data-slot="input-group-control"] (InputGroupTextarea inside PromptInput)
  *   - Submit button: button[type="submit"] inside the PromptInput footer
  *   - Messages: div[data-role="assistant"] containing div[data-slot="message"]
- *   - FAB to reopen: button[aria-label="Open chat assistant"]
+ *   - FAB to reopen: button[data-testid="chat-fab"] (locale-independent selector;
+ *     its aria-label is localized via the next-intl catalog)
  */
 test.describe("Chat interaction on AI risk assessment form", () => {
   test("can send a message and receive an AI response", async ({ page }) => {
@@ -62,7 +63,8 @@ test.describe("Chat interaction on AI risk assessment form", () => {
     await expect(drawer).toHaveAttribute("data-open", "false");
 
     // FAB should become visible and clickable
-    const fab = page.locator('button[aria-label="Open chat assistant"]');
+    // Use data-testid so the selector is stable across all supported locales.
+    const fab = page.locator('button[data-testid="chat-fab"]');
     await expect(fab).toBeVisible({ timeout: 5_000 });
 
     // Click FAB to reopen

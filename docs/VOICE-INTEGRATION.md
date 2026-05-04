@@ -319,8 +319,9 @@ LIVEKIT_API_SECRET=secret
 OPENAI_API_KEY=sk-...
 ELEVEN_API_KEY=sk_...
 
-# Optional — see "EU-Hosted STT Provider" below
-# STT_BASE_URL=https://models.think.evroc.com/v1
+# Optional — see "EU-Hosted STT Provider" below.
+# Replace the placeholder host with your own Whisper-compatible endpoint.
+# STT_BASE_URL=https://your-whisper-host.example.com/v1
 # STT_MODEL=whisper-1
 ```
 
@@ -332,7 +333,7 @@ an EU-hosted provider (default for production data-residency reasons), set:
 
 ```bash
 # livekit-service/.env.local
-STT_BASE_URL=https://models.think.evroc.com/v1
+STT_BASE_URL=https://your-whisper-host.example.com/v1   # replace with your endpoint
 STT_MODEL=whisper-1                # adjust to whatever model the endpoint serves
 OPENAI_API_KEY=<token-the-endpoint-expects>
 ```

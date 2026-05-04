@@ -1,0 +1,5 @@
+# DRAFT — pending CAIO review and internal policy reconciliation. Issues, omissions, and rewordings are expected.
+# Once the public GitHub org/repo URL is confirmed, restore a contact_links
+# entry routing security disclosures to SECURITY.md.
+
+blank_issues_enabled: false
