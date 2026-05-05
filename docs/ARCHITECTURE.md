@@ -173,9 +173,6 @@ upload server, and Jaeger for OTLP traces.
   only provider permitted for embeddings and rerank (Cohere, Jina,
   OpenAI embeddings are intentionally excluded).
 
-The full security policy is in [`../SECURITY.md`](../SECURITY.md)
-(currently DRAFT, pending CAIO review).
-
 ## Logging & observability
 
 - **Structured logs.** Effect's logger is configured in

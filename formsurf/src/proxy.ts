@@ -82,9 +82,8 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
   // without a full WAF or API authentication in front of these routes.
   // Legitimate non-browser clients (curl, uptime probes, integration
   // tests) must either set a browser-like User-Agent or be allow-listed
-  // upstream via the X-Api-Access-Token check performed earlier in the request
-  // lifecycle (see isTrustedRequest / proxy() below). See SECURITY.md (DRAFT)
-  // for the broader hardening roadmap.
+  // upstream via the X-Api-Access-Token check performed earlier in the
+  // request lifecycle (see isTrustedRequest / proxy() below).
   const ua = userAgent(request);
   if (!ua.browser.name) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

@@ -1,6 +1,6 @@
 # FormSurf — agent assistant guide
 
-> For human contributors: read CONTRIBUTING.md first. This file is internal agent-assistant guidance.
+> Internal agent-assistant guidance.
 
 > An application for building AI-assisted forms with real-time guidance, voice interactions, and intelligent dynamic analysis via structured output generation.
 

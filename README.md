@@ -15,11 +15,6 @@ internal Digitalist product for a while; this repository is a public
 extraction. Expect rough edges, especially around extension points,
 deployment outside Upsun, and English-first defaults.
 
-The governance documents (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
-`SECURITY.md`, `CHANGELOG.md`) are marked **DRAFT — pending CAIO review**.
-They are the current best-effort policy but should not be cited as
-binding until the review banner is removed.
-
 ## Repository layout
 
 ```text
@@ -45,10 +40,6 @@ binding until the review banner is removed.
 ├── docker-compose.yml    # Local backing services (Chroma, Valkey, …)
 ├── docker-compose.test.yml
 ├── CLAUDE.md             # Internal agent-assistant primer
-├── CONTRIBUTING.md       # Contributor guide (DRAFT)
-├── SECURITY.md           # Security policy (DRAFT)
-├── CODE_OF_CONDUCT.md    # Contributor Covenant 2.1 (DRAFT)
-├── CHANGELOG.md          # Keep a Changelog (DRAFT)
 ├── LICENSE               # MIT
 └── NOTICE                # Third-party attributions
 ```
@@ -85,8 +76,8 @@ pnpm dev
 
 Open <http://localhost:3000>. To run a single service, use
 `pnpm dev:formsurf` or `pnpm dev:livekit`. For the full setup walk-through
-(env vars, troubleshooting, model selection), see
-[`CONTRIBUTING.md`](./CONTRIBUTING.md) and the per-workspace READMEs.
+(env vars, troubleshooting, model selection), see the per-workspace
+READMEs.
 
 ## Common scripts
 
@@ -125,15 +116,11 @@ Architecture and deployment:
 - [`docs/deploy/upsun.md`](./docs/deploy/upsun.md) — deploying to Upsun
 - [`docs/VOICE-INTEGRATION.md`](./docs/VOICE-INTEGRATION.md) — LiveKit voice architecture
 
-Product, policy, contributors:
+Product and policy:
 
 - [`docs/PRD.md`](./docs/PRD.md) — product requirements
 - [`docs/ACCESSIBILITY.md`](./docs/ACCESSIBILITY.md) — WCAG targets, screen-reader walkthroughs, testing
 - [`docs/LICENSE-EXCEPTIONS.md`](./docs/LICENSE-EXCEPTIONS.md) — dependency license policy
-- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — contributor guide (DRAFT)
-- [`SECURITY.md`](./SECURITY.md) — security policy (DRAFT)
-- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — community standards (DRAFT)
-- [`CHANGELOG.md`](./CHANGELOG.md) — release notes (DRAFT)
 
 ## License
 
