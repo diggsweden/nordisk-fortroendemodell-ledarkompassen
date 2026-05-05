@@ -1,4 +1,6 @@
-# AI-Assisted Forms Framework
+# FormSurf — agent assistant guide
+
+> Internal agent-assistant guidance.
 
 > An application for building AI-assisted forms with real-time guidance, voice interactions, and intelligent dynamic analysis via structured output generation.
 

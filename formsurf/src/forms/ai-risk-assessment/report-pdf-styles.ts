@@ -48,11 +48,15 @@ export const styles = StyleSheet.create({
   },
 
   // ── Footer (fixed on every page) ──────────────────────────────────────
+  // Explicit `height` is required: an absolutely-positioned View without a
+  // height collapses to Yoga's "auto" sentinel (~2^37), which then propagates
+  // to child coordinates and crashes pdfkit with `unsupported number`.
   footer: {
     position: "absolute",
     bottom: 30,
     left: PAGE_MARGIN,
     right: PAGE_MARGIN,
+    height: 18,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",

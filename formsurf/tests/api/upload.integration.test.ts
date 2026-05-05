@@ -37,7 +37,9 @@ describe.skipIf(!canRun)("POST /api/upload", () => {
     const formData = new FormData();
     formData.append(
       "file",
-      new File([pngBuffer], "test.png", { type: "image/png" }),
+      new File([pngBuffer.buffer as ArrayBuffer], "test.png", {
+        type: "image/png",
+      }),
     );
     formData.append("id", id);
 

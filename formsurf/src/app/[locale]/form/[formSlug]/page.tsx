@@ -12,7 +12,7 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { ChatDrawer } from "@/components/chat/chat-drawer";
 import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
@@ -25,6 +25,7 @@ import type { SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 import { prepareFieldConfigs } from "@/lib/form-utils";
 import { submitAndAnalyze } from "./actions";
+import RouteRoot from "./root";
 
 type Props = {
   params: Promise<{ locale: string; formSlug: string }>;
@@ -49,7 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const form = getFormBySlug(formSlug, locale);
 
   if (!form) {
-    return { title: "Form Not Found" };
+    setRequestLocale(locale);
+    const tNotFound = await getTranslations({
+      locale,
+      namespace: "forms.notFound",
+    });
+    return { title: tNotFound("title") };
   }
 
   setRequestLocale(locale);
@@ -95,49 +101,40 @@ export default async function FormPage({ params }: Props) {
   const chatDescription = t("chat.description");
 
   return (
-    // biome-ignore lint/complexity/noUselessFragments: top-level must be some element React can key.
-    <>
+    <RouteRoot className="px-4 py-12 lg:px-8 bg-form-background grow">
       <FormContextProviders
         submitAction={submitAndAnalyze.bind(null, form.id, locale)}
         formId={form.id}
       >
-        <main
-          data-slot="form-layout"
-          className="px-4 py-12 lg:px-8 bg-form-background grow"
-        >
-          {/* Form section - scrollable */}
-          <div className="mx-auto max-w-4xl">
-            {/* Header */}
-            <header className="mb-8">
-              <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-                {formTitle}
-              </h1>
-              {formDescription && (
-                <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
-              )}
-            </header>
+        {/* Form section - scrollable */}
+        <div className="mx-auto max-w-4xl">
+          {/* Header */}
+          <header className="mb-8">
+            <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
+              {formTitle}
+            </h1>
+            {formDescription && (
+              <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
+            )}
+          </header>
 
-            <FormContent
-              fieldConfigs={fieldConfigs}
-              submitLabel={submitLabel}
-            />
-            {/* Chat drawer with floating button */}
-            <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
-              <ChatProvider
-                formId={form.id}
-                locale={locale}
-                suggestions={getFormSuggestions(form, locale)}
-              >
-                <ChatDrawer
-                  title={chatTitle}
-                  closeLabel={chatCloseLabel}
-                  description={chatDescription}
-                />
-              </ChatProvider>
-            </Suspense>
-          </div>
-        </main>
+          <FormContent fieldConfigs={fieldConfigs} submitLabel={submitLabel} />
+          {/* Chat drawer with floating button */}
+          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
+            <ChatProvider
+              formId={form.id}
+              locale={locale}
+              suggestions={getFormSuggestions(form, locale)}
+            >
+              <ChatDrawer
+                title={chatTitle}
+                closeLabel={chatCloseLabel}
+                description={chatDescription}
+              />
+            </ChatProvider>
+          </Suspense>
+        </div>
       </FormContextProviders>
-    </>
+    </RouteRoot>
   );
 }

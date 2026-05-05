@@ -7,8 +7,16 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_PUBLIC_BASE_PATH && {
     basePath: process.env.NEXT_PUBLIC_BASE_PATH,
   }),
+  // Self-contained server bundle for Docker / OCI deployments.
+  // `pnpm start` (next start) keeps working; this only adds .next/standalone.
+  output: "standalone",
   serverExternalPackages: ["@valkey/valkey-glide"],
   cacheComponents: true,
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "11mb",
+    },
+  },
   turbopack: {
     root: __dirname,
   },

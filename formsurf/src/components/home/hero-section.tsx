@@ -74,7 +74,7 @@ export function HeroSection() {
             >
               {t("digdirName")}
             </Link>{" "}
-            och{" "}
+            {t("conjunctionAnd")}{" "}
             <Link
               className="text-muted-foreground underline"
               href="https://www.dvv.fi"

@@ -14,13 +14,22 @@
     "loading": "Ladataan…",
     "yes": "Kyllä",
     "no": "Ei",
+    "logoAriaLabel": "Dataportal-logo, linkki etusivulle",
     "errors": {
       "ANALYSIS_ERROR": "Jokin meni pieleen analyysia luotaessa. Yritä uudelleen.",
       "VALIDATION_ERROR": "Lähetyksesi vahvistuksessa ilmeni ongelma. Tarkista tietosi.",
       "GUARDRAIL_ERROR": "Lähetystäsi ei voitu käsitellä. Tarkista tietosi.",
       "STORAGE_ERROR": "Tuloksiasi ei voitu tallentaa. Yritä uudelleen.",
       "NOT_FOUND_ERROR": "Pyydettyä resurssia ei löytynyt.",
-      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen."
+      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen.",
+      "UPLOAD_FILE_REQUIRED": "Tiedosto vaaditaan.",
+      "UPLOAD_READ_FAILED": "Tiedoston lukeminen epäonnistui.",
+      "UPLOAD_DETECTION_FAILED": "Tiedostotyyppiä ei voitu tunnistaa.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Tätä tiedostotyyppiä ei hyväksytä. Hyväksytyt: kuvat, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Tiedosto on liian suuri. Enimmäiskoko on {maxSize} Mt.",
+      "UPLOAD_INVALID_ID": "Virheellinen pyyntö.",
+      "UPLOAD_EXTRACTION_FAILED": "Asiakirjan käsittely epäonnistui. Kokeile toista tiedostomuotoa.",
+      "UPLOAD_FAILED": "Tiedoston lataus epäonnistui. Yritä uudelleen."
     },
     "pendingSuggestions": "Hyväksy tai hylkää kaikki AI-ehdotukset ennen lähettämistä."
   },
@@ -29,7 +38,13 @@
     "accept": "Hyväksy",
     "acceptAriaLabel": "Hyväksy ehdotus",
     "reject": "Hylkää",
-    "rejectAriaLabel": "Hylkää ehdotus"
+    "rejectAriaLabel": "Hylkää ehdotus",
+    "reviewStarted": "Tarkastellaan {count, plural, =1 {1 ehdotusta} other {# ehdotusta}}. Tab navigoidaksesi.",
+    "reviewComplete": "Kaikki ehdotukset tarkasteltu.",
+    "reviewAriaLabel": "Paina Enter hyväksyäksesi, Escape hylätäksesi.",
+    "suggestionsReady": "{count, plural, =1 {1 ehdotus} other {# ehdotusta}} valmiina tarkistettavaksi. Paina Tab aloittaaksesi.",
+    "pendingSummary": "{count, plural, =1 {1 ehdotus} other {# ehdotusta}} tarkistettavana",
+    "tabToReview": "Paina Tab tarkastaaksesi muutokset"
   },
   "chat": {
     "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeesi kanssa.",
@@ -37,8 +52,16 @@
     "title": "Tekoälyavustaja",
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua täyttämään lomakkeen",
+    "fabAriaLabel": "Avaa keskusteluavustaja",
     "chainOfThought": {
       "title": "Ajatusketju"
+    },
+    "context": {
+      "usageAriaLabel": "Mallin kontekstin käyttö"
+    },
+    "inlineCitation": {
+      "previous": "Edellinen",
+      "next": "Seuraava"
     },
     "voiceMode": {
       "title": "Vaihda äänitilaan",
@@ -138,6 +161,9 @@
       "dateMin": "Päivämäärän täytyy olla {min} jälkeen",
       "dateMax": "Päivämäärän täytyy olla ennen {max}",
       "acceptTerms": "Sinun täytyy hyväksyä käyttöehdot"
+    },
+    "notFound": {
+      "title": "Lomaketta ei löytynyt"
     }
   },
   "localeSwitcher": {
@@ -154,6 +180,7 @@
     "diggName": "Ruotsin Digg, Digitaalisen hallinnon virasto",
     "digdirName": "Norjan Digdir, Digitalisointivirasto",
     "dvvName": "Suomen DVV, Digi- ja väestötietovirasto",
+    "conjunctionAnd": "ja",
     "fundedBy": "* Beta-versio kehitettiin osana Pohjoismaiden ministerineuvoston rahoittamaa hanketta.",
     "about": "Tietosuojakäytäntö ja evästeet",
     "cards": {
@@ -263,6 +290,10 @@
   "voiceMode": {
     "endCall": "LOPETA PUHELU",
     "end": "LOPETA",
+    "toggleMicrophone": "Vaihda mikrofoni",
+    "toggleCamera": "Vaihda kamera",
+    "toggleScreenShare": "Vaihda näytön jakaminen",
+    "toggleTranscript": "Vaihda litterointi",
     "status": {
       "connecting": "Yhdistetään…",
       "disconnected": "Yhteys katkaistu",

@@ -14,13 +14,22 @@
     "loading": "Loading…",
     "yes": "Yes",
     "no": "No",
+    "logoAriaLabel": "Dataportal logo, link to home page",
     "errors": {
       "ANALYSIS_ERROR": "Something went wrong while generating the analysis. Please try again.",
       "VALIDATION_ERROR": "There was an issue validating your submission. Please check your inputs.",
       "GUARDRAIL_ERROR": "Your submission could not be processed. Please review your inputs.",
       "STORAGE_ERROR": "We could not save your results. Please try again.",
       "NOT_FOUND_ERROR": "The requested resource was not found.",
-      "UNKNOWN_ERROR": "An unexpected error occurred. Please try again."
+      "UNKNOWN_ERROR": "An unexpected error occurred. Please try again.",
+      "UPLOAD_FILE_REQUIRED": "A file is required.",
+      "UPLOAD_READ_FAILED": "Failed to read the file.",
+      "UPLOAD_DETECTION_FAILED": "Could not determine the file type.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "This file type is not accepted. Accepted: images, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "The file is too large. Maximum size is {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Invalid request.",
+      "UPLOAD_EXTRACTION_FAILED": "Failed to process the document. Please try a different file format.",
+      "UPLOAD_FAILED": "File upload failed. Please try again."
     },
     "pendingSuggestions": "Please accept or reject all AI suggestions before submitting."
   },
@@ -29,7 +38,13 @@
     "accept": "Accept",
     "acceptAriaLabel": "Accept suggestion",
     "reject": "Reject",
-    "rejectAriaLabel": "Reject suggestion"
+    "rejectAriaLabel": "Reject suggestion",
+    "reviewStarted": "Reviewing {count, plural, =1 {1 suggestion} other {# suggestions}}. Tab to navigate.",
+    "reviewComplete": "All suggestions reviewed.",
+    "reviewAriaLabel": "Press Enter to accept, Escape to reject.",
+    "suggestionsReady": "{count, plural, =1 {1 suggestion} other {# suggestions}} ready for review. Press Tab to start.",
+    "pendingSummary": "{count, plural, =1 {1 suggestion} other {# suggestions}} to review",
+    "tabToReview": "Press Tab to review changes"
   },
   "chat": {
     "blockedMessage": "I'm sorry, but I can't respond to that message. Please try rephrasing your question, and I'll be happy to help you with your form.",
@@ -37,8 +52,16 @@
     "title": "AI Assistant",
     "closeLabel": "Close chat",
     "description": "AI assistant to help you fill out the form",
+    "fabAriaLabel": "Open chat assistant",
     "chainOfThought": {
       "title": "Chain of Thought"
+    },
+    "context": {
+      "usageAriaLabel": "Model context usage"
+    },
+    "inlineCitation": {
+      "previous": "Previous",
+      "next": "Next"
     },
     "voiceMode": {
       "title": "Switch to voice mode",
@@ -114,6 +137,9 @@
         "Compiling the analysis report…"
       ]
     },
+    "notFound": {
+      "title": "Form not found"
+    },
     "validation": {
       "required": "This field is required",
       "invalid": "Invalid value",
@@ -154,6 +180,7 @@
     "diggName": "Swedish Digg, the Agency for Digital Government",
     "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
     "dvvName": "Finnish DVV, the Digital and Population Data Services Agency",
+    "conjunctionAnd": "and",
     "fundedBy": "* The beta version was developed as part of a project funded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
     "cards": {
@@ -263,6 +290,10 @@
   "voiceMode": {
     "endCall": "END CALL",
     "end": "END",
+    "toggleMicrophone": "Toggle microphone",
+    "toggleCamera": "Toggle camera",
+    "toggleScreenShare": "Toggle screen share",
+    "toggleTranscript": "Toggle transcript",
     "status": {
       "connecting": "Connecting…",
       "disconnected": "Disconnected",

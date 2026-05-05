@@ -16,6 +16,7 @@ export class InvalidPayloadError extends Data.TaggedError(
 )<{
   readonly message: string;
   readonly payload: unknown;
+  readonly cause?: unknown;
 }> {}
 
 export class ValidationError extends Data.TaggedError("ValidationError")<{

@@ -2165,7 +2165,7 @@ If the secret is not set, Tier 2 integration tests will skip gracefully in CI (t
 
 - [ ] **Step 3: Verify CI configuration**
 
-Run: `cd /Users/vilgotstjarnborg/Documents/digitalist/ai-core && cat .github/workflows/ci.yml | head -5` — confirm it looks correct.
+Run: `cat .github/workflows/ci.yml | head -5` from the repo root — confirm it looks correct.
 
 Then push a test branch and verify the workflow runs with Docker services.
 

@@ -14,13 +14,22 @@
     "loading": "Indlæser…",
     "yes": "Ja",
     "no": "Nej",
+    "logoAriaLabel": "Dataportal-logo, link til forsiden",
     "errors": {
       "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
       "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Tjek venligst dine oplysninger.",
       "GUARDRAIL_ERROR": "Din indsendelse kunne ikke behandles. Gennemgå venligst dine oplysninger.",
       "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
       "NOT_FOUND_ERROR": "Den ønskede ressource blev ikke fundet.",
-      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen."
+      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen.",
+      "UPLOAD_FILE_REQUIRED": "En fil er påkrævet.",
+      "UPLOAD_READ_FAILED": "Kunne ikke læse filen.",
+      "UPLOAD_DETECTION_FAILED": "Kunne ikke bestemme filtypen.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Denne filtype accepteres ikke. Accepterede: billeder, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Filen er for stor. Maksimal størrelse er {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Ugyldig anmodning.",
+      "UPLOAD_EXTRACTION_FAILED": "Kunne ikke behandle dokumentet. Prøv venligst et andet filformat.",
+      "UPLOAD_FAILED": "Filupload mislykkedes. Prøv venligst igen."
     },
     "pendingSuggestions": "Acceptér eller afvis venligst alle AI-forslag, før du indsender."
   },
@@ -29,7 +38,13 @@
     "accept": "Accepter",
     "acceptAriaLabel": "Accepter forslag",
     "reject": "Afvis",
-    "rejectAriaLabel": "Afvis forslag"
+    "rejectAriaLabel": "Afvis forslag",
+    "reviewStarted": "Gennemgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for at navigere.",
+    "reviewComplete": "Alle forslag gennemgået.",
+    "reviewAriaLabel": "Tryk Enter for at acceptere, Escape for at afvise.",
+    "suggestionsReady": "{count, plural, =1 {1 forslag} other {# forslag}} klar til gennemgang. Tryk Tab for at starte.",
+    "pendingSummary": "{count, plural, =1 {1 forslag} other {# forslag}} at gennemgå",
+    "tabToReview": "Tryk Tab for at gennemgå ændringer"
   },
   "chat": {
     "blockedMessage": "Beklager, men jeg kan ikke svare på den besked. Prøv at omformulere dit spørgsmål, så hjælper jeg dig gerne med din formular.",
@@ -37,8 +52,16 @@
     "title": "AI-assistent",
     "closeLabel": "Luk chat",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
+    "fabAriaLabel": "Åbn chat-assistenten",
     "chainOfThought": {
       "title": "Tankekæde"
+    },
+    "context": {
+      "usageAriaLabel": "Modellens kontekstforbrug"
+    },
+    "inlineCitation": {
+      "previous": "Forrige",
+      "next": "Næste"
     },
     "voiceMode": {
       "title": "Skift til stemmetilstand",
@@ -138,6 +161,9 @@
       "dateMin": "Dato skal være efter {min}",
       "dateMax": "Dato skal være før {max}",
       "acceptTerms": "Du skal acceptere vilkårene og betingelserne"
+    },
+    "notFound": {
+      "title": "Formularen blev ikke fundet"
     }
   },
   "localeSwitcher": {
@@ -154,6 +180,7 @@
     "diggName": "Svenske Digg, Myndigheden for digital forvaltning",
     "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
     "dvvName": "Finske DVV, Myndigheden for digitalisering og befolkningsdata",
+    "conjunctionAnd": "og",
     "fundedBy": "* Betaversionen blev udviklet som en del af et projekt finansieret af Nordisk Ministerråd.",
     "about": "Privatlivspolitik og cookies",
     "cards": {
@@ -263,6 +290,10 @@
   "voiceMode": {
     "endCall": "AFSLUT OPKALD",
     "end": "AFSLUT",
+    "toggleMicrophone": "Skift mikrofon",
+    "toggleCamera": "Skift kamera",
+    "toggleScreenShare": "Skift skærmdeling",
+    "toggleTranscript": "Skift transskription",
     "status": {
       "connecting": "Forbinder…",
       "disconnected": "Afbrudt",

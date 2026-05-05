@@ -403,6 +403,10 @@ export const PromptInput = ({
           const prefix = pattern.slice(0, -1); // e.g: image/* -> image/
           return f.type.startsWith(prefix);
         }
+        // Extension pattern (e.g. ".docx") — match against filename
+        if (pattern.startsWith(".")) {
+          return f.name.toLowerCase().endsWith(pattern.toLowerCase());
+        }
         return f.type === pattern;
       });
     },
@@ -928,7 +932,7 @@ export const PromptInputHeader = ({
 }: PromptInputHeaderProps) => (
   <InputGroupAddon
     align="block-end"
-    className={cn("order-first flex-wrap gap-1", className)}
+    className={cn("order-first min-w-0 flex-wrap gap-1", className)}
     {...props}
   />
 );

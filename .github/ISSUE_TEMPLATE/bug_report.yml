@@ -1,0 +1,66 @@
+# DRAFT — pending CAIO review and internal policy reconciliation. Issues, omissions, and rewordings are expected.
+name: Bug report
+description: Report a defect or unexpected behavior in FormSurf.
+title: "[bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **DRAFT — pending review.** This issue template is a starting scaffold and is pending CAIO review and reconciliation with internal policy. Fields and wording are likely to change.
+
+        Thanks for taking the time to file a bug report. Please fill out the sections below so we can reproduce and triage the issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the behavior you observed, including any error messages or logs (with secrets redacted).
+      placeholder: When I did X, Y happened instead of Z.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Describe what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: A minimal, ordered list of steps that reliably reproduce the issue.
+      placeholder: |
+        1. Run `pnpm dev`
+        2. Open the chat at /chat
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit SHA
+      description: The release tag, branch, or `git rev-parse HEAD` you reproduced this on.
+      placeholder: e.g. main @ abc1234
+    validations:
+      required: false
+  - type: dropdown
+    id: workspace
+    attributes:
+      label: Affected workspace
+      description: Which part of the monorepo is affected?
+      options:
+        - formsurf
+        - livekit-service
+        - repo-root / docs
+        - unsure
+    validations:
+      required: true
+  - type: checkboxes
+    id: secrets-confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I confirm this report includes no secrets, credentials, or other sensitive data.
+          required: true

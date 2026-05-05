@@ -1,20 +1,52 @@
+# Files excluded from the Docker build context for formsurf.
+# Keeps the build context small and prevents secrets, build artefacts,
+# and developer state from leaking into the published image.
+
+# Dependencies — installed cleanly inside the image
 node_modules
+pnpm-store
+.pnpm-store
+
+# Build / test outputs
 .next
+dist
 coverage
+playwright-report
+test-results
+.turbo
+*.tsbuildinfo
+
+# Local env & secrets (never copy into image)
 .env
-.env.local
-.env.*.local
+.env.*
+.environment
+
+# Runtime / mounted volumes
+uploads
+
+# VCS, OS, editor noise
 .git
+.gitignore
+.DS_Store
+.vscode
+.idea
+*.log
+*.swp
+
+# Tooling / agent / docs not needed in the image
 .claude
+.cursor
+.husky
+.devtools
 docs
 tests
-uploads
-*.test.ts
-*.test.tsx
-*.spec.ts
+
+# Test config (not needed at runtime)
 vitest.config.ts
 vitest.integration.config.ts
 vitest.setup.ts
 playwright.config.ts
+
+# Container artefacts
 Dockerfile
 .dockerignore

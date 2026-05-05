@@ -30,6 +30,9 @@ function createTestStorage(): StorageBackendService & {
 
 /**
  * Create test layer with in-memory storage.
+ * ConversationService.Default carries its own dependencies
+ * (AttachmentHydrationService, FileStorageService); we only
+ * override StorageBackend to use the in-memory test store.
  */
 function createTestLayer(storage: StorageBackendService) {
   const StorageLayer = Layer.succeed(StorageBackend, storage);

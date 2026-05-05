@@ -111,10 +111,14 @@ export type AnalysisConfiguration<TReport> = {
 
 /**
  * Messages object type for form-specific translations.
- * Uses a recursive structure to support nested keys.
+ *
+ * `Record<string, any>` is required here because `next-intl`'s `createTranslator`
+ * infers literal translation keys (e.g. `"common.submit"`) from the specific
+ * shape of the messages object passed in. A stricter type (e.g. recursive
+ * `string | Messages`) collapses the inferred key set to `never` and breaks
+ * every `t("...")` call site. This is a third-party library boundary.
  */
-
-// biome-ignore lint/suspicious/noExplicitAny: Cba typing this right now.
+// biome-ignore lint/suspicious/noExplicitAny: next-intl key inference requires the loose type — see doc above.
 export type Messages = Record<string, any>;
 
 /**

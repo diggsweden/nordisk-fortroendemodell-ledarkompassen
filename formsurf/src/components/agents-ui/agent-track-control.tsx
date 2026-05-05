@@ -242,6 +242,10 @@ export type AgentTrackControlProps = VariantProps<typeof toggleVariants> & {
    * Callback when the active device changes.
    */
   onActiveDeviceChange?: (deviceId: string) => void;
+  /**
+   * Accessible label forwarded to the inner toggle button.
+   */
+  "aria-label"?: string;
 };
 
 /**
@@ -273,6 +277,7 @@ export function AgentTrackControl({
   onPressedChange,
   onMediaDeviceError,
   onActiveDeviceChange,
+  "aria-label": ariaLabel,
 }: AgentTrackControlProps) {
   return (
     <div
@@ -288,6 +293,7 @@ export function AgentTrackControl({
         pressed={pressed}
         pending={pending}
         disabled={disabled}
+        aria-label={ariaLabel}
         onPressedChange={onPressedChange}
         className="peer/track group/track has-[.audiovisualizer]:w-auto has-[.audiovisualizer]:px-3 has-[~_button]:rounded-r-none has-[~_button]:pr-2 has-[~_button]:pl-3 has-[~_button]:border-r-0 focus:z-10"
       >

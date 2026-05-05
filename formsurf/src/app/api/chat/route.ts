@@ -54,10 +54,11 @@ const parseRequestBody = (
   Effect.gen(function* () {
     const json: unknown = yield* Effect.tryPromise({
       try: () => request.json() as Promise<unknown>,
-      catch: () =>
+      catch: (error) =>
         new InvalidPayloadError({
-          payload: json,
+          payload: undefined,
           message: "Invalid request body",
+          cause: error,
         }),
     });
 
@@ -171,18 +172,25 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       locale: body.locale,
     });
 
+    // Hydrate the incoming message — stored messages are already hydrated
+    // by ConversationService.loadOrCreate
+    const hydratedIncoming = yield* conversationService.hydrateMessage(
+      body.message,
+      conversationId,
+    );
+
     // Merge tool outputs FIRST so they aren't truncated by budget
     // Both sources validated: stored messages (validated on load) + incoming (validated above)
-    const mergeResult = mergeToolOutputs(validatedMessages, body.message);
+    const mergeResult = mergeToolOutputs(validatedMessages, hydratedIncoming);
 
-    // Apply budget to merged messages (ValidatedMessages in → ValidatedMessages out)
+    // Apply budget to hydrated messages — sees real text content for accurate counts
     const budgetResult = yield* ContextBudgetService.applyBudget({
       messages: mergeResult.messages,
       systemPrompt: systemPrompt.systemPrompt,
       ragTokens: 15000,
     });
 
-    // One persist if anything changed (merge or truncation)
+    // Persist if anything changed (merge or truncation) — dehydration is automatic
     if (mergeResult.mergedMessage !== null || budgetResult.wasTruncated) {
       yield* conversationService
         .replaceMessages(conversationId, budgetResult.messages.messages)
@@ -195,8 +203,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
         );
     }
 
-    // streamText accepts ValidatedMessages + ValidatedSystemPrompt,
-    // converts to model format internally
+    // streamText uses hydrated messages — model sees full text content
     const aiService = yield* AIService;
     const result = yield* aiService.streamText({
       messages: budgetResult.messages,
@@ -207,6 +214,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
         knowledgeCollection: getKnowledgeCollection(form.id),
         locale: body.locale,
         lastCitationIndex: conversation.lastCitationIndex,
+        conversationId,
       },
     });
 
@@ -220,6 +228,7 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       generateMessageId: generateId,
       consumeSseStream: consumeStream,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
+        // persistStreamResult dehydrates internally — no format conversion here
         await Runtime.runPromise(rt)(
           conversationService
             .persistStreamResult(

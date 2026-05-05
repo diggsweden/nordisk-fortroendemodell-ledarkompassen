@@ -1,6 +1,7 @@
 "use client";
 
 import type { LanguageModelUsage } from "ai";
+import { useTranslations } from "next-intl";
 import { type ComponentProps, createContext, useContext } from "react";
 import { getUsage } from "tokenlens";
 import { Button } from "@/components/ui/button";
@@ -62,13 +63,14 @@ export const Context = ({
 
 const ContextIcon = () => {
   const { usedTokens, maxTokens } = useContextValue();
+  const t = useTranslations("chat.context");
   const circumference = 2 * Math.PI * ICON_RADIUS;
   const usedPercent = usedTokens / maxTokens;
   const dashOffset = circumference * (1 - usedPercent);
 
   return (
     <svg
-      aria-label="Model context usage"
+      aria-label={t("usageAriaLabel")}
       height="20"
       role="img"
       style={{ color: "currentcolor" }}

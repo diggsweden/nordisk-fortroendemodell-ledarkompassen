@@ -45,11 +45,11 @@
 
   --nav-height: 5.75rem;
 
-  /* DIGG COLORS */
+  /* Brand palette */
   --color-chat-background: var(--white);
   --color-form-background: var(--digg-bg);
 
-  /* Needs to be replaced with DIGG COLORS */
+  /* Needs to be replaced with brand palette */
   --color-brown-100: var(--brown-100);
   --color-brown-200: var(--brown-200);
   --color-brown-400: var(--brown-400);
@@ -160,7 +160,7 @@
   --sidebar-ring: oklch(0.708 0 0);
   --chat-drawer-width: 400px;
 
-  /* Needs to be replaced with DIGG COLORS */
+  /* Needs to be replaced with brand palette */
   --brown-100: rgb(240 239 238);
   --brown-200: rgb(226 223 223);
   --brown-400: rgb(182 175 173);
@@ -227,19 +227,21 @@
 }
 
 /*
- * Form layout responsive margin for chat drawer
- * Applied via data attribute to avoid SSR hydration issues
+ * Form layout responsive margin for chat drawer.
  *
- * TODO: Next.js doesn't unmount the element when navigating between pages, so the padding is not removed.
+ * Padding applies immediately when selectors match.
+ * Transitions are gated behind [data-settled], which is added
+ * after the first paint via double-rAF in RouteRoot — this
+ * prevents the padding from animating during client-side navigation.
  */
 @media (min-width: 1024px) {
-  body:has([data-slot="form-layout"]) > header,
-  [data-slot="form-layout"] {
+  body:has([data-chat-route][data-settled]) > header,
+  [data-chat-route][data-settled] {
     @apply motion-safe:transition-[padding-right] motion-safe:duration-300 motion-safe:ease-in-out;
   }
 
-  body:has(aside[data-open="true"]):has([data-slot="form-layout"]) > header,
-  [data-slot="form-layout"]:has(aside[data-open="true"]) {
+  body:has(aside[data-open="true"]):has([data-chat-route]) > header,
+  [data-chat-route]:has(aside[data-open="true"]) {
     padding-right: calc(var(--chat-drawer-width) + 1rem);
   }
 }

@@ -1,0 +1,46 @@
+# DRAFT — pending CAIO review and internal policy reconciliation. Issues, omissions, and rewordings are expected.
+name: Feature request
+description: Suggest a new feature or enhancement for FormSurf.
+title: "[feat]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > [!WARNING]
+        > **DRAFT — pending review.** This issue template is a starting scaffold and is pending CAIO review and reconciliation with internal policy. Fields and wording are likely to change.
+
+        Thanks for proposing an improvement. Please describe the problem and proposed change so we can evaluate fit and priority.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the user pain, missing capability, or scenario this feature would address.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe what you'd like to see. Sketches, API shapes, or screenshots welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you've thought about and why they fall short.
+    validations:
+      required: false
+  - type: dropdown
+    id: workspace
+    attributes:
+      label: Affected workspace
+      description: Which part of the monorepo would this change touch?
+      options:
+        - formsurf
+        - livekit-service
+        - repo-root / docs
+        - unsure
+    validations:
+      required: true

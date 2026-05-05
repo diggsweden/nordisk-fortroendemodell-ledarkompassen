@@ -29,9 +29,15 @@ import { StorageBackendLayer } from "./StorageBackend";
 /**
  * Composed application layer for all Effect services.
  *
- * Services are merged, then shared dependencies are provided via
- * Layer.provideMerge (makes the dependency available AND includes
- * it in the output) or Layer.provide (satisfies without exposing).
+ * Each service declares its own `dependencies` in its Effect.Service()
+ * definition, so most wiring is automatic. Layers provided via
+ * `provideMerge`/`provide` below are either:
+ *
+ * - **Infrastructure layers** (`StorageBackendLayer`, `AIProviderConfigLayer`)
+ *   that are Context.Tag-based selection layers, not Effect.Service classes.
+ *   These stay at the composition root so tests can override them.
+ * - **Cross-dependency layers** (`FormKnowledgeService`, `FileStorageService`)
+ *   consumed by services within the mergeAll that can't resolve each other.
  *
  * @example
  * ```typescript

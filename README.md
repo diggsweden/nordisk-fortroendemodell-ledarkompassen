@@ -1,111 +1,130 @@
-# AI-Core: Agentic Coding Example Project
+# FormSurf
 
-An example repository demonstrating best practices for AI-assisted development using **Cursor**, **Claude Code**, and **OpenCode**.
+FormSurf is an AI-assisted forms framework. It pairs structured form
+definitions (Zod + React Hook Form) with a streaming chat assistant, an
+optional voice agent, and a RAG-backed knowledge layer so users can fill
+out complex forms by typing, talking, or asking the form to explain
+itself. Forms can also produce a structured analysis report — the
+included AI Risk Assessment form, for example, runs a multi-phase
+generation pipeline that returns a citable, source-referenced report.
 
-## Purpose
+## Status
 
-This project serves as a reference implementation for setting up effective agentic AI development workflows. It showcases:
+Early, in-progress open-source pass. The framework has been driving an
+internal Digitalist product for a while; this repository is a public
+extraction. Expect rough edges, especially around extension points,
+deployment outside Upsun, and English-first defaults.
 
-- Modular rule files for consistent AI behavior
-- Cross-tool configuration that maintains a single source of truth
-- Patterns for task decomposition, context management, and error recovery
+## Repository layout
 
-## Structure
-
-```
+```text
 .
-├── CLAUDE.md                    # Source of truth for all conventions
-├── .cursor/                     # Cursor IDE configuration
-│   ├── README.md                # Cursor-specific documentation
-│   ├── hooks.json               # Automated verification hooks
-│   ├── commands/                # Source of truth for commands
-│   │   ├── fix-issue.md
-│   │   ├── tdd.md
-│   │   ├── plan.md
-│   │   ├── review-pr.md
-│   │   └── refactor.md
-│   ├── plans/                   # Saved implementation plans
-│   └── rules/                   # Context rules (.mdc files)
-│       └── ...                  # 9 rule files (00-90)
-├── .claude/                     # Claude Code configuration
-│   ├── settings.json            # Project settings
-│   ├── commands/                # Synced from .cursor/commands/
-│   └── skills/                  # Detailed implementation patterns
-│       ├── deployment/
-│       ├── effect-patterns/
-│       ├── vercel-react-best-practices/
-│       └── web-design-guidelines/
-├── .opencode/                   # OpenCode configuration
-│   └── README.md
-├── opencode.json                # OpenCode project config with agents
-├── .planning/                   # Project planning
-│   ├── ROADMAP.md
-│   ├── STATE.md
-│   └── todos/
-├── scripts/
-│   └── sync-agent-config.ts     # Sync commands between tools
-└── docs/                        # Project documentation
-    ├── PRD.md                   # Product requirements
-    ├── ARCHITECTURE.md          # Technical architecture
-    ├── STACK.md                 # Tech stack details
-    ├── API.md                   # API design
-    ├── CONVENTIONS.md           # Code style guide
-    ├── ACCESSIBILITY.md         # A11y requirements
-    ├── DEPLOYMENT.md            # Deployment guide
-    ├── PRODUCTION.md            # Production hardening
-    ├── LICENSE-EXCEPTIONS.md    # License policy
-    └── AI-RULES-MAPPING.md      # Rule traceability
+├── formsurf/             # Next.js 16 application — chat, forms, RAG
+│   ├── src/              # App Router, components, Effect services
+│   ├── docs/             # App-level architecture notes
+│   └── scripts/          # Knowledge ingestion CLI
+├── livekit-service/      # LiveKit Agents worker — voice mode (Node.js)
+│   └── src/              # Agent entry, FormsurfLLM proxy, TTS transforms
+├── docs/                 # Cross-cutting docs (PRD, architecture, deploy)
+│   ├── ARCHITECTURE.md
+│   ├── PRD.md
+│   ├── VOICE-INTEGRATION.md
+│   ├── ACCESSIBILITY.md
+│   ├── LICENSE-EXCEPTIONS.md
+│   └── deploy/
+│       └── upsun.md
+├── chroma/               # ChromaDB Upsun app definition (source root)
+├── tests/                # Cross-service smoke tests
+├── .github/              # Issue/PR templates, CODEOWNERS, workflows
+├── .upsun/               # Upsun deployment configuration
+├── docker-compose.yml    # Local backing services (Chroma, Valkey, …)
+├── docker-compose.test.yml
+├── CLAUDE.md             # Internal agent-assistant primer
+├── LICENSE               # MIT
+└── NOTICE                # Third-party attributions
 ```
 
-## Key Concepts
+## Quickstart
 
-### Single Source of Truth
-`CLAUDE.md` defines all project conventions. All tool configurations reference and trace back to this document.
+Prerequisites: **Node.js 24+**, **pnpm 10+**, **Docker** (for the local
+ChromaDB / Valkey / LiveKit stack).
 
-### Agentic Patterns
-The `50-agentic-patterns.mdc` rule defines:
-- **Task decomposition**: Break complex tasks into atomic, verifiable steps
-- **Tool selection**: Decision matrix for choosing the right tool
-- **Verification checkpoints**: Run checks after each logical change
+```bash
+git clone <repo-url> formsurf
+cd formsurf
 
-### Context Management
-The `60-context-management.mdc` rule covers:
-- Token budget estimation
-- Priority-based context loading
-- RAG query optimization
+# 1. Install workspace dependencies
+pnpm install:all
 
-### Skills
-Detailed implementation patterns in `.claude/skills/`:
+# 2. Configure env files for each workspace
+cp formsurf/.env.example formsurf/.env.local
+cp livekit-service/.env.example livekit-service/.env.local
+# Edit formsurf/.env.local — set AI_PROVIDER and the matching API key.
+# Voice mode also needs OPENAI_API_KEY + ELEVEN_API_KEY in
+# livekit-service/.env.local.
 
-| Skill | Purpose |
-|-------|---------|
-| `deployment` | Caching, Upsun, infrastructure |
-| `effect-patterns` | Effect library error handling |
-| `vercel-react-best-practices` | React/Next.js performance |
-| `web-design-guidelines` | UI compliance |
+# 3. Start local backing services
+docker compose up -d
 
-### Specialized Agents (OpenCode)
-Four domain-specific agents:
-- `architect` - System design
-- `security-reviewer` - Security audit
-- `a11y-auditor` - Accessibility compliance
-- `form-designer` - Zod schema design
+# 4. Ingest the knowledge base into ChromaDB
+#    Required — analysis fails with ANALYSIS_ERROR if collections are missing.
+pnpm -C formsurf ingest
 
-## Getting Started
+# 5. Run the dev stack (Next.js + AI SDK devtools + voice agent)
+pnpm dev
+```
 
-1. **For Cursor**: Rules auto-load from `.cursor/rules/`
-2. **For Claude Code**: Use `/project:` commands (e.g., `/project:review-pr`)
-3. **For OpenCode**: Agents and workflows defined in `opencode.json`
+Open <http://localhost:3000>. To run a single service, use
+`pnpm dev:formsurf` or `pnpm dev:livekit`. For the full setup walk-through
+(env vars, troubleshooting, model selection), see the per-workspace
+READMEs.
+
+## Common scripts
+
+| Script                  | Purpose                                              |
+| ----------------------- | ---------------------------------------------------- |
+| `pnpm install:all`      | Install deps in `formsurf/` + `livekit-service/`     |
+| `pnpm dev`              | Run formsurf, AI SDK devtools, and the voice agent   |
+| `pnpm dev:formsurf`     | Just the Next.js app                                 |
+| `pnpm dev:livekit`      | Just the voice agent                                 |
+| `pnpm lint`             | Lint both workspaces (Biome)                         |
+| `pnpm typecheck`        | Type-check both workspaces                           |
+| `pnpm test:smoke`       | Bring up the test stack, run smoke tests, tear down  |
+
+Per-workspace scripts (build, unit/integration/e2e tests, ingest, …)
+live in [`formsurf/README.md`](./formsurf/README.md) and
+[`livekit-service/README.md`](./livekit-service/README.md).
+
+## Stack snapshot
+
+- **Next.js 16** with the App Router, React 19, TypeScript, Tailwind, shadcn/ui
+- **Effect-TS** for typed errors, dependency injection, and service composition on the server
+- **Vercel AI SDK v6** for streaming chat, tool calls, and structured output
+- **Mistral** as the default LLM, embedding, and rerank provider (OpenAI also supported)
+- **ChromaDB** for the RAG vector store
+- **LiveKit Agents** (worker in `livekit-service/`) for voice mode
+- **Valkey** (Redis-compatible) for analysis storage and rate limiting
+- **Apache Tika** for document text extraction during ingestion
+- **next-intl** for i18n (sv, en, da, no, is, fi)
 
 ## Documentation
 
-| Document | Description |
-|----------|-------------|
-| [CLAUDE.md](CLAUDE.md) | Project conventions (source of truth) |
-| [.cursor/README.md](.cursor/README.md) | Cursor configuration guide |
-| [.opencode/README.md](.opencode/README.md) | OpenCode agent documentation |
-| [docs/AI-RULES-MAPPING.md](docs/AI-RULES-MAPPING.md) | Rule-to-source traceability |
+Architecture and deployment:
+
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system-level architecture, service boundaries, data flows
+- [`formsurf/docs/architecture.md`](./formsurf/docs/architecture.md) — Next.js app internals (App Router, Effect services, forms)
+- [`docs/deploy/upsun.md`](./docs/deploy/upsun.md) — deploying to Upsun
+- [`docs/VOICE-INTEGRATION.md`](./docs/VOICE-INTEGRATION.md) — LiveKit voice architecture
+
+Product and policy:
+
+- [`docs/PRD.md`](./docs/PRD.md) — product requirements
+- [`docs/ACCESSIBILITY.md`](./docs/ACCESSIBILITY.md) — WCAG targets, screen-reader walkthroughs, testing
+- [`docs/LICENSE-EXCEPTIONS.md`](./docs/LICENSE-EXCEPTIONS.md) — dependency license policy
 
 ## License
 
-MIT
+FormSurf is released under the [MIT License](./LICENSE). Third-party
+attributions, including the Apache-2.0 portions in
+`livekit-service/src/tts-transforms.ts`, are recorded in
+[`NOTICE`](./NOTICE).

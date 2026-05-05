@@ -43,6 +43,35 @@ export type AttachmentVariant = "grid" | "inline" | "list";
 // Utility Functions
 // ============================================================================
 
+/**
+ * Map a raw MIME type to a short, human-readable label.
+ * Falls back to the raw string for unrecognized types.
+ */
+const FRIENDLY_MIME_NAMES: Record<string, string> = {
+  "image/jpeg": "JPEG",
+  "image/png": "PNG",
+  "image/gif": "GIF",
+  "image/webp": "WebP",
+  "image/svg+xml": "SVG",
+  "application/pdf": "PDF",
+  "text/plain": "Text",
+  "text/markdown": "Markdown",
+  "text/csv": "CSV",
+  "application/json": "JSON",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "Word",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "Excel",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+    "PowerPoint",
+  "application/msword": "Word",
+  "application/vnd.ms-excel": "Excel",
+  "application/vnd.ms-powerpoint": "PowerPoint",
+};
+
+export function getFriendlyMediaType(mediaType: string): string {
+  return FRIENDLY_MIME_NAMES[mediaType] ?? mediaType;
+}
+
 export const getMediaCategory = (
   data: AttachmentData,
 ): AttachmentMediaCategory => {
@@ -137,8 +166,8 @@ export const Attachments = ({
     <AttachmentsContext.Provider value={contextValue}>
       <div
         className={cn(
-          "flex items-start",
-          variant === "list" ? "flex-col gap-2" : "flex-wrap gap-2",
+          "flex min-w-0 max-w-full items-start",
+          variant === "list" ? "w-full flex-col gap-2" : "flex-wrap gap-2",
           variant === "grid" && "ml-auto w-fit",
           className,
         )}
@@ -181,13 +210,13 @@ export const Attachment = ({
           "group relative",
           variant === "grid" && "size-24 overflow-hidden rounded-lg",
           variant === "inline" && [
-            "flex h-8 cursor-pointer select-none items-center gap-1.5",
-            "rounded-md border border-border px-1.5",
+            "flex h-8 max-w-full min-w-0 cursor-pointer select-none items-center gap-1.5 sm:max-w-[18rem]",
+            "overflow-hidden rounded-md border border-border px-1.5",
             "font-medium text-sm transition-all",
             "hover:bg-accent hover:text-accent-foreground",
           ],
           variant === "list" && [
-            "flex w-full items-center gap-3 rounded-lg border p-3",
+            "flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-lg border p-3",
             "hover:bg-accent/50",
           ],
           className,
@@ -310,7 +339,7 @@ export const AttachmentInfo = ({
       <span className="block truncate">{label}</span>
       {showMediaType && data.mediaType && (
         <span className="block truncate text-muted-foreground text-xs">
-          {data.mediaType}
+          {getFriendlyMediaType(data.mediaType)}
         </span>
       )}
     </div>
