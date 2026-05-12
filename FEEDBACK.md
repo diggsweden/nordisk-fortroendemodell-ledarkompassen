@@ -240,7 +240,7 @@ Client note: AI assistant must be precise about what it recommends from which so
 | HCG-026 rename Risk Assessment | 🔄 Reframed: now a deletion (A4-C) |
 | HCG-036 three info boxes copy | ✅ Delivered (A4-A) |
 | HCG-037 dimensions overview copy | ✅ Delivered (A4-A F8) |
-| HCG-034 background image | ⏳ "Coming this week" |
+| HCG-034 background image | ✅ Delivered 12.05 (family on pier, `bakgrundfamilj.jpeg`) and shipped |
 | HCG-035 DIGG colours | ⏳ "Coming this week" |
 | HCG-014 non-mandatory categories | 🟢 Actually already shipped by us in `aa3483d` — client thinks it's still "pågående" (likely not re-tested) |
 | HCG-016 info icons | 🟢 Actually already shipped by us in `aa3483d` |
@@ -304,7 +304,7 @@ Each ticket references the specific feedback row(s) from Part A using the IDs (T
 | HCG-032 | HUMAN-6 | Clarify document upload for AI chat | It's unclear for users how/where to upload documents that the AI chat can use to help fill in the form. | Frontend / UX | 2 | T13 | **Addressed** — chat prompt input exposes a paperclip attach button (`chat-widget.tsx:288`) wired through `/api/upload` with attachment previews, hover cards, remove controls, and a typed `UPLOAD_ACCEPT` allowlist. Jira status to be transitioned. |
 | HCG-033 | HUMAN-17 | Info on landing page about what the chat can do | Add information that the chat can provide practical tools for leaders. DigDir to provide text. | Content / UX copy | 3 | T5 | Awaiting: DigDir text |
 | **Visual design & branding** | | | | | | | |
-| HCG-034 | HUMAN-18 | Change background image to one with people | Background image should involve people (human-centered theme). Check if DIGG has an image bank with approved images. | Design / Assets | 3 | T7, N21 | Awaiting: DIGG image bank |
+| HCG-034 | HUMAN-18 | Change background image to one with people | Background image should involve people (human-centered theme). Check if DIGG has an image bank with approved images. | Design / Assets | 3 | T7, N21 | **Addressed** — DIGG delivered the family-on-pier asset 12.05 (`bakgrundfamilj.jpeg` → `formsurf/src/components/home/assets/hero-background.jpeg`); replaces prior forest backdrop in the "What you'll get" section. |
 | HCG-035 | HUMAN-19 | Update colours to DIGG's profile | Use DIGG's orange/yellow or pink colours (ref. colours in logo) throughout. | Design / CSS | 3 | T8, N20 | Awaiting: DIGG colour decision |
 | HCG-036 | HUMAN-7 | Update text in the three info boxes on landing page | The text in the three info boxes on the landing page needs updating. | Content | 2 | T6, F6, F7, F8 | **Content delivered 21.04** — see A4-A F6/F7/F8 (Research & best practice / 3 key dimensions / 8 principles). Expected to be implemented as part of HCG-045 landing-page redesign. |
 | HCG-037 | HUMAN-20 | Show dimensions/categories on landing page | Display the (now) 8 question dimensions/categories that the self-assessment is built on, directly on the landing page. DigDir to send text. | Content + Frontend | 3 | T9, F8 | **Content delivered 21.04** — dimensions overview lives in the "8 principles" info box (A4-A F8). Expected to be implemented as part of HCG-045 landing-page redesign. |

@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
-import heroImage from "./assets/Hero.webp";
+import heroImage from "./assets/hero-background.jpeg";
 import iconAssess from "./assets/icon-assess.png";
 import iconHands from "./assets/icon-hands.png";
 import iconInsight from "./assets/icon-insight.png";
