@@ -1,0 +1,343 @@
+{
+  "metadata": {
+    "title": "Ihmiskeskeinen kysymyskompassi",
+    "description": "Tekoälyavusteinen opas, joka auttaa johtajia arvioimaan ja kehittämään ihmiskeskeistä hallintoa digitaalisessa muutoksessa",
+    "titleTemplate": "HCG-kysymyskompassi"
+  },
+  "common": {
+    "submit": "Lähetä",
+    "cancel": "Peruuta",
+    "save": "Tallenna",
+    "delete": "Poista",
+    "edit": "Muokkaa",
+    "close": "Sulje",
+    "loading": "Ladataan…",
+    "yes": "Kyllä",
+    "no": "Ei",
+    "errors": {
+      "ANALYSIS_ERROR": "Analyysin luomisessa tapahtui virhe. Yritä uudelleen.",
+      "VALIDATION_ERROR": "Lähetyksesi vahvistamisessa ilmeni ongelma. Tarkista syöttämäsi tiedot.",
+      "GUARDRAIL_ERROR": "Lähetystäsi ei voitu käsitellä. Tarkista syöttämäsi tiedot.",
+      "STORAGE_ERROR": "Tuloksiasi ei voitu tallentaa. Yritä uudelleen.",
+      "NOT_FOUND_ERROR": "Pyydettyä resurssia ei löytynyt.",
+      "UNKNOWN_ERROR": "Odottamaton virhe tapahtui. Yritä uudelleen."
+    }
+  },
+  "suggestion": {
+    "aiSuggests": "Tekoäly ehdottaa:",
+    "accept": "Hyväksy",
+    "acceptAriaLabel": "Hyväksy ehdotus",
+    "reject": "Hylkää",
+    "rejectAriaLabel": "Hylkää ehdotus"
+  },
+  "chat": {
+    "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeen täyttämisessä.",
+    "blockedFieldMessage": "Jotkin lomakekentät sisältävät sisältöä, jota ei voida käsitellä. Tarkista ja muokkaa merkintöjäsi ennen jatkamista.",
+    "title": "Tekoälyavustaja",
+    "closeLabel": "Sulje keskustelu",
+    "description": "Tekoälyavustaja auttaa sinua lomakkeen täyttämisessä",
+    "chainOfThought": {
+      "title": "Ajatusketju"
+    },
+    "voiceMode": {
+      "title": "Vaihda äänitilaan",
+      "ariaLabel": "Äänitila"
+    },
+    "promptInput": {
+      "placeholder": "Mitä haluaisit tietää?",
+      "uploadFiles": "Lataa tiedostoja",
+      "addPhotosOrFiles": "Lisää kuvia tai tiedostoja",
+      "submit": "Lähetä",
+      "stop": "Pysäytä"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Yksikään tiedosto ei vastaa hyväksyttyjä tyyppejä.",
+      "allFilesExceedSize": "Kaikki tiedostot ylittävät enimmäiskoon.",
+      "tooManyFiles": "Liian monta tiedostoa. Joitakin ei lisätty."
+    },
+    "sources": {
+      "usedSources": "Käytetty {count, plural, =1 {1 lähde} other {# lähdettä}}"
+    },
+    "reasoning": {
+      "thinking": "Ajattelee",
+      "thoughtForFewSeconds": "Ajatteli muutaman sekunnin",
+      "thoughtForSeconds": "Ajatteli {duration} sekuntia"
+    },
+    "tools": {
+      "editFields": "Muokkaa kenttiä",
+      "highlightFields": "Korosta kenttiä",
+      "navigateForm": "Lomakenavigointi",
+      "searchKnowledge": "Tietohaku"
+    },
+    "tool": {
+      "statusPending": "Odottaa",
+      "statusRunning": "Suoritetaan",
+      "statusAwaitingApproval": "Odottaa hyväksyntää",
+      "statusResponded": "Vastattu",
+      "statusCompleted": "Valmis",
+      "statusError": "Virhe",
+      "statusDenied": "Hylätty",
+      "parameters": "Parametrit",
+      "result": "Tulos",
+      "error": "Virhe"
+    },
+    "message": {
+      "previousBranch": "Edellinen haara",
+      "nextBranch": "Seuraava haara",
+      "branchPosition": "{current}/{total}"
+    },
+    "attachments": {
+      "source": "Lähde",
+      "image": "Kuva",
+      "attachment": "Liite",
+      "remove": "Poista",
+      "noAttachments": "Ei liitteitä"
+    },
+    "conversation": {
+      "noMessagesTitle": "Hei! Olen täällä auttamassa sinua",
+      "noMessagesDescription": "Voin auttaa sinua tämän itsearvioinnin täyttämisessä. Kerro, missä tarvitset apua — voin selittää käsitteitä, ehdottaa vastauksia tai opastaa sinua kysymysten läpi."
+    },
+    "addAttachment": "Lisää kuvia tai tiedostoja",
+    "aiDisclaimerText": "Tekoäly voi tehdä virheitä. Tarkista tulokset aina.",
+    "aiModelAttribution": "Tekoälymalli ranskalaisen Mistralin tuottama",
+    "suggestedTitle": "Ehdotetut kysymykset"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Analysoidaan itsearviointiasi",
+      "description": "Tämä voi kestää hetken. Sinut ohjataan eteenpäin, kun analyysi on valmis.",
+      "statusLines": [
+        "Analysoidaan vastauksiasi…",
+        "Haetaan tietokannasta asiaankuuluvia lähteitä…",
+        "Verrataan vastauksiasi ihmiskeskeisen hallinnon ohjeistukseen…",
+        "Arvioidaan käytäntötasoja kahdeksan kategorian osalta…",
+        "Kootaan analyysiraporttia…"
+      ]
+    },
+    "numbering": {
+      "categoryOf": "Kategoria {index}/{total}",
+      "questionOf": "Kysymys {index}/{total}"
+    },
+    "validation": {
+      "required": "Tämä kenttä on pakollinen",
+      "invalid": "Virheellinen arvo",
+      "invalidType": "Odotettiin {expected}, saatiin {received}",
+      "invalidString": "Virheellinen merkkijonomuoto",
+      "invalidEnum": "Virheellinen valinta. Odotettiin yhtä seuraavista: {options}",
+      "invalidLiteral": "Odotettiin {expected}",
+      "invalidUnion": "Virheellinen syöte",
+      "invalidIntersection": "Virheellinen syöte",
+      "unrecognizedKeys": "Tuntemattomia avaimia: {keys}",
+      "custom": "{message}",
+      "email": "Anna kelvollinen sähköpostiosoite",
+      "url": "Anna kelvollinen URL-osoite",
+      "uuid": "Anna kelvollinen UUID",
+      "regex": "Virheellinen muoto",
+      "lengthMin": "Vähintään {min} merkkiä",
+      "lengthMax": "Enintään {max} merkkiä",
+      "arrayMin": "Vähintään {min} kohdetta",
+      "arrayMax": "Enintään {max} kohdetta",
+      "numberMin": "Vähintään {min}",
+      "numberMax": "Enintään {max}",
+      "dateMin": "Päivämäärän on oltava {min} jälkeen",
+      "dateMax": "Päivämäärän on oltava ennen {max}",
+      "acceptTerms": "Sinun on hyväksyttävä käyttöehdot"
+    },
+    "sectionInfo": {
+      "label": "Tietoa tästä kategoriasta"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Vaihda kieltä",
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Tuntematon}}"
+  },
+  "home": {
+    "badge": "BETA",
+    "title": "Ihmiskeskeinen kysymyskompassi",
+    "description": "Tekoälyavusteinen opas uteliaille johtajille, jotka työskentelevät digitaalisen muutoksen parissa. Saat tukea ja näet, missä sinä, organisaatiosi tai tiimisi voitte kehittää ihmiskeskeistä hallintoa. Analyysi on tarkoitettu edistämään jatkoreflektiota ja vuoropuhelua.",
+    "guidingNote": "Kompassi on reflektiotyökalu — se auttaa sinua tutkimaan ja keskustelemaan siitä, mitä ihmiskeskeinen hallinto tarkoittaa omassa kontekstissasi. Se ei anna lopullisia vastauksia. Näkökulmat ja aineisto, joihin se perustuu, voivat kehittyä ajan myötä.",
+    "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
+    "startSelfAssessment": "Aloita itsearviointi",
+    "developedBy": "Kehittäjä: Nordic DigiGov Lab, rahoittaja: Pohjoismaiden ministerineuvosto.",
+    "about": "Tietosuojakäytäntö ja evästeet",
+    "cards": {
+      "humanNeeds": {
+        "title": "Ovatko ihmisten tarpeet keskiössä?",
+        "description": "Arvioi, lähtevätkö palvelunne ihmisten elämäntilanteista ja konkreettisista tarpeista organisaatiorakenteiden sijaan."
+      },
+      "seamlessExperience": {
+        "title": "Onko kokemus saumaton?",
+        "description": "Arvioi, voivatko ihmiset edetä prosessien läpi toistamatta tietoja tai joutumatta siirtymään virastolta toiselle."
+      },
+      "transparency": {
+        "title": "Onko avoimuus riittävää?",
+        "description": "Varmista, että ihmiset voivat luottaa tietojensa käsittelyyn ja ymmärtävät, miten päätökset tehdään."
+      }
+    },
+    "dialog": {
+      "title": "Näin tekoälyavustaja toimii",
+      "description": "Itsearviointia tukee tekoälyavustaja, joka selittää käsitteitä, antaa ohjeistusta ihmiskeskeisestä hallinnosta ja voi ehdottaa vastauksia kontekstisi perusteella.",
+      "tabAsk": "Kysy kysymyksiä",
+      "tabHighlight": "Korosta kenttiä",
+      "tabFillIn": "Anna tekoälyn täyttää",
+      "tabUpload": "Lataa tiedosto",
+      "tabVoice": "Äänitila",
+      "tabLanguage": "Vaihda kieltä",
+      "ask": {
+        "title": "Kysy tarkentavia kysymyksiä",
+        "description": "Kysy tarkentavia kysymyksiä koulutetulta tekoälyavustajaltamme. Tekoäly voi hakea tietokannasta relevantteja vastauksia ja auttaa sinua ymmärtämään kahdeksan ihmiskeskeisen hallinnon kategoriaa."
+      },
+      "highlight": {
+        "title": "Korosta kenttiä",
+        "description": "Anna tekoälyn korostaa lomakkeen olennaiset kentät huomiosi ohjaamiseksi. Tekoäly voi visuaalisesti osoittaa, mitkä kentät liittyvät kysymykseesi tai vaativat huomiotasi."
+      },
+      "fillIn": {
+        "title": "Anna tekoälyn täyttää kentät",
+        "description": "Kuvaile organisaatiosi nykyisiä käytäntöjä ja anna tekoälyn analysoida sisältö täyttääkseen asiaankuuluvat lomakekentät automaattisesti. Voit tarkistaa ja muokata ehdotuksia ennen niiden hyväksymistä."
+      },
+      "upload": {
+        "title": "Lataa tiedosto",
+        "description": "Lataa asiakirja, joka kuvaa organisaatiosi hallintokäytäntöjä (PDF, Word tai tekstitiedosto), ja anna tekoälyn poimia olennaiset tiedot lomakekenttien automaattiseen täyttöön."
+      },
+      "voice": {
+        "title": "Äänitila",
+        "description": "Käytä ääntä vuorovaikutukseen tekoälyavustajan kanssa. Tekoäly voi ymmärtää ja täyttää lomakekenttiä äänikomennoilla."
+      },
+      "language": {
+        "title": "Vaihda kieltä",
+        "description": "Itsearviointi on saatavilla englanniksi, norjaksi ja suomeksi. Voit vaihtaa kieltä oikean yläkulman kielivalitsimesta. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
+      }
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Takaisin etusivulle",
+    "metaTitle": "Tietosuojakäytäntö ja evästeet",
+    "metaDescription": "Miten kysymyskompassi käsittelee tietoja, käyttää evästeitä ja toimii kolmannen osapuolen palveluiden kanssa.",
+    "title": "Tietosuojakäytäntö ja evästeet",
+    "intro": "Tällä sivulla kerrotaan, mitä tietoja käsitellään, kun käytät itsearviointia ja tekoälyavustajaa, mitkä palvelut ovat mukana ja mitä evästeitä (jos lainkaan) käytetään.",
+    "sections": {
+      "privacy": {
+        "title": "Tietosuojakäytäntö",
+        "body": "Palvelu on suunniteltu toimimaan ilman käyttäjätilejä. Sinä hallitset, mitä kirjoitat lomakkeeseen ja mitä jaat tekoälyavustajan kanssa. Vältä arkaluonteisten henkilötietojen syöttämistä, ellei se ole välttämätöntä arviointisi kannalta."
+      },
+      "terms": {
+        "title": "Käyttöehdot",
+        "body": "Käyttämällä tätä palvelua sitoudut käyttämään sitä vastuullisesti. Palvelu tarjotaan beta-versiona, ja tekoälyavustaja voi tehdä virheitä.",
+        "items": {
+          "acceptableUse": "Käytä palvelua lainmukaisesti äläkä yritä häiritä, ylikuormittaa tai väärinkäyttää sitä.",
+          "noSensitiveData": "Älä syötä arkaluonteisia henkilötietoja, ellei se ole välttämätöntä itsearvioinnillesi.",
+          "aiLimitations": "Tekoälyn tuottama sisältö on ainoastaan ohjaavaa eikä ole oikeudellista neuvontaa. Olet itse vastuussa tulosten käytöstä.",
+          "betaAsIs": "Palvelu tarjotaan sellaisenaan, se voi muuttua ajan myötä ja sitä voidaan rajoittaa väärinkäytön estämiseksi."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Käsiteltävät tiedot",
+        "items": {
+          "formAnswers": "Lomakevastaukset ja vapaamuotoinen teksti, jonka syötät itsearvioinnin aikana.",
+          "chatMessages": "Tekoälyavustajalle lähettämäsi keskusteluviestit (mukaan lukien työkalujen vuorovaikutukset, kuten kenttien korostaminen ja ehdotukset).",
+          "uploads": "Tiedostot tai kuvat, jotka lataat auttaaksesi avustajaa vastaamaan kysymyksiin tai ehdottamaan lomakemerkintöjä.",
+          "analytics": "Analytiikkatapahtumat lomakkeen käytöstä (esimerkiksi vaiheiden muutokset ja vuorovaikutukset).",
+          "feedback": "Jos lähetät palautetta palautelomakkeen kautta, käsittelemme antamasi tiedot (kuten kommentit ja valinnaiset yhteystiedot).",
+          "technicalData": "Tekniset tiedot, jotka ovat tarpeen palvelun toimintaan ja suojaamiseen, kuten IP-osoite (käytetään nopeusrajoitukseen) ja käyttäjäagentti.",
+          "telemetry": "Toimintalokit ja suorituskykyjäljitykset (OpenTelemetry). Jäljityksiä viedään vain, jos OTLP-vientipäätepiste on määritetty."
+        }
+      },
+      "thirdParties": {
+        "title": "Kolmannen osapuolen palvelut",
+        "body": "Määrityksistä riippuen tekoälyavustaja ja semanttinen haku voivat käyttää ulkoisia palveluntarjoajia. Kun esität avustajalle kysymyksen tai lataat sisältöä, antamasi sisältö voidaan lähettää näille palveluille vastauksen tuottamiseksi.",
+        "items": {
+          "aiProvider": "Tekoälypalveluntarjoaja: Mistral käsittelee keskusteluviestejä ja asiaankuuluvaa lomakekontekstia.",
+          "embeddings": "Upotuspalveluntarjoaja: Mistralia käytetään upotusten luomiseen tietokannan hakua varten.",
+          "chroma": "Tietokanta: ChromaDB:tä käytetään asiaankuuluvien asiakirjojen hakuun (RAG).",
+          "livekit": "Äänitila: jos käytössä, LiveKit ja ElevenLabs hoitavat reaaliaikaiset ääni-istunnot.",
+          "rateLimitStore": "Väärinkäytön esto: jos käytössä, Valkeyta käytetään IP-osoitekohtaisten nopeusrajoituslaskureiden tallentamiseen.",
+          "matomo": "Analytiikka: Matomoa voidaan käyttää käyttötilastojen keräämiseen (määritys voi olla evästepohjainen tai evästeettömyys)."
+        }
+      },
+      "cookies": {
+        "title": "Evästeet",
+        "body": "Kysymyskompassi ei aseta evästeitä kielen muistamiseksi (kieli on osa URL-osoitetta) eikä käytä markkinointievästeitä. Analytiikkaa voidaan kerätä Matomolla; määrityksestä riippuen Matomo voi käyttää ensimmäisen osapuolen evästeitä tai toimia ilman evästeitä. Jotkin hosting-alustat voivat myös asettaa välttämättömiä evästeitä turvallisuuden tai palvelun toimittamisen vuoksi."
+      },
+      "retention": {
+        "title": "Tietojen säilytys",
+        "body": "Keskusteluvastaukset lähetetään suoratoistona, eikä sovellus tallenna oletuksena pysyvää keskusteluhistoriaa tietokantaan. Lomakelähetykset validoidaan palvelinpuolella; beta-vaiheen aikana lähetettyjä tietoja voidaan kirjata virheenkorjausta varten käyttöönotosta riippuen."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "LOPETA PUHELU",
+    "end": "LOPETA",
+    "status": {
+      "connecting": "Yhdistetään…",
+      "disconnected": "Yhteys katkaistu",
+      "idleDisconnected": "Yhteys katkaistu toimettomuuden vuoksi",
+      "connectingToAgent": "Yhdistetään agenttiin…",
+      "initializing": "Alustetaan…",
+      "listening": "Kuuntelee",
+      "thinking": "Ajattelee…",
+      "speaking": "Puhuu",
+      "ready": "Valmis"
+    }
+  },
+  "loginPage": {
+    "metaTitle": "Kirjaudu sisään",
+    "title": "Syötä salasana jatkaaksesi",
+    "passwordLabel": "Salasana",
+    "passwordPlaceholder": "Syötä salasana",
+    "submit": "Jatka",
+    "error": "Väärä salasana. Yritä uudelleen."
+  },
+  "resultsPage": {
+    "downloadWarning": "Itsearviointiraporttisi poistetaan automaattisesti tunnin kuluessa. Lataa se talteen, jotta tuloksesi säilyvät.",
+    "feedback": {
+      "title": "Anna meille palautetta"
+    },
+    "feedbackForm": {
+      "title": "Palautteesi",
+      "description": "Jatkokehitystä varten arvostaisimme vastauksiani seuraaviin kysymyksiin",
+      "openButton": "Anna meille palautetta",
+      "stickyTab": "Palaute",
+      "rating": {
+        "label": "Miten arvioisit analyysin?",
+        "ariaLabel": "Arvioi {value}/5 tähteä",
+        "valueLabel": "{value}/5"
+      },
+      "registerQuestion": {
+        "label": "Onko tämäntyyppinen itsearviointityökalu mielestäsi hyödyllinen organisaatiollesi?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "guidance": {
+        "label": "Onko analyysi riittävän ohjaava?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "developMore": {
+        "label": "Pitäisikö analyysia mielestäsi kehittää edelleen?",
+        "options": {
+          "yes": "Kyllä",
+          "no": "Ei",
+          "unsure": "Epävarma"
+        }
+      },
+      "comment": {
+        "label": "Muita näkemyksiä kysymyskompassista",
+        "placeholder": "Kirjoita palautteesi tähän...",
+        "privacyNote": "Älä sisällytä henkilötietoja palautteeseesi."
+      },
+      "submit": "Lähetä palaute",
+      "submitting": "Lähetetään...",
+      "success": {
+        "title": "Kiitos!",
+        "body": "Palautteesi on lähetetty onnistuneesti."
+      },
+      "error": "Jokin meni pieleen. Yritä uudelleen."
+    }
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "hcg-self-assessment": {
+    "name": "Mannmiðað spurningakompass",
+    "description": "Sjálfsmat fyrir mannmiðaða stafræna stjórnun"
+  },
+  "sections": {
+    "context": "Um framtakið þitt",
+    "prompt-1": "Settu mannleg þörf og daglegt líf í forgang",
+    "prompt-2": "Tjáðu þig skýrt",
+    "prompt-3": "Gefðu fólki óaðfinnanlega upplifun",
+    "prompt-4": "Spurðu einu sinni og endurnýttu",
+    "prompt-5": "Vertu skilvirk/ur og fyrirsjáanleg/ur",
+    "prompt-6": "Tryggðu aðgengi — skildu engan eftir",
+    "prompt-7": "Hugaðu fram á veginn og verkaðu fyrirbyggjandi",
+    "prompt-8": "Vernda friðhelgi og gagnsæi",
+    "descriptions": {
+      "prompt-1": "Gerðu fólki auðvelt að skilja réttindi, skyldur og næstu skref. Tryggðu að þú byrjir á aðstæðum fólks, ekki skipulagsskipan stofnunarinnar. Ákveddu hvern þú vilt taka með og hvers vegna; taktu eftir hverjir eru skildir eftir; segðu hvenær á leiðinni þeir eru teknir með og hvernig þú munt tjá þig. Hlustaðu áfram og prófaðu í raunverulegum aðstæðum; hættu því sem virkar ekki og breyttu því sem þarfnast þess.",
+      "prompt-2": "Notaðu einfalt og auðskiljanlegt mál svo fólk geti skilið það án fyrri þekkingar á lögum, stofnunum eða fagheitum. Gerðu ljóst hvað málið snýst um, hvað fólk getur gert og hvað gerist næst.",
+      "prompt-3": "Bjóddu eina skýra leið inn og óaðfinnanlega leið til loka, byggða á lífsatburðum fólks frekar en skipulagsskipan okkar — samhæfðu þvert á stofnanir svo fólk sé ekki sent á milli eða þurfi að læra skipulag okkar.",
+      "prompt-4": "Notaðu gögn sem þú átt nú þegar, löglega og með samþykki; fylltu fyrirfram út til að koma í veg fyrir að fólk þurfi að endurtaka upplýsingar. Þetta krefst samninga og skýrrar ábyrgðar á öruggri og viðeigandi gagnadeilingu milli teyma og stofnana.",
+      "prompt-5": "Fólk á að vita við hverju má búast, hversu langan tíma hlutirnir taka og hvað það þarf að gera — á meðan við bætum stöðugt ferla og fjarlægjum óþarfa vinnu.",
+      "prompt-6": "Hannaðu fyrir fjöldann en búðu þig undir erfiðu málin. Meðhöndlaðu fámenn en stórfelld mál þannig að kerfið lagi sig að málunum en ekki öfugt. Prófaðu með notendum með litla stafrænna færni og raunverulegum þverganandi málum.",
+      "prompt-7": "Notaðu raunverulegar endurgjafir, gögn og tækni til að sjá fyrir þörfum fólks og bjóða tímanlegan, viðeigandi stuðning. Byrjaðu smátt, lærðu hratt og stækkaðu það sem virkar. Vertu gagnsær um hvers vegna fólk er haft samband við, veittu einföld val og tryggðu öryggisráðstafanir svo aðgerðir séu nákvæmar og sanngjarnar.",
+      "prompt-8": "Safnaðu aðeins því sem þarf, útskýrðu með einföldum orðum hvernig gögn eru notuð og gefðu fólki einfalda stjórn — skoða, leiðrétta og afturkalla samþykki þar sem lög heimila. Vertu gagnsær um ákvarðanir, stöðu og umbætur."
+    }
+  },
+  "common": {
+    "likert": {
+      "strongly-disagree": "Mjög ósammála",
+      "disagree": "Ósammála",
+      "neither": "Hvorki sammála né ósammála",
+      "agree": "Sammála",
+      "strongly-agree": "Mjög sammála"
+    },
+    "extent": {
+      "not-at-all": "Alls ekki",
+      "small-extent": "Að litlu leyti",
+      "some-extent": "Að einhverju leyti",
+      "great-extent": "Að miklu leyti",
+      "very-great-extent": "Að mjög miklu leyti"
+    },
+    "options": {
+      "yes": "Já",
+      "no": "Nei",
+      "dont-know": "Veit ekki",
+      "not-relevant": "Á ekki við",
+      "yes-automatically": "Já — sjálfkrafa",
+      "partially-on-request": "Að hluta — eftir beiðni"
+    }
+  },
+  "fields": {
+    "project-description": {
+      "label": "Um hvað snýst framtakið þitt?",
+      "description": "Lýstu stafrænu þjónustunni eða framtakinu sem þú ert að meta.",
+      "placeholder": "t.d. Borgaragátt til að nálgast opinbera þjónustu þvert á stofnanir..."
+    },
+    "target-audience": {
+      "label": "Fyrir hvern er þjónustan eða afurðin?",
+      "description": "Lýstu aðalnotendum og þeim sem njóta góðs af þjónustunni.",
+      "placeholder": "t.d. Borgarar sem nota sveitarfélagsþjónustu, eldri borgarar, nýir innflytjendur..."
+    },
+    "role-in-organization": {
+      "label": "Hvert er hlutverk þitt innan stofnunarinnar?",
+      "description": "Lýstu stöðu þinni og hvar þú ert í skipulagsskipan stofnunarinnar.",
+      "placeholder": "t.d. Yfirmaður stafrænnar þjónustu, verkefnastjóri borgaragáttar, tæknistjóri..."
+    },
+    "q1-budget-for-involvement": {
+      "label": "Við höfum úthlutað reglulegu fjármagni og tíma sem er ætlað til þátttöku notenda, prófana og umbóta.",
+      "description": "Mettu hvort stofnunin þín hafi fyrirsjáanlegt, áframhaldandi fjármagn til að taka notendur með, framkvæma prófanir og gera endurteknar umbætur — ekki aðeins verkefnabundna fjármögnun."
+    },
+    "q2-end-to-end-ownership": {
+      "label": "Til staðar er skýrt skilgreint hlutverk eða starfsemi sem ber ábyrgð á allri notendaferð þvert á teymi/stofnanir.",
+      "description": "Mettu hvort einhver beri formlega ábyrgð á heildarupplifuninni frá fyrsta sambandi notanda til lokaniðurstöðu, þ.m.t. öll yfirfærslur milli stofnana."
+    },
+    "q3-message-testing": {
+      "label": "Við prófum reglulega skilaboð okkar og samskipti með raunverulegum notendum til að tryggja að skilaboðin séu skilin eins og til er ætlast.",
+      "description": "Mettu hvort stofnunin þín prófar samskipti kerfisbundið með raunverulegum notendum í raunverulegum aðstæðum og bregst við niðurstöðum."
+    },
+    "q4-plain-language": {
+      "label": "Við tryggjum að öll skilaboð um réttindi, skyldur, tilgang og næstu skref séu rituð á einföldu máli og prófuð með notendum til að ganga úr skugga um að þau séu skilin sem skyldi.",
+      "description": "Mettu ekki aðeins hvort leiðbeiningar um einfalt mál séu til heldur hvort þeim sé beitt og staðfest með notendaprófunum."
+    },
+    "q5-journey-owner-mandate": {
+      "label": "Eigandi notendaferðar þjónustunnar hefur nauðsynlegt umboð og vald til að taka á þverganandi málum.",
+      "description": "Mettu hvort sá sem ber ábyrgð á notendaferðinni geti í raun tekið ákvarðanir og úthlutað fjármagni þvert á stofnanir."
+    },
+    "q6-no-repeat-information": {
+      "label": "Notendur geta unnið sig í gegnum allt ferlið án þess að þurfa að endurtaka upplýsingar sem þeir hafa þegar veitt, óháð því hvaða teymi eða stofnanir koma að málinu.",
+      "description": "Mettu hvort gögn flæði auðveldlega í gegnum alla ferðina eða hvort notendur þurfi að endurslá upplýsingar á hverjum snertipunkti."
+    },
+    "q7-consistent-experience": {
+      "label": "Við gætum þess hvort upplifun notenda sé samræmd þvert á teymi og stofnanir og lítum á þetta sem mikilvæga gæðavísi.",
+      "description": "Mettu hvaða sönnunargögn og innsýn þú notir til að meta samræmi og gæði notendaferðarinnar yfir tíma."
+    },
+    "q8-data-reuse-extent": {
+      "label": "Að hvaða marki endurnýtir stofnunin þín nú þegar gögn (löglega og með samþykki) til að fylla fyrirfram út upplýsingar eða veita þjónustu á frumkvæðisgrundvelli?",
+      "description": "Mettu allt litróf frá engri gagnanotkun til fullrar frumkvæðisþjónustu sem byggir á þekktum atburðum og réttindum."
+    },
+    "q9-legal-competence": {
+      "label": "Við höfum aðgang að lagalegri sérfræðiþekkingu sem þarf til að meta og taka á reglumálum.",
+      "description": "Veldu þann valkost sem best lýsir núverandi þroska stofnunarinnar varðandi löglega gagnaendurnýtingu og samþykkiskerfi.",
+      "options": {
+        "a": "Við höfum ekki skilgreint lagalegan grundvöll, samþykkiskerfi eða samskiptaaðferð.",
+        "b": "Við höfum bent á lagalegan grundvöll en samþykkiskerfi og skýringar á einföldu máli hafa ekki verið þróuð.",
+        "c": "Við höfum skilgreint lagalegan grundvöll og erum að þróa samþykkiskerfi og samskiptaefni.",
+        "d": "Við höfum skilgreint lagalegan grundvöll og komið á samþykkiskerfi en samskipti á einföldu máli eru enn í þróun.",
+        "e": "Við höfum skilgreint lagalegan grundvöll til fulls, innleitt samþykkiskerfi þar sem hægt er að skoða/breyta, og útbúið skýrar útskýringar á einföldu máli."
+      }
+    },
+    "q10-data-quality-budget": {
+      "label": "Er sérstakt fjármagn og geta til staðar til að viðhalda gagnagæðum?",
+      "description": "Mettu hvort til sé árleg fjárveiting sérstaklega til gagnagæðatryggingar."
+    },
+    "q11-upfront-transparency": {
+      "label": "Notandinn getur auðveldlega séð nauðsynleg skref, ákvarðanir og upplýsingar fyrirfram og skilið hvað gerist næst og hvers vegna.",
+      "description": "Mettu hvort notendur viti frá upphafi hvað ferlið felur í sér, hversu langan tíma það tekur og hvað er ætlast til af þeim."
+    },
+    "q12-human-checks": {
+      "label": "Hefur þú innbyggt mannlega eftirlit og endurgjöf notenda til að greina hvar skilvirkni og sjálfvirkni geta valdið hlutdrægni og gert fólki ógagn?",
+      "description": "Mettu hvort til séu aðferðir til að greina þegar hraði eða sjálfvirkni leiðir til ósanngjarnra niðurstaðna."
+    },
+    "q13-journey-owner-budget": {
+      "label": "Eigandi notendaferðar þjónustunnar hefur nægilegt fjármagn og úrræði.",
+      "description": "Mettu hvort eigandi ferðarinnar hafi raunverulegar leiðir — ekki einungis umboðið — til að viðhalda og bæta þjónustuna."
+    },
+    "q14-stakeholder-cooperation": {
+      "label": "Eruð þið í samstarfi við og takið stöðugt þátt í viðeigandi hagsmunaaðilum?",
+      "description": "Mettu hvort þið greinið kerfisbundið og takið með lykilhópa, þ.m.t. þá sem verða mest fyrir áhrifum af þjónustunni."
+    },
+    "q15-offline-routes": {
+      "label": "Þegar stafræn þjónusta nægir ekki fyrir notandann getur hann nálgast aðstoðarleiðir eða ónettengdar leiðir sem veita sömu niðurstöður án aukabyrði.",
+      "description": "Mettu hvort ólokahæfir valkostir veita raunverulega jafnar niðurstöður en séu ekki einungis varamöguleiki."
+    },
+    "q16-innovation-function": {
+      "label": "Hefur stofnunin komið á sérstakri starfsemi, einingu eða hlutverki (t.d. nýsköpunarstofu, umbreytingaskrifstofu, gervigreindarstjórnunarhópi) til að gera tilraunir og nýsköpun kleift?",
+      "description": "Mettu hvort til staðar sé formlegt skipulag sem gerir það öruggt og sjálfsagt að prófa nýjar aðferðir."
+    },
+    "q17-data-driven-decisions": {
+      "label": "Við erum gagnadrifin og notum viðeigandi upplýsingar og innsýn til ákvarðanatöku.",
+      "description": "Mettu hvort ákvarðanir séu upplýstar af notkunargögnum þjónustu, eigindlegri endurgjöf frá notendum, innlagi starfsfólks og greiningum."
+    },
+    "q18-user-opt-out": {
+      "label": "Getur notandinn auðveldlega afþakkað, leiðrétt gögn eða breytt óskum?",
+      "description": "Mettu að hvaða marki notendur geta stjórnað gögnum sínum og óskum — sjálfkrafa, eftir beiðni eða alls ekki."
+    },
+    "q19-future-scenarios": {
+      "label": "Hefur stofnunin skilgreint viðeigandi framtíðarþarfir eða sviðsmyndir sem geta haft áhrif á starfið?",
+      "description": "Mettu hvort þið búið ykkur virkan hátt undir hvernig þarfir fólks eða tækni geta breyst."
+    },
+    "q20-service-explanation": {
+      "label": "Fær endanotandinn upplýsingar um hvers vegna haft var samband eða þjónusta veitt, á einföldu máli?",
+      "description": "Mettu hvort notendur skilji hvers vegna frumkvæðisaðgerð var gripið til og hvað hún þýðir fyrir þá."
+    },
+    "q21-readability-practices": {
+      "label": "Hefur þú notað viðurkenndar aðferðir til að tryggja læsileika og skilning (t.d. leiðbeiningar um einfalt mál, notendaprófanir með nýjum lesendum, læsileikaathuganir)?",
+      "description": "Mettu hvort sérstakar, gagnreyndar aðferðir séu notaðar til að tryggja að samskipti séu skiljanlegt."
+    },
+    "q22-privacy-info-available": {
+      "label": "Eru upplýsingar um friðhelgi, réttindi og gagnsæi aðgengilegar fyrir endanotandann?",
+      "description": "Mettu hvort notendur geti auðveldlega fundið og skilið upplýsingar um hvernig gögn þeirra eru meðhöndluð og hvaða réttindi þeir eiga."
+    }
+  },
+  "results": {
+    "title": "Greiningarskýrsla",
+    "generated": "Búin til:",
+    "expires": "Þessi skýrsla rennur út:",
+    "pdfFilename": "hcg-sjalfsmat-skyrsla"
+  },
+  "report": {
+    "reportTitle": "Mannmiðuð stjórnun — Greiningarskýrsla",
+    "implementationIntro": "Í lok þessarar greiningar finnur þú frekari ráðleggingar um innleiðingu fyrir framtakið þitt.",
+    "sections": {
+      "assessmentSummary": "Samantekt mats",
+      "detailedOverview": "Ítarleg yfirlit eftir sviðum",
+      "riskAssessment": "Áhættumat",
+      "implementationRecommendations": "Ráðleggingar um innleiðingu",
+      "references": "Heimildir"
+    },
+    "summary": {
+      "totalScore": "Heildarstig",
+      "overallLevel": "Heildarstarfsháttur",
+      "keyStrengths": "Helstu styrkleikar",
+      "keyGaps": "Helstu óvissur"
+    },
+    "practiceLevelLabels": {
+      "early": "Snemmt",
+      "partial": "Að hluta",
+      "moderate": "Miðlungs",
+      "advanced": "Framhaldið"
+    },
+    "riskLabels": {
+      "low": "Lítil áhætta",
+      "low-medium": "Lítil–miðlungs áhætta",
+      "medium": "Miðlungs áhætta",
+      "high": "Mikil áhætta"
+    },
+    "priorityLabels": {
+      "critical": "Mikilvægt",
+      "high": "Hátt",
+      "medium": "Miðlungs",
+      "low": "Lágt"
+    },
+    "impactLabels": {
+      "minor": "Lítil",
+      "moderate": "Miðlungs",
+      "major": "Mikil",
+      "severe": "Alvarleg"
+    },
+    "areas": {
+      "score": "Stig",
+      "keyObservations": "Helstu athuganir",
+      "topRecommendations": "Helstu ráðleggingar"
+    },
+    "risk": {
+      "overallRiskLevel": "Heildaráhættustig",
+      "riskDistribution": "Dreifing áhættu",
+      "riskOverview": "Áhættuyfirlit",
+      "impact": "Áhrif",
+      "managementStrategies": "Stjórnunaraðferðir",
+      "matrixLabels": {
+        "high": "Há",
+        "medium": "Miðlungs",
+        "low": "Lág"
+      }
+    },
+    "riskCategories": {
+      "transparency": "Gagnsæi",
+      "privacy": "Friðhelgi",
+      "discrimination": "Mismunun",
+      "reliability": "Áreiðanleiki"
+    },
+    "implementationCategories": {
+      "implementation": "Innleiðing",
+      "governance-and-management": "Stjórnun og stýring",
+      "regulatory-adaptation": "Regluaðlögun"
+    },
+    "citations": {
+      "viewSource": "Sjá heimild",
+      "document": "Skjal"
+    },
+    "pdf": {
+      "download": "Hlaða niður skýrslu",
+      "generating": "Bý til skýrslu...",
+      "error": "Mistókst að búa til skýrslu",
+      "disclaimer": "Þessi skýrsla var sjálfkrafa búin til með gervigreindargreiningu sem byggir á upplýsingum sem sendar voru inn í gegnum mannmiðaða spurningakompassið. Hún er hugsuð sem upphafspunktur fyrir ígrundun og umræðu og kemur ekki í stað faglegrar stjórnunarmats."
+    }
+  }
+}

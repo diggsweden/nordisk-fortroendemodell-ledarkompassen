@@ -1,0 +1,248 @@
+{
+  "hcg-self-assessment": {
+    "name": "Människocentrerat frågekompass",
+    "description": "Självskattning för människocentrerad digital styrning"
+  },
+  "sections": {
+    "context": "Om ditt initiativ",
+    "prompt-1": "Sätt mänskliga behov och vardagsliv i centrum",
+    "prompt-2": "Kommunicera tydligt",
+    "prompt-3": "Ge människor en sömlös upplevelse",
+    "prompt-4": "Fråga en gång och återanvänd",
+    "prompt-5": "Var effektiv och förutsägbar",
+    "prompt-6": "Säkerställ inkludering — lämna ingen utanför",
+    "prompt-7": "Tänk framåt och arbeta proaktivt",
+    "prompt-8": "Värna integritet och öppenhet",
+    "descriptions": {
+      "prompt-1": "Gör det enkelt för människor att förstå rättigheter, skyldigheter och nästa steg. Utgå från människors situationer, inte från er organisationsstruktur. Bestäm vilka ni ska involvera och varför; notera vilka som utelämnas; ange när i processen de inkluderas och hur ni kommer att kommunicera. Fortsätt lyssna och testa i verkliga sammanhang; sluta med det som inte fungerar och ändra det som behöver ändras.",
+      "prompt-2": "Använd enkelt och lättförståeligt språk så att människor kan förstå det utan förkunskaper om lagar, organisationer eller facktermer. Gör det tydligt vad det handlar om, vad människor kan göra och vad som händer härnäst.",
+      "prompt-3": "Erbjud en tydlig ingång och en sömlös väg till slutförande, uppbyggd kring människors livshändelser snarare än vår organisationsstruktur — samordna mellan myndigheter så att människor inte skickas runt eller behöver lära sig vår struktur.",
+      "prompt-4": "Använd data ni redan har, lagligt och med samtycke; förfyll för att undvika att människor behöver upprepa information. Detta kräver överenskommelser och tydligt ansvar för säker och ändamålsenlig datadelning mellan team och myndigheter.",
+      "prompt-5": "Människor bör veta vad de kan förvänta sig, hur lång tid saker tar och vad de behöver göra — medan vi kontinuerligt förbättrar processer och tar bort onödigt arbete.",
+      "prompt-6": "Designa för många men räkna med de svåra fallen. Hantera ärenden med låg volym men höga insatser så att systemet anpassar sig till ärendena och inte tvärtom. Testa med användare med låg digital kompetens och verkliga myndighetsövergripande ärenden.",
+      "prompt-7": "Använd verklig återkoppling, data och teknik för att förutse människors behov och erbjuda aktuellt, relevant stöd. Börja smått, lär snabbt och skala det som fungerar. Var öppen med varför människor kontaktas, ge enkla val och säkerställ skyddsåtgärder så att åtgärder är korrekta och rättvisa.",
+      "prompt-8": "Samla bara in det som behövs, förklara med enkla ord hur data används och ge människor enkel kontroll — se, korrigera och dra tillbaka samtycke där det är tillåtet. Var öppen om beslut, status och förbättringar."
+    }
+  },
+  "common": {
+    "likert": {
+      "strongly-disagree": "Tar helt avstånd",
+      "disagree": "Tar avstånd",
+      "neither": "Varken instämmer eller tar avstånd",
+      "agree": "Instämmer",
+      "strongly-agree": "Instämmer helt"
+    },
+    "extent": {
+      "not-at-all": "Inte alls",
+      "small-extent": "I liten utsträckning",
+      "some-extent": "I viss utsträckning",
+      "great-extent": "I stor utsträckning",
+      "very-great-extent": "I mycket stor utsträckning"
+    },
+    "options": {
+      "yes": "Ja",
+      "no": "Nej",
+      "dont-know": "Vet inte",
+      "not-relevant": "Inte relevant",
+      "yes-automatically": "Ja — automatiskt",
+      "partially-on-request": "Delvis — på begäran"
+    }
+  },
+  "fields": {
+    "project-description": {
+      "label": "Vad handlar ditt initiativ om?",
+      "description": "Beskriv den digitala tjänsten eller det initiativ du bedömer.",
+      "placeholder": "t.ex. En medborgarportal för åtkomst till offentliga tjänster över myndighetsgränserna..."
+    },
+    "target-audience": {
+      "label": "Vem är tjänsten eller produkten till för?",
+      "description": "Beskriv de primära användarna och mottagarna av tjänsten.",
+      "placeholder": "t.ex. Medborgare som nyttjar kommunala tjänster, äldre invånare, nyanlända..."
+    },
+    "role-in-organization": {
+      "label": "Vad är din roll i organisationen?",
+      "description": "Beskriv din befattning och var du befinner dig i organisationen.",
+      "placeholder": "t.ex. Chef för digitala tjänster, programansvarig för medborgarportalen, CTO..."
+    },
+    "q1-budget-for-involvement": {
+      "label": "Vi har avsatt en fast budget och tid för användarinvolvering, testning och förbättringar.",
+      "description": "Bedöm om din organisation har en förutsägbar, löpande budget för att involvera användare, genomföra tester och göra iterativa förbättringar — inte bara projektbaserad finansiering."
+    },
+    "q2-end-to-end-ownership": {
+      "label": "Det finns en tydligt definierad roll eller funktion med ansvar för hela användarresan över team och myndigheter.",
+      "description": "Bedöm om någon är formellt ansvarig för den fullständiga upplevelsen från användarens första kontakt till det slutliga resultatet, inklusive eventuella överlämningar mellan organisationer."
+    },
+    "q3-message-testing": {
+      "label": "Vi testar regelbundet våra meddelanden och vår kommunikation med verkliga användare för att säkerställa att budskapen förstås som avsett.",
+      "description": "Bedöm om din organisation systematiskt testar kommunikation med faktiska användare i verkliga sammanhang och agerar på resultaten."
+    },
+    "q4-plain-language": {
+      "label": "Vi säkerställer att alla meddelanden om rättigheter, skyldigheter, syfte och nästa steg är skrivna i klarspråk och testade med användare för att kontrollera att de förstås som avsett.",
+      "description": "Bedöm inte bara om riktlinjer för klarspråk finns, utan om de tillämpas och verifieras genom användartester."
+    },
+    "q5-journey-owner-mandate": {
+      "label": "Ägaren av tjänstens användarresa har det mandat och den befogenhet som krävs för att hantera myndighetsövergripande frågor.",
+      "description": "Bedöm om personen som ansvarar för användarresan faktiskt kan fatta beslut och tilldela resurser över organisatoriska gränser."
+    },
+    "q6-no-repeat-information": {
+      "label": "Användare kan ta sig genom hela processen utan att behöva upprepa information de redan lämnat, oavsett vilka team eller myndigheter som är inblandade.",
+      "description": "Bedöm om data flödar smidigt genom hela resan, eller om användare måste ange information på nytt vid varje kontaktpunkt."
+    },
+    "q7-consistent-experience": {
+      "label": "Vi uppmärksammar om användarupplevelserna är enhetliga över team och myndigheter, och behandlar detta som en viktig kvalitetsmarkör.",
+      "description": "Bedöm vilka former av bevis och insikt du använder för att bedöma enhetligheten och kvaliteten på användarresan över tid."
+    },
+    "q8-data-reuse-extent": {
+      "label": "I vilken utsträckning återanvänder din organisation befintliga data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?",
+      "description": "Bedöm hela spektrumet från ingen dataåteranvändning till fullständig proaktiv tjänsteleverans baserat på kända händelser och rättigheter."
+    },
+    "q9-legal-competence": {
+      "label": "Vi har tillgång till den juridiska kompetens som krävs för att bedöma och hantera regulatoriska frågor.",
+      "description": "Välj det alternativ som bäst beskriver din organisations nuvarande mognad avseende laglig dataåteranvändning och samtyckehantering.",
+      "options": {
+        "a": "Vi har inte definierat den rättsliga grunden, samtyckehanteringen eller kommunikationsansatsen.",
+        "b": "Vi har identifierat den rättsliga grunden, men samtyckehantering och klarspråkiga förklaringar är ännu inte utvecklade.",
+        "c": "Vi har definierat den rättsliga grunden och håller på att utveckla samtyckehantering och kommunikationsmaterial.",
+        "d": "Vi har definierat den rättsliga grunden och skapat samtyckehantering, men klarspråkig kommunikation förbättras fortfarande.",
+        "e": "Vi har fullt ut definierat den rättsliga grunden, implementerat mekanismer för att visa och ändra samtycke, samt tagit fram tydliga klarspråkiga förklaringar."
+      }
+    },
+    "q10-data-quality-budget": {
+      "label": "Finns det en dedikerad budget och kapacitet för att upprätthålla datakvalitet?",
+      "description": "Bedöm om det finns en årlig tilldelning specifikt för kvalitetssäkring av data."
+    },
+    "q11-upfront-transparency": {
+      "label": "Användaren kan enkelt se de väsentliga stegen, besluten och den information de behöver i förväg, och förstå vad som händer härnäst och varför.",
+      "description": "Bedöm om användarna från start vet vad processen innebär, hur lång tid den tar och vad som förväntas av dem."
+    },
+    "q12-human-checks": {
+      "label": "Har ni byggt in mänskliga kontroller och användaråterkoppling för att identifiera var effektivisering och automatisering kan orsaka snedvridning och missgynna människor?",
+      "description": "Bedöm om det finns mekanismer för att upptäcka när snabbhet eller automatisering ger orättvisa resultat."
+    },
+    "q13-journey-owner-budget": {
+      "label": "Ägaren av tjänstens användarresa har tillräcklig budget och resurser.",
+      "description": "Bedöm om reseägaren har de praktiska medlen — inte bara mandatet — för att underhålla och förbättra tjänsten."
+    },
+    "q14-stakeholder-cooperation": {
+      "label": "Samarbetar ni med och involverar ni löpande relevanta intressenter?",
+      "description": "Bedöm om ni systematiskt identifierar och involverar nyckelgrupper, inklusive de som berörs mest av tjänsten."
+    },
+    "q15-offline-routes": {
+      "label": "När digitala tjänster inte räcker till för användaren kan de få tillgång till assisterade eller analoga vägar som ger samma resultat utan extra belastning.",
+      "description": "Bedöm om icke-digitala alternativ verkligen ger likvärdiga resultat, inte bara finns som en reservlösning."
+    },
+    "q16-innovation-function": {
+      "label": "Har organisationen inrättat en dedikerad funktion, enhet eller roll (t.ex. innovationslabb, transformationskontor, AI-styrningsgrupp) för att möjliggöra experiment och innovation?",
+      "description": "Bedöm om det finns en formell struktur som gör det tryggt och förväntat att prova nya tillvägagångssätt."
+    },
+    "q17-data-driven-decisions": {
+      "label": "Vi är datadrivna genom att använda relevant information och insikter för att fatta beslut.",
+      "description": "Bedöm om beslut grundas på tjänsteanvändningsdata, kvalitativ användaråterkoppling, medarbetares inspel och analyser."
+    },
+    "q18-user-opt-out": {
+      "label": "Kan användaren enkelt välja bort, korrigera uppgifter eller ändra inställningar?",
+      "description": "Bedöm i vilken grad användare kan kontrollera sina data och inställningar — automatiskt, på begäran eller inte alls."
+    },
+    "q19-future-scenarios": {
+      "label": "Har organisationen definierat relevanta framtida behov eller scenarier som kan påverka arbetet?",
+      "description": "Bedöm om ni aktivt förbereder er för hur människors behov eller teknik kan förändras."
+    },
+    "q20-service-explanation": {
+      "label": "Får slutanvändaren information om varför de kontaktades eller fick en tjänst levererad, i klarspråk?",
+      "description": "Bedöm om användarna förstår varför en proaktiv åtgärd vidtogs och vad det innebär för dem."
+    },
+    "q21-readability-practices": {
+      "label": "Har ni använt erkända metoder för att säkerställa läsbarhet och begriplighet (t.ex. riktlinjer för klarspråk, användartester med förstagångsläsare, läsbarhetskontroller)?",
+      "description": "Bedöm om specifika, evidensbaserade metoder används för att säkerställa att kommunikationen är begriplig."
+    },
+    "q22-privacy-info-available": {
+      "label": "Finns information om integritet, rättigheter och öppenhet tillgänglig för slutanvändaren?",
+      "description": "Bedöm om användarna enkelt kan hitta och förstå information om hur deras data hanteras och vilka rättigheter de har."
+    }
+  },
+  "results": {
+    "title": "Analysrapport",
+    "generated": "Genererad:",
+    "expires": "Denna rapport upphör att gälla:",
+    "pdfFilename": "hcg-sjalvskattning-rapport"
+  },
+  "report": {
+    "reportTitle": "Människocentrerad styrning — Analysrapport",
+    "implementationIntro": "I slutet av denna analys hittar du ytterligare implementeringsrekommendationer för ditt initiativ.",
+    "sections": {
+      "assessmentSummary": "Sammanfattning av bedömningen",
+      "detailedOverview": "Detaljerad översikt per område",
+      "riskAssessment": "Riskbedömning",
+      "implementationRecommendations": "Implementeringsrekommendationer",
+      "references": "Referenser"
+    },
+    "summary": {
+      "totalScore": "Totalpoäng",
+      "overallLevel": "Övergripande praktiknivå",
+      "keyStrengths": "Viktiga styrkor",
+      "keyGaps": "Viktiga osäkerheter"
+    },
+    "practiceLevelLabels": {
+      "early": "Tidig",
+      "partial": "Delvis",
+      "moderate": "Måttlig",
+      "advanced": "Avancerad"
+    },
+    "riskLabels": {
+      "low": "Låg risk",
+      "low-medium": "Låg–medelhög risk",
+      "medium": "Medelhög risk",
+      "high": "Hög risk"
+    },
+    "priorityLabels": {
+      "critical": "Kritisk",
+      "high": "Hög",
+      "medium": "Medel",
+      "low": "Låg"
+    },
+    "impactLabels": {
+      "minor": "Mindre",
+      "moderate": "Måttlig",
+      "major": "Stor",
+      "severe": "Allvarlig"
+    },
+    "areas": {
+      "score": "Poäng",
+      "keyObservations": "Viktiga observationer",
+      "topRecommendations": "Främsta rekommendationer"
+    },
+    "risk": {
+      "overallRiskLevel": "Övergripande risknivå",
+      "riskDistribution": "Riskfördelning",
+      "riskOverview": "Risköversikt",
+      "impact": "Konsekvens",
+      "managementStrategies": "Hanteringsstrategier",
+      "matrixLabels": {
+        "high": "Hög",
+        "medium": "Medel",
+        "low": "Låg"
+      }
+    },
+    "riskCategories": {
+      "transparency": "Öppenhet",
+      "privacy": "Integritet",
+      "discrimination": "Diskriminering",
+      "reliability": "Tillförlitlighet"
+    },
+    "implementationCategories": {
+      "implementation": "Implementering",
+      "governance-and-management": "Styrning och ledning",
+      "regulatory-adaptation": "Regulatorisk anpassning"
+    },
+    "citations": {
+      "viewSource": "Visa källa",
+      "document": "Dokument"
+    },
+    "pdf": {
+      "download": "Ladda ner rapport",
+      "generating": "Genererar rapport...",
+      "error": "Kunde inte generera rapport",
+      "disclaimer": "Denna rapport har genererats automatiskt med AI-analys baserat på information som skickats in via det människocentrerade frågekompasset. Den är avsedd som en utgångspunkt för reflektion och dialog, och ersätter inte professionell styrningsbedömning."
+    }
+  }
+}
