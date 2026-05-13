@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "AI Compliance Analysis Report",
+    "metadata": {
+      "aiSystemFallback": "AI system"
+    },
     "statusLabels": {
       "compliant": "Compliant",
       "partial": "Partial Compliance",

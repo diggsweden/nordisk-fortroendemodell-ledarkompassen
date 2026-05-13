@@ -173,9 +173,9 @@
   "home": {
     "badge": "BETA",
     "title": "Nordisk förtroendemodell för AI-system",
-    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster med AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodellen stöds främst verifiering med självskattning och analys.",
+    "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster med AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodellen stöds främst verifiering med självskattning och analys. Den kan med fördel användas inför och under utveckling samt när en lösning är i produktion.",
     "howAiAssistantWorks": "Så fungerar AI-assistenten",
-    "startSelfAssessment": "Starta självskattningen",
+    "startSelfAssessment": "Verifiering & analys",
     "developedBy": "Modellen är framtagen av",
     "diggName": "Svenska Digg, Myndigheten för digital förvaltning",
     "digdirName": "Norska Digdir, Digitaliseringsdirektoratet",
@@ -230,6 +230,12 @@
         "title": "Byt språk",
         "description": "Självskattningen finns tillgänglig på flera nordiska språk. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassas till det valda språket."
       }
+    },
+    "trustModel": {
+      "buttonLabel": "Om förtroendemodellen",
+      "title": "Det här är förtroendemodellen",
+      "description": "Förtroendemodellen handlar om att bibehålla ett förtroende för offentlig service även när den görs med stöd av AI. Förtroendemodellen bygger på att utveckling och tillhandahållande av AI-tjänster sker med utgångspunkt i kompetens, ansvar och transparens. Kompetensen är dels den organisatoriska, det vill säga den kompetens som finns hos personal och ledning för att tillförsäkra att verksamhet, beslut och service sker i enlighet med regelverk och instruktioner. Det är också den kompetens som byggs in i AI-lösningarna. Det är viktigt att även den tekniska kompetensen beskrivs, testas och utvecklas under tid. I följande bild illustreras hur konceptet för förtroendemodellen hänger ihop.",
+      "diagramAlt": "Diagram över Nordisk förtroendemodell för AI"
     }
   },
   "aboutPage": {

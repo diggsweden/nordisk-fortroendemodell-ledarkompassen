@@ -271,9 +271,11 @@ function ReportHeader({
             {t("reportTitle")}
           </div>
           <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
-            {metadata.aiSystemName}
+            {metadata.aiSystemName || t("metadata.aiSystemFallback")}
           </h1>
-          <div className="text-digg-brown-100">{metadata.organizationName}</div>
+          <div className="text-digg-brown-100">
+            {metadata.organizationName || ""}
+          </div>
         </div>
         <div className="text-right text-sm text-digg-brown-50">
           <DynamicDateDisplay date={date} locale={locale} />

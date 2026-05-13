@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "AI-efterlevnadsanalysrapport",
+    "metadata": {
+      "aiSystemFallback": "AI-system"
+    },
     "statusLabels": {
       "compliant": "Uppfyller krav",
       "partial": "Delvis efterlevnad",

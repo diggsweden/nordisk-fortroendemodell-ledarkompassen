@@ -148,8 +148,12 @@ function ReportHeader({
   return (
     <View style={styles.header}>
       <Text style={styles.reportLabel}>{t("reportTitle")}</Text>
-      <Text style={styles.reportTitle}>{metadata.aiSystemName}</Text>
-      <Text style={styles.reportSubtitle}>{metadata.organizationName}</Text>
+      <Text style={styles.reportTitle}>
+        {metadata.aiSystemName || t("metadata.aiSystemFallback")}
+      </Text>
+      <Text style={styles.reportSubtitle}>
+        {metadata.organizationName || ""}
+      </Text>
       <Text style={styles.meta}>
         {dateStr} — v{metadata.analysisVersion}
       </Text>

@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "AI-overholdelsesanalyserapport",
+    "metadata": {
+      "aiSystemFallback": "AI-system"
+    },
     "statusLabels": {
       "compliant": "Overholder krav",
       "partial": "Delvis overholdelse",

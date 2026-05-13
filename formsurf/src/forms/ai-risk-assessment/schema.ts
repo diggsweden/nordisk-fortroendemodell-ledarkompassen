@@ -14,7 +14,7 @@ export const aiRiskAssessmentSchema = z.object({
   // Organization & System Information (Text fields)
   // =============================================================================
 
-  "organization-number": z.string().min(1).register(formRegistry, {
+  "organization-number": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.organization-number.label",
     placeholderKey: "fields.organization-number.placeholder",
@@ -23,21 +23,21 @@ export const aiRiskAssessmentSchema = z.object({
     sectionKey: "sections.general",
   }),
 
-  "organization-name": z.string().min(1).register(formRegistry, {
+  "organization-name": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.organization-name.label",
     aiHint: "Legal name of the organization",
     gridColumn: "half",
   }),
 
-  "ai-system-name": z.string().min(1).register(formRegistry, {
+  "ai-system-name": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.ai-system-name.label",
     aiHint: "Name or identifier of the AI system being assessed",
     gridColumn: "half",
   }),
 
-  "ai-system-url": z.string().register(formRegistry, {
+  "ai-system-url": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.ai-system-url.label",
     placeholderKey: "fields.ai-system-url.placeholder",

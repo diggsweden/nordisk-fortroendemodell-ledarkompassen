@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "Greiningarskýrsla um samræmi gervigreindar",
+    "metadata": {
+      "aiSystemFallback": "Gervigreindarkerfi"
+    },
     "statusLabels": {
       "compliant": "Uppfyllir kröfur",
       "partial": "Hluta samræmi",

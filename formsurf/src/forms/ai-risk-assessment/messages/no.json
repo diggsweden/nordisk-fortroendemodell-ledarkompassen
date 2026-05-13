@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "AI-samsvarsanalyserapport",
+    "metadata": {
+      "aiSystemFallback": "AI-system"
+    },
     "statusLabels": {
       "compliant": "Oppfyller krav",
       "partial": "Delvis samsvar",

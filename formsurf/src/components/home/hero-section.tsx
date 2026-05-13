@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRightIcon, CircleHelpIcon } from "lucide-react";
+import { ArrowRightIcon, BookOpenIcon, CircleHelpIcon } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { InfoDialog } from "@/components/home/info-dialog";
+import { TrustModelDialog } from "@/components/home/trust-model-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getFormSlug } from "@/forms/slugs";
@@ -12,6 +13,7 @@ import { Link as IntlLink } from "@/i18n/routing";
 
 export function HeroSection() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isTrustModelOpen, setIsTrustModelOpen] = useState(false);
   const t = useTranslations("home");
   const locale = useLocale();
   const formSlug =
@@ -38,6 +40,16 @@ export function HeroSection() {
             >
               <CircleHelpIcon className="w-6 h-6 text-primary" />
               {t("howAiAssistantWorks")}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => setIsTrustModelOpen(true)}
+              aria-label={t("trustModel.buttonLabel")}
+              className="text-md"
+            >
+              <BookOpenIcon className="w-6 h-6 text-primary" />
+              {t("trustModel.buttonLabel")}
             </Button>
             <Button className="text-md" size="lg" variant="default" asChild>
               <IntlLink
@@ -96,6 +108,10 @@ export function HeroSection() {
       </div>
 
       <InfoDialog open={isDialogOpen} onOpenChange={setIsDialogOpen} />
+      <TrustModelDialog
+        open={isTrustModelOpen}
+        onOpenChange={setIsTrustModelOpen}
+      />
     </>
   );
 }

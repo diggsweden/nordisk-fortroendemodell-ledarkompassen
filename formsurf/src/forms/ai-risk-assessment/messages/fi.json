@@ -236,6 +236,9 @@
   },
   "report": {
     "reportTitle": "Tekoälyn vaatimustenmukaisuuden analyysiraportti",
+    "metadata": {
+      "aiSystemFallback": "Tekoälyjärjestelmä"
+    },
     "statusLabels": {
       "compliant": "Vaatimustenmukainen",
       "partial": "Osittainen vaatimustenmukaisuus",
