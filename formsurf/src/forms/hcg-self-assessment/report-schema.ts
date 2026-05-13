@@ -50,7 +50,7 @@ export const areaAssessmentSchema = z.object({
     .describe(
       "Name of the HCG area (e.g., 'Put human needs and everyday life at the centre')",
     ),
-  areaNumber: z.number().min(1).max(8).describe("HCG category number (1-8)"),
+  areaNumber: z.number().min(1).max(8).describe("HCG principle number (1-8)"),
   practiceLevel: practiceLevelSchema.describe(
     "Level of human-centric practice in this area",
   ),
@@ -125,7 +125,7 @@ export const hcgAnalysisReportSchema = z.object({
   areaAssessments: z
     .array(areaAssessmentSchema)
     .describe(
-      "Detailed assessments for each of the 8 HCG categories, ordered by area number",
+      "Detailed assessments for each of the 8 HCG principles, ordered by area number",
     ),
 
   implementationRecommendations: z

@@ -31,7 +31,7 @@ export function HeroSection() {
           <p>{t("bodyParagraph2")}</p>
           <p>{t("bodyParagraph3")}</p>
         </div>
-        <div className="flex flex-col md:flex-row gap-4 flex-wrap">
+        <div className="flex flex-col md:flex-row gap-3 flex-wrap">
           <Button className="text-md" size="lg" variant="default" asChild>
             <IntlLink
               href={{ pathname: "/form/[formSlug]", params: { formSlug } }}
@@ -42,13 +42,26 @@ export function HeroSection() {
               <ArrowRightIcon className="w-6 h-6 text-white" />
             </IntlLink>
           </Button>
+          <Button className="text-md" size="lg" variant="outline" asChild>
+            <IntlLink
+              href="/assistant"
+              aria-label={t("askQuestions")}
+              className="relative pr-14 group"
+            >
+              {t("askQuestions")}
+              <ArrowRightIcon className="w-6 h-6" />
+            </IntlLink>
+          </Button>
         </div>
+        <p className="mt-3 text-sm text-muted-foreground max-w-prose leading-snug">
+          {t("twoWaysHelper")}
+        </p>
         <Button
           size="sm"
           variant="ghost"
           onClick={() => setIsDialogOpen(true)}
           aria-label={t("howAiAssistantWorks")}
-          className="mt-4 text-sm text-digg-text underline underline-offset-4 hover:bg-transparent px-0"
+          className="mt-3 text-sm text-digg-text underline underline-offset-4 hover:bg-transparent px-0"
         >
           <CircleHelpIcon className="w-4 h-4 text-primary" />
           {t("howAiAssistantWorks")}

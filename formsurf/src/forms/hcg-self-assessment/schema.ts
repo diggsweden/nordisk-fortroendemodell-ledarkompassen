@@ -586,7 +586,7 @@ export const hcgSelfAssessmentSchema = z
             code: "custom",
             path: [field],
             message:
-              "Please answer all questions in this category, or leave the entire category blank.",
+              "Please answer all questions in this principle, or leave the entire principle blank.",
           });
         }
       }

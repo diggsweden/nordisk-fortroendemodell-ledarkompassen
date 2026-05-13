@@ -110,12 +110,12 @@
         "Analyzing your answers…",
         "Searching the knowledge base for relevant sources…",
         "Matching your answers to human-centric governance guidance…",
-        "Assessing practice levels across the eight categories…",
+        "Assessing practice levels across the eight principles…",
         "Compiling the analysis report…"
       ]
     },
     "numbering": {
-      "categoryOf": "Category {index} of {total}",
+      "categoryOf": "Principle {index} of {total}",
       "questionOf": "Question {index} of {total}"
     },
     "validation": {
@@ -144,7 +144,7 @@
       "acceptTerms": "You must accept the terms and conditions"
     },
     "sectionInfo": {
-      "label": "About this category"
+      "label": "About this principle"
     }
   },
   "localeSwitcher": {
@@ -159,6 +159,8 @@
     "bodyParagraph2": "It helps you design services around real user needs, not organisational structures.",
     "bodyParagraph3": "Human-centred governance is about developing services that work in real life. Across organisations, over time, and for everyone.",
     "startSelfAssessment": "Start your self-assessment",
+    "askQuestions": "Ask questions about human-centered services",
+    "twoWaysHelper": "Two ways to get started: Take the self-assessment for a structured review, or use the AI assistant to explore concepts, get examples, or clarify questions.",
     "howAiAssistantWorks": "Learn how the AI assistant works",
     "developedBy": "Developed by the Nordic DigiGov Lab, founded by the Nordic Council of Ministers.",
     "about": "Privacy Policy and Cookies",
@@ -224,7 +226,7 @@
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
-        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance categories."
+        "description": "Ask clarifying questions from our trained AI assistant. The AI can search the knowledge base to provide relevant answers and help you understand the eight human-centric governance principles."
       },
       "highlight": {
         "title": "Highlight Fields",
@@ -247,6 +249,16 @@
         "description": "The self-assessment is available in English, Norwegian, Swedish, Finnish, Danish, and Icelandic. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI assistant — The Human-Centric Compass",
+    "metaDescription": "Standalone AI assistant for human-centered services questions.",
+    "backToHome": "Back to home",
+    "comingSoonTag": "Coming soon",
+    "title": "Standalone AI assistant",
+    "body": "A dedicated space to ask the AI assistant questions about human-centered services is on its way. In the meantime, the assistant is available inside the self-assessment — it can explain questions, suggest how to assess your situation, and guide you through the principles.",
+    "startAssessmentCta": "Start the self-assessment",
+    "backToHomeCta": "Back to home"
   },
   "aboutPage": {
     "backToHome": "Back to home",

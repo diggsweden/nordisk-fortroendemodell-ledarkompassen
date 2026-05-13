@@ -110,12 +110,12 @@
         "Analyserer svarene dine…",
         "Søker i kunnskapsbasen etter relevante kilder…",
         "Matcher svarene dine mot veiledning for menneskesentrert styring…",
-        "Vurderer praksisnivåer på tvers av de åtte kategoriene…",
+        "Vurderer praksisnivåer på tvers av de åtte prinsippene…",
         "Sammenstiller analyserapporten…"
       ]
     },
     "numbering": {
-      "categoryOf": "Kategori {index} av {total}",
+      "categoryOf": "Prinsipp {index} av {total}",
       "questionOf": "Spørsmål {index} av {total}"
     },
     "validation": {
@@ -144,7 +144,7 @@
       "acceptTerms": "Du må godta vilkårene og betingelsene"
     },
     "sectionInfo": {
-      "label": "Om denne kategorien"
+      "label": "Om dette prinsippet"
     }
   },
   "localeSwitcher": {
@@ -159,6 +159,8 @@
     "bodyParagraph2": "Det hjelper deg med å utforme tjenester rundt reelle brukerbehov, ikke rundt organisasjonsstrukturer.",
     "bodyParagraph3": "Menneskesentrert styring handler om å utvikle tjenester som fungerer i det virkelige livet. På tvers av organisasjoner, over tid, og for alle.",
     "startSelfAssessment": "Start egenvurderingen",
+    "askQuestions": "Still spørsmål om menneskesentrerte tjenester",
+    "twoWaysHelper": "To måter å komme i gang på: Ta egenvurderingen for en strukturert gjennomgang, eller bruk AI-assistenten for å utforske konsepter, få eksempler eller avklare spørsmål.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
     "developedBy": "Utviklet av Nordic DigiGov Lab, grunnlagt av Nordisk ministerråd.",
     "about": "Personvernerklæring og informasjonskapsler",
@@ -224,7 +226,7 @@
       "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
-        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringskategoriene."
+        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringsprinsippene."
       },
       "highlight": {
         "title": "Fremhev felt",
@@ -247,6 +249,16 @@
         "description": "Egenvurderingen er tilgjengelig på engelsk, norsk, svensk, finsk, dansk og islandsk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent — The Human-Centric Compass",
+    "metaDescription": "Frittstående AI-assistent for spørsmål om menneskesentrerte tjenester.",
+    "backToHome": "Tilbake til startsiden",
+    "comingSoonTag": "Kommer snart",
+    "title": "Frittstående AI-assistent",
+    "body": "Et eget rom for å stille AI-assistenten spørsmål om menneskesentrerte tjenester er på vei. I mellomtiden er assistenten tilgjengelig inne i egenvurderingen — den kan forklare spørsmål, foreslå hvordan du vurderer situasjonen, og veilede deg gjennom prinsippene.",
+    "startAssessmentCta": "Start egenvurderingen",
+    "backToHomeCta": "Tilbake til startsiden"
   },
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",

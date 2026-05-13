@@ -1,6 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
-import heroImage from "./assets/Hero.webp";
+import heroImage from "./assets/hero-background.jpeg";
 import iconAssess from "./assets/icon-assess.png";
 import iconHands from "./assets/icon-hands.png";
 import iconInsight from "./assets/icon-insight.png";
@@ -37,10 +37,16 @@ export async function FeatureCards() {
               key={key}
               className="bg-brown-600/85 backdrop-blur-sm text-white rounded-xl p-6 flex flex-col items-start gap-4 ring-1 ring-white/10"
             >
-              <div className="bg-digg-white rounded-full w-14 h-14 flex items-center justify-center shadow-sm">
-                <Image src={icon} alt="" width={36} height={36} />
+              <div className="bg-digg-white rounded-full w-16 h-16 flex items-center justify-center shadow-sm overflow-hidden">
+                <Image
+                  src={icon}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className="object-contain w-10 h-10"
+                />
               </div>
-              <h3 className="text-lg font-semibold leading-tight">
+              <h3 className="text-lg font-semibold leading-tight text-balance min-h-[2lh]">
                 {t(`${key}.title`)}
               </h3>
               <p className="text-sm leading-relaxed text-white/90">
