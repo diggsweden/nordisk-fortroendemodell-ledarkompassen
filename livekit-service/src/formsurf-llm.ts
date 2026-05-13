@@ -287,6 +287,11 @@ class FormsurfLLMStream extends llm.LLMStream {
         totalIterations: iteration,
       });
     } catch (error) {
+      // Surface the underlying error to logs — empty `{}` rejections in the
+      // framework happen because pino doesn't apply the Error serializer to
+      // a key named `error`.
+      console.error(`${LOG_PREFIX} Stream error in run():`, error);
+
       // Push friendly error message for TTS
       this.queue.put({
         id: "error",
@@ -297,7 +302,10 @@ class FormsurfLLMStream extends llm.LLMStream {
         },
       });
 
-      throw error;
+      // Do NOT re-throw: the framework wraps run() in an unawaited background
+      // promise (`startSoon(() => this.mainTask().finally(close))` in
+      // @livekit/agents/dist/llm/llm.js). Re-throwing here becomes an
+      // unhandled rejection and leaves the worker hanging until SIGTERM.
     }
   }
 

@@ -27,6 +27,22 @@ nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV === "development");
 
 const LOG_PREFIX = "[VoiceProxy]";
 
+// Surface unhandled rejections with full Error info. The LiveKit framework
+// logs rejections via `pino({ error: reason })`, but pino's Error serializer
+// only triggers on key `err` — and Error fields are non-enumerable, so they
+// serialize as `{}`. This handler gives us the actual message/stack.
+process.on("unhandledRejection", (reason) => {
+  if (reason instanceof Error) {
+    console.error(
+      `${LOG_PREFIX} Unhandled rejection:`,
+      reason.message,
+      reason.stack,
+    );
+  } else {
+    console.error(`${LOG_PREFIX} Unhandled rejection (non-Error):`, reason);
+  }
+});
+
 /**
  * Formsurf API URL for the chat endpoint.
  * Set via FORMSURF_API_URL environment variable.
