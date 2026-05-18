@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Bytt til stemmemodus",
-      "ariaLabel": "Stemmemodus"
+      "ariaLabel": "Stemmemodus",
+      "busyTitle": "Vent til svaret er ferdig"
     },
     "promptInput": {
       "placeholder": "Hva vil du vite?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",
-    "suggestedTitle": "Foreslåtte spørsmål"
+    "suggestedTitle": "Foreslåtte spørsmål",
+    "errors": {
+      "streamFailed": "Noe gikk galt under generering av svaret. Prøv igjen.",
+      "contextOverflow": "Samtalen eller vedlagte filer er for store for modellen. Fjern vedlegg eller start en ny samtale.",
+      "dismiss": "Lukk"
+    }
   },
   "forms": {
     "submitModal": {

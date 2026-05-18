@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Vaihda äänitilaan",
-      "ariaLabel": "Äänitila"
+      "ariaLabel": "Äänitila",
+      "busyTitle": "Odota, kunnes vastaus on valmis"
     },
     "promptInput": {
       "placeholder": "Mitä haluat tietää?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "Tekoäly voi tehdä virheitä. Tarkista aina tulokset.",
     "aiModelAttribution": "Tekoälymalli ranskalaiselta Mistralilta",
-    "suggestedTitle": "Ehdotetut kysymykset"
+    "suggestedTitle": "Ehdotetut kysymykset",
+    "errors": {
+      "streamFailed": "Vastauksen luomisessa tapahtui virhe. Yritä uudelleen.",
+      "contextOverflow": "Keskustelu tai liitetiedostot ovat liian suuria mallille. Poista liitteitä tai aloita uusi keskustelu.",
+      "dismiss": "Sulje"
+    }
   },
   "forms": {
     "submitModal": {

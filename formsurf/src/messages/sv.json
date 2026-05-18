@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Byt till röstläge",
-      "ariaLabel": "Röstläge"
+      "ariaLabel": "Röstläge",
+      "busyTitle": "Vänta tills svaret är klart"
     },
     "promptInput": {
       "placeholder": "Vad vill du veta?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultatet.",
     "aiModelAttribution": "AI-modell från franska Mistral",
-    "suggestedTitle": "Föreslagna frågor"
+    "suggestedTitle": "Föreslagna frågor",
+    "errors": {
+      "streamFailed": "Något gick fel när svaret skulle genereras. Försök igen.",
+      "contextOverflow": "Konversationen eller bifogade filer är för stora för modellen. Ta bort några bilagor eller starta en ny konversation.",
+      "dismiss": "Stäng"
+    }
   },
   "forms": {
     "submitModal": {

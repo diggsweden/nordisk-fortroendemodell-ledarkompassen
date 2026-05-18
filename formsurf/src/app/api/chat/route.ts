@@ -140,9 +140,26 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       yield* guardrails.validateFormData(body.fieldState);
     }
 
-    // Validate user content (injection + Mistral moderation)
-    if (body.message.role === "user") {
-      const textParts = body.message.parts
+    // Load or create conversation for server-side state management
+    const conversationService = yield* ConversationService;
+    const {
+      id: conversationId,
+      conversation,
+      validatedMessages,
+    } = yield* conversationService.loadOrCreate(body.id, body.formId);
+
+    // Hydrate the incoming message BEFORE guardrails so extracted attachment
+    // text (DOCX/XLSX/CSV/MD/TXT/PDF) is included in moderation.
+    // Stored messages are already hydrated by ConversationService.loadOrCreate.
+    const hydratedIncoming = yield* conversationService.hydrateMessage(
+      body.message,
+      conversationId,
+    );
+
+    // Validate user content from the HYDRATED message (injection + Mistral moderation).
+    // This catches injection patterns in attachment text that would otherwise bypass.
+    if (hydratedIncoming.role === "user") {
+      const textParts = hydratedIncoming.parts
         .filter((p): p is TextPart => p.type === "text")
         .map((p) => p.text);
       if (textParts.length > 0) {
@@ -154,14 +171,6 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       }
     }
 
-    // Load or create conversation for server-side state management
-    const conversationService = yield* ConversationService;
-    const {
-      id: conversationId,
-      conversation,
-      validatedMessages,
-    } = yield* conversationService.loadOrCreate(body.id, body.formId);
-
     const form = yield* FormService.getById(body.formId, body.locale);
 
     // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
@@ -171,13 +180,6 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       currentStep: body.currentStep,
       locale: body.locale,
     });
-
-    // Hydrate the incoming message — stored messages are already hydrated
-    // by ConversationService.loadOrCreate
-    const hydratedIncoming = yield* conversationService.hydrateMessage(
-      body.message,
-      conversationId,
-    );
 
     // Merge tool outputs FIRST so they aren't truncated by budget
     // Both sources validated: stored messages (validated on load) + incoming (validated above)

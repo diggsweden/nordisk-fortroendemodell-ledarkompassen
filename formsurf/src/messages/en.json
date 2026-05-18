@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Switch to voice mode",
-      "ariaLabel": "Voice mode"
+      "ariaLabel": "Voice mode",
+      "busyTitle": "Wait until the response is complete"
     },
     "promptInput": {
       "placeholder": "What would you like to know?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
-    "suggestedTitle": "Suggested questions"
+    "suggestedTitle": "Suggested questions",
+    "errors": {
+      "streamFailed": "Something went wrong while generating the response. Please try again.",
+      "contextOverflow": "The conversation or attached files are too large for the model. Remove some attachments or start a new conversation.",
+      "dismiss": "Dismiss"
+    }
   },
   "forms": {
     "submitModal": {

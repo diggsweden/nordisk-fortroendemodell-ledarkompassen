@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Skipta yfir í raddstillingu",
-      "ariaLabel": "Raddstilling"
+      "ariaLabel": "Raddstilling",
+      "busyTitle": "Bíddu þar til svarið er tilbúið"
     },
     "promptInput": {
       "placeholder": "Hvað viltu vita?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "Gervigreind getur gert mistök. Athugaðu alltaf niðurstöðurnar.",
     "aiModelAttribution": "Gervigreindarlíkan frá franska Mistral",
-    "suggestedTitle": "Lagðar til spurningar"
+    "suggestedTitle": "Lagðar til spurningar",
+    "errors": {
+      "streamFailed": "Eitthvað fór úrskeiðis við að mynda svarið. Reyndu aftur.",
+      "contextOverflow": "Samtalið eða viðhengi eru of stór fyrir líkanið. Fjarlægðu viðhengi eða byrjaðu nýja samtal.",
+      "dismiss": "Loka"
+    }
   },
   "forms": {
     "submitModal": {
