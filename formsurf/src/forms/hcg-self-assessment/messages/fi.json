@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Arvioinnin yhteenveto",
       "detailedOverview": "Yksityiskohtainen osa-aluekohtainen katsaus",
-      "riskAssessment": "Riskiarviointi",
       "implementationRecommendations": "Toteutussuositukset",
       "references": "Lähteet"
     },
@@ -200,34 +199,10 @@
       "medium": "Kohtalainen",
       "low": "Matala"
     },
-    "impactLabels": {
-      "minor": "Vähäinen",
-      "moderate": "Kohtalainen",
-      "major": "Merkittävä",
-      "severe": "Vakava"
-    },
     "areas": {
       "score": "Pisteet",
       "keyObservations": "Keskeiset havainnot",
       "topRecommendations": "Tärkeimmät suositukset"
-    },
-    "risk": {
-      "overallRiskLevel": "Kokonaisriskitaso",
-      "riskDistribution": "Riskijakauma",
-      "riskOverview": "Riskikatsaus",
-      "impact": "Vaikutus",
-      "managementStrategies": "Hallintastrategiat",
-      "matrixLabels": {
-        "high": "Korkea",
-        "medium": "Kohtalainen",
-        "low": "Matala"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Avoimuus",
-      "privacy": "Yksityisyys",
-      "discrimination": "Syrjintä",
-      "reliability": "Luotettavuus"
     },
     "implementationCategories": {
       "implementation": "Toteutus",

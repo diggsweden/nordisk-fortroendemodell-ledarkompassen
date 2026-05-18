@@ -154,24 +154,65 @@
   "home": {
     "badge": "BETA",
     "title": "Ihmiskeskeinen kysymyskompassi",
-    "description": "Tekoälyavusteinen opas uteliaille johtajille, jotka työskentelevät digitaalisen muutoksen parissa. Saat tukea ja näet, missä sinä, organisaatiosi tai tiimisi voitte kehittää ihmiskeskeistä hallintoa. Analyysi on tarkoitettu edistämään jatkoreflektiota ja vuoropuhelua.",
-    "guidingNote": "Kompassi on reflektiotyökalu — se auttaa sinua tutkimaan ja keskustelemaan siitä, mitä ihmiskeskeinen hallinto tarkoittaa omassa kontekstissasi. Se ei anna lopullisia vastauksia. Näkökulmat ja aineisto, joihin se perustuu, voivat kehittyä ajan myötä.",
-    "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
+    "intro": "Ymmärrä ja paranna palveluidesi ja hankkeidesi todellista ihmiskeskeisyyttä.",
+    "bodyParagraph1": "Tämä työkalu yhdistää jäsennellyn itsearvioinnin ja tekoälyavustajan, jotka tukevat pohdintaa, vuoropuhelua ja parempaa päätöksentekoa.",
+    "bodyParagraph2": "Sen avulla suunnittelet palveluita käyttäjien todellisten tarpeiden – et organisaatiorakenteiden – ympärille.",
+    "bodyParagraph3": "Ihmiskeskeinen hallinto tarkoittaa palveluiden kehittämistä niin, että ne toimivat oikeassa elämässä. Yli organisaatiorajojen, ajan kuluessa ja kaikille.",
     "startSelfAssessment": "Aloita itsearviointi",
+    "askQuestions": "Esitä kysymyksiä ihmiskeskeisistä palveluista",
+    "twoWaysHelper": "Kaksi tapaa aloittaa: Tee itsearviointi jäsenneltyä tarkastelua varten tai käytä tekoälyavustajaa käsitteiden tutkimiseen, esimerkkien saamiseen tai kysymysten selventämiseen.",
+    "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
     "developedBy": "Kehittäjä: Nordic DigiGov Lab, rahoittaja: Pohjoismaiden ministerineuvosto.",
     "about": "Tietosuojakäytäntö ja evästeet",
-    "cards": {
-      "humanNeeds": {
-        "title": "Ovatko ihmisten tarpeet keskiössä?",
-        "description": "Arvioi, lähtevätkö palvelunne ihmisten elämäntilanteista ja konkreettisista tarpeista organisaatiorakenteiden sijaan."
+    "boxes": {
+      "research": {
+        "title": "Perustuu tutkimukseen ja parhaisiin käytäntöihin",
+        "body": "Työkalu pohjautuu johtaviin kansainvälisiin ihmiskeskeisen digitaalisen muutoksen aineistoihin, kuten OECD:n suosituksiin sekä pohjoismaiseen tutkimukseen ja käytäntöön."
       },
-      "seamlessExperience": {
-        "title": "Onko kokemus saumaton?",
-        "description": "Arvioi, voivatko ihmiset edetä prosessien läpi toistamatta tietoja tai joutumatta siirtymään virastolta toiselle."
+      "dimensions": {
+        "title": "3 keskeistä ulottuvuutta onnistuneeseen ihmiskeskeiseen muutokseen",
+        "intro": "Ihmiskeskeinen hallinto, palvelut ja innovaatiot kytkeytyvät tiiviisti toisiinsa. Yhdessä ne määrittävät, miten julkisia palveluita suunnitellaan, tuotetaan ja kehitetään ajan kuluessa.",
+        "governance": {
+          "title": "Ihmiskeskeinen hallinto",
+          "body": "Suunnan, painopisteiden ja organisaatiorajat ylittävän yhteistyön määrittäminen."
+        },
+        "services": {
+          "title": "Ihmiskeskeiset palvelut",
+          "body": "Palveluiden suunnittelu todellisten elämäntilanteiden ja käyttäjien tarpeiden ympärille."
+        },
+        "innovation": {
+          "title": "Innovaatiot ja uudistaminen",
+          "body": "Jatkuvan parantamisen ja uusien toimintatapojen mahdollistaminen."
+        }
       },
-      "transparency": {
-        "title": "Onko avoimuus riittävää?",
-        "description": "Varmista, että ihmiset voivat luottaa tietojensa käsittelyyn ja ymmärtävät, miten päätökset tehdään."
+      "principles": {
+        "title": "8 periaatetta ihmiskeskeisen lähestymistavan edistämiseen",
+        "intro": "Itsearviointi rakentuu kahdeksan käytännönläheisen periaatteen ympärille, jotka tukevat parempaa päätöksentekoa:",
+        "items": {
+          "1": "Aseta ihmisten tarpeet keskiöön",
+          "2": "Viesti selkeästi",
+          "3": "Tarjoa ihmisille saumaton kokemus",
+          "4": "Kysy vain kerran ja hyödynnä tietoa uudelleen",
+          "5": "Toimi tehokkaasti ja ennakoitavasti",
+          "6": "Varmista osallisuus – kukaan ei jää sivuun",
+          "7": "Ajattele eteenpäin ja toimi ennakoivasti",
+          "8": "Suojaa yksityisyys ja varmista läpinäkyvyys"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Mitä saat",
+      "assess": {
+        "title": "Arvioi palvelusi",
+        "body": "Saat jäsennellyn yleiskuvan siitä, kuinka ihmiskeskeinen palvelusi tai hankkeesi on."
+      },
+      "identify": {
+        "title": "Tunnista kehityskohteet",
+        "body": "Löydät vahvuudet ja alueet, joilla parantamista suositellaan."
+      },
+      "support": {
+        "title": "Tue parempaa päätöksentekoa",
+        "body": "Hyödynnä arvioinnin tuloksia keskustelujen, priorisoinnin ja jatkotoimien ohjaamisessa."
       }
     },
     "dialog": {
@@ -205,9 +246,19 @@
       },
       "language": {
         "title": "Vaihda kieltä",
-        "description": "Itsearviointi on saatavilla englanniksi, norjaksi ja suomeksi. Voit vaihtaa kieltä oikean yläkulman kielivalitsimesta. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
+        "description": "Itsearviointi on saatavilla englanniksi, norjaksi, ruotsiksi, suomeksi, tanskaksi ja islanniksi. Voit vaihtaa kieltä oikean yläkulman kielivalitsimesta. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "Tekoälyavustaja — Ihmiskeskeinen kompassi",
+    "metaDescription": "Itsenäinen tekoälyavustaja ihmiskeskeisiä palveluita koskeviin kysymyksiin.",
+    "backToHome": "Takaisin etusivulle",
+    "comingSoonTag": "Tulossa pian",
+    "title": "Itsenäinen tekoälyavustaja",
+    "body": "Oma tilansa tekoälyavustajalle ihmiskeskeisiä palveluita koskevien kysymysten esittämiseen on tulossa. Tällä välin avustaja on käytettävissäsi itsearvioinnissa – se voi selittää kysymyksiä, ehdottaa, miten tilannettasi kannattaa arvioida, ja ohjata sinua periaatteiden läpi.",
+    "startAssessmentCta": "Aloita itsearviointi",
+    "backToHomeCta": "Takaisin etusivulle"
   },
   "aboutPage": {
     "backToHome": "Takaisin etusivulle",

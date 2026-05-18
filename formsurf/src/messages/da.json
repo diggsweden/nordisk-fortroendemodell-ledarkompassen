@@ -154,24 +154,65 @@
   "home": {
     "badge": "BETA",
     "title": "Det menneskecentrerede spørgsmålskompass",
-    "description": "En AI-assisteret guide for nysgerrige ledere, der arbejder med digital transformation. Få støtte og se, hvor du, din organisation eller dit team kan forbedre menneskecentreret styring. Analysen er beregnet til at fremme yderligere refleksion og dialog.",
-    "guidingNote": "Kompasset er et refleksionsværktøj — det hjælper dig med at udforske og diskutere, hvad menneskecentreret styring betyder i din kontekst. Det giver ikke endegyldige svar. Perspektiverne og materialet, det bygger på, kan udvikle sig over tid.",
-    "howAiAssistantWorks": "Sådan fungerer AI-assistenten",
+    "intro": "Forstå og forbedr, hvor menneskecentrerede jeres services og initiativer reelt er.",
+    "bodyParagraph1": "Dette værktøj kombinerer en struktureret selvevaluering med en AI-assistent, der understøtter refleksion, dialog og bedre beslutningstagning.",
+    "bodyParagraph2": "Det hjælper jer med at designe services ud fra reelle brugerbehov frem for organisatoriske strukturer.",
+    "bodyParagraph3": "Menneskecentreret styring handler om at udvikle services, der fungerer i virkeligheden. På tværs af organisationer, over tid og for alle.",
     "startSelfAssessment": "Start selvevalueringen",
+    "askQuestions": "Stil spørgsmål om menneskecentrerede services",
+    "twoWaysHelper": "To måder at komme i gang på: Gennemfør selvevalueringen for et struktureret overblik, eller brug AI-assistenten til at udforske begreber, få eksempler eller afklare spørgsmål.",
+    "howAiAssistantWorks": "Sådan fungerer AI-assistenten",
     "developedBy": "Udviklet af Nordic DigiGov Lab, finansieret af Nordisk Ministerråd.",
     "about": "Privatlivspolitik og cookies",
-    "cards": {
-      "humanNeeds": {
-        "title": "Er menneskelige behov i centrum?",
-        "description": "Vurdér, om jeres tjenester tager udgangspunkt i folks livssituationer og konkrete behov, frem for organisationsstrukturer."
+    "boxes": {
+      "research": {
+        "title": "Baseret på forskning og bedste praksis",
+        "body": "Værktøjet bygger på førende internationalt arbejde med menneskecentreret digital transformation, herunder OECD's anbefalinger samt nordisk forskning og praksis."
       },
-      "seamlessExperience": {
-        "title": "Er oplevelsen sammenhængende?",
-        "description": "Evaluér, om folk kan bevæge sig gennem processer uden at gentage oplysninger eller blive sendt rundt mellem myndigheder."
+      "dimensions": {
+        "title": "3 centrale dimensioner for at lykkes med menneskecentreret transformation",
+        "intro": "Menneskecentreret styring, services og innovation hænger tæt sammen. Tilsammen former de, hvordan offentlige services designes, leveres og forbedres over tid.",
+        "governance": {
+          "title": "Menneskecentreret styring",
+          "body": "Sætter retning, prioriteter og samarbejde på tværs af organisationer."
+        },
+        "services": {
+          "title": "Menneskecentrerede services",
+          "body": "Designer services ud fra virkelige situationer og brugerbehov."
+        },
+        "innovation": {
+          "title": "Innovation og reform",
+          "body": "Muliggør løbende forbedringer og nye måder at arbejde på."
+        }
       },
-      "transparency": {
-        "title": "Er der tilstrækkelig gennemsigtighed?",
-        "description": "Sikr, at folk kan stole på, hvordan deres data håndteres, og forstå, hvordan beslutninger træffes."
+      "principles": {
+        "title": "8 principper, der fremmer en menneskecentreret tilgang",
+        "intro": "Selvevalueringen er bygget op omkring otte praktiske principper, der understøtter bedre beslutninger:",
+        "items": {
+          "1": "Sæt menneskers behov i centrum",
+          "2": "Kommunikér klart",
+          "3": "Giv borgerne en sammenhængende oplevelse",
+          "4": "Spørg én gang — og genbrug data",
+          "5": "Vær effektiv og forudsigelig",
+          "6": "Sikr inklusion — ingen må lades i stikken",
+          "7": "Tænk fremad og arbejd proaktivt",
+          "8": "Beskyt privatlivet og sikr gennemsigtighed"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Det får du ud af det",
+      "assess": {
+        "title": "Vurdér jeres service",
+        "body": "Få et struktureret overblik over, hvor menneskecentreret jeres service eller initiativ er."
+      },
+      "identify": {
+        "title": "Identificér huller",
+        "body": "Opdag styrker og områder, hvor forbedringer anbefales."
+      },
+      "support": {
+        "title": "Understøt bedre beslutninger",
+        "body": "Brug evalueringens resultater til at guide drøftelser, prioritering og næste skridt."
       }
     },
     "dialog": {
@@ -205,9 +246,19 @@
       },
       "language": {
         "title": "Skift sprog",
-        "description": "Selvevalueringen er tilgængelig på flere nordiske sprog samt engelsk. Du skifter sprog med sprogvælgeren øverst til højre. Både brugerfladen og AI-assistenten tilpasser sig det valgte sprog."
+        "description": "Selvevalueringen er tilgængelig på engelsk, norsk, svensk, finsk, dansk og islandsk. Du skifter sprog med sprogvælgeren øverst til højre. Både brugerfladen og AI-assistenten tilpasser sig det valgte sprog."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent — Det menneskecentrerede kompas",
+    "metaDescription": "Selvstændig AI-assistent til spørgsmål om menneskecentrerede services.",
+    "backToHome": "Tilbage til forsiden",
+    "comingSoonTag": "Kommer snart",
+    "title": "Selvstændig AI-assistent",
+    "body": "Et dedikeret rum, hvor du kan stille AI-assistenten spørgsmål om menneskecentrerede services, er på vej. Indtil videre er assistenten tilgængelig inde i selvevalueringen — den kan forklare spørgsmål, foreslå, hvordan du vurderer din situation, og guide dig gennem principperne.",
+    "startAssessmentCta": "Start selvevalueringen",
+    "backToHomeCta": "Tilbage til forsiden"
   },
   "aboutPage": {
     "backToHome": "Tilbage til forsiden",

@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Vurderingsoversigt",
       "detailedOverview": "Detaljeret oversigt pr. område",
-      "riskAssessment": "Risikovurdering",
       "implementationRecommendations": "Implementeringsanbefalinger",
       "references": "Referencer"
     },
@@ -200,34 +199,10 @@
       "medium": "Middel",
       "low": "Lav"
     },
-    "impactLabels": {
-      "minor": "Mindre",
-      "moderate": "Moderat",
-      "major": "Stor",
-      "severe": "Alvorlig"
-    },
     "areas": {
       "score": "Score",
       "keyObservations": "Vigtige observationer",
       "topRecommendations": "Topanbefalinger"
-    },
-    "risk": {
-      "overallRiskLevel": "Overordnet risikoniveau",
-      "riskDistribution": "Risikofordeling",
-      "riskOverview": "Risikooversigt",
-      "impact": "Konsekvens",
-      "managementStrategies": "Styringsstrategier",
-      "matrixLabels": {
-        "high": "Høj",
-        "medium": "Middel",
-        "low": "Lav"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Gennemsigtighed",
-      "privacy": "Privatlivets fred",
-      "discrimination": "Diskrimination",
-      "reliability": "Pålidelighed"
     },
     "implementationCategories": {
       "implementation": "Implementering",

@@ -154,24 +154,65 @@
   "home": {
     "badge": "BETA",
     "title": "Mannmiðað spurningakompass",
-    "description": "Gervigreindarstudd leiðsögn fyrir forvitna leiðtoga sem starfa að stafrænni umbreytingu. Fáðu stuðning og sjáðu hvar þú, stofnunin þín eða teymið þitt getur bætt mannmiðaða stjórnun. Greiningin er ætluð til að efla frekari ígrundun og umræðu.",
-    "guidingNote": "Kompassið er ígrundunarverkfæri — það hjálpar þér að kanna og ræða hvað mannmiðuð stjórnun þýðir í þínu samhengi. Það gefur ekki endanleg svör. Sjónarmiðin og efnið sem það byggir á geta þróast með tímanum.",
-    "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
+    "intro": "Skildu og bættu hversu mannmiðuð þjónusta þín og verkefni eru í raun.",
+    "bodyParagraph1": "Þetta verkfæri sameinar skipulagt sjálfsmat og gervigreindaraðstoðanda til að styðja við ígrundun, samtal og betri ákvarðanatöku.",
+    "bodyParagraph2": "Það hjálpar þér að hanna þjónustu út frá raunverulegum þörfum notenda, ekki út frá skipulagi stofnana.",
+    "bodyParagraph3": "Mannmiðuð stjórnsýsla snýst um að þróa þjónustu sem virkar í raunveruleikanum. Þvert á stofnanir, til lengri tíma og fyrir alla.",
     "startSelfAssessment": "Hefja sjálfsmatið",
+    "askQuestions": "Spurðu spurninga um mannmiðaða þjónustu",
+    "twoWaysHelper": "Tvær leiðir til að byrja: Taktu sjálfsmatið fyrir skipulagða yfirferð, eða notaðu gervigreindaraðstoðandann til að kanna hugtök, fá dæmi eða fá útskýringar á spurningum.",
+    "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
     "developedBy": "Þróað af Nordic DigiGov Lab, styrkt af Norrænu ráðherranefndinni.",
     "about": "Persónuverndarstefna og vafrakökur",
-    "cards": {
-      "humanNeeds": {
-        "title": "Eru mannleg þörf í forgrunni?",
-        "description": "Mettu hvort þjónustan þín tekur mið af aðstæðum og raunverulegum þörfum fólks, frekar en skipulagsskipan stofnana."
+    "boxes": {
+      "research": {
+        "title": "Byggt á rannsóknum og bestu starfsvenjum",
+        "body": "Þetta verkfæri byggir á leiðandi alþjóðlegu starfi í mannmiðaðri stafrænni umbreytingu, þar á meðal tilmælum OECD og norrænum rannsóknum og starfsvenjum."
       },
-      "seamlessExperience": {
-        "title": "Er upplifunin óaðfinnanleg?",
-        "description": "Mettu hvort fólk geti unnið sig í gegnum ferla án þess að þurfa að endurtaka upplýsingar eða vera sent á milli stofnana."
+      "dimensions": {
+        "title": "3 lykilvíddir til að ná árangri í mannmiðaðri umbreytingu",
+        "intro": "Mannmiðuð stjórnsýsla, þjónusta og nýsköpun eru nátengd. Saman móta þau hvernig opinber þjónusta er hönnuð, veitt og bætt með tímanum.",
+        "governance": {
+          "title": "Mannmiðuð stjórnsýsla",
+          "body": "Að móta stefnu, forgangsröðun og samstarf þvert á stofnanir."
+        },
+        "services": {
+          "title": "Mannmiðuð þjónusta",
+          "body": "Að hanna þjónustu út frá raunverulegum aðstæðum og þörfum notenda."
+        },
+        "innovation": {
+          "title": "Nýsköpun og umbætur",
+          "body": "Að gera stöðugar úrbætur og nýjar starfsaðferðir mögulegar."
+        }
       },
-      "transparency": {
-        "title": "Er nægilegt gagnsæi tryggt?",
-        "description": "Tryggðu að fólk geti treyst því hvernig gögn þeirra eru meðhöndluð og skilið hvernig ákvarðanir eru teknar."
+      "principles": {
+        "title": "8 meginreglur til að efla mannmiðaða nálgun",
+        "intro": "Sjálfsmatið er byggt upp í kringum átta hagnýtar meginreglur sem styðja betri ákvarðanir:",
+        "items": {
+          "1": "Settu þarfir fólks í forgrunn",
+          "2": "Tjáðu þig skýrt",
+          "3": "Veittu fólki samfellda upplifun",
+          "4": "Spurðu einu sinni og endurnýttu",
+          "5": "Vertu skilvirk og fyrirsjáanleg",
+          "6": "Tryggðu þátttöku — skildu engan eftir",
+          "7": "Hugsaðu fram á við og starfaðu fyrirbyggjandi",
+          "8": "Verndaðu friðhelgi einkalífsins og gagnsæi"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Það sem þú færð",
+      "assess": {
+        "title": "Metið þjónustuna þína",
+        "body": "Fáðu skipulagt yfirlit yfir hversu mannmiðuð þjónustan þín eða verkefnið er."
+      },
+      "identify": {
+        "title": "Greindu skort",
+        "body": "Uppgötvaðu styrkleika og þau svið þar sem mælt er með úrbótum."
+      },
+      "support": {
+        "title": "Styðjið betri ákvarðanir",
+        "body": "Nýttu niðurstöður matsins til að leiða samtal, forgangsröðun og næstu skref."
       }
     },
     "dialog": {
@@ -208,6 +249,16 @@
         "description": "Sjálfsmatið er í boði á ensku, norsku, sænsku, finnsku, dönsku og íslensku. Þú getur skipt um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin laga sig að valinu tungumáli."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "Gervigreindaraðstoðandi — Mannmiðaði áttavitinn",
+    "metaDescription": "Sjálfstæður gervigreindaraðstoðandi fyrir spurningar um mannmiðaða þjónustu.",
+    "backToHome": "Til baka á forsíðu",
+    "comingSoonTag": "Væntanlegt",
+    "title": "Sjálfstæður gervigreindaraðstoðandi",
+    "body": "Sérstakt svæði til að spyrja gervigreindaraðstoðandann spurninga um mannmiðaða þjónustu er á leiðinni. Á meðan er aðstoðandinn aðgengilegur innan sjálfsmatsins — hann getur útskýrt spurningar, lagt til hvernig megi meta aðstæður þínar og leiðbeint þér í gegnum meginreglurnar.",
+    "startAssessmentCta": "Hefja sjálfsmatið",
+    "backToHomeCta": "Til baka á forsíðu"
   },
   "aboutPage": {
     "backToHome": "Til baka á forsíðu",

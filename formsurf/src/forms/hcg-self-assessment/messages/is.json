@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Samantekt mats",
       "detailedOverview": "Ítarleg yfirlit eftir sviðum",
-      "riskAssessment": "Áhættumat",
       "implementationRecommendations": "Ráðleggingar um innleiðingu",
       "references": "Heimildir"
     },
@@ -200,34 +199,10 @@
       "medium": "Miðlungs",
       "low": "Lágt"
     },
-    "impactLabels": {
-      "minor": "Lítil",
-      "moderate": "Miðlungs",
-      "major": "Mikil",
-      "severe": "Alvarleg"
-    },
     "areas": {
       "score": "Stig",
       "keyObservations": "Helstu athuganir",
       "topRecommendations": "Helstu ráðleggingar"
-    },
-    "risk": {
-      "overallRiskLevel": "Heildaráhættustig",
-      "riskDistribution": "Dreifing áhættu",
-      "riskOverview": "Áhættuyfirlit",
-      "impact": "Áhrif",
-      "managementStrategies": "Stjórnunaraðferðir",
-      "matrixLabels": {
-        "high": "Há",
-        "medium": "Miðlungs",
-        "low": "Lág"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Gagnsæi",
-      "privacy": "Friðhelgi",
-      "discrimination": "Mismunun",
-      "reliability": "Áreiðanleiki"
     },
     "implementationCategories": {
       "implementation": "Innleiðing",

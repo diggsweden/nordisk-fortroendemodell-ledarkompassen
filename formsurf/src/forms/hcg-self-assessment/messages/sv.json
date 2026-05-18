@@ -172,7 +172,6 @@
     "sections": {
       "assessmentSummary": "Sammanfattning av bedömningen",
       "detailedOverview": "Detaljerad översikt per område",
-      "riskAssessment": "Riskbedömning",
       "implementationRecommendations": "Implementeringsrekommendationer",
       "references": "Referenser"
     },
@@ -200,34 +199,10 @@
       "medium": "Medel",
       "low": "Låg"
     },
-    "impactLabels": {
-      "minor": "Mindre",
-      "moderate": "Måttlig",
-      "major": "Stor",
-      "severe": "Allvarlig"
-    },
     "areas": {
       "score": "Poäng",
       "keyObservations": "Viktiga observationer",
       "topRecommendations": "Främsta rekommendationer"
-    },
-    "risk": {
-      "overallRiskLevel": "Övergripande risknivå",
-      "riskDistribution": "Riskfördelning",
-      "riskOverview": "Risköversikt",
-      "impact": "Konsekvens",
-      "managementStrategies": "Hanteringsstrategier",
-      "matrixLabels": {
-        "high": "Hög",
-        "medium": "Medel",
-        "low": "Låg"
-      }
-    },
-    "riskCategories": {
-      "transparency": "Öppenhet",
-      "privacy": "Integritet",
-      "discrimination": "Diskriminering",
-      "reliability": "Tillförlitlighet"
     },
     "implementationCategories": {
       "implementation": "Implementering",

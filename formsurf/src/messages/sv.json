@@ -154,24 +154,65 @@
   "home": {
     "badge": "BETA",
     "title": "Det människocentrerade frågekompasset",
-    "description": "En AI-assisterad guide för nyfikna ledare som arbetar med digital transformation. Få stöd och se var du, din organisation eller ditt team kan förbättra den människocentrerade styrningen. Analysen är till för att främja vidare reflektion och dialog.",
-    "guidingNote": "Kompasset är ett reflektionsverktyg — det hjälper dig att utforska och diskutera vad människocentrerad styrning betyder i din kontext. Det ger inte definitiva svar. Perspektiven och materialet det bygger på kan utvecklas över tid.",
-    "howAiAssistantWorks": "Så fungerar AI-assistenten",
+    "intro": "Förstå och förbättra hur människocentrerade dina tjänster och initiativ verkligen är.",
+    "bodyParagraph1": "Det här verktyget kombinerar en strukturerad självskattning med en AI-assistent för att stödja reflektion, dialog och bättre beslutsfattande.",
+    "bodyParagraph2": "Det hjälper dig att utforma tjänster utifrån verkliga användarbehov, inte utifrån organisatoriska strukturer.",
+    "bodyParagraph3": "Människocentrerad styrning handlar om att utveckla tjänster som fungerar i verkligheten. Över organisationsgränser, över tid och för alla.",
     "startSelfAssessment": "Starta självskattningen",
+    "askQuestions": "Ställ frågor om människocentrerade tjänster",
+    "twoWaysHelper": "Två sätt att komma igång: Gör självskattningen för en strukturerad genomgång, eller använd AI-assistenten för att utforska begrepp, få exempel eller få frågor förtydligade.",
+    "howAiAssistantWorks": "Så fungerar AI-assistenten",
     "developedBy": "Utvecklat av Nordic DigiGov Lab, finansierat av Nordiska ministerrådet.",
     "about": "Integritetspolicy och kakor",
-    "cards": {
-      "humanNeeds": {
-        "title": "Är mänskliga behov i centrum?",
-        "description": "Bedöm om era tjänster utgår från människors livssituationer och konkreta behov, snarare än organisationsstrukturer."
+    "boxes": {
+      "research": {
+        "title": "Bygger på forskning och beprövad erfarenhet",
+        "body": "Verktyget bygger på ledande internationellt arbete inom människocentrerad digital transformation, inklusive OECD:s rekommendationer samt nordisk forskning och praktik."
       },
-      "seamlessExperience": {
-        "title": "Är upplevelsen sömlös?",
-        "description": "Utvärdera om människor kan ta sig genom processer utan att upprepa information eller bli skickade mellan myndigheter."
+      "dimensions": {
+        "title": "3 nyckeldimensioner för att lyckas med människocentrerad transformation",
+        "intro": "Människocentrerad styrning, tjänster och innovation hänger nära samman. Tillsammans formar de hur offentliga tjänster utformas, levereras och förbättras över tid.",
+        "governance": {
+          "title": "Människocentrerad styrning",
+          "body": "Att sätta riktning, prioriteringar och samverkan över organisationsgränser."
+        },
+        "services": {
+          "title": "Människocentrerade tjänster",
+          "body": "Att utforma tjänster utifrån verkliga livssituationer och användarbehov."
+        },
+        "innovation": {
+          "title": "Innovation och förnyelse",
+          "body": "Att möjliggöra ständiga förbättringar och nya arbetssätt."
+        }
       },
-      "transparency": {
-        "title": "Finns det tillräcklig öppenhet?",
-        "description": "Säkerställ att människor kan lita på hur deras data hanteras och förstå hur beslut fattas."
+      "principles": {
+        "title": "8 principer för att främja ett människocentrerat förhållningssätt",
+        "intro": "Självskattningen är uppbyggd kring åtta praktiska principer som stödjer bättre beslut:",
+        "items": {
+          "1": "Sätt människors behov i centrum",
+          "2": "Kommunicera tydligt",
+          "3": "Ge människor en sömlös upplevelse",
+          "4": "Fråga en gång och återanvänd",
+          "5": "Var effektiv och förutsägbar",
+          "6": "Säkerställ inkludering – lämna ingen utanför",
+          "7": "Tänk framåt och arbeta proaktivt",
+          "8": "Värna integritet och transparens"
+        }
+      }
+    },
+    "whatYouGet": {
+      "title": "Det här får du",
+      "assess": {
+        "title": "Bedöm din tjänst",
+        "body": "Få en strukturerad överblick över hur människocentrerad din tjänst eller ditt initiativ är."
+      },
+      "identify": {
+        "title": "Identifiera glapp",
+        "body": "Upptäck styrkor och områden där förbättringar rekommenderas."
+      },
+      "support": {
+        "title": "Stöd bättre beslut",
+        "body": "Använd resultatet från självskattningen för att vägleda diskussioner, prioriteringar och nästa steg."
       }
     },
     "dialog": {
@@ -205,9 +246,19 @@
       },
       "language": {
         "title": "Byt språk",
-        "description": "Självskattningen är tillgänglig på engelska, norska och svenska. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassar sig till det valda språket."
+        "description": "Självskattningen är tillgänglig på engelska, norska, svenska, finska, danska och isländska. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassar sig till det valda språket."
       }
     }
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent – Det människocentrerade frågekompasset",
+    "metaDescription": "Fristående AI-assistent för frågor om människocentrerade tjänster.",
+    "backToHome": "Tillbaka till start",
+    "comingSoonTag": "Kommer snart",
+    "title": "Fristående AI-assistent",
+    "body": "En dedikerad plats för att ställa frågor till AI-assistenten om människocentrerade tjänster är på väg. Under tiden finns assistenten tillgänglig inuti självskattningen – den kan förklara frågor, föreslå hur du kan bedöma din situation och vägleda dig genom principerna.",
+    "startAssessmentCta": "Starta självskattningen",
+    "backToHomeCta": "Tillbaka till start"
   },
   "aboutPage": {
     "backToHome": "Tillbaka till startsidan",
