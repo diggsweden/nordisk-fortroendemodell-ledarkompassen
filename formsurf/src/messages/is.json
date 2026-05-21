@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Skipta yfir í raddstillingu",
-      "ariaLabel": "Raddstilling"
+      "ariaLabel": "Raddstilling",
+      "busyTitle": "Bíddu þar til svarið er tilbúið"
     },
     "promptInput": {
       "placeholder": "Hvað viltu vita?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "Gervigreind getur gert mistök. Athugaðu alltaf niðurstöðurnar.",
     "aiModelAttribution": "Gervigreindarlíkan frá franska Mistral",
-    "suggestedTitle": "Lagðar til spurningar"
+    "suggestedTitle": "Lagðar til spurningar",
+    "errors": {
+      "streamFailed": "Eitthvað fór úrskeiðis við að mynda svarið. Reyndu aftur.",
+      "contextOverflow": "Samtalið eða viðhengi eru of stór fyrir líkanið. Fjarlægðu viðhengi eða byrjaðu nýja samtal.",
+      "dismiss": "Loka"
+    }
   },
   "forms": {
     "submitModal": {
@@ -173,9 +179,9 @@
   "home": {
     "badge": "BETA",
     "title": "Norrænt traustslíkan fyrir gervigreindakerfi",
-    "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu.",
+    "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu. Það er ráðlegt að nota hana fyrir og á meðan á þróun stendur, sem og þegar lausn er í framleiðslu.",
     "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
-    "startSelfAssessment": "Byrja sjálfsmatið",
+    "startSelfAssessment": "Sannprófun & greining",
     "developedBy": "Líkanið er þróað af",
     "diggName": "Sænska Digg, Stofnun fyrir stafræna stjórnsýslu",
     "digdirName": "Norska Digdir, Stafræningarstefnustofnunin",
@@ -230,6 +236,12 @@
         "title": "Skipta um tungumál",
         "description": "Sjálfsmatið er tiltækt á nokkrum norrænum tungumálum. Þú skiptir um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin aðlagast valnu tungumáli."
       }
+    },
+    "trustModel": {
+      "buttonLabel": "Um traustslíkanið",
+      "title": "Þetta er traustslíkanið",
+      "description": "Traustslíkanið snýst um að viðhalda trausti á opinberri þjónustu jafnvel þegar hún er veitt með stuðningi gervigreindar. Líkanið byggir á því að þróun og veiting gervigreindarþjónustu eigi sér stað á grundvelli hæfni, ábyrgðar og gagnsæis. Hæfnin er bæði sú stofnanahæfni sem er til staðar hjá starfsfólki og stjórnendum til að tryggja að starfsemi, ákvarðanir og þjónusta séu í samræmi við reglur og leiðbeiningar, og einnig sú hæfni sem byggð er inn í gervigreindarlausnirnar sjálfar. Mikilvægt er að tæknilegri hæfni sé einnig lýst, prófuð og þróuð yfir tíma. Eftirfarandi mynd sýnir hvernig hugmyndafræði traustslíkansins fellur saman.",
+      "diagramAlt": "Skýringarmynd af Norrænu traustslíkani fyrir gervigreind"
     }
   },
   "aboutPage": {

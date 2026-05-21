@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
   // Self-contained server bundle for Docker / OCI deployments.
   // `pnpm start` (next start) keeps working; this only adds .next/standalone.
   output: "standalone",
-  serverExternalPackages: ["@valkey/valkey-glide"],
+  serverExternalPackages: [
+    "@valkey/valkey-glide",
+    "officeparser",
+    "pdfjs-dist",
+  ],
   cacheComponents: true,
   experimental: {
     serverActions: {

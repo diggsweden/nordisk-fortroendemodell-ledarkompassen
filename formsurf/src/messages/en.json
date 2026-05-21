@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Switch to voice mode",
-      "ariaLabel": "Voice mode"
+      "ariaLabel": "Voice mode",
+      "busyTitle": "Wait until the response is complete"
     },
     "promptInput": {
       "placeholder": "What would you like to know?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
-    "suggestedTitle": "Suggested questions"
+    "suggestedTitle": "Suggested questions",
+    "errors": {
+      "streamFailed": "Something went wrong while generating the response. Please try again.",
+      "contextOverflow": "The conversation or attached files are too large for the model. Remove some attachments or start a new conversation.",
+      "dismiss": "Dismiss"
+    }
   },
   "forms": {
     "submitModal": {
@@ -173,9 +179,9 @@
   "home": {
     "badge": "BETA",
     "title": "Nordic Trust Model for AI Systems",
-    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing services with AI ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis.",
+    "description": "The Nordic Trust Model for AI Systems is a service to support primarily public organizations in providing services with AI ethically, responsibly, and transparently. In this beta version of the trust model, verification is primarily supported through self-assessment and analysis. It can advantageously be used before and during development, as well as when a solution is in production.",
     "howAiAssistantWorks": "How the AI Assistant Works",
-    "startSelfAssessment": "Start the Self-Assessment",
+    "startSelfAssessment": "Verification & analysis",
     "developedBy": "The model is developed by",
     "diggName": "Swedish Digg, the Agency for Digital Government",
     "digdirName": "Norwegian Digdir, the Digitalisation Directorate",
@@ -230,6 +236,12 @@
         "title": "Change Language",
         "description": "The self-assessment is available in several Nordic languages. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
+    },
+    "trustModel": {
+      "buttonLabel": "About the trust model",
+      "title": "This is the trust model",
+      "description": "The trust model is about maintaining trust in public services even when they are delivered with AI support. It is built on the premise that development and provision of AI services start from competence, responsibility, and transparency. Competence is partly organizational — the competence held by staff and management to ensure operations, decisions, and services follow regulations and instructions — and partly the competence built into the AI solutions themselves. It is important that technical competence is also described, tested, and developed over time. The image below illustrates how the trust model concept fits together.",
+      "diagramAlt": "Diagram of the Nordic Trust Model for AI"
     }
   },
   "aboutPage": {

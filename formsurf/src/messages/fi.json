@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Vaihda äänitilaan",
-      "ariaLabel": "Äänitila"
+      "ariaLabel": "Äänitila",
+      "busyTitle": "Odota, kunnes vastaus on valmis"
     },
     "promptInput": {
       "placeholder": "Mitä haluat tietää?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "Tekoäly voi tehdä virheitä. Tarkista aina tulokset.",
     "aiModelAttribution": "Tekoälymalli ranskalaiselta Mistralilta",
-    "suggestedTitle": "Ehdotetut kysymykset"
+    "suggestedTitle": "Ehdotetut kysymykset",
+    "errors": {
+      "streamFailed": "Vastauksen luomisessa tapahtui virhe. Yritä uudelleen.",
+      "contextOverflow": "Keskustelu tai liitetiedostot ovat liian suuria mallille. Poista liitteitä tai aloita uusi keskustelu.",
+      "dismiss": "Sulje"
+    }
   },
   "forms": {
     "submitModal": {
@@ -173,9 +179,9 @@
   "home": {
     "badge": "BETA",
     "title": "Pohjoismainen luottamusmalli tekoälyjärjestelmille",
-    "description": "Pohjoismainen luottamusmalli tekoälyjärjestelmille on palvelu, joka tukee ensisijaisesti julkisia organisaatioita palvelujen tarjoamisessa tekoälyllä eettisesti, vastuullisesti ja läpinäkyvästi. Tässä luottamusmallin beta-versiossa todentaminen tapahtuu pääasiassa itsearvioinnin ja analyysin kautta.",
+    "description": "Pohjoismainen luottamusmalli tekoälyjärjestelmille on palvelu, joka tukee ensisijaisesti julkisia organisaatioita palvelujen tarjoamisessa tekoälyllä eettisesti, vastuullisesti ja läpinäkyvästi. Tässä luottamusmallin beta-versiossa todentaminen tapahtuu pääasiassa itsearvioinnin ja analyysin kautta. Sitä voidaan käyttää hyödyllisesti ennen kehitystä, sen aikana sekä silloin kun ratkaisu on tuotannossa.",
     "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
-    "startSelfAssessment": "Aloita itsearviointi",
+    "startSelfAssessment": "Tarkistus & analyysi",
     "developedBy": "Mallin on kehittänyt",
     "diggName": "Ruotsin Digg, Digitaalisen hallinnon virasto",
     "digdirName": "Norjan Digdir, Digitalisointivirasto",
@@ -230,6 +236,12 @@
         "title": "Vaihda kieltä",
         "description": "Itsearviointi on saatavilla useilla pohjoismaisilla kielillä. Voit vaihtaa kieltä oikeassa yläkulmassa olevalla kielivalitsimella. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
       }
+    },
+    "trustModel": {
+      "buttonLabel": "Tietoa luottamusmallista",
+      "title": "Tämä on luottamusmalli",
+      "description": "Luottamusmallin tavoitteena on säilyttää luottamus julkiseen palveluun myös silloin, kun se tuotetaan tekoälyn tuella. Malli perustuu siihen, että tekoälypalvelujen kehitys ja tarjoaminen lähtevät osaamisesta, vastuusta ja avoimuudesta. Osaaminen on osittain organisatorista, eli henkilöstöllä ja johdolla olevaa osaamista, jolla varmistetaan, että toiminta, päätökset ja palvelut tapahtuvat säädösten ja ohjeiden mukaisesti. Osaaminen on myös sitä, mikä rakennetaan tekoälyratkaisuihin. On tärkeää, että myös teknistä osaamista kuvataan, testataan ja kehitetään ajan kuluessa. Seuraavassa kuvassa havainnollistetaan, kuinka luottamusmallin käsitteet liittyvät toisiinsa.",
+      "diagramAlt": "Kaavio Pohjoismaisesta tekoälyn luottamusmallista"
     }
   },
   "aboutPage": {

@@ -65,7 +65,8 @@
     },
     "voiceMode": {
       "title": "Bytt til stemmemodus",
-      "ariaLabel": "Stemmemodus"
+      "ariaLabel": "Stemmemodus",
+      "busyTitle": "Vent til svaret er ferdig"
     },
     "promptInput": {
       "placeholder": "Hva vil du vite?",
@@ -123,7 +124,12 @@
     },
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",
-    "suggestedTitle": "Foreslåtte spørsmål"
+    "suggestedTitle": "Foreslåtte spørsmål",
+    "errors": {
+      "streamFailed": "Noe gikk galt under generering av svaret. Prøv igjen.",
+      "contextOverflow": "Samtalen eller vedlagte filer er for store for modellen. Fjern vedlegg eller start en ny samtale.",
+      "dismiss": "Lukk"
+    }
   },
   "forms": {
     "submitModal": {
@@ -173,9 +179,9 @@
   "home": {
     "badge": "BETA",
     "title": "Nordisk tillitsmodell for AI-systemer",
-    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse.",
+    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse. Den kan med fordel brukes før og under utvikling samt når en løsning er i produksjon.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
-    "startSelfAssessment": "Start egenvurderingen",
+    "startSelfAssessment": "Verifisering & analyse",
     "developedBy": "Modellen er utviklet av",
     "diggName": "Svenske Digg, Myndigheten för digital förvaltning",
     "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
@@ -230,6 +236,12 @@
         "title": "Bytt språk",
         "description": "Egenvurderingen er tilgjengelig på flere nordiske språk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
+    },
+    "trustModel": {
+      "buttonLabel": "Om tillitsmodellen",
+      "title": "Dette er tillitsmodellen",
+      "description": "Tillitsmodellen handler om å opprettholde tillit til offentlig tjeneste også når den leveres med støtte fra AI. Tillitsmodellen bygger på at utvikling og levering av AI-tjenester skjer med utgangspunkt i kompetanse, ansvar og åpenhet. Kompetansen er dels den organisatoriske, dvs. den kompetansen som finnes hos personale og ledelse for å sikre at virksomhet, beslutninger og tjenester skjer i tråd med regelverk og instrukser. Det er også den kompetansen som bygges inn i AI-løsningene. Det er viktig at også den tekniske kompetansen beskrives, testes og utvikles over tid. Bildet under illustrerer hvordan konseptet for tillitsmodellen henger sammen.",
+      "diagramAlt": "Diagram over Nordisk tillitsmodell for AI"
     }
   },
   "aboutPage": {

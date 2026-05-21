@@ -7,7 +7,9 @@ import {
   MicIcon,
   RefreshCcwIcon,
   WrenchIcon,
+  XIcon,
 } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -126,6 +128,11 @@ const UPLOAD_ERROR_KEYS = new Set([
   "UPLOAD_FAILED",
 ]);
 
+const KNOWN_ERROR_KEYS = new Set([
+  "errors.contextOverflow",
+  "errors.streamFailed",
+]);
+
 const PromptInputAttachmentsDisplay = ({
   uploading,
   failedUploads,
@@ -228,6 +235,8 @@ const ChatInputWithUpload = ({
   voiceMode,
   setVoiceMode,
   tVoiceMode,
+  chatError,
+  clearChatError,
 }: {
   conversationId: string;
   onSubmit: (
@@ -241,6 +250,8 @@ const ChatInputWithUpload = ({
   voiceMode: boolean;
   setVoiceMode: (value: boolean) => void;
   tVoiceMode: ReturnType<typeof useTranslations>;
+  chatError: string | null;
+  clearChatError: () => void;
 }) => {
   const t = useTranslations("chat");
   const attachments = usePromptInputAttachments();
@@ -359,6 +370,28 @@ const ChatInputWithUpload = ({
 
   return (
     <>
+      {chatError ? (
+        <div
+          role="alert"
+          className="mb-2 flex items-start justify-between gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          <span>
+            {t(
+              KNOWN_ERROR_KEYS.has(chatError)
+                ? chatError
+                : "errors.streamFailed",
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={clearChatError}
+            aria-label={t("errors.dismiss")}
+            className="rounded p-1 hover:bg-destructive/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+          >
+            <XIcon size={14} />
+          </button>
+        </div>
+      ) : null}
       <PromptInput
         onSubmit={handleSubmit}
         globalDrop
@@ -390,7 +423,12 @@ const ChatInputWithUpload = ({
             <PromptInputButton
               onClick={() => setVoiceMode(!voiceMode)}
               variant={voiceMode ? "default" : "ghost"}
-              title={tVoiceMode("title")}
+              title={
+                status !== "ready"
+                  ? tVoiceMode("busyTitle")
+                  : tVoiceMode("title")
+              }
+              disabled={status !== "ready"}
             >
               <MicIcon size={16} />
               <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
@@ -427,6 +465,8 @@ const ChatWidget = () => {
     regenerate,
     suggestions,
     conversationId,
+    chatError,
+    clearChatError,
   } = useFormChat();
   const { getAllFieldIds } = useFieldHandlers();
 
@@ -635,6 +675,8 @@ const ChatWidget = () => {
                 voiceMode={voiceMode}
                 setVoiceMode={setVoiceMode}
                 tVoiceMode={tVoiceMode}
+                chatError={chatError}
+                clearChatError={clearChatError}
               />
             </PromptInputProvider>
           </div>

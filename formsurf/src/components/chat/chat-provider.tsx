@@ -19,6 +19,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useState,
 } from "react";
 import { useFormContext } from "react-hook-form";
 
@@ -26,12 +27,17 @@ import type { FieldState, FieldValue } from "@/hooks/types";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
+import { classifyChatError } from "@/lib/chat/classify-error";
 
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
   suggestions?: string[];
   /** Conversation ID */
   conversationId: string;
+  /** i18n key for the most recent chat error, or null when no error */
+  chatError: string | null;
+  /** Dismiss the current chat error */
+  clearChatError: () => void;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -113,6 +119,9 @@ export function ChatProvider({
     return fieldState;
   }, [fieldHandlers, getValues]);
 
+  const [chatError, setChatError] = useState<string | null>(null);
+  const clearChatError = useCallback(() => setChatError(null), []);
+
   const {
     addToolOutput,
     sendMessage,
@@ -123,6 +132,9 @@ export function ChatProvider({
   } = useChat<FormSurfUIMessage>({
     id: conversationId,
     transport: chatTransport,
+    onError(error) {
+      setChatError(classifyChatError(error));
+    },
     async onToolCall({ toolCall }) {
       // Skip dynamic tools
       if (toolCall.dynamic) {
@@ -170,6 +182,8 @@ export function ChatProvider({
       if (status !== "ready") {
         return Promise.resolve(undefined);
       }
+
+      setChatError(null);
 
       const [message, options] = args;
       const requestOptions: ChatRequestOptions = options ?? {};
@@ -232,6 +246,8 @@ export function ChatProvider({
     resumeStream: resumeStreamBound,
     suggestions,
     conversationId,
+    chatError,
+    clearChatError,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
