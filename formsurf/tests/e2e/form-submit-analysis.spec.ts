@@ -9,10 +9,10 @@ import { expect, test } from "@playwright/test";
  * Checkbox groups (array): ai-system-type, affected-groups, system-used-in,
  *   data-storage, data-protection-methods, training-measurements
  * Radio (enum yes/no): users-informed, data-usage-lawful, sensitive-data-processed,
- *   discrimination-analysis, social-scoring, biometric-identification,
+ *   social-scoring, biometric-identification,
  *   license-requirements, security-analysis, organization-responsibility,
  *   system-components, data-sharing-third-party, data-sharing-misuse,
- *   data-storage-misuse, data-retention, collection-bias, automatic-updates,
+ *   data-retention, collection-bias, automatic-updates,
  *   user-testing, traceability-monitoring, malfunction-planning, system-optimization,
  *   decision-making-used, decision-notification
  * Radio (enum yes/no/not-applicable): reproducible-results, ai-interaction-notification,
@@ -92,7 +92,6 @@ test.describe("Form submit and analysis", () => {
       "users-informed",
       "data-usage-lawful",
       "sensitive-data-processed",
-      "discrimination-analysis",
       "social-scoring",
       "biometric-identification",
       "license-requirements",
@@ -101,7 +100,6 @@ test.describe("Form submit and analysis", () => {
       "system-components",
       "data-sharing-third-party",
       "data-sharing-misuse",
-      "data-storage-misuse",
       "data-retention",
       "collection-bias",
       "automatic-updates",

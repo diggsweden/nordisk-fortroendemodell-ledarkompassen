@@ -7,9 +7,8 @@
     "general": "General information",
     "system": "System",
     "legal-ethics": "Legal and ethics",
-    "data-security-1": "Data and information security",
     "system-info": "System information",
-    "data-security-2": "Data and information security",
+    "data-security": "Data and information security",
     "model-performance": "Model and performance",
     "transparency-control": "Transparency and control"
   },
@@ -81,9 +80,6 @@
     "sensitive-data-processed": {
       "label": "Do you process sensitive personal data when developing, training, or using your AI system?"
     },
-    "discrimination-analysis": {
-      "label": "Is there a risk that developers, AI trainers, or other staff handling data could influence the AI system so that outcomes may discriminate against someone based on protected grounds under anti-discrimination law?"
-    },
     "social-scoring": {
       "label": "Does the AI system and service involve social scoring (“social scoring”, ranking individuals based on their behavior, attributes, or traits)?"
     },
@@ -139,9 +135,6 @@
         "no-storage": "We do not store any data",
         "other": "None of the above"
       }
-    },
-    "data-storage-misuse": {
-      "label": "Are there solutions to prevent information and data in, and from, the AI system from being misused?"
     },
     "data-protection-methods": {
       "label": "Which methods are used to protect data?",

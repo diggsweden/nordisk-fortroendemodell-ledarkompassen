@@ -7,9 +7,8 @@
     "general": "Allmänt information",
     "system": "System",
     "legal-ethics": "Juridik och etik",
-    "data-security-1": "Data- och informationssäkerhet",
-    "system-info": "System information",
-    "data-security-2": "Data- och informationssäkerhet",
+    "system-info": "Systeminformation",
+    "data-security": "Data- och informationssäkerhet",
     "model-performance": "Modell och utförande",
     "transparency-control": "Transparens och kontroll"
   },
@@ -81,9 +80,6 @@
     "sensitive-data-processed": {
       "label": "Behandlar ni känsliga personuppgifter när ni utvecklar, utbildar eller använder ert AI-system?"
     },
-    "discrimination-analysis": {
-      "label": "Finns det en risk att utvecklare, AI-tränare eller annan personal som hanterar data kan påverkar AI-systemet så att resultat kan komma att diskriminera någon eller några utifrån diskrimineringslagens grunder?"
-    },
     "social-scoring": {
       "label": "Omfattar AI-systemet och AI-tjänsten social poängsättning (”social scoring”, rangordning av individer baserat på deras beteende, egenskaper eller egenskaper)?"
     },
@@ -105,13 +101,13 @@
       "label": "Finns det några licenser kopplade till de AI-system eller AI-modeller som ingår i IT-systemet?"
     },
     "security-analysis": {
-      "label": "Vet ni vilken vilken data och information AI-systemet konsumerar och genererar ur ett informationssäkerhetsperspektiv?"
+      "label": "Vet ni vilken data och information AI-systemet konsumerar och genererar ur ett informationssäkerhetsperspektiv?"
     },
     "organization-responsibility": {
       "label": "Är ni medvetna om er roll och ert ansvar som organisation för det givna AI-systemet, utifrån AI-förordningen?"
     },
     "system-components": {
-      "label": "Finns det system och programvaraor i ert system som interager med AI-systemet och som påverkar det genererade resultatet?"
+      "label": "Finns det system och programvaror i ert system som interager med AI-systemet och som påverkar det genererade resultatet?"
     },
     "data-sharing-third-party": {
       "label": "Kommer insamlad data och information och/eller generarade resultat att delas med tredje part?"
@@ -139,9 +135,6 @@
         "no-storage": "Vi lagrar ingen data",
         "other": "Inget av ovanstående"
       }
-    },
-    "data-storage-misuse": {
-      "label": "Finns lösningar för att hindra att information och data i och från AI-sysemet missbrukas?"
     },
     "data-protection-methods": {
       "label": "Vilka metoder används för att skydda data?",

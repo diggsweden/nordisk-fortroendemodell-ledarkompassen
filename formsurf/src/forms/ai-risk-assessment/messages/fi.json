@@ -7,9 +7,8 @@
     "general": "Yleiset tiedot",
     "system": "Järjestelmä",
     "legal-ethics": "Laki ja etiikka",
-    "data-security-1": "Tieto- ja tietoturva",
     "system-info": "Järjestelmätiedot",
-    "data-security-2": "Tieto- ja tietoturva",
+    "data-security": "Tieto- ja tietoturva",
     "model-performance": "Malli ja suorituskyky",
     "transparency-control": "Läpinäkyvyys ja valvonta"
   },
@@ -81,9 +80,6 @@
     "sensitive-data-processed": {
       "label": "Käsittelettekö arkaluonteisia henkilötietoja tekoälyjärjestelmän kehittämisessä, kouluttamisessa tai käytössä?"
     },
-    "discrimination-analysis": {
-      "label": "Onko olemassa riski, että kehittäjät, tekoälykouluttajat tai muu tietoja käsittelevä henkilöstö voi vaikuttaa tekoälyjärjestelmään siten, että tulokset voivat syrjiä jotakuta yhdenvertaisuuslain suojeltujen perusteiden nojalla?"
-    },
     "social-scoring": {
       "label": "Sisältääkö tekoälyjärjestelmä ja palvelu sosiaalista pisteytystä (\"social scoring\", yksilöiden luokittelua heidän käyttäytymisensä, ominaisuuksiensa tai piirteidensä perusteella)?"
     },
@@ -139,9 +135,6 @@
         "no-storage": "Emme säilytä mitään tietoja",
         "other": "Ei mikään yllä olevista"
       }
-    },
-    "data-storage-misuse": {
-      "label": "Onko olemassa ratkaisuja estämään tekoälyjärjestelmän sisältämien ja tuottamien tietojen väärinkäyttö?"
     },
     "data-protection-methods": {
       "label": "Mitä menetelmiä käytetään tietojen suojaamiseen?",

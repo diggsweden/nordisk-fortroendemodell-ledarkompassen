@@ -7,9 +7,8 @@
     "general": "Almennar upplýsingar",
     "system": "Kerfi",
     "legal-ethics": "Lög og siðfræði",
-    "data-security-1": "Gagna- og upplýsingaöryggi",
     "system-info": "Kerfisupplýsingar",
-    "data-security-2": "Gagna- og upplýsingaöryggi",
+    "data-security": "Gagna- og upplýsingaöryggi",
     "model-performance": "Líkan og frammistaða",
     "transparency-control": "Gagnsæi og eftirlit"
   },
@@ -81,9 +80,6 @@
     "sensitive-data-processed": {
       "label": "Vinnið þið úr viðkvæmum persónuupplýsingum við þróun, þjálfun eða notkun gervigreindakerfisins?"
     },
-    "discrimination-analysis": {
-      "label": "Er hætta á að þróunaraðilar, gervigreindarþjálfarar eða annað starfsfólk sem meðhöndlar gögn geti haft áhrif á gervigreindakerfið þannig að niðurstöður geti mismunað einhverjum á grundvelli verndaraðra ástæðna samkvæmt lögum um jafnrétti?"
-    },
     "social-scoring": {
       "label": "Felur gervigreindakerfið og þjónustan í sér félagslega stigagjöf (\"social scoring\", röðun einstaklinga á grundvelli hegðunar þeirra, eiginleika eða einkenna)?"
     },
@@ -139,9 +135,6 @@
         "no-storage": "Við geymum engin gögn",
         "other": "Ekkert af ofangreindu"
       }
-    },
-    "data-storage-misuse": {
-      "label": "Eru lausnir til að koma í veg fyrir að upplýsingar og gögn í og frá gervigreindakerfinu séu misnotuð?"
     },
     "data-protection-methods": {
       "label": "Hvaða aðferðir eru notaðar til að vernda gögn?",

@@ -7,9 +7,8 @@
     "general": "Generel information",
     "system": "System",
     "legal-ethics": "Jura og etik",
-    "data-security-1": "Data- og informationssikkerhed",
     "system-info": "Systeminformation",
-    "data-security-2": "Data- og informationssikkerhed",
+    "data-security": "Data- og informationssikkerhed",
     "model-performance": "Model og ydeevne",
     "transparency-control": "Gennemsigtighed og kontrol"
   },
@@ -81,9 +80,6 @@
     "sensitive-data-processed": {
       "label": "Behandler I følsomme personoplysninger, når I udvikler, træner eller bruger jeres AI-system?"
     },
-    "discrimination-analysis": {
-      "label": "Er der en risiko for, at udviklere, AI-trænere eller andet personale, der håndterer data, kan påvirke AI-systemet, så resultater kan diskriminere nogen baseret på beskyttede grunde i henhold til antidiskrimineringslovgivningen?"
-    },
     "social-scoring": {
       "label": "Involverer AI-systemet og tjenesten social scoring (\"social scoring\", rangordning af enkeltpersoner baseret på deres adfærd, egenskaber eller træk)?"
     },
@@ -139,9 +135,6 @@
         "no-storage": "Vi opbevarer ingen data",
         "other": "Ingen af ovenstående"
       }
-    },
-    "data-storage-misuse": {
-      "label": "Er der løsninger til at forhindre, at information og data i og fra AI-systemet misbruges?"
     },
     "data-protection-methods": {
       "label": "Hvilke metoder bruges til at beskytte data?",

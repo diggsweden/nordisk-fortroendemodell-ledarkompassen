@@ -210,17 +210,6 @@ export const aiRiskAssessmentSchema = z.object({
     ],
   }),
 
-  "discrimination-analysis": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.discrimination-analysis.label",
-    aiHint:
-      "Risk analysis for potential bias and discriminatory outcomes from AI decisions",
-    options: [
-      { value: "yes", labelKey: "common.options.yes" },
-      { value: "no", labelKey: "common.options.no" },
-    ],
-  }),
-
   "social-scoring": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.social-scoring.label",
@@ -291,21 +280,6 @@ export const aiRiskAssessmentSchema = z.object({
   }),
 
   // =============================================================================
-  // Security & Documentation (Radio - Yes/No)
-  // =============================================================================
-
-  "security-analysis": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.security-analysis.label",
-    aiHint: "Information security assessment of the AI system",
-    sectionKey: "sections.data-security-1",
-    options: [
-      { value: "yes", labelKey: "common.options.yes" },
-      { value: "no", labelKey: "common.options.no" },
-    ],
-  }),
-
-  // =============================================================================
   // System Information (Radio - Yes/No)
   // =============================================================================
 
@@ -337,14 +311,24 @@ export const aiRiskAssessmentSchema = z.object({
   }),
 
   // =============================================================================
-  // Data Sharing (Radio - Yes/No)
+  // Data & Information Security (Radio - Yes/No)
   // =============================================================================
+
+  "security-analysis": z.enum(["yes", "no"]).register(formRegistry, {
+    inputType: "radio",
+    labelKey: "fields.security-analysis.label",
+    aiHint: "Information security assessment of the AI system",
+    sectionKey: "sections.data-security",
+    options: [
+      { value: "yes", labelKey: "common.options.yes" },
+      { value: "no", labelKey: "common.options.no" },
+    ],
+  }),
 
   "data-sharing-third-party": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.data-sharing-third-party.label",
     aiHint: "Third-party data sharing requires data processing agreements",
-    sectionKey: "sections.data-security-2",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
       { value: "no", labelKey: "common.options.no" },
@@ -427,16 +411,6 @@ export const aiRiskAssessmentSchema = z.object({
         labelKey: "fields.data-storage.options.other",
         exclusive: true,
       },
-    ],
-  }),
-
-  "data-storage-misuse": z.enum(["yes", "no"]).register(formRegistry, {
-    inputType: "radio",
-    labelKey: "fields.data-storage-misuse.label",
-    aiHint: "Safeguards for third-party storage providers",
-    options: [
-      { value: "yes", labelKey: "common.options.yes" },
-      { value: "no", labelKey: "common.options.no" },
     ],
   }),
 
