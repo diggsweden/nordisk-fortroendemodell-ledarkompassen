@@ -107,7 +107,7 @@
       "label": "Är ni medvetna om er roll och ert ansvar som organisation för det givna AI-systemet, utifrån AI-förordningen?"
     },
     "system-components": {
-      "label": "Finns det system och programvaror i ert system som interager med AI-systemet och som påverkar det genererade resultatet?"
+      "label": "Finns det system och programvaror i ert system som interagerar med AI-systemet och som påverkar det genererade resultatet?"
     },
     "data-sharing-third-party": {
       "label": "Kommer insamlad data och information och/eller generarade resultat att delas med tredje part?"
