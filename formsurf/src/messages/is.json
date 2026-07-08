@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "Traustlíkanið - Gagnagátt Svíþjóðar",
-    "description": "Gagnagátt Svíþjóðar til að finna, kanna og nýta gögn frá opinberum og einkareknum geirum",
-    "titleTemplate": "Gagnagátt Svíþjóðar"
+    "title": "Mannmiðað spurningakompass",
+    "description": "Gervigreindarstudd leiðsögn til að hjálpa leiðtogum að meta og bæta mannmiðaða stjórnun í stafrænni umbreytingu",
+    "titleTemplate": "HCG Spurningakompass"
   },
   "common": {
-    "submit": "Senda",
+    "submit": "Senda inn",
     "cancel": "Hætta við",
     "save": "Vista",
     "delete": "Eyða",
@@ -17,10 +17,10 @@
     "logoAriaLabel": "Dataportal-merki, tengill á forsíðu",
     "errors": {
       "ANALYSIS_ERROR": "Eitthvað fór úrskeiðis við gerð greiningarinnar. Vinsamlegast reyndu aftur.",
-      "VALIDATION_ERROR": "Vandamál kom upp við staðfestingu á innsendingu þinni. Vinsamlegast athugaðu upplýsingarnar þínar.",
+      "VALIDATION_ERROR": "Villa kom upp við staðfestingu innsendingar þinnar. Vinsamlegast athugaðu upplýsingarnar þínar.",
       "GUARDRAIL_ERROR": "Ekki var hægt að vinna úr innsendingu þinni. Vinsamlegast farðu yfir upplýsingarnar þínar.",
-      "STORAGE_ERROR": "Ekki var hægt að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
-      "NOT_FOUND_ERROR": "Umbeðin úrræði fannst ekki.",
+      "STORAGE_ERROR": "Ekki tókst að vista niðurstöðurnar þínar. Vinsamlegast reyndu aftur.",
+      "NOT_FOUND_ERROR": "Umbeðin auðlind fannst ekki.",
       "UNKNOWN_ERROR": "Óvænt villa kom upp. Vinsamlegast reyndu aftur.",
       "UPLOAD_FILE_REQUIRED": "Skrá er nauðsynleg.",
       "UPLOAD_READ_FAILED": "Ekki tókst að lesa skrána.",
@@ -47,14 +47,14 @@
     "tabToReview": "Ýttu á Tab til að fara yfir breytingar"
   },
   "chat": {
-    "blockedMessage": "Því miður get ég ekki svarað þeim skilaboðum. Reyndu að orða spurninguna þína á annan hátt og ég mun gjarnan hjálpa þér með eyðublaðið þitt.",
-    "blockedFieldMessage": "Sum eyðublaðsreitir innihalda efni sem ekki er hægt að vinna úr. Vinsamlegast yfirfarðu og breyttu færslunum þínum áður en þú heldur áfram.",
+    "blockedMessage": "Því miður get ég ekki svarað þessu. Vinsamlegast reyndu að orða spurninguna á annan hátt og ég mun aðstoða þig við eyðublaðið.",
+    "blockedFieldMessage": "Sum reitgildi innihalda efni sem ekki er hægt að vinna úr. Vinsamlegast farðu yfir og breyttu færslunum áður en þú heldur áfram.",
     "title": "Gervigreindaraðstoð",
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",
     "fabAriaLabel": "Opna spjallaðstoðina",
     "chainOfThought": {
-      "title": "Hugsanaferli"
+      "title": "Hugsunarferli"
     },
     "context": {
       "usageAriaLabel": "Samhengisnotkun líkans"
@@ -72,11 +72,11 @@
       "placeholder": "Hvað viltu vita?",
       "uploadFiles": "Hlaða upp skrám",
       "addPhotosOrFiles": "Bæta við myndum eða skrám",
-      "submit": "Senda",
+      "submit": "Senda inn",
       "stop": "Stöðva"
     },
     "promptInputErrors": {
-      "noFilesMatchAccepted": "Engar skrár samsvara viðurkenndum tegundum.",
+      "noFilesMatchAccepted": "Engar skrár passa við studdar skráargerðir.",
       "allFilesExceedSize": "Allar skrár fara yfir hámarksstærð.",
       "tooManyFiles": "Of margar skrár. Sumar voru ekki bættar við."
     },
@@ -85,24 +85,24 @@
     },
     "reasoning": {
       "thinking": "Hugsar",
-      "thoughtForFewSeconds": "Hugsaði í nokkrar sekúndur",
-      "thoughtForSeconds": "Hugsaði í {duration} sekúndur"
+      "thoughtForFewSeconds": "Hugaði í nokkrar sekúndur",
+      "thoughtForSeconds": "Hugaði í {duration} sekúndur"
     },
     "tools": {
       "editFields": "Breyta reitum",
       "highlightFields": "Auðkenna reiti",
-      "navigateForm": "Eyðublaðsflakk",
-      "searchKnowledge": "Þekkingarleit"
+      "navigateForm": "Flakka í eyðublaði",
+      "searchKnowledge": "Leita í þekkingargrunni"
     },
     "tool": {
-      "statusPending": "Bíður",
-      "statusRunning": "Keyrir",
+      "statusPending": "Í bið",
+      "statusRunning": "Í gangi",
       "statusAwaitingApproval": "Bíður samþykkis",
       "statusResponded": "Svarað",
       "statusCompleted": "Lokið",
       "statusError": "Villa",
       "statusDenied": "Hafnað",
-      "parameters": "Færibreytur",
+      "parameters": "Breytur",
       "result": "Niðurstaða",
       "error": "Villa"
     },
@@ -119,39 +119,40 @@
       "noAttachments": "Engin viðhengi"
     },
     "conversation": {
-      "noMessagesTitle": "Engin skilaboð ennþá",
-      "noMessagesDescription": "Byrjaðu samtal til að sjá skilaboð hér"
+      "noMessagesTitle": "Hæ! Ég er hér til að hjálpa þér",
+      "noMessagesDescription": "Ég get aðstoðað þig við að fylla út þetta sjálfsmat. Segðu mér hvernig ég get hjálpað — ég get útskýrt hugtök, lagt til svör eða leiðbeint þér í gegnum spurningarnar."
     },
-    "aiDisclaimerText": "Gervigreind getur gert mistök. Athugaðu alltaf niðurstöðurnar.",
-    "aiModelAttribution": "Gervigreindarlíkan frá franska Mistral",
-    "suggestedTitle": "Lagðar til spurningar",
+    "aiDisclaimerText": "Gervigreind getur gert mistök. Yfirfarðu alltaf niðurstöðurnar.",
+    "aiModelAttribution": "Gervigreindarlíkan frá frönsku Mistral",
+    "suggestedTitle": "Tillögur að spurningum",
     "errors": {
       "streamFailed": "Eitthvað fór úrskeiðis við að mynda svarið. Reyndu aftur.",
       "contextOverflow": "Samtalið eða viðhengi eru of stór fyrir líkanið. Fjarlægðu viðhengi eða byrjaðu nýja samtal.",
       "dismiss": "Loka"
-    }
+    },
+    "addAttachment": "Bæta við myndum eða skrám"
   },
   "forms": {
     "submitModal": {
-      "title": "Greinir sjálfsmatið",
-      "description": "Þetta getur tekið eina mínútu. Þú verður send áfram þegar greiningin er tilbúin.",
+      "title": "Greini sjálfsmatið þitt",
+      "description": "Þetta getur tekið eina mínútu. Þér verður vísað áfram þegar greiningin er tilbúin.",
       "statusLines": [
-        "Greinir svörin þín…",
-        "Leitar í þekkingargrunni að viðeigandi heimildum…",
-        "Ber svörin þín saman við leiðbeiningar og tilvísanir…",
-        "Athugar áhættuþætti og kröfur um gagnsæi…",
-        "Setur saman greiningarskýrslu…"
+        "Greini svörin þín…",
+        "Leita í þekkingargrunni að viðeigandi heimildum…",
+        "Samtengi svörin þín við leiðsögn um mannmiðaða stjórnun…",
+        "Met starfshættina á átta sviðunum…",
+        "Tek saman greiningarskýrsluna…"
       ]
     },
     "validation": {
-      "required": "Þessi reitur er nauðsynlegur",
+      "required": "Þennan reit þarf að fylla út",
       "invalid": "Ógilt gildi",
       "invalidType": "Bjóst við {expected}, fékk {received}",
       "invalidString": "Ógilt strengjasnið",
-      "invalidEnum": "Ógilt val. Bjóst við eitt af: {options}",
+      "invalidEnum": "Ógildur valkostur. Bjóst við einn af: {options}",
       "invalidLiteral": "Bjóst við {expected}",
-      "invalidUnion": "Ógild innsláttur",
-      "invalidIntersection": "Ógild innsláttur",
+      "invalidUnion": "Ógilt inntak",
+      "invalidIntersection": "Ógilt inntak",
       "unrecognizedKeys": "Óþekktir lyklar: {keys}",
       "custom": "{message}",
       "email": "Vinsamlegast sláðu inn gilt netfang",
@@ -166,75 +167,80 @@
       "numberMax": "Má vera mest {max}",
       "dateMin": "Dagsetning verður að vera eftir {min}",
       "dateMax": "Dagsetning verður að vera fyrir {max}",
-      "acceptTerms": "Þú verður að samþykkja skilmálana"
+      "acceptTerms": "Þú verður að samþykkja skilmálana og skilyrðin"
     },
     "notFound": {
       "title": "Eyðublaðið fannst ekki"
+    },
+    "numbering": {
+      "categoryOf": "Flokkur {index} af {total}",
+      "questionOf": "Spurning {index} af {total}"
+    },
+    "sectionInfo": {
+      "label": "Um þennan flokk"
     }
   },
   "localeSwitcher": {
     "label": "Skipta um tungumál",
-    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Óþekkt}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Óþekkt}}"
   },
   "home": {
     "badge": "BETA",
-    "title": "Norrænt traustslíkan fyrir gervigreindakerfi",
-    "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu. Það er ráðlegt að nota hana fyrir og á meðan á þróun stendur, sem og þegar lausn er í framleiðslu.",
+    "title": "Sjálfsmat með aðstoð gervigreindar",
+    "intro": "Veldu sjálfsmat hér að neðan. Gervigreindaraðstoð leiðir þig í gegnum spurningarnar og útbýr greiningarskýrslu.",
     "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
-    "startSelfAssessment": "Sannprófun & greining",
+    "forms": {
+      "aiRiskAssessment": {
+        "title": "Norrænt traustslíkan fyrir gervigreindakerfi",
+        "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu. Það er ráðlegt að nota hana fyrir og á meðan á þróun stendur, sem og þegar lausn er í framleiðslu.",
+        "cta": "Sannprófun & greining"
+      },
+      "hcgSelfAssessment": {
+        "title": "Mannmiðað spurningakompass",
+        "description": "Skildu og bættu hversu mannmiðuð þjónusta þín og verkefni eru í raun.",
+        "cta": "Hefja sjálfsmatið"
+      }
+    },
     "developedBy": "Líkanið er þróað af",
     "diggName": "Sænska Digg, Stofnun fyrir stafræna stjórnsýslu",
     "digdirName": "Norska Digdir, Stafræningarstefnustofnunin",
     "dvvName": "Finnska DVV, Stofnun fyrir stafræna þjónustu og íbúaskrá",
     "conjunctionAnd": "og",
     "fundedBy": "* Betaútgáfan var þróuð sem hluti af verkefni sem styrkt er af Norrænu ráðherranefndinni.",
+    "hcgDevelopedBy": "Þróað af Nordic DigiGov Lab, styrkt af Norrænu ráðherranefndinni.",
     "about": "Persónuverndarstefna og vafrakökur",
-    "cards": {
-      "competence": {
-        "title": "Er nægileg hæfni í gervigreind?",
-        "description": "Metið hæfni til að þróa, kaupa og nota gervigreindaþjónustu og greinið hugsanleg hæfnigöp."
-      },
-      "ethics": {
-        "title": "Er gervigreind notuð á siðferðilegan og ábyrgan hátt?",
-        "description": "Íhugið hvað þarf til siðferðilegrar og ábyrgrar gervigreindar og skýrið hlutverk og stjórnun."
-      },
-      "transparency": {
-        "title": "Er nægilegt gagnsæi um gervigreindakerfið?",
-        "description": "Tryggið nægilegt gagnsæi og aðgang að viðeigandi upplýsingum um gervigreindakerfið og ábyrga stofnun."
-      }
-    },
     "dialog": {
       "title": "Hvernig gervigreindaraðstoðin virkar",
-      "description": "Sjálfsmatið er stutt af gervigreindaraðstoð sem útskýrir hugtök, veitir leiðbeiningar og getur lagt til svör byggð á upphlaðinni kerfislýsingu.",
+      "description": "Sjálfsmatið er stutt af gervigreindaraðstoð sem útskýrir hugtök, veitir leiðsögn um mannmiðaða stjórnun og getur lagt til svör út frá samhengi þínu.",
       "tabAsk": "Spyrja spurninga",
       "tabHighlight": "Auðkenna reiti",
-      "tabFillIn": "Láta gervigreind fylla út",
+      "tabFillIn": "Láta GG fylla út",
       "tabUpload": "Hlaða upp skrá",
       "tabVoice": "Raddstilling",
       "tabLanguage": "Skipta um tungumál",
       "ask": {
         "title": "Spyrja skýrandi spurninga",
-        "description": "Spyrðu skýrandi spurninga við þjálfaða gervigreindaraðstoðina okkar. Gervigreindin getur leitað í þekkingargrunni til að veita viðeigandi svör og hjálpa þér að skilja flókin hugtök í sjálfsmatinu."
+        "description": "Spyrðu skýrandi spurninga hjá þjálfuðu gervigreindaraðstoðinni okkar. Gervigreindin getur leitað í þekkingargrunni til að veita viðeigandi svör og hjálpa þér að skilja átta flokka mannmiðaðrar stjórnunar."
       },
       "highlight": {
         "title": "Auðkenna reiti",
-        "description": "Láttu gervigreindina auðkenna viðeigandi reiti á eyðublaðinu til að leiðbeina athygli þinni. Gervigreindin getur sýnilega gefið til kynna hvaða reitir tengjast spurningu þinni eða þurfa athygli þína."
+        "description": "Láttu gervigreindina auðkenna viðeigandi reiti í eyðublaðinu til að beina athygli þinni. Gervigreindin getur sjónrænt bent á hvaða reitir tengjast spurningunni þinni eða þarfnast athygli."
       },
       "fillIn": {
         "title": "Láta gervigreind fylla út reiti",
-        "description": "Límdu inn texta sem lýsir gervigreindakerfinu þínu og láttu gervigreindina greina innihaldið til að fylla sjálfkrafa út viðeigandi eyðublaðsreiti. Þú getur farið yfir og breytt tillögunum áður en þú samþykkir þær."
+        "description": "Lýstu núverandi starfsháttum stofnunarinnar og láttu gervigreindina greina efnið til að fylla sjálfkrafa út viðeigandi reiti í eyðublaðinu. Þú getur farið yfir og breytt tillögunum áður en þú samþykkir þær."
       },
       "upload": {
         "title": "Hlaða upp skrá",
-        "description": "Hladdu upp skjali sem lýsir gervigreindakerfinu þínu (PDF, Word eða textaskrá) og láttu gervigreindina draga út viðeigandi upplýsingar til að fylla sjálfkrafa út eyðublaðsreitina."
+        "description": "Hladdu upp skjali sem lýsir stjórnunarháttum stofnunarinnar (PDF, Word eða textaskrá) og láttu gervigreindina draga út viðeigandi upplýsingar til að fylla sjálfkrafa út reiti eyðublaðsins."
       },
       "voice": {
         "title": "Raddstilling",
-        "description": "Notaðu rödd til að eiga samskipti við gervigreindaraðstoðina. Gervigreindin getur skilið og fyllt út eyðublaðsreiti með raddskipunum."
+        "description": "Notaðu röddina til að eiga samskipti við gervigreindaraðstoðina. Gervigreindin getur skilið og fyllt út reiti eyðublaðsins með raddskipunum."
       },
       "language": {
         "title": "Skipta um tungumál",
-        "description": "Sjálfsmatið er tiltækt á nokkrum norrænum tungumálum. Þú skiptir um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin aðlagast valnu tungumáli."
+        "description": "Sjálfsmatið er í boði á ensku, norsku, sænsku, finnsku, dönsku og íslensku. Þú getur skipt um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin laga sig að valinu tungumáli."
       }
     },
     "trustModel": {
@@ -247,55 +253,55 @@
   "aboutPage": {
     "backToHome": "Til baka á forsíðu",
     "metaTitle": "Persónuverndarstefna og vafrakökur",
-    "metaDescription": "Hvernig FormSurf vinnur úr gögnum, notar vafrakökur og vinnur með þriðja aðila þjónustu.",
+    "metaDescription": "Hvernig spurningakompassið vinnur úr gögnum, notar vafrakökur og vinnur með þjónustu þriðja aðila.",
     "title": "Persónuverndarstefna og vafrakökur",
     "intro": "Þessi síða útskýrir hvaða upplýsingar eru unnar þegar þú notar sjálfsmatið og gervigreindaraðstoðina, hvaða þjónustur koma við sögu og hvaða vafrakökur (ef einhverjar) eru notaðar.",
     "sections": {
       "privacy": {
         "title": "Persónuverndarstefna",
-        "body": "Þjónustan er hönnuð til að virka án notendareikninga. Þú stjórnar því hvað þú skrifar í eyðublaðið og hvað þú deilir með gervigreindaraðstoðinni. Forðastu að slá inn viðkvæmar persónuupplýsingar nema það sé nauðsynlegt fyrir matið þitt."
+        "body": "Þjónustan er hönnuð til að virka án notendareiknings. Þú ráður því hvað þú skrifar í eyðublaðið og hvað þú deilir með gervigreindaraðstoðinni. Forðastu að slá inn viðkvæm persónuupplýsingar nema það sé nauðsynlegt fyrir matið þitt."
       },
       "terms": {
         "title": "Notkunarskilmálar",
-        "body": "Með því að nota þessa þjónustu samþykkir þú að nota hana á ábyrgan hátt. Þjónustan er veitt sem beta og gervigreindaraðstoðin getur gert mistök.",
+        "body": "Með notkun þessarar þjónustu samþykkir þú að nota hana á ábyrgan hátt. Þjónustan er í boði sem beta-útgáfa og gervigreindaraðstoðin getur gert mistök.",
         "items": {
-          "acceptableUse": "Notaðu þjónustuna löglega og reyndu ekki að trufla, ofhlaða eða misnota hana.",
-          "noSensitiveData": "Ekki slá inn viðkvæmar persónuupplýsingar nema það sé nauðsynlegt fyrir sjálfsmatið þitt.",
-          "aiLimitations": "Gervigreind framleiðsla er aðeins leiðbeiningar og er ekki lögfræðileg ráðgjöf. Þú berð ábyrgð á því hvernig þú notar niðurstöðurnar.",
-          "betaAsIs": "Þjónustan er veitt \"eins og hún er\", getur breyst með tímanum og getur verið hraðatakmörkuð til að koma í veg fyrir misnotkun."
+          "acceptableUse": "Notaðu þjónustuna löglega og reyndu ekki að trufla, yfirhlaða eða misnota hana.",
+          "noSensitiveData": "Ekki slá inn viðkvæm persónuupplýsingar nema það sé nauðsynlegt fyrir sjálfsmatið.",
+          "aiLimitations": "Niðurstöður gervigreindarinnar eru einungis til leiðsagnar og teljast ekki lögfræðileg ráðgjöf. Þú berð ábyrgð á notkun niðurstaðnanna.",
+          "betaAsIs": "Þjónustan er veitt «eins og hún er», getur breyst og getur verið takmörkuð til að koma í veg fyrir misnotkun."
         }
       },
       "dataWeProcess": {
         "title": "Gögn sem við vinnum úr",
         "items": {
-          "formAnswers": "Eyðublaðssvör og frjáls texti sem þú slærð inn í sjálfsmatinu.",
-          "chatMessages": "Spjallskilaboð sem þú sendir til gervigreindaraðstoðarinnar (þar á meðal verkfærasamskipti eins og reitauðkenning og tillögur).",
-          "uploads": "Skrár eða myndir sem þú hleður upp til að hjálpa aðstoðinni að svara spurningum eða leggja til eyðublaðsfærslur.",
-          "analytics": "Greiningargögn um hvernig eyðublaðið er notað (til dæmis skrefabreytingar og samskipti).",
-          "feedback": "Ef þú sendir inn endurgjöf í gegnum endurgjafaeyðublað vinnum við úr upplýsingunum sem þú setur inn (eins og athugasemdir og valfrjálsar tengiliðaupplýsingar).",
-          "technicalData": "Tæknileg gögn sem eru nauðsynleg til að reka og vernda þjónustuna, eins og IP-tölu (notuð fyrir hraðatakmörkun) og user-agent.",
-          "telemetry": "Rekstrarskrár og frammistöðurakning (OpenTelemetry). Rakning er aðeins flutt út ef OTLP-útflutningsendapunktur er stilltur."
+          "formAnswers": "Svör í eyðublaði og frjáls texti sem þú slærð inn við sjálfsmatið.",
+          "chatMessages": "Spjallskilaboð sem þú sendir gervigreindaraðstoðinni (þ.m.t. verkfærasamskipti eins og reitauðkenning og tillögur).",
+          "uploads": "Skrár eða myndir sem þú hleður upp til að hjálpa aðstoðinni að svara spurningum eða leggja til færslur í eyðublað.",
+          "analytics": "Greiningartilvik um hvernig eyðublaðið er notað (til dæmis skrefabreytingar og samskipti).",
+          "feedback": "Ef þú sendir inn endurgjöf í gegnum endurgjafaeyðublað vinnum við úr þeim upplýsingum sem þú gefur upp (eins og athugasemdir og valfrjálsar tengiliðaupplýsingar).",
+          "technicalData": "Tæknigögn sem eru nauðsynleg til að reka og vernda þjónustuna, eins og IP-tala (notuð til hraðatakmarkana) og vafrakenni.",
+          "telemetry": "Rekstrarannanir og afkastamælingar (OpenTelemetry). Mælingar eru einungis sendar ef OTLP-útflutningsendapunktur er stilltur."
         }
       },
       "thirdParties": {
-        "title": "Þriðja aðila þjónustur",
-        "body": "Fer eftir stillingu getur gervigreindaraðstoðin og merkingarfræðileg leit notað ytri þjónustuaðila. Þegar þú spyrð aðstoðina spurningu eða hleður upp efni getur efnið sem þú veitir verið sent til þessara þjónustu til að búa til svar.",
+        "title": "Þjónusta þriðja aðila",
+        "body": "Eftir uppsetningunni geta gervigreindaraðstoðin og merkingarfræðileg leit notað ytri þjónustuaðila. Þegar þú spyrð aðstoðina spurningar eða hleður upp efni getur efnið sem þú veitir verið sent til þessara þjónusta til að búa til svar.",
         "items": {
-          "aiProvider": "Gervigreindaveita: Mistral vinnur úr spjallskilaboðum og viðeigandi eyðublaðssamhengi.",
-          "embeddings": "Innfellingsveita: Mistral er notað til að búa til innfellingar fyrir þekkingargrunsleit.",
+          "aiProvider": "Gervigreindarveita: Mistral vinnur úr spjallskilaboðum og viðeigandi eyðublaðssamhengi.",
+          "embeddings": "Innfellingarveita: Mistral er notað til að búa til innfellingar fyrir leit í þekkingargrunni.",
           "chroma": "Þekkingargrunnur: ChromaDB er notað til að sækja viðeigandi skjöl (RAG).",
-          "livekit": "Raddstilling: ef virkt er LiveKit og ElevenLabs notað fyrir rauntíma raddlotur.",
-          "rateLimitStore": "Misnotkunarvörn: ef virkt er Valkey notað til að geyma hraðatakmörkunarteljara eftir IP-tölu.",
-          "matomo": "Greining: Matomo er notað til að safna notkunartölfræði fyrir eyðublaðsatburði (stilling getur verið vafraköku- eða vafrakökufrítt)."
+          "livekit": "Raddstilling: ef virkjuð eru LiveKit og ElevenLabs notuð fyrir raunntíma raddlotur.",
+          "rateLimitStore": "Misnotkunarvörn: ef virkjuð er Valkey notað til að geyma hraðatakmarkateljara merkta eftir IP-tölu.",
+          "matomo": "Greiningar: Matomo getur verið notað til að safna notkunartölfræði (uppsetning getur verið með vafrakökum eða án þeirra)."
         }
       },
       "cookies": {
         "title": "Vafrakökur",
-        "body": "FormSurf setur ekki vafrakökur til að muna tungumálið þitt (tungumálið er hluti af slóðinni) og notar ekki markaðsvafrakökur. Greining má safna með Matomo; fer eftir stillingu getur Matomo notað fyrsta aðila vafrakökur eða keyrt án vafrakaka. Sumar hýsingarpallar geta líka sett stranglega nauðsynlegar vafrakökur fyrir öryggi eða afhendingu."
+        "body": "Spurningakompassið notar ekki vafrakökur til að muna tungumálið þitt (tungumálið er hluti af vefslóðinni) og notar ekki markaðsvafrakökur. Greiningar geta verið safnaðar með Matomo; eftir uppsetningu getur Matomo notað eigin vafrakökur eða keyrt án vafrakaka. Sumir hýsingarvettvangur geta einnig sett nauðsynlegar vafrakökur vegna öryggis eða afhendingar."
       },
       "retention": {
-        "title": "Varðveisla",
-        "body": "Spjallsvör eru streymd og forritið vistar sem sjálfgefið ekki viðvarandi spjallsögu í gagnagrunni. Eyðublaðsinnsendingar eru staðfestar á þjóninum; meðan á beta stendur geta innsend gögn verið skráð til villuleitar, fer eftir uppsetningu."
+        "title": "Varðveisla gagna",
+        "body": "Spjallsvör eru streymð og forritið geymir ekki viðvarandi spjallferil í gagnagrunni sjálfgefið. Innsendingar eyðublaðs eru staðfestar á þjóninum; á beta-tímabilinu geta innsend gögn verið skráð til villuleitar eftir uppsetningu."
       }
     }
   },
@@ -308,14 +314,14 @@
     "toggleTranscript": "Skipta um umritun",
     "status": {
       "connecting": "Tengist…",
-      "disconnected": "Aftengdur",
-      "idleDisconnected": "Aftengdur vegna aðgerðaleysis",
+      "disconnected": "Aftengt",
+      "idleDisconnected": "Aftengt vegna aðgerðaleysis",
       "connectingToAgent": "Tengist aðstoð…",
-      "initializing": "Frumstillir…",
+      "initializing": "Frumstilli…",
       "listening": "Hlustar",
       "thinking": "Hugsar…",
       "speaking": "Talar",
-      "ready": "Tilbúinn"
+      "ready": "Tilbúið"
     }
   },
   "resultsPage": {
@@ -323,8 +329,8 @@
       "title": "Gefðu okkur endurgjöf"
     },
     "feedbackForm": {
-      "title": "Endurgjöf þín",
-      "description": "Til áframhaldandi þróunar þætti okkur vænt um svör ykkar við eftirfarandi spurningum",
+      "title": "Endurgjöfin þín",
+      "description": "Til frekari þróunar þökkum við svör þín við eftirfarandi spurningum",
       "openButton": "Gefðu okkur endurgjöf",
       "stickyTab": "Endurgjöf",
       "rating": {
@@ -333,7 +339,7 @@
         "valueLabel": "{value} af 5"
       },
       "registerQuestion": {
-        "label": "Teljið þið að skrá yfir gervigreindakerfi hins opinbera væri gott?",
+        "label": "Telur þú að sjálfsmatverkfæri af þessu tagi sé gagnlegt fyrir stofnunina þína?",
         "options": {
           "yes": "Já",
           "no": "Nei",
@@ -349,7 +355,7 @@
         }
       },
       "developMore": {
-        "label": "Teljið þið að greininguna ætti að þróa frekar?",
+        "label": "Telur þú að greiningin eigi að þróast frekar?",
         "options": {
           "yes": "Já",
           "no": "Nei",
@@ -357,17 +363,36 @@
         }
       },
       "comment": {
-        "label": "Aðrar athugasemdir um traustslíkanið",
+        "label": "Önnur sjónarmið um spurningakompassið",
         "placeholder": "Skrifaðu endurgjöf þína hér...",
-        "privacyNote": "Vinsamlegast ekki setja persónuupplýsingar í endurgjöf þína."
+        "privacyNote": "Vinsamlegast láttu ekki persónuupplýsingar fylgja endurgjöfinni."
       },
-      "submit": "Senda endurgjöf",
-      "submitting": "Sendir...",
+      "submit": "Senda inn endurgjöf",
+      "submitting": "Sendi inn...",
       "success": {
-        "title": "Takk!",
-        "body": "Endurgjöf þín hefur verið send."
+        "title": "Takk fyrir!",
+        "body": "Endurgjöfin þín hefur verið send inn."
       },
-      "error": "Eitthvað fór úrskeiðis. Reyndu aftur."
-    }
+      "error": "Eitthvað fór úrskeiðis. Vinsamlegast reyndu aftur."
+    },
+    "downloadWarning": "Sjálfsmatsskýrslan þín verður sjálfkrafa eytt innan klukkustundar. Gakktu úr skugga um að hlaða henni niður til að vista niðurstöðurnar."
+  },
+  "assistantPage": {
+    "metaTitle": "Gervigreindaraðstoðandi — Mannmiðaði áttavitinn",
+    "metaDescription": "Sjálfstæður gervigreindaraðstoðandi fyrir spurningar um mannmiðaða þjónustu.",
+    "backToHome": "Til baka á forsíðu",
+    "comingSoonTag": "Væntanlegt",
+    "title": "Sjálfstæður gervigreindaraðstoðandi",
+    "body": "Sérstakt svæði til að spyrja gervigreindaraðstoðandann spurninga um mannmiðaða þjónustu er á leiðinni. Á meðan er aðstoðandinn aðgengilegur innan sjálfsmatsins — hann getur útskýrt spurningar, lagt til hvernig megi meta aðstæður þínar og leiðbeint þér í gegnum meginreglurnar.",
+    "startAssessmentCta": "Hefja sjálfsmatið",
+    "backToHomeCta": "Til baka á forsíðu"
+  },
+  "loginPage": {
+    "metaTitle": "Innskráning",
+    "title": "Sláðu inn lykilorð til að halda áfram",
+    "passwordLabel": "Lykilorð",
+    "passwordPlaceholder": "Sláðu inn lykilorð",
+    "submit": "Halda áfram",
+    "error": "Rangt lykilorð. Vinsamlegast reyndu aftur."
   }
 }

@@ -74,7 +74,7 @@ export type StoreAnalysisInput = {
  * @example
  * ```typescript
  * const uuid = yield* AnalysisStorageService.store({
- *   formId: "ai-risk-assessment",
+ *   formId: "hcg-self-assessment",
  *   report: analysisResult,
  * });
  *

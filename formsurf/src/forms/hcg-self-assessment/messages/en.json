@@ -1,0 +1,223 @@
+{
+  "hcg-self-assessment": {
+    "name": "The Human-Centric Compass",
+    "description": "Self-assessment for Human-centric governance and initiatives, structured around eight practical principles that support better decisions"
+  },
+  "sections": {
+    "context": "About your initiative",
+    "prompt-1": "Put human needs and everyday life at the centre",
+    "prompt-2": "Communicate clearly",
+    "prompt-3": "Give people a seamless experience",
+    "prompt-4": "Ask once and re-use",
+    "prompt-5": "Be efficient and predictable",
+    "prompt-6": "Ensure inclusiveness — leave no one behind",
+    "prompt-7": "Think ahead and work proactively",
+    "prompt-8": "Safeguard privacy and transparency",
+    "descriptions": {
+      "prompt-1": "Make it easy for people to understand rights, obligations, and next steps. Ensure you start from people's situations, not your organisational structure. Decide who you'll involve and why; note who is left out; say when in the journey they are included and how you will communicate. Keep listening and testing with real contexts; stop what doesn't work and change what needs to.",
+      "prompt-2": "Use simple and easy-to-understand language so that people can understand it without any prior knowledge of laws, organizations, or technical terms. Make it clear what it is about, what people can do, and what happens next.",
+      "prompt-3": "Provide one clear entry and a seamless path to completion, built around people's life events rather than our organisational structure — coordinate across agencies so people aren't passed around or asked to learn our structure.",
+      "prompt-4": "Use data you already have, lawfully and with consent; prefill to avoid people having to repeat information. This requires agreements and clear responsibility for secure and appropriate data sharing between teams and agencies.",
+      "prompt-5": "People should know what to expect, how long things will take, and what they need to do — while we continuously improve processes and remove unnecessary work.",
+      "prompt-6": "Design for many but expect the hard cases. Treat low-volume, high-stakes cases so that the system flexes to the cases and not the other way around. Test with low-digital-skill users and real cross-agency cases.",
+      "prompt-7": "Use real feedback, data and technology to anticipate people's needs and offer timely, relevant support. Start small, learn quickly and scale what works. Be transparent about why people are contacted, provide simple choices, and ensure safeguards so actions are accurate and fair.",
+      "prompt-8": "Collect only what is needed, explain in plain words how data is used, and give people simple control — see, correct, and withdraw consent where lawful. Be open about decisions, status and improvements."
+    }
+  },
+  "common": {
+    "likert": {
+      "strongly-disagree": "Strongly disagree",
+      "disagree": "Disagree",
+      "neither": "Neither agree nor disagree",
+      "agree": "Agree",
+      "strongly-agree": "Strongly agree"
+    },
+    "extent": {
+      "not-at-all": "Not at all",
+      "small-extent": "To a small extent",
+      "some-extent": "To some extent",
+      "great-extent": "To a great extent",
+      "very-great-extent": "To a very great extent"
+    },
+    "options": {
+      "yes": "Yes",
+      "no": "No",
+      "dont-know": "I don't know",
+      "not-relevant": "Not relevant",
+      "yes-automatically": "Yes — automatically",
+      "partially-on-request": "Partially — on request"
+    }
+  },
+  "fields": {
+    "project-description": {
+      "label": "What is your initiative about?",
+      "description": "Describe the digital service or initiative you are assessing.",
+      "placeholder": "e.g., A citizen portal for accessing public services across agencies..."
+    },
+    "target-audience": {
+      "label": "Who is the service or product for?",
+      "description": "Describe the primary users and beneficiaries of the service.",
+      "placeholder": "e.g., Citizens accessing municipal services, elderly residents, new immigrants..."
+    },
+    "role-in-organization": {
+      "label": "What is your role within the organisation?",
+      "description": "Describe your position and where you sit in the organisation.",
+      "placeholder": "e.g., Head of Digital Services, Programme lead for citizen portal, CTO..."
+    },
+    "q1-budget-for-involvement": {
+      "label": "We have allocated a consistent budget and time specified for user involvement, testing, and improvements.",
+      "description": "Consider whether your organisation has a predictable, ongoing budget for involving users, running tests, and making iterative improvements — not just project-by-project funding."
+    },
+    "q2-end-to-end-ownership": {
+      "label": "There is a clearly defined role or function responsible for the whole user journey across teams/agencies.",
+      "description": "Consider whether someone is formally accountable for the complete experience from the user's first contact to the final outcome, including any hand-offs between organisations."
+    },
+    "q3-message-testing": {
+      "label": "We regularly test our messages and communication with real users to ensure our messages are understood as intended.",
+      "description": "Consider whether your organisation systematically tests communications with actual users in real contexts, and acts on the results."
+    },
+    "q4-plain-language": {
+      "label": "We ensure that all messages about rights, obligations, purpose and next steps are written in plain language and tested with users to check they are understood as intended.",
+      "description": "Consider not just whether plain language guidelines exist, but whether they are applied and verified through user testing."
+    },
+    "q5-journey-owner-mandate": {
+      "label": "The owner of the service's user journey has the mandate and authority needed to address cross-agency issues.",
+      "description": "Consider whether the person responsible for the user journey can actually make decisions and allocate resources across organisational boundaries."
+    },
+    "q6-no-repeat-information": {
+      "label": "Users can move through the entire process without needing to repeat information they have already provided, regardless of which teams or agencies are involved.",
+      "description": "Consider whether data flows smoothly across the full journey, or whether users must re-enter information at each touchpoint."
+    },
+    "q7-consistent-experience": {
+      "label": "We pay attention to whether user experiences are consistent across teams and agencies, and treat this as an important quality marker.",
+      "description": "Consider what forms of evidence and insight you draw on to assess the consistency and quality of the user journey over time."
+    },
+    "q8-data-reuse-extent": {
+      "label": "To what extent does your organisation currently re-use existing data (lawfully and with consent) to pre-fill information or proactively deliver services?",
+      "description": "Consider the full spectrum from no data reuse to fully proactive service delivery based on known events and eligibility."
+    },
+    "q9-legal-competence": {
+      "label": "We have the legal competence needed to handle data reuse and consent in our initiative.",
+      "description": "Consider whether your organisation has defined the legal basis for data reuse, implemented consent mechanisms, and explains these clearly to users in plain language.",
+      "options": {
+        "a": "We have not defined the legal basis or consent approach",
+        "b": "We have identified the legal basis, but not developed consent mechanisms or communication",
+        "c": "We are developing consent mechanisms and communication",
+        "d": "We have implemented consent mechanisms, but communication can be improved",
+        "e": "We have fully implemented consent mechanisms and clear communication"
+      }
+    },
+    "q10-data-quality-budget": {
+      "label": "Is there a dedicated budget and capacity for maintaining data quality?",
+      "description": "Consider whether there is an annual allocation specifically for data quality assurance."
+    },
+    "q11-upfront-transparency": {
+      "label": "The user can easily see the essential steps, decisions, and information they need upfront, understand what happens next and why.",
+      "description": "Consider whether users know from the start what the process involves, how long it takes, and what is expected of them."
+    },
+    "q12-human-checks": {
+      "label": "Have you built in human checks and user feedback to identify where efficiency and automation may cause bias and disadvantage people?",
+      "description": "Consider whether there are mechanisms to detect when speed or automation produces unfair outcomes."
+    },
+    "q13-journey-owner-budget": {
+      "label": "The owner of the service's user journey has sufficient budget and resources.",
+      "description": "Consider whether the journey owner has the practical means — not just the mandate — to maintain and improve the service."
+    },
+    "q14-stakeholder-cooperation": {
+      "label": "Do you cooperate with and continuously involve relevant stakeholders?",
+      "description": "Consider whether you systematically identify and involve key groups, including those most affected by the service."
+    },
+    "q15-offline-routes": {
+      "label": "When digital services are not sufficient for the user, they can access assisted or offline routes that deliver the same outcomes without extra burden.",
+      "description": "Consider whether non-digital alternatives genuinely provide equal outcomes, not just exist as a fallback."
+    },
+    "q16-innovation-function": {
+      "label": "Has the organisation established a dedicated function, unit, or role (e.g., innovation lab, transformation office, AI governance team) for enabling experimentation and innovation?",
+      "description": "Consider whether there is a formal structure that makes it safe and expected to try new approaches."
+    },
+    "q17-data-driven-decisions": {
+      "label": "We are data-driven by using relevant information and insight to make decisions.",
+      "description": "Consider whether decisions are informed by service usage data, qualitative user feedback, employee input, and analytics."
+    },
+    "q18-user-opt-out": {
+      "label": "Can the user easily opt out, correct data, or change preferences?",
+      "description": "Consider the degree to which users can control their data and preferences — automatically, on request, or not at all."
+    },
+    "q19-future-scenarios": {
+      "label": "Has the organisation defined relevant future needs or scenarios that can affect the work?",
+      "description": "Consider whether you actively prepare for how people's needs or technology may change."
+    },
+    "q20-service-explanation": {
+      "label": "Does the end user get information on why they were contacted or were delivered a service, in plain language?",
+      "description": "Consider whether users understand why a proactive action was taken and what it means for them."
+    },
+    "q21-readability-practices": {
+      "label": "Have you used recognised practices to ensure readability and understanding (e.g., plain-language guidelines, user testing with first-time readers, readability checks)?",
+      "description": "Consider whether specific, evidence-based methods are used to ensure communications are understandable."
+    },
+    "q22-privacy-info-available": {
+      "label": "Is information about privacy, rights and transparency available for the end-user?",
+      "description": "Consider whether users can easily find and understand information about how their data is handled and what rights they have."
+    }
+  },
+  "results": {
+    "title": "Analysis Report",
+    "generated": "Generated:",
+    "expires": "This report expires:",
+    "pdfFilename": "hcg-self-assessment-report"
+  },
+  "report": {
+    "reportTitle": "Human Centric Governance — Analysis Report",
+    "implementationIntro": "At the end of this analysis you will find further implementation recommendations for your initiative.",
+    "sections": {
+      "assessmentSummary": "Assessment Summary",
+      "detailedOverview": "Detailed Overview by Area",
+      "implementationRecommendations": "Implementation Recommendations",
+      "references": "References"
+    },
+    "summary": {
+      "totalScore": "Total Score",
+      "overallLevel": "Overall Practice Level",
+      "keyStrengths": "Key Strengths",
+      "keyGaps": "Key Uncertainties"
+    },
+    "practiceLevelLabels": {
+      "early": "Early",
+      "partial": "Partial",
+      "moderate": "Moderate",
+      "advanced": "Advanced"
+    },
+    "riskLabels": {
+      "low": "Low Risk",
+      "low-medium": "Low–Medium Risk",
+      "medium": "Medium Risk",
+      "high": "High Risk"
+    },
+    "priorityLabels": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "areas": {
+      "score": "Score",
+      "keyObservations": "Key Observations",
+      "topRecommendations": "Top Recommendations"
+    },
+    "implementationCategories": {
+      "implementation": "Implementation",
+      "governance-and-management": "Governance and Management",
+      "regulatory-adaptation": "Regulatory Adaptation"
+    },
+    "citations": {
+      "viewSource": "View source",
+      "document": "Document"
+    },
+    "pdf": {
+      "download": "Download report",
+      "generating": "Generating report...",
+      "error": "Failed to generate report",
+      "disclaimer": "This report was automatically generated using AI analysis based on information submitted via The Human-Centric Compass. It is intended as a starting point for reflection and dialogue, and does not replace professional governance assessment."
+    }
+  }
+}

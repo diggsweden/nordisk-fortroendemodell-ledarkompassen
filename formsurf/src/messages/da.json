@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Tillidsmodellen - Sveriges Dataportal",
-    "description": "Sveriges nationale dataportal til at finde, udforske og anvende data fra den offentlige og private sektor",
-    "titleTemplate": "Sveriges Dataportal"
+    "title": "Menneskecentreret spørgsmålskompass",
+    "description": "AI-assisteret guide til at hjælpe ledere med at vurdere og forbedre menneskecentreret styring i digital transformation",
+    "titleTemplate": "HCG Spørgsmålskompass"
   },
   "common": {
     "submit": "Indsend",
@@ -17,11 +17,11 @@
     "logoAriaLabel": "Dataportal-logo, link til forsiden",
     "errors": {
       "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
-      "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Tjek venligst dine oplysninger.",
+      "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Kontrollér venligst dine oplysninger.",
       "GUARDRAIL_ERROR": "Din indsendelse kunne ikke behandles. Gennemgå venligst dine oplysninger.",
       "STORAGE_ERROR": "Vi kunne ikke gemme dine resultater. Prøv venligst igen.",
-      "NOT_FOUND_ERROR": "Den ønskede ressource blev ikke fundet.",
-      "UNKNOWN_ERROR": "Der opstod en uventet fejl. Prøv venligst igen.",
+      "NOT_FOUND_ERROR": "Den anmodede ressource blev ikke fundet.",
+      "UNKNOWN_ERROR": "En uventet fejl opstod. Prøv venligst igen.",
       "UPLOAD_FILE_REQUIRED": "En fil er påkrævet.",
       "UPLOAD_READ_FAILED": "Kunne ikke læse filen.",
       "UPLOAD_DETECTION_FAILED": "Kunne ikke bestemme filtypen.",
@@ -35,8 +35,8 @@
   },
   "suggestion": {
     "aiSuggests": "AI foreslår:",
-    "accept": "Accepter",
-    "acceptAriaLabel": "Accepter forslag",
+    "accept": "Acceptér",
+    "acceptAriaLabel": "Acceptér forslag",
     "reject": "Afvis",
     "rejectAriaLabel": "Afvis forslag",
     "reviewStarted": "Gennemgår {count, plural, =1 {1 forslag} other {# forslag}}. Tab for at navigere.",
@@ -119,27 +119,28 @@
       "noAttachments": "Ingen vedhæftninger"
     },
     "conversation": {
-      "noMessagesTitle": "Ingen beskeder endnu",
-      "noMessagesDescription": "Start en samtale for at se beskeder her"
+      "noMessagesTitle": "Hej! Jeg er her for at hjælpe dig",
+      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene."
     },
-    "aiDisclaimerText": "AI kan lave fejl. Kontroller altid resultaterne.",
+    "aiDisclaimerText": "AI kan begå fejl. Kontrollér altid resultaterne.",
     "aiModelAttribution": "AI-model fra franske Mistral",
     "suggestedTitle": "Foreslåede spørgsmål",
     "errors": {
       "streamFailed": "Noget gik galt under generering af svaret. Prøv igen.",
       "contextOverflow": "Samtalen eller vedhæftede filer er for store for modellen. Fjern vedhæftninger eller start en ny samtale.",
       "dismiss": "Luk"
-    }
+    },
+    "addAttachment": "Tilføj billeder eller filer"
   },
   "forms": {
     "submitModal": {
-      "title": "Analyserer selvevalueringen",
-      "description": "Dette kan tage et minut. Du bliver videresendt, når analysen er klar.",
+      "title": "Analyserer din selvevaluering",
+      "description": "Dette kan tage et minut. Du bliver omdirigeret, når analysen er klar.",
       "statusLines": [
         "Analyserer dine svar…",
         "Søger i vidensbasen efter relevante kilder…",
-        "Matcher dine svar med vejledning og referencer…",
-        "Kontrollerer risikoindikatorer og krav til gennemsigtighed…",
+        "Matcher dine svar med vejledning om menneskecentreret styring…",
+        "Vurderer praksisniveauer på tværs af de otte kategorier…",
         "Sammenstiller analyserapporten…"
       ]
     },
@@ -150,8 +151,8 @@
       "invalidString": "Ugyldigt strengformat",
       "invalidEnum": "Ugyldigt valg. Forventede en af: {options}",
       "invalidLiteral": "Forventede {expected}",
-      "invalidUnion": "Ugyldig indtastning",
-      "invalidIntersection": "Ugyldig indtastning",
+      "invalidUnion": "Ugyldigt input",
+      "invalidIntersection": "Ugyldigt input",
       "unrecognizedKeys": "Ukendte nøgler: {keys}",
       "custom": "{message}",
       "email": "Indtast venligst en gyldig e-mailadresse",
@@ -170,42 +171,47 @@
     },
     "notFound": {
       "title": "Formularen blev ikke fundet"
+    },
+    "numbering": {
+      "categoryOf": "Kategori {index} af {total}",
+      "questionOf": "Spørgsmål {index} af {total}"
+    },
+    "sectionInfo": {
+      "label": "Om denne kategori"
     }
   },
   "localeSwitcher": {
     "label": "Skift sprog",
-    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Ukendt}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukendt}}"
   },
   "home": {
     "badge": "BETA",
-    "title": "Nordisk tillidsmodel for AI-systemer",
-    "description": "Den nordiske tillidsmodel for AI-systemer er en tjeneste til at støtte primært offentlige organisationer i at levere tjenester med AI etisk, ansvarligt og transparent. I denne betaversion af tillidsmodellen understøttes verifikation primært gennem selvevaluering og analyse. Den kan med fordel anvendes før og under udvikling samt når en løsning er i produktion.",
+    "title": "AI-støttede selvevalueringer",
+    "intro": "Vælg en selvevaluering nedenfor. En AI-assistent guider dig gennem spørgsmålene og udarbejder en struktureret analyserapport.",
     "howAiAssistantWorks": "Sådan fungerer AI-assistenten",
-    "startSelfAssessment": "Verificering & analyse",
+    "forms": {
+      "aiRiskAssessment": {
+        "title": "Nordisk tillidsmodel for AI-systemer",
+        "description": "Den nordiske tillidsmodel for AI-systemer er en tjeneste til at støtte primært offentlige organisationer i at levere tjenester med AI etisk, ansvarligt og transparent. I denne betaversion af tillidsmodellen understøttes verifikation primært gennem selvevaluering og analyse. Den kan med fordel anvendes før og under udvikling samt når en løsning er i produktion.",
+        "cta": "Verificering & analyse"
+      },
+      "hcgSelfAssessment": {
+        "title": "Det menneskecentrerede spørgsmålskompass",
+        "description": "Forstå og forbedr, hvor menneskecentrerede jeres services og initiativer reelt er.",
+        "cta": "Start selvevalueringen"
+      }
+    },
     "developedBy": "Modellen er udviklet af",
     "diggName": "Svenske Digg, Myndigheden for digital forvaltning",
     "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
     "dvvName": "Finske DVV, Myndigheden for digitalisering og befolkningsdata",
     "conjunctionAnd": "og",
     "fundedBy": "* Betaversionen blev udviklet som en del af et projekt finansieret af Nordisk Ministerråd.",
+    "hcgDevelopedBy": "Udviklet af Nordic DigiGov Lab, finansieret af Nordisk Ministerråd.",
     "about": "Privatlivspolitik og cookies",
-    "cards": {
-      "competence": {
-        "title": "Er der tilstrækkelig AI-kompetence?",
-        "description": "Vurder evnen til at udvikle, anskaffe og anvende AI-tjenester, og identificer eventuelle kompetencehuller."
-      },
-      "ethics": {
-        "title": "Bruges AI etisk og ansvarligt?",
-        "description": "Overvej hvad der kræves for etisk og ansvarlig AI og tydeliggør roller og styring."
-      },
-      "transparency": {
-        "title": "Er der tilstrækkelig gennemsigtighed om AI-systemet?",
-        "description": "Sikr tilstrækkelig gennemsigtighed og adgang til relevant information om AI-systemet og den ansvarlige organisation."
-      }
-    },
     "dialog": {
       "title": "Sådan fungerer AI-assistenten",
-      "description": "Selvevalueringen understøttes af en AI-assistent, der forklarer begreber, giver vejledning og kan foreslå svar baseret på en uploadet systembeskrivelse.",
+      "description": "Selvevalueringen understøttes af en AI-assistent, der forklarer begreber, giver vejledning om menneskecentreret styring og kan foreslå svar baseret på din kontekst.",
       "tabAsk": "Stil spørgsmål",
       "tabHighlight": "Fremhæv felter",
       "tabFillIn": "Lad AI udfylde",
@@ -214,19 +220,19 @@
       "tabLanguage": "Skift sprog",
       "ask": {
         "title": "Stil afklarende spørgsmål",
-        "description": "Stil afklarende spørgsmål til vores trænede AI-assistent. AI'en kan søge i videnbasen for at give relevante svar og hjælpe dig med at forstå komplekse begreber i selvevalueringen."
+        "description": "Stil afklarende spørgsmål til vores trænede AI-assistent. AI'en kan søge i vidensbasen for at give relevante svar og hjælpe dig med at forstå de otte kategorier for menneskecentreret styring."
       },
       "highlight": {
         "title": "Fremhæv felter",
-        "description": "Lad AI'en fremhæve relevante felter i formularen for at guide din opmærksomhed. AI'en kan visuelt indikere, hvilke felter der er relateret til dit spørgsmål eller kræver dit fokus."
+        "description": "Lad AI'en fremhæve relevante felter i formularen for at guide din opmærksomhed. AI'en kan visuelt angive, hvilke felter der er relateret til dit spørgsmål, eller som kræver dit fokus."
       },
       "fillIn": {
         "title": "Lad AI udfylde felter",
-        "description": "Indsæt tekst, der beskriver dit AI-system, og lad AI'en analysere indholdet for automatisk at udfylde relevante formularfelter. Du kan gennemgå og justere forslagene, før du accepterer dem."
+        "description": "Beskriv din organisations nuværende praksis, og lad AI'en analysere indholdet for automatisk at udfylde relevante formularfelter. Du kan gennemgå og justere forslagene, før du accepterer dem."
       },
       "upload": {
         "title": "Upload fil",
-        "description": "Upload et dokument, der beskriver dit AI-system (PDF, Word eller tekstfil), og lad AI'en udtrække relevant information for automatisk at udfylde formularfelterne."
+        "description": "Upload et dokument, der beskriver din organisations styringspraksis (PDF, Word eller tekstfil), og lad AI'en udtrække relevant information for automatisk at udfylde formularfelterne."
       },
       "voice": {
         "title": "Stemmetilstand",
@@ -234,7 +240,7 @@
       },
       "language": {
         "title": "Skift sprog",
-        "description": "Selvevalueringen er tilgængelig på flere nordiske sprog. Du skifter sprog med sprogvælgeren øverst til højre. Både grænsefladen og AI-assistenten tilpasser sig det valgte sprog."
+        "description": "Selvevalueringen er tilgængelig på engelsk, norsk, svensk, finsk, dansk og islandsk. Du skifter sprog med sprogvælgeren øverst til højre. Både brugerfladen og AI-assistenten tilpasser sig det valgte sprog."
       }
     },
     "trustModel": {
@@ -247,55 +253,55 @@
   "aboutPage": {
     "backToHome": "Tilbage til forsiden",
     "metaTitle": "Privatlivspolitik og cookies",
-    "metaDescription": "Sådan behandler FormSurf data, bruger cookies og arbejder med tredjepartstjenester.",
+    "metaDescription": "Hvordan Spørgsmålskompasset behandler data, bruger cookies og samarbejder med tredjepartstjenester.",
     "title": "Privatlivspolitik og cookies",
-    "intro": "Denne side forklarer, hvilken information der behandles, når du bruger selvevalueringen og AI-assistenten, hvilke tjenester der er involveret, og hvilke cookies (hvis nogen) der bruges.",
+    "intro": "Denne side forklarer, hvilke oplysninger der behandles, når du bruger selvevalueringen og AI-assistenten, hvilke tjenester der er involveret, og hvilke cookies (hvis nogen) der anvendes.",
     "sections": {
       "privacy": {
         "title": "Privatlivspolitik",
-        "body": "Tjenesten er designet til at fungere uden brugerkonti. Du kontrollerer, hvad du skriver i formularen, og hvad du deler med AI-assistenten. Undgå at indtaste følsomme personoplysninger, medmindre det er nødvendigt for din vurdering."
+        "body": "Tjenesten er designet til at fungere uden brugerkonti. Du bestemmer selv, hvad du skriver i formularen, og hvad du deler med AI-assistenten. Undgå at indtaste følsomme personoplysninger, medmindre det er nødvendigt for din vurdering."
       },
       "terms": {
-        "title": "Brugsvilkår",
-        "body": "Ved at bruge denne tjeneste accepterer du at bruge den ansvarligt. Tjenesten leveres som en beta, og AI-assistenten kan lave fejl.",
+        "title": "Brugsbetingelser",
+        "body": "Ved at bruge denne tjeneste accepterer du at bruge den ansvarligt. Tjenesten leveres som en beta, og AI-assistenten kan begå fejl.",
         "items": {
-          "acceptableUse": "Brug tjenesten lovligt og forsøg ikke at forstyrre, overbelaste eller misbruge den.",
+          "acceptableUse": "Brug tjenesten lovligt, og forsøg ikke at forstyrre, overbelaste eller misbruge den.",
           "noSensitiveData": "Indtast ikke følsomme personoplysninger, medmindre det er nødvendigt for din selvevaluering.",
           "aiLimitations": "AI-output er kun vejledning og er ikke juridisk rådgivning. Du er ansvarlig for, hvordan du bruger resultaterne.",
-          "betaAsIs": "Tjenesten leveres \"som den er\", kan ændre sig over tid og kan være hastighedsbegrænset for at forhindre misbrug."
+          "betaAsIs": "Tjenesten leveres \"som den er\", kan ændre sig over tid og kan blive hastighedsbegrænset for at forhindre misbrug."
         }
       },
       "dataWeProcess": {
         "title": "Data vi behandler",
         "items": {
           "formAnswers": "Formularsvar og fritekst, du indtaster under selvevalueringen.",
-          "chatMessages": "Chatbeskeder, du sender til AI-assistenten (inklusive værktøjsinteraktioner som feltfremhævning og forslag).",
-          "uploads": "Filer eller billeder, du uploader for at hjælpe assistenten med at besvare spørgsmål eller foreslå formularindtastninger.",
+          "chatMessages": "Chatbeskeder, du sender til AI-assistenten (herunder værktøjsinteraktioner som feltfremhævning og forslag).",
+          "uploads": "Filer eller billeder, du uploader, for at hjælpe assistenten med at besvare spørgsmål eller foreslå formularindtastninger.",
           "analytics": "Analysedata om, hvordan formularen bruges (f.eks. trinændringer og interaktioner).",
           "feedback": "Hvis du indsender feedback via en feedbackformular, behandler vi de oplysninger, du inkluderer (såsom kommentarer og valgfri kontaktoplysninger).",
-          "technicalData": "Tekniske data, der er nødvendige for at drive og beskytte tjenesten, såsom IP-adresse (bruges til hastighedsbegrænsning) og user-agent.",
-          "telemetry": "Driftslogfiler og ydelsessporing (OpenTelemetry). Spor eksporteres kun, hvis et OTLP-eksportørendepunkt er konfigureret."
+          "technicalData": "Tekniske data, der er nødvendige for at drive og beskytte tjenesten, såsom IP-adresse (brugt til hastighedsbegrænsning) og user-agent.",
+          "telemetry": "Driftslogfiler og ydelsessporing (OpenTelemetry). Sporinger eksporteres kun, hvis et OTLP-eksportørendepunkt er konfigureret."
         }
       },
       "thirdParties": {
         "title": "Tredjepartstjenester",
-        "body": "Afhængigt af konfigurationen kan AI-assistenten og semantisk søgning bruge eksterne udbydere. Når du stiller assistenten et spørgsmål eller uploader indhold, kan det indhold, du giver, blive sendt til disse tjenester for at generere et svar.",
+        "body": "Afhængigt af konfigurationen kan AI-assistenten og semantisk søgning anvende eksterne udbydere. Når du stiller assistenten et spørgsmål eller uploader indhold, kan det indhold, du leverer, blive sendt til disse tjenester for at generere et svar.",
         "items": {
           "aiProvider": "AI-udbyder: Mistral behandler chatbeskeder og relevant formularkontekst.",
           "embeddings": "Embeddings-udbyder: Mistral bruges til at oprette embeddings til videnbasesøgning.",
-          "chroma": "Videnbase: ChromaDB bruges til at hente relevante dokumenter (RAG).",
-          "livekit": "Stemmetilstand: hvis aktiveret, bruges LiveKit og ElevenLabs til realtids stemmesessioner.",
-          "rateLimitStore": "Misbrugsforebyggelse: hvis aktiveret, bruges Valkey til at gemme hastighedsbegrænsningstællere nøglet efter IP-adresse.",
-          "matomo": "Analyse: Matomo bruges til at indsamle brugsstatistik for formularhændelser (konfiguration kan være cookie-baseret eller cookiefri)."
+          "chroma": "Vidensbase: ChromaDB bruges til at hente relevante dokumenter (RAG).",
+          "livekit": "Stemmetilstand: hvis aktiveret, bruges LiveKit og ElevenLabs til realtids-stemmesessioner.",
+          "rateLimitStore": "Misbrugsforebyggelse: hvis aktiveret, bruges Valkey til at lagre hastighedsbegrænsningstællere baseret på IP-adresse.",
+          "matomo": "Analyse: Matomo kan bruges til at indsamle brugsstatistik (konfiguration kan være cookiebaseret eller cookiefri)."
         }
       },
       "cookies": {
         "title": "Cookies",
-        "body": "FormSurf sætter ikke cookies for at huske dit sprog (sproget er en del af URL'en) og bruger ikke markedsføringscookies. Analyse kan indsamles med Matomo; afhængigt af konfigurationen kan Matomo bruge førstepartscookies eller køre uden cookies. Nogle hostingplatforme kan også sætte strengt nødvendige cookies for sikkerhed eller levering."
+        "body": "Spørgsmålskompasset sætter ikke cookies for at huske dit sprog (sproget er en del af URL'en) og bruger ikke markedsføringscookies. Analyse kan indsamles med Matomo; afhængigt af konfigurationen kan Matomo bruge førstepartscookies eller køre uden cookies. Nogle hostingplatforme kan også sætte strengt nødvendige cookies af hensyn til sikkerhed eller levering."
       },
       "retention": {
         "title": "Opbevaring",
-        "body": "Chatsvar streames, og applikationen gemmer som standard ikke en vedvarende chathistorik i en database. Formularindsendelser valideres på serversiden; under beta kan indsendte data logges til fejlfinding afhængigt af implementeringen."
+        "body": "Chatsvar streames, og applikationen gemmer som standard ikke en vedvarende chathistorik i en database. Formularindsendelser valideres på serversiden; under betaperioden kan indsendte data logges til fejlfinding afhængigt af implementeringen."
       }
     }
   },
@@ -307,10 +313,10 @@
     "toggleScreenShare": "Skift skærmdeling",
     "toggleTranscript": "Skift transskription",
     "status": {
-      "connecting": "Forbinder…",
+      "connecting": "Opretter forbindelse…",
       "disconnected": "Afbrudt",
       "idleDisconnected": "Afbrudt på grund af inaktivitet",
-      "connectingToAgent": "Forbinder til agent…",
+      "connectingToAgent": "Opretter forbindelse til agent…",
       "initializing": "Initialiserer…",
       "listening": "Lytter",
       "thinking": "Tænker…",
@@ -324,7 +330,7 @@
     },
     "feedbackForm": {
       "title": "Din feedback",
-      "description": "For fortsat udvikling ser vi gerne jeres svar på følgende spørgsmål",
+      "description": "Med henblik på fortsat udvikling vil vi sætte pris på dine svar på følgende spørgsmål",
       "openButton": "Giv os din feedback",
       "stickyTab": "Feedback",
       "rating": {
@@ -333,7 +339,7 @@
         "valueLabel": "{value} af 5"
       },
       "registerQuestion": {
-        "label": "Mener I, at et register over den offentlige sektors AI-systemer ville være godt?",
+        "label": "Mener du, at denne type selvevalueringsværktøj er nyttigt for din organisation?",
         "options": {
           "yes": "Ja",
           "no": "Nej",
@@ -349,7 +355,7 @@
         }
       },
       "developMore": {
-        "label": "Mener I, at analysen bør udvikles yderligere?",
+        "label": "Mener du, at analysen bør videreudvikles?",
         "options": {
           "yes": "Ja",
           "no": "Nej",
@@ -357,9 +363,9 @@
         }
       },
       "comment": {
-        "label": "Øvrige synspunkter på tillidsmodellen",
+        "label": "Andre synspunkter på Spørgsmålskompasset",
         "placeholder": "Skriv din feedback her...",
-        "privacyNote": "Angiv venligst ikke personoplysninger i din feedback."
+        "privacyNote": "Medtag venligst ikke personoplysninger i din feedback."
       },
       "submit": "Indsend feedback",
       "submitting": "Indsender...",
@@ -367,7 +373,26 @@
         "title": "Tak!",
         "body": "Din feedback er blevet indsendt."
       },
-      "error": "Noget gik galt. Prøv igen."
-    }
+      "error": "Noget gik galt. Prøv venligst igen."
+    },
+    "downloadWarning": "Din selvevalueringsrapport vil automatisk blive slettet inden for en time. Sørg for at downloade den for at gemme dine resultater."
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent — Det menneskecentrerede kompas",
+    "metaDescription": "Selvstændig AI-assistent til spørgsmål om menneskecentrerede services.",
+    "backToHome": "Tilbage til forsiden",
+    "comingSoonTag": "Kommer snart",
+    "title": "Selvstændig AI-assistent",
+    "body": "Et dedikeret rum, hvor du kan stille AI-assistenten spørgsmål om menneskecentrerede services, er på vej. Indtil videre er assistenten tilgængelig inde i selvevalueringen — den kan forklare spørgsmål, foreslå, hvordan du vurderer din situation, og guide dig gennem principperne.",
+    "startAssessmentCta": "Start selvevalueringen",
+    "backToHomeCta": "Tilbage til forsiden"
+  },
+  "loginPage": {
+    "metaTitle": "Log ind",
+    "title": "Indtast adgangskode for at fortsætte",
+    "passwordLabel": "Adgangskode",
+    "passwordPlaceholder": "Indtast adgangskode",
+    "submit": "Fortsæt",
+    "error": "Forkert adgangskode. Prøv venligst igen."
   }
 }

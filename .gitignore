@@ -19,3 +19,16 @@ node_modules
 
 # Audit reports — may contain sensitive internal findings
 audit-reports/
+
+# RAG ingestion working artifacts — only the cleanup/promote scripts are tracked
+.firecrawl/
+new-knowledge/*
+!new-knowledge/clean.py
+!new-knowledge/promote.py
+
+# Local client materials (PDFs / docx / .eml not for repo)
+*.eml
+Digitalist Mail*
+HCC oppdatert*
+bakgrundfamilj.jpeg
+RAG Källor.*

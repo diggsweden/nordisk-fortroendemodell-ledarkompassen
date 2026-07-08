@@ -4,16 +4,16 @@ import { defineRouting } from "next-intl/routing";
 /**
  * Site-wide supported locales.
  */
-export const locales = ["en", "sv", "da", "no", "is", "fi"] as const;
+export const locales = ["en", "no", "sv", "fi", "da", "is"] as const;
 
 /** Maps ISO locale codes to full language names */
 const LOCALE_TO_LANGUAGE: Record<string, string> = {
   en: "English",
-  sv: "Swedish",
-  da: "Danish",
   no: "Norwegian",
-  is: "Icelandic",
+  sv: "Swedish",
   fi: "Finnish",
+  da: "Danish",
+  is: "Icelandic",
 };
 
 /** Gets the full language name from a locale code */
@@ -27,36 +27,41 @@ export type SupportedLocale = (typeof locales)[number];
 
 export const routing = defineRouting({
   locales,
-  defaultLocale: "sv" satisfies SupportedLocale,
+  defaultLocale: "en" satisfies SupportedLocale,
   localePrefix: "as-needed",
   localeCookie: false,
   localeDetection: false,
   pathnames: {
     "/": "/",
     "/about": {
-      sv: "/integritetspolicy",
       en: "/privacy-policy",
-      da: "/privatlivspolitik",
       no: "/personvernpolicy",
-      is: "/personuverndarstefna",
+      sv: "/integritetspolicy",
       fi: "/tietosuojakaytanto",
+      da: "/privatlivspolitik",
+      is: "/personuverndarstefna",
     },
     "/form/[formSlug]": {
-      sv: "/formular/[formSlug]",
       en: "/form/[formSlug]",
-      da: "/formular/[formSlug]",
       no: "/skjema/[formSlug]",
-      is: "/eydublad/[formSlug]",
+      sv: "/formular/[formSlug]",
       fi: "/lomake/[formSlug]",
+      da: "/formular/[formSlug]",
+      is: "/eydhublad/[formSlug]",
+    },
+    "/assistant": {
+      en: "/assistant",
+      no: "/assistent",
     },
     "/results/[uuid]": {
-      sv: "/resultat/[uuid]",
       en: "/results/[uuid]",
-      da: "/resultater/[uuid]",
       no: "/resultater/[uuid]",
-      is: "/nidurstodr/[uuid]",
+      sv: "/resultat/[uuid]",
       fi: "/tulokset/[uuid]",
+      da: "/resultater/[uuid]",
+      is: "/nidurstodur/[uuid]",
     },
+    "/login": "/login",
   },
 });
 

@@ -5,6 +5,7 @@ import {
   AlertCircleIcon,
   CopyIcon,
   MicIcon,
+  PaperclipIcon,
   RefreshCcwIcon,
   WrenchIcon,
   XIcon,
@@ -41,10 +42,6 @@ import {
 } from "@/components/ai-elements/message";
 import {
   PromptInput,
-  PromptInputActionAddAttachments,
-  PromptInputActionMenu,
-  PromptInputActionMenuContent,
-  PromptInputActionMenuTrigger,
   PromptInputBody,
   PromptInputButton,
   PromptInputFooter,
@@ -414,12 +411,13 @@ const ChatInputWithUpload = ({
         </PromptInputBody>
         <PromptInputFooter>
           <PromptInputTools>
-            <PromptInputActionMenu>
-              <PromptInputActionMenuTrigger />
-              <PromptInputActionMenuContent>
-                <PromptInputActionAddAttachments />
-              </PromptInputActionMenuContent>
-            </PromptInputActionMenu>
+            <PromptInputButton
+              onClick={() => attachments.openFileDialog()}
+              title={t("addAttachment")}
+            >
+              <PaperclipIcon size={16} />
+              <span className="sr-only">{t("addAttachment")}</span>
+            </PromptInputButton>
             <PromptInputButton
               onClick={() => setVoiceMode(!voiceMode)}
               variant={voiceMode ? "default" : "ghost"}

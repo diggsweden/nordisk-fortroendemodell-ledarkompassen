@@ -38,6 +38,10 @@ export default defineConfig({
         __dirname,
         "./tests/stubs/next-intl-routing.ts",
       ),
+      "next-intl/middleware": path.resolve(
+        __dirname,
+        "./tests/stubs/next-intl-middleware.ts",
+      ),
       "next-intl/server": path.resolve(
         __dirname,
         "./tests/stubs/next-intl-server.ts",

@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Tillitsmodellen - Sveriges Dataportal",
-    "description": "Sveriges nasjonale dataportal for å finne, utforske og bruke data fra offentlig og privat sektor",
-    "titleTemplate": "Sveriges Dataportal"
+    "title": "Det menneskesentrerte kompasset",
+    "description": "AI-assistert guide som hjelper ledere å vurdere og forbedre menneskesentrert styring i digital transformasjon",
+    "titleTemplate": "Menneskesentrert kompass"
   },
   "common": {
     "submit": "Send inn",
@@ -119,8 +119,8 @@
       "noAttachments": "Ingen vedlegg"
     },
     "conversation": {
-      "noMessagesTitle": "Ingen meldinger ennå",
-      "noMessagesDescription": "Start en samtale for å se meldinger her"
+      "noMessagesTitle": "Hei! Jeg er her for å hjelpe deg",
+      "noMessagesDescription": "Trenger du hjelp med å svare på spørsmålene i egenvurderingen? Jeg kan forklare hva et spørsmål betyr, foreslå hvordan du kan vurdere din situasjon eller gi eksempler på god praksis. Hvis du laster opp relevante filer eller dokumentasjon, kan jeg hjelpe deg med å fylle ut spørsmålene."
     },
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",
@@ -129,7 +129,8 @@
       "streamFailed": "Noe gikk galt under generering av svaret. Prøv igjen.",
       "contextOverflow": "Samtalen eller vedlagte filer er for store for modellen. Fjern vedlegg eller start en ny samtale.",
       "dismiss": "Lukk"
-    }
+    },
+    "addAttachment": "Legg til bilder eller filer"
   },
   "forms": {
     "submitModal": {
@@ -138,8 +139,8 @@
       "statusLines": [
         "Analyserer svarene dine…",
         "Søker i kunnskapsbasen etter relevante kilder…",
-        "Matcher svarene dine mot veiledning og referanser…",
-        "Kontrollerer risikoindikatorer og krav til åpenhet…",
+        "Matcher svarene dine mot veiledning for menneskesentrert styring…",
+        "Vurderer praksisnivåer på tvers av de åtte prinsippene…",
         "Sammenstiller analyserapporten…"
       ]
     },
@@ -170,42 +171,47 @@
     },
     "notFound": {
       "title": "Skjemaet ble ikke funnet"
+    },
+    "numbering": {
+      "categoryOf": "Prinsipp {index} av {total}",
+      "questionOf": "Spørsmål {index} av {total}"
+    },
+    "sectionInfo": {
+      "label": "Om dette prinsippet"
     }
   },
   "localeSwitcher": {
     "label": "Bytt språk",
-    "locale": "{locale, select, en {English} sv {Svenska} da {Dansk} no {Norsk} is {Íslenska} fi {Suomi} other {Ukjent}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukjent}}"
   },
   "home": {
     "badge": "BETA",
-    "title": "Nordisk tillitsmodell for AI-systemer",
-    "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse. Den kan med fordel brukes før og under utvikling samt når en løsning er i produksjon.",
+    "title": "AI-støttede egenvurderinger",
+    "intro": "Velg en egenvurdering nedenfor. En AI-assistent veileder deg gjennom spørsmålene og lager en strukturert analyserapport.",
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
-    "startSelfAssessment": "Verifisering & analyse",
+    "forms": {
+      "aiRiskAssessment": {
+        "title": "Nordisk tillitsmodell for AI-systemer",
+        "description": "Den nordiske tillitsmodellen for AI-systemer er en tjeneste for å støtte primært offentlige organisasjoner i å levere tjenester med AI etisk, ansvarlig og transparent. I denne betaversjonen av tillitsmodellen støttes verifisering primært gjennom egenvurdering og analyse. Den kan med fordel brukes før og under utvikling samt når en løsning er i produksjon.",
+        "cta": "Verifisering & analyse"
+      },
+      "hcgSelfAssessment": {
+        "title": "Det menneskesentrerte kompasset",
+        "description": "Forstå og forbedre hvor menneskesentrerte tjenestene og initiativene dine egentlig er.",
+        "cta": "Start egenvurderingen"
+      }
+    },
     "developedBy": "Modellen er utviklet av",
     "diggName": "Svenske Digg, Myndigheten för digital förvaltning",
     "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
     "dvvName": "Finske DVV, Myndigheten for digitalisering og befolkningsdata",
     "conjunctionAnd": "og",
     "fundedBy": "* Betaversjonen ble utviklet som en del av et prosjekt finansiert av Nordisk ministerråd.",
+    "hcgDevelopedBy": "Utviklet av Nordic DigiGov Lab, grunnlagt av Nordisk ministerråd.",
     "about": "Personvernerklæring og informasjonskapsler",
-    "cards": {
-      "competence": {
-        "title": "Er det tilstrekkelig AI-kompetanse?",
-        "description": "Vurder evnen til å utvikle, anskaffe og bruke AI-tjenester, og identifiser eventuelle kompetansehull."
-      },
-      "ethics": {
-        "title": "Brukes AI etisk og ansvarlig?",
-        "description": "Vurder hva som kreves for etisk og ansvarlig AI og klargjør roller og styring."
-      },
-      "transparency": {
-        "title": "Er det tilstrekkelig åpenhet om AI-systemet?",
-        "description": "Sikre tilstrekkelig åpenhet og tilgang til relevant informasjon om AI-systemet og ansvarlig organisasjon."
-      }
-    },
     "dialog": {
       "title": "Slik fungerer AI-assistenten",
-      "description": "Egenvurderingen støttes av en AI-assistent som forklarer begreper, gir veiledning og kan foreslå svar basert på en opplastet systembeskrivelse.",
+      "description": "Egenvurderingen støttes av en AI-assistent som forklarer begreper, gir veiledning om menneskesentrert styring, og kan foreslå svar basert på din kontekst.",
       "tabAsk": "Still spørsmål",
       "tabHighlight": "Fremhev felt",
       "tabFillIn": "La AI fylle ut",
@@ -214,7 +220,7 @@
       "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
-        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå komplekse begreper i egenvurderingen."
+        "description": "Still avklarende spørsmål til vår trente AI-assistent. AI-en kan søke i kunnskapsbasen for å gi relevante svar og hjelpe deg med å forstå de åtte menneskesentrerte styringsprinsippene."
       },
       "highlight": {
         "title": "Fremhev felt",
@@ -222,11 +228,11 @@
       },
       "fillIn": {
         "title": "La AI fylle ut felt",
-        "description": "Lim inn tekst som beskriver AI-systemet ditt, og la AI-en analysere innholdet for automatisk å fylle ut relevante skjemafelt. Du kan gjennomgå og justere forslagene før du godtar dem."
+        "description": "Beskriv organisasjonens nåværende praksis og la AI-en analysere innholdet for automatisk å fylle ut relevante skjemafelt. Du kan gjennomgå og justere forslagene før du godtar dem."
       },
       "upload": {
         "title": "Last opp fil",
-        "description": "Last opp et dokument som beskriver AI-systemet ditt (PDF, Word eller tekstfil), og la AI-en trekke ut relevant informasjon for automatisk å fylle ut skjemafeltene."
+        "description": "Last opp et dokument som beskriver organisasjonens styringspraksis (PDF, Word eller tekstfil), og la AI-en trekke ut relevant informasjon for automatisk å fylle ut skjemafeltene."
       },
       "voice": {
         "title": "Stemmemodus",
@@ -234,7 +240,7 @@
       },
       "language": {
         "title": "Bytt språk",
-        "description": "Egenvurderingen er tilgjengelig på flere nordiske språk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
+        "description": "Egenvurderingen er tilgjengelig på engelsk, norsk, svensk, finsk, dansk og islandsk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
     },
     "trustModel": {
@@ -247,7 +253,7 @@
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
-    "metaDescription": "Hvordan FormSurf behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
+    "metaDescription": "Hvordan Det menneskesentrerte kompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",
     "intro": "Denne siden forklarer hvilken informasjon som behandles når du bruker egenvurderingen og AI-assistenten, hvilke tjenester som er involvert, og hvilke informasjonskapsler (hvis noen) som brukes.",
     "sections": {
@@ -286,12 +292,12 @@
           "chroma": "Kunnskapsbase: ChromaDB brukes til å hente relevante dokumenter (RAG).",
           "livekit": "Stemmemodus: hvis aktivert, brukes LiveKit og ElevenLabs for sanntids stemmesesjoner.",
           "rateLimitStore": "Misbruksforebygging: hvis aktivert, brukes Valkey til å lagre hastighetsbegrensingsteller nøklet av IP-adresse.",
-          "matomo": "Analyse: Matomo brukes til å samle inn bruksstatistikk for skjemahendelser (konfigurasjon kan være informasjonskapselbasert eller informasjonskapselfri)."
+          "matomo": "Analyse: Matomo kan brukes til å samle inn bruksstatistikk (konfigurasjon kan være informasjonskapselbasert eller informasjonskapselfri)."
         }
       },
       "cookies": {
         "title": "Informasjonskapsler",
-        "body": "FormSurf setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
+        "body": "Det menneskesentrerte kompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
       },
       "retention": {
         "title": "Oppbevaring",
@@ -333,7 +339,7 @@
         "valueLabel": "{value} av 5"
       },
       "registerQuestion": {
-        "label": "Mener dere at et register for offentlig sektors AI-systemer ville være bra?",
+        "label": "Mener du at denne typen egenvurderingsverktøy er nyttig for organisasjonen din?",
         "options": {
           "yes": "Ja",
           "no": "Nei",
@@ -349,7 +355,7 @@
         }
       },
       "developMore": {
-        "label": "Mener dere at analysen bør utvikles mer?",
+        "label": "Mener du at analysen bør utvikles mer?",
         "options": {
           "yes": "Ja",
           "no": "Nei",
@@ -357,7 +363,7 @@
         }
       },
       "comment": {
-        "label": "Andre synspunkter på tillitsmodellen",
+        "label": "Andre synspunkter på Det menneskesentrerte kompasset",
         "placeholder": "Skriv din tilbakemelding her...",
         "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
       },
@@ -368,6 +374,25 @@
         "body": "Din tilbakemelding er sendt."
       },
       "error": "Noe gikk galt. Prøv igjen."
-    }
+    },
+    "downloadWarning": "Egenvurderingsrapporten din vil automatisk bli slettet innen en time. Sørg for å laste den ned for å lagre resultatene dine."
+  },
+  "assistantPage": {
+    "metaTitle": "AI-assistent — The Human-Centric Compass",
+    "metaDescription": "Frittstående AI-assistent for spørsmål om menneskesentrerte tjenester.",
+    "backToHome": "Tilbake til startsiden",
+    "comingSoonTag": "Kommer snart",
+    "title": "Frittstående AI-assistent",
+    "body": "Et eget rom for å stille AI-assistenten spørsmål om menneskesentrerte tjenester er på vei. I mellomtiden er assistenten tilgjengelig inne i egenvurderingen — den kan forklare spørsmål, foreslå hvordan du vurderer situasjonen, og veilede deg gjennom prinsippene.",
+    "startAssessmentCta": "Start egenvurderingen",
+    "backToHomeCta": "Tilbake til startsiden"
+  },
+  "loginPage": {
+    "metaTitle": "Logg inn",
+    "title": "Skriv inn passord for å fortsette",
+    "passwordLabel": "Passord",
+    "passwordPlaceholder": "Skriv inn passord",
+    "submit": "Fortsett",
+    "error": "Feil passord. Vennligst prøv igjen."
   }
 }

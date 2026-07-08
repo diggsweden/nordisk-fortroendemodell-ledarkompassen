@@ -8,6 +8,21 @@ itself. Forms can also produce a structured analysis report — the
 included AI Risk Assessment form, for example, runs a multi-phase
 generation pipeline that returns a citable, source-referenced report.
 
+## Included forms
+
+- **AI Risk Assessment** (`formsurf/src/forms/ai-risk-assessment/`) —
+  assesses an AI initiative against the trust model, GDPR, and the EU AI
+  Act, and produces a multi-phase, source-referenced analysis report.
+- **The Human-Centric Compass** (`formsurf/src/forms/hcg-self-assessment/`) —
+  a self-assessment for public sector leaders based on the
+  [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance)
+  framework from the Nordic DigiGov Lab (DIGG, Digdir, et al.). Covers 9
+  governance dimensions with 22 scored questions derived from the Nordic
+  Council's recommendations and the
+  [OECD Recommendations on Human-Centred Administrative Services](https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0503),
+  and generates a structured analysis report with practice levels,
+  strengths, gaps, and recommendations.
+
 ## Status
 
 Early, in-progress open-source pass. The framework has been driving an

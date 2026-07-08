@@ -37,7 +37,7 @@ export default async function AboutPage({ params }: Props) {
       <div className="mx-auto max-w-3xl">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-brown-600 hover:text-brown-800 dark:text-zinc-400 dark:hover:text-zinc-200 mb-6"
+          className="inline-flex items-center gap-1.5 text-sm text-brown-600 hover:text-brown-800 mb-6"
         >
           <ArrowLeftIcon className="h-4 w-4" />
           {t("backToHome")}
@@ -46,7 +46,7 @@ export default async function AboutPage({ params }: Props) {
           <h1 className="text-2xl md:text-3xl font-semibold text-brown-800">
             {t("title")}
           </h1>
-          <p className="mt-4 text-brown-700 dark:text-zinc-300">{t("intro")}</p>
+          <p className="mt-4 text-brown-700">{t("intro")}</p>
         </header>
 
         <div className="space-y-10">
@@ -54,19 +54,15 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.privacy.title")}
             </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t("sections.privacy.body")}
-            </p>
+            <p className="text-brown-700">{t("sections.privacy.body")}</p>
           </section>
 
           <section className="space-y-4">
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.terms.title")}
             </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t("sections.terms.body")}
-            </p>
-            <ul className="list-disc pl-5 text-brown-700 dark:text-zinc-300 space-y-2">
+            <p className="text-brown-700">{t("sections.terms.body")}</p>
+            <ul className="list-disc pl-5 text-brown-700 space-y-2">
               <li>{t("sections.terms.items.acceptableUse")}</li>
               <li>{t("sections.terms.items.noSensitiveData")}</li>
               <li>{t("sections.terms.items.aiLimitations")}</li>
@@ -78,7 +74,7 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.dataWeProcess.title")}
             </h2>
-            <ul className="list-disc pl-5 text-brown-700 dark:text-zinc-300 space-y-2">
+            <ul className="list-disc pl-5 text-brown-700 space-y-2">
               <li>{t("sections.dataWeProcess.items.formAnswers")}</li>
               <li>{t("sections.dataWeProcess.items.chatMessages")}</li>
               <li>{t("sections.dataWeProcess.items.uploads")}</li>
@@ -93,10 +89,8 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.thirdParties.title")}
             </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t("sections.thirdParties.body")}
-            </p>
-            <ul className="list-disc pl-5 text-brown-700 dark:text-zinc-300 space-y-2">
+            <p className="text-brown-700">{t("sections.thirdParties.body")}</p>
+            <ul className="list-disc pl-5 text-brown-700 space-y-2">
               <li>{t("sections.thirdParties.items.aiProvider")}</li>
               <li>{t("sections.thirdParties.items.embeddings")}</li>
               <li>{t("sections.thirdParties.items.chroma")}</li>
@@ -110,18 +104,14 @@ export default async function AboutPage({ params }: Props) {
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.cookies.title")}
             </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t("sections.cookies.body")}
-            </p>
+            <p className="text-brown-700">{t("sections.cookies.body")}</p>
           </section>
 
           <section className="space-y-4">
             <h2 className="text-xl font-semibold text-brown-800">
               {t("sections.retention.title")}
             </h2>
-            <p className="text-brown-700 dark:text-zinc-300">
-              {t("sections.retention.body")}
-            </p>
+            <p className="text-brown-700">{t("sections.retention.body")}</p>
           </section>
         </div>
       </div>

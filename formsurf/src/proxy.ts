@@ -10,6 +10,7 @@
  */
 
 import { GlideClient } from "@valkey/valkey-glide";
+import { jwtVerify } from "jose";
 import { type NextRequest, NextResponse, userAgent } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import {
@@ -133,6 +134,30 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
 const handleI18nRouting = createMiddleware(routing);
 
+const AUTH_COOKIE_NAME = "auth-token";
+
+function getAuthSecret(): Uint8Array {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("AUTH_SECRET is not set");
+  return new TextEncoder().encode(secret);
+}
+
+async function isAuthenticated(request: NextRequest): Promise<boolean> {
+  const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  if (!token) return false;
+
+  try {
+    await jwtVerify(token, getAuthSecret());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isLoginPage(pathname: string): boolean {
+  return pathname === "/login" || /^\/[a-z]{2}\/login$/.test(pathname);
+}
+
 function isTrustedRequest(request: NextRequest): boolean {
   return (
     !!process.env.API_ACCESS_TOKEN &&
@@ -149,14 +174,30 @@ export default async function proxy(request: NextRequest) {
   if (isTrustedRequest(request)) {
     return NextResponse.next();
   }
-  // Only rate limit:
-  // 1. API routes (/api/*)
-  // 2. Server actions (POST with Next-Action header)
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api/");
-  const isServerAction =
-    request.method === "POST" && request.headers.has("next-action");
 
-  if (isApiRoute || isServerAction) {
+  const pathname = request.nextUrl.pathname;
+
+  if (process.env.AUTH_PASSWORD && !isLoginPage(pathname)) {
+    const authenticated = await isAuthenticated(request);
+
+    if (!authenticated) {
+      const isApiRoute = pathname.startsWith("/api/");
+      const isServerAction =
+        request.method === "POST" && request.headers.has("next-action");
+
+      if (isApiRoute || isServerAction) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  const isApiRoute = pathname.startsWith("/api/");
+
+  if (isApiRoute) {
     return handleApiRequest(request);
   }
 

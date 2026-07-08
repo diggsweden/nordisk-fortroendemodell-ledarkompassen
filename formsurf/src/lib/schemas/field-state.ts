@@ -23,7 +23,7 @@ export const EditSuggestionSchema = z.object({
 
 /** Schema for field state sent to /api/chat */
 export const FieldStateSchema = z.object({
-  value: z.optional(FieldValueSchema),
+  value: FieldValueSchema.nullish(),
   isHighlighted: z.boolean().optional(),
   editSuggestion: EditSuggestionSchema.nullable().optional(),
   fieldError: z.string().optional(),
