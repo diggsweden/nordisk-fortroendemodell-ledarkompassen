@@ -185,30 +185,15 @@
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Tuntematon}}"
   },
   "home": {
-    "badge": "BETA",
-    "title": "Tekoälyavusteiset itsearvioinnit",
-    "intro": "Valitse itsearviointi alta. Tekoälyavustaja opastaa sinut kysymysten läpi ja laatii jäsennellyn analyysiraportin.",
     "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
     "forms": {
       "aiRiskAssessment": {
-        "title": "Pohjoismainen luottamusmalli tekoälyjärjestelmille",
-        "description": "Pohjoismainen luottamusmalli tekoälyjärjestelmille on palvelu, joka tukee ensisijaisesti julkisia organisaatioita palvelujen tarjoamisessa tekoälyllä eettisesti, vastuullisesti ja läpinäkyvästi. Tässä luottamusmallin beta-versiossa todentaminen tapahtuu pääasiassa itsearvioinnin ja analyysin kautta. Sitä voidaan käyttää hyödyllisesti ennen kehitystä, sen aikana sekä silloin kun ratkaisu on tuotannossa.",
         "cta": "Tarkistus & analyysi"
       },
       "hcgSelfAssessment": {
-        "title": "Ihmiskeskeinen kysymyskompassi",
-        "description": "Ymmärrä ja paranna palveluidesi ja hankkeidesi todellista ihmiskeskeisyyttä.",
         "cta": "Aloita itsearviointi"
       }
     },
-    "developedBy": "Mallin on kehittänyt",
-    "diggName": "Ruotsin Digg, Digitaalisen hallinnon virasto",
-    "digdirName": "Norjan Digdir, Digitalisointivirasto",
-    "dvvName": "Suomen DVV, Digi- ja väestötietovirasto",
-    "conjunctionAnd": "ja",
-    "fundedBy": "* Beta-versio kehitettiin osana Pohjoismaiden ministerineuvoston rahoittamaa hanketta.",
-    "hcgDevelopedBy": "Kehittäjä: Nordic DigiGov Lab, rahoittaja: Pohjoismaiden ministerineuvosto.",
-    "about": "Tietosuojakäytäntö ja evästeet",
     "dialog": {
       "title": "Näin tekoälyavustaja toimii",
       "description": "Itsearviointia tukee tekoälyavustaja, joka selittää käsitteitä, antaa ohjeistusta ihmiskeskeisestä hallinnosta ja voi ehdottaa vastauksia kontekstisi perusteella.",

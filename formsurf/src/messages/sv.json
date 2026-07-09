@@ -185,30 +185,15 @@
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Okänt}}"
   },
   "home": {
-    "badge": "BETA",
-    "title": "AI-stödda självskattningar",
-    "intro": "Välj en självskattning nedan. En AI-assistent guidar dig genom frågorna och tar fram en strukturerad analysrapport.",
     "howAiAssistantWorks": "Så fungerar AI-assistenten",
     "forms": {
       "aiRiskAssessment": {
-        "title": "Nordisk förtroendemodell för AI-system",
-        "description": "Nordisk förtroendemodell för AI-system är en tjänst för att ge främst offentliga organisationer stöd i att tillhandahålla tjänster med AI etiskt, ansvarsfullt och transparent. I denna betaversion av förtroendemodellen stöds främst verifiering med självskattning och analys. Den kan med fördel användas inför och under utveckling samt när en lösning är i produktion.",
         "cta": "Verifiering & analys"
       },
       "hcgSelfAssessment": {
-        "title": "Det människocentrerade frågekompasset",
-        "description": "Förstå och förbättra hur människocentrerade dina tjänster och initiativ verkligen är.",
         "cta": "Starta självskattningen"
       }
     },
-    "developedBy": "Modellen är framtagen av",
-    "diggName": "Svenska Digg, Myndigheten för digital förvaltning",
-    "digdirName": "Norska Digdir, Digitaliseringsdirektoratet",
-    "dvvName": "Finska DVV, Myndigheten för digitalisering och befolkningsdata.",
-    "conjunctionAnd": "och",
-    "fundedBy": "* Betaversionen är framtagen i ett projekt finansierat av Nordiska ministerrådet.",
-    "hcgDevelopedBy": "Utvecklat av Nordic DigiGov Lab, finansierat av Nordiska ministerrådet.",
-    "about": "Integritetspolicy och cookies",
     "dialog": {
       "title": "Så fungerar AI-assistenten",
       "description": "Självskattningen stöds av en AI-assistent som förklarar begrepp, ger vägledning om människocentrerad styrning och kan föreslå svar utifrån din kontext.",

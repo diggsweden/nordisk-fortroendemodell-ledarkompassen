@@ -185,30 +185,15 @@
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Óþekkt}}"
   },
   "home": {
-    "badge": "BETA",
-    "title": "Sjálfsmat með aðstoð gervigreindar",
-    "intro": "Veldu sjálfsmat hér að neðan. Gervigreindaraðstoð leiðir þig í gegnum spurningarnar og útbýr greiningarskýrslu.",
     "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
     "forms": {
       "aiRiskAssessment": {
-        "title": "Norrænt traustslíkan fyrir gervigreindakerfi",
-        "description": "Norræna traustslíkanið fyrir gervigreindakerfi er þjónusta til að styðja aðallega opinberar stofnanir við að veita þjónustu með gervigreind á siðferðilegan, ábyrgan og gagnsæjan hátt. Í þessari betaútgáfu af traustslíkaninu er sannprófun aðallega studd með sjálfsmati og greiningu. Það er ráðlegt að nota hana fyrir og á meðan á þróun stendur, sem og þegar lausn er í framleiðslu.",
         "cta": "Sannprófun & greining"
       },
       "hcgSelfAssessment": {
-        "title": "Mannmiðað spurningakompass",
-        "description": "Skildu og bættu hversu mannmiðuð þjónusta þín og verkefni eru í raun.",
         "cta": "Hefja sjálfsmatið"
       }
     },
-    "developedBy": "Líkanið er þróað af",
-    "diggName": "Sænska Digg, Stofnun fyrir stafræna stjórnsýslu",
-    "digdirName": "Norska Digdir, Stafræningarstefnustofnunin",
-    "dvvName": "Finnska DVV, Stofnun fyrir stafræna þjónustu og íbúaskrá",
-    "conjunctionAnd": "og",
-    "fundedBy": "* Betaútgáfan var þróuð sem hluti af verkefni sem styrkt er af Norrænu ráðherranefndinni.",
-    "hcgDevelopedBy": "Þróað af Nordic DigiGov Lab, styrkt af Norrænu ráðherranefndinni.",
-    "about": "Persónuverndarstefna og vafrakökur",
     "dialog": {
       "title": "Hvernig gervigreindaraðstoðin virkar",
       "description": "Sjálfsmatið er stutt af gervigreindaraðstoð sem útskýrir hugtök, veitir leiðsögn um mannmiðaða stjórnun og getur lagt til svör út frá samhengi þínu.",

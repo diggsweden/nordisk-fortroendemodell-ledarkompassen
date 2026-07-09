@@ -49,6 +49,14 @@ export const routing = defineRouting({
       da: "/formular/[formSlug]",
       is: "/eydhublad/[formSlug]",
     },
+    "/form/[formSlug]/form": {
+      en: "/form/[formSlug]/form",
+      no: "/skjema/[formSlug]/form",
+      sv: "/formular/[formSlug]/form",
+      fi: "/lomake/[formSlug]/form",
+      da: "/formular/[formSlug]/form",
+      is: "/eydhublad/[formSlug]/form",
+    },
     "/assistant": {
       en: "/assistant",
       no: "/assistent",

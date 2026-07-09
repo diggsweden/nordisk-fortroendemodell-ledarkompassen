@@ -185,30 +185,15 @@
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukendt}}"
   },
   "home": {
-    "badge": "BETA",
-    "title": "AI-støttede selvevalueringer",
-    "intro": "Vælg en selvevaluering nedenfor. En AI-assistent guider dig gennem spørgsmålene og udarbejder en struktureret analyserapport.",
     "howAiAssistantWorks": "Sådan fungerer AI-assistenten",
     "forms": {
       "aiRiskAssessment": {
-        "title": "Nordisk tillidsmodel for AI-systemer",
-        "description": "Den nordiske tillidsmodel for AI-systemer er en tjeneste til at støtte primært offentlige organisationer i at levere tjenester med AI etisk, ansvarligt og transparent. I denne betaversion af tillidsmodellen understøttes verifikation primært gennem selvevaluering og analyse. Den kan med fordel anvendes før og under udvikling samt når en løsning er i produktion.",
         "cta": "Verificering & analyse"
       },
       "hcgSelfAssessment": {
-        "title": "Det menneskecentrerede spørgsmålskompass",
-        "description": "Forstå og forbedr, hvor menneskecentrerede jeres services og initiativer reelt er.",
         "cta": "Start selvevalueringen"
       }
     },
-    "developedBy": "Modellen er udviklet af",
-    "diggName": "Svenske Digg, Myndigheden for digital forvaltning",
-    "digdirName": "Norske Digdir, Digitaliseringsdirektoratet",
-    "dvvName": "Finske DVV, Myndigheden for digitalisering og befolkningsdata",
-    "conjunctionAnd": "og",
-    "fundedBy": "* Betaversionen blev udviklet som en del af et projekt finansieret af Nordisk Ministerråd.",
-    "hcgDevelopedBy": "Udviklet af Nordic DigiGov Lab, finansieret af Nordisk Ministerråd.",
-    "about": "Privatlivspolitik og cookies",
     "dialog": {
       "title": "Sådan fungerer AI-assistenten",
       "description": "Selvevalueringen understøttes af en AI-assistent, der forklarer begreber, giver vejledning om menneskecentreret styring og kan foreslå svar baseret på din kontekst.",
