@@ -1,3 +1,11 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+
+<!-- END:nextjs-agent-rules -->
+
 # FormSurf — agent assistant guide
 
 > Internal agent-assistant guidance.
@@ -126,12 +134,11 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 
 Detailed implementation patterns are in `.claude/skills/`:
 
-| Skill                         | When to Use                                          |
-| ----------------------------- | ---------------------------------------------------- |
-| `effect-ts`                   | Server-side error handling, services, Effect library |
-| `deployment`                  | Docker, Upsun, caching, infrastructure               |
-| `vercel-react-best-practices` | React/Next.js performance optimization               |
-| `web-design-guidelines`       | UI review, accessibility audits, design compliance   |
+| Skill          | When to Use                                          |
+| -------------- | ---------------------------------------------------- |
+| `effect-ts`    | Server-side error handling, services, Effect library |
+| `deployment`   | Docker, Upsun, caching, infrastructure               |
+| `next-dev-loop`| Verify Next.js runtime behavior after editing app code (pairs with the `next-devtools` MCP) |
 
 ---
 
