@@ -6,8 +6,12 @@ ignoredBuiltDependencies:
   - unrs-resolver
 
 onlyBuiltDependencies:
-  - '@parcel/watcher'
-  - '@swc/core'
+  - "@parcel/watcher"
+  - "@swc/core"
   - esbuild
   - msgpackr-extract
   - protobufjs
+
+overrides:
+  "@types/react": "19.2.14"
+  "@types/react-dom": "19.2.3"

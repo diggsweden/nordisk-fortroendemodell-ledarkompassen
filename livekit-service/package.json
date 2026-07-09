@@ -41,7 +41,6 @@
     "@types/node": "^25.6.0",
     "typescript": "^5.9.3"
   },
-  "packageManager": "pnpm@10.29.2",
   "dependencies": {
     "@livekit/agents": "^1.2.7",
     "@livekit/agents-plugin-elevenlabs": "^1.2.7",
@@ -49,5 +48,12 @@
     "@livekit/agents-plugin-silero": "^1.2.7",
     "@next/env": "^16.2.4",
     "ai": "^6.0.168"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": ">=11.0.0",
+      "onFail": "download"
+    }
   }
 }

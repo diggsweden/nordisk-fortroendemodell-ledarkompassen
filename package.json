@@ -31,17 +31,20 @@
     "test:smoke:run": "node --test tests/smoke.test.ts",
     "test:smoke:down": "docker compose -f docker-compose.test.yml down -v"
   },
-  "dependencies": {
-    "@ai-sdk/devtools": "^0.0.11"
-  },
   "devDependencies": {
     "concurrently": "^9.2.1",
     "husky": "^9.1.7",
-    "lint-staged": "^15.5.2",
-    "livekit-server-sdk": "^2.15.1"
+    "lint-staged": "^15.5.2"
   },
   "lint-staged": {
     "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint",
     "livekit-service/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C livekit-service lint"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": ">=11.0.0",
+      "onFail": "download"
+    }
   }
 }
