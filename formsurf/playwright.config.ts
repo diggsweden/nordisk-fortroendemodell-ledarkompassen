@@ -1,4 +1,17 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+const chromiumPath = existsSync("/usr/bin/chromium")
+  ? "/usr/bin/chromium"
+  : undefined;
+
+const chromium = {
+  ...devices["Desktop Chrome"],
+  channel: "chromium",
+  launchOptions: chromiumPath ? { executablePath: chromiumPath } : undefined,
+};
+
+const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -10,7 +23,7 @@ export default defineConfig({
   timeout: 60_000,
 
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000",
+    baseURL: baseUrl,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -18,7 +31,11 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      use: chromium,
     },
   ],
+  webServer: {
+    command: "pnpm dev",
+    url: baseUrl,
+  },
 });

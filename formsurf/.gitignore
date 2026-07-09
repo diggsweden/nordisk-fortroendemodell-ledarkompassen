@@ -56,3 +56,6 @@ next-env.d.ts
 
 # uploaded files (temporary storage)
 /uploads/
+
+# e2e test results
+test-results

@@ -30,7 +30,7 @@ test.describe("Form submit and analysis", () => {
   test("fills form, submits, waits for results page with PDF download", async ({
     page,
   }) => {
-    await page.goto("/en/form/ai-risk-assessment");
+    await page.goto("/en/form/self-assessment/form");
 
     // -----------------------------------------------------------------------
     // Fill required text fields

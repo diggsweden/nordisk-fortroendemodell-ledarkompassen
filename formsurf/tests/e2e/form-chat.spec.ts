@@ -16,7 +16,7 @@ import { expect, test } from "@playwright/test";
 test.describe("Chat interaction on AI risk assessment form", () => {
   test("can send a message and receive an AI response", async ({ page }) => {
     // Navigate to the English form page
-    await page.goto("/en/form/ai-risk-assessment");
+    await page.goto("/en/form/self-assessment/form");
 
     // The chat drawer opens by default (isOpen starts true)
     const drawer = page.locator("#chat-drawer");
@@ -50,7 +50,7 @@ test.describe("Chat interaction on AI risk assessment form", () => {
   });
 
   test("FAB reopens chat drawer after closing", async ({ page }) => {
-    await page.goto("/en/form/ai-risk-assessment");
+    await page.goto("/en/form/self-assessment/form");
 
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toHaveAttribute("data-open", "true");
