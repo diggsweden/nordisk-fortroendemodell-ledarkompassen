@@ -10,6 +10,7 @@ import { formSlugs } from "../slugs";
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
 import { HCGSelfAssessmentReport } from "./report-component";
+import { AnalysisReportPDF } from "./report-pdf";
 import { hcgSelfAssessmentSchema } from "./schema";
 
 export const hcgSelfAssessmentForm = defineForm({
@@ -74,6 +75,7 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
   analysisConfiguration: {
     analyze,
     ReportComponent: HCGSelfAssessmentReport,
+    ReportPDF: AnalysisReportPDF,
   },
   messages: {
     en: () => import("./messages/en.json"),

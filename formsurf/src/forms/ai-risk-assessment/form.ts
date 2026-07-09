@@ -7,6 +7,7 @@ import { formSlugs } from "../slugs";
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
 import { AIRiskAssessmentReport } from "./report-component";
+import { AnalysisReportPDF } from "./report-pdf";
 import { aiRiskAssessmentSchema } from "./schema";
 
 export const aiRiskAssessmentForm = defineForm({
@@ -43,6 +44,7 @@ Be particularly careful with:
   analysisConfiguration: {
     analyze,
     ReportComponent: AIRiskAssessmentReport,
+    ReportPDF: AnalysisReportPDF,
   },
   messages: {
     sv: () => import("./messages/sv.json"),

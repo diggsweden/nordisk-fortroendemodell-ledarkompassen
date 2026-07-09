@@ -5,6 +5,7 @@
  * including AI configuration and tool settings.
  */
 
+import type { DocumentProps } from "@react-pdf/renderer";
 import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
@@ -53,6 +54,19 @@ export type AIConfiguration = {
 };
 
 /**
+ * Props contract for form-owned PDF report templates.
+ *
+ * @template TReport - The type of the analysis report
+ */
+export type ReportPDFProps<TReport> = {
+  report: TReport;
+  sources: SourceDocument[];
+  createdAt: string;
+  /** Translations function scoped to the "report" namespace */
+  t: (key: string) => string;
+};
+
+/**
  * Base analysis configuration used in the registry-compatible Form type.
  *
  * The analyze function is an Effect program that takes form data and returns
@@ -83,6 +97,12 @@ export type AnalysisConfigurationBase = {
     sources: SourceDocument[];
     createdAt: string;
   }>;
+  /**
+   * PDF template for the analysis report (@react-pdf/renderer document).
+   * Called as a plain function (not JSX) by the PDF route handler.
+   */
+  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - template receives typed report at runtime
+  ReportPDF: (props: ReportPDFProps<any>) => React.ReactElement<DocumentProps>;
 };
 
 /**
@@ -107,6 +127,10 @@ export type AnalysisConfiguration<TReport> = {
     sources: SourceDocument[];
     createdAt: string;
   }>;
+  /** PDF template validated against the same TReport as ReportComponent */
+  ReportPDF: (
+    props: ReportPDFProps<TReport>,
+  ) => React.ReactElement<DocumentProps>;
 };
 
 /**

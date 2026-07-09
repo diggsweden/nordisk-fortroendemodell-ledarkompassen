@@ -13,13 +13,10 @@ import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
-import { AnalysisReportPDF as AiRiskReportPDF } from "@/forms/ai-risk-assessment/report-pdf";
-import type { AnalysisReport } from "@/forms/ai-risk-assessment/report-schema";
-import { AnalysisReportPDF as HcgReportPDF } from "@/forms/hcg-self-assessment/report-pdf";
-import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
+import { getFormById } from "@/forms";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
-import { SchemaError } from "@/lib/effect/errors";
+import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 
@@ -55,6 +52,18 @@ function requestHandler(uuid: string, locale: string) {
     // Fetch stored analysis from Valkey
     const result = yield* AnalysisStorageService.get(parseResult.data.uuid);
 
+    // Resolve the PDF template owned by the form that produced the report.
+    // An unknown formId (stale data from a removed form, corruption) is a
+    // typed failure — never a silently wrong template.
+    const ReportPDF = getFormById(result.formId)?.analysisConfiguration
+      ?.ReportPDF;
+    if (!ReportPDF) {
+      return yield* new NotFoundError({
+        resource: "Form PDF template",
+        id: result.formId,
+      });
+    }
+
     // Load translations
     const translator = yield* Effect.promise(() =>
       createFormTranslator(parseResult.data.locale, result.formId),
@@ -67,23 +76,14 @@ function requestHandler(uuid: string, locale: string) {
     const rawFilename = `${resultsT("pdfFilename")}-${date}.pdf`;
     const filename = rawFilename.replace(/[^\w.\-\u00C0-\u024F]/g, "_");
 
-    // Pick the PDF template owned by the form that produced the report.
     // Report is validated before writing to Valkey; the results page
     // renders it first, so corruption would surface there before download.
-    const document =
-      result.formId === "hcg-self-assessment"
-        ? HcgReportPDF({
-            report: result.report as HCGAnalysisReport,
-            sources: result.sources,
-            createdAt: result.createdAt,
-            t,
-          })
-        : AiRiskReportPDF({
-            report: result.report as AnalysisReport,
-            sources: result.sources,
-            createdAt: result.createdAt,
-            t,
-          });
+    const document = ReportPDF({
+      report: result.report,
+      sources: result.sources,
+      createdAt: result.createdAt,
+      t,
+    });
 
     // Stream PDF (failures become defects — unexpected/unrecoverable)
     const nodeStream = yield* Effect.promise(() => renderToStream(document));
