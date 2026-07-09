@@ -9,7 +9,12 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import askImage from "./assets/ask.jpg";
 import highlightImage from "./assets/highlight.jpg";
@@ -179,7 +184,7 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
             <DialogTitle className="text-xl font-medium font-heading">
               {t("title")}
             </DialogTitle>
-            <p className="text-sm text-muted-foreground">{t("description")}</p>
+            <DialogDescription>{t("description")}</DialogDescription>
             <div className="flex flex-col items-start justify-start gap-2 w-full">
               {tabContent.map((tab) => (
                 <button

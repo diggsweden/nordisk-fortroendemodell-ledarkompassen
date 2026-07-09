@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import trustModelImage from "./assets/nordic-trust-model.png";
 
 type TrustModelDialogProps = {
@@ -24,9 +29,9 @@ export function TrustModelDialog({
             <DialogTitle className="text-xl font-medium font-heading">
               {t("title")}
             </DialogTitle>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <DialogDescription className="leading-relaxed">
               {t("description")}
-            </p>
+            </DialogDescription>
           </div>
           <div className="flex items-center justify-center">
             <Image
