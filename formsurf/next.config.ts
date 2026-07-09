@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   ],
   cacheComponents: true,
   experimental: {
+    instantNavigationDevToolsToggle: true,
     serverActions: {
       bodySizeLimit: "11mb",
     },
