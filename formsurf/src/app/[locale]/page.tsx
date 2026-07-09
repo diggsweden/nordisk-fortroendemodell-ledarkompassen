@@ -1,5 +1,3 @@
-"use cache";
-
 /**
  * Developer index - plain list of registered forms.
  *
@@ -8,7 +6,6 @@
  * so it is intentionally unlocalized and unstyled beyond the basics.
  */
 
-import { cacheLife } from "next/cache";
 import { setRequestLocale } from "next-intl/server";
 import { getFormLocales, getFormSlug, getForms } from "@/forms";
 import { Link as IntlLink, routing } from "@/i18n/routing";
@@ -22,7 +19,6 @@ type Props = {
 };
 
 export default async function HomePage({ params }: Props) {
-  cacheLife("max");
   const { locale } = await params;
   setRequestLocale(locale);
 

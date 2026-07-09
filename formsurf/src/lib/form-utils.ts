@@ -3,7 +3,6 @@
  * with pre-resolved translations.
  */
 
-import { cacheLife } from "next/cache";
 import { z } from "zod";
 
 import { getFormById } from "@/forms";
@@ -175,8 +174,6 @@ function buildFieldConfigs(
  * This function runs on the server and resolves all translation keys
  * so that client components receive plain strings.
  *
- * Results are cached by (formId, locale) using Next.js "use cache" directive.
- *
  * @param formId - The form identifier
  * @param locale - The locale code (e.g., 'en', 'sv')
  * @returns Promise of resolved field configurations
@@ -194,9 +191,6 @@ export async function prepareFieldConfigs(
   formId: string,
   locale: string,
 ): Promise<ResolvedFieldConfig[]> {
-  "use cache";
-  cacheLife("max");
-
   const form = getFormById(formId, locale);
   if (!form) {
     throw new Error(

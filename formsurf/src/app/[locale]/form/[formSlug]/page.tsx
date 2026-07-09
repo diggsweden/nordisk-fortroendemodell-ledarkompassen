@@ -1,5 +1,3 @@
-"use cache";
-
 /**
  * Form info page - Server Component.
  *
@@ -9,7 +7,6 @@
 
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FormInfoActions } from "@/components/form/form-info-actions";
@@ -64,7 +61,6 @@ const FORM_MESSAGE_KEYS: Record<string, string> = {
 };
 
 export default async function FormInfoPage({ params }: Props) {
-  cacheLife("max"); // Never revalidate - static content
   const { locale, formSlug } = await params;
   const form = getFormBySlug(formSlug, locale);
 

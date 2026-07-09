@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -15,16 +14,6 @@ import { Suspense } from "react";
 import { MatomoScript } from "@/components/analytics/matomo-script";
 import { LanguageSelector } from "@/components/navigation/language-selector";
 import Logo from "./logo";
-
-/**
- * Cached messages fetch - never revalidates.
- * Locale becomes part of cache key automatically.
- */
-async function getCachedMessages(locale: string) {
-  "use cache";
-  cacheLife("max");
-  return getMessages({ locale });
-}
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -96,8 +85,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   // Enable static rendering
   setRequestLocale(locale);
 
-  // Load messages - cached forever, never revalidates
-  const messages = await getCachedMessages(locale);
+  // Message JSON resolves from the module graph - build-time work, no cache needed
+  const messages = await getMessages({ locale });
   const tCommon = await getTranslations("common");
 
   return (

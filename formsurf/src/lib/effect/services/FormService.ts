@@ -213,7 +213,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
        *
        * Resolves all translation keys (labels, descriptions, options) to
        * actual strings using the form's messages for the given locale.
-       * Results are cached via prepareFieldConfigs' "use cache" directive.
        *
        * @param formId - The form identifier
        * @param locale - The locale to use for translations

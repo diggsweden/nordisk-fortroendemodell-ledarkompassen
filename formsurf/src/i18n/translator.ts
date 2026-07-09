@@ -1,11 +1,8 @@
 /**
  * Utility for creating translators with merged form and global messages.
- *
- * Functions in this module use "use cache" directive for optimal caching.
  */
 
 import merge from "deepmerge";
-import { cacheLife } from "next/cache";
 import { createTranslator } from "next-intl";
 
 import { getFormById } from "@/forms";
@@ -27,8 +24,6 @@ async function getBaseMessages(locale: string): Promise<Messages> {
  *
  * Form messages take precedence over global messages when keys conflict,
  * allowing forms to override common translations if needed.
- *
- * This function is cached with "use cache" - results are cached by (locale, formId).
  *
  * @param locale - The locale code (e.g., 'en', 'sv')
  * @param formId - The form identifier
@@ -60,8 +55,6 @@ export async function createFormTranslator(locale: string, formId: string) {
  * Useful when you need to pass messages to NextIntlClientProvider
  * or other contexts that expect raw message objects.
  *
- * This function is cached with "use cache" - results are cached by (locale, formId).
- *
  * @param locale - The locale code (e.g., 'en', 'sv')
  * @param formId - The form identifier
  * @returns Merged messages object
@@ -82,9 +75,6 @@ export async function getMergedFormMessages(
   locale: string,
   formId: string,
 ): Promise<Messages> {
-  "use cache";
-  cacheLife("max");
-
   const form = getFormById(formId, locale);
   if (!form) {
     throw new Error(

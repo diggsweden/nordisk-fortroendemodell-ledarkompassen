@@ -1,8 +1,5 @@
-"use cache";
-
 import { ArrowLeftIcon, ConstructionIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { getFormSlug } from "@/forms/slugs";
@@ -28,7 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AssistantPage({ params }: Props) {
-  cacheLife("max");
   const { locale } = await params;
   setRequestLocale(locale);
 
