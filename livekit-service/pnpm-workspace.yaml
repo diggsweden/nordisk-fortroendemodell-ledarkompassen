@@ -1,0 +1,10 @@
+allowBuilds:
+  '@ffmpeg-installer/linux-x64': true
+  protobufjs: true
+  sharp: true
+
+ignoredBuiltDependencies:
+  # postinstall only downloads optional CUDA EP binaries (linux/x64); the
+  # bundled CPU binaries are all Silero VAD needs, and CUDA detection
+  # breaks on newer toolkits (CUDA 13 → "Downloading undefined").
+  - onnxruntime-node

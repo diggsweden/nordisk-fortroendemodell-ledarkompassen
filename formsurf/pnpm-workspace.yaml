@@ -1,7 +1,20 @@
 packages:
   - .
 
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  esbuild: true
+  msgpackr-extract: true
+  protobufjs: true
+  sharp: true
+  tesseract.js: true
+
 ignoredBuiltDependencies:
+  # postinstall only downloads optional CUDA EP binaries (linux/x64); the
+  # bundled CPU binaries are all we use, and CUDA detection breaks on
+  # newer toolkits (CUDA 13 → "Downloading undefined").
+  - onnxruntime-node
   - sharp
   - unrs-resolver
 
