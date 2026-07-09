@@ -1,12 +1,18 @@
-type ChatDrawerSkeletonProps = {
-  title: string;
-};
+"use client";
+
+import { useTranslations } from "next-intl";
 
 /**
  * Skeleton placeholder for ChatDrawer while loading.
  * Matches the drawer's size, position, and structure.
+ *
+ * Self-translates its title so it can be used as `next/dynamic`'s `loading`
+ * fallback, which cannot receive runtime props. The `chat` namespace is global
+ * (no form overrides it), so this is 1:1 with the drawer's title.
  */
-export function ChatDrawerSkeleton({ title }: ChatDrawerSkeletonProps) {
+export function ChatDrawerSkeleton() {
+  const t = useTranslations("chat");
+  const title = t("title");
   return (
     <aside
       aria-label={title}

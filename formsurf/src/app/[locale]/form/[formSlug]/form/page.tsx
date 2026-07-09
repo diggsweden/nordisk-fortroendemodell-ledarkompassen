@@ -13,10 +13,7 @@ import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Suspense } from "react";
-import { ChatDrawer } from "@/components/chat/chat-drawer";
-import { ChatDrawerSkeleton } from "@/components/chat/chat-drawer-skeleton";
-import { ChatProvider } from "@/components/chat/chat-provider";
+import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { getFormBySlug, getFormLocales, getFormSlug, getForms } from "@/forms";
@@ -119,20 +116,15 @@ export default async function FormPage({ params }: Props) {
           </header>
 
           <FormContent fieldConfigs={fieldConfigs} submitLabel={submitLabel} />
-          {/* Chat drawer with floating button */}
-          <Suspense fallback={<ChatDrawerSkeleton title={chatTitle} />}>
-            <ChatProvider
-              formId={form.id}
-              locale={locale}
-              suggestions={getFormSuggestions(form, locale)}
-            >
-              <ChatDrawer
-                title={chatTitle}
-                closeLabel={chatCloseLabel}
-                description={chatDescription}
-              />
-            </ChatProvider>
-          </Suspense>
+          {/* Chat drawer with floating button - client-only, lazy-loaded */}
+          <ChatDrawerMount
+            formId={form.id}
+            locale={locale}
+            suggestions={getFormSuggestions(form, locale)}
+            title={chatTitle}
+            closeLabel={chatCloseLabel}
+            description={chatDescription}
+          />
         </div>
       </FormContextProviders>
     </RouteRoot>
