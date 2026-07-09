@@ -3,7 +3,6 @@ import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { Suspense } from "react";
-import { MatomoFormDimension } from "@/components/analytics/matomo-form-dimension";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
 import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
@@ -128,7 +127,6 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
         />
       </NextIntlClientProvider>
 
-      <MatomoFormDimension formId={result.formId} />
       <FeedbackModal />
     </main>
   );
