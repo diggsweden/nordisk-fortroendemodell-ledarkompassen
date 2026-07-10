@@ -25,49 +25,36 @@ applications:
     source:
       root: "formsurf"
 
+    # Writable mounts for Next.js runtime caching (ISR, images) and uploads
+    mounts:
+      "/.next":
+        source: instance
+        source_path: "next"
+      "uploads":
+        source: "storage"
+        source_path: "uploads"
+
     hooks:
       build: |
         set -e
-
-        # Restore Next.js build cache from previous build
-        if [ -d "$PLATFORM_CACHE_DIR/next-build-cache" ]; then
-          mkdir -p .next/cache
-          rsync -a "$PLATFORM_CACHE_DIR/next-build-cache/" .next/cache/
-        fi
-
+        pnpm config set store-dir "$PLATFORM_CACHE_DIR/pnpm-store"
         pnpm install --frozen-lockfile
-        pnpm biome check
-        pnpm build
-
-        # Persist Next.js build cache for next build (skip runtime-only dirs)
-        if [ -d ".next/cache" ]; then
-          rsync -a --delete --exclude='images' --exclude='fetch-cache' .next/cache/ "$PLATFORM_CACHE_DIR/next-build-cache/"
+        pnpm lint
+        if [ -d "$PLATFORM_CACHE_DIR/next-cache" ]; then
+          mkdir -p .next-compile/cache
+          cp -a "$PLATFORM_CACHE_DIR/next-cache/." .next-compile/cache/
         fi
 
-        # Move prerendered pages to backup (mounts overlay .next/server/app at runtime)
-        if [ -d ".next/server/app" ]; then
-          echo "Moving prerendered pages to backup..."
-          mv .next/server/app next-prerender-backup
-        fi
-
-        # Move cache to backup (mounts overlay .next/cache at runtime)
-        if [ -d ".next/cache" ]; then
-          echo "Moving cache to backup..."
-          mv .next/cache next-cache-backup
-        fi
+        NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID NEXT_DIST_DIR=.next-compile pnpm build --experimental-build-mode=compile
+        rm -rf "$PLATFORM_CACHE_DIR/next-cache"
+        cp -a .next-compile/cache "$PLATFORM_CACHE_DIR/next-cache"
 
       deploy: |
-        # Restore prerendered pages from build backup to mount
-        if [ -d "next-prerender-backup" ]; then
-          echo "Restoring prerendered pages to mount..."
-          rsync -a next-prerender-backup/ .next/server/app/
-        fi
-
-        # Restore cache from build backup to mount
-        if [ -d "next-cache-backup" ]; then
-          echo "Restoring cache to mount..."
-          rsync -a next-cache-backup/ .next/cache/
-        fi
+        set -e
+        cp -a .next-compile/. .next/
+        systemctl --user stop app
+        NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID pnpm build --experimental-build-mode=generate
+        systemctl --user start app
 
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
@@ -94,23 +81,13 @@ applications:
             Cache-Control: "public, max-age=86400"
 
         "/":
+          # Try files under public first.
+          root: public
           passthru: true
 
     relationships:
       chroma: "chroma:http"
       valkey:
-
-    # Writable mounts for Next.js runtime caching (ISR, images) and uploads
-    mounts:
-      ".next/cache":
-        source: "storage"
-        source_path: "next-cache"
-      ".next/server/app":
-        source: "storage"
-        source_path: "next-prerender"
-      "uploads":
-        source: "storage"
-        source_path: "uploads"
 
     # Cron jobs for maintenance
     crons:
