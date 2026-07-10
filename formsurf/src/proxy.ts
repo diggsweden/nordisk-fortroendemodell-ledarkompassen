@@ -19,7 +19,6 @@ import {
   RateLimiterRes,
   RateLimiterValkeyGlide,
 } from "rate-limiter-flexible";
-import { getFormSlug } from "./forms/slugs";
 import { routing } from "./i18n/routing";
 import { getFormIdForHost } from "./lib/form-hosts";
 
@@ -138,17 +137,13 @@ const handleI18nRouting = createMiddleware(routing);
 
 // Subdomain form virtualization ---------------------------------------------
 
-// Localized first path segments of the form route, e.g. "form", "skjema",
-// "formular", ... Used to hide explicit /form/* URLs on a form subdomain.
-const FORM_PATH_PREFIXES = new Set(
-  Object.values(routing.pathnames["/form/[formSlug]"]).map(
-    (localized) => localized.split("/")[1],
-  ),
-);
+// First path segment of the form route ("form"), derived from the routing
+// config. Used to hide explicit /form/* URLs on a form subdomain.
+const FORM_PATH_PREFIX = routing.pathnames["/form/[formId]"].split("/")[1];
 
 /**
  * On a per-form subdomain, serve the form at the subdomain root and hide the
- * `/form/<slug>` path.
+ * `/form/<formId>` path.
  *
  * Returns a response to short-circuit, or `null` to fall through to normal
  * i18n routing (shared routes like `/results`, `/assistant`, `/login`).
@@ -177,16 +172,16 @@ function handleFormSubdomain(
       url.pathname = "/";
       return NextResponse.redirect(url);
     }
-    const slug = getFormSlug(formId, locale);
-    if (!slug) return null; // form unavailable for this locale -> normal 404
+    // A locale the form does not support rewrites to a never-prerendered
+    // path, so the app renders its localized not-found page — a real 404.
     const url = request.nextUrl.clone();
-    url.pathname = `/${locale}/form/${slug}/form`;
+    url.pathname = `/${locale}/form/${formId}/form`;
     return NextResponse.rewrite(url);
   }
 
-  // Explicit /form/* (any locale) -> bounce to root, so the slug never shows
-  // and the other form is not reachable from this subdomain.
-  if (FORM_PATH_PREFIXES.has(rest[0])) {
+  // Explicit /form/* -> bounce to root, so the internal path never shows and
+  // the other form is not reachable from this subdomain.
+  if (rest[0] === FORM_PATH_PREFIX) {
     const url = request.nextUrl.clone();
     url.pathname =
       hasLocale && locale !== routing.defaultLocale ? `/${locale}` : "/";
@@ -263,7 +258,7 @@ export default async function proxy(request: NextRequest) {
     return handleApiRequest(request);
   }
 
-  // Per-form subdomains: render the form at root, hide /form/<slug>.
+  // Per-form subdomains: render the form at root, hide /form/<formId>.
   const formId = getFormIdForHost(request.headers.get("host"));
   if (formId) {
     const virtualized = handleFormSubdomain(request, formId);

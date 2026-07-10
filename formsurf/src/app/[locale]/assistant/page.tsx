@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FormLink } from "@/components/navigation/form-link";
 import { Button } from "@/components/ui/button";
-import { getFormSlug } from "@/forms/slugs";
 import { Link, routing } from "@/i18n/routing";
 
 type Props = {
@@ -30,8 +29,6 @@ export default async function AssistantPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations("assistantPage");
-  const formSlug =
-    getFormSlug("hcg-self-assessment", locale) ?? "human-centric-governance";
 
   return (
     <main className="px-4 py-12 lg:px-8 bg-digg-background grow">
@@ -57,7 +54,7 @@ export default async function AssistantPage({ params }: Props) {
           <p className="text-digg-text/90 leading-relaxed mb-6">{t("body")}</p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button size="lg" variant="default" asChild>
-              <FormLink formId="hcg-self-assessment" formSlug={formSlug}>
+              <FormLink formId="hcg-self-assessment">
                 {t("startAssessmentCta")}
               </FormLink>
             </Button>

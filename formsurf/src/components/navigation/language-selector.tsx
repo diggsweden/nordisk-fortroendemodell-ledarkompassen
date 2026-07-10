@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { getFormIdBySlug, getFormSlug } from "@/forms/slugs";
 import { locales, usePathname, useRouter } from "@/i18n/routing";
 import { getFormIdForHost } from "@/lib/form-hosts";
 import { cn } from "@/lib/utils";
@@ -29,13 +28,13 @@ export function LanguageSelector({ locale }: { locale: string }) {
   function onValueChange(nextLocale: string) {
     startTransition(() => {
       // On a per-form subdomain the form is served at the (locale-)root and the
-      // /form/<slug> path is hidden. When switching locale *there*, stay at the
-      // root so the slug never surfaces; the proxy re-resolves the form for the
-      // new locale. Shared routes (/results, /assistant) fall through to normal
-      // handling so they keep their own path.
+      // /form/<formId> path is hidden. When switching locale *there*, stay at
+      // the root so the internal path never surfaces; the proxy re-resolves the
+      // form for the new locale. Shared routes (/results, /assistant) fall
+      // through to normal handling so they keep their own path.
       //
       // Uses the real browser path, not usePathname(): after the proxy rewrite
-      // usePathname() may report the internal /form/<slug> route, whereas the
+      // usePathname() may report the internal /form/<formId> route, whereas the
       // address bar (and thus window.location) stays at the root.
       const browserPath = window.location.pathname.replace(/\/+$/, "");
       const firstSegment = browserPath.split("/")[1] ?? "";
@@ -48,23 +47,9 @@ export function LanguageSelector({ locale }: { locale: string }) {
         return;
       }
 
-      let nextParams = params;
-
-      // Translate the form slug to the target locale
-      const currentSlug = params.formSlug;
-      if (typeof currentSlug === "string") {
-        const formId = getFormIdBySlug(currentSlug, locale);
-        if (formId) {
-          const newSlug = getFormSlug(formId, nextLocale);
-          if (newSlug) {
-            nextParams = { ...params, formSlug: newSlug };
-          }
-        }
-      }
-
       router.replace(
         // @ts-expect-error -- pathname and params always match for current route
-        { pathname, params: nextParams },
+        { pathname, params },
         { locale: nextLocale },
       );
     });

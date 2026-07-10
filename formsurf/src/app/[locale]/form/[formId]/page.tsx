@@ -11,12 +11,12 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FormInfoActions } from "@/components/form/form-info-actions";
 import { Button } from "@/components/ui/button";
-import { getFormBySlug, getFormLocales, getFormSlug, getForms } from "@/forms";
+import { getFormById, getFormLocales, getForms } from "@/forms";
 import { Link as IntlLink } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 
 type Props = {
-  params: Promise<{ locale: string; formSlug: string }>;
+  params: Promise<{ locale: string; formId: string }>;
 };
 
 /**
@@ -24,17 +24,13 @@ type Props = {
  */
 export async function generateStaticParams() {
   return getForms().flatMap((form) =>
-    getFormLocales(form).flatMap((locale) => {
-      const slug = getFormSlug(form.id, locale);
-      if (!slug) return [];
-      return [{ formSlug: slug, locale }];
-    }),
+    getFormLocales(form).map((locale) => ({ formId: form.id, locale })),
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, formSlug } = await params;
-  const form = getFormBySlug(formSlug, locale);
+  const { locale, formId } = await params;
+  const form = getFormById(formId, locale);
 
   if (!form) {
     setRequestLocale(locale);
@@ -61,8 +57,8 @@ const FORM_MESSAGE_KEYS: Record<string, string> = {
 };
 
 export default async function FormInfoPage({ params }: Props) {
-  const { locale, formSlug } = await params;
-  const form = getFormBySlug(formSlug, locale);
+  const { locale, formId } = await params;
+  const form = getFormById(formId, locale);
 
   if (!form) {
     notFound();
@@ -99,8 +95,8 @@ export default async function FormInfoPage({ params }: Props) {
           <Button className="text-md" size="lg" variant="default" asChild>
             <IntlLink
               href={{
-                pathname: "/form/[formSlug]/form",
-                params: { formSlug },
+                pathname: "/form/[formId]/form",
+                params: { formId },
               }}
               aria-label={ctaLabel}
               className="relative pr-14 group"

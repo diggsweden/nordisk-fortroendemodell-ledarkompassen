@@ -6,7 +6,6 @@
  * digital transformation through 8 HCG dimensions.
  */
 
-import { formSlugs } from "../slugs";
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
 import { HCGSelfAssessmentReport } from "./report-component";
@@ -15,7 +14,6 @@ import { hcgSelfAssessmentSchema } from "./schema";
 
 export const hcgSelfAssessmentForm = defineForm({
   id: "hcg-self-assessment",
-  slugs: formSlugs["hcg-self-assessment"],
   nameKey: "hcg-self-assessment.name",
   descriptionKey: "hcg-self-assessment.description",
   schema: hcgSelfAssessmentSchema,

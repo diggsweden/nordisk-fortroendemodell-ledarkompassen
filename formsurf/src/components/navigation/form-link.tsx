@@ -6,10 +6,8 @@ import { Link as IntlLink } from "@/i18n/routing";
 import { getFormIdForHost, getSubdomainForFormId } from "@/lib/form-hosts";
 
 type FormLinkProps = {
-  /** The target form's id (see `@/forms/slugs`). */
+  /** The target form's id (see `@/forms/form-ids`). */
   formId: string;
-  /** The target form's localized slug, used for the default `/form/[formSlug]` href. */
-  formSlug: string;
   children: React.ReactNode;
 } & Omit<React.ComponentPropsWithoutRef<"a">, "href" | "children">;
 
@@ -23,20 +21,15 @@ type LinkVariant =
  * main domain or on another form's subdomain (see `@/lib/form-hosts` and
  * the subdomain virtualization in `proxy.ts`).
  *
- * Renders the normal `/form/[formSlug]` link by default (SSR and first
+ * Renders the normal `/form/[formId]` link by default (SSR and first
  * client render must match to avoid a hydration mismatch), then resolves
  * the actual host in `useEffect` and swaps to:
  * - the subdomain root, if we are already on this form's own subdomain, or
  * - an absolute link to the target form's subdomain, if we are on a
- *   *different* form's subdomain (that form's `/form/<slug>` path is
+ *   *different* form's subdomain (that form's `/form/<formId>` path is
  *   hidden there, so it can only be reached at its own subdomain root).
  */
-export function FormLink({
-  formId,
-  formSlug,
-  children,
-  ...rest
-}: FormLinkProps) {
+export function FormLink({ formId, children, ...rest }: FormLinkProps) {
   const locale = useLocale();
   const [variant, setVariant] = useState<LinkVariant>({ kind: "default" });
 
@@ -84,7 +77,7 @@ export function FormLink({
 
   return (
     <IntlLink
-      href={{ pathname: "/form/[formSlug]", params: { formSlug } }}
+      href={{ pathname: "/form/[formId]", params: { formId } }}
       {...rest}
     >
       {children}

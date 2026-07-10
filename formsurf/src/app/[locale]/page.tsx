@@ -7,7 +7,7 @@
  */
 
 import { setRequestLocale } from "next-intl/server";
-import { getFormLocales, getFormSlug, getForms } from "@/forms";
+import { getFormLocales, getForms } from "@/forms";
 import { Link as IntlLink, routing } from "@/i18n/routing";
 
 export async function generateStaticParams() {
@@ -30,24 +30,19 @@ export default async function HomePage({ params }: Props) {
     <main className="flex min-h-[calc(100svh-var(--nav-height))] flex-col bg-digg-background px-10 py-10">
       <h1 className="text-xl font-bold mb-4">Forms</h1>
       <ul className="list-disc pl-6 space-y-2">
-        {forms.map((form) => {
-          const formSlug = getFormSlug(form.id, locale);
-          if (!formSlug) return null;
-          return (
-            <li key={form.id}>
-              <IntlLink
-                href={{
-                  pathname: "/form/[formSlug]",
-                  params: { formSlug },
-                }}
-                className="underline"
-              >
-                {form.id}
-              </IntlLink>{" "}
-              <span className="text-muted-foreground">/{formSlug}</span>
-            </li>
-          );
-        })}
+        {forms.map((form) => (
+          <li key={form.id}>
+            <IntlLink
+              href={{
+                pathname: "/form/[formId]",
+                params: { formId: form.id },
+              }}
+              className="underline"
+            >
+              {form.id}
+            </IntlLink>
+          </li>
+        ))}
       </ul>
     </main>
   );

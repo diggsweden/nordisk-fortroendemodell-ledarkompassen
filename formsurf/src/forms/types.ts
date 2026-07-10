@@ -11,6 +11,7 @@ import type React from "react";
 import type { z } from "zod";
 import type { SupportedLocale } from "@/i18n/routing";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import type { FormId } from "./form-ids";
 
 /**
  * Shared value type for all form fields.
@@ -163,10 +164,8 @@ export type MessageLoader = () => Promise<{ default: Messages }>;
 export type Form<
   TSchema extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>,
 > = {
-  /** Unique form identifier (used in API routes) */
-  id: string;
-  /** Localized URL slugs keyed by locale */
-  slugs: Partial<Record<SupportedLocale, string>>;
+  /** Unique form identifier (used in API routes and the internal route path) */
+  id: FormId;
   /** i18n key for the form name */
   nameKey: string;
   /** i18n key for the form description */
@@ -208,8 +207,7 @@ export type FormDefinition<
   TSchema extends z.ZodObject<z.ZodRawShape>,
   TReport,
 > = {
-  id: string;
-  slugs: Partial<Record<SupportedLocale, string>>;
+  id: FormId;
   nameKey: string;
   descriptionKey?: string;
   schema: TSchema;

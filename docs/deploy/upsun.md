@@ -195,7 +195,7 @@ has been wired up end-to-end. -->
 ## Per-form subdomains
 
 FormSurf serves one form per subdomain, with the form rendered at the
-subdomain root and the internal `/form/<slug>` path hidden. For example
+subdomain root and the internal `/form/<formId>` path hidden. For example
 `fortroendemodellen.example.com/` renders the AI Risk Assessment form
 directly, and `ledarkompassen.example.com/` the Human-Centric Governance
 form.
@@ -210,8 +210,8 @@ rewrite so the form stays fully prerendered — no dynamic rendering.
 | ----- | ---- | -------------- |
 | Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.{default}` / `ledarkompassen.{default}` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
 | Host → form map | [`formsurf/src/lib/form-hosts.ts`](../../formsurf/src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
-| Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<slug>/form`, and bounces any explicit `/form/*` path back to the root so the slug never surfaces and the *other* form is unreachable. |
-| Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden slug never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
+| Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<formId>/form`, and bounces any explicit `/form/*` path back to the root so the internal path never surfaces and the *other* form is unreachable. |
+| Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden path never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
 | Server Actions | [`formsurf/next.config.ts`](../../formsurf/next.config.ts) + [`formsurf/.environment`](../../formsurf/.environment) | `serverActions.allowedOrigins` is read from `SERVER_ACTIONS_ALLOWED_ORIGINS`, which `.environment` derives from the live `PLATFORM_ROUTES` (all upstream routes served by this app). Belt-and-suspenders for the Server Action CSRF origin check. |
 
 Request flow for `fortroendemodellen.example.com/`:
@@ -219,15 +219,17 @@ Request flow for `fortroendemodellen.example.com/`:
 ```
 host "fortroendemodellen.example.com"
   → getFormIdForHost() → "fortroendemodellen" → SUBDOMAIN_TO_FORM_ID → "ai-risk-assessment"
-  → getFormSlug(formId, locale) → "self-assessment"
-  → rewrite → /en/form/self-assessment/form   (prerendered; URL bar stays "/")
+  → rewrite → /en/form/ai-risk-assessment/form   (prerendered; URL bar stays "/")
 ```
+
+Forms are routed by id — there is no slug layer and no per-locale path
+translation for the form routes, since the internal path never appears
+in the address bar on the subdomains.
 
 Behaviour is covered by unit tests in
 [`formsurf/src/proxy.test.ts`](../../formsurf/src/proxy.test.ts)
 ("proxy form subdomain virtualization"). Those tests mock the host→form
-map and slug registry, so renaming subdomains or slugs does not require
-touching them.
+map, so renaming subdomains or form ids does not require touching them.
 
 ### Adding a new form subdomain
 
@@ -240,7 +242,10 @@ touching them.
      cache: { enabled: true, cookies: ["auth-token"] }
    ```
 
-2. Map the label to the form id in `formsurf/src/lib/form-hosts.ts`:
+2. Map the label to the form id in `formsurf/src/lib/form-hosts.ts`
+   (the id must exist in `formsurf/src/forms/form-ids.ts` — a typo is a
+   build error, and a unit test keeps this map in sync with the routes
+   in `.upsun/config.yaml`):
 
    ```ts
    export const SUBDOMAIN_TO_FORM_ID = {

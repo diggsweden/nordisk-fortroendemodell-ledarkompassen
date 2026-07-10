@@ -10,7 +10,7 @@
  * module must stay free of server-only imports.
  */
 
-import type { FormId } from "@/forms/slugs";
+import type { FormId } from "@/forms/form-ids";
 
 /**
  * Leftmost host label -> form id. Values are typed against the slug registry,

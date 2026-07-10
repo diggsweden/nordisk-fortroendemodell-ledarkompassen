@@ -13,7 +13,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
-import { getFormBySlug, getFormLocales, getFormSlug, getForms } from "@/forms";
+import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
 import type { SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
@@ -22,7 +22,7 @@ import { submitAndAnalyze } from "../actions";
 import RouteRoot from "../root";
 
 type Props = {
-  params: Promise<{ locale: string; formSlug: string }>;
+  params: Promise<{ locale: string; formId: string }>;
 };
 
 /**
@@ -31,17 +31,13 @@ type Props = {
  */
 export async function generateStaticParams() {
   return getForms().flatMap((form) =>
-    getFormLocales(form).flatMap((locale) => {
-      const slug = getFormSlug(form.id, locale);
-      if (!slug) return [];
-      return [{ formSlug: slug, locale }];
-    }),
+    getFormLocales(form).map((locale) => ({ formId: form.id, locale })),
   );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, formSlug } = await params;
-  const form = getFormBySlug(formSlug, locale);
+  const { locale, formId } = await params;
+  const form = getFormById(formId, locale);
 
   if (!form) {
     setRequestLocale(locale);
@@ -72,8 +68,8 @@ function getFormSuggestions(form: Form, locale: string) {
 }
 
 export default async function FormPage({ params }: Props) {
-  const { locale, formSlug } = await params;
-  const form = getFormBySlug(formSlug, locale);
+  const { locale, formId } = await params;
+  const form = getFormById(formId, locale);
 
   if (!form) {
     // 404 if form doesn't exist or doesn't support this locale

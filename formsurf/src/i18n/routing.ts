@@ -41,22 +41,11 @@ export const routing = defineRouting({
       da: "/privatlivspolitik",
       is: "/personuverndarstefna",
     },
-    "/form/[formSlug]": {
-      en: "/form/[formSlug]",
-      no: "/skjema/[formSlug]",
-      sv: "/formular/[formSlug]",
-      fi: "/lomake/[formSlug]",
-      da: "/formular/[formSlug]",
-      is: "/eydhublad/[formSlug]",
-    },
-    "/form/[formSlug]/form": {
-      en: "/form/[formSlug]/form",
-      no: "/skjema/[formSlug]/form",
-      sv: "/formular/[formSlug]/form",
-      fi: "/lomake/[formSlug]/form",
-      da: "/formular/[formSlug]/form",
-      is: "/eydhublad/[formSlug]/form",
-    },
+    // Form routes are keyed by form id and intentionally NOT localized: on the
+    // per-form subdomains the path is hidden behind the proxy rewrite (URL bar
+    // stays at the root), so a translated path would never be seen by anyone.
+    "/form/[formId]": "/form/[formId]",
+    "/form/[formId]/form": "/form/[formId]/form",
     "/assistant": {
       en: "/assistant",
       no: "/assistent",
