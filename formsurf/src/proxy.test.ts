@@ -20,12 +20,40 @@ vi.mock("./i18n/routing", () => ({
     localePrefix: "as-needed",
     localeCookie: false,
     localeDetection: false,
-    pathnames: { "/": "/", "/login": "/login" },
+    pathnames: {
+      "/": "/",
+      "/login": "/login",
+      "/form/[formSlug]": {
+        en: "/form/[formSlug]",
+        no: "/skjema/[formSlug]",
+      },
+    },
   },
 }));
 
 vi.mock("@valkey/valkey-glide", () => ({
   GlideClient: { createClient: vi.fn() },
+}));
+
+// Mock the host→form map and slug registry with stable test doubles so these
+// tests never break when the real subdomains or slugs are renamed. This is a
+// unit test: it exercises the proxy's virtualization logic, not the config.
+const TEST_HOST_TO_FORM: Record<string, string> = {
+  formhost: "test-form",
+  otherhost: "other-form",
+};
+const TEST_SLUGS: Record<string, Record<string, string>> = {
+  "test-form": { en: "test-slug", no: "test-slug-no" },
+  "other-form": { en: "other-slug", no: "other-slug-no" },
+};
+
+vi.mock("./lib/form-hosts", () => ({
+  getFormIdForHost: (host?: string | null) =>
+    host ? TEST_HOST_TO_FORM[host.split(":")[0].split(".")[0]] : undefined,
+}));
+
+vi.mock("./forms/slugs", () => ({
+  getFormSlug: (formId: string, locale: string) => TEST_SLUGS[formId]?.[locale],
 }));
 
 function createRequest(
@@ -410,6 +438,101 @@ describe("proxy auth gate", () => {
         expect(res.status).not.toBe(401);
         expect(res.status).not.toBe(307);
       });
+    });
+  });
+});
+
+// =============================================================================
+// Per-form subdomain virtualization
+//
+// Auth is disabled here so requests reach the host-based virtualization step.
+// The host→form map and slug registry are mocked (TEST_HOST_TO_FORM /
+// TEST_SLUGS above), so these assertions are independent of the real
+// subdomains and slugs and survive renaming them.
+// =============================================================================
+
+/** The internal destination of a `NextResponse.rewrite`, or null. */
+function rewrittenPathname(res: NextResponse): string | null {
+  const dest = res.headers.get("x-middleware-rewrite");
+  return dest ? new URL(dest).pathname : null;
+}
+
+describe("proxy form subdomain virtualization", () => {
+  afterEach(() => {
+    delete process.env.AUTH_PASSWORD;
+    delete process.env.API_ACCESS_TOKEN;
+  });
+
+  const onHost = (host: string) => (path: string) =>
+    proxy(createRequest(path, { headers: { host } }));
+
+  describe("mapped subdomain -> its form", () => {
+    const form = onHost("formhost.example.com");
+
+    it("rewrites root to the default-locale form (prerendered path)", async () => {
+      const res = await form("/");
+      expect(rewrittenPathname(res)).toBe("/en/form/test-slug/form");
+    });
+
+    it("rewrites a locale-prefixed root to that locale's slug", async () => {
+      const res = await form("/no");
+      expect(rewrittenPathname(res)).toBe("/no/form/test-slug-no/form");
+    });
+
+    it("redirects an explicit default-locale root to the bare root", async () => {
+      const res = await form("/en");
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+    });
+
+    it("bounces an explicit /form/* path to root (hides the slug)", async () => {
+      const res = await form("/form/test-slug");
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+    });
+
+    it("bounces a default-locale-prefixed /form/* path to the bare root", async () => {
+      const res = await form("/en/form/test-slug");
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+    });
+
+    it("bounces any other form's path to root (single-form subdomain)", async () => {
+      const res = await form("/form/other-slug");
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/");
+    });
+
+    it("bounces a localized /skjema/* path to the localized root", async () => {
+      const res = await form("/no/skjema/test-slug-no");
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe("/no");
+    });
+
+    it("passes shared routes (/results) through untouched", async () => {
+      const res = await form("/results/550e8400-e29b-41d4-a716-446655440000");
+      expect(rewrittenPathname(res)).toBeNull();
+      expect(res.status).not.toBe(307);
+    });
+  });
+
+  describe("a second mapped subdomain -> its own form", () => {
+    it("rewrites root to the other form", async () => {
+      const res = await onHost("otherhost.example.com")("/");
+      expect(rewrittenPathname(res)).toBe("/en/form/other-slug/form");
+    });
+  });
+
+  describe("non-form host", () => {
+    it("does not virtualize (root passes through to i18n)", async () => {
+      const res = await onHost("unknown.example.com")("/");
+      expect(rewrittenPathname(res)).toBeNull();
+      expect(res.status).not.toBe(307);
     });
   });
 });

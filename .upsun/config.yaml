@@ -180,13 +180,20 @@ services:
 # Route Configuration
 # =============================================================================
 routes:
-  "https://{default}/":
+  # auth-token is the only cookie responses vary on (next-intl localeCookie is
+  # false); ["*"] puts the whole Cookie header in the cache key and destroys
+  # edge cache hit rate for any visitor with any cookie.
+  "https://fortroendemodellen.{default}/":
+    type: upstream
+    upstream: "frontend:http"
+    primary: true
+    cache:
+      enabled: true
+      cookies: ["auth-token"]
+
+  "https://ledarkompassen.{default}/":
     type: upstream
     upstream: "frontend:http"
     cache:
       enabled: true
-      cookies: ["*"]
-
-  "https://www.{default}/":
-    type: redirect
-    to: "https://{default}/"
+      cookies: ["auth-token"]

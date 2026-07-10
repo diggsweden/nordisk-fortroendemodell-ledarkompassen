@@ -1,6 +1,7 @@
 import { ArrowLeftIcon, ConstructionIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { FormLink } from "@/components/navigation/form-link";
 import { Button } from "@/components/ui/button";
 import { getFormSlug } from "@/forms/slugs";
 import { Link, routing } from "@/i18n/routing";
@@ -56,11 +57,9 @@ export default async function AssistantPage({ params }: Props) {
           <p className="text-digg-text/90 leading-relaxed mb-6">{t("body")}</p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Button size="lg" variant="default" asChild>
-              <Link
-                href={{ pathname: "/form/[formSlug]", params: { formSlug } }}
-              >
+              <FormLink formId="hcg-self-assessment" formSlug={formSlug}>
                 {t("startAssessmentCta")}
-              </Link>
+              </FormLink>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link href="/">{t("backToHomeCta")}</Link>

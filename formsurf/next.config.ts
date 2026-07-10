@@ -24,6 +24,17 @@ const nextConfig: NextConfig = {
     staticGenerationMaxConcurrency: maxConcurrency,
     serverActions: {
       bodySizeLimit: "11mb",
+      // When served on per-form subdomains, Server Action requests must be
+      // accepted from those hosts. Same-origin already passes; this is a
+      // safety net for proxy setups where x-forwarded-host differs from the
+      // Origin. Comma-separated, e.g. "ai.example.com,hcg.example.com" (dev:
+      // "ai.localhost:3000,hcg.localhost:3000"). Wildcards like "*.example.com"
+      // are supported.
+      ...(process.env.SERVER_ACTIONS_ALLOWED_ORIGINS && {
+        allowedOrigins: process.env.SERVER_ACTIONS_ALLOWED_ORIGINS.split(",")
+          .map((origin) => origin.trim())
+          .filter(Boolean),
+      }),
     },
   },
   output: process.env.NEXT_STANDALONE ? "standalone" : undefined,

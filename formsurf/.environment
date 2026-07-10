@@ -25,6 +25,22 @@ if [ -n "$PLATFORM_ROUTES" ]; then
   #   export FORCE_DOWNLOAD_FILES="true"
   # fi
 
+  # Server Action allowed origins for the per-form subdomains (ai.*, hcg.*).
+  # Derived from the live routes so it stays correct across production and every
+  # preview environment (each gets its own {default} domain).
+  #
+  # Only routes served by THIS app (upstream == $PLATFORM_APPLICATION_NAME) are
+  # included, so routes to other apps/services never leak in. We take each
+  # route's key (the current environment's URL), not production_url, so preview
+  # environments allow their own hosts. See next.config.ts allowedOrigins.
+  export SERVER_ACTIONS_ALLOWED_ORIGINS=$(echo "$PLATFORM_ROUTES" | base64 -d \
+    | jq -r --arg app "$PLATFORM_APPLICATION_NAME" \
+        'to_entries
+         | map(select(.value.type == "upstream" and .value.upstream == $app))
+         | .[].key' \
+    | sed -E 's#^https?://##; s#/.*$##' \
+    | sort -u | paste -sd, -)
+
 fi
 
 # Static generation configuration.

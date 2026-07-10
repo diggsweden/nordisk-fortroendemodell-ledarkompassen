@@ -19,7 +19,9 @@ import {
   RateLimiterRes,
   RateLimiterValkeyGlide,
 } from "rate-limiter-flexible";
+import { getFormSlug } from "./forms/slugs";
 import { routing } from "./i18n/routing";
+import { getFormIdForHost } from "./lib/form-hosts";
 
 // Rate limit config: 10 requests per 30 seconds
 const RATE_LIMIT_POINTS = 10;
@@ -134,6 +136,66 @@ async function handleApiRequest(request: NextRequest): Promise<NextResponse> {
 
 const handleI18nRouting = createMiddleware(routing);
 
+// Subdomain form virtualization ---------------------------------------------
+
+// Localized first path segments of the form route, e.g. "form", "skjema",
+// "formular", ... Used to hide explicit /form/* URLs on a form subdomain.
+const FORM_PATH_PREFIXES = new Set(
+  Object.values(routing.pathnames["/form/[formSlug]"]).map(
+    (localized) => localized.split("/")[1],
+  ),
+);
+
+/**
+ * On a per-form subdomain, serve the form at the subdomain root and hide the
+ * `/form/<slug>` path.
+ *
+ * Returns a response to short-circuit, or `null` to fall through to normal
+ * i18n routing (shared routes like `/results`, `/assistant`, `/login`).
+ */
+function handleFormSubdomain(
+  request: NextRequest,
+  formId: string,
+): NextResponse | null {
+  const segments = request.nextUrl.pathname.split("/").filter(Boolean);
+  const hasLocale = (routing.locales as readonly string[]).includes(
+    segments[0],
+  );
+  const locale = hasLocale ? segments[0] : routing.defaultLocale;
+  const rest = hasLocale ? segments.slice(1) : segments;
+
+  // Subdomain root -> serve this host's form. Rewrites straight to the
+  // internal (prerendered) route; the locale segment is always explicit
+  // internally even when `localePrefix: "as-needed"` hides it in the URL.
+  if (rest.length === 0) {
+    // An explicit default-locale prefix (e.g. "/en") must canonicalize to the
+    // bare root, mirroring next-intl's `localePrefix: "as-needed"` handling
+    // of the default locale — which the rewrite below would otherwise bypass,
+    // leaving the same form served at both "/" and "/en".
+    if (hasLocale && locale === routing.defaultLocale) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
+    const slug = getFormSlug(formId, locale);
+    if (!slug) return null; // form unavailable for this locale -> normal 404
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/form/${slug}/form`;
+    return NextResponse.rewrite(url);
+  }
+
+  // Explicit /form/* (any locale) -> bounce to root, so the slug never shows
+  // and the other form is not reachable from this subdomain.
+  if (FORM_PATH_PREFIXES.has(rest[0])) {
+    const url = request.nextUrl.clone();
+    url.pathname =
+      hasLocale && locale !== routing.defaultLocale ? `/${locale}` : "/";
+    return NextResponse.redirect(url);
+  }
+
+  return null;
+}
+
 const AUTH_COOKIE_NAME = "auth-token";
 
 function getAuthSecret(): Uint8Array {
@@ -199,6 +261,13 @@ export default async function proxy(request: NextRequest) {
 
   if (isApiRoute) {
     return handleApiRequest(request);
+  }
+
+  // Per-form subdomains: render the form at root, hide /form/<slug>.
+  const formId = getFormIdForHost(request.headers.get("host"));
+  if (formId) {
+    const virtualized = handleFormSubdomain(request, formId);
+    if (virtualized) return virtualized;
   }
 
   return handleI18nRouting(request);

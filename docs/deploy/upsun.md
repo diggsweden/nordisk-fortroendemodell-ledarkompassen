@@ -167,20 +167,125 @@ If voice mode is failing in production, check (in order):
 
 ## Custom domains, SSL, redirects
 
-Routes are defined under the `routes:` block in `.upsun/config.yaml`.
-The default config:
+Routes are defined under the `routes:` block in `.upsun/config.yaml`. The
+committed config serves two **per-form subdomains** from the `frontend`
+upstream, each with caching enabled (only the `auth-token` cookie varies
+the cache key — `next-intl`'s `localeCookie` is disabled, so no other
+cookie affects the response):
 
-- Serves `https://{default}/` from the `frontend` upstream with caching
-  enabled (cookies pass through).
-- Redirects `https://www.{default}/` → `https://{default}/`.
+- `https://fortroendemodellen.{default}/` — the AI Risk Assessment form.
+  Marked `primary: true`; `formsurf/.environment` derives `APP_URL` (and
+  `UPLOADS_URL_PREFIX`) from the primary route, so this must stay explicit
+  rather than left to Upsun's alphabetical fallback.
+- `https://ledarkompassen.{default}/` — the Human-Centric Governance form.
 
-Custom domains are added through `upsun domain:add` (or the console)
-and SSL is provisioned automatically. To split traffic across
-environments or pin a domain to one environment, see the Upsun routing
-documentation.
+There is intentionally **no route on the bare apex** (`https://{default}/`)
+or `www` — the apex is expected to be hosted elsewhere (see [Serving only
+subdomains](#serving-only-subdomains-apex-hosted-elsewhere)).
+
+`{default}` is the project's default custom domain: set `example.com` as
+the default and `fortroendemodellen.{default}` resolves to
+`fortroendemodellen.example.com`. Custom domains are added through
+`upsun domain:add` (or the console) and SSL is provisioned automatically
+per routed domain.
 
 <!-- TODO: confirm exact `upsun domain:add` flags once a custom domain
 has been wired up end-to-end. -->
+
+## Per-form subdomains
+
+FormSurf serves one form per subdomain, with the form rendered at the
+subdomain root and the internal `/form/<slug>` path hidden. For example
+`fortroendemodellen.example.com/` renders the AI Risk Assessment form
+directly, and `ledarkompassen.example.com/` the Human-Centric Governance
+form.
+
+This is **host-based virtualization**, not `basePath` (which is a single
+build-time prefix and cannot vary per host). It is implemented as a proxy
+rewrite so the form stays fully prerendered — no dynamic rendering.
+
+### Moving parts
+
+| Layer | File | Responsibility |
+| ----- | ---- | -------------- |
+| Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.{default}` / `ledarkompassen.{default}` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
+| Host → form map | [`formsurf/src/lib/form-hosts.ts`](../../formsurf/src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
+| Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<slug>/form`, and bounces any explicit `/form/*` path back to the root so the slug never surfaces and the *other* form is unreachable. |
+| Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden slug never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
+| Server Actions | [`formsurf/next.config.ts`](../../formsurf/next.config.ts) + [`formsurf/.environment`](../../formsurf/.environment) | `serverActions.allowedOrigins` is read from `SERVER_ACTIONS_ALLOWED_ORIGINS`, which `.environment` derives from the live `PLATFORM_ROUTES` (all upstream routes served by this app). Belt-and-suspenders for the Server Action CSRF origin check. |
+
+Request flow for `fortroendemodellen.example.com/`:
+
+```
+host "fortroendemodellen.example.com"
+  → getFormIdForHost() → "fortroendemodellen" → SUBDOMAIN_TO_FORM_ID → "ai-risk-assessment"
+  → getFormSlug(formId, locale) → "self-assessment"
+  → rewrite → /en/form/self-assessment/form   (prerendered; URL bar stays "/")
+```
+
+Behaviour is covered by unit tests in
+[`formsurf/src/proxy.test.ts`](../../formsurf/src/proxy.test.ts)
+("proxy form subdomain virtualization"). Those tests mock the host→form
+map and slug registry, so renaming subdomains or slugs does not require
+touching them.
+
+### Adding a new form subdomain
+
+1. Add an upstream route in `.upsun/config.yaml`:
+
+   ```yaml
+   "https://<label>.{default}/":
+     type: upstream
+     upstream: "frontend:http"
+     cache: { enabled: true, cookies: ["auth-token"] }
+   ```
+
+2. Map the label to the form id in `formsurf/src/lib/form-hosts.ts`:
+
+   ```ts
+   export const SUBDOMAIN_TO_FORM_ID = {
+     fortroendemodellen: "ai-risk-assessment",
+     ledarkompassen: "hcg-self-assessment",
+     <label>: "<form-id>",
+   };
+   ```
+
+3. Add the DNS record for the subdomain and register the domain
+   (`upsun domain:add`). No code change is needed for
+   `allowedOrigins` — it is derived from the routes at deploy time.
+
+### Serving only subdomains (apex hosted elsewhere)
+
+The committed config serves *only* the per-form subdomains; the apex
+(`example.com`) is free to point at a different site. To wire this up:
+
+- Register `example.com` as the project's **default domain** so
+  `{default}` resolves — verification is a TXT record in the zone and
+  does **not** require the apex to point at Upsun.
+- Define routes only for the subdomains
+  (`fortroendemodellen.{default}`, `ledarkompassen.{default}`). Do **not**
+  add a bare `https://{default}/` route or a `www` redirect: the
+  certificate-renewal bot checks that *every* defined route is reachable,
+  so a route on an apex that resolves elsewhere makes renewal fail.
+- DNS: TXT verification in the `example.com` zone; a `CNAME` for each
+  subdomain → the Upsun target. The apex `A`/`CNAME` is untouched.
+
+<!-- TODO: confirm you can set a default domain that has no route of its
+own (used only to resolve {default}); ~confirmed but not yet verified
+against a live project. -->
+
+### Preview environments
+
+On non-production environments Upsun replaces custom production domains
+with generated URLs. The host → form map matches on the **leftmost host
+label** (`host.split(".")[0]`), so virtualization only fires on a preview
+environment if the generated hostname preserves the `fortroendemodellen.`
+/ `ledarkompassen.` prefix. If it does not, the preview serves the normal
+(non-virtualized) routes; production is unaffected. The `.environment`
+origin derivation is unaffected — it reads the live route keys regardless.
+
+<!-- TODO: verify the exact hostname Upsun generates for multi-route
+preview environments and whether the subdomain label is preserved. -->
 
 ## Troubleshooting
 
@@ -200,6 +305,17 @@ has been wired up end-to-end. -->
 - **`/uploads` 404 in production.** The static route is served from the
   `uploads` mount. Check that the mount exists in `.upsun/config.yaml`
   and the cron has not deleted recent files (`mmin +1440` runs hourly).
+- **A form subdomain shows the marketing/index page, not the form.** The
+  host label is not in `SUBDOMAIN_TO_FORM_ID`
+  (`formsurf/src/lib/form-hosts.ts`), or the generated preview-env
+  hostname dropped the `fortroendemodellen.`/`ledarkompassen.` prefix.
+  Check the incoming `Host`
+  header in `upsun log -A frontend`.
+- **Server Action fails with an `x-forwarded-host` / origin mismatch on a
+  subdomain.** `SERVER_ACTIONS_ALLOWED_ORIGINS` did not include the host.
+  It is derived from `PLATFORM_ROUTES` by `.environment`; confirm the
+  subdomain has an upstream route to `frontend` and re-deploy so
+  `.environment` re-runs.
 
 ## Further reading
 

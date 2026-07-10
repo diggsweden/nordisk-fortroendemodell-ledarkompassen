@@ -14,10 +14,7 @@ import type { SupportedLocale } from "@/i18n/routing";
  * When adding a new form, add its slug mapping here and reference it
  * from the form definition via `slugs: formSlugs["your-form-id"]`.
  */
-export const formSlugs: Record<
-  string,
-  Partial<Record<SupportedLocale, string>>
-> = {
+export const formSlugs = {
   "ai-risk-assessment": {
     sv: "sjalvskattning",
     en: "self-assessment",
@@ -34,7 +31,16 @@ export const formSlugs: Record<
     da: "menneskecentreret-styring",
     is: "mannmidad-stjornun",
   },
-};
+} satisfies Record<string, Partial<Record<SupportedLocale, string>>>;
+
+/** Registered form ids, as a type — misspelling one anywhere is a build error. */
+export type FormId = keyof typeof formSlugs;
+
+// Widened view for lookups keyed by a runtime string.
+const slugsByFormId: Record<
+  string,
+  Partial<Record<SupportedLocale, string>>
+> = formSlugs;
 
 /**
  * Get the localized slug for a form.
@@ -43,7 +49,7 @@ export function getFormSlug(
   formId: string,
   locale: string,
 ): string | undefined {
-  return formSlugs[formId]?.[locale as SupportedLocale];
+  return slugsByFormId[formId]?.[locale as SupportedLocale];
 }
 
 /**
