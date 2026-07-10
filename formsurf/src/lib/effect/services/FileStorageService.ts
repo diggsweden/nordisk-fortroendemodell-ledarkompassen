@@ -27,6 +27,7 @@ import { TEXT_EXTRACTABLE_MIME_TYPES } from "@/lib/uploads/config";
 import { extractText } from "@/lib/uploads/extract-text";
 import {
   isInternalUploadUrl,
+  joinUploadPath,
   parseUploadUrl,
   resolveUploadPath,
 } from "@/lib/uploads/safe-path";
@@ -260,9 +261,9 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
             const fileId = crypto.randomUUID();
             const filename = `${fileId}${extension}`;
 
-            // Build paths
-            const dirPath = path.join(UPLOADS_DISK_PATH, conversationId);
-            const filePath = path.join(dirPath, filename);
+            // Build paths (see joinUploadPath for the turbopackIgnore rationale)
+            const dirPath = joinUploadPath(UPLOADS_DISK_PATH, conversationId);
+            const filePath = joinUploadPath(dirPath, filename);
 
             // Ensure directory exists
             yield* Effect.tryPromise({
@@ -366,7 +367,7 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
          * @returns Full filesystem path
          */
         getFilePath: (conversationId: string, fileId: string): string =>
-          path.join(UPLOADS_DISK_PATH, conversationId, fileId),
+          joinUploadPath(UPLOADS_DISK_PATH, conversationId, fileId),
 
         /**
          * Delete all files for a conversation.
@@ -377,7 +378,7 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
           conversationId: string,
         ): Effect.Effect<void, StorageError> =>
           Effect.gen(function* () {
-            const dirPath = path.join(UPLOADS_DISK_PATH, conversationId);
+            const dirPath = joinUploadPath(UPLOADS_DISK_PATH, conversationId);
 
             yield* Effect.tryPromise({
               try: () => fs.rm(dirPath, { recursive: true, force: true }),

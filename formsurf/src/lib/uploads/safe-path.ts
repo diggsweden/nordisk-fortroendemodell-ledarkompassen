@@ -11,6 +11,26 @@ import * as path from "node:path";
 /** URL pathname prefix for uploads (always /uploads, regardless of full URL prefix). */
 const UPLOADS_PATHNAME_PREFIX = "/uploads";
 
+/**
+ * Join trailing segments onto an uploads-root path.
+ *
+ * ALL construction of upload disk paths must go through this helper (or
+ * {@link resolveUploadRoot}) so the `turbopackIgnore` lives in exactly one
+ * place. The uploads root is env-derived (`UPLOADS_DISK_PATH`) and relative by
+ * default. Without the ignore comment, Turbopack's NFT tracer sees an
+ * unresolved base in `path.join`/`path.resolve`, anchors it to the project
+ * root, and traces the entire project into every route bundle that
+ * transitively imports upload code.
+ */
+export function joinUploadPath(root: string, ...segments: string[]): string {
+  return path.join(/* turbopackIgnore: true */ root, ...segments);
+}
+
+/** Absolute-resolve variant of {@link joinUploadPath}; same tracer rationale. */
+export function resolveUploadRoot(root: string, ...segments: string[]): string {
+  return path.resolve(/* turbopackIgnore: true */ root, ...segments);
+}
+
 export type ParsedUploadPath = {
   /** Safe relative path within uploads root (e.g., "conv-id/file-id.png") */
   relativePath: string;
@@ -86,12 +106,12 @@ export function resolveUploadPath(
   if (segments.length === 0) return null;
   if (segments.some((s) => s === ".." || s === ".")) return null;
 
-  // Resolve and check containment using path.relative()
-  // turbopackIgnore: the uploads root is a runtime path (env-derived, relative
-  // by default). Without this, Turbopack's NFT tracer sees a dynamic path.resolve
-  // anchored to cwd and traces the whole project into the route bundle.
-  const root = path.resolve(/* turbopackIgnore: true */ uploadsRoot);
-  const resolved = path.resolve(/* turbopackIgnore: true */ root, decoded);
+  // Resolve and check containment using path.relative().
+  // Construction goes through resolveUploadRoot so the turbopackIgnore that
+  // keeps the NFT tracer from anchoring the env-derived root to the project
+  // root lives in one place.
+  const root = resolveUploadRoot(uploadsRoot);
+  const resolved = resolveUploadRoot(root, decoded);
   const rel = path.relative(root, resolved);
 
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return null;
