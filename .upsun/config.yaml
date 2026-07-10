@@ -14,6 +14,9 @@ applications:
   # =============================================================================
   frontend:
     type: "nodejs:24"
+    dependencies:
+      nodejs:
+        pnpm: "*"
     # Default for Node.js is HIGH_CPU. Mostly everything is static so we can probably get away with BALANCED (or even HIGH_MEMORY)
     # since most of the resource usage will be memory (streaming).
     container_profile: BALANCED
@@ -32,9 +35,9 @@ applications:
           rsync -a "$PLATFORM_CACHE_DIR/next-build-cache/" .next/cache/
         fi
 
-        corepack pnpm install --frozen-lockfile
-        corepack pnpm biome check
-        corepack pnpm build
+        pnpm install --frozen-lockfile
+        pnpm biome check
+        pnpm build
 
         # Persist Next.js build cache for next build (skip runtime-only dirs)
         if [ -d ".next/cache" ]; then
@@ -68,11 +71,11 @@ applications:
 
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
-        corepack pnpm ingest || echo "Ingestion completed (may have warnings)"
+        pnpm ingest || echo "Ingestion completed (may have warnings)"
 
     web:
       commands:
-        start: corepack pnpm start -p $PORT
+        start: pnpm start -p $PORT
       locations:
         "/_next/static":
           root: ".next/static"
@@ -112,7 +115,7 @@ applications:
     # Cron jobs for maintenance
     crons:
       cleanup_uploads:
-        spec: "0 * * * *"  # Every hour
+        spec: "0 * * * *" # Every hour
         cmd: |
           # Delete files older than 24 hours (1440 minutes)
           find uploads -type f -mmin +1440 -delete 2>/dev/null || true
@@ -150,13 +153,16 @@ applications:
         uv_CACHE_DIR: "/tmp/uv-cache"
         PYTHONPATH: "."
         CHROMA_SEGMENT_CACHE_POLICY: "LRU"
-        CHROMA_MEMORY_LIMIT_BYTES: 1200000000  # ~1.2GB
+        CHROMA_MEMORY_LIMIT_BYTES: 1200000000 # ~1.2GB
 
   # =============================================================================
   # LiveKit Voice Agent (Worker)
   # =============================================================================
   livekit-agent:
     type: "nodejs:24"
+    dependencies:
+      nodejs:
+        pnpm: "*"
     container_profile: HIGH_MEMORY
     build:
       flavor: none
@@ -166,15 +172,15 @@ applications:
     hooks:
       build: |
         set -e
-        corepack pnpm install --frozen-lockfile
-        corepack pnpm build
-        corepack pnpm download-files
+        pnpm install --frozen-lockfile
+        pnpm build
+        pnpm download-files
 
     # Worker process (no HTTP traffic)
     workers:
       agent:
         commands:
-          start: corepack pnpm start
+          start: pnpm start
 
     # Internal connection to frontend for API calls
     relationships:
@@ -192,9 +198,6 @@ services:
   # The name of the service container. Must be unique within a project.
   valkey:
     type: valkey:8.1
-
-
-
 
 # =============================================================================
 # Route Configuration
