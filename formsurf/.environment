@@ -45,3 +45,4 @@ fi
 
 # Static generation configuration.
 export NEXT_STATIC_GENERATION_MAX_CONCURRENCY=1
+export NEXT_CPUS=1

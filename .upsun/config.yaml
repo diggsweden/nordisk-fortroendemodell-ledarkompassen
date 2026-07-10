@@ -34,27 +34,35 @@ applications:
         source: "storage"
         source_path: "uploads"
 
+    # If we need runtime stuff, like database data, replace build & deploy w/:
+    # Using compile/generate makes it so we can generate the static pages during 'deploy'-time.
+    # Do note that public env vars (NEXT_PUBLIC_*) are inlined during the compilation.
+    # build: |
+    #   NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID NEXT_DIST_DIR=.next-compile pnpm build --experimental-build-mode=compile
+    # deploy: |
+    #   [existing cp]
+    #   NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID pnpm build --experimental-build-mode=generate
     hooks:
       build: |
         set -e
         pnpm config set store-dir "$PLATFORM_CACHE_DIR/pnpm-store"
         pnpm install --frozen-lockfile
-        pnpm lint
+        pnpm lint:check
         if [ -d "$PLATFORM_CACHE_DIR/next-cache" ]; then
           mkdir -p .next-compile/cache
           cp -a "$PLATFORM_CACHE_DIR/next-cache/." .next-compile/cache/
         fi
 
-        NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID NEXT_DIST_DIR=.next-compile pnpm build --experimental-build-mode=compile
+        NEXT_DIST_DIR=.next-compile pnpm build
         rm -rf "$PLATFORM_CACHE_DIR/next-cache"
         cp -a .next-compile/cache "$PLATFORM_CACHE_DIR/next-cache"
 
       deploy: |
         set -e
+        # .next/static gets a new dist dir per build-id, and since this is a runtime mount,
+        # the 'build' command doesn't clean it up for us.
+        rm -rf .next/static
         cp -a .next-compile/. .next/
-        systemctl --user stop app
-        NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID pnpm build --experimental-build-mode=generate
-        systemctl --user start app
 
         # Ingest knowledge files into ChromaDB
         echo "Ingesting knowledge files into ChromaDB..."
