@@ -194,6 +194,7 @@ const PromptInputAttachmentsDisplay = ({
                 {content}
               </AttachmentHoverCardTrigger>
               <AttachmentHoverCardContent>
+                {/* biome-ignore lint/performance/noImgElement: not next/image:ing this. */}
                 <img
                   alt={attachment.filename || "Preview"}
                   className="max-h-48 max-w-64 rounded object-contain"

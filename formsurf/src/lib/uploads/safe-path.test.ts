@@ -17,10 +17,13 @@ describe("resolveUploadPath", () => {
   it("resolves a valid conversation/file path", () => {
     const result = resolveUploadPath("conv-123/file-456.png", UPLOADS_ROOT);
     expect(result).not.toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("conv-123");
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.absolutePath).toBe(
       path.resolve(UPLOADS_ROOT, "conv-123/file-456.png"),
     );
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.relativePath).toBe(path.join("conv-123", "file-456.png"));
   });
 
@@ -54,8 +57,10 @@ describe("resolveUploadPath", () => {
     const result = resolveUploadPath("%252e%252e/etc/passwd", UPLOADS_ROOT);
     expect(result).not.toBeNull();
     expect(
+      // biome-ignore lint/style/noNonNullAssertion: Yep.
       result!.absolutePath.startsWith(path.resolve(UPLOADS_ROOT) + path.sep),
     ).toBe(true);
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("%2e%2e");
   });
 
@@ -101,12 +106,14 @@ describe("resolveUploadPath", () => {
       UPLOADS_ROOT,
     );
     expect(result).not.toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("a1b2c3d4-e5f6-7890-abcd-ef1234567890");
   });
 
   it("works with relative uploads root", () => {
     const result = resolveUploadPath("conv/file.txt", "uploads");
     expect(result).not.toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("conv");
   });
 });
@@ -120,6 +127,7 @@ describe("parseUploadUrl", () => {
     const url = new URL("http://localhost:3000/uploads/conv-1/file.png");
     const result = parseUploadUrl(url, UPLOADS_ROOT);
     expect(result).not.toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("conv-1");
   });
 
@@ -127,6 +135,7 @@ describe("parseUploadUrl", () => {
     const url = new URL("/uploads/conv-1/file.txt", "http://localhost");
     const result = parseUploadUrl(url, UPLOADS_ROOT);
     expect(result).not.toBeNull();
+    // biome-ignore lint/style/noNonNullAssertion: Yep.
     expect(result!.conversationId).toBe("conv-1");
   });
 

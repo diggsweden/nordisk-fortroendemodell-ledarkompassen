@@ -179,6 +179,7 @@ describe("proxy auth gate", () => {
       it("GET /", async () => {
         const res = await proxy(createRequest("/"));
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
         expect(location.searchParams.get("redirect")).toBe("/");
@@ -187,6 +188,7 @@ describe("proxy auth gate", () => {
       it("GET /en", async () => {
         const res = await proxy(createRequest("/en"));
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
         expect(location.searchParams.get("redirect")).toBe("/en");
@@ -195,6 +197,7 @@ describe("proxy auth gate", () => {
       it("GET /en/form/hcg", async () => {
         const res = await proxy(createRequest("/en/form/hcg"));
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
         expect(location.searchParams.get("redirect")).toBe("/en/form/hcg");
@@ -205,6 +208,7 @@ describe("proxy auth gate", () => {
           createRequest("/en/results/550e8400-e29b-41d4-a716-446655440000"),
         );
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
       });
@@ -212,6 +216,7 @@ describe("proxy auth gate", () => {
       it("GET /no/skjema/hcg (Norwegian locale)", async () => {
         const res = await proxy(createRequest("/no/skjema/hcg"));
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
         expect(location.searchParams.get("redirect")).toBe("/no/skjema/hcg");
@@ -220,6 +225,7 @@ describe("proxy auth gate", () => {
       it("GET /en/privacy-policy (about page)", async () => {
         const res = await proxy(createRequest("/en/privacy-policy"));
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
       });
@@ -348,6 +354,7 @@ describe("proxy auth gate", () => {
           }),
         );
         expect(res.status).toBe(307);
+        // biome-ignore lint/style/noNonNullAssertion: Yep.
         const location = new URL(res.headers.get("location")!);
         expect(location.pathname).toBe("/login");
       });

@@ -68,7 +68,7 @@ export async function setAuthCookie(token: string): Promise<void> {
  * Only allows relative paths starting with "/".
  */
 export function getSafeRedirectUrl(url?: string): string {
-  if (!url || !url.startsWith("/") || url.startsWith("//")) {
+  if (!url?.startsWith("/") || url.startsWith("//")) {
     return "/";
   }
   return url;

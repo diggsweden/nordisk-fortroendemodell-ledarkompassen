@@ -729,7 +729,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             const distance = distances[i];
 
             // Skip documents without required metadata (shouldn't happen if ingested properly)
-            if (!metadata || !metadata.title || !metadata.filename) {
+            if (!metadata?.title || !metadata.filename) {
               continue;
             }
 

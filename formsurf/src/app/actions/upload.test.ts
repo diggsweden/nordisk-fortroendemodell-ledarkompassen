@@ -5,7 +5,6 @@
  * that guards what file types are accepted for upload.
  */
 
-import { type Effect, Layer } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
