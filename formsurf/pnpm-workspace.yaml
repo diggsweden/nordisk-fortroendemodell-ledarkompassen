@@ -17,3 +17,6 @@ onlyBuiltDependencies:
   - esbuild
   - msgpackr-extract
   - protobufjs
+
+# Disabled because of https://github.com/pnpm/pnpm/issues/12337
+enableGlobalVirtualStore: false
