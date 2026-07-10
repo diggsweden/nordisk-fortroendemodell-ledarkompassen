@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "11mb",
     },
   },
+  output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
   turbopack: {
     root: import.meta.dirname,
   },

@@ -42,7 +42,7 @@ FROM base AS builder
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm build
+RUN NEXT_STANDALONE=1 pnpm build
 
 # -----------------------------------------------------------------------------
 # Stage 4 — runner: minimal runtime image
