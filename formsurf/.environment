@@ -26,3 +26,6 @@ if [ -n "$PLATFORM_ROUTES" ]; then
   # fi
 
 fi
+
+# Static generation configuration.
+export NEXT_STATIC_GENERATION_MAX_CONCURRENCY=1

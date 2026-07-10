@@ -3,6 +3,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const maxConcurrency = process.env.NEXT_STATIC_GENERATION_MAX_CONCURRENCY
+  ? parseInt(process.env.NEXT_STATIC_GENERATION_MAX_CONCURRENCY, 10)
+  : undefined;
+
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || undefined,
   ...(process.env.NEXT_PUBLIC_BASE_PATH && {
@@ -17,6 +21,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     instantNavigationDevToolsToggle: true,
+    staticGenerationMaxConcurrency: maxConcurrency,
     serverActions: {
       bodySizeLimit: "11mb",
     },
