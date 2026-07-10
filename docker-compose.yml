@@ -26,16 +26,15 @@ services:
     image: livekit/livekit-server:latest
     command: --dev --bind 0.0.0.0
     ports:
-      - "7880:7880"   # WebSocket signaling
-      - "7881:7881"   # WebRTC over TCP
-      - "7882:7882/udp"  # WebRTC over UDP (simplified for local dev)
+      - "7880:7880" # WebSocket signaling
+      - "7881:7881" # WebRTC over TCP
+      - "7882:7882/udp" # WebRTC over UDP (simplified for local dev)
     environment:
       # LOCAL DEV ONLY — these credentials are intended for `localhost` development
       # against the `--dev` LiveKit server. Do NOT use them on any host that is
       # reachable beyond the developer's machine. Production / staging keys belong
       # in the deployment platform's secret store (e.g. Upsun env vars).
       - "LIVEKIT_KEYS=devkey: secret"
-    restart: unless-stopped
 
   # =============================================================================
   # Valkey - Redis-compatible key-value store for analysis storage
@@ -51,7 +50,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    restart: unless-stopped
 
   # =============================================================================
   # Observability
@@ -60,9 +58,9 @@ services:
   jaeger:
     image: jaegertracing/jaeger:latest
     ports:
-      - "16686:16686"  # Jaeger UI
-      - "4317:4317"    # OTLP gRPC
-      - "4318:4318"    # OTLP HTTP
+      - "16686:16686" # Jaeger UI
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
     environment:
       - LOG_LEVEL=debug
 
@@ -81,7 +79,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
-    restart: unless-stopped
 
   # =============================================================================
   # Tika - Document text extraction
@@ -95,7 +92,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    restart: unless-stopped
 
   # =============================================================================
   # Uploads - Static file server for chat attachments (mimics Upsun static routes)
@@ -106,7 +102,6 @@ services:
       - "3001:80"
     volumes:
       - ./formsurf/uploads:/usr/share/nginx/html/uploads:ro
-    restart: unless-stopped
 
 volumes:
   chroma_data:
