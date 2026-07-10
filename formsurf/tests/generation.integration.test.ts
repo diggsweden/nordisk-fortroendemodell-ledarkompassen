@@ -42,18 +42,4 @@ describe.skipIf(!HAS_API_KEY)("GenerationService integration", () => {
 
     await Effect.runPromise(program.pipe(Effect.provide(testLayer)));
   }, 30_000);
-
-  it("generateText returns a text response", async () => {
-    const program = Effect.gen(function* () {
-      const generation = yield* GenerationService;
-      const result = yield* generation.generateText({
-        prompt: "Say hello in one word.",
-        maxSteps: 1,
-      });
-
-      expect(result.text).toBeTruthy();
-    });
-
-    await Effect.runPromise(program.pipe(Effect.provide(testLayer)));
-  }, 30_000);
 });

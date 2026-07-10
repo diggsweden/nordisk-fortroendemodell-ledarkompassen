@@ -17,7 +17,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Category            | Details                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
-| **AI**              | Vercel AI SDK v6, Mistral (LLM + embeddings + rerank), ChromaDB (RAG), LiveKit (voice)  |
+| **AI**              | Vercel AI SDK v7, Mistral (LLM + embeddings + rerank), ChromaDB (RAG), LiveKit (voice)  |
 | **Forms**           | Zod v4 + React Hook Form                                                                |
 | **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
 | **i18n**            | next-intl (sv, en, da, no, is, fi)                                                      |

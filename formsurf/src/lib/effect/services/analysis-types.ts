@@ -141,16 +141,3 @@ export type GenerateObjectParams<T> = {
   readonly temperature?: number;
   readonly maxTokens?: number;
 };
-
-/**
- * Parameters for generating text with tool calling.
- */
-export type GenerateTextParams = {
-  readonly prompt: string;
-  readonly system?: string;
-  readonly tools?: Record<string, unknown>;
-  readonly activeTools?: string[];
-  readonly temperature?: number;
-  readonly maxTokens?: number;
-  readonly maxSteps?: number;
-};

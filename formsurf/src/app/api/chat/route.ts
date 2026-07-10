@@ -212,11 +212,13 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       systemPrompt,
       aiConfig: form.aiConfiguration,
       abortSignal: signal,
-      context: {
-        knowledgeCollection: getKnowledgeCollection(form.id),
-        locale: body.locale,
-        lastCitationIndex: conversation.lastCitationIndex,
-        conversationId,
+      runtimeContext: { conversationId },
+      toolsContext: {
+        searchKnowledge: {
+          knowledgeCollection: getKnowledgeCollection(form.id),
+          locale: body.locale,
+          lastCitationIndex: conversation.lastCitationIndex,
+        },
       },
     });
 

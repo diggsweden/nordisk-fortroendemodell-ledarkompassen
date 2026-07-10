@@ -5,6 +5,7 @@
  * that guards what file types are accepted for upload.
  */
 
+import type { Effect as EffectType } from "effect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
@@ -59,7 +60,7 @@ vi.mock("@/lib/effect/runtime", async () => {
 
   return {
     appRuntime: {
-      runPromise: <A>(effect: Effect.Effect<A>) =>
+      runPromise: <A>(effect: EffectType.Effect<A>) =>
         Effect.runPromise(effect.pipe(Effect.provide(testLayer))),
     },
   };

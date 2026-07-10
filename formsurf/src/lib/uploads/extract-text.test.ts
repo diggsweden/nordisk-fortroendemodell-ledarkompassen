@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { extractText } from "./extract-text";
 
-// Mock officeparser to avoid pdfjs-dist CJS/ESM interop under Node <24.
+// Mock officeparser: pdfjs-dist v6 (via officeparser v7) fails to set up its
+// worker under vite's ESM loader ("Only URLs with a scheme in: file and data
+// are supported… Received protocol 'https:'"). Real Node runtime parses fine
+// (verified), so this is a test-env limitation, not a runtime break.
 vi.mock("officeparser", () => ({
   parseOffice: vi.fn(async () => ({
     toText: () => "Hello PDF World (from mocked officeparser)",

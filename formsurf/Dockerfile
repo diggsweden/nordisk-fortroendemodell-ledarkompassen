@@ -18,13 +18,9 @@
 # -----------------------------------------------------------------------------
 # Stage 1 — base
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS base
-
-ENV PNPM_HOME=/pnpm \
-    PATH=/pnpm:$PATH \
-    NEXT_TELEMETRY_DISABLED=1
-
-RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
+FROM ghcr.io/pnpm/pnpm:11 AS base
+RUN pnpm runtime set node 24 -g
+ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 
 # -----------------------------------------------------------------------------

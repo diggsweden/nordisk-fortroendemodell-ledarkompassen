@@ -33,7 +33,7 @@ import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
 
 import { FileStorageService } from "./FileStorageService";
-import { ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
+import { type ToolName, ToolRegistry, ToolRegistryLayer } from "./ToolRegistry";
 import type { StreamTextParams } from "./types";
 
 /**
@@ -143,9 +143,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
           });
 
           const tools = registry.tools;
-          const conversationId = params.context?.conversationId as
-            | string
-            | undefined;
+          const conversationId = params.runtimeContext?.conversationId;
 
           return yield* Effect.try({
             try: () =>
@@ -153,12 +151,18 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 model: provider.languageModel,
                 system: params.systemPrompt.systemPrompt,
                 messages,
-                activeTools: params.aiConfig.tools,
+                // aiConfig.tools is authored as loose strings
+                // (AIToolConfiguration); assert they are registry tool names.
+                activeTools: params.aiConfig.tools as ToolName[] | undefined,
                 experimental_transform: smoothStream({ chunking: "word" }),
                 experimental_download: createDownloadHandler(conversationId),
                 tools,
                 abortSignal: params.abortSignal,
-                experimental_context: params.context,
+                // Shared generation state (v7): flows through the lifecycle.
+                runtimeContext: params.runtimeContext,
+                // Per-tool context (v7): each tool reads its own validated
+                // context via options.context, keyed by tool name here.
+                toolsContext: params.toolsContext,
                 // TODO: revisit — hardcoded for now, may need per-form configuration
                 stopWhen: [stepCountIs(2)],
                 // Low temperature recommended for reliable tool calling

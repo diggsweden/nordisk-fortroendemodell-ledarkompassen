@@ -29,7 +29,8 @@
     "test:smoke": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build && node --test tests/smoke.test.ts; EXIT=$?; docker compose -f docker-compose.test.yml down -v; exit $EXIT",
     "test:smoke:up": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build",
     "test:smoke:run": "node --test tests/smoke.test.ts",
-    "test:smoke:down": "docker compose -f docker-compose.test.yml down -v"
+    "test:smoke:down": "docker compose -f docker-compose.test.yml down -v",
+    "test:e2e": "pnpm test:smoke:up && pnpm -C formsurf test:e2e && pnpm test:smoke:down"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

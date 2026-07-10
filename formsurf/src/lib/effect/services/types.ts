@@ -8,6 +8,7 @@ import type { SystemModelMessage } from "ai";
 import { Data } from "effect";
 import type { AIConfiguration, Form } from "@/forms/types";
 import type { FieldState } from "@/hooks/types";
+import type { SearchKnowledgeContext } from "@/lib/ai/tools/searchKnowledge/shared";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 
 // =============================================================================
@@ -81,8 +82,18 @@ export type StreamTextParams = {
   systemPrompt: ValidatedSystemPrompt;
   /** AI configuration from form */
   aiConfig: AIConfiguration;
-  /** Context for the AI service (passed to tools via experimental_context) */
-  context?: Record<string, unknown>;
+  /**
+   * Shared generation state (AI SDK v7 `runtimeContext`) that flows through
+   * the whole generation lifecycle — e.g. `conversationId`.
+   */
+  runtimeContext?: { conversationId?: string };
+  /**
+   * Per-tool context (AI SDK v7 `toolsContext`), keyed by tool name. Only
+   * `searchKnowledge` declares a `contextSchema`; it validates this entry and
+   * reads it via `options.context` in its execute function. Matches the SDK's
+   * `InferToolSetContext<FormSurfToolSet>`.
+   */
+  toolsContext: { searchKnowledge: SearchKnowledgeContext };
   abortSignal?: AbortSignal;
 };
 

@@ -207,7 +207,7 @@ An AI-powered form framework that:
 
 | Dependency | Purpose | Risk |
 |------------|---------|------|
-| Vercel AI SDK v6 | AI streaming | Low (stable) |
+| Vercel AI SDK v7 | AI streaming | Low (stable) |
 | AI SDK OpenAI Provider | AI provider | Low |
 | ChromaDB | Vector storage | Medium (self-hosted) |
 | LiveKit | Voice | Medium (integration complexity) |

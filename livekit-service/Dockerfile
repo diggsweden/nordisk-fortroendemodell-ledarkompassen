@@ -24,10 +24,8 @@
 # -----------------------------------------------------------------------------
 # Stage 1 — base
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS base
-
-ENV PNPM_HOME=/pnpm \
-    PATH=/pnpm:$PATH
+FROM ghcr.io/pnpm/pnpm:11 AS base
+RUN pnpm runtime set node 24 -g
 
 # System packages required at runtime by @livekit/rtc-node:
 # - libglib2.0-0 provides libgio-2.0.so.0 / libgobject-2.0.so.0 (rtc-node native)
@@ -36,7 +34,6 @@ RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y ca-certificates libglib2.0-0 \
  && rm -rf /var/lib/apt/lists/*
 
-RUN corepack enable && corepack prepare pnpm@10.29.2 --activate
 WORKDIR /app
 
 # -----------------------------------------------------------------------------
@@ -44,7 +41,7 @@ WORKDIR /app
 # -----------------------------------------------------------------------------
 FROM base AS deps
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 # -----------------------------------------------------------------------------

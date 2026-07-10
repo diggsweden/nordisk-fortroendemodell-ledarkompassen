@@ -50,6 +50,14 @@ const _typeOnlyTools = {
 
 export type FormSurfTools = InferUITools<typeof _typeOnlyTools>;
 
+/**
+ * Concrete tool set type. Kept specific (not widened to `ToolSet`) so the AI
+ * SDK can infer each tool's context via `InferToolSetContext` — only
+ * `searchKnowledge` declares a `contextSchema`, so the inferred toolsContext is
+ * `{ searchKnowledge: SearchKnowledgeContext }`; context-free tools are omitted.
+ */
+export type FormSurfToolSet = typeof _typeOnlyTools;
+
 // =============================================================================
 // Tool Registry Service Interface
 // =============================================================================
@@ -61,7 +69,7 @@ export interface ToolRegistryService {
   /**
    * All available tools in this registry.
    */
-  readonly tools: ToolSet;
+  readonly tools: FormSurfToolSet;
 }
 
 // =============================================================================

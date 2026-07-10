@@ -159,19 +159,12 @@ export const create = (ctx: ToolContext) =>
       "Search the knowledge base for relevant information to answer questions, clarify requirements, or provide additional context.",
     inputSchema,
     outputSchema,
-    execute: (input, { experimental_context: context, messages }) =>
+    // v7: per-tool context is validated by the SDK against this schema and
+    // delivered as options.context (replaces experimental_context).
+    contextSchema,
+    execute: (input, { context: parsedCtx, messages }) =>
       Runtime.runPromise(ctx.runtime)(
         Effect.gen(function* () {
-          // Parse and validate context
-          const parsedContext = contextSchema.safeParse(context);
-          if (!parsedContext.success) {
-            yield* Effect.logError("Invalid context", {
-              error: parsedContext.error,
-            });
-            return { documents: [] as const };
-          }
-          const parsedCtx = parsedContext.data;
-
           // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
           // Fall back to scanning messages if not provided (backward compatible)
           const startIndex =
@@ -237,7 +230,7 @@ export const create = (ctx: ToolContext) =>
               Effect.as({
                 action: "knowledgeResult" as const,
                 query: input.query,
-                documents: [] as const,
+                documents: [],
                 error:
                   "_tag" in error
                     ? error._tag
