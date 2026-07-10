@@ -12,6 +12,8 @@ import {
   type ToolResult,
 } from "./message-builder.ts";
 
+const LOG_PREFIX = "[FormsurfLLM]";
+
 // =============================================================================
 // Pure Helpers (exported for testing)
 // =============================================================================

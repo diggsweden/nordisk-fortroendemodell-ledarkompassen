@@ -87,8 +87,11 @@ export function resolveUploadPath(
   if (segments.some((s) => s === ".." || s === ".")) return null;
 
   // Resolve and check containment using path.relative()
-  const root = path.resolve(uploadsRoot);
-  const resolved = path.resolve(root, decoded);
+  // turbopackIgnore: the uploads root is a runtime path (env-derived, relative
+  // by default). Without this, Turbopack's NFT tracer sees a dynamic path.resolve
+  // anchored to cwd and traces the whole project into the route bundle.
+  const root = path.resolve(/* turbopackIgnore: true */ uploadsRoot);
+  const resolved = path.resolve(/* turbopackIgnore: true */ root, decoded);
   const rel = path.relative(root, resolved);
 
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return null;
