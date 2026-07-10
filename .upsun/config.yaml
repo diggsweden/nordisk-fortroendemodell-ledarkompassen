@@ -38,7 +38,8 @@ applications:
     # Using compile/generate makes it so we can generate the static pages during 'deploy'-time.
     # Do note that public env vars (NEXT_PUBLIC_*) are inlined during the compilation.
     # build: |
-    #   NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID NEXT_DIST_DIR=.next-compile pnpm build --experimental-build-mode=compile
+    #   NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID pnpm build --experimental-build-mode=compile
+    #   mv .next .next-compile
     # deploy: |
     #   [existing cp]
     #   NEXT_DEPLOYMENT_ID=$PLATFORM_TREE_ID pnpm build --experimental-build-mode=generate
@@ -49,11 +50,15 @@ applications:
         pnpm install --frozen-lockfile
         pnpm lint:check
         if [ -d "$PLATFORM_CACHE_DIR/next-cache" ]; then
-          mkdir -p .next-compile/cache
-          cp -a "$PLATFORM_CACHE_DIR/next-cache/." .next-compile/cache/
+          mkdir -p .next/cache
+          cp -a "$PLATFORM_CACHE_DIR/next-cache/." .next/cache/
         fi
 
-        NEXT_DIST_DIR=.next-compile pnpm build
+        # Build to default .next so Next's type-check doesn't rewrite tsconfig
+        # include; rename after. (.next mount only exists at deploy/runtime.)
+        pnpm build
+        mv .next .next-compile
+
         rm -rf "$PLATFORM_CACHE_DIR/next-cache"
         cp -a .next-compile/cache "$PLATFORM_CACHE_DIR/next-cache"
 

@@ -26,7 +26,6 @@ const allowedOrigins = process.env.SERVER_ACTIONS_ALLOWED_ORIGINS
   : undefined;
 
 const nextConfig: NextConfig = {
-  distDir: process.env.NEXT_DIST_DIR || undefined,
   basePath: process.env.NEXT_PUBLIC_BASE_PATH ?? undefined,
   serverExternalPackages: [
     "@valkey/valkey-glide",
