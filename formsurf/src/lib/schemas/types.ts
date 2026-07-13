@@ -142,6 +142,8 @@ type BaseResolvedFieldMeta = {
   description?: string;
   placeholder?: string;
   aiHint?: string;
+  /** Raw section key (translation key) — used for wizard page grouping */
+  sectionKey?: string;
   dependencies?: string[];
   condition?: FieldCondition;
   /** Grid column positioning for form layout */

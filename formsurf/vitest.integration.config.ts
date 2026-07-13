@@ -49,10 +49,9 @@ export default defineConfig({
         import.meta.dirname,
         "./tests/stubs/next-intl-server.ts",
       ),
-      "next-intl": path.resolve(
-        import.meta.dirname,
-        "./tests/stubs/next-intl.ts",
-      ),
+      // NOTE: no bare "next-intl" alias — the module is mocked in
+      // tests/vitest.integration.setup.ts via vi.mock, whose importOriginal
+      // must resolve to the real package to pass through createTranslator.
       "next/navigation": path.resolve(
         import.meta.dirname,
         "./tests/stubs/next-navigation.ts",

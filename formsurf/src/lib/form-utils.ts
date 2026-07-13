@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { getFormById } from "@/forms";
 import { createFormTranslator } from "@/i18n/translator";
+import { buildWizardPages, type WizardPage } from "@/lib/form-wizard";
 import { formRegistry, type ResolvedFieldConfig } from "./schemas/types";
 
 // Re-export for convenience
@@ -114,6 +115,7 @@ function buildFieldConfigs(
       condition: meta.condition,
       dependencies: meta.dependencies,
       gridColumn: meta.gridColumn,
+      sectionKey: meta.sectionKey,
       section: meta.sectionKey ? t(meta.sectionKey) : undefined,
       sectionDescription: meta.sectionDescriptionKey
         ? t(meta.sectionDescriptionKey)
@@ -200,6 +202,39 @@ export async function prepareFieldConfigs(
 
   const t = await createFormTranslator(locale, formId);
   return buildFieldConfigs(form.schema, t);
+}
+
+/**
+ * Build resolved wizard pages for a form, or null when the form does not
+ * define sections (single-page form).
+ *
+ * Server-side only companion to prepareFieldConfigs — resolves section
+ * titles/descriptions through the form's translator. The result is
+ * serializable and safe to pass to Client Components.
+ */
+export async function prepareWizardPages(
+  formId: string,
+  locale: string,
+): Promise<WizardPage[] | null> {
+  const form = getFormById(formId, locale);
+  if (!form) {
+    throw new Error(
+      `Form "${formId}" not found or does not support locale "${locale}"`,
+    );
+  }
+  if (!form.sections || form.sections.length === 0) {
+    return null;
+  }
+
+  const t = await createFormTranslator(locale, formId);
+  const fieldConfigs = buildFieldConfigs(form.schema, t);
+
+  return buildWizardPages({
+    fields: fieldConfigs.map((c) => ({ id: c.id, sectionKey: c.sectionKey })),
+    sections: form.sections,
+    pages: form.pages,
+    t,
+  });
 }
 
 /**
