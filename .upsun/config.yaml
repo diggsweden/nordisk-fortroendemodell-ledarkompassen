@@ -62,19 +62,35 @@ applications:
         rm -rf "$PLATFORM_CACHE_DIR/next-cache"
         cp -a .next-compile/cache "$PLATFORM_CACHE_DIR/next-cache"
 
+      # NOTE: the deploy hook runs AFTER the app container has started (i.e.
+      # after `next start` has already read .next into memory) but before the
+      # router opens traffic. Mutating the .next mount here rewrites files out
+      # from under the live server -> stale in-memory manifests -> runtime
+      # "getRequestMeta"/RSC boundary errors. So the .next sync lives in
+      # web.commands.pre_start (which blocks `next start`), NOT here. This hook
+      # is only for work that is independent of .next.
       deploy: |
         set -e
-        # .next/static gets a new dist dir per build-id, and since this is a runtime mount,
-        # the 'build' command doesn't clean it up for us.
-        rm -rf .next/static
-        cp -a .next-compile/. .next/
-
-        # Ingest knowledge files into ChromaDB
+        # Ingest knowledge files into ChromaDB (touches ChromaDB, not .next -
+        # safe to run concurrently with pre_start's copy).
         echo "Ingesting knowledge files into ChromaDB..."
         pnpm ingest || echo "Ingestion completed (may have warnings)"
 
     web:
       commands:
+        # pre_start runs synchronously in app.service ExecStart and BLOCKS the
+        # `start` command (see /etc/platform/start-app: `bash -c "$PRE_APP_COMMAND"`
+        # runs to completion before `exec bash -c "$APP_COMMAND"`). Syncing the
+        # build output into the .next mount here guarantees .next is consistent
+        # before `next start` reads it. Runs on every container start (deploys,
+        # reuse-redeploys, host restarts) - unlike the deploy hook, which skips
+        # restarts.
+        pre_start: |
+          set -e
+          # .next/static gets a new dist dir per build-id; the runtime mount
+          # isn't cleaned by the build, so clear it before copying.
+          rm -rf .next/static
+          cp -a .next-compile/. .next/
         start: pnpm start -p $PORT
       locations:
         "/_next/static":
