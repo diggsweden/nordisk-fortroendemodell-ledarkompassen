@@ -450,8 +450,7 @@ describe("prepareWizardPages", () => {
     await expect(prepareWizardPages("nope", "en")).rejects.toThrow(/not found/);
   });
 
-  // TODO(Task 5): unskip — acceptance test for the wizard-hcg form
-  it.skip("builds pages for wizard-hcg-self-assessment (context + 8 principles)", async () => {
+  it("builds pages for wizard-hcg-self-assessment (context + 8 principles)", async () => {
     const pages = await prepareWizardPages("wizard-hcg-self-assessment", "en");
     expect(pages).not.toBeNull();
     expect(pages).toHaveLength(9);
