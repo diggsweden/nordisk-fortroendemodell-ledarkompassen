@@ -87,10 +87,12 @@ applications:
         # restarts.
         pre_start: |
           set -e
+          echo "pre_start: syncing .next from .next-compile…"
           # .next/static gets a new dist dir per build-id; the runtime mount
           # isn't cleaned by the build, so clear it before copying.
           rm -rf .next/static
           cp -a .next-compile/. .next/
+          echo "pre_start: .next sync complete"
         start: pnpm start -p $PORT
       locations:
         "/_next/static":
