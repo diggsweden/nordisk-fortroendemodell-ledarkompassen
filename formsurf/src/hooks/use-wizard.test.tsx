@@ -1,6 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { FormProvider, type Resolver, useForm } from "react-hook-form";
+import { type ReactNode, useMemo } from "react";
+import {
+  FormProvider,
+  type Resolver,
+  type UseFormReturn,
+  useForm,
+} from "react-hook-form";
 import { describe, expect, it } from "vitest";
 
 import type { WizardPage } from "@/lib/form-wizard";
@@ -54,6 +59,18 @@ const passingResolver: Resolver<WrapperFormValues> = async (values) => ({
   errors: {} as Record<string, never>,
 });
 
+// Fails ONLY while `q1` (page 2) is empty — used to prove that forward
+// jumps validate the current page, not intermediate pages.
+const q1FailingResolver: Resolver<WrapperFormValues> = async (values) => {
+  if (!values.q1) {
+    return {
+      values: {},
+      errors: { q1: { type: "required", message: "Required" } },
+    };
+  }
+  return { values, errors: {} as Record<string, never> };
+};
+
 function Wrapper({ children }: { children: ReactNode }) {
   const form = useForm<WrapperFormValues>({
     defaultValues: { name: "", q1: "", q2: "" },
@@ -76,6 +93,51 @@ function ValidWrapper({ children }: { children: ReactNode }) {
       <WizardProvider pages={pages}>{children}</WizardProvider>
     </FormProvider>
   );
+}
+
+// Page 1 (`name`) is valid, page 2 (`q1`) is not.
+function Q1InvalidWrapper({ children }: { children: ReactNode }) {
+  const form = useForm<WrapperFormValues>({
+    defaultValues: { name: "filled", q1: "", q2: "" },
+    resolver: q1FailingResolver,
+  });
+  return (
+    <FormProvider {...form}>
+      <WizardProvider pages={pages}>{children}</WizardProvider>
+    </FormProvider>
+  );
+}
+
+type TriggerArgs = Parameters<UseFormReturn<WrapperFormValues>["trigger"]>;
+
+/**
+ * Wrapper factory that records every trigger() call the provider makes —
+ * pins the contract: which field ids are validated and with what focus
+ * behavior. The wrap happens before FormProvider so the provider sees the
+ * recording trigger.
+ */
+function createTriggerSpyWrapper() {
+  const triggerCalls: TriggerArgs[] = [];
+  function SpyWrapper({ children }: { children: ReactNode }) {
+    const form = useForm<WrapperFormValues>({
+      defaultValues: { name: "filled", q1: "", q2: "" },
+      resolver: passingResolver,
+    });
+    const spiedForm = useMemo(() => {
+      const originalTrigger = form.trigger;
+      const recordingTrigger: typeof originalTrigger = (...args) => {
+        triggerCalls.push(args);
+        return originalTrigger(...args);
+      };
+      return { ...form, trigger: recordingTrigger };
+    }, [form]);
+    return (
+      <FormProvider {...spiedForm}>
+        <WizardProvider pages={pages}>{children}</WizardProvider>
+      </FormProvider>
+    );
+  }
+  return { SpyWrapper, triggerCalls };
 }
 
 describe("useWizard", () => {
@@ -165,6 +227,48 @@ describe("useWizard", () => {
     });
     expect(nav).toMatchObject({ ok: false });
     expect(result.current.currentPage).toBe(1);
+  });
+
+  it("forward jump succeeds even when a skipped intermediate page is invalid", async () => {
+    // q1 (page 2) is invalid; page 1 is valid. Jumping 1 -> 3 must succeed
+    // because only the CURRENT page's fields are validated. An
+    // over-validating implementation (triggering skipped pages) fails here.
+    const { result } = renderHook(() => useWizard(), {
+      wrapper: Q1InvalidWrapper,
+    });
+
+    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    await act(async () => {
+      nav = await result.current.goToPage(3);
+    });
+    expect(nav).toEqual({ ok: true, page: 3 });
+    expect(result.current.currentPage).toBe(3);
+  });
+
+  it("next() triggers only the current page's fields with shouldFocus: true", async () => {
+    const { SpyWrapper, triggerCalls } = createTriggerSpyWrapper();
+    const { result } = renderHook(() => useWizard(), { wrapper: SpyWrapper });
+
+    await act(async () => {
+      await result.current.next();
+    });
+
+    expect(triggerCalls).toHaveLength(1);
+    expect(triggerCalls[0][0]).toEqual(["name"]);
+    expect(triggerCalls[0][1]).toEqual({ shouldFocus: true });
+  });
+
+  it("goToPage with focusOnError: false triggers with shouldFocus: false", async () => {
+    const { SpyWrapper, triggerCalls } = createTriggerSpyWrapper();
+    const { result } = renderHook(() => useWizard(), { wrapper: SpyWrapper });
+
+    await act(async () => {
+      await result.current.goToPage(2, { focusOnError: false });
+    });
+
+    expect(triggerCalls).toHaveLength(1);
+    expect(triggerCalls[0][0]).toEqual(["name"]);
+    expect(triggerCalls[0][1]).toEqual({ shouldFocus: false });
   });
 });
 

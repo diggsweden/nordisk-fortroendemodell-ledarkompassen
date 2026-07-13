@@ -33,8 +33,18 @@ export type WizardContextValue = {
   pages: WizardPage[];
   /** 1-based current page */
   currentPage: number;
-  /** Navigate to a page (forward moves validate the current page) */
-  goToPage: (page: number) => Promise<WizardNavigationResult>;
+  /**
+   * Navigate to a page (forward moves validate the current page).
+   *
+   * `focusOnError` (default true) controls whether a failed validation
+   * focuses the first invalid field. LLM tool wiring should pass
+   * `focusOnError: false` so failed tool navigation doesn't yank focus
+   * while the user types.
+   */
+  goToPage: (
+    page: number,
+    options?: { focusOnError?: boolean },
+  ) => Promise<WizardNavigationResult>;
   next: () => Promise<WizardNavigationResult>;
   previous: () => Promise<WizardNavigationResult>;
   /** Which page a field lives on */
@@ -68,8 +78,14 @@ function WizardProviderInner({
 
   const fieldPageMap = useMemo(() => buildFieldPageMap(pages), [pages]);
 
+  // NOTE: after a successful navigation, closures created before the call
+  // still hold the OLD currentPage — callers that need the landed page must
+  // use the returned `{ ok: true, page }` value, not re-read currentPage.
   const goToPage = useCallback(
-    async (target: number): Promise<WizardNavigationResult> => {
+    async (
+      target: number,
+      options?: { focusOnError?: boolean },
+    ): Promise<WizardNavigationResult> => {
       if (!Number.isInteger(target) || target < 1 || target > pages.length) {
         return {
           ok: false,
@@ -79,7 +95,9 @@ function WizardProviderInner({
 
       if (target > currentPage) {
         const currentFields = pages[currentPage - 1].fieldIds;
-        const valid = await trigger(currentFields, { shouldFocus: true });
+        const valid = await trigger(currentFields, {
+          shouldFocus: options?.focusOnError ?? true,
+        });
         if (!valid) {
           return {
             ok: false,
@@ -108,14 +126,12 @@ function WizardProviderInner({
     [fieldPageMap],
   );
 
-  const value: WizardContextValue = {
-    pages,
-    currentPage,
-    goToPage,
-    next,
-    previous,
-    pageForField,
-  };
+  // Memoized so context identity only changes on real page changes —
+  // downstream consumers (e.g. the tool API) memoize over [wizard].
+  const value = useMemo<WizardContextValue>(
+    () => ({ pages, currentPage, goToPage, next, previous, pageForField }),
+    [pages, currentPage, goToPage, next, previous, pageForField],
+  );
 
   return (
     <WizardContext.Provider value={value}>{children}</WizardContext.Provider>
