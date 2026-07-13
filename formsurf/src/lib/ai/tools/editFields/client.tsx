@@ -37,6 +37,16 @@ export const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
       }
 
       handler.suggestEdit(edit.suggestedValue, edit.reasoning);
+
+      const page = ctx.wizard?.getFieldPage(edit.fieldName);
+      if (ctx.wizard && page !== undefined) {
+        return {
+          fieldName: edit.fieldName,
+          status: "success" as const,
+          page,
+          currentPage: ctx.wizard.getCurrentPage(),
+        };
+      }
       return { fieldName: edit.fieldName, status: "success" as const };
     });
 
