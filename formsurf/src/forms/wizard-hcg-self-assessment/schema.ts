@@ -542,10 +542,17 @@ const baseSchema = z.object({
     }),
 });
 
-/** Exported for tests and tooling that need shape introspection. */
-export const wizardHcgBaseSchemaForTests = baseSchema;
-
-/** Sections exempt from all-or-nothing (individually required fields). */
+/**
+ * Sections exempt from all-or-nothing (individually required fields).
+ *
+ * Defensive: today every context field is required, so a partially answered
+ * context section already fails base parsing and the all-or-nothing rule
+ * never observes it. The exclusion only changes behavior if an excluded
+ * section's fields ever become optional — kept and documented so the
+ * intended semantics survive the eventual back-port to the original form.
+ * The invariant that each key here names a real section in the derived map
+ * is pinned by the schema tests.
+ */
 const ALL_OR_NOTHING_EXCLUDED = new Set(["sections.context"]);
 
 // Derive section membership from the registry — single source of truth,
