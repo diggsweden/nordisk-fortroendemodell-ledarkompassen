@@ -65,8 +65,7 @@ Prerequisites: **Node.js 24+**, **pnpm 10+**, **Docker** (for the local
 ChromaDB / Valkey / LiveKit stack).
 
 ```bash
-git clone <repo-url> formsurf
-cd formsurf
+git clone <repo-url> 
 
 # 1. Install workspace dependencies
 pnpm install:all
