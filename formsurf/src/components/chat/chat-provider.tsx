@@ -151,10 +151,11 @@ export function ChatProvider({
         const boundExecutor = executor({
           getHandler: fieldHandlers.getHandler,
           getAllFieldIds: fieldHandlers.getAllFieldIds,
+          wizard: null, // wired to the real wizard API in a later task
         });
 
         // Execute and get the output
-        const output = boundExecutor(toolCall.input as never);
+        const output = await boundExecutor(toolCall.input as never);
 
         void addToolOutput({
           tool: toolCall.toolName,

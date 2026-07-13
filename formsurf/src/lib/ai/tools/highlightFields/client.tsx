@@ -20,21 +20,22 @@ function fieldNotFoundError(fieldId: string, handlers: FieldHandlers): string {
 /**
  * Client executor for the highlightFields tool.
  *
- * Takes field handlers and returns a function that processes highlight requests.
- * Each highlight is applied independently, allowing partial success.
+ * Takes the client tool context and returns a function that processes
+ * highlight requests. Each highlight is applied independently, allowing
+ * partial success.
  */
 export const executor: ClientToolExecutor<
   HighlightFieldsInput,
   HighlightFieldsOutput
-> = (handlers) => (input) => {
+> = (ctx) => (input) => {
   const results: FieldResult[] = input.highlights.map((highlight) => {
-    const handler = handlers.getHandler(highlight.fieldName);
+    const handler = ctx.getHandler(highlight.fieldName);
 
     if (!handler) {
       return {
         fieldName: highlight.fieldName,
         status: "error" as const,
-        error: fieldNotFoundError(highlight.fieldName, handlers),
+        error: fieldNotFoundError(highlight.fieldName, ctx),
       };
     }
 

@@ -203,9 +203,10 @@ export function useLiveKitTools() {
           const boundExecutor = executor({
             getHandler,
             getAllFieldIds,
+            wizard: null, // wired to the real wizard API in a later task
           });
 
-          boundExecutor(payload);
+          await boundExecutor(payload);
           return "OK";
         } catch (error) {
           return error instanceof Error ? error.message : "Unknown error";

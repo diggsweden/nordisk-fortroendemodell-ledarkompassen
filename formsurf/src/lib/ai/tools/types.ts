@@ -22,6 +22,10 @@ export const fieldResultSchema = z.discriminatedUnion("status", [
   z.object({
     fieldName: z.string(),
     status: z.literal("success"),
+    /** Page the field is on (multi-page forms only) */
+    page: z.number().optional(),
+    /** Page the user was viewing when the edit was applied */
+    currentPage: z.number().optional(),
   }),
   z.object({
     fieldName: z.string(),
@@ -61,23 +65,48 @@ export type FieldHandlers = Pick<
 >;
 
 /**
+ * Wizard operations exposed to client tool executors on multi-page forms.
+ * Null on single-page forms.
+ */
+export type WizardToolApi = {
+  getCurrentPage: () => number;
+  getPageCount: () => number;
+  /** Navigate; forward moves are validation-gated */
+  goToPage: (
+    page: number,
+  ) => Promise<{ ok: true; page: number } | { ok: false; error: string }>;
+  /** Which page a field lives on (undefined for unknown fields) */
+  getFieldPage: (fieldId: string) => number | undefined;
+};
+
+/**
+ * Context passed to client tool executors: field handlers plus the wizard
+ * API when the form is multi-page.
+ */
+export type ClientToolContext = FieldHandlers & {
+  wizard: WizardToolApi | null;
+};
+
+/**
  * Client tool executor factory type.
  *
- * Takes field handlers and returns a function that executes the tool.
- * This allows executors to access field handlers without React hooks.
+ * Takes the client tool context (field handlers plus wizard API) and
+ * returns a function that executes the tool. This allows executors to
+ * access field handlers and wizard state without React hooks. Executors
+ * may be synchronous or asynchronous (e.g. navigation awaits validation).
  *
  * @example
  * ```typescript
  * const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
- *   (handlers) => (input) => {
- *     // Use handlers.getHandler() to access fields
+ *   (ctx) => (input) => {
+ *     // Use ctx.getHandler() to access fields, ctx.wizard for page state
  *     return { results: [...] };
  *   };
  * ```
  */
 export type ClientToolExecutor<TInput, TOutput> = (
-  handlers: FieldHandlers,
-) => (input: TInput) => TOutput;
+  ctx: ClientToolContext,
+) => (input: TInput) => TOutput | Promise<TOutput>;
 
 // =============================================================================
 // Tool Context (Server-side)

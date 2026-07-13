@@ -22,7 +22,7 @@ import type { NavigateFormInput, NavigateFormOutput } from "./shared";
 export const executor: ClientToolExecutor<
   NavigateFormInput,
   NavigateFormOutput
-> = (_handlers) => (input) => {
+> = (_ctx) => (input) => {
   // TODO: Implement form navigation in M-005
   // This will need access to form step state, not field handlers
   const { direction, step } = input;
