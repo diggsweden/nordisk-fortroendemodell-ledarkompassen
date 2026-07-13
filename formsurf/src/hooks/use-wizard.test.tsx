@@ -1,0 +1,191 @@
+import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { FormProvider, type Resolver, useForm } from "react-hook-form";
+import { describe, expect, it } from "vitest";
+
+import type { WizardPage } from "@/lib/form-wizard";
+import { useOptionalWizard, useWizard, WizardProvider } from "./use-wizard";
+
+const pages: WizardPage[] = [
+  {
+    page: 1,
+    title: "Context",
+    numberedIndex: null,
+    numberedTotal: 2,
+    sections: [
+      { key: "s.ctx", title: "Context", numbered: false, fieldIds: ["name"] },
+    ],
+    fieldIds: ["name"],
+  },
+  {
+    page: 2,
+    title: "P1",
+    numberedIndex: 1,
+    numberedTotal: 2,
+    sections: [{ key: "s.p1", title: "P1", numbered: true, fieldIds: ["q1"] }],
+    fieldIds: ["q1"],
+  },
+  {
+    page: 3,
+    title: "P2",
+    numberedIndex: 2,
+    numberedTotal: 2,
+    sections: [{ key: "s.p2", title: "P2", numbered: true, fieldIds: ["q2"] }],
+    fieldIds: ["q2"],
+  },
+];
+
+type WrapperFormValues = { name: string; q1: string; q2: string };
+
+// RHF wrapper whose resolver fails while `name` is empty — exercises the
+// forward-navigation validation gate without Zod.
+const failingResolver: Resolver<WrapperFormValues> = async (values) => {
+  if (!values.name) {
+    return {
+      values: {},
+      errors: { name: { type: "required", message: "Required" } },
+    };
+  }
+  return { values, errors: {} as Record<string, never> };
+};
+
+const passingResolver: Resolver<WrapperFormValues> = async (values) => ({
+  values,
+  errors: {} as Record<string, never>,
+});
+
+function Wrapper({ children }: { children: ReactNode }) {
+  const form = useForm<WrapperFormValues>({
+    defaultValues: { name: "", q1: "", q2: "" },
+    resolver: failingResolver,
+  });
+  return (
+    <FormProvider {...form}>
+      <WizardProvider pages={pages}>{children}</WizardProvider>
+    </FormProvider>
+  );
+}
+
+function ValidWrapper({ children }: { children: ReactNode }) {
+  const form = useForm<WrapperFormValues>({
+    defaultValues: { name: "filled", q1: "", q2: "" },
+    resolver: passingResolver,
+  });
+  return (
+    <FormProvider {...form}>
+      <WizardProvider pages={pages}>{children}</WizardProvider>
+    </FormProvider>
+  );
+}
+
+describe("useWizard", () => {
+  it("starts on page 1", () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+    expect(result.current.currentPage).toBe(1);
+    expect(result.current.pages).toHaveLength(3);
+  });
+
+  it("blocks next() while the current page is invalid", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+
+    let nav: Awaited<ReturnType<typeof result.current.next>> | undefined;
+    await act(async () => {
+      nav = await result.current.next();
+    });
+
+    expect(nav).toMatchObject({ ok: false });
+    expect(result.current.currentPage).toBe(1);
+  });
+
+  it("blocks forward goToPage while the current page is invalid, allows backward", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+
+    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    await act(async () => {
+      nav = await result.current.goToPage(3);
+    });
+    expect(nav).toMatchObject({ ok: false });
+    expect(result.current.currentPage).toBe(1);
+
+    await act(async () => {
+      nav = await result.current.goToPage(1);
+    });
+    expect(nav).toEqual({ ok: true, page: 1 });
+  });
+
+  it("rejects out-of-range and non-integer pages", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+
+    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    for (const target of [0, 99, 1.5]) {
+      await act(async () => {
+        nav = await result.current.goToPage(target);
+      });
+      expect(nav).toMatchObject({ ok: false });
+    }
+    expect(result.current.currentPage).toBe(1);
+  });
+
+  it("maps fields to pages", () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+    expect(result.current.pageForField("q2")?.page).toBe(3);
+    expect(result.current.pageForField("nope")).toBeUndefined();
+  });
+
+  it("next() and previous() move between pages when valid", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+
+    await act(async () => {
+      await result.current.next();
+    });
+    expect(result.current.currentPage).toBe(2);
+
+    await act(async () => {
+      await result.current.previous();
+    });
+    expect(result.current.currentPage).toBe(1);
+  });
+
+  it("forward jumps skip validating intermediate pages (only current is gated)", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+
+    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    await act(async () => {
+      nav = await result.current.goToPage(3);
+    });
+    expect(nav).toEqual({ ok: true, page: 3 });
+    expect(result.current.currentPage).toBe(3);
+  });
+
+  it("previous() on page 1 errors without moving", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+    let nav: Awaited<ReturnType<typeof result.current.previous>> | undefined;
+    await act(async () => {
+      nav = await result.current.previous();
+    });
+    expect(nav).toMatchObject({ ok: false });
+    expect(result.current.currentPage).toBe(1);
+  });
+});
+
+describe("useOptionalWizard", () => {
+  it("returns null outside a WizardProvider", () => {
+    const { result } = renderHook(() => useOptionalWizard());
+    expect(result.current).toBeNull();
+  });
+
+  it("returns null when WizardProvider received null pages", () => {
+    function NullWrapper({ children }: { children: ReactNode }) {
+      const form = useForm({ defaultValues: {} });
+      return (
+        <FormProvider {...form}>
+          <WizardProvider pages={null}>{children}</WizardProvider>
+        </FormProvider>
+      );
+    }
+    const { result } = renderHook(() => useOptionalWizard(), {
+      wrapper: NullWrapper,
+    });
+    expect(result.current).toBeNull();
+  });
+});
