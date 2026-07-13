@@ -19,6 +19,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useFormContext } from "react-hook-form";
@@ -49,6 +50,12 @@ export type WizardContextValue = {
   previous: () => Promise<WizardNavigationResult>;
   /** Which page a field lives on */
   pageForField: (fieldId: string) => WizardPage | undefined;
+  /**
+   * Synchronous read of the current page. Unlike `currentPage` (state, only
+   * updated on React commit), this is correct immediately after a goToPage
+   * resolves — needed when several tool calls navigate in one assistant turn.
+   */
+  getCurrentPage: () => number;
 };
 
 const WizardContext = createContext<WizardContextValue | null>(null);
@@ -75,12 +82,18 @@ function WizardProviderInner({
 }) {
   const { trigger } = useFormContext();
   const [currentPage, setCurrentPage] = useState(1);
+  // Synchronous mirror of currentPage. setCurrentPage only lands on the next
+  // React commit, so when several tool calls navigate within one assistant
+  // turn (no re-render between them) the state closure is stale — all
+  // navigation logic reads/writes this ref instead.
+  const currentPageRef = useRef(1);
 
   const fieldPageMap = useMemo(() => buildFieldPageMap(pages), [pages]);
 
   // NOTE: after a successful navigation, closures created before the call
   // still hold the OLD currentPage — callers that need the landed page must
-  // use the returned `{ ok: true, page }` value, not re-read currentPage.
+  // use the returned `{ ok: true, page }` value or getCurrentPage(), not
+  // re-read the currentPage state field.
   const goToPage = useCallback(
     async (
       target: number,
@@ -93,33 +106,37 @@ function WizardProviderInner({
         };
       }
 
-      if (target > currentPage) {
-        const currentFields = pages[currentPage - 1].fieldIds;
+      const current = currentPageRef.current;
+      if (target > current) {
+        const currentFields = pages[current - 1].fieldIds;
         const valid = await trigger(currentFields, {
           shouldFocus: options?.focusOnError ?? true,
         });
         if (!valid) {
           return {
             ok: false,
-            error: `Page ${currentPage} has validation errors; fix them before moving forward.`,
+            error: `Page ${current} has validation errors; fix them before moving forward.`,
           };
         }
       }
 
+      currentPageRef.current = target;
       setCurrentPage(target);
       return { ok: true, page: target };
     },
-    [currentPage, pages, trigger],
+    [pages, trigger],
   );
 
   const next = useCallback(
-    () => goToPage(currentPage + 1),
-    [goToPage, currentPage],
+    () => goToPage(currentPageRef.current + 1),
+    [goToPage],
   );
   const previous = useCallback(
-    () => goToPage(currentPage - 1),
-    [goToPage, currentPage],
+    () => goToPage(currentPageRef.current - 1),
+    [goToPage],
   );
+
+  const getCurrentPage = useCallback(() => currentPageRef.current, []);
 
   const pageForField = useCallback(
     (fieldId: string) => fieldPageMap.get(fieldId),
@@ -129,8 +146,24 @@ function WizardProviderInner({
   // Memoized so context identity only changes on real page changes —
   // downstream consumers (e.g. the tool API) memoize over [wizard].
   const value = useMemo<WizardContextValue>(
-    () => ({ pages, currentPage, goToPage, next, previous, pageForField }),
-    [pages, currentPage, goToPage, next, previous, pageForField],
+    () => ({
+      pages,
+      currentPage,
+      goToPage,
+      next,
+      previous,
+      pageForField,
+      getCurrentPage,
+    }),
+    [
+      pages,
+      currentPage,
+      goToPage,
+      next,
+      previous,
+      pageForField,
+      getCurrentPage,
+    ],
   );
 
   return (

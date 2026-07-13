@@ -103,13 +103,14 @@ export function ChatProvider({
   const wizard = useOptionalWizard();
 
   // Wizard API handed to client tool executors (null on single-page forms).
-  // Executors must use the landed page returned by goToPage — closures here
-  // hold the pre-navigation currentPage until the provider re-renders.
+  // Executors must use the landed page returned by goToPage or the
+  // synchronous getCurrentPage — the reactive currentPage state only
+  // updates when the provider re-renders.
   const wizardToolApi = useMemo<WizardToolApi | null>(
     () =>
       wizard
         ? {
-            getCurrentPage: () => wizard.currentPage,
+            getCurrentPage: wizard.getCurrentPage,
             getPageCount: () => wizard.pages.length,
             // Tool-initiated navigation must not steal focus on failure
             goToPage: (page) => wizard.goToPage(page, { focusOnError: false }),

@@ -258,6 +258,38 @@ describe("useWizard", () => {
     expect(triggerCalls[0][1]).toEqual({ shouldFocus: true });
   });
 
+  it("same-tick tool batches see intermediate navigation (synchronous page ref)", async () => {
+    // Two navigations in one assistant turn run before React commits
+    // setCurrentPage. A state-closure implementation makes the second call
+    // compute from the pre-navigation page (goToPage(2) then next() would
+    // land on 2, not 3).
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+
+    let first: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    let second: Awaited<ReturnType<typeof result.current.next>> | undefined;
+    await act(async () => {
+      // Same tick: no rerender between the two awaited calls
+      first = await result.current.goToPage(2);
+      second = await result.current.next();
+    });
+
+    expect(first).toEqual({ ok: true, page: 2 });
+    expect(second).toEqual({ ok: true, page: 3 });
+    expect(result.current.getCurrentPage()).toBe(3);
+    expect(result.current.currentPage).toBe(3);
+  });
+
+  it("getCurrentPage() matches currentPage after a normal navigation", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+
+    await act(async () => {
+      await result.current.next();
+    });
+
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.getCurrentPage()).toBe(2);
+  });
+
   it("goToPage with focusOnError: false triggers with shouldFocus: false", async () => {
     const { SpyWrapper, triggerCalls } = createTriggerSpyWrapper();
     const { result } = renderHook(() => useWizard(), { wrapper: SpyWrapper });
