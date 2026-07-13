@@ -26,8 +26,21 @@ export const executor: ClientToolExecutor<
 
   let target: number;
   if (input.direction === "next") {
+    const pageCount = ctx.wizard.getPageCount();
+    if (current === pageCount) {
+      return {
+        status: "error" as const,
+        error: `Already on the last page (${pageCount} of ${pageCount}).`,
+      };
+    }
     target = current + 1;
   } else if (input.direction === "previous") {
+    if (current === 1) {
+      return {
+        status: "error" as const,
+        error: "Already on the first page.",
+      };
+    }
     target = current - 1;
   } else {
     if (input.step === undefined) {

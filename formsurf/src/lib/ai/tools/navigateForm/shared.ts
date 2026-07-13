@@ -29,6 +29,8 @@ export const inputSchema = z.object({
     .describe("Navigation direction"),
   step: z
     .number()
+    .int()
+    .min(1)
     .optional()
     .describe("Step number to navigate to (required when direction is 'goto')"),
 });
