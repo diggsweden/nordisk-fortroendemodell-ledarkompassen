@@ -55,6 +55,24 @@ export type AIConfiguration = {
 };
 
 /**
+ * A form section — a titled group of fields.
+ *
+ * `key` must match the `sectionKey` registered on the section's fields
+ * (it is itself a translation key, e.g. "sections.prompt-1").
+ */
+export type FormSectionDef = {
+  /** Section key — matches field meta `sectionKey`; also the title translation key */
+  key: string;
+  /** Info tooltip translation key (rendered next to the section title) */
+  descriptionKey?: string;
+  /**
+   * Whether this section participates in "Principle X of Y" numbering.
+   * @default true
+   */
+  numbered?: boolean;
+};
+
+/**
  * Props contract for form-owned PDF report templates.
  *
  * @template TReport - The type of the analysis report
@@ -192,6 +210,18 @@ export type Form<
    * Common questions users might ask about this form.
    */
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * Ordered section definitions. When present, the form renders as a
+   * multi-page wizard. Every field in the schema must then declare a
+   * `sectionKey` matching one of these keys.
+   */
+  sections?: FormSectionDef[];
+  /**
+   * Groups section keys into wizard pages. Each inner array is one page.
+   * Every section key must appear exactly once.
+   * @default one page per section
+   */
+  pages?: string[][];
 };
 
 /**
@@ -216,6 +246,18 @@ export type FormDefinition<
   analysisConfiguration?: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * Ordered section definitions. When present, the form renders as a
+   * multi-page wizard. Every field in the schema must then declare a
+   * `sectionKey` matching one of these keys.
+   */
+  sections?: FormSectionDef[];
+  /**
+   * Groups section keys into wizard pages. Each inner array is one page.
+   * Every section key must appear exactly once.
+   * @default one page per section
+   */
+  pages?: string[][];
 };
 
 /**
