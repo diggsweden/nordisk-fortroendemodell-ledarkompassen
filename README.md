@@ -66,6 +66,7 @@ ChromaDB / Valkey / LiveKit stack).
 
 ```bash
 git clone <repo-url> 
+cd digg-ai-forms
 
 # 1. Install workspace dependencies
 pnpm install:all
