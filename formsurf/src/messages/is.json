@@ -180,6 +180,16 @@
       "label": "Um þennan flokk"
     }
   },
+  "wizard": {
+    "navLabel": "Síður eyðublaðs",
+    "pageOf": "Síða {index} af {total}",
+    "previous": "Til baka",
+    "next": "Áfram",
+    "pageStatus": "{title}, síða {index} af {total}",
+    "hasErrors": "inniheldur villur",
+    "hasSuggestions": "inniheldur óafgreiddar gervigreindartillögur",
+    "pageChanged": "Núna á síðu {index} af {total}: {title}"
+  },
   "localeSwitcher": {
     "label": "Skipta um tungumál",
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Óþekkt}}"

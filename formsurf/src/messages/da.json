@@ -180,6 +180,16 @@
       "label": "Om denne kategori"
     }
   },
+  "wizard": {
+    "navLabel": "Formularsider",
+    "pageOf": "Side {index} af {total}",
+    "previous": "Forrige",
+    "next": "Næste",
+    "pageStatus": "{title}, side {index} af {total}",
+    "hasErrors": "har valideringsfejl",
+    "hasSuggestions": "har afventende AI-forslag",
+    "pageChanged": "Nu på side {index} af {total}: {title}"
+  },
   "localeSwitcher": {
     "label": "Skift sprog",
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukendt}}"

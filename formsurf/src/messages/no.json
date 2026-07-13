@@ -180,6 +180,16 @@
       "label": "Om dette prinsippet"
     }
   },
+  "wizard": {
+    "navLabel": "Skjemasider",
+    "pageOf": "Side {index} av {total}",
+    "previous": "Forrige",
+    "next": "Neste",
+    "pageStatus": "{title}, side {index} av {total}",
+    "hasErrors": "har valideringsfeil",
+    "hasSuggestions": "har ventende AI-forslag",
+    "pageChanged": "Nå på side {index} av {total}: {title}"
+  },
   "localeSwitcher": {
     "label": "Bytt språk",
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukjent}}"

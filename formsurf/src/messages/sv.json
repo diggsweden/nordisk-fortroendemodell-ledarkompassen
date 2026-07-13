@@ -180,6 +180,16 @@
       "label": "Om denna kategori"
     }
   },
+  "wizard": {
+    "navLabel": "Formulärsidor",
+    "pageOf": "Sida {index} av {total}",
+    "previous": "Föregående",
+    "next": "Nästa",
+    "pageStatus": "{title}, sida {index} av {total}",
+    "hasErrors": "har valideringsfel",
+    "hasSuggestions": "har väntande AI-förslag",
+    "pageChanged": "Nu på sida {index} av {total}: {title}"
+  },
   "localeSwitcher": {
     "label": "Byt språk",
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Okänt}}"

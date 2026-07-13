@@ -180,6 +180,16 @@
       "label": "Tietoa tästä kategoriasta"
     }
   },
+  "wizard": {
+    "navLabel": "Lomakkeen sivut",
+    "pageOf": "Sivu {index}/{total}",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "pageStatus": "{title}, sivu {index}/{total}",
+    "hasErrors": "sisältää validointivirheitä",
+    "hasSuggestions": "sisältää odottavia tekoälyehdotuksia",
+    "pageChanged": "Nyt sivulla {index}/{total}: {title}"
+  },
   "localeSwitcher": {
     "label": "Vaihda kieltä",
     "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Tuntematon}}"
