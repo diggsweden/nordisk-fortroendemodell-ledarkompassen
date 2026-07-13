@@ -8,13 +8,17 @@ import { Effect } from "effect";
 
 import { getFormById } from "@/forms";
 import type { Form } from "@/forms/types";
+import { createFormTranslator } from "@/i18n/translator";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
 import {
   prepareFieldConfigs,
-  prepareWizardPages,
   type ResolvedFieldConfig,
 } from "@/lib/form-utils";
-import { buildFieldPageMap, type WizardPage } from "@/lib/form-wizard";
+import {
+  buildFieldPageMap,
+  buildWizardPages,
+  type WizardPage,
+} from "@/lib/form-wizard";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError, ValidationError } from "../errors";
 import {
@@ -131,21 +135,33 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
       pages: WizardPage[],
       currentStep: number | undefined,
     ): string {
+      // Treat non-integer or out-of-range steps as unknown — the client may
+      // not have sent a step yet, or sent a stale/invalid one.
+      const validStep =
+        currentStep !== undefined &&
+        Number.isInteger(currentStep) &&
+        currentStep >= 1 &&
+        currentStep <= pages.length
+          ? currentStep
+          : undefined;
+
       const lines = pages.map((p) => {
         const label =
           p.numberedIndex !== null
-            ? `${p.title} (principle ${p.numberedIndex} of ${p.numberedTotal})`
+            ? `${p.title} (step ${p.numberedIndex} of ${p.numberedTotal})`
             : p.title;
-        const marker = p.page === currentStep ? " <- user is here" : "";
+        const marker = p.page === validStep ? " <- user is here" : "";
         return `- Page ${p.page}: ${label}${marker}`;
       });
 
       return [
         `This is a multi-step form with ${pages.length} pages:`,
         ...lines,
-        currentStep !== undefined ? `Current Page: ${currentStep}` : "",
+        validStep !== undefined
+          ? `Current Page: ${validStep}`
+          : "Current Page: unknown (assume page 1)",
         "",
-        "## Multi-Page Rules",
+        "### Multi-Page Rules",
         "- You may suggest edits (editFields) for fields on ANY page.",
         "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
         "- Prefer fields on the current page unless the user asks otherwise.",
@@ -298,10 +314,20 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             prepareFieldConfigs(form.id, resolvedLocale),
           );
 
+          // Derive wizard pages from the already-resolved field configs —
+          // avoids the duplicate schema walk prepareWizardPages would do.
           const wizardPages = form.sections?.length
-            ? yield* Effect.promise(() =>
-                prepareWizardPages(form.id, resolvedLocale),
-              )
+            ? buildWizardPages({
+                fields: fieldConfigs.map((c) => ({
+                  id: c.id,
+                  sectionKey: c.sectionKey,
+                })),
+                sections: form.sections,
+                pages: form.pages,
+                t: yield* Effect.promise(() =>
+                  createFormTranslator(resolvedLocale, form.id),
+                ),
+              })
             : null;
           const fieldPageMap = wizardPages
             ? buildFieldPageMap(wizardPages)
@@ -311,9 +337,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           const schemaContext = buildSchemaContext(fieldConfigs, fieldPageMap);
           const fieldContext = buildFieldContext(fieldState);
 
-          // Build form info content
+          // Build form info content. Wizard forms carry the step exclusively
+          // as "Current Page" in the Form Pages block — avoid a dual label.
           const formInfoParts = [`Form ID: ${form.id}`];
-          if (currentStep !== undefined) {
+          if (!wizardPages && currentStep !== undefined) {
             formInfoParts.push(`Current Step: ${String(currentStep)}`);
           }
           if (locale) {
