@@ -11,8 +11,10 @@ import type { Form } from "@/forms/types";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
 import {
   prepareFieldConfigs,
+  prepareWizardPages,
   type ResolvedFieldConfig,
 } from "@/lib/form-utils";
+import { buildFieldPageMap, type WizardPage } from "@/lib/form-wizard";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError, ValidationError } from "../errors";
 import {
@@ -37,7 +39,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
      * Build schema context from resolved field configs.
      * Uses translated labels and option labels for AI context.
      */
-    function buildSchemaContext(fieldConfigs: ResolvedFieldConfig[]): string {
+    function buildSchemaContext(
+      fieldConfigs: ResolvedFieldConfig[],
+      fieldPageMap?: Map<string, WizardPage>,
+    ): string {
       if (fieldConfigs.length === 0) {
         return "No fields defined.";
       }
@@ -49,6 +54,11 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         const parts = [`- ${config.label}`];
         parts.push(`  ID: ${config.id}`);
         parts.push(`  Type: ${config.inputType}`);
+
+        const page = fieldPageMap?.get(config.id);
+        if (page) {
+          parts.push(`  Page: ${page.page} (${page.title})`);
+        }
 
         if (config.required) {
           parts.push(`  Required: yes`);
@@ -110,6 +120,39 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
 
           return parts.join("\n");
         })
+        .join("\n");
+    }
+
+    /**
+     * Build the multi-page context block: page list, current page, and
+     * cross-page behavior rules for the assistant.
+     */
+    function buildPagesContext(
+      pages: WizardPage[],
+      currentStep: number | undefined,
+    ): string {
+      const lines = pages.map((p) => {
+        const label =
+          p.numberedIndex !== null
+            ? `${p.title} (principle ${p.numberedIndex} of ${p.numberedTotal})`
+            : p.title;
+        const marker = p.page === currentStep ? " <- user is here" : "";
+        return `- Page ${p.page}: ${label}${marker}`;
+      });
+
+      return [
+        `This is a multi-step form with ${pages.length} pages:`,
+        ...lines,
+        currentStep !== undefined ? `Current Page: ${currentStep}` : "",
+        "",
+        "## Multi-Page Rules",
+        "- You may suggest edits (editFields) for fields on ANY page.",
+        "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
+        "- Prefer fields on the current page unless the user asks otherwise.",
+        "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
+        "- Moving forward requires the current page to be valid; navigateForm returns an error if validation fails.",
+      ]
+        .filter(Boolean)
         .join("\n");
     }
 
@@ -255,8 +298,17 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             prepareFieldConfigs(form.id, resolvedLocale),
           );
 
+          const wizardPages = form.sections?.length
+            ? yield* Effect.promise(() =>
+                prepareWizardPages(form.id, resolvedLocale),
+              )
+            : null;
+          const fieldPageMap = wizardPages
+            ? buildFieldPageMap(wizardPages)
+            : undefined;
+
           // Build context sections
-          const schemaContext = buildSchemaContext(fieldConfigs);
+          const schemaContext = buildSchemaContext(fieldConfigs, fieldPageMap);
           const fieldContext = buildFieldContext(fieldState);
 
           // Build form info content
@@ -278,6 +330,16 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               role: "system",
               content: `## Form Information\n${formInfoParts.join("\n")}`,
             },
+
+            // Form Pages (multi-page forms only)
+            ...(wizardPages
+              ? [
+                  {
+                    role: "system" as const,
+                    content: `## Form Pages\n${buildPagesContext(wizardPages, currentStep)}`,
+                  },
+                ]
+              : []),
 
             // Available Fields
             {
