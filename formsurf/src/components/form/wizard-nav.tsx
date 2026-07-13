@@ -6,10 +6,15 @@
  *
  * Badges:
  * - error: any RHF error on a field of that page (appears after a
- *   validation attempt — Next click or final submit)
- * - suggestion: any pending AI suggestion on a field of that page
+ *   validation attempt — Next click or final submit). Shown as a corner
+ *   glyph (non-color cue, WCAG 1.4.1) plus an error fill (non-current
+ *   pages) or ring (current page, which keeps its filled treatment).
+ * - suggestion: any pending AI suggestion on a field of that page,
+ *   shown as a corner dot. When a page has both, the error glyph wins
+ *   the corner (more urgent); suggestion info stays in the sr-only text.
  */
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormState } from "react-hook-form";
 
@@ -48,15 +53,26 @@ export function WizardPageIndicator() {
                     ? "border-brown-800 bg-brown-800 text-white"
                     : "border-brown-400 bg-white text-brown-800 hover:border-brown-800",
                   hasErrors &&
-                    "border-digg-error bg-digg-pink-10 text-digg-error",
+                    (isCurrent
+                      ? "ring-2 ring-digg-error ring-offset-1"
+                      : "border-digg-error bg-digg-pink-10 text-digg-error"),
                 )}
               >
                 {page.page}
-                {hasSuggestions && (
+                {hasErrors ? (
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1 -right-1 size-3 rounded-full bg-digg-brown-50"
-                  />
+                    className="absolute -top-1 -right-1 flex items-center justify-center rounded-full bg-white"
+                  >
+                    <CircleAlert className="size-3.5 text-digg-error" />
+                  </span>
+                ) : (
+                  hasSuggestions && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1 -right-1 size-3 rounded-full bg-digg-green-100 ring-2 ring-white"
+                    />
+                  )
                 )}
                 <span className="sr-only">
                   {t("pageStatus", {
