@@ -3,6 +3,8 @@
  * with pre-resolved translations.
  */
 
+import "server-only";
+
 import { z } from "zod";
 
 import { getFormById } from "@/forms";
@@ -88,7 +90,7 @@ function extractStringConstraints(field: z.ZodType): {
 
 /**
  * Build field configurations from a schema with a translator.
- * Internal helper - use prepareFieldConfigs for the cached public API.
+ * Internal helper - use prepareFieldConfigs for the public API.
  */
 function buildFieldConfigs(
   schema: z.ZodObject<z.ZodRawShape>,

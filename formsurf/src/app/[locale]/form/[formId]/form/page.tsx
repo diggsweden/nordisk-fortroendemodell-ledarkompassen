@@ -76,7 +76,7 @@ export default async function FormPage({ params }: Props) {
     notFound();
   }
 
-  // Resolve all translations server-side (cached by formId + locale)
+  // Resolve all translations server-side
   const t = await createFormTranslator(locale, form.id);
   const fieldConfigs = await prepareFieldConfigs(form.id, locale);
   const formTitle = t(form.nameKey);
