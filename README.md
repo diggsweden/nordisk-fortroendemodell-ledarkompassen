@@ -61,7 +61,7 @@ deployment outside Upsun, and English-first defaults.
 
 ## Quickstart
 
-Prerequisites: **Node.js 24+**, **pnpm 10+**, **Docker** (for the local
+Prerequisites: **Node.js 24+**, **pnpm 11+**, **Docker** (for the local
 ChromaDB / Valkey / LiveKit stack).
 
 ```bash
