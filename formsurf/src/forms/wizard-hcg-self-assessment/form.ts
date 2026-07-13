@@ -3,6 +3,11 @@
  *
  * Multi-page wizard structure reusing the original form's analysis pipeline
  * and translations. Each section becomes a separate page in the wizard.
+ *
+ * KNOWN LIMITATION: no ChromaDB collection "wizard-hcg-self-assessment-docs"
+ * exists, so chat searchKnowledge returns no results and submitting the form
+ * fails with ANALYSIS_ERROR (surfaced cleanly to the user). Ingest documents
+ * into that collection if full analysis is needed on this validation copy.
  */
 
 import { analyze } from "../hcg-self-assessment/analyze";
