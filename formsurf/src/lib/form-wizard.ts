@@ -44,7 +44,10 @@ type BuildWizardPagesOptions = {
   fields: FieldRef[];
   /** Ordered section definitions from the form */
   sections: FormSectionDef[];
-  /** Optional page grouping (arrays of section keys); default one page per section */
+  /**
+   * Optional page grouping (arrays of section keys); default one page per
+   * section. Page order follows this array, not the `sections` array.
+   */
   pages?: string[][];
   /** Translator resolving section title/description keys */
   t: (key: string) => string;
@@ -54,13 +57,20 @@ type BuildWizardPagesOptions = {
  * Derive wizard pages from section definitions and field membership.
  *
  * Invariants (throw on violation — these are form-definition bugs):
+ * - `sections` is non-empty
  * - every field declares a `sectionKey` that exists in `sections`
- * - `pages`, when given, contains every section key exactly once
+ * - `pages`, when given, contains every section key exactly once and has
+ *   no empty pages
  */
 export function buildWizardPages(
   options: BuildWizardPagesOptions,
 ): WizardPage[] {
   const { fields, sections, t } = options;
+  if (sections.length === 0) {
+    throw new Error(
+      "buildWizardPages requires at least one section definition",
+    );
+  }
   const sectionKeys = new Set(sections.map((s) => s.key));
 
   // Validate field membership and group field ids by section (schema order).
@@ -85,7 +95,12 @@ export function buildWizardPages(
   const grouping = options.pages ?? sections.map((s) => [s.key]);
 
   const seen = new Map<string, number>();
-  for (const group of grouping) {
+  for (const [groupIdx, group] of grouping.entries()) {
+    if (group.length === 0) {
+      throw new Error(
+        `pages[${groupIdx}] is empty — every page needs at least one section`,
+      );
+    }
     for (const key of group) {
       if (!sectionKeys.has(key)) {
         throw new Error(`pages references unknown section "${key}"`);

@@ -115,6 +115,42 @@ describe("buildWizardPages", () => {
       }),
     ).toThrow(/exactly once/);
   });
+
+  it("throws when pages contains an empty group", () => {
+    expect(() =>
+      buildWizardPages({
+        fields,
+        sections,
+        pages: [
+          ["sections.context"],
+          [],
+          ["sections.prompt-1", "sections.prompt-2"],
+        ],
+        t,
+      }),
+    ).toThrow(/pages\[1\] is empty/);
+  });
+
+  it("throws when sections is empty", () => {
+    expect(() => buildWizardPages({ fields: [], sections: [], t })).toThrow(
+      /at least one section/,
+    );
+  });
+
+  it("marks every page unnumbered when all sections are unnumbered", () => {
+    const unnumbered: FormSectionDef[] = [
+      { key: "sections.context", numbered: false },
+      { key: "sections.prompt-1", numbered: false },
+      { key: "sections.prompt-2", numbered: false },
+    ];
+    const pages = buildWizardPages({ fields, sections: unnumbered, t });
+
+    expect(pages).toHaveLength(3);
+    for (const page of pages) {
+      expect(page.numberedIndex).toBeNull();
+      expect(page.numberedTotal).toBe(0);
+    }
+  });
 });
 
 describe("buildFieldPageMap", () => {

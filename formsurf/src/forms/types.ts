@@ -218,7 +218,8 @@ export type Form<
   sections?: FormSectionDef[];
   /**
    * Groups section keys into wizard pages. Each inner array is one page.
-   * Every section key must appear exactly once.
+   * Every section key must appear exactly once. Page order follows this
+   * array, not the `sections` array.
    * @default one page per section
    */
   pages?: string[][];
@@ -254,7 +255,8 @@ export type FormDefinition<
   sections?: FormSectionDef[];
   /**
    * Groups section keys into wizard pages. Each inner array is one page.
-   * Every section key must appear exactly once.
+   * Every section key must appear exactly once. Page order follows this
+   * array, not the `sections` array.
    * @default one page per section
    */
   pages?: string[][];
