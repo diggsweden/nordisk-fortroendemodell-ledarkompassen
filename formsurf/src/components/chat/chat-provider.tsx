@@ -19,13 +19,16 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useFormContext } from "react-hook-form";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import { useOptionalWizard } from "@/hooks/use-wizard";
 import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
+import type { WizardToolApi } from "@/lib/ai/tools/types";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { classifyChatError } from "@/lib/chat/classify-error";
 
@@ -97,6 +100,30 @@ export function ChatProvider({
   const fieldHandlers = useFieldHandlers();
   const { getValues } = useFormContext();
 
+  const wizard = useOptionalWizard();
+
+  // Wizard API handed to client tool executors (null on single-page forms).
+  // Executors must use the landed page returned by goToPage — closures here
+  // hold the pre-navigation currentPage until the provider re-renders.
+  const wizardToolApi = useMemo<WizardToolApi | null>(
+    () =>
+      wizard
+        ? {
+            getCurrentPage: () => wizard.currentPage,
+            getPageCount: () => wizard.pages.length,
+            // Tool-initiated navigation must not steal focus on failure
+            goToPage: (page) => wizard.goToPage(page, { focusOnError: false }),
+            getFieldPage: (fieldId) => wizard.pageForField(fieldId)?.page,
+          }
+        : null,
+    [wizard],
+  );
+
+  // Ref workaround: useChat's onToolCall can capture the first render's
+  // closure in this AI SDK version, so read the current API through a ref.
+  const wizardToolApiRef = useRef(wizardToolApi);
+  wizardToolApiRef.current = wizardToolApi;
+
   // Generate stable conversation ID for this chat session
   const conversationId = useMemo(() => crypto.randomUUID(), []);
 
@@ -151,7 +178,7 @@ export function ChatProvider({
         const boundExecutor = executor({
           getHandler: fieldHandlers.getHandler,
           getAllFieldIds: fieldHandlers.getAllFieldIds,
-          wizard: null, // wired to the real wizard API in a later task
+          wizard: wizardToolApiRef.current,
         });
 
         // Execute and get the output
@@ -195,11 +222,14 @@ export function ChatProvider({
       body.formId = formId;
       body.locale = locale;
       body.fieldState = getFieldState();
+      if (wizard) {
+        body.currentStep = wizard.currentPage;
+      }
       requestOptions.body = body;
 
       return sendMessage(message, requestOptions);
     },
-    [sendMessage, getFieldState, formId, locale, status],
+    [sendMessage, getFieldState, formId, locale, status, wizard],
   );
 
   // Wrap regenerate to inject dynamic body fields
@@ -213,11 +243,14 @@ export function ChatProvider({
       body.formId = formId;
       body.locale = locale;
       body.fieldState = getFieldState();
+      if (wizard) {
+        body.currentStep = wizard.currentPage;
+      }
       requestOptions.body = body;
 
       return regenerate(requestOptions);
     },
-    [regenerate, getFieldState, formId, locale],
+    [regenerate, getFieldState, formId, locale, wizard],
   );
 
   // Wrap resumeStream to inject dynamic body fields
@@ -231,11 +264,14 @@ export function ChatProvider({
       body.formId = formId;
       body.locale = locale;
       body.fieldState = getFieldState();
+      if (wizard) {
+        body.currentStep = wizard.currentPage;
+      }
       requestOptions.body = body;
 
       return resumeStream(requestOptions);
     },
-    [resumeStream, getFieldState, formId, locale],
+    [resumeStream, getFieldState, formId, locale, wizard],
   );
 
   const value: ChatContextValue = {

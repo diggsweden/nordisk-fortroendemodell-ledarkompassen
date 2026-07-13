@@ -24,15 +24,17 @@
 import { useSessionContext } from "@livekit/components-react";
 import { ConnectionState, type RpcInvocationData } from "livekit-client";
 import { useLocale } from "next-intl";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 import { useFormId } from "@/components/form/form-context-providers";
 import {
   clientTools,
   getClientToolExecutor,
 } from "@/lib/ai/tools/clientRegistry";
+import type { WizardToolApi } from "@/lib/ai/tools/types";
 import type { FieldState, FieldValue } from "./types";
 import { useFieldHandlers } from "./use-field-handlers";
+import { useOptionalWizard } from "./use-wizard";
 
 const LOG_PREFIX = "[LiveKitRPC]";
 
@@ -91,6 +93,30 @@ export function useLiveKitTools() {
   const room = session.room;
   const { getHandler, getAllFieldIds, getAllMetadata } = useFieldHandlers();
   const formContext = useFormContext();
+  const wizard = useOptionalWizard();
+
+  // Wizard API handed to client tool executors (null on single-page forms).
+  // Executors must use the landed page returned by goToPage — closures here
+  // hold the pre-navigation currentPage until the provider re-renders.
+  const wizardToolApi = useMemo<WizardToolApi | null>(
+    () =>
+      wizard
+        ? {
+            getCurrentPage: () => wizard.currentPage,
+            getPageCount: () => wizard.pages.length,
+            // Tool-initiated navigation must not steal focus on failure
+            goToPage: (page) => wizard.goToPage(page, { focusOnError: false }),
+            getFieldPage: (fieldId) => wizard.pageForField(fieldId)?.page,
+          }
+        : null,
+    [wizard],
+  );
+
+  // RPC handlers are registered once per connection (the effect below must
+  // NOT depend on the wizard, or every page change would re-register all
+  // RPC methods), so handlers read the current API through a ref.
+  const wizardToolApiRef = useRef(wizardToolApi);
+  wizardToolApiRef.current = wizardToolApi;
 
   // Build form context response for agent (legacy format)
   const getFormContextHandler = useCallback(
@@ -203,7 +229,7 @@ export function useLiveKitTools() {
           const boundExecutor = executor({
             getHandler,
             getAllFieldIds,
-            wizard: null, // wired to the real wizard API in a later task
+            wizard: wizardToolApiRef.current,
           });
 
           await boundExecutor(payload);

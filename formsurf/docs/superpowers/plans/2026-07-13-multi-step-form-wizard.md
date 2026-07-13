@@ -1884,6 +1884,7 @@ git commit -m "feat(suggestions): expose pendingFieldIds for page badges"
 
 **Files:**
 - Modify: `src/components/chat/chat-provider.tsx`
+- Modify: `src/hooks/use-livekit-tools.tsx` (SCOPE ADDED by T7 review: the voice RPC path also binds `wizard: null`; wire the same wizard API there or voice navigateForm/editFields page attribution silently never works on multi-page forms)
 
 - [ ] **Step 1: Wire the wizard into chat**
 
