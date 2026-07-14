@@ -6,17 +6,21 @@
  * Provides FormProvider, ChatProvider, FieldHandlersProvider, and form action state.
  */
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   createContext,
   type ReactNode,
   type RefObject,
   useContext,
+  useMemo,
 } from "react";
 import {
   type FieldValues,
   FormProvider,
   type UseFormReturn,
 } from "react-hook-form";
+import { clientSchemas } from "@/forms/client-schemas";
+import type { FormId } from "@/forms/form-ids";
 import { FieldHandlersProvider } from "@/hooks/use-field-handlers";
 import {
   type ActionState,
@@ -82,10 +86,20 @@ export function FormContextProviders({
   formId,
   children,
 }: FormContextProvidersProps) {
+  // Client-side validation is opt-in per form via the clientSchemas
+  // registry; forms without an entry keep server-action-only validation
+  // (RHF trigger()/handleSubmit() then pass vacuously). Memoized so
+  // useForm's resolver identity doesn't churn across renders.
+  const resolver = useMemo(() => {
+    const schema = clientSchemas[formId as FormId];
+    return schema ? zodResolver(schema) : undefined;
+  }, [formId]);
+
   const { runAction, state, isPending, form, formRef } =
     useHookFormActionState<ActionState>({
       action: submitAction,
       initialState,
+      resolver,
     });
 
   return (

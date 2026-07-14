@@ -7,7 +7,7 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { useForm } from "react-hook-form";
+import { type FieldValues, type Resolver, useForm } from "react-hook-form";
 
 /**
  * Standard action state shape for form submissions.
@@ -22,6 +22,12 @@ export interface ActionState {
 interface Props<TState extends ActionState> {
   action: (state: Awaited<TState>, data: FormData) => TState | Promise<TState>;
   initialState: Awaited<TState>;
+  /**
+   * Optional client-side validation resolver (e.g. zodResolver). Without it,
+   * RHF's trigger()/handleSubmit() validation passes vacuously and only the
+   * server action validates.
+   */
+  resolver?: Resolver<FieldValues>;
 }
 
 /**
@@ -50,10 +56,11 @@ interface Props<TState extends ActionState> {
 export function useHookFormActionState<TState extends ActionState>({
   action,
   initialState,
+  resolver,
 }: Props<TState>) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, actionFn, isPending] = useActionState(action, initialState);
-  const form = useForm({ mode: "onBlur" });
+  const form = useForm({ mode: "onBlur", resolver });
 
   // Sync server errors to RHF for field-level display, then scroll to first error
   useEffect(() => {
