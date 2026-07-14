@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  getAnalyticsFormName,
   getFormIdForHost,
   getSubdomainForFormId,
   SUBDOMAIN_TO_FORM_ID,
@@ -34,6 +35,21 @@ describe("getSubdomainForFormId", () => {
 
   it("returns undefined for an unmapped form id", () => {
     expect(getSubdomainForFormId("not-a-real-form")).toBeUndefined();
+  });
+});
+
+describe("getAnalyticsFormName", () => {
+  it("uses the product subdomain label for virtualized forms", () => {
+    expect(getAnalyticsFormName("ai-risk-assessment")).toBe(
+      "fortroendemodellen",
+    );
+    expect(getAnalyticsFormName("hcg-self-assessment")).toBe("ledarkompassen");
+  });
+
+  it("falls back to the form id for unmapped forms", () => {
+    expect(getAnalyticsFormName("wizard-hcg-self-assessment")).toBe(
+      "wizard-hcg-self-assessment",
+    );
   });
 });
 

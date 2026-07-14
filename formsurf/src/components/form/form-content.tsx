@@ -20,12 +20,13 @@ import React, {
 } from "react";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { useWizard } from "@/hooks/use-wizard";
+import { getAnalyticsFormName } from "@/lib/form-hosts";
 import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { FieldRenderer } from "./field-renderer";
-import { useFormActionState } from "./form-context-providers";
+import { useFormActionState, useFormId } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
 import { WizardControls, WizardPageIndicator } from "./wizard-nav";
 
@@ -211,6 +212,10 @@ export function FormContent({
   const tCommon = useTranslations("common");
   const tForms = useTranslations("forms");
 
+  // Matomo Form Analytics tracks by <form name>; each product must report
+  // under its own label, not a shared hardcoded one.
+  const formName = getAnalyticsFormName(useFormId());
+
   // Resolve analysisError code to a translated user-friendly message.
   // Falls back to UNKNOWN_ERROR for any unrecognised code.
   const errorMessage = state.analysisError
@@ -284,7 +289,7 @@ export function FormContent({
   // WHOLE form early — intercept it in doSubmit or the page markup.
   if (pages && pages.length > 0) {
     return (
-      <form ref={formRef} onSubmit={doSubmit} name="fortroendemodellen">
+      <form ref={formRef} onSubmit={doSubmit} name={formName}>
         <SubmissionProgressModal pendingOpen={isPending} />
         <WizardPageIndicator />
         {state.errors &&
@@ -326,7 +331,7 @@ export function FormContent({
     <form
       ref={formRef}
       onSubmit={doSubmit}
-      name="fortroendemodellen"
+      name={formName}
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       <SubmissionProgressModal pendingOpen={isPending} />

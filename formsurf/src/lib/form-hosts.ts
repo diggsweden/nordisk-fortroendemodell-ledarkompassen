@@ -47,3 +47,13 @@ export function getSubdomainForFormId(formId: string): string | undefined {
     ([, id]) => id === formId,
   )?.[0];
 }
+
+/**
+ * The name Matomo Form Analytics tracks a form under (the `<form name>`
+ * attribute). Virtualized forms keep their public product label — matching
+ * the data collected since tracking began — and unmapped forms fall back to
+ * their form id so they never report under another product's name.
+ */
+export function getAnalyticsFormName(formId: string): string {
+  return getSubdomainForFormId(formId) ?? formId;
+}

@@ -30,7 +30,7 @@ test.describe("Form submit and analysis", () => {
   test("fills form, submits, waits for results page with PDF download", async ({
     page,
   }) => {
-    await page.goto("/en/form/self-assessment/form");
+    await page.goto("/en/form/ai-risk-assessment/form");
 
     // -----------------------------------------------------------------------
     // Fill required text fields
@@ -148,10 +148,8 @@ test.describe("Form submit and analysis", () => {
     // -----------------------------------------------------------------------
     // Submit the form
     // -----------------------------------------------------------------------
-    // The submit button is type="submit" inside form[name="fortroendemodellen"]
-    await page
-      .locator('form[name="fortroendemodellen"] button[type="submit"]')
-      .click();
+    // The submit button is type="submit" inside form
+    await page.locator('form button[type="submit"]').click();
 
     // -----------------------------------------------------------------------
     // Wait for redirect to results page
