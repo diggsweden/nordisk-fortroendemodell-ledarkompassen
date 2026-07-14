@@ -94,12 +94,8 @@ services:
         condition: service_healthy
       livekit-test:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 20s
+    # Healthcheck inherited from the Dockerfile (Node http probe — node:24-slim
+    # has no wget/curl). Do not override with wget here.
 
   # ---------------------------------------------------------------------------
   # Voice Agent — LiveKit agent that proxies to formsurf /api/chat

@@ -13,6 +13,11 @@ const chromium = {
 
 const baseUrl = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
+// When PLAYWRIGHT_BASE_URL is set the tests run against an already-running
+// server (e.g. the docker-compose.test.yml stack on :3100), so Playwright must
+// not spawn its own `pnpm dev`.
+const externalServer = !!process.env.PLAYWRIGHT_BASE_URL;
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -34,8 +39,10 @@ export default defineConfig({
       use: chromium,
     },
   ],
-  webServer: {
-    command: "pnpm dev",
-    url: baseUrl,
-  },
+  webServer: externalServer
+    ? undefined
+    : {
+        command: "pnpm dev",
+        url: baseUrl,
+      },
 });
