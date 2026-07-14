@@ -26,11 +26,11 @@
     "lint": "pnpm -C formsurf lint && pnpm -C livekit-service lint",
     "install:all": "pnpm -C formsurf install && pnpm -C livekit-service install",
     "typecheck": "pnpm -C formsurf typecheck && pnpm -C livekit-service typecheck",
-    "test:smoke": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build && node --test tests/smoke.test.ts; EXIT=$?; docker compose -f docker-compose.test.yml down -v; exit $EXIT",
-    "test:smoke:up": "docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build",
+    "test:services:up": "docker compose --profile test up -d --wait",
+    "test:services:down": "docker compose --profile test down",
+    "test:smoke": "pnpm test:services:up && node --test tests/smoke.test.ts; EXIT=$?; pnpm test:services:down; exit $EXIT",
     "test:smoke:run": "node --test tests/smoke.test.ts",
-    "test:smoke:down": "docker compose -f docker-compose.test.yml down -v",
-    "test:e2e": "pnpm test:smoke:up && pnpm -C formsurf test:e2e && pnpm test:smoke:down"
+    "test:e2e": "pnpm test:services:up && PLAYWRIGHT_BASE_URL=http://localhost:3100 pnpm -C formsurf test:e2e; EXIT=$?; pnpm test:services:down; exit $EXIT"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

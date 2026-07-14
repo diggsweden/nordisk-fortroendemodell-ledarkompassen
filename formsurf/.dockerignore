@@ -40,6 +40,21 @@ uploads
 .devtools
 docs
 tests
+scripts
+
+# Colocated unit tests & test helpers — not imported by the build, so keep
+# them out of the context to avoid busting the `COPY . .` layer on test edits.
+src/**/*.test.ts
+src/**/*.test.tsx
+src/**/*.spec.ts
+src/**/*.spec.tsx
+src/test-utils
+
+# Lint / editor / meta config — not a build input, so keep it out of the
+# context to avoid busting the `COPY . .` layer on unrelated changes.
+components.json
+README.md
+LICENSE
 
 # Test config (not needed at runtime)
 vitest.config.ts

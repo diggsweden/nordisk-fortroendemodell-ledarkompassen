@@ -51,6 +51,9 @@ async function createRateLimiter(): Promise<RateLimiterAbstract | null> {
 
     const valkeyClient = await GlideClient.createClient({
       addresses: [valkeyAddress],
+      // Keep rate-limit keys in the same logical DB as the rest of the app's
+      // Valkey state, so a test stack (VALKEY_DB=1) stays isolated from dev.
+      databaseId: parseInt(process.env.VALKEY_DB ?? "0", 10),
       credentials,
     });
 

@@ -45,8 +45,11 @@ test.describe("Chat interaction on AI risk assessment form", () => {
     // Verify the assistant message contains non-empty text
     const messageContent = assistantMessage.locator('[data-slot="message"]');
     await expect(messageContent).toBeVisible({ timeout: 30_000 });
-    const text = await messageContent.textContent();
-    expect(text?.trim().length).toBeGreaterThan(10);
+    // Response streams in token-by-token; a single textContent() snapshot can
+    // catch it mid-stream ("The"). Poll until it settles at >10 chars.
+    await expect(messageContent).toHaveText(/\S[\s\S]{10,}/, {
+      timeout: 30_000,
+    });
   });
 
   test("FAB reopens chat drawer after closing", async ({ page }) => {

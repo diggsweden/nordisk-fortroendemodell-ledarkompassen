@@ -309,6 +309,19 @@ export function getFormLocales(form: Form): string[] {
 const COLLECTION_SUFFIX = "-docs";
 
 /**
+ * Optional prefix for RAG collection names, from CHROMA_COLLECTION_PREFIX.
+ *
+ * Lets a test stack share a running ChromaDB with dev while namespacing its
+ * collections (e.g. "test-") so test-side ingestion can't clobber the dev
+ * collections. Empty by default — dev/prod use the bare `{formId}-docs` name.
+ * Read lazily so it always reflects the current server env (and resolves to
+ * "" in the browser bundle, where non-public env vars are undefined).
+ */
+function getCollectionPrefix(): string {
+  return process.env.CHROMA_COLLECTION_PREFIX ?? "";
+}
+
+/**
  * Derive the ChromaDB collection name from a form ID.
  *
  * This is the single source of truth for collection naming.
@@ -318,7 +331,7 @@ const COLLECTION_SUFFIX = "-docs";
  * @returns The collection name for ChromaDB queries
  */
 export function getKnowledgeCollection(formId: string): string {
-  return `${formId}${COLLECTION_SUFFIX}`;
+  return `${getCollectionPrefix()}${formId}${COLLECTION_SUFFIX}`;
 }
 
 /**

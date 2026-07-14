@@ -27,8 +27,11 @@ test.describe("Wizard client validation localization", () => {
       page.getByText("Detta fält är obligatoriskt").first(),
     ).toBeVisible();
 
-    // Still on page 1 — forward navigation was gated.
-    await expect(page.getByText("Sida 1 av", { exact: false })).toBeVisible();
+    // Still on page 1 — forward navigation was gated. Target the visible
+    // paragraph; "Sida 1 av" also appears in sr-only step/live-region text.
+    await expect(
+      page.locator("p").filter({ hasText: "Sida 1 av" }),
+    ).toBeVisible();
   });
 
   test("shows English required messages on the English locale", async ({
@@ -36,7 +39,8 @@ test.describe("Wizard client validation localization", () => {
   }) => {
     await page.goto("/en/form/wizard-hcg-self-assessment/form");
 
-    await page.getByRole("button", { name: "Next" }).click();
+    // exact:true so this doesn't match the "Open Next.js Dev Tools" button.
+    await page.getByRole("button", { name: "Next", exact: true }).click();
 
     await expect(
       page.getByText("This field is required").first(),
