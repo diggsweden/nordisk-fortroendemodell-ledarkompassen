@@ -10,6 +10,8 @@
  * Configuration via environment variables:
  * - VALKEY_HOST: Server host (required)
  * - VALKEY_PORT: Server port (default: 6379)
+ * - VALKEY_DB: Logical database index (default: 0). Lets a test stack share a
+ *   running Valkey with dev while keeping its keys in a separate DB.
  * - VALKEY_USERNAME: Optional authentication username
  * - VALKEY_PASSWORD: Optional authentication password
  */
@@ -36,6 +38,9 @@ const makeValkeyClient = Effect.gen(function* () {
   const port = yield* Config.integer("VALKEY_PORT").pipe(
     Config.withDefault(6379),
   );
+  const databaseId = yield* Config.integer("VALKEY_DB").pipe(
+    Config.withDefault(0),
+  );
   const username = yield* Config.string("VALKEY_USERNAME").pipe(Config.option);
   const password = yield* Config.string("VALKEY_PASSWORD").pipe(Config.option);
 
@@ -48,6 +53,7 @@ const makeValkeyClient = Effect.gen(function* () {
     try: () =>
       GlideClient.createClient({
         addresses: [{ host, port }],
+        databaseId,
         credentials,
         requestTimeout: 10_000, // 10 seconds - we're storing big boy payloads.
       }),

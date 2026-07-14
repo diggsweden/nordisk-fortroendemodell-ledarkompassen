@@ -9,6 +9,23 @@
 #   docker compose down           # Stop all services
 #   docker compose logs -f chroma # Follow ChromaDB logs
 #
+# Integration test stack (formsurf + voice agent + backing services), gated
+# behind the `test` profile so it never starts during normal dev use:
+#   docker compose --profile test up -d --wait   # `up` fails if .env.test is
+#                                                 # missing (see env_file below)
+#   docker compose --profile test down           # (no -v — keeps dev volumes)
+#
+# API keys come from a required .env.test (see .env.test.example) via each test
+# service's `env_file:` — so `up` fails fast if it's absent, while `down` still
+# works without it.
+#
+# The test app containers REUSE the dev chroma/valkey/livekit containers rather
+# than running duplicates. Data is isolated logically, not physically:
+#   - Valkey  → formsurf-test runs on DB 1 (VALKEY_DB), dev keeps DB 0.
+#   - Chroma  → formsurf-test namespaces collections (CHROMA_COLLECTION_PREFIX).
+# So a `--profile test` run shares infra with dev without clobbering its data,
+# and everything lives in ONE compose project (no cross-file network conflict).
+#
 # OpenTelemetry:
 #   To export traces to Jaeger, set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 #   View traces at http://localhost:16686
@@ -35,6 +52,12 @@ services:
       # reachable beyond the developer's machine. Production / staging keys belong
       # in the deployment platform's secret store (e.g. Upsun env vars).
       - "LIVEKIT_KEYS=devkey: secret"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7880"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   # =============================================================================
   # Valkey - Redis-compatible key-value store for analysis storage
@@ -74,10 +97,11 @@ services:
       - IS_PERSISTENT=TRUE
       - ANONYMIZED_TELEMETRY=FALSE
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v2/heartbeat"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      # The chromadb image has no curl/wget; probe the port via bash's /dev/tcp.
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8000'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
       start_period: 10s
 
   # =============================================================================
@@ -88,10 +112,12 @@ services:
     ports:
       - "9998:9998"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9998/tika"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      # The tika image has no curl/wget; probe the port via bash's /dev/tcp.
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9998'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   # =============================================================================
   # Uploads - Static file server for chat attachments (mimics Upsun static routes)
@@ -102,6 +128,75 @@ services:
       - "3001:80"
     volumes:
       - ./formsurf/uploads:/usr/share/nginx/html/uploads:ro
+
+  # =============================================================================
+  # Integration test stack (profile: test)
+  # =============================================================================
+  # Built from source and wired to the dev backing services above. Only starts
+  # with `--profile test`; requires .env.test for the API keys.
+
+  # Formsurf — Next.js application (built from source, mirrors production)
+  formsurf-test:
+    profiles: ["test"]
+    build:
+      context: ./formsurf
+      dockerfile: Dockerfile
+    ports:
+      - "3100:3000"
+    # Secrets (MISTRAL_API_KEY, …) come from here. required:true → `up` fails
+    # fast if .env.test is missing; `down` still works without it.
+    env_file:
+      - path: .env.test
+        required: true
+    environment:
+      - AI_PROVIDER=mistral
+      - MISTRAL_MODEL_NAME=mistral-small-latest
+      - MISTRAL_EMBEDDING_MODEL=mistral-embed
+      # Reuse the dev backing services (service names on the shared network).
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      # Namespace test collections so test ingestion can't clobber dev data.
+      - CHROMA_COLLECTION_PREFIX=test-
+      - VALKEY_HOST=valkey
+      - VALKEY_PORT=6379
+      # Separate logical DB from dev (which uses the default DB 0).
+      - VALKEY_DB=1
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - UPLOADS_URL_PREFIX=/uploads
+      - UPLOADS_DISK_PATH=./uploads
+    depends_on:
+      chroma:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      livekit:
+        condition: service_healthy
+    # Healthcheck inherited from the Dockerfile (Node http probe — node:24-slim
+    # has no wget/curl). Do not override with wget here.
+
+  # Voice Agent — LiveKit agent that proxies to formsurf /api/chat
+  agent-test:
+    profiles: ["test"]
+    build:
+      context: ./livekit-service
+      dockerfile: Dockerfile
+    # Voice keys (OPENAI_API_KEY, ELEVEN_API_KEY) come from here.
+    env_file:
+      - path: .env.test
+        required: true
+    environment:
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=secret
+      - FORMSURF_API_URL=http://formsurf-test:3000
+      - NODE_ENV=development
+    depends_on:
+      livekit:
+        condition: service_healthy
+      formsurf-test:
+        condition: service_healthy
 
 volumes:
   chroma_data:

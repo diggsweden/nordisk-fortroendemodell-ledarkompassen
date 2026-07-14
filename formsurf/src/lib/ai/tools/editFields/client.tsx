@@ -20,23 +20,33 @@ function fieldNotFoundError(fieldId: string, handlers: FieldHandlers): string {
 /**
  * Client executor for the editFields tool.
  *
- * Takes field handlers and returns a function that processes edit requests.
- * Each edit is applied independently, allowing partial success.
+ * Takes the client tool context and returns a function that processes edit
+ * requests. Each edit is applied independently, allowing partial success.
  */
 export const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
-  (handlers) => (input) => {
+  (ctx) => (input) => {
     const results: FieldResult[] = input.edits.map((edit) => {
-      const handler = handlers.getHandler(edit.fieldName);
+      const handler = ctx.getHandler(edit.fieldName);
 
       if (!handler) {
         return {
           fieldName: edit.fieldName,
           status: "error" as const,
-          error: fieldNotFoundError(edit.fieldName, handlers),
+          error: fieldNotFoundError(edit.fieldName, ctx),
         };
       }
 
       handler.suggestEdit(edit.suggestedValue, edit.reasoning);
+
+      const page = ctx.wizard?.getFieldPage(edit.fieldName);
+      if (ctx.wizard && page !== undefined) {
+        return {
+          fieldName: edit.fieldName,
+          status: "success" as const,
+          page,
+          currentPage: ctx.wizard.getCurrentPage(),
+        };
+      }
       return { fieldName: edit.fieldName, status: "success" as const };
     });
 

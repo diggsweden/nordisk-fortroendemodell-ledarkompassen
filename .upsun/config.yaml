@@ -228,3 +228,10 @@ routes:
     cache:
       enabled: true
       cookies: ["auth-token"]
+
+  "https://wizard.{default}/":
+    type: upstream
+    upstream: "frontend:http"
+    cache:
+      enabled: true
+      cookies: ["auth-token"]

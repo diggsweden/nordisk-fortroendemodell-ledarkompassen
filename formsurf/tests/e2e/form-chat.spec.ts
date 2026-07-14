@@ -16,7 +16,7 @@ import { expect, test } from "@playwright/test";
 test.describe("Chat interaction on AI risk assessment form", () => {
   test("can send a message and receive an AI response", async ({ page }) => {
     // Navigate to the English form page
-    await page.goto("/en/form/self-assessment/form");
+    await page.goto("/en/form/ai-risk-assessment/form");
 
     // The chat drawer opens by default (isOpen starts true)
     const drawer = page.locator("#chat-drawer");
@@ -45,12 +45,15 @@ test.describe("Chat interaction on AI risk assessment form", () => {
     // Verify the assistant message contains non-empty text
     const messageContent = assistantMessage.locator('[data-slot="message"]');
     await expect(messageContent).toBeVisible({ timeout: 30_000 });
-    const text = await messageContent.textContent();
-    expect(text?.trim().length).toBeGreaterThan(10);
+    // Response streams in token-by-token; a single textContent() snapshot can
+    // catch it mid-stream ("The"). Poll until it settles at >10 chars.
+    await expect(messageContent).toHaveText(/\S[\s\S]{10,}/, {
+      timeout: 30_000,
+    });
   });
 
   test("FAB reopens chat drawer after closing", async ({ page }) => {
-    await page.goto("/en/form/self-assessment/form");
+    await page.goto("/en/form/ai-risk-assessment/form");
 
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toHaveAttribute("data-open", "true");

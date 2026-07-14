@@ -9,7 +9,11 @@
  * the proxy can share it without pulling in the full form registry.
  */
 
-export const FORM_IDS = ["ai-risk-assessment", "hcg-self-assessment"] as const;
+export const FORM_IDS = [
+  "ai-risk-assessment",
+  "hcg-self-assessment",
+  "wizard-hcg-self-assessment",
+] as const;
 
 /** A registered form id — misspelling one anywhere is a build error. */
 export type FormId = (typeof FORM_IDS)[number];

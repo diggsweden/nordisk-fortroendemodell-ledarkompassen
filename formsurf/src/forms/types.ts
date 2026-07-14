@@ -55,6 +55,24 @@ export type AIConfiguration = {
 };
 
 /**
+ * A form section — a titled group of fields.
+ *
+ * `key` must match the `sectionKey` registered on the section's fields
+ * (it is itself a translation key, e.g. "sections.prompt-1").
+ */
+export type FormSectionDef = {
+  /** Section key — matches field meta `sectionKey`; also the title translation key */
+  key: string;
+  /** Info tooltip translation key (rendered next to the section title) */
+  descriptionKey?: string;
+  /**
+   * Whether this section participates in "Principle X of Y" numbering.
+   * @default true
+   */
+  numbered?: boolean;
+};
+
+/**
  * Props contract for form-owned PDF report templates.
  *
  * @template TReport - The type of the analysis report
@@ -192,6 +210,19 @@ export type Form<
    * Common questions users might ask about this form.
    */
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * Ordered section definitions. When present, the form renders as a
+   * multi-page wizard. Every field in the schema must then declare a
+   * `sectionKey` matching one of these keys.
+   */
+  sections?: FormSectionDef[];
+  /**
+   * Groups section keys into wizard pages. Each inner array is one page.
+   * Every section key must appear exactly once. Page order follows this
+   * array, not the `sections` array.
+   * @default one page per section
+   */
+  pages?: string[][];
 };
 
 /**
@@ -216,6 +247,19 @@ export type FormDefinition<
   analysisConfiguration?: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  /**
+   * Ordered section definitions. When present, the form renders as a
+   * multi-page wizard. Every field in the schema must then declare a
+   * `sectionKey` matching one of these keys.
+   */
+  sections?: FormSectionDef[];
+  /**
+   * Groups section keys into wizard pages. Each inner array is one page.
+   * Every section key must appear exactly once. Page order follows this
+   * array, not the `sections` array.
+   * @default one page per section
+   */
+  pages?: string[][];
 };
 
 /**
@@ -265,6 +309,19 @@ export function getFormLocales(form: Form): string[] {
 const COLLECTION_SUFFIX = "-docs";
 
 /**
+ * Optional prefix for RAG collection names, from CHROMA_COLLECTION_PREFIX.
+ *
+ * Lets a test stack share a running ChromaDB with dev while namespacing its
+ * collections (e.g. "test-") so test-side ingestion can't clobber the dev
+ * collections. Empty by default — dev/prod use the bare `{formId}-docs` name.
+ * Read lazily so it always reflects the current server env (and resolves to
+ * "" in the browser bundle, where non-public env vars are undefined).
+ */
+function getCollectionPrefix(): string {
+  return process.env.CHROMA_COLLECTION_PREFIX ?? "";
+}
+
+/**
  * Derive the ChromaDB collection name from a form ID.
  *
  * This is the single source of truth for collection naming.
@@ -274,7 +331,7 @@ const COLLECTION_SUFFIX = "-docs";
  * @returns The collection name for ChromaDB queries
  */
 export function getKnowledgeCollection(formId: string): string {
-  return `${formId}${COLLECTION_SUFFIX}`;
+  return `${getCollectionPrefix()}${formId}${COLLECTION_SUFFIX}`;
 }
 
 /**

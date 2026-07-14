@@ -142,6 +142,8 @@ type BaseResolvedFieldMeta = {
   description?: string;
   placeholder?: string;
   aiHint?: string;
+  /** Raw section key (translation key) — used for wizard page grouping */
+  sectionKey?: string;
   dependencies?: string[];
   condition?: FieldCondition;
   /** Grid column positioning for form layout */
@@ -332,6 +334,30 @@ export function getSchemaFieldMeta(
     if (meta) {
       result.set(name, meta);
     }
+  }
+
+  return result;
+}
+
+/**
+ * Group field names by their registered `sectionKey`.
+ *
+ * Single source of truth for section membership — used by wizard page
+ * derivation and by form-level cross-field validation (e.g. hcg's
+ * all-or-nothing rule), replacing hand-maintained section→field maps.
+ * Fields without a `sectionKey` are omitted.
+ */
+export function getSectionFieldMap(
+  schema: z.ZodObject<z.ZodRawShape>,
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+
+  for (const [name, meta] of getSchemaFieldMeta(schema)) {
+    if (!meta.sectionKey) continue;
+    if (!result[meta.sectionKey]) {
+      result[meta.sectionKey] = [];
+    }
+    result[meta.sectionKey].push(name);
   }
 
   return result;

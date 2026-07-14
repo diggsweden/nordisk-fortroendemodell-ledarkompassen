@@ -40,7 +40,7 @@ const ChatRequestSchema = z.object({
   formId: z.string().min(1, "formId is required"),
   fieldState: z.record(z.string(), FieldStateSchema),
   locale: z.enum(routing.locales),
-  currentStep: z.number().optional(),
+  currentStep: z.number().int().min(1).optional(),
 });
 
 // Validated request type with properly typed message

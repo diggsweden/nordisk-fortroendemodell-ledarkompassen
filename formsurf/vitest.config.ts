@@ -46,7 +46,9 @@ export default defineConfig({
         __dirname,
         "./tests/stubs/next-intl-server.ts",
       ),
-      "next-intl": path.resolve(__dirname, "./tests/stubs/next-intl.ts"),
+      // NOTE: no bare "next-intl" alias — the module is mocked in
+      // vitest.setup.ts via vi.mock, whose importOriginal must resolve to
+      // the real package to pass through createTranslator.
       "next/navigation": path.resolve(
         __dirname,
         "./tests/stubs/next-navigation.ts",

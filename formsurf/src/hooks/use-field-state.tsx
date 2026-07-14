@@ -27,7 +27,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useFormState } from "react-hook-form";
 
 import type { EditSuggestion, FieldMetadata, FieldValue } from "./types";
 import { useFieldHandlers } from "./use-field-handlers";
@@ -56,12 +56,17 @@ export type UseFieldStateReturn = {
  * Components spread register() on their inputs.
  */
 export function useFieldState(fieldId: string): UseFieldStateReturn {
-  const { formState, setValue, getValues, register } = useFormContext();
+  const { setValue, getValues, register } = useFormContext();
   const { registerHandler, unregisterHandler } = useFieldHandlers();
   const suggestionReview = useOptionalSuggestionReview();
 
-  // Access error directly via path to scope subscription
-  const fieldError = formState.errors[fieldId];
+  // Scoped RHF subscription: re-renders THIS field when its error changes.
+  // Reading useFormContext().formState.errors is not reactive here — with
+  // the React Compiler the provider element is memoized on the stable form
+  // object, so trigger()-only changes (wizard forward gate) never reach
+  // fields through context.
+  const { errors } = useFormState({ name: fieldId });
+  const fieldError = errors[fieldId];
   const error = fieldError?.message
     ? // TODO: fix this
       { message: fieldError.message as string }

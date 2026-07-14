@@ -52,8 +52,7 @@ deployment outside Upsun, and English-first defaults.
 ├── tests/                # Cross-service smoke tests
 ├── .github/              # Issue/PR templates, CODEOWNERS, workflows
 ├── .upsun/               # Upsun deployment configuration
-├── docker-compose.yml    # Local backing services (Chroma, Valkey, …)
-├── docker-compose.test.yml
+├── docker-compose.yml    # Local backing services + `test` profile stack
 ├── CLAUDE.md             # Internal agent-assistant primer
 ├── LICENSE               # MIT
 └── NOTICE                # Third-party attributions

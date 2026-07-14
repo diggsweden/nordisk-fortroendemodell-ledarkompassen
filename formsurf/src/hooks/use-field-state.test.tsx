@@ -1,6 +1,12 @@
-import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { FormProvider, useForm, useFormContext } from "react-hook-form";
+import { act, render, renderHook, screen } from "@testing-library/react";
+import { memo, type ReactNode, useMemo } from "react";
+import {
+  FormProvider,
+  type Resolver,
+  type UseFormReturn,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
 import { describe, expect, it } from "vitest";
 
 import { FieldHandlersProvider, useFieldHandlers } from "./use-field-handlers";
@@ -384,6 +390,65 @@ describe("useFieldState", () => {
       });
 
       expect(result.current.error).toBeUndefined();
+    });
+
+    it("error appears after trigger() without any re-render from above", async () => {
+      // Reproduces the wizard forward-gate flow in the COMPILED app:
+      // trigger() only changes RHF state — no server action. With
+      // reactCompiler enabled (next.config.ts), `<FormProvider {...form}>`
+      // in FormContextProviders is element-memoized on the stable `form`
+      // object (RHF mutates form.formState in place), so context never
+      // re-propagates and memo()-wrapped FieldRenderer never re-renders.
+      // The error therefore MUST arrive via the hook's OWN direct RHF
+      // subscription. Vitest runs without the compiler, so the harness
+      // memoizes the provider element itself to mimic it; a non-reactive
+      // formState.errors read stays stale here.
+      const failingResolver: Resolver<TestFormValues> = async (values) => {
+        if (!values.email) {
+          return {
+            values: {},
+            errors: { email: { type: "required", message: "Required" } },
+          };
+        }
+        return { values, errors: {} as Record<string, never> };
+      };
+
+      const FieldProbe = memo(function FieldProbe() {
+        const { error } = useFieldState("email");
+        return (
+          <output data-testid="field-error">{error?.message ?? ""}</output>
+        );
+      });
+
+      let formApi: UseFormReturn<TestFormValues> | undefined;
+      function Harness() {
+        const form = useForm<TestFormValues>({
+          defaultValues: { email: "", name: "" },
+          resolver: failingResolver,
+        });
+        formApi = form;
+        // Mimic React Compiler output: element cached on the stable form
+        // identity, so the subtree bails out of any root re-render.
+        return useMemo(
+          () => (
+            <FormProvider {...form}>
+              <FieldHandlersProvider>
+                <FieldProbe />
+              </FieldHandlersProvider>
+            </FormProvider>
+          ),
+          [form],
+        );
+      }
+
+      render(<Harness />);
+      expect(screen.getByTestId("field-error").textContent).toBe("");
+
+      await act(async () => {
+        await formApi?.trigger("email");
+      });
+
+      expect(screen.getByTestId("field-error").textContent).toBe("Required");
     });
 
     it("register function is passed through from useFormContext", () => {

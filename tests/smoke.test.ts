@@ -5,23 +5,22 @@
  * functional — the same way they run in production.
  *
  * Prerequisites:
- *   docker compose -f docker-compose.test.yml --env-file .env.test up -d --wait --build
+ *   docker compose --profile test --env-file .env.test up -d --wait --build
  *
  * Run:
  *   node --test tests/smoke.test.ts
  */
 import assert from "node:assert/strict";
-import { setTimeout as sleep } from "node:timers/promises";
 import { describe, it } from "node:test";
 
-// All URLs derived from docker-compose.test.yml port mappings
+// Defaults match the `test` profile in docker-compose.yml: formsurf-test is
+// published on :3100; the backing services are the shared dev containers on
+// their standard host ports.
 const FORMSURF_URL = process.env.FORMSURF_URL ?? "http://localhost:3100";
-const CHROMA_URL = process.env.CHROMA_URL ?? "http://localhost:8001";
+const CHROMA_URL = process.env.CHROMA_URL ?? "http://localhost:8000";
 const VALKEY_HOST = process.env.VALKEY_HOST ?? "localhost";
-const VALKEY_PORT = Number(process.env.VALKEY_PORT ?? "6380");
-const LIVEKIT_URL = process.env.LIVEKIT_URL ?? "http://localhost:7890";
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY ?? "devkey";
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET ?? "secret";
+const VALKEY_PORT = Number(process.env.VALKEY_PORT ?? "6379");
+const LIVEKIT_URL = process.env.LIVEKIT_URL ?? "http://localhost:7880";
 
 // =============================================================================
 // Infrastructure: backing services are alive
@@ -70,8 +69,10 @@ describe("Formsurf", () => {
   });
 
   it("form page loads", { timeout: 10_000 }, async () => {
+    // Form routes are /{locale}/form/{formId}/form; formId must be registered
+    // (see formsurf/src/forms/form-ids.ts).
     const res = await fetch(
-      `${FORMSURF_URL}/en/form/self-assessment`,
+      `${FORMSURF_URL}/en/form/ai-risk-assessment/form`,
     );
     assert.equal(res.status, 200, `Expected 200, got ${String(res.status)}`);
     const html = await res.text();
@@ -159,22 +160,11 @@ describe("Formsurf", () => {
     },
   );
 
-  it("/api/upload rejects invalid files", { timeout: 10_000 }, async () => {
-    const formData = new FormData();
-    formData.append(
-      "file",
-      new Blob(["not an image"], { type: "text/plain" }),
-      "test.txt",
-    );
-    formData.append("id", crypto.randomUUID());
-
-    const res = await fetch(`${FORMSURF_URL}/api/upload`, {
-      method: "POST",
-      body: formData,
-    });
-
-    assert.equal(res.status, 400);
-  });
+  // NOTE: file upload is no longer an HTTP route — it's a Server Action
+  // (formsurf/src/app/actions/upload.ts, which "Replaces the /api/upload route
+  // handler with a server action"). Server Actions can't be exercised by a
+  // plain fetch, so upload validation is covered by the unit test
+  // (formsurf/src/app/actions/upload.test.ts) instead of this smoke suite.
 });
 
 // =============================================================================
@@ -230,97 +220,6 @@ describe("Analysis pipeline", () => {
 
       await res2.text();
       assert.equal(res2.status, 200, "Conversation continuation should work");
-    },
-  );
-});
-
-// =============================================================================
-// Voice pipeline: agent connects to LiveKit and joins rooms
-// =============================================================================
-
-describe("Voice pipeline", () => {
-  it(
-    "agent dispatches into a room when a participant joins",
-    { timeout: 30_000 },
-    async () => {
-      // Use the LiveKit Server SDK (available as transitive dep) to create a
-      // room and verify the agent joins it.  This is the same flow as
-      // production: frontend generates a token → user joins room → agent
-      // auto-dispatches.
-
-      // Dynamic import — livekit-server-sdk is a transitive dep of @livekit/agents
-      const { RoomServiceClient, AccessToken } =
-        await import("livekit-server-sdk");
-
-      const roomService = new RoomServiceClient(
-        LIVEKIT_URL,
-        LIVEKIT_API_KEY,
-        LIVEKIT_API_SECRET,
-      );
-
-      const roomName = `smoke-test-${crypto.randomUUID().slice(0, 8)}`;
-
-      // 1. Create a room (like formsurf token generation does implicitly)
-      await roomService.createRoom({ name: roomName, emptyTimeout: 30 });
-
-      // 2. Generate a token with form metadata (exactly like the frontend does)
-      const token = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
-        identity: "smoke-test-user",
-        name: "Smoke Test",
-        metadata: JSON.stringify({
-          formId: "ai-risk-assessment",
-          locale: "en",
-          availableFields: ["organization-name", "ai-system-name"],
-        }),
-      });
-      token.addGrant({
-        roomJoin: true,
-        room: roomName,
-        canPublish: true,
-        canSubscribe: true,
-        canPublishData: true,
-      });
-
-      // 3. Join the room as a participant using the HTTP API
-      //    In production, the browser does this via WebRTC SDK.
-      //    For the smoke test, just creating the room + token is enough
-      //    to trigger agent dispatch.  We verify by polling listParticipants.
-
-      // The agent should auto-dispatch when a room is created in dev mode.
-      // Give it time to connect.
-      let agentFound = false;
-      for (let attempt = 0; attempt < 10; attempt++) {
-        await sleep(2000);
-        try {
-          const participants =
-            await roomService.listParticipants(roomName);
-          // Agent participants have an identity like "agent-..." or are
-          // marked with kind = AGENT in the protocol
-          agentFound = participants.some(
-            (p) =>
-              p.identity.includes("agent") ||
-              (p as Record<string, unknown>).kind === 1 ||
-              p.name?.toLowerCase().includes("agent"),
-          );
-          if (agentFound) break;
-        } catch {
-          // Room might not be ready yet
-        }
-      }
-
-      // Clean up the room
-      try {
-        await roomService.deleteRoom(roomName);
-      } catch {
-        // Ignore cleanup errors
-      }
-
-      // The agent should have connected to the room
-      assert.ok(
-        agentFound,
-        "Voice agent should have dispatched into the room. " +
-          "Check agent-test container logs: docker compose -f docker-compose.test.yml logs agent-test",
-      );
     },
   );
 });

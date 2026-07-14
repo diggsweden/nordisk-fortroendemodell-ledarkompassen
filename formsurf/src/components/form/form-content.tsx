@@ -10,18 +10,31 @@
 import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import React, { type SubmitEventHandler, useCallback, useMemo } from "react";
+import React, {
+  Fragment,
+  type SubmitEventHandler,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import { useWizard } from "@/hooks/use-wizard";
+import { getAnalyticsFormName } from "@/lib/form-hosts";
+import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { FieldRenderer } from "./field-renderer";
-import { useFormActionState } from "./form-context-providers";
+import { useFormActionState, useFormId } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
+import { WizardControls, WizardPageIndicator } from "./wizard-nav";
 
 type FormContentProps = {
   fieldConfigs: ResolvedFieldConfig[];
   submitLabel: string;
+  /** Wizard pages from prepareWizardPages; absent renders the single-page layout */
+  pages?: WizardPage[];
 };
 
 /**
@@ -56,11 +69,152 @@ const ERROR_CODES = new Set([
   "NOT_FOUND_ERROR",
 ]);
 
-export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
+/**
+ * Info popover shown next to a section/page title when a description exists.
+ * Shared by the wizard and single-page layouts.
+ */
+function SectionInfoPopover({ description }: { description: string }) {
+  const tForms = useTranslations("forms");
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        aria-label={tForms("sectionInfo.label")}
+        className="inline-flex items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        type="button"
+      >
+        <InfoIcon className="size-4" />
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        className="max-w-sm text-sm leading-relaxed"
+      >
+        {description}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/**
+ * Wizard page rendering. All pages stay MOUNTED (inactive pages are
+ * display:none via className) so RHF registration, field handlers and
+ * pending AI suggestions survive page changes.
+ */
+function WizardPages({
+  pages,
+  fieldConfigs,
+}: {
+  pages: WizardPage[];
+  fieldConfigs: ResolvedFieldConfig[];
+}) {
+  const tForms = useTranslations("forms");
+  const tWizard = useTranslations("wizard");
+  const { currentPage } = useWizard();
+  const configById = useMemo(
+    () => new Map(fieldConfigs.map((c) => [c.id, c])),
+    [fieldConfigs],
+  );
+
+  // Move focus to the active page heading on page change (skip initial mount)
+  const previousPageRef = useRef(currentPage);
+  useEffect(() => {
+    if (previousPageRef.current !== currentPage) {
+      previousPageRef.current = currentPage;
+      document.getElementById(`wizard-page-heading-${currentPage}`)?.focus();
+    }
+  }, [currentPage]);
+
+  const activePage = pages[currentPage - 1];
+
+  return (
+    <>
+      {/* Screen-reader announcement of page changes */}
+      <output aria-live="polite" aria-atomic="true" className="sr-only">
+        {tWizard("pageChanged", {
+          index: currentPage,
+          total: pages.length,
+          title: activePage?.title ?? "",
+        })}
+      </output>
+      {pages.map((page) => (
+        <section
+          key={page.page}
+          aria-labelledby={`wizard-page-heading-${page.page}`}
+          className={
+            page.page === currentPage
+              ? "grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
+              : "hidden"
+          }
+        >
+          <h2
+            id={`wizard-page-heading-${page.page}`}
+            tabIndex={-1}
+            className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400 focus-visible:outline-none"
+          >
+            {page.numberedIndex !== null && (
+              <span className="text-sm font-normal text-digg-brown-50 block mb-1">
+                {tForms("numbering.categoryOf", {
+                  index: page.numberedIndex,
+                  total: page.numberedTotal,
+                })}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-2">
+              {page.title}
+              {page.description && (
+                <SectionInfoPopover description={page.description} />
+              )}
+            </span>
+          </h2>
+          {page.sections.map((section, sectionIdx) => (
+            <Fragment key={section.key}>
+              {page.sections.length > 1 && sectionIdx > 0 && (
+                <h3 className="md:col-span-2 text-lg font-medium text-brown-800 mt-2">
+                  {section.title}
+                </h3>
+              )}
+              {section.fieldIds.map((fieldId, qIdx) => {
+                const config = configById.get(fieldId);
+                if (!config) return null;
+                return (
+                  <div
+                    key={fieldId}
+                    className={getGridClass(config.gridColumn)}
+                  >
+                    {section.numbered && (
+                      <span className="text-sm text-digg-brown-50">
+                        {tForms("numbering.questionOf", {
+                          index: qIdx + 1,
+                          total: section.fieldIds.length,
+                        })}
+                      </span>
+                    )}
+                    <FieldRenderer config={config} />
+                  </div>
+                );
+              })}
+            </Fragment>
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
+export function FormContent({
+  fieldConfigs,
+  submitLabel,
+  pages,
+}: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const { hasPendingSuggestions } = useFieldHandlers();
   const tCommon = useTranslations("common");
   const tForms = useTranslations("forms");
+
+  // Matomo Form Analytics tracks by <form name>; each product must report
+  // under its own label, not a shared hardcoded one.
+  const formName = getAnalyticsFormName(useFormId());
 
   // Resolve analysisError code to a translated user-friendly message.
   // Falls back to UNKNOWN_ERROR for any unrecognised code.
@@ -123,11 +277,61 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
     [form, runAction, hasPendingSuggestions, tCommon],
   );
 
+  // Guard on length too: WizardProvider renders children WITHOUT wizard
+  // context for an empty pages array, so WizardPages' useWizard would throw
+  // if we branched on `pages` alone.
+  //
+  // Enter-key note: on non-last wizard pages the form has no submit button,
+  // so implicit Enter submission is inert UNLESS a page's only field is a
+  // single-line text input (browsers still submit implicitly then). No
+  // current wizard page is shaped like that (textareas + radios); if such a
+  // page is ever added before the last one, Enter there would submit the
+  // WHOLE form early — intercept it in doSubmit or the page markup.
+  if (pages && pages.length > 0) {
+    return (
+      <form ref={formRef} onSubmit={doSubmit} name={formName}>
+        <SubmissionProgressModal pendingOpen={isPending} />
+        <WizardPageIndicator />
+        {state.errors &&
+          Object.keys(state.errors).length > 0 &&
+          !state.message &&
+          !state.analysisError && (
+            <div
+              role="alert"
+              className="mb-6 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error"
+            >
+              {tCommon("errors.VALIDATION_ERROR")}
+            </div>
+          )}
+        <WizardPages pages={pages} fieldConfigs={fieldConfigs} />
+        {(state.message || state.analysisError) && (
+          <div
+            role="alert"
+            className={`mt-6 rounded-md p-4 text-sm ${
+              state.success
+                ? "bg-green-50 text-green-800"
+                : "bg-red-50 text-red-800"
+            }`}
+          >
+            {errorMessage}
+          </div>
+        )}
+        <WizardControls
+          submitButton={
+            <Button type="submit" disabled={isPending}>
+              {isPending ? tCommon("loading") : submitLabel}
+            </Button>
+          }
+        />
+      </form>
+    );
+  }
+
   return (
     <form
       ref={formRef}
       onSubmit={doSubmit}
-      name="fortroendemodellen"
+      name={formName}
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
@@ -159,22 +363,9 @@ export function FormContent({ fieldConfigs, submitLabel }: FormContentProps) {
                 <span className="inline-flex items-center gap-2">
                   {config.section}
                   {config.sectionDescription && (
-                    <Popover>
-                      <PopoverTrigger
-                        aria-label={tForms("sectionInfo.label")}
-                        className="inline-flex items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        type="button"
-                      >
-                        <InfoIcon className="size-4" />
-                      </PopoverTrigger>
-                      <PopoverContent
-                        side="top"
-                        align="start"
-                        className="max-w-sm text-sm leading-relaxed"
-                      >
-                        {config.sectionDescription}
-                      </PopoverContent>
-                    </Popover>
+                    <SectionInfoPopover
+                      description={config.sectionDescription}
+                    />
                   )}
                 </span>
               </h2>

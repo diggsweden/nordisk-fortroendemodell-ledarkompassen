@@ -25,19 +25,25 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({}),
 }));
 
-// Mock next-intl
-vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
-  useLocale: () => "en",
-  useMessages: () => ({}),
-  useTimeZone: () => "UTC",
-  useNow: () => new Date(),
-  useFormatter: () => ({
-    dateTime: (date: Date) => date.toISOString(),
-    number: (num: number) => num.toString(),
-    relativeTime: () => "",
-  }),
-}));
+// Mock next-intl — hooks are stubbed, but createTranslator is passed through
+// from the real module (targeted passthrough only; do not spread the whole
+// actual module, it drags in server/react exports the mock deliberately hides).
+vi.mock("next-intl", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("next-intl")>();
+  return {
+    useTranslations: () => (key: string) => key,
+    useLocale: () => "en",
+    useMessages: () => ({}),
+    useTimeZone: () => "UTC",
+    useNow: () => new Date(),
+    useFormatter: () => ({
+      dateTime: (date: Date) => date.toISOString(),
+      number: (num: number) => num.toString(),
+      relativeTime: () => "",
+    }),
+    createTranslator: actual.createTranslator,
+  };
+});
 
 // Mock React's useId for consistent test output
 let idCounter = 0;

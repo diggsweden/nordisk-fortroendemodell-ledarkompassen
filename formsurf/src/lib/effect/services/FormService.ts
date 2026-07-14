@@ -8,11 +8,17 @@ import { Effect } from "effect";
 
 import { getFormById } from "@/forms";
 import type { Form } from "@/forms/types";
+import { createFormTranslator } from "@/i18n/translator";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
 import {
   prepareFieldConfigs,
   type ResolvedFieldConfig,
 } from "@/lib/form-utils";
+import {
+  buildFieldPageMap,
+  buildWizardPages,
+  type WizardPage,
+} from "@/lib/form-wizard";
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError, ValidationError } from "../errors";
 import {
@@ -37,7 +43,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
      * Build schema context from resolved field configs.
      * Uses translated labels and option labels for AI context.
      */
-    function buildSchemaContext(fieldConfigs: ResolvedFieldConfig[]): string {
+    function buildSchemaContext(
+      fieldConfigs: ResolvedFieldConfig[],
+      fieldPageMap?: Map<string, WizardPage>,
+    ): string {
       if (fieldConfigs.length === 0) {
         return "No fields defined.";
       }
@@ -49,6 +58,11 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         const parts = [`- ${config.label}`];
         parts.push(`  ID: ${config.id}`);
         parts.push(`  Type: ${config.inputType}`);
+
+        const page = fieldPageMap?.get(config.id);
+        if (page) {
+          parts.push(`  Page: ${page.page} (${page.title})`);
+        }
 
         if (config.required) {
           parts.push(`  Required: yes`);
@@ -110,6 +124,52 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
 
           return parts.join("\n");
         })
+        .join("\n");
+    }
+
+    /**
+     * Build the multi-page context block: page list, current page, and
+     * cross-page behavior rules for the assistant.
+     */
+    function buildPagesContext(
+      pages: WizardPage[],
+      currentStep: number | undefined,
+    ): string {
+      // Treat non-integer or out-of-range steps as unknown — the client may
+      // not have sent a step yet, or sent a stale/invalid one.
+      const validStep =
+        currentStep !== undefined &&
+        Number.isInteger(currentStep) &&
+        currentStep >= 1 &&
+        currentStep <= pages.length
+          ? currentStep
+          : undefined;
+
+      const lines = pages.map((p) => {
+        const label =
+          p.numberedIndex !== null
+            ? `${p.title} (step ${p.numberedIndex} of ${p.numberedTotal})`
+            : p.title;
+        const marker = p.page === validStep ? " <- user is here" : "";
+        return `- Page ${p.page}: ${label}${marker}`;
+      });
+
+      return [
+        `This is a multi-step form with ${pages.length} pages:`,
+        ...lines,
+        validStep !== undefined
+          ? `Current Page: ${validStep}`
+          : "Current Page: unknown (assume page 1)",
+        "",
+        "### Multi-Page Rules",
+        "- You may suggest edits (editFields) for fields on ANY page.",
+        "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
+        "- Prefer fields on the current page unless the user asks otherwise.",
+        "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
+        "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
+        "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
+      ]
+        .filter(Boolean)
         .join("\n");
     }
 
@@ -255,13 +315,33 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             prepareFieldConfigs(form.id, resolvedLocale),
           );
 
+          // Derive wizard pages from the already-resolved field configs —
+          // avoids the duplicate schema walk prepareWizardPages would do.
+          const wizardPages = form.sections?.length
+            ? buildWizardPages({
+                fields: fieldConfigs.map((c) => ({
+                  id: c.id,
+                  sectionKey: c.sectionKey,
+                })),
+                sections: form.sections,
+                pages: form.pages,
+                t: yield* Effect.promise(() =>
+                  createFormTranslator(resolvedLocale, form.id),
+                ),
+              })
+            : null;
+          const fieldPageMap = wizardPages
+            ? buildFieldPageMap(wizardPages)
+            : undefined;
+
           // Build context sections
-          const schemaContext = buildSchemaContext(fieldConfigs);
+          const schemaContext = buildSchemaContext(fieldConfigs, fieldPageMap);
           const fieldContext = buildFieldContext(fieldState);
 
-          // Build form info content
+          // Build form info content. Wizard forms carry the step exclusively
+          // as "Current Page" in the Form Pages block — avoid a dual label.
           const formInfoParts = [`Form ID: ${form.id}`];
-          if (currentStep !== undefined) {
+          if (!wizardPages && currentStep !== undefined) {
             formInfoParts.push(`Current Step: ${String(currentStep)}`);
           }
           if (locale) {
@@ -278,6 +358,16 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               role: "system",
               content: `## Form Information\n${formInfoParts.join("\n")}`,
             },
+
+            // Form Pages (multi-page forms only)
+            ...(wizardPages
+              ? [
+                  {
+                    role: "system" as const,
+                    content: `## Form Pages\n${buildPagesContext(wizardPages, currentStep)}`,
+                  },
+                ]
+              : []),
 
             // Available Fields
             {

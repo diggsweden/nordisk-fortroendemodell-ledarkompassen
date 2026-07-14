@@ -51,6 +51,8 @@ type SuggestionReviewContextValue = {
   isReviewActive: boolean;
   /** Number of pending suggestions (for UI indicators) */
   pendingCount: number;
+  /** Field IDs with pending suggestions (reactive, for per-page badges) */
+  pendingFieldIds: string[];
   /** Activate review mode and focus the first suggestion */
   activateReview: () => void;
   /** Deactivate review mode and return focus to chat */
@@ -127,6 +129,7 @@ export function SuggestionReviewProvider({
   // State that drives keyboard listener attachment and SuggestionUI behavior
   const [isReviewActive, setIsReviewActive] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [pendingFieldIds, setPendingFieldIds] = useState<string[]>([]);
 
   // Announcement text for the aria-live region
   const [announcement, setAnnouncement] = useState("");
@@ -150,6 +153,7 @@ export function SuggestionReviewProvider({
     if (!pendingRef.current.includes(fieldId)) {
       pendingRef.current.push(fieldId);
       setPendingCount(pendingRef.current.length);
+      setPendingFieldIds([...pendingRef.current]);
     }
   }, []);
 
@@ -160,6 +164,7 @@ export function SuggestionReviewProvider({
 
       pendingRef.current.splice(idx, 1);
       setPendingCount(pendingRef.current.length);
+      setPendingFieldIds([...pendingRef.current]);
 
       // If in review mode, advance focus after removal
       if (isReviewActiveRef.current) {
@@ -416,6 +421,7 @@ export function SuggestionReviewProvider({
     removePending,
     isReviewActive,
     pendingCount,
+    pendingFieldIds,
     activateReview,
     deactivateReview,
   };

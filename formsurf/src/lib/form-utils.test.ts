@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { getResolvedFieldConfig } from "./form-utils";
+import {
+  getResolvedFieldConfig,
+  prepareFieldConfigs,
+  prepareWizardPages,
+} from "./form-utils";
 import { formRegistry, type ResolvedFieldConfig } from "./schemas/types";
 
 // We need to test internal functions, so we'll create similar implementations
@@ -422,5 +426,41 @@ describe("getResolvedFieldConfig", () => {
   it("handles empty configs array", () => {
     const config = getResolvedFieldConfig([], "name");
     expect(config).toBeUndefined();
+  });
+});
+
+describe("sectionKey passthrough", () => {
+  it("exposes raw sectionKey on resolved field configs", async () => {
+    const configs = await prepareFieldConfigs("hcg-self-assessment", "en");
+    const q1 = configs.find((c) => c.id === "q1-budget-for-involvement");
+    expect(q1?.sectionKey).toBe("sections.prompt-1");
+  });
+});
+
+describe("prepareWizardPages", () => {
+  it("returns null for forms without sections", async () => {
+    expect(await prepareWizardPages("ai-risk-assessment", "en")).toBeNull();
+  });
+
+  it("returns null for the original hcg form (unchanged, no sections)", async () => {
+    expect(await prepareWizardPages("hcg-self-assessment", "en")).toBeNull();
+  });
+
+  it("throws for unknown form ids", async () => {
+    await expect(prepareWizardPages("nope", "en")).rejects.toThrow(/not found/);
+  });
+
+  it("builds pages for wizard-hcg-self-assessment (context + 8 principles)", async () => {
+    const pages = await prepareWizardPages("wizard-hcg-self-assessment", "en");
+    expect(pages).not.toBeNull();
+    expect(pages).toHaveLength(9);
+    expect(pages?.[0].numberedIndex).toBeNull();
+    expect(pages?.[1].numberedIndex).toBe(1);
+    expect(pages?.[8].numberedIndex).toBe(8);
+    expect(pages?.[8].numberedTotal).toBe(8);
+    // Every schema field lands on exactly one page
+    const allIds = pages?.flatMap((p) => p.fieldIds) ?? [];
+    expect(allIds).toHaveLength(25);
+    expect(new Set(allIds).size).toBe(25);
   });
 });

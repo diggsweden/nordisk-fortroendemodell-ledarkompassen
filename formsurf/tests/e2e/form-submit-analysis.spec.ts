@@ -22,15 +22,18 @@ import { expect, test } from "@playwright/test";
  * After submit the server action redirects to /{locale}/results/{uuid}
  * which renders a report with a PDF download button.
  *
- * Analysis can take 30-120 seconds; use a 180s timeout.
+ * The full analysis (an LLM pipeline) can take 5 minutes or more, so this
+ * test is tagged @smoke and excluded from the default `pnpm test:e2e` run.
+ * It runs only via `pnpm test:e2e:smoke`, against a real backing stack.
  */
-test.describe("Form submit and analysis", () => {
-  test.slow();
+test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
+  // The LLM pipeline dominates wall-clock; give it generous headroom.
+  test.setTimeout(600_000);
 
   test("fills form, submits, waits for results page with PDF download", async ({
     page,
   }) => {
-    await page.goto("/en/form/self-assessment/form");
+    await page.goto("/en/form/ai-risk-assessment/form");
 
     // -----------------------------------------------------------------------
     // Fill required text fields
@@ -148,17 +151,15 @@ test.describe("Form submit and analysis", () => {
     // -----------------------------------------------------------------------
     // Submit the form
     // -----------------------------------------------------------------------
-    // The submit button is type="submit" inside form[name="fortroendemodellen"]
-    await page
-      .locator('form[name="fortroendemodellen"] button[type="submit"]')
-      .click();
+    // The submit button is type="submit" inside form
+    await page.locator('form button[type="submit"]').click();
 
     // -----------------------------------------------------------------------
     // Wait for redirect to results page
     // -----------------------------------------------------------------------
     // URL pattern: /{locale}/results/{uuid}
     await page.waitForURL(/\/en\/results\/[0-9a-f-]{36}/, {
-      timeout: 180_000,
+      timeout: 540_000,
     });
 
     // -----------------------------------------------------------------------

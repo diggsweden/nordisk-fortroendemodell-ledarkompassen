@@ -8,6 +8,7 @@
 import { aiRiskAssessmentForm } from "./ai-risk-assessment";
 import { hcgSelfAssessmentForm } from "./hcg-self-assessment";
 import type { Form } from "./types";
+import { wizardHcgSelfAssessmentForm } from "./wizard-hcg-self-assessment/form";
 
 /**
  * Registry of all available forms, keyed by form ID.
@@ -15,6 +16,7 @@ import type { Form } from "./types";
 const formRegistry = new Map<string, Form>([
   [aiRiskAssessmentForm.id, aiRiskAssessmentForm],
   [hcgSelfAssessmentForm.id, hcgSelfAssessmentForm],
+  [wizardHcgSelfAssessmentForm.id, wizardHcgSelfAssessmentForm],
 ]);
 
 /**
