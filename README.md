@@ -89,10 +89,26 @@ pnpm -C formsurf ingest
 pnpm dev
 ```
 
-Open <http://localhost:3000>. To run a single service, use
-`pnpm dev:formsurf` or `pnpm dev:livekit`. For the full setup walk-through
-(env vars, troubleshooting, model selection), see the per-workspace
-READMEs.
+To run a single service, use `pnpm dev:formsurf` or `pnpm dev:livekit`.
+For the full setup walk-through (env vars, troubleshooting, model
+selection), see the per-workspace READMEs.
+
+### Local URLs
+
+- <http://localhost:3000> — landing page (the dev list of registered forms)
+- `http://<your-lan-ip>:3000` — the same, over your network (e.g. from a
+  phone on the same wifi). `next dev` prints the exact address on startup.
+
+Individual forms:
+
+- <http://localhost:3000/form/ai-risk-assessment>
+- <http://localhost:3000/form/hcg-self-assessment>
+
+The app also supports per-form subdomains in dev (see
+`formsurf/next.config.ts` / `formsurf/src/lib/form-hosts.ts`), for example:
+
+- <http://ai.localhost:3000>
+- <http://hcg.localhost:3000>
 
 ## Common scripts
 
