@@ -166,7 +166,8 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
         "- Prefer fields on the current page unless the user asks otherwise.",
         "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
-        "- Moving forward requires the current page to be valid; navigateForm returns an error if validation fails.",
+        "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
+        "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
       ]
         .filter(Boolean)
         .join("\n");
