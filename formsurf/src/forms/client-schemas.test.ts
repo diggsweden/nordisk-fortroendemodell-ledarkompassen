@@ -1,4 +1,9 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import { createI18nErrorMap } from "@/lib/schemas/validation";
+import en from "@/messages/en.json";
+import sv from "@/messages/sv.json";
 
 import { clientSchemas } from "./client-schemas";
 
@@ -63,9 +68,28 @@ function rhfValues(
   return { ...values, ...overrides };
 }
 
+/**
+ * Production parses always attach the i18n error map (client resolver and
+ * server action alike), so the tests do too — the all-or-nothing custom
+ * issue carries only an i18nKey param and has no message without the map.
+ */
+function makeErrorMap(locale: string, messages: typeof en) {
+  return createI18nErrorMap(
+    createTranslator({
+      locale,
+      messages,
+      onError(error) {
+        throw error;
+      },
+    }),
+  );
+}
+
+const enErrorMap = makeErrorMap("en", en);
+
 /** Asserts the q4 issue is the all-or-nothing message, not a raw enum error. */
 function expectAllOrNothingOnQ4(values: Record<string, string | null>) {
-  const result = schema?.safeParse(values);
+  const result = schema?.safeParse(values, { error: enErrorMap });
 
   expect(result?.success).toBe(false);
   const q4Issues =
@@ -88,6 +112,32 @@ describe("clientSchemas wizard-hcg-self-assessment", () => {
     );
   });
 
+  it("localizes the all-or-nothing message through the i18n error map", () => {
+    const result = schema?.safeParse(rhfValues({ "q3-message-testing": "4" }), {
+      error: makeErrorMap("sv", sv),
+    });
+
+    expect(result?.success).toBe(false);
+    const q4Issue = result?.error?.issues.find(
+      (i) => i.path[0] === "q4-plain-language",
+    );
+    expect(q4Issue?.message).toBe(
+      "Besvara alla frågor i denna princip, eller lämna hela principen tom.",
+    );
+  });
+
+  it("localizes required context fields through the i18n error map", () => {
+    const result = schema?.safeParse(rhfValues({ "project-description": "" }), {
+      error: makeErrorMap("sv", sv),
+    });
+
+    expect(result?.success).toBe(false);
+    const issue = result?.error?.issues.find(
+      (i) => i.path[0] === "project-description",
+    );
+    expect(issue?.message).toBe("Detta fält är obligatoriskt");
+  });
+
   it("accepts fully blank principles (all questions untouched)", () => {
     const result = schema?.safeParse(rhfValues());
     expect(result?.success).toBe(true);
@@ -107,5 +157,21 @@ describe("clientSchemas wizard-hcg-self-assessment", () => {
     for (const field of CONTEXT_FIELDS) {
       expect(errorPaths).toContain(field);
     }
+  });
+
+  it("keeps empty required strings as '' so they fail min-length, not the type check", () => {
+    // Required text/textarea fields are NOT normalized to undefined (only
+    // radio/select are), so an empty textarea hits .min(1) with a "too
+    // small" message — matching the server (FormData holds it as ""), not
+    // the "expected string, received undefined" the blanket coercion gave.
+    const result = schema?.safeParse(rhfValues({ "project-description": "" }));
+
+    expect(result?.success).toBe(false);
+    const issue = result?.error?.issues.find(
+      (i) => i.path[0] === "project-description",
+    );
+    // too_small = the value reached .min(1) as a string; invalid_type would
+    // mean it was coerced to undefined and failed the type check instead.
+    expect(issue?.code).toBe("too_small");
   });
 });

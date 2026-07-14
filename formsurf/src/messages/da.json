@@ -155,6 +155,7 @@
       "invalidIntersection": "Ugyldigt input",
       "unrecognizedKeys": "Ukendte nøgler: {keys}",
       "custom": "{message}",
+      "answerAllInSection": "Besvar alle spørgsmål i dette princip, eller lad hele princippet stå tomt.",
       "email": "Indtast venligst en gyldig e-mailadresse",
       "url": "Indtast venligst en gyldig URL",
       "uuid": "Indtast venligst et gyldigt UUID",

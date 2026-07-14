@@ -158,6 +158,7 @@
       "invalidIntersection": "Ogiltiga indata",
       "unrecognizedKeys": "Okända nycklar: {keys}",
       "custom": "{message}",
+      "answerAllInSection": "Besvara alla frågor i denna princip, eller lämna hela principen tom.",
       "email": "Ange en giltig e-postadress",
       "url": "Ange en giltig URL",
       "uuid": "Ange ett giltigt UUID",

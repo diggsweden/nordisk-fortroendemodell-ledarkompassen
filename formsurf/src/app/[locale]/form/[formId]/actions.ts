@@ -6,58 +6,16 @@
 
 import { Cause, Effect } from "effect";
 import { revalidateTag } from "next/cache";
-import type { z } from "zod";
-import { type Form, getKnowledgeCollection } from "@/forms/types";
+import { getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/routing";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { NotFoundError, SchemaError } from "@/lib/effect/errors";
+import { NotFoundError, type SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
-import { getSchemaFieldMeta } from "@/lib/schemas";
-
-/**
- * Convert a submitted FormData into a plain object aligned with the form schema.
- *
- * Important:
- * - `Object.fromEntries(formData)` drops repeated keys (checkbox groups).
- * - Checkbox groups must always be arrays, even for 0/1 selections.
- */
-function formDataToSchemaInput(
-  formData: FormData,
-  schema: z.ZodObject<z.ZodRawShape>,
-): Record<string, unknown> {
-  const metaByName = getSchemaFieldMeta(schema);
-  const result: Record<string, unknown> = {};
-
-  for (const name of Object.keys(schema.shape)) {
-    const meta = metaByName.get(name);
-
-    if (meta?.inputType === "checkbox-group") {
-      result[name] = formData.getAll(name).map(String);
-      continue;
-    }
-
-    const value = formData.get(name);
-    if (value === null) {
-      result[name] = undefined;
-      continue;
-    }
-
-    // Deserialize common primitive encodings from HTML forms.
-    if (value === "true" || value === "on") {
-      result[name] = true;
-    } else if (value === "false") {
-      result[name] = false;
-    } else {
-      result[name] = value;
-    }
-  }
-
-  return result;
-}
+import { localeErrorMap, validateFormData } from "./validate-form-data";
 
 // =============================================================================
 // Analysis Action
@@ -74,37 +32,6 @@ export type FormSubmitError = {
   errors?: Record<string, string[] | undefined>; // Validation errors (per-field)
   analysisError?: string; // AI generation error (form-level)
 };
-
-/**
- * Validate form data against the schema within the Effect context.
- */
-const validateFormData = (
-  formData: FormData,
-  form: Form,
-): Effect.Effect<Record<string, unknown>, SchemaError> =>
-  Effect.gen(function* () {
-    const input = formDataToSchemaInput(
-      formData,
-      form.schema as z.ZodObject<z.ZodRawShape>,
-    );
-
-    const result = form.schema.safeParse(input);
-
-    if (!result.success) {
-      const issues = result.error.issues.map((issue) => ({
-        path: issue.path.join("."),
-        message: issue.message,
-      }));
-
-      return yield* new SchemaError({
-        schema: form.id,
-        message: "Validation failed",
-        issues,
-      });
-    }
-
-    return result.data as Record<string, unknown>;
-  });
 
 /**
  * Convert SchemaError issues to field errors format.
@@ -143,7 +70,8 @@ const analyzeFormProgram = (
     const form = yield* FormService.getById(formId, locale);
     yield* Effect.log("[submitAndAnalyze] form loaded");
 
-    const data = yield* validateFormData(formData, form);
+    const errorMap = yield* localeErrorMap(locale, formId);
+    const data = yield* validateFormData(formData, form, errorMap);
     yield* Effect.log(
       `[submitAndAnalyze] schema validated keys=${String(Object.keys(data).length)}`,
     );

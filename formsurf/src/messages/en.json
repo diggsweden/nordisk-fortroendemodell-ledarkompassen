@@ -158,6 +158,7 @@
       "invalidIntersection": "Invalid input",
       "unrecognizedKeys": "Unrecognized keys: {keys}",
       "custom": "{message}",
+      "answerAllInSection": "Please answer all questions in this principle, or leave the entire principle blank.",
       "email": "Please enter a valid email address",
       "url": "Please enter a valid URL",
       "uuid": "Please enter a valid UUID",

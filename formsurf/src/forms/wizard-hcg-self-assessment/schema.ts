@@ -19,7 +19,7 @@
 import { z } from "zod";
 
 import { formRegistry } from "@/lib/schemas";
-import { getSectionFieldMap } from "@/lib/schemas/types";
+import { getSchemaFieldMeta, getSectionFieldMap } from "@/lib/schemas/types";
 
 const baseSchema = z.object({
   // =============================================================================
@@ -575,14 +575,15 @@ export const wizardHcgSelfAssessmentSchema = baseSchema.superRefine(
         (f) => record[f] === undefined || record[f] === null,
       );
 
-      // Section is partially complete — some answered, some not
+      // Section is partially complete — some answered, some not. No literal
+      // message: the i18nKey param is resolved by createI18nErrorMap, which
+      // every production parse attaches (client resolver + server action).
       if (answered.length > 0 && unanswered.length > 0) {
         for (const field of unanswered) {
           ctx.addIssue({
             code: "custom",
             path: [field],
-            message:
-              "Please answer all questions in this principle, or leave the entire principle blank.",
+            params: { i18nKey: "forms.validation.answerAllInSection" },
           });
         }
       }
@@ -593,3 +594,50 @@ export const wizardHcgSelfAssessmentSchema = baseSchema.superRefine(
 export type WizardHcgSelfAssessmentFormData = z.infer<
   typeof wizardHcgSelfAssessmentSchema
 >;
+
+/**
+ * Field ids whose RHF empty sentinel must be normalized to `undefined`
+ * before client validation. Scoped to the optional-enum inputs (radio,
+ * select): RHF holds an untouched radio group as `null` and an untouched
+ * select as `""`, neither of which `.optional().enum()` accepts, so
+ * without this every skipped question errors with a raw "Invalid option"
+ * before the all-or-nothing superRefine runs.
+ *
+ * Deliberately EXCLUDES text/textarea and checkbox:
+ * - required strings keep `""` so they fail `.min(1)` with a "too small"
+ *   message matching the server (which parses FormData where an empty
+ *   textarea is present as `""`, not absent);
+ * - checkbox holds a real `boolean` — `false` is a meaningful answer, not
+ *   absence, so it must never be coerced away.
+ *
+ * Derived from the registry `inputType` metadata (single source of truth),
+ * off `baseSchema` because `.shape` is unavailable on the superRefined
+ * ZodEffects.
+ */
+const OPTIONAL_ENUM_FIELDS = new Set(
+  [...getSchemaFieldMeta(baseSchema)]
+    .filter(
+      ([, meta]) => meta.inputType === "radio" || meta.inputType === "select",
+    )
+    .map(([name]) => name),
+);
+
+function normalizeOptionalEnums(values: unknown): unknown {
+  if (values === null || typeof values !== "object") return values;
+  return Object.fromEntries(
+    Object.entries(values as Record<string, unknown>).map(([k, v]) => [
+      k,
+      OPTIONAL_ENUM_FIELDS.has(k) && (v === "" || v === null) ? undefined : v,
+    ]),
+  );
+}
+
+/**
+ * Client-validation copy of the schema: normalizes RHF's optional-enum
+ * empty sentinels before parsing. Used by the clientSchemas registry for
+ * in-browser (per-page wizard + pre-submit) validation.
+ */
+export const wizardHcgSelfAssessmentClientSchema = z.preprocess(
+  normalizeOptionalEnums,
+  wizardHcgSelfAssessmentSchema,
+);

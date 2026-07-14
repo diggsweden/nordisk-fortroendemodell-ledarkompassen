@@ -155,6 +155,7 @@
       "invalidIntersection": "Virheellinen syöte",
       "unrecognizedKeys": "Tuntemattomia avaimia: {keys}",
       "custom": "{message}",
+      "answerAllInSection": "Vastaa kaikkiin tämän periaatteen kysymyksiin tai jätä koko periaate tyhjäksi.",
       "email": "Anna kelvollinen sähköpostiosoite",
       "url": "Anna kelvollinen URL-osoite",
       "uuid": "Anna kelvollinen UUID",

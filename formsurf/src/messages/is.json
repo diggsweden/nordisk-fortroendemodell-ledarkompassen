@@ -155,6 +155,7 @@
       "invalidIntersection": "Ógilt inntak",
       "unrecognizedKeys": "Óþekktir lyklar: {keys}",
       "custom": "{message}",
+      "answerAllInSection": "Svaraðu öllum spurningum í þessari meginreglu, eða skildu hana alveg eftir auða.",
       "email": "Vinsamlegast sláðu inn gilt netfang",
       "url": "Vinsamlegast sláðu inn gilda slóð",
       "uuid": "Vinsamlegast sláðu inn gilt UUID",
