@@ -20,6 +20,7 @@ import type { FormId } from "@/forms/form-ids";
 export const SUBDOMAIN_TO_FORM_ID: Record<string, FormId> = {
   fortroendemodellen: "ai-risk-assessment",
   ledarkompassen: "hcg-self-assessment",
+  wizard: "wizard-hcg-self-assessment",
 };
 
 /**
