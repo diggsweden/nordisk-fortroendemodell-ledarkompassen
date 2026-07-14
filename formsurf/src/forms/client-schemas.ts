@@ -14,18 +14,19 @@ import type { FormId } from "./form-ids";
 import { wizardHcgSelfAssessmentSchema } from "./wizard-hcg-self-assessment/schema";
 
 /**
- * RHF represents untouched inputs as "" — the schemas model absence as
- * undefined (matching the server, which parses FormData where unchecked
- * radios are simply absent). Without this, optional enums reject untouched
- * radios with a raw "Invalid option" error before the all-or-nothing
- * superRefine sees them, and every skipped question errors at final submit.
+ * RHF represents untouched text inputs as "" and untouched radio groups as
+ * null — the schemas model absence as undefined (matching the server, which
+ * parses FormData where unchecked inputs are simply absent). Without this,
+ * optional enums reject untouched radios with a raw "Invalid option" error
+ * before the all-or-nothing superRefine sees them, and every skipped
+ * question errors at final submit.
  */
 function emptyToUndefined(values: unknown): unknown {
   if (values === null || typeof values !== "object") return values;
   return Object.fromEntries(
     Object.entries(values as Record<string, unknown>).map(([k, v]) => [
       k,
-      v === "" ? undefined : v,
+      v === "" || v === null ? undefined : v,
     ]),
   );
 }
