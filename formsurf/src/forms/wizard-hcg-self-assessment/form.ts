@@ -106,7 +106,7 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
 - The underlying material and perspectives can evolve over time`,
       },
     ],
-    tools: ["editFields", "highlightFields", "searchKnowledge"],
+    tools: ["editFields", "highlightFields", "searchKnowledge", "navigateForm"],
     temperature: 0.1,
   },
   analysisConfiguration: {
