@@ -8,13 +8,36 @@
  */
 
 import type { FieldValues } from "react-hook-form";
-import type { z } from "zod";
+import { z } from "zod";
 
 import type { FormId } from "./form-ids";
 import { wizardHcgSelfAssessmentSchema } from "./wizard-hcg-self-assessment/schema";
 
+/**
+ * RHF represents untouched inputs as "" — the schemas model absence as
+ * undefined (matching the server, which parses FormData where unchecked
+ * radios are simply absent). Without this, optional enums reject untouched
+ * radios with a raw "Invalid option" error before the all-or-nothing
+ * superRefine sees them, and every skipped question errors at final submit.
+ */
+function emptyToUndefined(values: unknown): unknown {
+  if (values === null || typeof values !== "object") return values;
+  return Object.fromEntries(
+    Object.entries(values as Record<string, unknown>).map(([k, v]) => [
+      k,
+      v === "" ? undefined : v,
+    ]),
+  );
+}
+
 export const clientSchemas: Partial<
   Record<FormId, z.ZodType<FieldValues, FieldValues>>
 > = {
-  "wizard-hcg-self-assessment": wizardHcgSelfAssessmentSchema,
+  // Cast: z.preprocess types its input as unknown, which no longer
+  // satisfies the FieldValues bound; the resolver only ever feeds it RHF
+  // FieldValues objects.
+  "wizard-hcg-self-assessment": z.preprocess(
+    emptyToUndefined,
+    wizardHcgSelfAssessmentSchema,
+  ) as z.ZodType<FieldValues, FieldValues>,
 };
