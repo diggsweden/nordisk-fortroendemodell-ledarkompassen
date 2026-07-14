@@ -15,9 +15,10 @@ import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
+import { WizardProvider } from "@/hooks/use-wizard";
 import type { SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
-import { prepareFieldConfigs } from "@/lib/form-utils";
+import { prepareFieldConfigs, prepareWizardPages } from "@/lib/form-utils";
 import { submitAndAnalyze } from "../actions";
 import RouteRoot from "../root";
 
@@ -79,6 +80,7 @@ export default async function FormPage({ params }: Props) {
   // Resolve all translations server-side
   const t = await createFormTranslator(locale, form.id);
   const fieldConfigs = await prepareFieldConfigs(form.id, locale);
+  const wizardPages = await prepareWizardPages(form.id, locale);
   const formTitle = t(form.nameKey);
   const formDescription = form.descriptionKey
     ? t(form.descriptionKey)
@@ -95,29 +97,35 @@ export default async function FormPage({ params }: Props) {
         submitAction={submitAndAnalyze.bind(null, form.id, locale)}
         formId={form.id}
       >
-        {/* Form section - scrollable */}
-        <div className="mx-auto max-w-4xl">
-          {/* Header */}
-          <header className="mb-8">
-            <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-              {formTitle}
-            </h1>
-            {formDescription && (
-              <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
-            )}
-          </header>
+        <WizardProvider pages={wizardPages}>
+          {/* Form section - scrollable */}
+          <div className="mx-auto max-w-4xl">
+            {/* Header */}
+            <header className="mb-8">
+              <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
+                {formTitle}
+              </h1>
+              {formDescription && (
+                <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
+              )}
+            </header>
 
-          <FormContent fieldConfigs={fieldConfigs} submitLabel={submitLabel} />
-          {/* Chat drawer with floating button - client-only, lazy-loaded */}
-          <ChatDrawerMount
-            formId={form.id}
-            locale={locale}
-            suggestions={getFormSuggestions(form, locale)}
-            title={chatTitle}
-            closeLabel={chatCloseLabel}
-            description={chatDescription}
-          />
-        </div>
+            <FormContent
+              fieldConfigs={fieldConfigs}
+              submitLabel={submitLabel}
+              pages={wizardPages ?? undefined}
+            />
+            {/* Chat drawer with floating button - client-only, lazy-loaded */}
+            <ChatDrawerMount
+              formId={form.id}
+              locale={locale}
+              suggestions={getFormSuggestions(form, locale)}
+              title={chatTitle}
+              closeLabel={chatCloseLabel}
+              description={chatDescription}
+            />
+          </div>
+        </WizardProvider>
       </FormContextProviders>
     </RouteRoot>
   );
