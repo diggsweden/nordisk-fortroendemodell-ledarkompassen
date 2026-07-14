@@ -272,7 +272,17 @@ export function FormContent({
     [form, runAction, hasPendingSuggestions, tCommon],
   );
 
-  if (pages) {
+  // Guard on length too: WizardProvider renders children WITHOUT wizard
+  // context for an empty pages array, so WizardPages' useWizard would throw
+  // if we branched on `pages` alone.
+  //
+  // Enter-key note: on non-last wizard pages the form has no submit button,
+  // so implicit Enter submission is inert UNLESS a page's only field is a
+  // single-line text input (browsers still submit implicitly then). No
+  // current wizard page is shaped like that (textareas + radios); if such a
+  // page is ever added before the last one, Enter there would submit the
+  // WHOLE form early — intercept it in doSubmit or the page markup.
+  if (pages && pages.length > 0) {
     return (
       <form ref={formRef} onSubmit={doSubmit} name="fortroendemodellen">
         <SubmissionProgressModal pendingOpen={isPending} />
