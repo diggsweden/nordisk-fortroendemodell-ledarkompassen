@@ -18,7 +18,6 @@
 
 import { createOpenAI } from "@ai-sdk/openai";
 import { Config, Effect, Option, Redacted } from "effect";
-import { wrapModelWithDevTools } from "@/lib/ai/utils";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -78,14 +77,10 @@ export class OpenAIAIProvider extends Effect.Service<OpenAIAIProvider>()(
           : undefined,
       });
 
-      const languageModel =
-        process.env.NODE_ENV === "development"
-          ? wrapModelWithDevTools(provider(modelId))
-          : provider(modelId);
-
-      // Return the language model and model ID
+      // DevTools telemetry is registered globally (see lib/effect/telemetry.ts)
+      // and captures this model's calls automatically — no wrapping needed.
       return {
-        languageModel,
+        languageModel: provider(modelId),
         modelId,
       } satisfies AIProviderService;
     }),

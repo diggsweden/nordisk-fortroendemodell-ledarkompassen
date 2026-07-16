@@ -44,5 +44,11 @@ export const executor: ClientToolExecutor<
     return { fieldName: highlight.fieldName, status: "success" as const };
   });
 
-  return { results };
+  const returnValue: HighlightFieldsOutput = { results };
+
+  if (ctx.wizard) {
+    returnValue.currentPage = ctx.wizard.getCurrentPage();
+  }
+
+  return returnValue;
 };

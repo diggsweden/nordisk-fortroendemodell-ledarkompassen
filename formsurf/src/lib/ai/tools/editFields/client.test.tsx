@@ -36,8 +36,8 @@ describe("editFields executor — page attribution", () => {
       fieldName: "q1",
       status: "success",
       page: 2,
-      currentPage: 4,
     });
+    expect(output.currentPage).toEqual(4);
     expect(handler.suggestEdit).toHaveBeenCalledWith("5", "r");
   });
 

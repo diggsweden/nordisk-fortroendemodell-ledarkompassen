@@ -44,11 +44,14 @@ export const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
           fieldName: edit.fieldName,
           status: "success" as const,
           page,
-          currentPage: ctx.wizard.getCurrentPage(),
         };
       }
       return { fieldName: edit.fieldName, status: "success" as const };
     });
 
-    return { results };
+    const returnValue: EditFieldsOutput = { results };
+    if (ctx.wizard) {
+      returnValue.currentPage = ctx.wizard.getCurrentPage();
+    }
+    return returnValue;
   };
