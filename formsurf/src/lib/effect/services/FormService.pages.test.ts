@@ -86,3 +86,54 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     expect(all).not.toContain("## Form Pages");
   });
 });
+
+describe("FormService.buildPromptContext — suggestion status", () => {
+  const fieldId = "q1-budget-for-involvement";
+
+  const contextFor = async (
+    status: "pending" | "confirmed" | "rejected",
+    value: string,
+  ) => {
+    const form = getFormById("wizard-hcg-self-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const result = await run(
+      Effect.gen(function* () {
+        const svc = yield* FormService;
+        return yield* svc.buildPromptContext({
+          form,
+          fieldState: {
+            [fieldId]: {
+              value,
+              editSuggestion: {
+                status,
+                suggestedValue: "AI value",
+                originalValue: "",
+              },
+            },
+          },
+          locale: "en",
+        });
+      }),
+    );
+
+    return result.systemPrompt.map((m) => m.content).join("\n");
+  };
+
+  it("surfaces a PENDING SUGGESTION for still-pending suggestions", async () => {
+    const all = await contextFor("pending", "");
+    expect(all).toContain("[PENDING SUGGESTION: AI value]");
+  });
+
+  it("does not label a confirmed suggestion as pending", async () => {
+    const all = await contextFor("confirmed", "AI value");
+    expect(all).toContain("AI value");
+    expect(all).not.toContain("PENDING SUGGESTION");
+  });
+
+  it("surfaces a rejected suggestion as rejected, not pending", async () => {
+    const all = await contextFor("rejected", "");
+    expect(all).not.toContain("PENDING SUGGESTION");
+    expect(all).toContain("[REJECTED SUGGESTION: AI value]");
+  });
+});

@@ -92,7 +92,11 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
   // Confirm the AI suggestion - apply the suggested value
   const confirmEditSuggestion = useCallback(() => {
     if (editSuggestion && editSuggestion.status === "pending") {
-      // Value is already set, just mark as confirmed
+      // The value was written to RHF at suggest time, but setValue without
+      // shouldDirty leaves the field clean. getFieldState (chat-provider)
+      // sends only dirty fields to the LLM, so re-apply with shouldDirty on
+      // accept — otherwise the model sees the field as still empty.
+      setValue(fieldId, editSuggestion.suggestedValue, { shouldDirty: true });
       setEditSuggestion({
         ...editSuggestion,
         status: "confirmed",
@@ -100,7 +104,7 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
       setIsHighlighted(false);
       suggestionReview?.removePending(fieldId);
     }
-  }, [editSuggestion, fieldId, suggestionReview]);
+  }, [editSuggestion, fieldId, setValue, suggestionReview]);
 
   // Reject the AI suggestion - restore original value
   const rejectEditSuggestion = useCallback(() => {

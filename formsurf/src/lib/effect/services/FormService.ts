@@ -116,9 +116,14 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
             parts.push(`  [HIGHLIGHTED]`);
           }
 
-          if (state.editSuggestion) {
+          // Include pending and rejected suggestions, useful context.
+          if (state.editSuggestion?.status === "pending") {
             parts.push(
               `  [PENDING SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`,
+            );
+          } else if (state.editSuggestion?.status === "rejected") {
+            parts.push(
+              `  [REJECTED SUGGESTION: ${state.editSuggestion.suggestedValue.toString()}]`,
             );
           }
 

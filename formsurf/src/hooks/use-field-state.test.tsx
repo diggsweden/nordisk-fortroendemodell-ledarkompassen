@@ -240,6 +240,35 @@ describe("useFieldState", () => {
       expect(result.current.form.getValues("email")).toBe("suggested@test.com");
     });
 
+    it("confirmEditSuggestion marks the field dirty so its value is sent to the server", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers
+          .getHandler("email")
+          ?.suggestEdit("suggested@test.com");
+      });
+      act(() => {
+        result.current.fieldState.confirmEditSuggestion();
+      });
+
+      // chat-provider builds the request body from dirty fields only:
+      // getValues(undefined, { dirtyFields: true }). A confirmed suggestion
+      // must appear there or the server sees the field as empty.
+      const dirtyValues = result.current.form.getValues(undefined, {
+        dirtyFields: true,
+      });
+      expect(dirtyValues.email).toBe("suggested@test.com");
+    });
+
     it("rejectEditSuggestion restores original value, marks rejected, clears highlight", () => {
       const { result } = renderHook(
         () => {
