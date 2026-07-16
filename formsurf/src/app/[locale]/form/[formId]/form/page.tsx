@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
-import { FormContent } from "@/components/form/form-content";
+import { FormContent, FormDevTool } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { getFormById, getFormLocales, getForms } from "@/forms";
 import type { Form } from "@/forms/types";
@@ -109,12 +109,12 @@ export default async function FormPage({ params }: Props) {
                 <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
               )}
             </header>
-
             <FormContent
               fieldConfigs={fieldConfigs}
               submitLabel={submitLabel}
               pages={wizardPages ?? undefined}
             />
+            {process.env.NODE_ENV === "development" && <FormDevTool />}
             {/* Chat drawer with floating button - client-only, lazy-loaded */}
             <ChatDrawerMount
               formId={form.id}
