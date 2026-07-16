@@ -28,6 +28,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -356,7 +357,9 @@ export function SuggestionReviewProvider({
           isReviewActiveRef.current = true;
           currentFieldRef.current = activeSuggestionFieldId;
           setAnnouncement(
-            t("reviewStarted", { count: pendingRef.current.length }),
+            t("reviewStarted", {
+              count: pendingOnActivePage(pendingRef.current).length,
+            }),
           );
           const direction = e.shiftKey ? "prev" : "next";
           const moved = navigate(direction);
@@ -449,15 +452,28 @@ export function SuggestionReviewProvider({
     };
   }, [isReviewActive]);
 
-  const value: SuggestionReviewContextValue = {
-    addPending,
-    removePending,
-    isReviewActive,
-    pendingCount,
-    pendingFieldIds,
-    activateReview,
-    deactivateReview,
-  };
+  // Memoized so consumers (and effects that depend on this context) don't see
+  // a new object identity on every provider render — e.g. announcement changes.
+  const value: SuggestionReviewContextValue = useMemo(
+    () => ({
+      addPending,
+      removePending,
+      isReviewActive,
+      pendingCount,
+      pendingFieldIds,
+      activateReview,
+      deactivateReview,
+    }),
+    [
+      addPending,
+      removePending,
+      isReviewActive,
+      pendingCount,
+      pendingFieldIds,
+      activateReview,
+      deactivateReview,
+    ],
+  );
 
   return (
     <SuggestionReviewContext.Provider value={value}>

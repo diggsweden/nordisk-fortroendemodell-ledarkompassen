@@ -299,6 +299,41 @@ describe("useFieldState", () => {
       expect(result.current.form.getValues("email")).toBe("user@test.com");
     });
 
+    it("does not supersede once a suggestion is confirmed (pending-only guard)", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers.getHandler("email")?.suggestEdit("ai@test.com");
+      });
+      act(() => {
+        result.current.fieldState.confirmEditSuggestion();
+      });
+      expect(result.current.fieldState.editSuggestion?.status).toBe(
+        "confirmed",
+      );
+
+      // Editing after accepting is an ordinary change, not a supersede: the
+      // confirmed record stays put and the new value is kept.
+      act(() => {
+        result.current.form.setValue("email", "edited@test.com", {
+          shouldDirty: true,
+        });
+      });
+
+      expect(result.current.fieldState.editSuggestion?.status).toBe(
+        "confirmed",
+      );
+      expect(result.current.form.getValues("email")).toBe("edited@test.com");
+    });
+
     it("rejectEditSuggestion restores original value, marks rejected, clears highlight", () => {
       const { result } = renderHook(
         () => {

@@ -9,7 +9,6 @@
 
 import { useChat } from "@ai-sdk/react";
 import {
-  type ChatRequestOptions,
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
@@ -60,33 +59,29 @@ type ChatProviderProps = {
   suggestions?: string[];
 };
 
-// Static transport - sends only the last message (user message or assistant with tool-result)
-// Server stores full history, client only needs to send new messages
-const chatTransport = new DefaultChatTransport({
-  api: "/api/chat",
-  // Workaround for https://github.com/vercel/ai/issues/9256
-  fetch: async (url, init) => {
-    if (!init) return fetch(url);
-    if (init.headers instanceof Headers) {
-      init.headers.delete("user-agent");
-    } else if (Array.isArray(init.headers)) {
-      init.headers = init.headers.filter(
-        ([key]) => key.toLowerCase() !== "user-agent",
-      );
-    } else if (init.headers) {
-      delete init.headers["user-agent"];
-    }
-    return fetch(url, init);
-  },
-  prepareSendMessagesRequest: ({ id, messages, body, ...rest }) => {
-    const lastMessage = messages[messages.length - 1];
-    // Transform to server's expected format: id + single message, preserve other fields
-    return {
-      ...rest,
-      body: { ...body, id, message: lastMessage },
-    };
-  },
-});
+/** Data injected into every chat request body. Held in a ref so the static
+ *  transport reads the latest without being recreated per render. */
+type RequestContext = {
+  formId: string;
+  locale: string;
+  currentStep: number | undefined;
+  getFieldState: () => Record<string, FieldState>;
+};
+
+// Workaround for https://github.com/vercel/ai/issues/9256 - strip user-agent
+const patchedFetch: typeof fetch = async (url, init) => {
+  if (!init) return fetch(url);
+  if (init.headers instanceof Headers) {
+    init.headers.delete("user-agent");
+  } else if (Array.isArray(init.headers)) {
+    init.headers = init.headers.filter(
+      ([key]) => key.toLowerCase() !== "user-agent",
+    );
+  } else if (init.headers) {
+    delete init.headers["user-agent"];
+  }
+  return fetch(url, init);
+};
 
 /**
  * Provider that wraps useChat() and exposes chat functionality via context.
@@ -162,6 +157,52 @@ export function ChatProvider({
     return fieldState;
   }, [fieldHandlers, getValues]);
 
+  // Latest request-context in a ref so the transport (created once) always
+  // reads current values. This is what lets AUTO-continuation requests
+  // (sendAutomaticallyWhen, after a client tool runs) carry field state too —
+  // they never pass through the send wrappers below.
+  const requestContextRef = useRef<RequestContext>({
+    formId,
+    locale,
+    currentStep: wizard?.currentPage,
+    getFieldState,
+  });
+  requestContextRef.current = {
+    formId,
+    locale,
+    currentStep: wizard?.currentPage,
+    getFieldState,
+  };
+
+  const chatTransport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        fetch: patchedFetch,
+        // Sends only the last message; server stores full history. Injects the
+        // live request context so every request — manual or auto — includes it.
+        prepareSendMessagesRequest: ({ id, messages, body, ...rest }) => {
+          const lastMessage = messages[messages.length - 1];
+          const ctx = requestContextRef.current;
+          return {
+            ...rest,
+            body: {
+              ...body,
+              id,
+              message: lastMessage,
+              formId: ctx.formId,
+              locale: ctx.locale,
+              fieldState: ctx.getFieldState(),
+              ...(ctx.currentStep !== undefined
+                ? { currentStep: ctx.currentStep }
+                : {}),
+            },
+          };
+        },
+      }),
+    [],
+  );
+
   const [chatError, setChatError] = useState<string | null>(null);
   const clearChatError = useCallback(() => setChatError(null), []);
 
@@ -219,75 +260,18 @@ export function ChatProvider({
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
   });
 
-  // Wrap sendMessage to inject dynamic body fields
+  // Gate sends while a request is in flight and clear stale errors. Request
+  // body fields (formId, locale, fieldState, currentStep) are injected by the
+  // transport's prepareSendMessagesRequest, so they apply to every request.
   const sendMessageBound = useCallback(
     (...args: Parameters<typeof sendMessage>) => {
-      // Block sending while a previous request is in flight
       if (status !== "ready") {
         return Promise.resolve(undefined);
       }
-
       setChatError(null);
-
-      const [message, options] = args;
-      const requestOptions: ChatRequestOptions = options ?? {};
-
-      // Inject dynamic fields via body (these get merged with the transport's request)
-      const body: Record<string, unknown> =
-        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-      body.formId = formId;
-      body.locale = locale;
-      body.fieldState = getFieldState();
-      if (wizard) {
-        body.currentStep = wizard.currentPage;
-      }
-      requestOptions.body = body;
-
-      return sendMessage(message, requestOptions);
+      return sendMessage(...args);
     },
-    [sendMessage, getFieldState, formId, locale, status, wizard],
-  );
-
-  // Wrap regenerate to inject dynamic body fields
-  const regenerateBound = useCallback(
-    (...args: Parameters<typeof regenerate>) => {
-      const [options] = args;
-      const requestOptions = options ?? {};
-
-      const body: Record<string, unknown> =
-        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-      body.formId = formId;
-      body.locale = locale;
-      body.fieldState = getFieldState();
-      if (wizard) {
-        body.currentStep = wizard.currentPage;
-      }
-      requestOptions.body = body;
-
-      return regenerate(requestOptions);
-    },
-    [regenerate, getFieldState, formId, locale, wizard],
-  );
-
-  // Wrap resumeStream to inject dynamic body fields
-  const resumeStreamBound = useCallback(
-    (...args: Parameters<typeof resumeStream>) => {
-      const [options] = args;
-      const requestOptions = options ?? {};
-
-      const body: Record<string, unknown> =
-        (requestOptions.body as Record<string, unknown> | undefined) ?? {};
-      body.formId = formId;
-      body.locale = locale;
-      body.fieldState = getFieldState();
-      if (wizard) {
-        body.currentStep = wizard.currentPage;
-      }
-      requestOptions.body = body;
-
-      return resumeStream(requestOptions);
-    },
-    [resumeStream, getFieldState, formId, locale, wizard],
+    [sendMessage, status],
   );
 
   const value: ChatContextValue = {
@@ -295,8 +279,8 @@ export function ChatProvider({
     status,
     addToolOutput,
     sendMessage: sendMessageBound,
-    regenerate: regenerateBound,
-    resumeStream: resumeStreamBound,
+    regenerate,
+    resumeStream,
     suggestions,
     conversationId,
     chatError,

@@ -58,7 +58,13 @@ export type UseFieldStateReturn = {
 export function useFieldState(fieldId: string): UseFieldStateReturn {
   const { setValue, getValues, register, subscribe } = useFormContext();
   const { registerHandler, unregisterHandler } = useFieldHandlers();
+  // Pull the stable callbacks off the context rather than depending on the
+  // whole context object: its identity changes on every review state change,
+  // which would otherwise re-run the handler + subscription effects for every
+  // field on each suggestion add/remove.
   const suggestionReview = useOptionalSuggestionReview();
+  const addPending = suggestionReview?.addPending;
+  const removePending = suggestionReview?.removePending;
 
   // True only while WE write the field (suggest/confirm/reject). Lets the
   // value subscription below tell our own programmatic writes apart from a
@@ -117,9 +123,9 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         status: "confirmed",
       });
       setIsHighlighted(false);
-      suggestionReview?.removePending(fieldId);
+      removePending?.(fieldId);
     }
-  }, [editSuggestion, fieldId, writeFieldValue, suggestionReview]);
+  }, [editSuggestion, fieldId, writeFieldValue, removePending]);
 
   // Reject the AI suggestion - restore original value
   const rejectEditSuggestion = useCallback(() => {
@@ -131,9 +137,9 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         status: "rejected",
       });
       setIsHighlighted(false);
-      suggestionReview?.removePending(fieldId);
+      removePending?.(fieldId);
     }
-  }, [editSuggestion, fieldId, writeFieldValue, suggestionReview]);
+  }, [editSuggestion, fieldId, writeFieldValue, removePending]);
 
   // Clear highlight state
   const clearHighlight = useCallback(() => {
@@ -171,7 +177,7 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         setIsHighlighted(true);
 
         // Notify review provider of new pending suggestion
-        suggestionReview?.addPending(fieldId);
+        addPending?.(fieldId);
       },
 
       highlight: () => {
@@ -202,7 +208,7 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
     unregisterHandler,
     getValues,
     writeFieldValue,
-    suggestionReview,
+    addPending,
   ]);
 
   // Supersede a pending suggestion when the user edits the field themselves.
@@ -219,11 +225,11 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         if (metadataRef.current.editSuggestion?.status !== "pending") return;
         setEditSuggestion(null);
         setIsHighlighted(false);
-        suggestionReview?.removePending(fieldId);
+        removePending?.(fieldId);
       },
     });
     return unsubscribe;
-  }, [subscribe, fieldId, suggestionReview]);
+  }, [subscribe, fieldId, removePending]);
 
   return {
     register,
