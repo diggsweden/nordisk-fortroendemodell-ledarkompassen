@@ -20,6 +20,7 @@ import {
   FormProvider,
   type UseFormReturn,
 } from "react-hook-form";
+import { FieldStateDevtool } from "@/components/dev/field-state-devtool";
 import { clientSchemas } from "@/forms/client-schemas";
 import type { FormId } from "@/forms/form-ids";
 import { FieldHandlersProvider } from "@/hooks/use-field-handlers";
@@ -119,7 +120,10 @@ export function FormContextProviders({
       >
         <FormProvider {...form}>
           <FieldHandlersProvider>
-            <SuggestionReviewProvider>{children}</SuggestionReviewProvider>
+            <SuggestionReviewProvider>
+              {children}
+              <FieldStateDevtool />
+            </SuggestionReviewProvider>
           </FieldHandlersProvider>
         </FormProvider>
       </FormActionStateContext.Provider>

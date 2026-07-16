@@ -27,6 +27,10 @@ import { useFormContext } from "react-hook-form";
 import type { FieldState, FieldValue } from "@/hooks/types";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { useOptionalWizard } from "@/hooks/use-wizard";
+import {
+  committedFieldValue,
+  shouldSendFieldToModel,
+} from "@/lib/ai/field-state-filter";
 import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
 import type { WizardToolApi } from "@/lib/ai/tools/types";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
@@ -128,20 +132,31 @@ export function ChatProvider({
   // Generate stable conversation ID for this chat session
   const conversationId = useMemo(() => crypto.randomUUID(), []);
 
-  // Build field state for API request body
+  // Build field state for API request body. Send every field's real value,
+  // then keep only those worth telling the model about (see
+  // shouldSendFieldToModel) — this avoids the RHF dirty-field filter, whose
+  // behavior depended on defaultValues and render subscriptions.
   const getFieldState = useCallback((): Record<string, FieldState> => {
     const metadata = fieldHandlers.getAllMetadata();
-    const formValues = getValues(undefined, { dirtyFields: true });
+    const formValues = getValues();
     const fieldIds = fieldHandlers.getAllFieldIds();
     const fieldState: Record<string, FieldState> = {};
 
     for (const fieldId of fieldIds) {
       const meta = metadata[fieldId];
-      fieldState[fieldId] = {
-        value: formValues[fieldId] as FieldValue,
+      const state: FieldState = {
+        // Pending suggestions live in RHF for display; send the committed
+        // (original) value, not the un-accepted suggestion.
+        value: committedFieldValue(
+          formValues[fieldId] as FieldValue,
+          meta.editSuggestion,
+        ),
         isHighlighted: meta.isHighlighted,
         editSuggestion: meta.editSuggestion,
       };
+      if (shouldSendFieldToModel(state)) {
+        fieldState[fieldId] = state;
+      }
     }
 
     return fieldState;

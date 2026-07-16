@@ -56,9 +56,26 @@ export type UseFieldStateReturn = {
  * Components spread register() on their inputs.
  */
 export function useFieldState(fieldId: string): UseFieldStateReturn {
-  const { setValue, getValues, register } = useFormContext();
+  const { setValue, getValues, register, subscribe } = useFormContext();
   const { registerHandler, unregisterHandler } = useFieldHandlers();
   const suggestionReview = useOptionalSuggestionReview();
+
+  // True only while WE write the field (suggest/confirm/reject). Lets the
+  // value subscription below tell our own programmatic writes apart from a
+  // genuine user edit. RHF fires the subscription synchronously inside
+  // setValue, so bracketing the call is enough.
+  const programmaticWriteRef = useRef(false);
+  const writeFieldValue = useCallback(
+    (value: FieldValue | null | undefined, shouldDirty = false) => {
+      programmaticWriteRef.current = true;
+      try {
+        setValue(fieldId, value, { shouldDirty });
+      } finally {
+        programmaticWriteRef.current = false;
+      }
+    },
+    [fieldId, setValue],
+  );
 
   // Scoped RHF subscription: re-renders THIS field when its error changes.
   // Reading useFormContext().formState.errors is not reactive here — with
@@ -92,11 +109,9 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
   // Confirm the AI suggestion - apply the suggested value
   const confirmEditSuggestion = useCallback(() => {
     if (editSuggestion && editSuggestion.status === "pending") {
-      // The value was written to RHF at suggest time, but setValue without
-      // shouldDirty leaves the field clean. getFieldState (chat-provider)
-      // sends only dirty fields to the LLM, so re-apply with shouldDirty on
-      // accept — otherwise the model sees the field as still empty.
-      setValue(fieldId, editSuggestion.suggestedValue, { shouldDirty: true });
+      // The value is already in RHF from suggest time; re-apply with
+      // shouldDirty so accepting registers as a user-intent change.
+      writeFieldValue(editSuggestion.suggestedValue, true);
       setEditSuggestion({
         ...editSuggestion,
         status: "confirmed",
@@ -104,13 +119,13 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
       setIsHighlighted(false);
       suggestionReview?.removePending(fieldId);
     }
-  }, [editSuggestion, fieldId, setValue, suggestionReview]);
+  }, [editSuggestion, fieldId, writeFieldValue, suggestionReview]);
 
   // Reject the AI suggestion - restore original value
   const rejectEditSuggestion = useCallback(() => {
     if (editSuggestion && editSuggestion.status === "pending") {
       // Restore original value
-      setValue(fieldId, editSuggestion.originalValue);
+      writeFieldValue(editSuggestion.originalValue);
       setEditSuggestion({
         ...editSuggestion,
         status: "rejected",
@@ -118,7 +133,7 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
       setIsHighlighted(false);
       suggestionReview?.removePending(fieldId);
     }
-  }, [editSuggestion, fieldId, setValue, suggestionReview]);
+  }, [editSuggestion, fieldId, writeFieldValue, suggestionReview]);
 
   // Clear highlight state
   const clearHighlight = useCallback(() => {
@@ -141,8 +156,8 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
         // Store original value before applying suggestion
         const originalValue = getValues(fieldId) as FieldValue;
 
-        // Set the suggested value in RHF
-        setValue(fieldId, value);
+        // Set the suggested value in RHF (for display) without dirtying.
+        writeFieldValue(value);
 
         // Set suggestion state for UI
         setEditSuggestion({
@@ -186,9 +201,29 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
     registerHandler,
     unregisterHandler,
     getValues,
-    setValue,
+    writeFieldValue,
     suggestionReview,
   ]);
+
+  // Supersede a pending suggestion when the user edits the field themselves.
+  // A direct edit is neither accept nor reject — keep the user's value and
+  // drop the now-stale suggestion (so we don't send the model the original
+  // value + a dead suggestion, and reject can't revert their input away).
+  useEffect(() => {
+    const unsubscribe = subscribe({
+      name: fieldId,
+      exact: true,
+      formState: { values: true },
+      callback: () => {
+        if (programmaticWriteRef.current) return; // our own write, ignore
+        if (metadataRef.current.editSuggestion?.status !== "pending") return;
+        setEditSuggestion(null);
+        setIsHighlighted(false);
+        suggestionReview?.removePending(fieldId);
+      },
+    });
+    return unsubscribe;
+  }, [subscribe, fieldId, suggestionReview]);
 
   return {
     register,

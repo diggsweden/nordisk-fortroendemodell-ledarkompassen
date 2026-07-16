@@ -240,7 +240,7 @@ describe("useFieldState", () => {
       expect(result.current.form.getValues("email")).toBe("suggested@test.com");
     });
 
-    it("confirmEditSuggestion marks the field dirty so its value is sent to the server", () => {
+    it("confirmEditSuggestion marks the field dirty (accepting is a user change)", () => {
       const { result } = renderHook(
         () => {
           const fieldState = useFieldState("email");
@@ -260,13 +260,43 @@ describe("useFieldState", () => {
         result.current.fieldState.confirmEditSuggestion();
       });
 
-      // chat-provider builds the request body from dirty fields only:
-      // getValues(undefined, { dirtyFields: true }). A confirmed suggestion
-      // must appear there or the server sees the field as empty.
+      // Accepting an AI value is a user-intent change, so the field should be
+      // dirty (e.g. for future unsaved-changes / submit-gating logic). Note the
+      // chat payload no longer depends on this — it filters on value presence.
       const dirtyValues = result.current.form.getValues(undefined, {
         dirtyFields: true,
       });
       expect(dirtyValues.email).toBe("suggested@test.com");
+    });
+
+    it("supersedes a pending suggestion when the user edits the field directly", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers.getHandler("email")?.suggestEdit("ai@test.com");
+      });
+      expect(result.current.fieldState.editSuggestion?.status).toBe("pending");
+
+      // User edits the field directly (a change NOT routed through our
+      // suggest/confirm/reject helpers) — the suggestion is now stale.
+      act(() => {
+        result.current.form.setValue("email", "user@test.com", {
+          shouldDirty: true,
+        });
+      });
+
+      // The suggestion is dropped, the user's value is kept, no revert.
+      expect(result.current.fieldState.editSuggestion).toBeNull();
+      expect(result.current.fieldState.isHighlighted).toBe(false);
+      expect(result.current.form.getValues("email")).toBe("user@test.com");
     });
 
     it("rejectEditSuggestion restores original value, marks rejected, clears highlight", () => {
