@@ -132,7 +132,6 @@
     "@biomejs/biome": "^2.5.3",
     "@chroma-core/default-embed": "^0.1.9",
     "@effect/language-service": "^0.86.5",
-    "@hookform/devtools": "^4.4.0",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4.3.2",
     "@testing-library/dom": "^10.4.1",

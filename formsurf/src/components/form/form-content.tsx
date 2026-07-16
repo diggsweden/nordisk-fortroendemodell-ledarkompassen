@@ -7,7 +7,6 @@
  * Supports 2-column grid layout with per-field control via gridColumn property.
  */
 
-import { DevTool } from "@hookform/devtools";
 import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import React, {
@@ -200,13 +199,6 @@ function WizardPages({
       ))}
     </>
   );
-}
-
-export function FormDevTool() {
-  const {
-    form: { control },
-  } = useFormActionState();
-  return <DevTool control={control} placement="top-left" />;
 }
 
 export function FormContent({
