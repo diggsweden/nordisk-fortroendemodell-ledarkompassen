@@ -97,6 +97,7 @@ selection), see the per-workspace READMEs.
 - <http://localhost:3000> — landing page (the dev list of registered forms)
 - `http://<your-lan-ip>:3000` — the same, over your network (e.g. from a
   phone on the same wifi). `next dev` prints the exact address on startup.
+- <http://localhost:4983> —  AI SDK DevTools.
 
 Individual forms:
 
