@@ -10,6 +10,7 @@ import {
   generateId,
   safeValidateUIMessages,
   type TextPart,
+  toUIMessageStream,
 } from "ai";
 import { Effect, Runtime, Tracer } from "effect";
 import { z } from "zod";
@@ -233,10 +234,10 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
     // outside the Effect context — Runtime.runPromise(rt) bridges back in.
     const rt = yield* Effect.runtime();
 
-    return result.toUIMessageStreamResponse<FormSurfUIMessage>({
+    const uiStream = toUIMessageStream({
+      stream: result.stream,
       originalMessages: budgetResult.messages.messages,
       generateMessageId: generateId,
-      consumeSseStream: consumeStream,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
         // persistStreamResult dehydrates internally — no format conversion here
         await Runtime.runPromise(rt)(
@@ -256,6 +257,11 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
             ),
         );
       },
+    });
+
+    return createUIMessageStreamResponse({
+      stream: uiStream,
+      consumeSseStream: consumeStream,
     });
   }).pipe(
     // GuardrailError → blocked stream response (body.locale in closure scope)

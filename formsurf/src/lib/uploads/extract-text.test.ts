@@ -8,7 +8,10 @@ import { extractText } from "./extract-text";
 // (verified), so this is a test-env limitation, not a runtime break.
 vi.mock("officeparser", () => ({
   parseOffice: vi.fn(async () => ({
-    toText: () => "Hello PDF World (from mocked officeparser)",
+    to: vi.fn(async () => ({
+      value: "Hello PDF World (from mocked officeparser)",
+      messages: [],
+    })),
   })),
 }));
 

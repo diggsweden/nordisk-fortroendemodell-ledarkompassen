@@ -66,6 +66,13 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Whole-program check: surfaces @deprecated API usage (see
+      # scripts/check-deprecated.ts). Non-blocking — deprecations are warnings,
+      # not build failures, so this never fails the job.
+      - name: Check for deprecated API usage
+        run: pnpm typecheck:deprecated
+        continue-on-error: true
+
       - name: Unit tests
         run: pnpm test
 

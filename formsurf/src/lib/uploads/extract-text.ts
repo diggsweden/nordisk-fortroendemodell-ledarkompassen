@@ -40,9 +40,10 @@ async function parseOfficeWithTimeout(data: Buffer): Promise<string> {
     }, OFFICE_PARSE_TIMEOUT_MS);
 
     parseOffice(data)
-      .then((ast) => {
+      .then((ast) => ast.to("text"))
+      .then((res) => {
         clearTimeout(timer);
-        resolve(ast.toText());
+        resolve(res.value);
       })
       .catch((err) => {
         clearTimeout(timer);

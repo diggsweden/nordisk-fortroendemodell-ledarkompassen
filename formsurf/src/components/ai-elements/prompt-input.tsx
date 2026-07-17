@@ -18,12 +18,12 @@ import {
   type ClipboardEventHandler,
   type ComponentProps,
   createContext,
-  type FormEvent,
-  type FormEventHandler,
   type HTMLAttributes,
   type KeyboardEventHandler,
   type PropsWithChildren,
   type RefObject,
+  type SubmitEvent,
+  type SubmitEventHandler,
   useCallback,
   useContext,
   useEffect,
@@ -344,7 +344,7 @@ export type PromptInputProps = Omit<
   }) => void;
   onSubmit: (
     message: PromptInputMessage,
-    event: FormEvent<HTMLFormElement>,
+    event: SubmitEvent<HTMLFormElement>,
   ) => void | Promise<void>;
 };
 
@@ -700,7 +700,7 @@ export const PromptInput = ({
     [referencedSources, clearReferencedSources],
   );
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = (event) => {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;

@@ -16,6 +16,11 @@
     "domains": {
       "next": "recommended",
       "react": "recommended"
+    },
+    "rules": {
+      "suspicious": {
+        "noDeprecatedImports": "warn"
+      }
     }
   },
   "css": {
