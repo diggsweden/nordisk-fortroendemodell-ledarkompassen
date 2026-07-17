@@ -42,23 +42,24 @@ For a deeper walk-through, see
 Run from inside `formsurf/` (or via `pnpm -C formsurf <script>` from the
 repo root).
 
-| Script                    | Purpose                                                              |
-| ------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`                | Start the Next.js dev server on `http://localhost:3000`              |
-| `pnpm build`              | Production build (`next build`)                                      |
-| `pnpm start`              | Run the production build (`next start`)                              |
-| `pnpm lint`               | Format + lint with Biome (`biome check --write`)                     |
-| `pnpm lint:check`         | Lint without writing (CI-safe)                                       |
-| `pnpm typecheck`          | TypeScript type check (`tsc --noEmit`)                               |
-| `pnpm test`               | Tier 1 — unit tests (Vitest, happy-dom)                              |
-| `pnpm test:watch`         | Tier 1 in watch mode                                                 |
-| `pnpm test:coverage`      | Tier 1 with V8 coverage                                              |
-| `pnpm test:integration`   | Tier 2 — integration tests against real Chroma + Valkey via Docker   |
-| `pnpm test:e2e`           | Tier 3 — Playwright end-to-end                                       |
-| `pnpm test:e2e:ui`        | Playwright in interactive mode                                       |
-| `pnpm ingest`             | Ingest knowledge documents into ChromaDB                             |
-| `pnpm chroma:up` / `:down`| Start/stop just the ChromaDB service from `docker-compose.yml`       |
-| `pnpm ai-devtools`        | Run the AI SDK devtools (auto-started by root `pnpm dev`)            |
+| Script                      | Purpose                                                              |
+| --------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                  | Start the Next.js dev server on `http://localhost:3000`              |
+| `pnpm build`                | Production build (`next build`)                                      |
+| `pnpm start`                | Run the production build (`next start`)                              |
+| `pnpm lint`                 | Format + lint with Biome (`biome check --write`)                     |
+| `pnpm lint:check`           | Lint without writing (CI-safe)                                       |
+| `pnpm typecheck`            | TypeScript type check (`tsc --noEmit`)                               |
+| `pnpm typecheck:deprecated` | Flag usage of deprecated APIs (`node scripts/check-deprecated.ts`)  |
+| `pnpm test`                 | Tier 1 — unit tests (Vitest, happy-dom)                              |
+| `pnpm test:watch`           | Tier 1 in watch mode                                                 |
+| `pnpm test:coverage`        | Tier 1 with V8 coverage                                              |
+| `pnpm test:integration`     | Tier 2 — integration tests against real Chroma + Valkey via Docker   |
+| `pnpm test:e2e`             | Tier 3 — Playwright end-to-end                                       |
+| `pnpm test:e2e:ui`          | Playwright in interactive mode                                       |
+| `pnpm ingest`               | Ingest knowledge documents into ChromaDB                             |
+| `pnpm chroma:up` / `:down`  | Start/stop just the ChromaDB service from `docker-compose.yml`       |
+| `pnpm ai-devtools`          | Run the AI SDK devtools (auto-started by root `pnpm dev`)            |
 
 ## Environment variables
 
