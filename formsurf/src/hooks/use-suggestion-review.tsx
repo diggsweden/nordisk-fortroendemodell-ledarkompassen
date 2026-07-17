@@ -28,6 +28,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -113,6 +114,32 @@ function getActiveSuggestionFieldId(): string | null {
   return wrapper.getAttribute("data-field-name");
 }
 
+/**
+ * Narrow pending field IDs to those on the currently-visible wizard page,
+ * returned in DOM order.
+ *
+ * Review is scoped to the current page: inactive wizard pages render with the
+ * `hidden` attribute (display:none), so their suggestions can't be focused —
+ * cycling must skip them. Suggestions on other pages stay pending (their page
+ * still shows a badge) and become reviewable once the user navigates there.
+ * On single-page forms nothing is hidden, so every pending suggestion is kept.
+ */
+function pendingOnActivePage(pending: string[]): string[] {
+  return pending
+    .filter((fieldId) => {
+      const el = document.querySelector(`[data-field-name="${fieldId}"]`);
+      return el instanceof HTMLElement && el.closest("[hidden]") === null;
+    })
+    .sort((a, b) => {
+      const elA = document.querySelector(`[data-field-name="${a}"]`);
+      const elB = document.querySelector(`[data-field-name="${b}"]`);
+      if (!elA || !elB) return 0;
+      return elA.compareDocumentPosition(elB) & Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1;
+    });
+}
+
 export function SuggestionReviewProvider({
   children,
 }: SuggestionReviewProviderProps) {
@@ -162,43 +189,56 @@ export function SuggestionReviewProvider({
       const idx = pendingRef.current.indexOf(fieldId);
       if (idx === -1) return;
 
+      // Position within the current page's suggestions before removal, so we
+      // can land on the neighbouring one afterwards.
+      const activeIdx = pendingOnActivePage(pendingRef.current).indexOf(
+        fieldId,
+      );
+
       pendingRef.current.splice(idx, 1);
       setPendingCount(pendingRef.current.length);
       setPendingFieldIds([...pendingRef.current]);
 
-      // If in review mode, advance focus after removal
-      if (isReviewActiveRef.current) {
-        if (pendingRef.current.length === 0) {
-          // All done -- deactivate and return to chat
-          setIsReviewActive(false);
-          currentFieldRef.current = null;
-          setAnnouncement(t("reviewComplete"));
-          // Delay focus to allow React to process the state update
-          requestAnimationFrame(() => {
-            focusChatTextarea();
-          });
-        } else {
-          // Advance to the next suggestion (or wrap to first)
-          const nextIdx = Math.min(idx, pendingRef.current.length - 1);
-          const nextFieldId = pendingRef.current[nextIdx];
-          if (nextFieldId) {
-            currentFieldRef.current = nextFieldId;
-            requestAnimationFrame(() => {
-              focusSuggestion(nextFieldId);
-            });
-          }
-        }
+      if (!isReviewActiveRef.current) return;
+
+      // Advance only among suggestions on the current page. Pending
+      // suggestions on other pages don't end review — they're reviewed when
+      // the user navigates to their page.
+      const active = pendingOnActivePage(pendingRef.current);
+      if (active.length === 0) {
+        // Nothing left on this page -- deactivate and return to chat
+        setIsReviewActive(false);
+        currentFieldRef.current = null;
+        setAnnouncement(t("reviewComplete"));
+        // Delay focus to allow React to process the state update
+        requestAnimationFrame(() => {
+          focusChatTextarea();
+        });
+        return;
+      }
+
+      const nextIdx = Math.min(
+        activeIdx === -1 ? 0 : activeIdx,
+        active.length - 1,
+      );
+      const nextFieldId = active[nextIdx];
+      if (nextFieldId) {
+        currentFieldRef.current = nextFieldId;
+        requestAnimationFrame(() => {
+          focusSuggestion(nextFieldId);
+        });
       }
     },
     [t],
   );
 
   const activateReview = useCallback(() => {
-    if (pendingRef.current.length === 0) return;
+    const active = pendingOnActivePage(pendingRef.current);
+    if (active.length === 0) return;
 
     setIsReviewActive(true);
-    setAnnouncement(t("reviewStarted", { count: pendingRef.current.length }));
-    const firstFieldId = pendingRef.current[0];
+    setAnnouncement(t("reviewStarted", { count: active.length }));
+    const firstFieldId = active[0];
     if (firstFieldId) {
       currentFieldRef.current = firstFieldId;
       // Delay to ensure SuggestionUI containers are in the DOM
@@ -214,27 +254,18 @@ export function SuggestionReviewProvider({
     focusChatTextarea();
   }, []);
 
-  /** Activate review mode and focus the first suggestion */
+  /** Activate review mode and focus the first suggestion on the current page */
   const enterReviewMode = useCallback(() => {
-    // Sort pending list by DOM order so Tab moves top-to-bottom.
-    // Done here (not in addPending) because DOM elements are guaranteed
-    // to be rendered by the time the user activates review mode.
-    if (pendingRef.current.length > 1) {
-      pendingRef.current.sort((a, b) => {
-        const elA = document.querySelector(`[data-field-name="${a}"]`);
-        const elB = document.querySelector(`[data-field-name="${b}"]`);
-        if (!elA || !elB) return 0;
-        return elA.compareDocumentPosition(elB) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-          ? -1
-          : 1;
-      });
-    }
+    // Only the current page's suggestions are reviewable (others are on
+    // display:none pages). pendingOnActivePage returns them in DOM order, so
+    // Tab moves top-to-bottom.
+    const active = pendingOnActivePage(pendingRef.current);
+    if (active.length === 0) return;
 
     setIsReviewActive(true);
     isReviewActiveRef.current = true;
-    setAnnouncement(t("reviewStarted", { count: pendingRef.current.length }));
-    const firstFieldId = pendingRef.current[0];
+    setAnnouncement(t("reviewStarted", { count: active.length }));
+    const firstFieldId = active[0];
     if (firstFieldId) {
       currentFieldRef.current = firstFieldId;
       requestAnimationFrame(() => {
@@ -256,16 +287,17 @@ export function SuggestionReviewProvider({
    * Returns false if navigation is not possible (at boundary).
    */
   const navigate = useCallback((direction: "next" | "prev"): boolean => {
-    const pending = pendingRef.current;
-    if (pending.length === 0) return false;
+    // Cycle only through the current page's suggestions.
+    const active = pendingOnActivePage(pendingRef.current);
+    if (active.length === 0) return false;
 
     const currentId = currentFieldRef.current;
-    const currentIdx = currentId ? pending.indexOf(currentId) : -1;
+    const currentIdx = currentId ? active.indexOf(currentId) : -1;
 
     let nextIdx: number;
     if (direction === "next") {
       nextIdx = currentIdx + 1;
-      if (nextIdx >= pending.length) {
+      if (nextIdx >= active.length) {
         // Past end -- deactivate
         return false;
       }
@@ -277,7 +309,7 @@ export function SuggestionReviewProvider({
       }
     }
 
-    const nextFieldId = pending[nextIdx];
+    const nextFieldId = active[nextIdx];
     if (nextFieldId) {
       currentFieldRef.current = nextFieldId;
       focusSuggestion(nextFieldId);
@@ -304,7 +336,9 @@ export function SuggestionReviewProvider({
       if (!isReviewActiveRef.current) {
         if (key !== "Tab") return;
 
-        const hasPending = pendingRef.current.length > 0;
+        // Only enter review when the current page has suggestions; off-page
+        // ones are handled when the user navigates to their page.
+        const hasPending = pendingOnActivePage(pendingRef.current).length > 0;
         if (!hasPending) return;
 
         // Entry from chat textarea (Tab only, not Shift+Tab)
@@ -323,7 +357,9 @@ export function SuggestionReviewProvider({
           isReviewActiveRef.current = true;
           currentFieldRef.current = activeSuggestionFieldId;
           setAnnouncement(
-            t("reviewStarted", { count: pendingRef.current.length }),
+            t("reviewStarted", {
+              count: pendingOnActivePage(pendingRef.current).length,
+            }),
           );
           const direction = e.shiftKey ? "prev" : "next";
           const moved = navigate(direction);
@@ -416,15 +452,28 @@ export function SuggestionReviewProvider({
     };
   }, [isReviewActive]);
 
-  const value: SuggestionReviewContextValue = {
-    addPending,
-    removePending,
-    isReviewActive,
-    pendingCount,
-    pendingFieldIds,
-    activateReview,
-    deactivateReview,
-  };
+  // Memoized so consumers (and effects that depend on this context) don't see
+  // a new object identity on every provider render — e.g. announcement changes.
+  const value: SuggestionReviewContextValue = useMemo(
+    () => ({
+      addPending,
+      removePending,
+      isReviewActive,
+      pendingCount,
+      pendingFieldIds,
+      activateReview,
+      deactivateReview,
+    }),
+    [
+      addPending,
+      removePending,
+      isReviewActive,
+      pendingCount,
+      pendingFieldIds,
+      activateReview,
+      deactivateReview,
+    ],
+  );
 
   return (
     <SuggestionReviewContext.Provider value={value}>

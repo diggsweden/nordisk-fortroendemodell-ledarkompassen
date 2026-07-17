@@ -16,7 +16,6 @@
 
 import { createMistral } from "@ai-sdk/mistral";
 import { Config, Effect, Redacted } from "effect";
-import { wrapModelWithDevTools } from "@/lib/ai/utils";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -60,14 +59,10 @@ export class MistralAIProvider extends Effect.Service<MistralAIProvider>()(
         apiKey: Redacted.value(apiKey),
       });
 
-      const languageModel =
-        process.env.NODE_ENV === "development"
-          ? wrapModelWithDevTools(provider(modelId))
-          : provider(modelId);
-
-      // Return the language model and model ID
+      // DevTools telemetry is registered globally (see lib/effect/telemetry.ts)
+      // and captures this model's calls automatically — no wrapping needed.
       return {
-        languageModel,
+        languageModel: provider(modelId),
         modelId,
       } satisfies AIProviderService;
     }),

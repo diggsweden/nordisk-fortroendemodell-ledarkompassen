@@ -240,6 +240,100 @@ describe("useFieldState", () => {
       expect(result.current.form.getValues("email")).toBe("suggested@test.com");
     });
 
+    it("confirmEditSuggestion marks the field dirty (accepting is a user change)", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers
+          .getHandler("email")
+          ?.suggestEdit("suggested@test.com");
+      });
+      act(() => {
+        result.current.fieldState.confirmEditSuggestion();
+      });
+
+      // Accepting an AI value is a user-intent change, so the field should be
+      // dirty (e.g. for future unsaved-changes / submit-gating logic). Note the
+      // chat payload no longer depends on this — it filters on value presence.
+      const dirtyValues = result.current.form.getValues(undefined, {
+        dirtyFields: true,
+      });
+      expect(dirtyValues.email).toBe("suggested@test.com");
+    });
+
+    it("supersedes a pending suggestion when the user edits the field directly", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers.getHandler("email")?.suggestEdit("ai@test.com");
+      });
+      expect(result.current.fieldState.editSuggestion?.status).toBe("pending");
+
+      // User edits the field directly (a change NOT routed through our
+      // suggest/confirm/reject helpers) — the suggestion is now stale.
+      act(() => {
+        result.current.form.setValue("email", "user@test.com", {
+          shouldDirty: true,
+        });
+      });
+
+      // The suggestion is dropped, the user's value is kept, no revert.
+      expect(result.current.fieldState.editSuggestion).toBeNull();
+      expect(result.current.fieldState.isHighlighted).toBe(false);
+      expect(result.current.form.getValues("email")).toBe("user@test.com");
+    });
+
+    it("does not supersede once a suggestion is confirmed (pending-only guard)", () => {
+      const { result } = renderHook(
+        () => {
+          const fieldState = useFieldState("email");
+          const handlers = useFieldHandlers();
+          const form = useFormContext<TestFormValues>();
+          return { fieldState, handlers, form };
+        },
+        { wrapper: createTestWrapper({ email: "" }) },
+      );
+
+      act(() => {
+        result.current.handlers.getHandler("email")?.suggestEdit("ai@test.com");
+      });
+      act(() => {
+        result.current.fieldState.confirmEditSuggestion();
+      });
+      expect(result.current.fieldState.editSuggestion?.status).toBe(
+        "confirmed",
+      );
+
+      // Editing after accepting is an ordinary change, not a supersede: the
+      // confirmed record stays put and the new value is kept.
+      act(() => {
+        result.current.form.setValue("email", "edited@test.com", {
+          shouldDirty: true,
+        });
+      });
+
+      expect(result.current.fieldState.editSuggestion?.status).toBe(
+        "confirmed",
+      );
+      expect(result.current.form.getValues("email")).toBe("edited@test.com");
+    });
+
     it("rejectEditSuggestion restores original value, marks rejected, clears highlight", () => {
       const { result } = renderHook(
         () => {

@@ -24,8 +24,6 @@ export const fieldResultSchema = z.discriminatedUnion("status", [
     status: z.literal("success"),
     /** Page the field is on (multi-page forms only) */
     page: z.number().optional(),
-    /** Page the user was viewing when the edit was applied */
-    currentPage: z.number().optional(),
   }),
   z.object({
     fieldName: z.string(),
@@ -44,6 +42,12 @@ export type FieldResult = z.infer<typeof fieldResultSchema>;
  */
 export const fieldResultsOutputSchema = z.object({
   results: z.array(fieldResultSchema),
+  currentPage: z
+    .number()
+    .optional()
+    .describe(
+      "The current page the user is on in a wizard form. Omitted when not known or not in a wizard form.",
+    ),
 });
 
 /**

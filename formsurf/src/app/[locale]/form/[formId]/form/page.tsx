@@ -109,7 +109,6 @@ export default async function FormPage({ params }: Props) {
                 <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
               )}
             </header>
-
             <FormContent
               fieldConfigs={fieldConfigs}
               submitLabel={submitLabel}

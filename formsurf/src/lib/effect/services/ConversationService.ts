@@ -19,6 +19,10 @@ import "server-only";
 
 import { safeValidateUIMessages } from "ai";
 import { Effect } from "effect";
+import {
+  type MergeResult,
+  mergeToolOutputs,
+} from "@/lib/ai/merge-tool-outputs";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { StoredConversationSchema } from "@/lib/schemas/conversation";
 import { GuardrailError, NotFoundError, type StorageError } from "../errors";
@@ -268,7 +272,7 @@ export class ConversationService extends Effect.Service<ConversationService>()(
       const storage = yield* StorageBackend;
       const hydration = yield* AttachmentHydrationService;
 
-      return {
+      const service = {
         /**
          * Load an existing conversation or create a new one.
          *
@@ -768,7 +772,63 @@ export class ConversationService extends Effect.Service<ConversationService>()(
               attributes: { conversationId, messageId: message.id },
             }),
           ),
+
+        /**
+         * Handle an incoming client message: merge it with stored history and
+         * persist it, returning the merged view for the model.
+         *
+         * The client sends exactly one message per turn. It has two shapes:
+         * - **Tool continuation** — an assistant message carrying tool outputs.
+         *   It merges into the matching stored assistant message in place (so
+         *   the tool-call and its output live on one message), and the merged
+         *   history is persisted.
+         * - **New message** — a user turn (or an assistant text turn). It is
+         *   genuinely new, so it is appended to storage.
+         *
+         * Persisting the incoming message here is what closes a prior hole: the
+         * route used to persist only when a merge occurred, so plain user turns
+         * never reached storage and later turns had no user history to send.
+         *
+         * @param conversationId - Conversation to update
+         * @param stored - Validated history from loadOrCreate (hydrated)
+         * @param incoming - The hydrated, guardrail-validated client message
+         * @returns The MergeResult; `.messages` is the model input for this turn
+         */
+        mergeIncoming: (
+          conversationId: string,
+          stored: ValidatedMessages,
+          incoming: FormSurfUIMessage,
+        ): Effect.Effect<
+          MergeResult,
+          StorageError | NotFoundError | GuardrailError
+        > =>
+          Effect.gen(function* () {
+            const merge = mergeToolOutputs(stored, incoming);
+
+            if (merge.mergedMessage !== null) {
+              // Tool continuation: a stored assistant message gained tool
+              // outputs. Persist the whole merged set (the message updated
+              // in place — appending would duplicate the tool-call ID).
+              yield* service.replaceMessages(
+                conversationId,
+                merge.messages.messages,
+              );
+            } else {
+              // Genuinely new message — append it. Storage now ends at exactly
+              // merge.messages, matching the model input for this turn.
+              yield* service.appendMessages(conversationId, [incoming]);
+            }
+
+            return merge;
+          }).pipe(
+            Effect.tapError((error) => Effect.logError(error)),
+            Effect.withSpan("conversation.mergeIncoming", {
+              attributes: { conversationId },
+            }),
+          ),
       };
+
+      return service;
     }),
   },
 ) {}
