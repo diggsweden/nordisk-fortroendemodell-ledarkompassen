@@ -15,7 +15,6 @@ import { Effect, Runtime, Tracer } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing, type SupportedLocale } from "@/i18n/routing";
-import { mergeToolOutputs } from "@/lib/ai/merge-tool-outputs";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import {
   type AIError,
@@ -44,7 +43,7 @@ const ChatRequestSchema = z.object({
 });
 
 // Validated request type with properly typed message
-type ChatRequest = Omit<z.infer<typeof ChatRequestSchema>, "message"> & {
+export type ChatRequest = Omit<z.infer<typeof ChatRequestSchema>, "message"> & {
   message: FormSurfUIMessage;
 };
 
@@ -131,7 +130,7 @@ function requestHandler(request: Request) {
   );
 }
 
-function handleChat(body: ChatRequest, signal?: AbortSignal) {
+export function handleChat(body: ChatRequest, signal?: AbortSignal) {
   return Effect.gen(function* () {
     const guardrails = yield* GuardrailsService;
 
@@ -181,9 +180,15 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       locale: body.locale,
     });
 
-    // Merge tool outputs FIRST so they aren't truncated by budget
-    // Both sources validated: stored messages (validated on load) + incoming (validated above)
-    const mergeResult = mergeToolOutputs(validatedMessages, hydratedIncoming);
+    // Merge the incoming message into stored history and persist it. This
+    // runs before budget so tool outputs aren't truncated, and it closes the
+    // hole where plain user turns were never written to storage.
+    // Both sources validated: stored messages (on load) + incoming (above).
+    const mergeResult = yield* conversationService.mergeIncoming(
+      conversationId,
+      validatedMessages,
+      hydratedIncoming,
+    );
 
     // Apply budget to hydrated messages — sees real text content for accurate counts
     const budgetResult = yield* ContextBudgetService.applyBudget({
@@ -192,8 +197,9 @@ function handleChat(body: ChatRequest, signal?: AbortSignal) {
       ragTokens: 15000,
     });
 
-    // Persist if anything changed (merge or truncation) — dehydration is automatic
-    if (mergeResult.mergedMessage !== null || budgetResult.wasTruncated) {
+    // mergeIncoming already persisted the untruncated merged history; only a
+    // truncation needs to overwrite storage with the trimmed set.
+    if (budgetResult.wasTruncated) {
       yield* conversationService
         .replaceMessages(conversationId, budgetResult.messages.messages)
         .pipe(
