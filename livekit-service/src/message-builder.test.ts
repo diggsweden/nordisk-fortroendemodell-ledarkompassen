@@ -27,6 +27,7 @@ describe("buildToolResultParts", () => {
     const parts = buildToolResultParts(toolCalls, toolResults);
 
     assert.equal(parts.length, 1);
+    // biome-ignore lint/style/noNonNullAssertion: assertion is ok given line above.
     const part = parts[0]!;
     assert.equal(part.type, "tool-editFields");
     assert.equal(part.toolCallId, "tc-1");
@@ -66,7 +67,9 @@ describe("buildToolResultParts", () => {
     const parts = buildToolResultParts(toolCalls, toolResults);
 
     assert.equal(parts.length, 2);
+    // biome-ignore lint/style/noNonNullAssertion: assertion is ok given above.
     const first = parts[0]!;
+    // biome-ignore lint/style/noNonNullAssertion: assertion is ok given above.
     const second = parts[1]!;
     assert.equal(first.type, "tool-editFields");
     assert.equal(first.output, "ok");
@@ -87,6 +90,7 @@ describe("buildToolResultParts", () => {
     const parts = buildToolResultParts(toolCalls, toolResults);
 
     assert.equal(parts.length, 1);
+    // biome-ignore lint/style/noNonNullAssertion: assertion is ok given the above.
     assert.equal(parts[0]!.output, null);
   });
 
@@ -111,6 +115,7 @@ describe("buildToolResultParts", () => {
 
     const parts = buildToolResultParts(toolCalls, toolResults);
 
+    // biome-ignore lint/style/noNonNullAssertion: who cares.
     assert.deepEqual(parts[0]!.input, args);
   });
 });
