@@ -27,10 +27,9 @@ test.describe("Wizard client validation localization", () => {
       page.getByText("Detta fält är obligatoriskt").first(),
     ).toBeVisible();
 
-    // Still on page 1 — forward navigation was gated. Target the visible
-    // paragraph; "Sida 1 av" also appears in sr-only step/live-region text.
+    // Still on page 1 — forward navigation was gated.
     await expect(
-      page.locator("p").filter({ hasText: "Sida 1 av" }),
+      page.getByRole("heading", { name: "Om ditt initiativ" }),
     ).toBeVisible();
   });
 

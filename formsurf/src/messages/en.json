@@ -69,7 +69,7 @@
       "busyTitle": "Wait until the response is complete"
     },
     "promptInput": {
-      "placeholder": "What would you like to know?",
+      "placeholder": "Ask me anything…",
       "uploadFiles": "Upload files",
       "addPhotosOrFiles": "Add photos or files",
       "submit": "Submit",
@@ -125,6 +125,7 @@
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
     "suggestedTitle": "Suggested questions",
+    "showMoreSuggestions": "Show more suggested questions",
     "errors": {
       "streamFailed": "Something went wrong while generating the response. Please try again.",
       "contextOverflow": "The conversation or attached files are too large for the model. Remove some attachments or start a new conversation.",
@@ -175,6 +176,7 @@
     },
     "numbering": {
       "categoryOf": "Principle {index} of {total}",
+      "principle": "Principle {index}",
       "questionOf": "Question {index} of {total}"
     },
     "sectionInfo": {
@@ -183,6 +185,7 @@
   },
   "wizard": {
     "navLabel": "Form pages",
+    "aboutStep": "About",
     "pageOf": "Page {index} of {total}",
     "previous": "Previous",
     "next": "Next",

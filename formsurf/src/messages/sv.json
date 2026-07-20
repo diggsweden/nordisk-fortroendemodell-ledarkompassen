@@ -69,7 +69,7 @@
       "busyTitle": "Vänta tills svaret är klart"
     },
     "promptInput": {
-      "placeholder": "Vad vill du veta?",
+      "placeholder": "Fråga mig vad som helst…",
       "uploadFiles": "Ladda upp filer",
       "addPhotosOrFiles": "Lägg till bilder eller filer",
       "submit": "Skicka",
@@ -125,6 +125,7 @@
     "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultaten.",
     "aiModelAttribution": "AI-modell från franska Mistral",
     "suggestedTitle": "Föreslagna frågor",
+    "showMoreSuggestions": "Visa fler föreslagna frågor",
     "errors": {
       "streamFailed": "Något gick fel när svaret skulle genereras. Försök igen.",
       "contextOverflow": "Konversationen eller bifogade filer är för stora för modellen. Ta bort några bilagor eller starta en ny konversation.",
@@ -175,6 +176,7 @@
     },
     "numbering": {
       "categoryOf": "Kategori {index} av {total}",
+      "principle": "Princip {index}",
       "questionOf": "Fråga {index} av {total}"
     },
     "sectionInfo": {
@@ -183,6 +185,7 @@
   },
   "wizard": {
     "navLabel": "Formulärsidor",
+    "aboutStep": "Om",
     "pageOf": "Sida {index} av {total}",
     "previous": "Föregående",
     "next": "Nästa",

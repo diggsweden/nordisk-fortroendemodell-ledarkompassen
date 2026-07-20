@@ -3,3 +3,4 @@ allowBuilds:
   protobufjs: true
   sharp: true
   onnxruntime-node: false
+  '@ffmpeg-installer/darwin-arm64': set this to true or false

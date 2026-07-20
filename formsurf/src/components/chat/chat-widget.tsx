@@ -30,7 +30,6 @@ import {
 import {
   Conversation,
   ConversationContent,
-  ConversationEmptyState,
   ConversationScrollButton,
 } from "@/components/ai-elements/conversation";
 import {
@@ -69,6 +68,7 @@ import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
 import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
+import { AssistantIcon } from "./assistant-icon";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { SuggestionReviewCTA } from "./suggestion-review-cta";
@@ -129,6 +129,11 @@ const KNOWN_ERROR_KEYS = new Set([
   "errors.contextOverflow",
   "errors.streamFailed",
 ]);
+
+const VISIBLE_SUGGESTIONS = 2;
+
+const promptInputClassName =
+  "[&_[data-slot=input-group]]:min-h-32 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-digg-pink-50 [&_[data-slot=input-group]]:bg-white [&_[data-slot=input-group]]:shadow-none [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:border-digg-pink-50 [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:ring-digg-pink-25/40";
 
 const PromptInputAttachmentsDisplay = ({
   uploading,
@@ -395,6 +400,7 @@ const ChatInputWithUpload = ({
         globalDrop
         multiple
         accept={UPLOAD_ACCEPT}
+        className={promptInputClassName}
       >
         <PromptInputHeader>
           <PromptInputAttachmentsDisplay
@@ -408,6 +414,7 @@ const ChatInputWithUpload = ({
               setInput(e.target.value);
             }}
             value={input}
+            className="min-h-24 text-sm placeholder:text-digg-brown-25"
           />
         </PromptInputBody>
         <PromptInputFooter>
@@ -415,6 +422,7 @@ const ChatInputWithUpload = ({
             <PromptInputButton
               onClick={() => attachments.openFileDialog()}
               title={t("addAttachment")}
+              className="text-digg-brown-50 hover:text-brown-800"
             >
               <PaperclipIcon size={16} />
               <span className="sr-only">{t("addAttachment")}</span>
@@ -428,6 +436,11 @@ const ChatInputWithUpload = ({
                   : tVoiceMode("title")
               }
               disabled={status !== "ready"}
+              className={
+                voiceMode
+                  ? "bg-digg-green-100 text-white hover:bg-digg-green-hover"
+                  : "text-digg-brown-50 hover:text-brown-800"
+              }
             >
               <MicIcon size={16} />
               <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
@@ -437,13 +450,14 @@ const ChatInputWithUpload = ({
             onStop={() => void stop()}
             disabled={(!input && !status) || uploading.size > 0}
             status={status}
+            className="size-8 rounded-md bg-digg-green-100 text-white hover:bg-digg-green-hover disabled:opacity-50"
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
+      <p className="mt-3 text-center text-xs text-digg-brown-50">
         {t("aiDisclaimerText")}
       </p>
-      <p className="mt-1 text-center text-[12px] leading-4 text-muted-foreground/70">
+      <p className="mt-1 text-center text-[12px] leading-4 text-digg-brown-25">
         {t("aiModelAttribution")}
       </p>
     </>
@@ -452,6 +466,7 @@ const ChatInputWithUpload = ({
 
 const ChatWidget = () => {
   const [input, setInput] = useState("");
+  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const tTools = useTranslations("chat.tools");
   const tVoiceMode = useTranslations("chat.voiceMode");
   const [voiceMode, setVoiceMode] = useState(false);
@@ -515,31 +530,50 @@ const ChatWidget = () => {
   }, []);
 
   return (
-    <div className="relative flex size-full flex-col divide-y overflow-hidden">
+    <div className="relative flex size-full flex-col overflow-hidden">
       <Conversation>
-        <ConversationContent>
+        <ConversationContent className="gap-6">
           {messages.length === 0 && (
-            <>
-              <ConversationEmptyState />
-              <div>
-                {suggestions && suggestions.length > 0 && (
-                  <Suggestions>
-                    <p className="text-center text-xs text-muted-foreground">
-                      {t("suggestedTitle")}
-                    </p>
-                    {suggestions.map((suggestion) => (
-                      <Suggestion
-                        key={suggestion}
-                        onClick={() => {
-                          void sendMessage({ text: suggestion });
-                        }}
-                        suggestion={suggestion}
-                      />
-                    ))}
-                  </Suggestions>
-                )}
-              </div>
-            </>
+            <div className="flex flex-col items-center px-4 pt-8 pb-2 text-center">
+              <AssistantIcon className="mb-5 text-digg-pink-50" />
+              <h3 className="mb-3 text-base font-semibold text-brown-900">
+                {t("conversation.noMessagesTitle")}
+              </h3>
+              <p className="max-w-xs text-sm leading-relaxed text-digg-brown-50">
+                {t("conversation.noMessagesDescription")}
+              </p>
+
+              {suggestions && suggestions.length > 0 && (
+                <Suggestions className="mt-8 w-full max-w-sm gap-3">
+                  <p className="w-full text-sm font-medium text-brown-800">
+                    {t("suggestedTitle")}
+                  </p>
+                  {(showAllSuggestions
+                    ? suggestions
+                    : suggestions.slice(0, VISIBLE_SUGGESTIONS)
+                  ).map((suggestion) => (
+                    <Suggestion
+                      key={suggestion}
+                      onClick={() => {
+                        void sendMessage({ text: suggestion });
+                      }}
+                      suggestion={suggestion}
+                      className="h-auto min-h-12 w-full max-w-full border-brown-200 bg-white px-5 py-3 font-normal text-digg-green-100 hover:border-brown-400 hover:bg-white hover:text-digg-green-100"
+                    />
+                  ))}
+                  {suggestions.length > VISIBLE_SUGGESTIONS &&
+                    !showAllSuggestions && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllSuggestions(true)}
+                        className="mt-1 text-sm text-digg-green-100 underline underline-offset-2"
+                      >
+                        {t("showMoreSuggestions")}
+                      </button>
+                    )}
+                </Suggestions>
+              )}
+            </div>
           )}
 
           {messages.map((message) => {
@@ -648,9 +682,9 @@ const ChatWidget = () => {
         <ConversationScrollButton />
       </Conversation>
       <SuggestionReviewCTA />
-      <div className="grid shrink-0 gap-4 pt-4">
+      <div className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-4 pb-4">
         {voiceMode ? (
-          <div className="w-full px-4 pb-4">
+          <div className="w-full">
             <LiveKitProvider availableFields={availableFields}>
               <VoiceSession
                 messages={messages}
@@ -662,7 +696,7 @@ const ChatWidget = () => {
             </LiveKitProvider>
           </div>
         ) : (
-          <div className="w-full px-4 pb-4">
+          <div className="w-full">
             <PromptInputProvider>
               <ChatInputWithUpload
                 conversationId={conversationId}

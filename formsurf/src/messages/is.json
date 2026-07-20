@@ -69,7 +69,7 @@
       "busyTitle": "Bíddu þar til svarið er tilbúið"
     },
     "promptInput": {
-      "placeholder": "Hvað viltu vita?",
+      "placeholder": "Spurðu mig um hvað sem er…",
       "uploadFiles": "Hlaða upp skrám",
       "addPhotosOrFiles": "Bæta við myndum eða skrám",
       "submit": "Senda inn",
@@ -125,6 +125,7 @@
     "aiDisclaimerText": "Gervigreind getur gert mistök. Yfirfarðu alltaf niðurstöðurnar.",
     "aiModelAttribution": "Gervigreindarlíkan frá frönsku Mistral",
     "suggestedTitle": "Tillögur að spurningum",
+    "showMoreSuggestions": "Sýna fleiri tillögur að spurningum",
     "errors": {
       "streamFailed": "Eitthvað fór úrskeiðis við að mynda svarið. Reyndu aftur.",
       "contextOverflow": "Samtalið eða viðhengi eru of stór fyrir líkanið. Fjarlægðu viðhengi eða byrjaðu nýja samtal.",
@@ -175,6 +176,7 @@
     },
     "numbering": {
       "categoryOf": "Flokkur {index} af {total}",
+      "principle": "Meginregla {index}",
       "questionOf": "Spurning {index} af {total}"
     },
     "sectionInfo": {
@@ -183,6 +185,7 @@
   },
   "wizard": {
     "navLabel": "Síður eyðublaðs",
+    "aboutStep": "Um",
     "pageOf": "Síða {index} af {total}",
     "previous": "Til baka",
     "next": "Áfram",

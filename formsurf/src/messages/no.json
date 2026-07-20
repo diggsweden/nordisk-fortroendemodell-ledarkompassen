@@ -69,7 +69,7 @@
       "busyTitle": "Vent til svaret er ferdig"
     },
     "promptInput": {
-      "placeholder": "Hva vil du vite?",
+      "placeholder": "Spør meg om hva som helst…",
       "uploadFiles": "Last opp filer",
       "addPhotosOrFiles": "Legg til bilder eller filer",
       "submit": "Send inn",
@@ -125,6 +125,7 @@
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",
     "suggestedTitle": "Foreslåtte spørsmål",
+    "showMoreSuggestions": "Vis flere foreslåtte spørsmål",
     "errors": {
       "streamFailed": "Noe gikk galt under generering av svaret. Prøv igjen.",
       "contextOverflow": "Samtalen eller vedlagte filer er for store for modellen. Fjern vedlegg eller start en ny samtale.",
@@ -175,6 +176,7 @@
     },
     "numbering": {
       "categoryOf": "Prinsipp {index} av {total}",
+      "principle": "Prinsipp {index}",
       "questionOf": "Spørsmål {index} av {total}"
     },
     "sectionInfo": {
@@ -183,6 +185,7 @@
   },
   "wizard": {
     "navLabel": "Skjemasider",
+    "aboutStep": "Om",
     "pageOf": "Side {index} av {total}",
     "previous": "Forrige",
     "next": "Neste",
