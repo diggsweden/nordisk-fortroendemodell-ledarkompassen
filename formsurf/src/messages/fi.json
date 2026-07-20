@@ -189,6 +189,7 @@
     "pageOf": "Sivu {index}/{total}",
     "previous": "Edellinen",
     "next": "Seuraava",
+    "nextPrinciple": "Seuraava - Periaate {index}",
     "pageStatus": "{title}, sivu {index}/{total}",
     "hasErrors": "sisältää validointivirheitä",
     "hasSuggestions": "sisältää odottavia tekoälyehdotuksia",

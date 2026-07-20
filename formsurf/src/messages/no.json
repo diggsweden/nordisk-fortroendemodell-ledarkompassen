@@ -189,6 +189,7 @@
     "pageOf": "Side {index} av {total}",
     "previous": "Forrige",
     "next": "Neste",
+    "nextPrinciple": "Neste - Prinsipp {index}",
     "pageStatus": "{title}, side {index} av {total}",
     "hasErrors": "har valideringsfeil",
     "hasSuggestions": "har ventende AI-forslag",

@@ -189,6 +189,7 @@
     "pageOf": "Page {index} of {total}",
     "previous": "Previous",
     "next": "Next",
+    "nextPrinciple": "Next - Principle {index}",
     "pageStatus": "{title}, page {index} of {total}",
     "hasErrors": "has validation errors",
     "hasSuggestions": "has pending AI suggestions",

@@ -189,6 +189,7 @@
     "pageOf": "Sida {index} av {total}",
     "previous": "Föregående",
     "next": "Nästa",
+    "nextPrinciple": "Nästa - Princip {index}",
     "pageStatus": "{title}, sida {index} av {total}",
     "hasErrors": "har valideringsfel",
     "hasSuggestions": "har väntande AI-förslag",

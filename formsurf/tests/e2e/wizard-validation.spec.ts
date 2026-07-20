@@ -19,7 +19,7 @@ test.describe("Wizard client validation localization", () => {
   }) => {
     await page.goto("/sv/form/wizard-hcg-self-assessment/form");
 
-    const nextButton = page.getByRole("button", { name: "Nästa" });
+    const nextButton = page.getByRole("button", { name: "Nästa - Princip 1" });
     await expect(nextButton).toBeVisible();
     await nextButton.click();
 
@@ -39,7 +39,7 @@ test.describe("Wizard client validation localization", () => {
     await page.goto("/en/form/wizard-hcg-self-assessment/form");
 
     // exact:true so this doesn't match the "Open Next.js Dev Tools" button.
-    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Next - Principle 1" }).click();
 
     await expect(
       page.getByText("This field is required").first(),

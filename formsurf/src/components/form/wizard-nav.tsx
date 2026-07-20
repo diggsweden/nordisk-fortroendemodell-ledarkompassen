@@ -175,6 +175,11 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
   const { pages, currentPage, next, previous } = useWizard();
   const isFirst = currentPage === 1;
   const isLast = currentPage === pages.length;
+  const nextPage = pages[currentPage];
+  const nextLabel =
+    nextPage?.numberedIndex != null
+      ? t("nextPrinciple", { index: nextPage.numberedIndex })
+      : t("next");
 
   return (
     <div className="flex items-center justify-between gap-4 pt-4 md:col-span-2">
@@ -190,7 +195,7 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
         submitButton
       ) : (
         <Button type="button" onClick={() => void next()}>
-          {t("next")}
+          {nextLabel}
         </Button>
       )}
     </div>

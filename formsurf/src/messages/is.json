@@ -189,6 +189,7 @@
     "pageOf": "Síða {index} af {total}",
     "previous": "Til baka",
     "next": "Áfram",
+    "nextPrinciple": "Áfram - Meginregla {index}",
     "pageStatus": "{title}, síða {index} af {total}",
     "hasErrors": "inniheldur villur",
     "hasSuggestions": "inniheldur óafgreiddar gervigreindartillögur",

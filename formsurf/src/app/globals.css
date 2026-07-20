@@ -164,6 +164,8 @@
   --brown-100: rgb(240 239 238);
   --brown-200: rgb(226 223 223);
   --brown-400: rgb(182 175 173);
+  /* Maps to brown-400 — brown-500 is referenced in @theme/components but was never defined. */
+  --brown-500: var(--brown-400);
   --brown-600: rgb(110 97 90);
   --brown-800: rgb(63 61 60);
   --brown-900: rgb(43 42 41);
@@ -267,4 +269,20 @@
     --primary: var(--color-digg-green);
     color: var(--color-brown-800);
   }
+}
+
+/* Form inputs: typed text vs placeholder (WebKit needs -webkit-text-fill-color on ::placeholder). */
+[data-slot="input"],
+[data-slot="textarea"] {
+  color: var(--brown-900);
+  -webkit-text-fill-color: var(--brown-900);
+}
+
+[data-slot="input"]::placeholder,
+[data-slot="textarea"]::placeholder,
+[data-slot="input"]::-webkit-input-placeholder,
+[data-slot="textarea"]::-webkit-input-placeholder {
+  color: rgb(182 175 173) !important;
+  -webkit-text-fill-color: rgb(182 175 173) !important;
+  opacity: 1 !important;
 }

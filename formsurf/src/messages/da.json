@@ -189,6 +189,7 @@
     "pageOf": "Side {index} af {total}",
     "previous": "Forrige",
     "next": "Næste",
+    "nextPrinciple": "Næste - Princip {index}",
     "pageStatus": "{title}, side {index} af {total}",
     "hasErrors": "har valideringsfejl",
     "hasSuggestions": "har afventende AI-forslag",
