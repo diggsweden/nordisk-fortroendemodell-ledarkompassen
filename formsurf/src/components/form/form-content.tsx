@@ -79,7 +79,7 @@ function SectionInfoPopover({ description }: { description: string }) {
     <Popover>
       <PopoverTrigger
         aria-label={tForms("sectionInfo.label")}
-        className="inline-flex items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex cursor-pointer items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         type="button"
       >
         <InfoIcon className="size-4" />

@@ -23,6 +23,7 @@ import {
 import { FieldStateDevtool } from "@/components/dev/field-state-devtool";
 import { clientSchemas } from "@/forms/client-schemas";
 import type { FormId } from "@/forms/form-ids";
+import { ExplainFieldProvider } from "@/hooks/use-explain-field";
 import { FieldHandlersProvider } from "@/hooks/use-field-handlers";
 import {
   type ActionState,
@@ -120,10 +121,12 @@ export function FormContextProviders({
       >
         <FormProvider {...form}>
           <FieldHandlersProvider>
-            <SuggestionReviewProvider>
-              {children}
-              <FieldStateDevtool />
-            </SuggestionReviewProvider>
+            <ExplainFieldProvider>
+              <SuggestionReviewProvider>
+                {children}
+                <FieldStateDevtool />
+              </SuggestionReviewProvider>
+            </ExplainFieldProvider>
           </FieldHandlersProvider>
         </FormProvider>
       </FormActionStateContext.Provider>

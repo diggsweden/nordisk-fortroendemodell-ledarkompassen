@@ -46,7 +46,7 @@ function WizardStep({
         onClick={onSelect}
         aria-current={isCurrent ? "step" : undefined}
         title={label}
-        className="group relative flex flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group relative flex cursor-pointer flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <span className="relative">
           <span

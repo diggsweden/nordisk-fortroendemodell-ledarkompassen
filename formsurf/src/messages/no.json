@@ -53,6 +53,7 @@
     "closeLabel": "Lukk chat",
     "description": "AI-assistent for å hjelpe deg med å fylle ut skjemaet",
     "fabAriaLabel": "Åpne chat-assistenten",
+    "explainFieldPrompt": "Forklar hva dette spørsmålet betyr, og hvordan jeg bør svare: \"{label}\" (felt-id: {fieldId})",
     "chainOfThought": {
       "title": "Tankekjede"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Om dette prinsippet"
+    },
+    "fieldInfo": {
+      "label": "Spør AI om \"{label}\"",
+      "tooltip": "Be AI om å forklare dette spørsmålet"
     }
   },
   "wizard": {

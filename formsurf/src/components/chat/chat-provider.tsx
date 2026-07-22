@@ -12,11 +12,13 @@ import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
 } from "ai";
+import { useTranslations } from "next-intl";
 import {
   createContext,
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -24,6 +26,7 @@ import {
 import { useFormContext } from "react-hook-form";
 
 import type { FieldState, FieldValue } from "@/hooks/types";
+import { useExplainField } from "@/hooks/use-explain-field";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { useOptionalWizard } from "@/hooks/use-wizard";
 import {
@@ -44,6 +47,12 @@ type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
   chatError: string | null;
   /** Dismiss the current chat error */
   clearChatError: () => void;
+  /** Whether the chat drawer is open */
+  isDrawerOpen: boolean;
+  /** Open the chat drawer */
+  openDrawer: () => void;
+  /** Close the chat drawer */
+  closeDrawer: () => void;
 };
 
 const ChatContext = createContext<ChatContextValue | null>(null);
@@ -98,8 +107,14 @@ export function ChatProvider({
 }: ChatProviderProps) {
   const fieldHandlers = useFieldHandlers();
   const { getValues } = useFormContext();
+  const { setExplainHandler } = useExplainField();
+  const t = useTranslations("chat");
 
   const wizard = useOptionalWizard();
+
+  const [isDrawerOpen, setIsDrawerOpen] = useState(true);
+  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   // Wizard API handed to client tool executors (null on single-page forms).
   // Executors must use the landed page returned by goToPage or the
@@ -274,6 +289,19 @@ export function ChatProvider({
     [sendMessage, status],
   );
 
+  // Register field→chat bridge: open drawer and send an explain prompt.
+  // Queued requests from before this provider mounted are flushed by
+  // setExplainHandler itself.
+  useEffect(() => {
+    setExplainHandler(({ fieldId, label }) => {
+      setIsDrawerOpen(true);
+      void sendMessageBound({
+        text: t("explainFieldPrompt", { label, fieldId }),
+      });
+    });
+    return () => setExplainHandler(null);
+  }, [setExplainHandler, sendMessageBound, t]);
+
   const value: ChatContextValue = {
     ...chat,
     status,
@@ -285,6 +313,9 @@ export function ChatProvider({
     conversationId,
     chatError,
     clearChatError,
+    isDrawerOpen,
+    openDrawer,
+    closeDrawer,
   };
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

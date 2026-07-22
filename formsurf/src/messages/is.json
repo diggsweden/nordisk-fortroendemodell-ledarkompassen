@@ -53,6 +53,7 @@
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",
     "fabAriaLabel": "Opna spjallaðstoðina",
+    "explainFieldPrompt": "Útskýrðu hvað þessi spurning þýðir og hvernig ég ætti að svara henni: \"{label}\" (reitauðkenni: {fieldId})",
     "chainOfThought": {
       "title": "Hugsunarferli"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Um þennan flokk"
+    },
+    "fieldInfo": {
+      "label": "Spyrðu gervigreindina um \"{label}\"",
+      "tooltip": "Biddu gervigreindina um að útskýra þessa spurningu"
     }
   },
   "wizard": {

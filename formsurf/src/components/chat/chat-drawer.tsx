@@ -7,12 +7,15 @@
  * Opens by default. Non-modal so users can interact with the form simultaneously.
  * FAB appears when drawer is closed to re-open it.
  * On mobile: slides up from bottom. On desktop: slides in from right.
+ *
+ * Open state lives in ChatProvider so field info buttons can open the drawer.
  */
 
 import { MessageSquareIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { useFormChat } from "./chat-provider";
 import ChatWidget from "./chat-widget";
 
 /** Chat drawer width constant for layout calculations */
@@ -41,7 +44,7 @@ export function ChatDrawer({
   closeLabel = "Close chat",
 }: ChatDrawerProps) {
   const t = useTranslations("chat");
-  const [isOpen, setIsOpen] = useState(true);
+  const { isDrawerOpen, openDrawer, closeDrawer } = useFormChat();
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -55,15 +58,15 @@ export function ChatDrawer({
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isDrawerOpen) {
       textareaRef.current?.focus();
     } else {
       fabRef.current?.focus();
     }
-  }, [isOpen]);
+  }, [isDrawerOpen]);
 
   const close = () => {
-    setIsOpen(false);
+    closeDrawer();
     // Return focus to FAB after transition
     setTimeout(() => {
       fabRef.current?.focus();
@@ -75,15 +78,15 @@ export function ChatDrawer({
       {/* Floating Action Button */}
       <Button
         ref={fabRef}
-        onClick={() => setIsOpen(true)}
-        data-open={isOpen}
+        onClick={openDrawer}
+        data-open={isDrawerOpen}
         data-testid="chat-fab"
         size="icon"
         className="fixed bottom-6 right-6 z-40 size-14 rounded-full bg-digg-green-100 text-white shadow-lg transition-opacity duration-200 hover:bg-digg-green-hover motion-reduce:transition-none data-[open=true]:pointer-events-none data-[open=true]:opacity-0"
         aria-label={t("fabAriaLabel")}
-        aria-expanded={isOpen}
+        aria-expanded={isDrawerOpen}
         aria-controls="chat-drawer"
-        tabIndex={isOpen ? -1 : 0}
+        tabIndex={isDrawerOpen ? -1 : 0}
       >
         <MessageSquareIcon className="size-6" />
       </Button>
@@ -92,10 +95,10 @@ export function ChatDrawer({
       <aside
         id="chat-drawer"
         aria-label={title}
-        aria-hidden={!isOpen}
-        data-open={isOpen}
+        aria-hidden={!isDrawerOpen}
+        data-open={isDrawerOpen}
         className={chatDrawerClasses}
-        inert={!isOpen || undefined}
+        inert={!isDrawerOpen || undefined}
       >
         {/* Header */}
         <header className="flex shrink-0 items-center justify-between rounded-t-2xl bg-digg-green-100 px-4 py-3.5 text-white lg:rounded-none lg:rounded-tl-2xl">

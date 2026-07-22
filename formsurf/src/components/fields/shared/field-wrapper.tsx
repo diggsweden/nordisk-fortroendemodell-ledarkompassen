@@ -11,6 +11,7 @@ import type { EditSuggestion } from "@/hooks/types";
 import type { FieldIds } from "@/hooks/use-field-ids";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
 import { cn } from "@/lib/utils";
+import { ExplainFieldButton } from "./explain-field-button";
 import { FieldError as FieldErrorDisplay } from "./field-error";
 import { SuggestionUI } from "./suggestion-ui";
 
@@ -121,14 +122,17 @@ export function FieldWrapper({
         aria-describedby={describedBy}
         data-field-wrapper={config.id}
       >
-        <legend className="text-md font-medium text-brown-800">
-          {config.label}
-          {config.required && (
-            <span className="text-red-500 ml-1" aria-hidden="true">
-              *
-            </span>
-          )}
-        </legend>
+        <div className="flex items-center gap-2">
+          <legend className="text-md font-medium text-brown-800">
+            {config.label}
+            {config.required && (
+              <span className="text-red-500 ml-1" aria-hidden="true">
+                *
+              </span>
+            )}
+          </legend>
+          <ExplainFieldButton fieldId={config.id} label={config.label} />
+        </div>
 
         {hasDescription && (
           <p id={ids.descriptionId} className="text-sm text-zinc-500">
@@ -172,14 +176,17 @@ export function FieldWrapper({
         <div className="flex items-start gap-3">
           {children}
           <div className="space-y-1">
-            <Label htmlFor={ids.inputId} className="cursor-pointer">
-              {config.label}
-              {config.required && (
-                <span className="text-red-500 ml-1" aria-hidden="true">
-                  *
-                </span>
-              )}
-            </Label>
+            <div className="flex items-center gap-2">
+              <Label htmlFor={ids.inputId} className="cursor-pointer">
+                {config.label}
+                {config.required && (
+                  <span className="text-red-500 ml-1" aria-hidden="true">
+                    *
+                  </span>
+                )}
+              </Label>
+              <ExplainFieldButton fieldId={config.id} label={config.label} />
+            </div>
 
             {hasDescription && (
               <p id={ids.descriptionId} className="text-sm text-zinc-500">
@@ -219,14 +226,17 @@ export function FieldWrapper({
       )}
       data-field-wrapper={config.id}
     >
-      <Label htmlFor={ids.inputId}>
-        {config.label}
-        {config.required && (
-          <span className="text-red-500 ml-1" aria-hidden="true">
-            *
-          </span>
-        )}
-      </Label>
+      <div className="flex items-center gap-2">
+        <Label htmlFor={ids.inputId}>
+          {config.label}
+          {config.required && (
+            <span className="text-red-500 ml-1" aria-hidden="true">
+              *
+            </span>
+          )}
+        </Label>
+        <ExplainFieldButton fieldId={config.id} label={config.label} />
+      </div>
 
       {hasDescription && (
         <p id={ids.descriptionId} className="text-sm text-zinc-500">

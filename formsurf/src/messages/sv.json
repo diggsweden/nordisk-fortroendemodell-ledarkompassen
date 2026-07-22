@@ -53,6 +53,7 @@
     "closeLabel": "Stäng chatt",
     "description": "AI-assistent som hjälper dig att fylla i formuläret",
     "fabAriaLabel": "Öppna chattassistenten",
+    "explainFieldPrompt": "Förklara vad den här frågan betyder och hur jag bör svara: \"{label}\" (fält-id: {fieldId})",
     "chainOfThought": {
       "title": "Tankekedja"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Om denna kategori"
+    },
+    "fieldInfo": {
+      "label": "Fråga AI om \"{label}\"",
+      "tooltip": "Be AI att förklara den här frågan"
     }
   },
   "wizard": {

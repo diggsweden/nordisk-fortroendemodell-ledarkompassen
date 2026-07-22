@@ -53,6 +53,7 @@
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua lomakkeen täyttämisessä",
     "fabAriaLabel": "Avaa keskusteluavustaja",
+    "explainFieldPrompt": "Selitä, mitä tämä kysymys tarkoittaa ja miten minun pitäisi vastata siihen: \"{label}\" (kentän tunniste: {fieldId})",
     "chainOfThought": {
       "title": "Ajatusketju"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Tietoa tästä kategoriasta"
+    },
+    "fieldInfo": {
+      "label": "Kysy tekoälyltä kysymyksestä \"{label}\"",
+      "tooltip": "Pyydä tekoälyä selittämään tämä kysymys"
     }
   },
   "wizard": {

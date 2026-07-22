@@ -53,6 +53,7 @@
     "closeLabel": "Close chat",
     "description": "AI assistant to help you fill out the form",
     "fabAriaLabel": "Open chat assistant",
+    "explainFieldPrompt": "Explain what this question means and how I should answer it: \"{label}\" (field id: {fieldId})",
     "chainOfThought": {
       "title": "Chain of Thought"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "About this principle"
+    },
+    "fieldInfo": {
+      "label": "Ask the AI about \"{label}\"",
+      "tooltip": "Ask the AI to explain this question"
     }
   },
   "wizard": {

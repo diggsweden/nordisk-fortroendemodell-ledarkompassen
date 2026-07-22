@@ -53,6 +53,7 @@
     "closeLabel": "Luk chat",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
     "fabAriaLabel": "Åbn chat-assistenten",
+    "explainFieldPrompt": "Forklar, hvad dette spørgsmål betyder, og hvordan jeg bør besvare det: \"{label}\" (felt-id: {fieldId})",
     "chainOfThought": {
       "title": "Tankekæde"
     },
@@ -181,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Om denne kategori"
+    },
+    "fieldInfo": {
+      "label": "Spørg AI om \"{label}\"",
+      "tooltip": "Bed AI om at forklare dette spørgsmål"
     }
   },
   "wizard": {
