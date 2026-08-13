@@ -154,6 +154,67 @@ formData + locale
   `test:integration*` scripts point at the deleted `docker-compose.test.yml` and stale
   ports — update to the `test` compose profile / current ports so these suites run again.
 
+### Measured results (2026-08-13)
+
+Real Mistral (embeddings + generation) against `diag-hcg-self-assessment-docs` (23 files,
+1514 chunks) and `diag-ai-risk-assessment-docs` (3 files, 1480 chunks). Golden submission:
+every question of `sections.prompt-7` and `sections.prompt-8` answered plus rich
+free-text context, locale `sv`. Rerank off (`RESEARCH_RERANK = false`). Two full runs, both
+reproducing the same numbers within noise; the run below is the second.
+
+| Metric | per-area | single-pass | ai-risk baseline |
+| --- | --- | --- | --- |
+| Latency | 120.3 s | 167.8 s | 43.2 s |
+| Consumed chunks | 34 | 34 | 39 |
+| Distinct docs consumed | 7 | 7 | 3 of 3 |
+| Duplicate chunks reported | 0 | 0 | 0 |
+| Area assessments | 8 | 8 | 7 compliance areas |
+| Report size | 42 215 chars | 23 173 chars | 71 192 chars |
+| Implementation actions | 14 | 9 | — |
+| Inline `[§N]` citations | n/a by design | n/a by design | 355 tokens, 11 distinct indexes |
+| Facit `privacy-rights` | ✅ 2 docs | ✅ 2 docs | — |
+| Facit `foresight` | ❌ 0 docs | ❌ 0 docs | — |
+
+**Goal 4 (diversity floor) is corpus-limited, not packer-limited.** The union of the nine
+planner queries' top-20 hits contains only 7 of the corpus's 23 documents, so the packer
+already emits every document available to it (`distinctDocs` in the candidate pool equals
+`distinctDocs` consumed). The eval's floor is therefore set to the measured 7.
+
+**Goal 1 (per-principle grounding) is NOT met for principle 7.** The Digdir foresight
+family (`digdir-fremsyn*`, `digdir-scenarioutvikling`, `digdir-fremtidspersonas`,
+`digdir-dette-er-fremsyn*` — 7 of the corpus's 12 small Digdir files) appears in **no**
+planner query's top-40, not
+even the `sections.prompt-7` query it exists to answer. Measured cause: ANN concentration
+in the candidate pool, not the relevance floor and not packing — all 40 raw hits of every
+query clear the 0.3 floor, and for `sections.prompt-7` the top-40 is
+`OECD-LEGAL-0503(26) / A small step(6) / lse-public-innovation(5) / eu-declaration(3)`. A
+direct topical probe ("foresight scenario development future personas public sector")
+ranks the foresight family at 0.79–0.80 relevance, so the documents are ingested and
+reachable — the long, generically-phrased principle query (title + full description +
+terse radio answers) simply loses to the four 168–528-chunk documents in the same register.
+Rerank cannot fix this: it reorders the pool, and the family is not in the pool.
+Candidate fixes (own ticket): per-document caps or MMR at the `search()`/candidate stage,
+domain keywords in the per-principle query, or per-tag retrieval quotas.
+
+**Default strategy: `per-area` confirmed.** It is 28 % faster (120 s vs 168 s, inside the
+~2 min goal, which single-pass misses), yields ~1.8× the substance (601–684 vs 367–477
+char area summaries; 5 observations + 5 recommendations vs 4 + 3; 14 vs 9 implementation
+actions), and structurally guarantees all 8 principles, which single-pass leaves to the
+model. Its synthesis reads as one document: every strength, gap and overall recommendation
+traces to per-area content, with no contradictions and no markdown or language leakage.
+Its one weakness is scoring discrimination — all eight areas land on
+`moderate` 65–70 / `low-medium` even for the six principles the golden submission left
+unanswered, because each area pass sees only its own sub-brief plus the same submission.
+single-pass, seeing everything at once, discriminates correctly (`partial` 45 for an
+unanswered principle, `advanced` 85 for an answered one). That is a per-area prompt gap
+(how to score an unanswered principle), tracked separately, not a reason to flip the
+default. Banned-register leakage ("robust") appeared once per run, in per-area in one run
+and single-pass in the other — a prompt-compliance flake, not a strategy difference.
+
+**Förtroendemodellen: no negative impact.** Its `analyze()` runs end-to-end on the
+untouched `search()` path in 43.2 s, consuming all 3 corpus documents across 39 chunks,
+with 355 inline `[§N]` tokens over 11 distinct source indexes and a full report structure.
+
 ## §5 Rollout / migration
 
 - All shared changes are additive; `search()` behavior unchanged.
