@@ -2,8 +2,8 @@
  * Shared Effect Layer for integration tests.
  *
  * Wires real service implementations against test infrastructure:
- * - Valkey on port 6380 (from docker-compose.test.yml)
- * - ChromaDB on port 8001 (from docker-compose.test.yml)
+ * - Valkey on port 6379 (from docker-compose.yml)
+ * - ChromaDB on port 8000 (from docker-compose.yml)
  * - Mistral API (live, from MISTRAL_API_KEY)
  */
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
@@ -29,7 +29,7 @@ import { ValkeyStorageBackend } from "@/lib/effect/services/ValkeyStorageBackend
 // =============================================================================
 
 const CHROMA_HOST = process.env.CHROMA_HOST ?? "localhost";
-const CHROMA_PORT = Number(process.env.CHROMA_PORT ?? "8001");
+const CHROMA_PORT = Number(process.env.CHROMA_PORT ?? "8000");
 
 /**
  * ChromaProvider backed by test Docker instance.
@@ -50,7 +50,7 @@ export const TestChromaLayer = Layer.succeed(ChromaProvider, {
 // =============================================================================
 
 /**
- * StorageBackend backed by test Valkey instance (port 6380).
+ * StorageBackend backed by test Valkey instance (port 6379).
  * Matches production wiring: ValkeyStorageBackend -> StorageBackend.
  */
 export const TestStorageLayer = Layer.effect(
