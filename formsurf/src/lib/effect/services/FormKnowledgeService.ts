@@ -111,6 +111,8 @@ export interface SearchKnowledgeParams {
   readonly startIndex?: number;
   /** Filter results to a specific source file by filename */
   readonly filename?: string;
+  /** Per-call relevance floor override; absent keeps the default MIN_RELEVANCE (0.3), 0 keeps everything */
+  readonly minRelevance?: number;
 }
 
 /**
@@ -123,6 +125,8 @@ export type SourceDocument = {
   readonly content: string;
   readonly title: string;
   readonly relevance?: number;
+  /** Stable chunk identity: `${filename}#${chunk_index}` */
+  readonly chunkId?: string;
 } & (
   | { readonly mediaType: "url"; readonly url: string }
   | { readonly mediaType: "file"; readonly filename: string }
@@ -414,6 +418,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
                   name: collectionName,
                   embeddingFunction,
                   metadata: { provider: providerName },
+                  configuration: { hnsw: { space: "cosine" } },
                 }),
               catch: (cause) =>
                 new ChromaConnectionError({ url: "ChromaDB", cause }),
@@ -615,7 +620,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               new ChromaConnectionError({ url: "ChromaDB", cause }),
           });
 
-          const maxResults = Math.min(params.maxResults ?? 5, 10);
+          const maxResults = Math.min(params.maxResults ?? 5, 50);
 
           const results = yield* Effect.tryPromise({
             try: () =>
@@ -657,6 +662,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               content: doc ?? "",
               title: metadata.title,
               relevance: distance != null ? 1 - distance : undefined,
+              chunkId: `${metadata.filename}#${metadata.chunk_index}`,
             } as const;
 
             if (metadata.url) {
@@ -683,10 +689,11 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             }
           }
 
+          const relevanceFloor = params.minRelevance ?? MIN_RELEVANCE;
           const relevantDocuments = documents.filter(
             (document) =>
               document.relevance !== undefined &&
-              document.relevance >= MIN_RELEVANCE,
+              document.relevance >= relevanceFloor,
           );
 
           return {
