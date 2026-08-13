@@ -57,6 +57,13 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
   "EVAL: Förtroendemodellen baseline",
   () => {
     beforeAll(async () => {
+      // Defense in depth: the evals ingest, so they must never touch a dev or
+      // test collection. Same guard as tests/diagnostics/.
+      expect(
+        process.env.CHROMA_COLLECTION_PREFIX,
+        "evals must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in formsurf/.env.test",
+      ).toBe("diag-");
+
       fs.mkdirSync(OUTPUT_DIR, { recursive: true });
       await Effect.runPromise(
         Effect.gen(function* () {
