@@ -21,7 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import { formatSource, getAllSourcesForReferences } from "./citation-utils";
+import { getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
   HCGAnalysisReport,
@@ -419,76 +419,67 @@ function ImplementationSection({
 
 function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
   const t = useTranslations("report");
-  const allSources = getAllSourcesForReferences(sources);
+  const entries = getReferenceEntries(sources);
 
-  if (allSources.length === 0) return null;
+  if (entries.length === 0) return null;
 
   return (
     <section className="mb-10">
       <SectionTitle>{t("sections.references")}</SectionTitle>
       <div className="bg-white rounded-lg border border-brown-200">
         <Accordion type="multiple" className="w-full">
-          {allSources.map((source) => {
-            const formatted = formatSource(source);
-            return (
-              <AccordionItem
-                key={source.index}
-                value={`source-${source.index}`}
-                className="border-b border-digg-brown-10 last:border-b-0"
-              >
-                <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-digg-brown-10/50">
-                  <div className="flex items-start gap-3 text-left">
-                    <div className="shrink-0 w-6 h-6 bg-digg-brown-10 flex items-center justify-center text-xs font-medium text-digg-brown-100 mt-0.5">
-                      {source.index + 1}
+          {entries.map((entry, entryIndex) => (
+            <AccordionItem
+              key={entry.docKey}
+              value={entry.docKey}
+              className="border-b border-digg-brown-10 last:border-b-0"
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-digg-brown-10/50">
+                <div className="flex items-start gap-3 text-left">
+                  <div className="shrink-0 w-6 h-6 bg-digg-brown-10 flex items-center justify-center text-xs font-medium text-digg-brown-100 mt-0.5">
+                    {entryIndex + 1}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-digg-black-100 text-sm">
+                      {entry.title}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium text-digg-black-100 text-sm">
-                        {formatted.title}
-                      </div>
-                      <div className="flex items-center gap-2 mt-0.5">
-                        {formatted.type === "url" && formatted.link && (
-                          <span className="text-xs text-digg-brown-25">
-                            {new URL(formatted.link).hostname}
-                          </span>
-                        )}
-                        {formatted.type === "file" && (
-                          <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
-                            <FileText className="w-3 h-3" />
-                            {t("citations.document")}
-                          </span>
-                        )}
-                      </div>
-                      {source.content && (
-                        <p className="text-xs text-digg-brown-25 mt-1.5 line-clamp-2">
-                          {source.content}
-                        </p>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      {entry.link ? (
+                        <span className="text-xs text-digg-brown-25">
+                          {new URL(entry.link).hostname}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
+                          <FileText className="w-3 h-3" />
+                          {t("citations.document")}
+                        </span>
+                      )}
+                      {entry.chunkCount > 1 && (
+                        <span className="text-xs text-digg-brown-25">
+                          ×{entry.chunkCount}
+                        </span>
                       )}
                     </div>
                   </div>
-                </AccordionTrigger>
-                <AccordionContent className="px-4 pb-3">
-                  <div className="pl-9">
-                    {source.content && (
-                      <p className="text-sm text-digg-brown-50 whitespace-pre-wrap">
-                        {source.content}
-                      </p>
-                    )}
-                    {formatted.type === "url" && formatted.link && (
-                      <a
-                        href={formatted.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm text-digg-green hover:underline mt-3"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                        {t("citations.viewSource")}
-                      </a>
-                    )}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-3">
+                <div className="pl-9">
+                  {entry.link && (
+                    <a
+                      href={entry.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-sm text-digg-green hover:underline"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      {t("citations.viewSource")}
+                    </a>
+                  )}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
         </Accordion>
       </div>
     </section>

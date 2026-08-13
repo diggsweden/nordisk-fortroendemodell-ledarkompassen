@@ -8,6 +8,7 @@
 
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
   HCGAnalysisReport,
@@ -476,23 +477,25 @@ function ReferencesSection({
   sources: SourceDocument[];
   t: Props["t"];
 }) {
-  if (sources.length === 0) return null;
+  const entries = getReferenceEntries(sources);
+
+  if (entries.length === 0) return null;
 
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t("sections.references")}</Text>
-      {sources.map((source) => (
+      {entries.map((entry, entryIndex) => (
         <View
-          key={source.index}
+          key={entry.docKey}
           style={{ flexDirection: "row", marginBottom: 4, gap: 6 }}
           wrap={false}
         >
           <Text style={{ fontSize: 8, color: colors.midGrey, width: 16 }}>
-            [{source.index + 1}]
+            [{entryIndex + 1}]
           </Text>
           <Text style={{ fontSize: 8, color: colors.darkGrey, flex: 1 }}>
-            {source.title}
-            {source.mediaType === "url" ? ` — ${source.url}` : ""}
+            {entry.title}
+            {entry.link ? ` — ${entry.link}` : ""}
           </Text>
         </View>
       ))}
