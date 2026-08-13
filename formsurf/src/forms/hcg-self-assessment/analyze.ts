@@ -47,6 +47,15 @@ const RESEARCH_BUDGET_CHARS = 32_000;
 const RESEARCH_PER_DOC_CAP = 2;
 const RESEARCH_DIVERSITY_FLOOR = 8;
 
+/**
+ * Mistral `/v1/rerank` returned 404 on this account as of 2026-08-13 (route not
+ * found, not a 403 — the model id or the endpoint may be wrong). Flipping this
+ * to true is safe (research() degrades to RRF order on AIError) but currently
+ * costs 9 failed serialized HTTP calls and 9 warning logs per analysis.
+ * Investigate under a separate ticket before enabling.
+ */
+const RESEARCH_RERANK = false;
+
 type Strategy = "per-area" | "single-pass";
 
 /** Schema for the per-area strategy's synthesis pass (everything but areas). */
@@ -171,7 +180,7 @@ export const analyze = (
       budget: { maxChars: RESEARCH_BUDGET_CHARS },
       perDocCap: RESEARCH_PER_DOC_CAP,
       diversityFloor: RESEARCH_DIVERSITY_FLOOR,
-      rerank: true,
+      rerank: RESEARCH_RERANK,
     });
 
     const t1 = performance.now();
@@ -199,16 +208,20 @@ export const analyze = (
         generation.generateObject({
           schema: areaAssessmentSchema,
           system,
-          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". Set areaNumber to ${String(principle.number)}.`,
+          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${languageName}.`,
           temperature: 0.15,
         }),
       ),
       { concurrency: 8 },
     );
 
-    const areaAssessments = [...areaResults].sort(
-      (a, b) => a.areaNumber - b.areaNumber,
-    );
+    // areaNumber comes from the request position, not from the model: Effect.all
+    // preserves input order, so result i is the assessment of HCG_PRINCIPLES[i].
+    // Trusting the model's own numbering silently accepts duplicates.
+    const areaAssessments = areaResults.map((result, i) => ({
+      ...result,
+      areaNumber: HCG_PRINCIPLES[i].number,
+    }));
 
     const t2 = performance.now();
     yield* Effect.log(

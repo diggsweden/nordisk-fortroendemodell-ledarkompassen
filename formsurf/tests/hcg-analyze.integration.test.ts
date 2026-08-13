@@ -90,9 +90,27 @@ describe("hcg-self-assessment analyze", () => {
     expect(result.sources.length).toBeLessThan(60); // no 111-chunk stuffing
     expect(result.report.areaAssessments).toHaveLength(8);
 
+    // Every returned source was actually shown to a model: the union of the 8
+    // area prompts covers all 9 tags, so a tag-key mismatch falling through the
+    // `?? ""` in the per-area prompt would surface here.
+    for (const source of result.sources) {
+      expect(
+        recordedGenerations
+          .slice(0, 8)
+          .some((call) => call.prompt.includes(source.content)),
+      ).toBe(true);
+    }
+
+    // areaNumber is derived from request position, never from the model — the
+    // recording stub returns areaNumber 1 for all eight calls.
+    expect(result.report.areaAssessments.map((a) => a.areaNumber)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8,
+    ]);
+
     // Each area call targets exactly one principle, in principle order.
     for (const [i, call] of recordedGenerations.slice(0, 8).entries()) {
       expect(call.prompt).toContain(`Assess ONLY principle ${i + 1}:`);
+      expect(call.prompt).toContain("including areaName, in English");
     }
     // Synthesis sees the area results, not raw sources.
     expect(recordedGenerations[8].prompt).not.toContain(
