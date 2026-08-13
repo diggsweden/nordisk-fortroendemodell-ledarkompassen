@@ -2,9 +2,11 @@
  * Submission-driven per-principle query planner for the Human-Centric
  * Compass (HCG) self-assessment.
  *
- * Pure function: turns form answers into one retrieval query per HCG
- * principle plus one framework-background query. No `server-only` import —
- * must stay importable and unit-testable outside the Next.js runtime.
+ * Pure function: turns form answers into two retrieval queries per HCG
+ * principle (a principle-focused one and a submission-driven one, fused by
+ * RRF under the same tag) plus one framework-background query. No
+ * `server-only` import — must stay importable and unit-testable outside the
+ * Next.js runtime.
  */
 import type { z } from "zod";
 import type { FieldValue } from "@/forms/types";
@@ -133,13 +135,22 @@ export function planQueries(
 ): ResearchQuery[] {
   const fieldsBySection = getHcgSectionFields();
 
-  const principleQueries: ResearchQuery[] = HCG_PRINCIPLES.map(
+  // Two queries per principle, fused by RRF inside `research()`, because one
+  // composite query drowns the topical signal: with the description and the
+  // terse radio answers in the same string, every candidate slot went to the
+  // corpus's largest documents and the small Digdir foresight files never
+  // entered the pool. Split, the short submission query reaches them while
+  // the description-bearing query keeps the framework register covered
+  // (measured 2026-08-13).
+  const principleQueries: ResearchQuery[] = HCG_PRINCIPLES.flatMap(
     ({ tag, title, number }) => {
       const description =
         messages.sections.descriptions[PROMPT_KEYS[number - 1]];
       const answers = collectAnswers(formData, fieldsBySection[tag] ?? []);
-      const text = truncate(`${title}. ${description}. Submission: ${answers}`);
-      return { text, tag };
+      return [
+        { text: truncate(`${title}. ${description}`), tag },
+        { text: truncate(`${title}. Submission: ${answers}`), tag },
+      ];
     },
   );
 

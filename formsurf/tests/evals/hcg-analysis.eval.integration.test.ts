@@ -30,7 +30,10 @@ import {
 } from "vitest";
 
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
-import { getHcgSectionFields } from "@/forms/hcg-self-assessment/query-planner";
+import {
+  getHcgSectionFields,
+  HCG_PRINCIPLES,
+} from "@/forms/hcg-self-assessment/query-planner";
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
 import type { FieldValue } from "@/forms/types";
 import { getKnowledgeCollection } from "@/forms/types";
@@ -50,19 +53,23 @@ const OUTPUT_DIR = path.join(import.meta.dirname, ".output");
  * Distinct-document floor. The packer's `diversityFloor` (8) is best-effort
  * "when the corpus allows"; the achievable ceiling is a property of the
  * candidate pool, not of the packer. Measured 2026-08-13 for this golden
- * submission: the union of the nine planner queries' top-20 hits contains only
- * 7 distinct documents of the corpus's 23, so the packer already emits every
- * document available to it.
+ * submission with the dual-query planner (Task 9.5): the 17 planner queries'
+ * top-20 hits now hold enough documents for the packer to reach its floor, and
+ * it packs exactly 8 (single-query planner: 7).
  */
-const MIN_DISTINCT_DOCS = 7;
+const MIN_DISTINCT_DOCS = 8;
 
 /**
- * Latency ceiling — a "did not hang" guard, not the product goal. Measured
- * 2026-08-13 with real Mistral: per-area 115.0 s, single-pass 165.4 s. Spec
- * goal #5 is ~120 s; the per-strategy numbers are what the metrics table and
- * spec §4 compare against.
+ * Latency ceiling — a "did not hang" guard, not the product goal, and not an
+ * acceptance criterion (that is the facit block in `assertGolden`). Measured
+ * with real Mistral across four runs: per-area 87.0–120.3 s, single-pass
+ * 165.4–185.6 s, i.e. generation-side variance of ±20 s on the same
+ * deterministic brief. 180_000 sat inside single-pass's spread and made the
+ * suite flake on a strategy that is not the default; raised to 240_000 so the
+ * guard only fires on a genuine hang. Spec goal #5 (~120 s) is compared per
+ * strategy in the metrics table and spec §4, not here.
  */
-const MAX_LATENCY_MS = 180_000;
+const MAX_LATENCY_MS = 240_000;
 
 // =============================================================================
 // Golden fixture — derived from the schema, never hand-copied
@@ -70,6 +77,14 @@ const MAX_LATENCY_MS = 180_000;
 
 /** Sections whose consumed sources the facit constrains. */
 const FACIT_SECTIONS = ["sections.prompt-7", "sections.prompt-8"] as const;
+
+/**
+ * The principle numbers the golden submission actually answers — derived from
+ * FACIT_SECTIONS so a section rename cannot silently invert the check below.
+ */
+const ANSWERED_PRINCIPLES = HCG_PRINCIPLES.filter((principle) =>
+  (FACIT_SECTIONS as readonly string[]).includes(principle.tag),
+).map((principle) => principle.number);
 
 /**
  * One answer per question of the two facit sections. Both sections are
@@ -187,7 +202,14 @@ type Metrics = {
   readonly areaCount: number;
   readonly reportChars: number;
   readonly facitMatches: Record<string, readonly string[]>;
+  readonly meanScoreAnswered: number | null;
+  readonly meanScoreUnanswered: number | null;
 };
+
+const mean = (values: readonly number[]): number | null =>
+  values.length === 0
+    ? null
+    : values.reduce((sum, value) => sum + value, 0) / values.length;
 
 const collected: Metrics[] = [];
 
@@ -232,6 +254,16 @@ function measure(
     areaCount: report.areaAssessments.length,
     reportChars: JSON.stringify(report).length,
     facitMatches,
+    meanScoreAnswered: mean(
+      report.areaAssessments
+        .filter((area) => ANSWERED_PRINCIPLES.includes(area.areaNumber))
+        .map((area) => area.score),
+    ),
+    meanScoreUnanswered: mean(
+      report.areaAssessments
+        .filter((area) => !ANSWERED_PRINCIPLES.includes(area.areaNumber))
+        .map((area) => area.score),
+    ),
   };
 }
 
@@ -245,10 +277,10 @@ function assertGolden(metrics: Metrics) {
   // (a) Facit recall — the acceptance criterion. Never relax: a miss means the
   // analysis is again grounded in the wrong (or too few) documents.
   //
-  // KNOWN RED as of 2026-08-13 — the foresight facit fails due to candidate-pool
-  // ANN concentration; tracked in
-  // docs/superpowers/specs/2026-08-13-hcc-source-coverage-design.md §4 and the
-  // SDD ledger. Do NOT weaken this assertion; fix retrieval instead.
+  // Was KNOWN RED (candidate-pool ANN concentration starved the foresight
+  // family); RESOLVED 2026-08-13 by the dual-query planner (Task 9.5), see
+  // docs/superpowers/specs/2026-08-13-hcc-source-coverage-design.md §4. If it
+  // goes red again: do NOT weaken this assertion; fix retrieval instead.
   for (const { group } of FACIT) {
     expect
       .soft(
@@ -270,6 +302,20 @@ function assertGolden(metrics: Metrics) {
 
   // (d) Latency.
   expect.soft(metrics.latencyMs).toBeLessThan(MAX_LATENCY_MS);
+
+  // (e) Scoring discrimination: the golden submission answers only principles
+  // 7 and 8, so the six blank principles should not score like the answered
+  // ones. SOFT and directional on purpose — where the levels land is the
+  // model's judgement, not a retrieval invariant.
+  const { meanScoreAnswered, meanScoreUnanswered } = metrics;
+  if (meanScoreAnswered !== null && meanScoreUnanswered !== null) {
+    expect
+      .soft(
+        meanScoreUnanswered,
+        `unanswered principles scored ${meanScoreUnanswered.toFixed(1)} vs ${meanScoreAnswered.toFixed(1)} for the answered ones — the report does not discriminate`,
+      )
+      .toBeLessThan(meanScoreAnswered);
+  }
 }
 
 describe.skipIf(!process.env.MISTRAL_API_KEY)(
@@ -323,6 +369,9 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
             `[eval] ${m.strategy} facit ${group}: ${(m.facitMatches[group] ?? []).join(", ") || "NONE"}`,
           );
         }
+        console.log(
+          `[eval] ${m.strategy} mean score: answered(${ANSWERED_PRINCIPLES.join(",")})=${m.meanScoreAnswered?.toFixed(1) ?? "n/a"} unanswered=${m.meanScoreUnanswered?.toFixed(1) ?? "n/a"}`,
+        );
       }
       console.log(`[eval] reports written to ${OUTPUT_DIR}`);
     });

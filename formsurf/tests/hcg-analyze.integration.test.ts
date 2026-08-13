@@ -80,13 +80,13 @@ describe("hcg-self-assessment analyze", () => {
     expect(recordedGenerations).toHaveLength(9); // 8 areas + 1 synthesis
 
     // The packer's diversity floor (8) is best-effort — "when the corpus
-    // allows". Measured ceiling for the planner's nine queries against this
-    // corpus is 7 distinct documents: each tag's top-20 chunks come from only
-    // 1–5 documents, and their union corpus-wide is 7 (four documents of
-    // 168–528 chunks crowd out the rest). Raising this needs a retrieval-side
-    // change, not an analyze-side one.
+    // allows". With the single-query planner the union of the tags' top-20
+    // chunks held only 7 distinct documents, so the floor was unreachable;
+    // the dual-query planner (Task 9.5) widens the candidate pool and the
+    // packer now reaches exactly its floor. Measured 2026-08-13 for this
+    // input: candidates=143, packed=36, distinctDocs=8.
     const distinctDocs = new Set(result.sources.map(docKey));
-    expect(distinctDocs.size).toBeGreaterThanOrEqual(7);
+    expect(distinctDocs.size).toBeGreaterThanOrEqual(8);
     expect(result.sources.length).toBeLessThan(60); // no 111-chunk stuffing
     expect(result.report.areaAssessments).toHaveLength(8);
 

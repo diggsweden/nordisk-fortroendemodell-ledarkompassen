@@ -215,6 +215,55 @@ and single-pass in the other — a prompt-compliance flake, not a strategy diffe
 untouched `search()` path in 43.2 s, consuming all 3 corpus documents across 39 chunks,
 with 355 inline `[§N]` tokens over 11 distinct source indexes and a full report structure.
 
+### Amendment — dual-query planner (Task 9.5, 2026-08-13)
+
+`planQueries()` now emits **two** queries per principle tag (17 with background) instead of
+one composite: `title. description` and `title. Submission: answers`. No service change was
+needed — `research()` already RRF-fuses multiple lists inside a tag. Same corpus, same
+golden submission, rerank still off; two runs, retrieval byte-identical in both
+(candidates 143, packed 34, brief 31 353 chars).
+
+| Metric | per-area (before → after) | single-pass (before → after) |
+| --- | --- | --- |
+| Facit `foresight` | ❌ 0 docs → ✅ 1 doc | ❌ 0 docs → ✅ 1 doc |
+| Facit `privacy-rights` | ✅ 2 docs → ✅ 2 docs | ✅ 2 docs → ✅ 2 docs |
+| Distinct docs consumed | 7 → 8 | 7 → 8 |
+| Consumed chunks | 34 → 34 | 34 → 34 |
+| Latency | 120.3 s → 87.0 / 105.0 s | 167.8 s → 170.1 / 185.6 s |
+| Report size | 42 215 → 36 603 / 42 590 chars | 23 173 → 24 433 / 23 544 chars |
+| Mean area score, answered vs unanswered | 65.0 vs 62.5 / 61.7 | 67.5 vs 55.0 / 75.0 vs 59.2 |
+
+**Goal 1 (per-principle grounding) is met.** The Digdir foresight family now reaches the
+candidate pool and one of its documents
+(`digdir-fremsyn-sammenhengende-tjenester.md`) is consumed under both strategies. The
+diagnosed cause was more specific than "the query is long": the *description* is what
+drowns the topical signal. Measured top-30 for the pair —
+`title. description` → `OECD(23) / A small step(3) / lse-public-innovation(4)`, no foresight
+file; `title. Submission: yes, yes` (54 chars) → 6 chunks from 5 of the foresight files
+alongside `lse(12) / OECD(8)`. RRF then keeps both registers, and the packer's floor pass
+picks the foresight document up.
+
+**Goal 4 (diversity floor) is reached, not just approached.** The pool is wide enough that
+the packer now packs exactly its `diversityFloor` of 8 distinct documents (previously the
+pool itself capped at 7). The eval's floor is set to the measured 8. The floor is still the
+binding constraint, so raising it would need a wider pool, not a packer change.
+
+**Goal 5 (latency).** per-area improved to 87.0 / 105.0 s — inside the ~120 s goal with
+headroom, and Phase 0 costs 0.4–1.6 s for all 17 queries (they run concurrently). single-pass
+remains outside the goal at 170.1 / 185.6 s. The eval's latency assertion was re-scoped to a
+240 s hang-guard because 180 s sat inside single-pass's measured spread; the goal comparison
+lives in this table.
+
+**Per-area scoring discrimination: improved marginally, not solved.** The per-area prompt now
+instructs "if the submission contains no answers relevant to this principle, do not infer
+practice: assign practiceLevel 'early' with a correspondingly low score". Measured effect:
+one of the six unanswered principles drops to `partial` 45 (mean unanswered 62.5 vs 65.0 for
+the two answered principles) — enough for the eval's new soft directional assertion, far from
+single-pass's discrimination (55.0 vs 67.5). Cause: the golden submission's free-text context
+answers describe proactivity, plain language, data minimisation and consent, so the model
+legitimately finds relevant material for almost every principle and the clause rarely
+triggers. A sharper test needs a submission with genuinely empty context.
+
 ## §5 Rollout / migration
 
 - All shared changes are additive; `search()` behavior unchanged.

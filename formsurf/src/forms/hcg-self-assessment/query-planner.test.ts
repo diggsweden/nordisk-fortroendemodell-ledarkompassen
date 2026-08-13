@@ -19,31 +19,71 @@ import {
 const PROMPT_7_FIELD_A = "q16-innovation-function";
 const PROMPT_7_FIELD_B = "q19-future-scenarios";
 
+/** Fills every field of every principle section with a per-section sentinel. */
+function sentinelFormData(): Record<string, FieldValue> {
+  const formData: Record<string, FieldValue> = {};
+  const fieldsBySection = getHcgSectionFields();
+
+  for (const { tag } of HCG_PRINCIPLES) {
+    for (const field of fieldsBySection[tag] ?? []) {
+      formData[field] = `SENTINEL_${tag}`;
+    }
+  }
+
+  return formData;
+}
+
 describe("planQueries", () => {
-  it("returns 9 queries: 8 principle queries plus 1 background query", () => {
+  it("returns 17 queries: two per principle plus 1 background query", () => {
     const queries = planQueries({});
 
-    expect(queries).toHaveLength(9);
-    const tags = queries.map((q) => q.tag).sort();
-    const expectedTags = [
-      ...HCG_PRINCIPLES.map((p) => p.tag),
-      BACKGROUND_TAG,
-    ].sort();
-    expect(tags).toEqual(expectedTags);
+    expect(queries).toHaveLength(17);
+    for (const { tag } of HCG_PRINCIPLES) {
+      expect(queries.filter((q) => q.tag === tag)).toHaveLength(2);
+    }
+    expect(queries.filter((q) => q.tag === BACKGROUND_TAG)).toHaveLength(1);
   });
 
-  it("includes answers from both prompt-7 fields in the sections.prompt-7 query text", () => {
+  it("pairs a principle-focused query (no submission text) with a submission query per principle", () => {
+    const queries = planQueries(sentinelFormData());
+
+    for (const { tag, title } of HCG_PRINCIPLES) {
+      const tagged = queries.filter((q) => q.tag === tag);
+      expect(tagged).toHaveLength(2);
+
+      const withSubmission = tagged.filter((q) =>
+        q.text.includes(`SENTINEL_${tag}`),
+      );
+      const focused = tagged.filter((q) => !q.text.includes(`SENTINEL_${tag}`));
+
+      // Exactly one of the pair carries the submission answers; the other is
+      // the short topical query whose signal the long composite drowned out.
+      expect(withSubmission).toHaveLength(1);
+      expect(focused).toHaveLength(1);
+      expect(focused[0].text).not.toContain("Submission:");
+      expect(withSubmission[0].text).toContain("Submission:");
+      expect(focused[0].text).toContain(title);
+      expect(withSubmission[0].text).toContain(title);
+    }
+  });
+
+  it("includes answers from both prompt-7 fields in the sections.prompt-7 submission query", () => {
     const formData: Record<string, FieldValue> = {
       [PROMPT_7_FIELD_A]: "UNIQUE_INNOVATION_ANSWER",
       [PROMPT_7_FIELD_B]: "UNIQUE_FORESIGHT_ANSWER",
     };
 
     const queries = planQueries(formData);
-    const prompt7 = queries.find((q) => q.tag === "sections.prompt-7");
+    const prompt7 = queries.filter((q) => q.tag === "sections.prompt-7");
 
-    expect(prompt7).toBeDefined();
-    expect(prompt7?.text).toContain("UNIQUE_INNOVATION_ANSWER");
-    expect(prompt7?.text).toContain("UNIQUE_FORESIGHT_ANSWER");
+    expect(prompt7).toHaveLength(2);
+    expect(
+      prompt7.some(
+        (q) =>
+          q.text.includes("UNIQUE_INNOVATION_ANSWER") &&
+          q.text.includes("UNIQUE_FORESIGHT_ANSWER"),
+      ),
+    ).toBe(true);
   });
 
   it("truncates every query to at most 600 chars given absurdly long answers", () => {
@@ -60,7 +100,7 @@ describe("planQueries", () => {
 
     const queries = planQueries(formData);
 
-    expect(queries).toHaveLength(9);
+    expect(queries).toHaveLength(17);
     for (const query of queries) {
       expect(query.text.length).toBeLessThanOrEqual(600);
     }
@@ -73,10 +113,14 @@ describe("planQueries", () => {
     };
 
     const queries = planQueries(formData);
-    const prompt7 = queries.find((q) => q.tag === "sections.prompt-7");
+    const prompt7 = queries.filter((q) => q.tag === "sections.prompt-7");
 
-    expect(prompt7?.text).not.toContain("dont-know");
-    expect(prompt7?.text).toContain("UNIQUE_FORESIGHT_ANSWER");
+    for (const query of prompt7) {
+      expect(query.text).not.toContain("dont-know");
+    }
+    expect(
+      prompt7.some((q) => q.text.includes("UNIQUE_FORESIGHT_ANSWER")),
+    ).toBe(true);
   });
 });
 
@@ -145,10 +189,10 @@ describe("getHcgSectionFields", () => {
       "q16-innovation-function": "UNIQUE_A",
       "q19-future-scenarios": "UNIQUE_B",
     };
-    const prompt7Query = planQueries(formData).find(
-      (q) => q.tag === "sections.prompt-7",
+    const submissionQuery = planQueries(formData).find(
+      (q) => q.tag === "sections.prompt-7" && q.text.includes("Submission:"),
     );
-    expect(prompt7Query?.text).toContain("UNIQUE_A");
-    expect(prompt7Query?.text).toContain("UNIQUE_B");
+    expect(submissionQuery?.text).toContain("UNIQUE_A");
+    expect(submissionQuery?.text).toContain("UNIQUE_B");
   });
 });

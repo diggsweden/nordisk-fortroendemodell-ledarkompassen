@@ -2,8 +2,9 @@
  * Analysis pipeline for the HCG Self-Assessment form.
  *
  * Phase 0 (both strategies): submission-driven research over the HCG
- * knowledge base — one tagged query per principle plus framework background,
- * RRF-fused, reranked and budget-packed with a global diversity floor.
+ * knowledge base — two tagged queries per principle plus framework
+ * background, RRF-fused, reranked and budget-packed with a global diversity
+ * floor.
  *
  * Then one of two generation strategies (`HCG_ANALYSIS_STRATEGY`):
  *   - `per-area` (default): one pass per principle against that principle's
@@ -208,7 +209,7 @@ export const analyze = (
         generation.generateObject({
           schema: areaAssessmentSchema,
           system,
-          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${languageName}.`,
+          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". If the submission contains no answers relevant to this principle, do not infer practice: assign practiceLevel "early" with a correspondingly low score and state in the summary that the submission did not address this area. Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${languageName}.`,
           temperature: 0.15,
         }),
       ),
