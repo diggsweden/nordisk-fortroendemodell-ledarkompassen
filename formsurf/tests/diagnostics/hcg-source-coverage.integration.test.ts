@@ -19,7 +19,7 @@
  *     tests/diagnostics/hcg-source-coverage.integration.test.ts
  */
 import { Effect, Layer } from "effect";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import { getKnowledgeCollection } from "@/forms/types";
@@ -32,17 +32,21 @@ import type {
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
 import {
+  RecordingGenerationLayer,
+  recordedGenerations,
+} from "../helpers/recording-generation";
+import {
   DiagRetrievalLayer,
   HAS_MISTRAL_KEY,
   RealGenerationLayer,
-  RecordingGenerationLayer,
-  recordedGenerations,
 } from "./diag-layer";
 
 const FORM_ID = "hcg-self-assessment";
 
-// Copied VERBATIM from src/forms/hcg-self-assessment/analyze.ts:40-48 and
-// :155-158 (not exported there). If analyze.ts changes, re-sync these.
+// The PRE-FIX topic queries and search config analyze() used before it moved
+// to planQueries() + RetrievalService.research(). Kept verbatim on purpose:
+// Probe B's per-boundary numbers are only comparable across the fix if the
+// queries stay fixed.
 const RESEARCH_QUERIES = [
   "human-centric digitalisation Nordic countries research",
   "OECD human-centred administrative services principles",
@@ -53,7 +57,6 @@ const RESEARCH_QUERIES = [
   "privacy transparency digital governance",
 ];
 const HCG_SEARCH_CONFIG = { maxResults: 4, coverage: "best-effort" } as const;
-const MAX_BRIEF_CHARS = 8000; // analyze.ts:34
 
 const docKey = (d: SourceDocument) =>
   d.mediaType === "file" ? d.filename : (d.url ?? d.title);
@@ -98,6 +101,10 @@ describe("HCC source-coverage diagnostics", () => {
       `[diag] ingest ${ingest.collection}: files=${ingest.fileCount} chunks=${ingest.chunkCount} skipped=${ingest.skipped} reindexed=${ingest.reindexed} removed=${ingest.removed}`,
     );
   }, 1_800_000);
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it("Probe A — corpus state: every knowledge file present, chunk counts, url metadata", async () => {
     const program = Effect.gen(function* () {
@@ -254,6 +261,10 @@ describe("HCC source-coverage diagnostics", () => {
   }, 600_000);
 
   it("Probe C — real analyze(): what the model SEES vs what the report DISPLAYS", async () => {
+    // Pinned to single-pass so this stays a one-brief/one-call measurement.
+    // The default per-area strategy's nine sub-briefs are asserted in
+    // tests/hcg-analyze.integration.test.ts.
+    vi.stubEnv("HCG_ANALYSIS_STRATEGY", "single-pass");
     recordedGenerations.length = 0;
 
     const input: AnalysisInput = {
@@ -278,36 +289,20 @@ describe("HCC source-coverage diagnostics", () => {
     expect(recordedGenerations).toHaveLength(1);
     const captured = recordedGenerations[0];
 
-    // Reconstruct the brief entries exactly as analyze.ts:177-179 builds them.
-    const entries = result.sources.map((d) => `[${d.title}]: ${d.content}`);
-    const joined = entries.join("\n\n");
+    // Post-fix the brief is packed, not truncated: every returned source must
+    // appear verbatim in the prompt, so "displayed" and "seen" can no longer
+    // diverge. Measure it rather than reconstruct it.
+    const seen = result.sources.filter((d) =>
+      captured.prompt.includes(d.content),
+    );
+    const docsAll = new Set(result.sources.map(docKey));
+    const docsInBrief = new Set(seen.map(docKey));
 
-    // Cumulative offsets → which sources actually fit inside the 8000-char cap.
-    let offset = 0;
-    let fullyIn = 0;
-    let partiallyIn = 0;
-    const docsInBrief = new Set<string>();
-    const docsAll = new Set<string>();
-    result.sources.forEach((d, i) => {
-      const start = offset;
-      const end = offset + entries[i].length;
-      offset = end + 2; // "\n\n"
-      docsAll.add(docKey(d));
-      if (end <= MAX_BRIEF_CHARS) {
-        fullyIn++;
-        docsInBrief.add(docKey(d));
-      } else if (start < MAX_BRIEF_CHARS) {
-        partiallyIn++;
-        docsInBrief.add(docKey(d));
-      }
-    });
-
-    const truncated = joined.length > MAX_BRIEF_CHARS;
     console.log(
       `\n[C] analyze() returned sources: ${result.sources.length} chunks / ${docsAll.size} distinct docs (this is what the report's Further Reading displays)`,
     );
     console.log(
-      `[C] brief: ${joined.length} chars ${truncated ? `→ TRUNCATED to ${MAX_BRIEF_CHARS}` : "(fits)"} | chunks fully in: ${fullyIn}, cut mid-chunk: ${partiallyIn}, dropped: ${result.sources.length - fullyIn - partiallyIn}`,
+      `[C] prompt: ${captured.prompt.length} chars | returned sources present verbatim: ${seen.length}/${result.sources.length}`,
     );
     console.log(
       `[C] distinct docs the MODEL sees: ${docsInBrief.size} → ${[...docsInBrief].map((f) => trunc(f, 45)).join(", ")}`,
@@ -321,8 +316,10 @@ describe("HCC source-coverage diagnostics", () => {
         .join(", ")}`,
     );
 
-    // Dedup-collapse evidence: 80-char keys that swallowed >1 DISTINCT chunk
-    // across the same seven searches (analyze.ts:169).
+    // Root-cause record: the PRE-FIX dedup key (title + first 80 chars of
+    // content) collapsing >1 DISTINCT chunk across the same seven searches.
+    // The key is gone from analyze(); the measurement stays as the evidence
+    // that motivated removing it.
     const byKey = new Map<string, Set<string>>();
     for (const docs of perQueryFinal.values()) {
       for (const d of docs) {
@@ -342,9 +339,8 @@ describe("HCC source-coverage diagnostics", () => {
       );
     }
 
-    // Sanity: captured prompt embeds the brief analyze() built.
     expect(captured.prompt).toContain("## Research Context");
-    expect(captured.prompt.length).toBeGreaterThan(0);
+    expect(seen).toHaveLength(result.sources.length);
   }, 600_000);
 
   it.skipIf(!HAS_MISTRAL_KEY)(

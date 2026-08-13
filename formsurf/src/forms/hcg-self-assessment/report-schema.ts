@@ -100,27 +100,45 @@ export type ImplementationCategory = z.infer<
 >;
 
 // =============================================================================
+// Report Sub-Schemas
+// =============================================================================
+
+// Named separately so the per-area pipeline's synthesis pass can generate the
+// non-area part of the report on its own; composed unchanged below.
+export const assessmentSummarySchema = z.object({
+  overallLevel: practiceLevelSchema.describe(
+    "Overall level of Human Centric practice",
+  ),
+  overallScore: scoreSchema.describe("Overall percentage score (0-100)"),
+  overallRecommendation: z
+    .string()
+    .describe(
+      "High-level overall recommendation for improving human-centric governance",
+    ),
+  keyStrengths: z
+    .array(z.string())
+    .describe("Top 3-5 key strengths identified across all areas"),
+  keyGaps: z
+    .array(z.string())
+    .describe("Top 3-5 key uncertainties to reflect on"),
+});
+
+export const reportMetadataSchema = z.object({
+  organizationName: z.string().describe("Name of the organisation assessed"),
+  projectName: z
+    .string()
+    .describe("Name of the initiative or service assessed"),
+  analysisVersion: z
+    .string()
+    .describe("Version of the analysis framework used"),
+});
+
+// =============================================================================
 // Main Analysis Report Schema
 // =============================================================================
 
 export const hcgAnalysisReportSchema = z.object({
-  assessmentSummary: z.object({
-    overallLevel: practiceLevelSchema.describe(
-      "Overall level of Human Centric practice",
-    ),
-    overallScore: scoreSchema.describe("Overall percentage score (0-100)"),
-    overallRecommendation: z
-      .string()
-      .describe(
-        "High-level overall recommendation for improving human-centric governance",
-      ),
-    keyStrengths: z
-      .array(z.string())
-      .describe("Top 3-5 key strengths identified across all areas"),
-    keyGaps: z
-      .array(z.string())
-      .describe("Top 3-5 key uncertainties to reflect on"),
-  }),
+  assessmentSummary: assessmentSummarySchema,
 
   areaAssessments: z
     .array(areaAssessmentSchema)
@@ -134,15 +152,7 @@ export const hcgAnalysisReportSchema = z.object({
       "Implementation recommendations grouped by category: implementation, governance-and-management, regulatory-adaptation",
     ),
 
-  metadata: z.object({
-    organizationName: z.string().describe("Name of the organisation assessed"),
-    projectName: z
-      .string()
-      .describe("Name of the initiative or service assessed"),
-    analysisVersion: z
-      .string()
-      .describe("Version of the analysis framework used"),
-  }),
+  metadata: reportMetadataSchema,
 });
 
 export type HCGAnalysisReport = z.infer<typeof hcgAnalysisReportSchema>;

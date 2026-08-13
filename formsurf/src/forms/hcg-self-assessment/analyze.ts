@@ -1,51 +1,60 @@
 /**
  * Analysis pipeline for the HCG Self-Assessment form.
  *
- * Single-phase pipeline:
- *   1. Parallel retrieval over the HCG knowledge base (one query per
- *      research topic, coverage-aware)
- *   2. One structured generation pass producing the full report from the
- *      submission plus the research brief
+ * Phase 0 (both strategies): submission-driven research over the HCG
+ * knowledge base — one tagged query per principle plus framework background,
+ * RRF-fused, reranked and budget-packed with a global diversity floor.
  *
- * The report has no inline citations — retrieved sources are returned
+ * Then one of two generation strategies (`HCG_ANALYSIS_STRATEGY`):
+ *   - `per-area` (default): one pass per principle against that principle's
+ *     own sub-brief, then a synthesis pass over the eight area results.
+ *   - `single-pass`: one pass producing the whole report from the fused brief.
+ *
+ * The report has no inline citations — the consumed sources are returned
  * as-is and rendered by the report's "Further Reading" section.
  */
 import "server-only";
 
 import { Effect } from "effect";
-
+import { z } from "zod";
 import { getLanguageName } from "@/i18n/routing";
 import type {
   AnalysisInput,
   AnalysisResult,
 } from "@/lib/effect/services/analysis-types";
-import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
+import { BACKGROUND_TAG, HCG_PRINCIPLES, planQueries } from "./query-planner";
 import {
+  areaAssessmentSchema,
+  assessmentSummarySchema,
   type HCGAnalysisReport,
   hcgAnalysisReportSchema,
+  implementationCategorySchema,
+  reportMetadataSchema,
 } from "./report-schema";
 
 // =============================================================================
 // Constants
 // =============================================================================
 
-const MAX_BRIEF_CHARS = 8000;
-
 /**
- * Research queries derived from the compass's research topics — one per
- * thematic cluster of the 8 HCG principles plus framework background.
+ * Ceiling for the fused brief across all nine tags. The packer fills it
+ * chunk-whole and reports what it had to drop (`truncatedCandidates`) — no
+ * text is ever cut mid-chunk, and nothing is dropped silently.
  */
-const RESEARCH_QUERIES = [
-  "human-centric digitalisation Nordic countries research",
-  "OECD human-centred administrative services principles",
-  "put human needs and everyday life at the centre of digital services",
-  "clear communication seamless experience ask once re-use",
-  "inclusiveness leave no one behind digital services",
-  "proactive anticipatory governance foresight public sector",
-  "privacy transparency digital governance",
-];
+const RESEARCH_BUDGET_CHARS = 32_000;
+const RESEARCH_PER_DOC_CAP = 2;
+const RESEARCH_DIVERSITY_FLOOR = 8;
+
+type Strategy = "per-area" | "single-pass";
+
+/** Schema for the per-area strategy's synthesis pass (everything but areas). */
+const synthesisSchema = z.object({
+  assessmentSummary: assessmentSummarySchema,
+  implementationRecommendations: z.array(implementationCategorySchema),
+  metadata: reportMetadataSchema,
+});
 
 const ANALYSIS_SYSTEM_PROMPT = `You are analysing a self-assessment submission from the Human-Centric Compass.
 
@@ -141,66 +150,94 @@ export const analyze = (
   AnalysisResult<HCGAnalysisReport>,
   import("@/lib/effect/services/analysis-types").AnalysisError,
   RetrievalService | GenerationService
-> =>
-  Effect.gen(function* () {
+> => {
+  const strategy: Strategy =
+    process.env.HCG_ANALYSIS_STRATEGY === "single-pass"
+      ? "single-pass"
+      : "per-area";
+
+  return Effect.gen(function* () {
     const t0 = performance.now();
     const retrieval = yield* RetrievalService;
     const generation = yield* GenerationService;
 
-    // --- Phase 0: Parallel retrieval over the HCG knowledge base ---
-    yield* Effect.log("[hcg-analyze] Phase 0: Retrieval");
+    const languageName = getLanguageName(input.locale);
+    const system = `${ANALYSIS_SYSTEM_PROMPT}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
 
-    const searchResults = yield* Effect.all(
-      RESEARCH_QUERIES.map((query) =>
-        retrieval.search(query, input.knowledgeCollection, {
-          maxResults: 4,
-          coverage: "best-effort",
-        }),
-      ),
-      { concurrency: RESEARCH_QUERIES.length },
-    );
-
-    // Deduplicate sources and assign stable citation indexes
-    const seen = new Set<string>();
-    const allSources: SourceDocument[] = [];
-    let srcIdx = 0;
-    for (const result of searchResults) {
-      for (const doc of result.documents) {
-        const key = `${doc.title}:${doc.content.slice(0, 80)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        allSources.push({ ...doc, index: srcIdx });
-        srcIdx++;
-      }
-    }
-
-    let brief = allSources
-      .map((d) => `[${d.title}]: ${d.content}`)
-      .join("\n\n");
-    if (brief.length > MAX_BRIEF_CHARS) {
-      brief = `${brief.slice(0, MAX_BRIEF_CHARS)}\n\n[Research truncated for length]`;
-    }
+    // --- Phase 0: Submission-driven research over the HCG knowledge base ---
+    const research = yield* retrieval.research({
+      collection: input.knowledgeCollection,
+      queries: planQueries(input.formData),
+      budget: { maxChars: RESEARCH_BUDGET_CHARS },
+      perDocCap: RESEARCH_PER_DOC_CAP,
+      diversityFloor: RESEARCH_DIVERSITY_FLOOR,
+      rerank: true,
+    });
 
     const t1 = performance.now();
     yield* Effect.log(
-      `[hcg-analyze] Phase 0: ${((t1 - t0) / 1000).toFixed(1)}s | ${String(allSources.length)} sources`,
+      `[hcg-analyze] Phase 0: ${((t1 - t0) / 1000).toFixed(1)}s | strategy=${strategy} | packed=${String(research.stats.packed)}/${String(research.stats.candidates)} chunks | distinctDocs=${String(research.stats.distinctDocs)} | truncatedCandidates=${String(research.stats.truncatedCandidates)} | brief=${String(research.brief.length)} chars`,
     );
 
-    // --- Phase 1: Single structured generation pass ---
-    yield* Effect.log("[hcg-analyze] Phase 1: Report generation");
+    if (strategy === "single-pass") {
+      const report = yield* generation.generateObject({
+        schema: hcgAnalysisReportSchema,
+        system,
+        prompt: `## Research Context (background material — summarise, never quote)\n\n${research.brief}\n\n${input.prompt}`,
+        temperature: 0.15,
+      });
 
-    const languageName = getLanguageName(input.locale);
-    const report = yield* generation.generateObject({
-      schema: hcgAnalysisReportSchema,
-      system: `${ANALYSIS_SYSTEM_PROMPT}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`,
-      prompt: `## Research Context (background material — summarise, never quote)\n\n${brief}\n\n${input.prompt}`,
-      temperature: 0.15,
-    });
+      yield* Effect.log(
+        `[hcg-analyze] single-pass complete: ${((performance.now() - t1) / 1000).toFixed(1)}s`,
+      );
+      return { report, sources: research.sources };
+    }
+
+    // --- Phase 1: One pass per principle, against that principle's sub-brief ---
+    const areaResults = yield* Effect.all(
+      HCG_PRINCIPLES.map((principle) =>
+        generation.generateObject({
+          schema: areaAssessmentSchema,
+          system,
+          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". Set areaNumber to ${String(principle.number)}.`,
+          temperature: 0.15,
+        }),
+      ),
+      { concurrency: 8 },
+    );
+
+    const areaAssessments = [...areaResults].sort(
+      (a, b) => a.areaNumber - b.areaNumber,
+    );
 
     const t2 = performance.now();
     yield* Effect.log(
-      `[hcg-analyze] Phase 1: ${((t2 - t1) / 1000).toFixed(1)}s | total ${((t2 - t0) / 1000).toFixed(1)}s`,
+      `[hcg-analyze] Phase 1: ${((t2 - t1) / 1000).toFixed(1)}s | ${String(areaAssessments.length)} area assessments`,
     );
 
-    return { report, sources: allSources };
-  });
+    // --- Phase 2: Synthesis over the area results (not the raw sources) ---
+    const synthesis = yield* generation.generateObject({
+      schema: synthesisSchema,
+      system,
+      prompt: `${input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
+      temperature: 0.15,
+    });
+
+    const t3 = performance.now();
+    yield* Effect.log(
+      `[hcg-analyze] Phase 2: ${((t3 - t2) / 1000).toFixed(1)}s | total ${((t3 - t0) / 1000).toFixed(1)}s`,
+    );
+
+    return {
+      report: {
+        assessmentSummary: synthesis.assessmentSummary,
+        areaAssessments,
+        implementationRecommendations: synthesis.implementationRecommendations,
+        metadata: synthesis.metadata,
+      },
+      sources: research.sources,
+    };
+  }).pipe(
+    Effect.withSpan("hcgSelfAssessment.analyze", { attributes: { strategy } }),
+  );
+};

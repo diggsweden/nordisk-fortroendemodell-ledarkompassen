@@ -20,10 +20,9 @@
  */
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { ChromaClient } from "chromadb";
-import { Effect, Layer } from "effect";
+import { Layer } from "effect";
 
 import { AIProviderConfigLayer } from "@/lib/effect/services/AIProviderConfig";
-import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types";
 import { ChromaProvider } from "@/lib/effect/services/ChromaProvider";
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
@@ -61,56 +60,6 @@ export const DiagRetrievalLayer = RetrievalService.Default.pipe(
   Layer.provideMerge(FormKnowledgeService.Default),
   Layer.provideMerge(DiagChromaLayer),
 );
-
-// =============================================================================
-// Recording GenerationService
-// =============================================================================
-
-export type RecordedGeneration = {
-  system: string;
-  prompt: string;
-  temperature: number | undefined;
-};
-
-/** Captured calls from the recording layer, in call order. */
-export const recordedGenerations: RecordedGeneration[] = [];
-
-/** Minimal object shaped like HCGAnalysisReport — never rendered, only returned. */
-const DUMMY_HCG_REPORT = {
-  assessmentSummary: {
-    overallLevel: "partial",
-    overallScore: 50,
-    overallRecommendation: "diagnostic stub",
-    keyStrengths: ["diagnostic stub"],
-    keyGaps: ["diagnostic stub"],
-  },
-  areaAssessments: [],
-  implementationRecommendations: [],
-  metadata: {
-    organizationName: "diag",
-    projectName: "diag",
-    analysisVersion: "diag",
-  },
-};
-
-/**
- * GenerationService substitute that records the exact prompt/system the
- * pipeline hands to the model boundary and returns a dummy report.
- *
- * This is a measurement probe at the LLM API boundary, not a mock of any
- * logic under investigation: everything up to the generateText call —
- * retrieval, dedup, brief assembly — runs for real.
- */
-export const RecordingGenerationLayer = Layer.succeed(GenerationService, {
-  generateObject: <T>(params: GenerateObjectParams<T>) => {
-    recordedGenerations.push({
-      system: params.system ?? "",
-      prompt: params.prompt,
-      temperature: params.temperature,
-    });
-    return Effect.succeed(DUMMY_HCG_REPORT as unknown as T);
-  },
-} as unknown as GenerationService);
 
 /** Real GenerationService (requires MISTRAL_API_KEY) for end-to-end runs. */
 export const RealGenerationLayer = GenerationService.Default.pipe(
