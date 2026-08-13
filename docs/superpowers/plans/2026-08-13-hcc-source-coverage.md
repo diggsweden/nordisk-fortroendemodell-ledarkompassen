@@ -329,7 +329,8 @@ it("packs a diversified, honest, budgeted brief", async () => {
   expect(out.brief.length).toBeLessThanOrEqual(12_000);
   expect(out.stats.distinctDocs).toBeGreaterThanOrEqual(6);      // hard floor
   for (const s of out.sources) expect(out.brief).toContain(s.content); // honesty
-  expect(new Set(out.sources.map((s) => s.tags.length && s.index)).size).toBe(out.sources.length);
+  expect(new Set(out.sources.map((s) => s.index)).size).toBe(out.sources.length); // indexes unique
+  for (const s of out.sources) expect(s.tags.length).toBeGreaterThan(0);          // every source attributed
   expect(Object.keys(out.briefByTag).sort()).toEqual(["background", "sections.prompt-7", "sections.prompt-8"]);
   const foresight = out.sources.filter((s) => s.tags.includes("sections.prompt-7"));
   expect(foresight.some((s) => "filename" in s && s.filename.includes("fremsyn"))).toBe(true);
