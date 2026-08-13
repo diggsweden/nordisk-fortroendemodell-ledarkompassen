@@ -123,6 +123,20 @@ const roadmapTimeframeSchema = z.object({
 // Constants
 // =============================================================================
 
+// TODO(förtroendemodellen): review adopting the diversified, budget-packed
+// retrieval primitive built for the HCC single-source ticket (branch
+// fix/hcc-analysis-source-coverage). This pipeline shares the raw ingredients
+// of that bug: the same `retrieval.search` + coverage pass with an absolute
+// 0.3 relevance floor, the same 80-char `${title}:${content.slice(0, 80)}`
+// dedup key (collides on long heading paths), and the same silent 8000-char
+// brief truncation below. With only 3 large documents the single-source
+// symptom is masked here, but per-document ANN concentration and the
+// truncation still cap how much of the AI Act/GDPR the model actually sees.
+// Context and measurements: docs/hcc-single-source-root-cause.md
+// Design for the replacement primitive:
+//   docs/superpowers/specs/2026-08-13-hcc-source-coverage-design.md
+// Diagnostics to baseline this form before/after:
+//   formsurf/tests/diagnostics/hcg-source-coverage.integration.test.ts
 const MAX_BRIEF_CHARS = 8000;
 
 const CITE_INSTRUCTION = `
