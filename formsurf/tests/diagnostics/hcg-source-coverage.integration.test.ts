@@ -6,12 +6,24 @@
  * environment problems (ChromaDB down, ingestion produced nothing).
  *
  * Boundaries instrumented (all REAL project code, see diag-layer.ts):
- *   Probe A  ingestion state       — what is actually in the collection
- *   Probe B  retrieval per query   — raw ANN hits → relevance floor → coverage
- *   Probe C  brief assembly        — real analyze() with a recording probe at
- *                                    the LLM boundary: what the model SEES vs
- *                                    what the report DISPLAYS as sources
- *   Probe D  full end-to-end       — real Mistral generation (needs API key)
+ *   Probe A   ingestion state        — what is actually in the collection
+ *   Probe B   ARCHIVED pre-fix probe — the seven hardcoded queries analyze()
+ *                                      used before planQueries()/research();
+ *                                      kept verbatim as the before-picture
+ *                                      (see the comment above RESEARCH_QUERIES)
+ *                                      and as the source of the per-query
+ *                                      hits Probe C's dedup-key evidence reads
+ *   Probe B′  research() pipeline    — planQueries() → research(): the
+ *                                      after-picture, per-tag doc coverage
+ *                                      and packing stats
+ *   Probe C   brief assembly         — real analyze() (single-pass strategy)
+ *                                      with a recording probe at the LLM
+ *                                      boundary: what the model SEES vs what
+ *                                      the report DISPLAYS as sources
+ *   Probe C′  per-area generation    — real analyze() (default per-area
+ *                                      strategy): docs the model sees at each
+ *                                      of the 9 generation calls
+ *   Probe D   full end-to-end        — real Mistral generation (needs API key)
  *
  * Run:
  *   docker compose up -d chroma
@@ -22,6 +34,11 @@ import { Effect, Layer } from "effect";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
+import {
+  HCG_PRINCIPLES,
+  planQueries,
+} from "@/forms/hcg-self-assessment/query-planner";
+import type { FieldValue } from "@/forms/types";
 import { getKnowledgeCollection } from "@/forms/types";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 import { ChromaProvider } from "@/lib/effect/services/ChromaProvider";
@@ -58,6 +75,25 @@ const RESEARCH_QUERIES = [
 ];
 const HCG_SEARCH_CONFIG = { maxResults: 4, coverage: "best-effort" } as const;
 
+// Sample submission shared by Probes B′ and C′ — touches enough principle
+// sections to exercise planQueries()'s per-tag submission queries, matching
+// the input already measured in tests/hcg-analyze.integration.test.ts
+// (distinctDocs=8 for the per-area strategy, 2026-08-13).
+const SAMPLE_FORM_DATA: Record<string, FieldValue> = {
+  "project-description": "A digital application service for parental benefit",
+  "target-audience": "Parents of newborns, including non-Swedish speakers",
+  "role-in-organization": "Service designer",
+  "q1-budget-for-involvement": "4",
+  "q2-end-to-end-ownership": "2",
+  "q17-data-driven-decisions": "5",
+  "q4-plain-language": "3",
+  "q15-offline-routes": "2",
+  "q16-innovation-function": "dont-know",
+  "q22-privacy-info-available": "4",
+};
+const SAMPLE_PROMPT =
+  "## Form Submission Data\n\n- **project-description**: A digital application service for parental benefit\n- **q17-data-driven-decisions**: We run user interviews before major changes";
+
 const docKey = (d: SourceDocument) =>
   d.mediaType === "file" ? d.filename : (d.url ?? d.title);
 
@@ -71,7 +107,7 @@ describe("HCC source-coverage diagnostics", () => {
   const collection = getKnowledgeCollection(FORM_ID);
 
   // Shared across probes (vitest runs `it`s in this file sequentially).
-  const perQueryFinal = new Map<string, SourceDocument[]>();
+  const perQueryFinal = new Map<string, readonly SourceDocument[]>();
 
   beforeAll(async () => {
     expect(
@@ -167,9 +203,12 @@ describe("HCC source-coverage diagnostics", () => {
 
     expect(r.totalChunks).toBeGreaterThan(0);
     expect(missing).toEqual([]);
+    // Post-fix (source:-frontmatter widened + reindex): 21/23 docs now carry
+    // a url, up from the pre-fix count. Tightened from >0 to a real floor.
+    expect(withUrl.length).toBeGreaterThanOrEqual(20);
   }, 300_000);
 
-  it("Probe B — per-query: raw ANN hits → relevance floor → coverage pass", async () => {
+  it("Probe B (ARCHIVED pre-fix comparison) — per-query: raw ANN hits → relevance floor → coverage pass", async () => {
     const program = Effect.gen(function* () {
       const fk = yield* FormKnowledgeService;
       const retrieval = yield* RetrievalService;
@@ -181,8 +220,8 @@ describe("HCC source-coverage diagnostics", () => {
       const rows: Array<{
         query: string;
         raw: Array<{ relevance: number; filename: string }>;
-        afterFloor: SourceDocument[];
-        final: SourceDocument[];
+        afterFloor: readonly SourceDocument[];
+        final: readonly SourceDocument[];
       }> = [];
 
       for (const query of RESEARCH_QUERIES) {
@@ -258,6 +297,48 @@ describe("HCC source-coverage diagnostics", () => {
       perQueryFinal.set(row.query, row.final);
     }
     expect(rows).toHaveLength(RESEARCH_QUERIES.length);
+  }, 600_000);
+
+  it("Probe B′ — planQueries() → research(): per-tag doc coverage and packing stats", async () => {
+    const queries = planQueries(SAMPLE_FORM_DATA);
+    const tags = [...new Set(queries.map((q) => q.tag))];
+
+    const program = Effect.gen(function* () {
+      const retrieval = yield* RetrievalService;
+      return yield* retrieval.research({
+        collection,
+        queries,
+        // Mirrors analyze.ts's private RESEARCH_BUDGET_CHARS / _PER_DOC_CAP /
+        // _DIVERSITY_FLOOR / _RERANK (not exported — diagnostics stay
+        // decoupled from the form's internals, same as Probe B's own config).
+        budget: { maxChars: 32_000 },
+        perDocCap: 2,
+        diversityFloor: 8,
+        rerank: false,
+      });
+    });
+
+    const research = await Effect.runPromise(
+      program.pipe(Effect.provide(DiagRetrievalLayer)),
+    );
+
+    console.log(
+      `\n[B′] planQueries: ${queries.length} tagged queries across ${tags.length} tags`,
+    );
+    console.log(
+      `[B′] research stats: candidates=${research.stats.candidates} packed=${research.stats.packed} distinctDocs=${research.stats.distinctDocs} truncatedCandidates=${research.stats.truncatedCandidates} | brief=${research.brief.length} chars`,
+    );
+    for (const tag of tags) {
+      const docs = new Set(
+        research.sources.filter((s) => s.tags.includes(tag)).map(docKey),
+      );
+      console.log(
+        `[B′]   tag=${tag.padEnd(22)} docs=${docs.size} → ${[...docs].map((f) => trunc(f, 40)).join(", ")}`,
+      );
+    }
+
+    expect(research.stats.distinctDocs).toBeGreaterThanOrEqual(8);
+    expect(research.brief.length).toBeLessThanOrEqual(32_000);
   }, 600_000);
 
   it("Probe C — real analyze(): what the model SEES vs what the report DISPLAYS", async () => {
@@ -341,6 +422,66 @@ describe("HCC source-coverage diagnostics", () => {
 
     expect(captured.prompt).toContain("## Research Context");
     expect(seen).toHaveLength(result.sources.length);
+  }, 600_000);
+
+  it("Probe C′ — real analyze() PER-AREA (default): docs the model sees per generation call", async () => {
+    // No env stub — the default strategy. afterEach already cleared Probe
+    // C's "single-pass" stub, so this exercises the other branch of analyze().
+    recordedGenerations.length = 0;
+
+    const input: AnalysisInput = {
+      formData: SAMPLE_FORM_DATA,
+      prompt: SAMPLE_PROMPT,
+      locale: "en",
+      knowledgeCollection: collection,
+    };
+
+    const result = await Effect.runPromise(
+      analyze(input).pipe(
+        Effect.provide(
+          Layer.mergeAll(DiagRetrievalLayer, RecordingGenerationLayer),
+        ),
+      ),
+    );
+
+    expect(recordedGenerations).toHaveLength(9); // 8 per-principle + 1 synthesis
+    const docsAll = new Set(result.sources.map(docKey));
+    console.log(
+      `\n[C′] per-area analyze(): 9 generation calls | returned sources: ${result.sources.length} chunks / ${docsAll.size} distinct docs`,
+    );
+
+    // Extract the research-context slot the per-area prompt template injects
+    // for this principle (everything between the header marker and the
+    // verbatim input.prompt that follows it) — a stronger check than "the
+    // whole prompt is non-empty" (always true: the boilerplate instruction
+    // text is unconditional), it catches a tag mismatch silently falling
+    // through the `research.briefByTag[tag] ?? ""` in analyze.ts.
+    const contextMarker = "(background material — summarise, never quote)\n\n";
+    for (const [i, principle] of HCG_PRINCIPLES.entries()) {
+      const call = recordedGenerations[i];
+      const markerIdx = call.prompt.indexOf(contextMarker);
+      const promptIdx = call.prompt.indexOf(input.prompt);
+      // Both markers must be found — a -1 from either would silently slice
+      // from the wrong position instead of failing loudly.
+      expect(markerIdx).toBeGreaterThanOrEqual(0);
+      expect(promptIdx).toBeGreaterThanOrEqual(0);
+      const researchContext = call.prompt
+        .slice(markerIdx + contextMarker.length, promptIdx)
+        .trim();
+      const seenDocs = new Set(
+        result.sources
+          .filter((d) => call.prompt.includes(d.content))
+          .map(docKey),
+      );
+      console.log(
+        `[C′]   area#${String(i + 1)} "${trunc(principle.title, 40)}" context=${researchContext.length} chars | docs seen: ${seenDocs.size} → ${[...seenDocs].map((f) => trunc(f, 30)).join(", ")}`,
+      );
+      expect(researchContext.length).toBeGreaterThan(0);
+    }
+
+    const synthesisCall = recordedGenerations[8];
+    console.log(`[C′]   synthesis prompt=${synthesisCall.prompt.length} chars`);
+    expect(synthesisCall.prompt.length).toBeGreaterThan(0);
   }, 600_000);
 
   it.skipIf(!HAS_MISTRAL_KEY)(
