@@ -4,7 +4,13 @@
 import { getLanguageName } from "@/i18n/routing";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 
-const LANGUAGE_INSTRUCTION = (locale: string) =>
+/**
+ * Language directive appended to every generation prompt. Exported so the
+ * pipeline's inline prompts (area planning, per-area compliance, roadmap,
+ * executive summary in analyze.ts) carry it too — without it those sections
+ * come back in English regardless of the form locale.
+ */
+export const languageInstruction = (locale: string) =>
   `\n\nCRITICAL: Write ALL text in ${getLanguageName(locale)}. Every field, heading, and recommendation must be in ${getLanguageName(locale)}.`;
 
 const FORMAT_INSTRUCTION = `\n\nAll text must be plain text only. No markdown formatting (bold, italic, headings, bullets). The schema structure handles formatting.`;
@@ -20,7 +26,7 @@ export function riskAssessmentPrompt(
 
 ${BASE_CONTEXT(input, brief)}
 
-Identify specific risks with likelihood, impact, and mitigation strategies. Include a risk matrix summary count. Reference regulatory requirements from the research.${LANGUAGE_INSTRUCTION(input.locale)}${FORMAT_INSTRUCTION}`;
+Identify specific risks with likelihood, impact, and mitigation strategies. Include a risk matrix summary count. Reference regulatory requirements from the research.${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
 }
 
 export function regulatoryAlignmentPrompt(
@@ -31,7 +37,7 @@ export function regulatoryAlignmentPrompt(
 
 ${BASE_CONTEXT(input, brief)}
 
-Classify under EU AI Act risk categories, assess GDPR compliance with specific issues, and identify relevant national regulations. Reference specific articles and requirements from the research.${LANGUAGE_INSTRUCTION(input.locale)}${FORMAT_INSTRUCTION}`;
+Classify under EU AI Act risk categories, assess GDPR compliance with specific issues, and identify relevant national regulations. Reference specific articles and requirements from the research.${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
 }
 
 export function additionalConsiderationsPrompt(
@@ -42,11 +48,11 @@ export function additionalConsiderationsPrompt(
 
 ${BASE_CONTEXT(input, brief)}
 
-Provide recommendations for stakeholder engagement, ongoing monitoring, training, and documentation improvements.${LANGUAGE_INSTRUCTION(input.locale)}${FORMAT_INSTRUCTION}`;
+Provide recommendations for stakeholder engagement, ongoing monitoring, training, and documentation improvements.${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
 }
 
 export function metadataPrompt(input: AnalysisInput): string {
   return `Extract metadata from this form submission. Return the AI system name, organization name, and set analysis version to "2.0".
 
-${input.prompt}${LANGUAGE_INSTRUCTION(input.locale)}${FORMAT_INSTRUCTION}`;
+${input.prompt}${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
 }

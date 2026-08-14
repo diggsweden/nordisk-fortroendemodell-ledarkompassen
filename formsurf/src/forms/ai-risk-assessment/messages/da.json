@@ -279,6 +279,20 @@
       "identifiedRisks": "Identificerede risici",
       "likelihood": "Sandsynlighed",
       "impact": "Påvirkning",
+      "likelihoodLabels": {
+        "very-low": "Meget lav",
+        "low": "Lav",
+        "medium": "Middel",
+        "high": "Høj",
+        "very-high": "Meget høj"
+      },
+      "impactLabels": {
+        "minimal": "Minimal",
+        "minor": "Mindre",
+        "moderate": "Moderat",
+        "major": "Stor",
+        "severe": "Alvorlig"
+      },
       "mitigationStrategies": "Afbødningsstrategier",
       "matrixLabels": {
         "critical": "Kritisk",

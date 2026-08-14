@@ -279,6 +279,20 @@
       "identifiedRisks": "Identifiserte risikoer",
       "likelihood": "Sannsynlighet",
       "impact": "Påvirkning",
+      "likelihoodLabels": {
+        "very-low": "Svært lav",
+        "low": "Lav",
+        "medium": "Middels",
+        "high": "Høy",
+        "very-high": "Svært høy"
+      },
+      "impactLabels": {
+        "minimal": "Minimal",
+        "minor": "Mindre",
+        "moderate": "Moderat",
+        "major": "Stor",
+        "severe": "Alvorlig"
+      },
       "mitigationStrategies": "Risikoreduserende strategier",
       "matrixLabels": {
         "critical": "Kritisk",

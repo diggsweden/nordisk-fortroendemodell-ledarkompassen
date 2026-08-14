@@ -34,6 +34,7 @@ import {
 } from "./report-schema";
 import {
   additionalConsiderationsPrompt,
+  languageInstruction,
   metadataPrompt,
   regulatoryAlignmentPrompt,
   riskAssessmentPrompt,
@@ -166,7 +167,7 @@ export const analyze = (input: AnalysisInput) =>
         ),
         generation.generateObject({
           schema: areaListSchema,
-          prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}`,
+          prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}${languageInstruction(input.locale)}`,
           system: "List specific compliance areas relevant to this AI system.",
         }),
       ],
@@ -216,7 +217,7 @@ export const analyze = (input: AnalysisInput) =>
           areaPlan.areas.map((areaName) =>
             generation.generateObject({
               schema: lightComplianceAreaSchema,
-              prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}`,
+              prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}${languageInstruction(input.locale)}`,
               system: citeSystem(
                 `Assess the "${areaName}" compliance area. Include score, status, risk level, findings, recommendations, and regulatory references. Plain text only.`,
               ),
@@ -248,22 +249,22 @@ export const analyze = (input: AnalysisInput) =>
             }),
             generation.generateObject({
               schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).`,
+              prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).${languageInstruction(input.locale)}`,
               system: citeSystem("Immediate compliance actions. Plain text."),
             }),
             generation.generateObject({
               schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).`,
+              prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).${languageInstruction(input.locale)}`,
               system: citeSystem("Short-term actions. Plain text."),
             }),
             generation.generateObject({
               schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).`,
+              prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).${languageInstruction(input.locale)}`,
               system: citeSystem("Medium-term actions. Plain text."),
             }),
             generation.generateObject({
               schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).`,
+              prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).${languageInstruction(input.locale)}`,
               system: citeSystem("Long-term actions. Plain text."),
             }),
           ] as const,
@@ -333,7 +334,7 @@ ${JSON.stringify(summaryContext, null, 2)}
 ${brief}
 
 ## Form Data
-${input.prompt}`,
+${input.prompt}${languageInstruction(input.locale)}`,
       system:
         "You are an AI compliance expert. The overall score should reflect the average of compliance area scores. Key strengths and critical gaps must reference specific findings. Plain text, no markdown.",
     });

@@ -695,16 +695,16 @@ function RiskSection({
                     <span className="text-digg-brown-50">
                       {t("risk.likelihood")}:{" "}
                     </span>
-                    <span className="text-brown-700 capitalize">
-                      {risk.likelihood.replace("-", " ")}
+                    <span className="text-brown-700">
+                      {t(`risk.likelihoodLabels.${risk.likelihood}`)}
                     </span>
                   </div>
                   <div>
                     <span className="text-digg-brown-50">
                       {t("risk.impact")}:{" "}
                     </span>
-                    <span className="text-brown-700 capitalize">
-                      {risk.impact}
+                    <span className="text-brown-700">
+                      {t(`risk.impactLabels.${risk.impact}`)}
                     </span>
                   </div>
                 </div>

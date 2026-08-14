@@ -279,6 +279,20 @@
       "identifiedRisks": "Identificētie riski",
       "likelihood": "Varbūtība",
       "impact": "Ietekme",
+      "likelihoodLabels": {
+        "very-low": "Ļoti zema",
+        "low": "Zema",
+        "medium": "Vidēja",
+        "high": "Augsta",
+        "very-high": "Ļoti augsta"
+      },
+      "impactLabels": {
+        "minimal": "Minimāla",
+        "minor": "Neliela",
+        "moderate": "Mērena",
+        "major": "Būtiska",
+        "severe": "Smaga"
+      },
       "mitigationStrategies": "Riska mazināšanas stratēģijas",
       "matrixLabels": {
         "critical": "Kritisks",
