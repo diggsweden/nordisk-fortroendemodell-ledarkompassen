@@ -13,7 +13,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { MatomoScript } from "@/components/analytics/matomo-script";
 import { LanguageSelector } from "@/components/navigation/language-selector";
+import { getFormLocales, getForms } from "@/forms";
 import Logo from "./logo";
+
+/**
+ * Form id -> locales that form ships messages for. The language selector
+ * offers only these on form pages — a locale without form messages 404s.
+ */
+const FORM_LOCALES = Object.fromEntries(
+  getForms().map((form) => [form.id, getFormLocales(form)]),
+);
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -106,7 +115,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             </Link>
 
             <Suspense fallback={null}>
-              <LanguageSelector locale={locale} />
+              <LanguageSelector locale={locale} formLocales={FORM_LOCALES} />
             </Suspense>
           </header>
           {children}
