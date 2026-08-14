@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
     },
   },
   output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
+  // The report-PDF fonts are read from disk at runtime (see src/lib/pdf/fonts.ts)
+  // and are not import-traced, so include them in the standalone output.
+  outputFileTracingIncludes: {
+    "/api/results/\\[uuid\\]/pdf": ["src/lib/pdf/fonts/**/*"],
+  },
   turbopack: {
     root: import.meta.dirname,
   },

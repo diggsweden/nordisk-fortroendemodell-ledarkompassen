@@ -16,6 +16,9 @@ import { z } from "zod";
 import { getFormById } from "@/forms";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
+// Registers Unicode-capable PDF fonts (module side effect) — required for
+// locales with Latin Extended characters (e.g. Latvian) in report PDFs.
+import "@/lib/pdf/fonts";
 import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";

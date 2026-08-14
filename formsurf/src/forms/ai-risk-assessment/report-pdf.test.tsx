@@ -12,6 +12,8 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+// Font registration side effect — the templates use the Roboto families.
+import "@/lib/pdf/fonts";
 
 import { AnalysisReportPDF } from "./report-pdf";
 import type { AnalysisReport } from "./report-schema";
