@@ -197,7 +197,7 @@
   },
   "localeSwitcher": {
     "label": "Vaihda kieltä",
-    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Tuntematon}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Tuntematon}}"
   },
   "home": {
     "howAiAssistantWorks": "Näin tekoälyavustaja toimii",
@@ -240,7 +240,7 @@
       },
       "language": {
         "title": "Vaihda kieltä",
-        "description": "Itsearviointi on saatavilla englanniksi, norjaksi, ruotsiksi, suomeksi, tanskaksi ja islanniksi. Voit vaihtaa kieltä oikean yläkulman kielivalitsimesta. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
+        "description": "Itsearviointi on saatavilla englanniksi, norjaksi, ruotsiksi, suomeksi, tanskaksi, islanniksi ja latviaksi. Voit vaihtaa kieltä oikean yläkulman kielivalitsimesta. Sekä käyttöliittymä että tekoälyavustaja mukautuvat valittuun kieleen."
       }
     },
     "trustModel": {

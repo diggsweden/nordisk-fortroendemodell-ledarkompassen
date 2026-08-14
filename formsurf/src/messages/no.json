@@ -197,7 +197,7 @@
   },
   "localeSwitcher": {
     "label": "Bytt språk",
-    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Ukjent}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Ukjent}}"
   },
   "home": {
     "howAiAssistantWorks": "Slik fungerer AI-assistenten",
@@ -240,7 +240,7 @@
       },
       "language": {
         "title": "Bytt språk",
-        "description": "Egenvurderingen er tilgjengelig på engelsk, norsk, svensk, finsk, dansk og islandsk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
+        "description": "Egenvurderingen er tilgjengelig på engelsk, norsk, svensk, finsk, dansk, islandsk og latvisk. Du bytter språk med språkvelgeren øverst til høyre. Både grensesnittet og AI-assistenten tilpasser seg det valgte språket."
       }
     },
     "trustModel": {

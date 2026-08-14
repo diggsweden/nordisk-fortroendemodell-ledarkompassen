@@ -197,7 +197,7 @@
   },
   "localeSwitcher": {
     "label": "Change language",
-    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Unknown}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Unknown}}"
   },
   "home": {
     "howAiAssistantWorks": "How the AI Assistant Works",
@@ -240,7 +240,7 @@
       },
       "language": {
         "title": "Change Language",
-        "description": "The self-assessment is available in English, Norwegian, Swedish, Finnish, Danish, and Icelandic. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
+        "description": "The self-assessment is available in English, Norwegian, Swedish, Finnish, Danish, Icelandic, and Latvian. You can switch language using the language selector in the top right corner. Both the interface and the AI assistant adapt to the selected language."
       }
     },
     "trustModel": {

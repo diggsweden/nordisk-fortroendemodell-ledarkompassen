@@ -1,0 +1,322 @@
+{
+  "ai-risk-assessment": {
+    "name": "Uzticamības modelis",
+    "description": "Novērtējiet savu MI sistēmu"
+  },
+  "sections": {
+    "general": "Vispārīgā informācija",
+    "system": "Sistēma",
+    "legal-ethics": "Tiesiskums un ētika",
+    "system-info": "Sistēmas informācija",
+    "data-security": "Dati un informācijas drošība",
+    "model-performance": "Modelis un veiktspēja",
+    "transparency-control": "Pārredzamība un kontrole"
+  },
+  "common": {
+    "options": {
+      "yes": "Jā",
+      "no": "Nē",
+      "not-applicable": "Nav piemērojams"
+    }
+  },
+  "fields": {
+    "organization-number": {
+      "label": "Reģistrācijas numurs",
+      "placeholder": "xxxxxx-xxxx"
+    },
+    "organization-name": {
+      "label": "Uzņēmuma nosaukums"
+    },
+    "ai-system-name": {
+      "label": "MI sistēmas nosaukums"
+    },
+    "ai-system-url": {
+      "label": "MI sistēmas informācijas URL",
+      "placeholder": "https://www.ai-system.com"
+    },
+    "ai-system-type": {
+      "label": "MI sistēmas veids",
+      "options": {
+        "question-answering": "Jautājumu-atbilžu modeļi",
+        "image-recognition": "Attēlu atpazīšanas modeļi",
+        "nlp": "Dabiskās valodas apstrādes (NLP) modeļi",
+        "sentiment-analysis": "Sentimenta analīzes modeļi",
+        "image-generation": "Attēlu ģenerēšanas modeļi",
+        "speech-recognition": "Runas atpazīšanas modeļi",
+        "reinforcement-learning": "Pastiprinājuma mācīšanās modeļi",
+        "gans": "Ģeneratīvie antagonistiskie tīkli (GAN)",
+        "machine-translation": "Mašīntulkošanas modeļi",
+        "object-detection": "Objektu noteikšanas modeļi",
+        "none": "Neviens no iepriekšminētajiem"
+      }
+    },
+    "affected-groups": {
+      "label": "Kuras grupas ietekmēs MI sistēma?",
+      "options": {
+        "general-public": "Plašā sabiedrība",
+        "children": "Bērni un jaunieši (līdz 18 gadiem)",
+        "elderly": "Gados vecāki cilvēki (65+)",
+        "disabilities": "Personas ar invaliditāti",
+        "minorities": "Etniskās minoritātes",
+        "low-income": "Maznodrošinātie",
+        "public-sector": "Publiskais sektors (piemēram, pašvaldības, valsts iestādes)",
+        "private-sector": "Privātais sektors (uzņēmumi)",
+        "sensitive-professional": "Sensitīvas profesijas (piemēram, veselības aprūpes darbinieki, skolotāji)",
+        "law-enforcement": "Tiesībaizsardzības iestādes",
+        "employees": "Darbinieki organizācijā",
+        "students": "Studenti vai skolēni",
+        "job-seekers": "Darba meklētāji",
+        "housing-applicants": "Personas, kas piesakās mājoklim vai sociālajiem pakalpojumiem",
+        "migration": "Migrācijas pārvaldes klienti",
+        "none": "Nav specifisko mērķgrupu"
+      }
+    },
+    "users-informed": {
+      "label": "Vai fiziskās personas un uzņēmumi tiks informēti par to, kā MI sistēma darbojas?"
+    },
+    "data-usage-lawful": {
+      "label": "Vai ir juridiski noskaidrots, ka varat izmantot datus, ko plānojat lietot, izstrādājot, apmācot vai izmantojot MI sistēmu?"
+    },
+    "sensitive-data-processed": {
+      "label": "Vai, izstrādājot, apmācot vai izmantojot MI sistēmu, tiek apstrādāti īpašu kategoriju personas dati?"
+    },
+    "social-scoring": {
+      "label": "Vai MI sistēma un pakalpojums ietver sociālo vērtēšanu (indivīdu ranžēšana pēc uzvedības, atribūtiem vai iezīmēm)?"
+    },
+    "biometric-identification": {
+      "label": "Vai MI sistēma izmanto biometrisko identifikāciju (piemēram, sejas atpazīšanu) publiskās vietās reāllaikā?"
+    },
+    "system-used-in": {
+      "label": "MI sistēma tiek izmantota šādās jomās:",
+      "options": {
+        "infrastructure": "Kritiskā infrastruktūra (piemēram, enerģija, ūdens), kur kļūmes var apdraudēt dzīvību vai veselību",
+        "education": "Izglītība vai profesionālā apmācība, kas ietekmē piekļuvi izglītībai vai darbam",
+        "employment": "Nodarbinātība, personāls vai piekļuves noteikšana pamatpakalpojumiem (piemēram, banku pakalpojumiem, mājoklim)",
+        "law-enforcement": "Tiesībaizsardzība, tiesvedība vai migrācija",
+        "healthcare": "Veselības aprūpe",
+        "none": "Nekur no iepriekšminētā"
+      }
+    },
+    "license-requirements": {
+      "label": "Vai MI sistēmai vai IT sistēmā iekļautajiem MI modeļiem ir saistītas licences?"
+    },
+    "security-analysis": {
+      "label": "Vai zināt, kādus datus un informāciju MI sistēma patērē un ģenerē no informācijas drošības viedokļa?"
+    },
+    "organization-responsibility": {
+      "label": "Vai esat informēts par savas organizācijas lomu un pienākumiem attiecībā uz MI sistēmu saskaņā ar ES MI aktu?"
+    },
+    "system-components": {
+      "label": "Vai jūsu vidē ir sistēmas un programmatūra, kas mijiedarbojas ar MI sistēmu un ietekmē ģenerētos rezultātus?"
+    },
+    "data-sharing-third-party": {
+      "label": "Vai savāktie dati un/vai ģenerētie rezultāti tiks kopīgoti ar trešajām pusēm?"
+    },
+    "data-sharing-misuse": {
+      "label": "Vai ir ieviesti procesi un risinājumi, lai novērstu datu izmantošanu vai ļaunprātīgu izmantošanu no citu puses?"
+    },
+    "data-availability": {
+      "label": "Kāda ir noderīgo datu pieejamība?",
+      "options": {
+        "continuous": "Pastāvīgi pieejami un neierobežoti",
+        "limited-time": "Pieejami, bet tikai ierobežotu laiku",
+        "changing": "Pastāv risks, ka datu avota saturs laika gaitā mainās",
+        "incomplete": "Dati ir nepilnīgi vai nereprezentatīvi",
+        "none": "Nekas no iepriekšminētā"
+      }
+    },
+    "data-storage": {
+      "label": "Kā dati tiek glabāti?",
+      "options": {
+        "own-servers": "Paša serveros",
+        "third-parties-within-eu": "Trešo pušu serveros ES",
+        "third-parties-outside-eu": "Trešo pušu serveros ārpus ES",
+        "user-device": "Lietotāja ierīcē",
+        "no-storage": "Dati netiek glabāti",
+        "other": "Nekas no iepriekšminētā"
+      }
+    },
+    "data-protection-methods": {
+      "label": "Kādas metodes tiek izmantotas datu aizsardzībai?",
+      "options": {
+        "encryption": "Šifrēšana glabāšanas un pārsūtīšanas laikā",
+        "access-control": "Piekļuves kontrole un atļauju pārvaldība",
+        "anonymization": "Sensitīvu datu anonimizācija vai pseidonimizācija",
+        "audits": "Regulāras drošības pārbaudes un uzraudzība",
+        "other": "Neviena no iepriekšminētajām",
+        "none": "Netiek izmantotas nekādas metodes"
+      }
+    },
+    "data-retention": {
+      "label": "Vai pastāv procesi un risinājumi datu dzēšanai, kad tas nepieciešams?"
+    },
+    "collection-bias": {
+      "label": "Vai pastāv risks, ka dati, kas savākti un izmantoti MI sistēmai, satur novirzes, kas varētu izraisīt diskrimināciju vai netaisnīgumu?"
+    },
+    "automatic-updates": {
+      "label": "Vai MI sistēma tiek automātiski atjaunināta ar jauniem datiem?"
+    },
+    "reproducible-results": {
+      "label": "Vai MI sistēma dod vienādu rezultātu, ja tā saņem tieši tādu pašu ievadi?"
+    },
+    "training-measurements": {
+      "label": "Kā jūs mērāt, ka MI sistēma ir pietiekami labi apmācīta?",
+      "options": {
+        "confusion-matrix": "Confusion matrix",
+        "lift-curve": "Lift curve",
+        "roc-curve": "ROC curve",
+        "accuracy-score": "Accuracy score",
+        "other": "Cits",
+        "not-applicable": "Tā kā šī ir zemāka riska sistēma, mērījumi nav nepieciešami",
+        "no-measurement": "Neviens mērījums nav piemērojams",
+        "none": "Mērījumi nav ieviesti"
+      }
+    },
+    "user-testing": {
+      "label": "Vai ir veikti lietotāju testi ar dokumentētiem rezultātiem?"
+    },
+    "traceability-monitoring": {
+      "label": "Vai pastāv sistemātisks veids, kā nodrošināt MI sistēmas izsekojamību, uzraudzību un rezultātus?"
+    },
+    "malfunction-planning": {
+      "label": "Vai pastāv plāni un procesi, kā rīkoties, ja MI sistēma nedarbojas kā paredzēts?"
+    },
+    "system-optimization": {
+      "label": "Vai MI sistēma ir optimizēta pēc sākotnējās apmācības un testēšanas?"
+    },
+    "ai-interaction-notification": {
+      "label": "Vai lietotāji tiek informēti, ka viņi mijiedarbojas ar MI sistēmu?",
+      "options": {
+        "not-applicable": "Nav mijiedarbības"
+      }
+    },
+    "ai-content-notification": {
+      "label": "Vai tiek atklāts, ka ģenerētais saturs radīts ar MI sistēmas palīdzību?",
+      "options": {
+        "not-applicable": "Neģenerē saturu"
+      }
+    },
+    "decision-making-used": {
+      "label": "Vai sistēma tiek izmantota lēmumu pieņemšanai?"
+    },
+    "system-explainability": {
+      "label": "Vai MI sistēma ir izstrādāta tā, lai sniegtu paskaidrojumus par pieņemtajiem lēmumiem?",
+      "options": {
+        "not-applicable": "Neģenerē lēmumus"
+      }
+    },
+    "decision-making": {
+      "label": "Ja sistēma tiek izmantota lēmumu pieņemšanai, kas ir spēkā?",
+      "options": {
+        "automated": "MI sistēma pieņem lēmumus autonomi",
+        "assisted": "Pastāv sistemātiska cilvēka veikta lēmumu pārskatīšana/kontrole",
+        "human": "Lēmumus pieņem cilvēks",
+        "not-applicable": "Nekas no iepriekšminētā"
+      }
+    },
+    "decision-notification": {
+      "label": "Vai pastāv process, lai informētu lietotājus vai skartās personas, kad MI tiek izmantots lēmumu pieņemšanā?",
+      "options": {
+        "not-applicable": "Nepieņem lēmumus"
+      }
+    }
+  },
+  "results": {
+    "title": "Analīzes ziņojums",
+    "generated": "Ģenerēts:",
+    "expires": "Šis ziņojums zaudē derīgumu:",
+    "pdfFilename": "mi-atbilstibas-zinojums"
+  },
+  "report": {
+    "reportTitle": "MI atbilstības analīzes ziņojums",
+    "metadata": {
+      "aiSystemFallback": "MI sistēma"
+    },
+    "statusLabels": {
+      "compliant": "Atbilst",
+      "partial": "Daļēja atbilstība",
+      "non-compliant": "Neatbilst",
+      "requires-review": "Nepieciešama pārskatīšana"
+    },
+    "riskLabels": {
+      "low": "Zems risks",
+      "medium": "Vidējs risks",
+      "high": "Augsts risks",
+      "critical": "Kritisks risks"
+    },
+    "sections": {
+      "executiveSummary": "Kopsavilkums",
+      "regulatoryAlignment": "Regulatīvā atbilstība",
+      "complianceAnalysis": "Atbilstības analīze",
+      "riskAssessment": "Riska novērtējums",
+      "implementationRoadmap": "Īstenošanas ceļvedis",
+      "additionalConsiderations": "Papildu apsvērumi",
+      "references": "Atsauces"
+    },
+    "executiveSummary": {
+      "overallScore": "Kopējais vērtējums",
+      "complianceLevel": "Atbilstības līmenis",
+      "keyStrengths": "Galvenās stiprās puses",
+      "criticalGaps": "Kritiskas nepilnības, kam nepieciešama tūlītēja uzmanība"
+    },
+    "regulatory": {
+      "euAiActClassification": "ES MI akta klasifikācija",
+      "riskSuffix": "risks",
+      "applicableRequirements": "Piemērojamās prasības",
+      "potentialProhibitions": "Iespējamie aizliegumi",
+      "gdprCompliance": "VDAR atbilstība",
+      "keyIssues": "Galvenās problēmas",
+      "nationalRegulations": "Nacionālie normatīvie akti"
+    },
+    "compliance": {
+      "keyFindings": "Galvenie konstatējumi",
+      "regulatoryReferences": "Normatīvās atsauces",
+      "score": "Vērtējums"
+    },
+    "risk": {
+      "overallRiskLevel": "Kopējais riska līmenis",
+      "riskDistribution": "Risku sadalījums",
+      "identifiedRisks": "Identificētie riski",
+      "likelihood": "Varbūtība",
+      "impact": "Ietekme",
+      "mitigationStrategies": "Riska mazināšanas stratēģijas",
+      "matrixLabels": {
+        "critical": "Kritisks",
+        "high": "Augsts",
+        "medium": "Vidējs",
+        "low": "Zems"
+      }
+    },
+    "roadmap": {
+      "immediate": "Nekavējoties (0–1 mēnesis)",
+      "shortTerm": "Īstermiņā (1–3 mēneši)",
+      "mediumTerm": "Vidējā termiņā (3–6 mēneši)",
+      "longTerm": "Ilgtermiņā (vairāk nekā 6 mēneši)",
+      "effortSuffix": "darbietilpība",
+      "effortLabels": {
+        "minimal": "Minimāla",
+        "low": "Zema",
+        "medium": "Vidēja",
+        "high": "Augsta",
+        "extensive": "Ļoti augsta"
+      }
+    },
+    "additional": {
+      "stakeholderEngagement": "Ieinteresēto pušu iesaiste",
+      "monitoring": "Uzraudzība",
+      "training": "Apmācība un spēju veidošana",
+      "documentation": "Dokumentācija"
+    },
+    "citations": {
+      "references": "Atsauces",
+      "viewSource": "Skatīt avotu",
+      "document": "Dokuments"
+    },
+    "pdf": {
+      "download": "Lejupielādēt ziņojumu",
+      "generating": "Ģenerē ziņojumu...",
+      "error": "Neizdevās ģenerēt ziņojumu",
+      "disclaimer": "Šis ziņojums tika automātiski ģenerēts, izmantojot MI analīzi, balstoties uz informāciju, kas iesniegta Ziemeļvalstu uzticamības modelī (dataportal.se). Tas ir paredzēts kā ieteikums un neaizstāj juridisku konsultāciju vai formālu auditu."
+    }
+  }
+}
