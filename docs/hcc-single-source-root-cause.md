@@ -155,12 +155,17 @@ measured-results history, including the Task 9.5 amendment below).
   if a principle's section has no relevant submission answers, the model must not infer
   practice — it assigns `practiceLevel: "early"` and says so, rather than defaulting to
   a flattering `moderate` guess.
-- **Honest, doc-grouped linked references**: `getAllSourcesForReferences` now groups the
-  *consumed* chunks (not the full retrieved pool) by document, one accordion row per
-  document, linked via `url` (now populated for `source:`-frontmatter files too — the
-  parser accepts `source:` as a synonym for `url:`), with "used in area X" badges built
-  from each chunk's tags. The PDF renderer uses the same grouping. The report's source
-  list is now exactly what the model read, not everything retrieval touched.
+- **Honest, doc-grouped linked references**: `getReferenceEntries`
+  (`hcg-self-assessment/citation-utils.ts`) now groups the *consumed* chunks (not the
+  full retrieved pool) into one entry per document, in first-appearance (packed) order,
+  with `chunkCount` aggregated per document and `link` populated from `url`-typed
+  sources — now non-null for `source:`-frontmatter files too, since the parser accepts
+  `source:` as a synonym for `url:`. Both the web `ReferencesSection`
+  (`report-component.tsx`) and the PDF renderer (`report-pdf.tsx`) consume the same
+  `ReferenceEntry[]`, so the report's source list is exactly what the model read, not
+  everything retrieval touched. (`getAllSourcesForReferences` is a different, untouched
+  helper in the `ai-risk-assessment` form; no "used in area X" badge exists — that idea
+  was dropped as YAGNI during planning.)
 
 ### Final measured metrics (Task 9.5, dual-query planner — the shipped state)
 
@@ -202,9 +207,12 @@ here risks writing to it). The same evidence DevTools would show is already capt
   and asserts, for each of the 8 per-principle `generateObject` calls, that the
   research-context slot the prompt template injects is non-empty and traceable to
   specific documents — i.e. exactly what DevTools' per-call inspector would show.
-- **The `hcgSelfAssessment.analyze` span** and its Phase 0/1/2 stats log line
-  (`candidates=… packed=… distinctDocs=… truncatedCandidates=… brief=…`), which is the
-  structured version of what DevTools renders visually.
+- **The `hcgSelfAssessment.analyze` span**, within which two stats log lines fire:
+  `RetrievalService.research()` logs `retrieval.research: candidates=… packed=…
+  distinctDocs=… truncatedCandidates=…`, and `analyze.ts`'s Phase 0 logs `[hcg-analyze]
+  Phase 0: …s | strategy=… | packed=…/… chunks | distinctDocs=… | truncatedCandidates=…
+  | brief=… chars`. Together they're the structured version of what DevTools renders
+  visually.
 
 A one-time interactive confirmation in the browser is still worthwhile for the ticket
 record and is deferred to whoever runs this next on a machine where `pnpm dev`'s Valkey
