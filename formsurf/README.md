@@ -95,7 +95,8 @@ The test suite is split into three tiers:
   [`vitest.config.ts`](./vitest.config.ts). Use these for pure logic,
   React components, and Effect services with mocked dependencies.
 - **Tier 2 — integration** (`pnpm test:integration`). Vitest against
-  real ChromaDB and Valkey containers (`docker-compose.test.yml`).
+  real ChromaDB and Valkey containers (`docker compose up -d chroma valkey`
+  from the repo root, via `../docker-compose.yml`).
   Files: `src/**/*.integration.test.ts` and `tests/**/*.integration.test.ts`.
   Configured in [`vitest.integration.config.ts`](./vitest.integration.config.ts).
   Use these for retrieval, citation, and storage paths that need real
