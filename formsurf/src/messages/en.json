@@ -148,6 +148,7 @@
     "notFound": {
       "title": "Form not found"
     },
+    "selectPlaceholder": "Select an option",
     "validation": {
       "required": "This field is required",
       "invalid": "Invalid value",

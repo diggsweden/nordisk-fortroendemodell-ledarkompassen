@@ -148,6 +148,7 @@
     "notFound": {
       "title": "Formuläret hittades inte"
     },
+    "selectPlaceholder": "Välj ett alternativ",
     "validation": {
       "required": "Detta fält är obligatoriskt",
       "invalid": "Ogiltigt värde",

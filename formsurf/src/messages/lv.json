@@ -148,6 +148,7 @@
     "notFound": {
       "title": "Veidlapa nav atrasta"
     },
+    "selectPlaceholder": "Izvēlieties variantu",
     "validation": {
       "required": "Šis lauks ir obligāts",
       "invalid": "Nederīga vērtība",
