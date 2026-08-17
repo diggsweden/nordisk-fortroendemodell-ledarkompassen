@@ -6,14 +6,12 @@
  *
  * Stepper badges:
  * - error: any RHF error on a field of that page (appears after a
- *   validation attempt — Next click or final submit). Shown as a corner
- *   glyph (non-color cue, WCAG 1.4.1).
+ *   validation attempt — Next click or final submit). The step ring
+ *   uses the error color; details stay in the sr-only status text.
  * - suggestion: any pending AI suggestion on a field of that page,
- *   shown as a corner dot. When a page has both, the error glyph wins
- *   the corner (more urgent); suggestion info stays in the sr-only text.
+ *   shown as a corner dot.
  */
 
-import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useFormState } from "react-hook-form";
 
@@ -62,20 +60,11 @@ function WizardStep({
             )}
           </span>
 
-          {hasErrors ? (
+          {hasSuggestions && (
             <span
               aria-hidden="true"
-              className="absolute -top-1 -right-1 z-20 flex items-center justify-center rounded-full bg-form-background"
-            >
-              <CircleAlert className="size-3.5 text-digg-error" />
-            </span>
-          ) : (
-            hasSuggestions && (
-              <span
-                aria-hidden="true"
-                className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
-              />
-            )
+              className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
+            />
           )}
         </span>
 

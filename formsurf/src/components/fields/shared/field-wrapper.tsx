@@ -79,6 +79,55 @@ function buildDescribedBy(
 // Highlight ring classes
 const highlightClasses = "outline-2 outline-digg-green p-4 rounded-md";
 
+function RequiredMark({ required }: { required: boolean }) {
+  if (!required) return null;
+  return (
+    <span className="text-red-500 ml-1" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+/**
+ * Question text with the explain button in the same inline flow, so the
+ * icon sits at the end of the last line of the label or legend.
+ */
+function FieldCaption({
+  config,
+  htmlFor,
+  as = "label",
+  className,
+}: {
+  config: ResolvedFieldConfig;
+  htmlFor?: string;
+  as?: "label" | "legend";
+  className?: string;
+}) {
+  const button = (
+    <ExplainFieldButton fieldId={config.id} label={config.label} />
+  );
+
+  if (as === "legend") {
+    return (
+      <legend className={cn("text-md font-medium text-brown-800", className)}>
+        {config.label}
+        <RequiredMark required={config.required} />
+        {button}
+      </legend>
+    );
+  }
+
+  return (
+    <>
+      <Label htmlFor={htmlFor} className={cn("inline", className)}>
+        {config.label}
+        <RequiredMark required={config.required} />
+      </Label>
+      {button}
+    </>
+  );
+}
+
 /**
  * Shared field wrapper component.
  * Provides consistent structure for label, description, error, and AI state display.
@@ -122,17 +171,7 @@ export function FieldWrapper({
         aria-describedby={describedBy}
         data-field-wrapper={config.id}
       >
-        <div className="flex items-center gap-2">
-          <legend className="text-md font-medium text-brown-800">
-            {config.label}
-            {config.required && (
-              <span className="text-red-500 ml-1" aria-hidden="true">
-                *
-              </span>
-            )}
-          </legend>
-          <ExplainFieldButton fieldId={config.id} label={config.label} />
-        </div>
+        <FieldCaption config={config} as="legend" />
 
         {hasDescription && (
           <p id={ids.descriptionId} className="text-sm text-zinc-500">
@@ -176,16 +215,12 @@ export function FieldWrapper({
         <div className="flex items-start gap-3">
           {children}
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Label htmlFor={ids.inputId} className="cursor-pointer">
-                {config.label}
-                {config.required && (
-                  <span className="text-red-500 ml-1" aria-hidden="true">
-                    *
-                  </span>
-                )}
-              </Label>
-              <ExplainFieldButton fieldId={config.id} label={config.label} />
+            <div>
+              <FieldCaption
+                config={config}
+                htmlFor={ids.inputId}
+                className="cursor-pointer"
+              />
             </div>
 
             {hasDescription && (
@@ -226,16 +261,8 @@ export function FieldWrapper({
       )}
       data-field-wrapper={config.id}
     >
-      <div className="flex items-center gap-2">
-        <Label htmlFor={ids.inputId}>
-          {config.label}
-          {config.required && (
-            <span className="text-red-500 ml-1" aria-hidden="true">
-              *
-            </span>
-          )}
-        </Label>
-        <ExplainFieldButton fieldId={config.id} label={config.label} />
+      <div>
+        <FieldCaption config={config} htmlFor={ids.inputId} />
       </div>
 
       {hasDescription && (

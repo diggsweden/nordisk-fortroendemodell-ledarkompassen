@@ -29,7 +29,7 @@ export function ExplainFieldButton({
       type="button"
       aria-label={ariaLabel}
       title={tooltip}
-      className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="ml-1.5 inline-flex shrink-0 cursor-pointer items-center justify-center align-middle rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
