@@ -202,7 +202,9 @@
     "areas": {
       "score": "Score",
       "keyObservations": "Vigtige observationer",
-      "topRecommendations": "Topanbefalinger"
+      "topRecommendations": "Topanbefalinger",
+      "expandAll": "Udvid alle",
+      "collapseAll": "Fold alle sammen"
     },
     "implementationCategories": {
       "implementation": "Implementering",

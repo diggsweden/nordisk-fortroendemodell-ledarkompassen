@@ -202,7 +202,9 @@
     "areas": {
       "score": "Score",
       "keyObservations": "Key Observations",
-      "topRecommendations": "Top Recommendations"
+      "topRecommendations": "Top Recommendations",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all"
     },
     "implementationCategories": {
       "implementation": "Implementation",

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
@@ -105,5 +105,53 @@ describe("area accordions", () => {
     expect(
       screen.queryByRole("heading", { level: 4, name: /Area 1/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("expand-all opens every area, flips to collapse-all, and collapses back", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(screen.getByRole("button", { name: "areas.expandAll" }));
+
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.queryByRole("button", { name: "areas.expandAll" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "areas.collapseAll" }));
+
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "false");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows expand-all while any area is closed", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(areaTrigger(1));
+
+    expect(
+      screen.getByRole("button", { name: "areas.expandAll" }),
+    ).toBeInTheDocument();
+  });
+
+  it("expands everything for print and restores the prior state after", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(areaTrigger(1));
+
+    act(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+    });
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "true");
+
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
   });
 });

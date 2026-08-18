@@ -202,7 +202,9 @@
     "areas": {
       "score": "Poengsum",
       "keyObservations": "Viktige observasjoner",
-      "topRecommendations": "Topanbefalinger"
+      "topRecommendations": "Topanbefalinger",
+      "expandAll": "Utvid alle",
+      "collapseAll": "Fold sammen alle"
     },
     "implementationCategories": {
       "implementation": "Implementering",

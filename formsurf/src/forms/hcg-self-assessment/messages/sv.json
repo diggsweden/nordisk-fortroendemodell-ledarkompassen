@@ -202,7 +202,9 @@
     "areas": {
       "score": "Poäng",
       "keyObservations": "Viktiga observationer",
-      "topRecommendations": "Främsta rekommendationer"
+      "topRecommendations": "Främsta rekommendationer",
+      "expandAll": "Expandera alla",
+      "collapseAll": "Fäll ihop alla"
     },
     "implementationCategories": {
       "implementation": "Implementering",

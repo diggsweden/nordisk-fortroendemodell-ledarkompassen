@@ -202,7 +202,9 @@
     "areas": {
       "score": "Pisteet",
       "keyObservations": "Keskeiset havainnot",
-      "topRecommendations": "Tärkeimmät suositukset"
+      "topRecommendations": "Tärkeimmät suositukset",
+      "expandAll": "Laajenna kaikki",
+      "collapseAll": "Supista kaikki"
     },
     "implementationCategories": {
       "implementation": "Toteutus",
