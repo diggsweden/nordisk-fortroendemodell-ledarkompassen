@@ -1,0 +1,109 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+
+import { HCGSelfAssessmentReport } from "./report-component";
+import type { AreaAssessment, HCGAnalysisReport } from "./report-schema";
+
+const makeArea = (n: number): AreaAssessment => ({
+  areaName: `Area ${n}`,
+  areaNumber: n,
+  practiceLevel: "partial",
+  riskLevel: "medium",
+  score: 45,
+  summary: `Summary for area ${n}`,
+  keyObservations: [`Observation ${n}.1`],
+  recommendations: [
+    { title: `Rec ${n}.1`, description: "Do the thing", priority: "high" },
+  ],
+});
+
+const report: HCGAnalysisReport = {
+  assessmentSummary: {
+    overallLevel: "partial",
+    overallScore: 45,
+    overallRecommendation: "Keep going.",
+    keyStrengths: ["A strength"],
+    keyGaps: ["A gap"],
+  },
+  areaAssessments: [makeArea(1), makeArea(2)],
+  implementationRecommendations: [],
+  metadata: {
+    organizationName: "Org",
+    projectName: "Project",
+    analysisVersion: "1.0",
+  },
+};
+
+const taggedSource = (
+  index: number,
+  tags: string[],
+  url = `https://example.gov/doc-${index}`,
+): SourceDocument & { tags: string[] } => ({
+  index,
+  content: `chunk ${index}`,
+  title: `Doc ${index}`,
+  mediaType: "url",
+  url,
+  tags,
+});
+
+const renderReport = (sources: SourceDocument[] = []) =>
+  render(
+    <HCGSelfAssessmentReport
+      report={report}
+      sources={sources}
+      locale="en"
+      createdAt="2026-08-18T00:00:00.000Z"
+    />,
+  );
+
+// The vitest setup stubs useTranslations to return raw keys, so labels
+// assert on keys ("areas.expandAll"), not English copy.
+const areaTrigger = (name: number) =>
+  screen.getByRole("button", { name: new RegExp(`Area ${name}`) });
+
+describe("area accordions", () => {
+  it("renders every area collapsed by default", () => {
+    renderReport();
+
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "false");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("Summary for area 1")).not.toBeInTheDocument();
+  });
+
+  it("expands a single area on trigger click", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(areaTrigger(1));
+
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Summary for area 1")).toBeInTheDocument();
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("keeps the score and progress bar visible while collapsed", () => {
+    renderReport();
+
+    const item = areaTrigger(1).closest("[data-slot='accordion-item']");
+    expect(item).not.toBeNull();
+    expect(within(item as HTMLElement).getAllByText("45%")).not.toHaveLength(0);
+    expect(
+      within(item as HTMLElement).getByRole("progressbar"),
+    ).toBeInTheDocument();
+  });
+
+  it("renders area names as h3 headings under the h2 section title", () => {
+    renderReport();
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: /Area 1/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { level: 4, name: /Area 1/ }),
+    ).not.toBeInTheDocument();
+  });
+});

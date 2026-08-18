@@ -8,7 +8,7 @@
  * Design follows the Canva infographic template from the customer material.
  */
 
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -265,77 +265,90 @@ function AreaAssessmentCard({ area }: { area: AreaAssessment }) {
   const t = useTranslations("report");
 
   return (
-    <div className="bg-digg-white border border-digg-black-10 p-6 mb-4">
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h4 className="font-medium text-digg-black-100 text-lg">
-            {area.areaName}
-          </h4>
-          <div className="flex items-center gap-3 mt-2">
-            <Badge
-              variant="outline"
-              className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
-            >
-              {t(`practiceLevelLabels.${area.practiceLevel}`)}
-            </Badge>
-            <Badge
-              variant="outline"
-              className={`text-xs ${riskColors[area.riskLevel]}`}
-            >
-              {t(`riskLabels.${area.riskLevel}`)}
-            </Badge>
+    <AccordionItem
+      value={String(area.areaNumber)}
+      className="bg-digg-white border border-digg-black-10 p-6 mb-4"
+    >
+      <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
+        <div className="flex flex-1 items-start justify-between gap-4">
+          <div>
+            <span className="font-medium text-digg-black-100 text-lg">
+              {area.areaName}
+            </span>
+            <div className="flex items-center gap-3 mt-2">
+              <Badge
+                variant="outline"
+                className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
+              >
+                {t(`practiceLevelLabels.${area.practiceLevel}`)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={`text-xs ${riskColors[area.riskLevel]}`}
+              >
+                {t(`riskLabels.${area.riskLevel}`)}
+              </Badge>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
+              {area.score}%
+            </div>
+            <div className="text-xs text-digg-brown-50">{t("areas.score")}</div>
           </div>
         </div>
-        <div className="text-right">
-          <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-            {area.score}%
-          </div>
-          <div className="text-xs text-digg-brown-50">{t("areas.score")}</div>
-        </div>
-      </div>
+        <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
+          <Plus className="size-5 group-data-[state=open]:hidden" />
+          <Minus className="size-5 hidden group-data-[state=open]:block" />
+        </span>
+      </AccordionTrigger>
 
       <Progress
         value={area.score}
-        className={`h-2 mb-4 ${progressColor(area.score)}`}
+        className={`h-2 my-4 ${progressColor(area.score)}`}
       />
 
-      <Paragraph>{area.summary}</Paragraph>
+      <AccordionContent className="pb-0 text-base">
+        <Paragraph>{area.summary}</Paragraph>
 
-      {area.keyObservations.length > 0 && (
-        <>
-          <div className="text-sm font-medium text-digg-brown-100 mb-2">
-            {t("areas.keyObservations")}
-          </div>
-          <BulletList items={area.keyObservations} />
-        </>
-      )}
+        {area.keyObservations.length > 0 && (
+          <>
+            <div className="text-sm font-medium text-digg-brown-100 mb-2">
+              {t("areas.keyObservations")}
+            </div>
+            <BulletList items={area.keyObservations} />
+          </>
+        )}
 
-      {area.recommendations.length > 0 && (
-        <>
-          <div className="text-sm font-medium text-digg-brown-100 mb-2">
-            {t("areas.topRecommendations")}
-          </div>
-          <div className="space-y-2">
-            {area.recommendations.map((rec) => (
-              <div
-                key={rec.title}
-                className={`border border-digg-black-10 border-l-4 p-3 ${priorityColors[rec.priority]}`}
-              >
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-medium text-sm text-digg-black-100">
-                    {rec.title}
-                  </span>
-                  <Badge variant="outline" className="text-xs">
-                    {t(`priorityLabels.${rec.priority}`)}
-                  </Badge>
+        {area.recommendations.length > 0 && (
+          <>
+            <div className="text-sm font-medium text-digg-brown-100 mb-2">
+              {t("areas.topRecommendations")}
+            </div>
+            <div className="space-y-2">
+              {area.recommendations.map((rec) => (
+                <div
+                  key={rec.title}
+                  className={`border border-digg-black-10 border-l-4 p-3 ${priorityColors[rec.priority]}`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-medium text-sm text-digg-black-100">
+                      {rec.title}
+                    </span>
+                    <Badge variant="outline" className="text-xs">
+                      {t(`priorityLabels.${rec.priority}`)}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-digg-brown-100">
+                    {rec.description}
+                  </p>
                 </div>
-                <p className="text-sm text-digg-brown-100">{rec.description}</p>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
+              ))}
+            </div>
+          </>
+        )}
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -345,9 +358,11 @@ function AreaAssessmentsSection({ areas }: { areas: AreaAssessment[] }) {
   return (
     <section className="mb-10">
       <SectionTitle>{t("sections.detailedOverview")}</SectionTitle>
-      {areas.map((area) => (
-        <AreaAssessmentCard key={area.areaNumber} area={area} />
-      ))}
+      <Accordion type="multiple">
+        {areas.map((area) => (
+          <AreaAssessmentCard key={area.areaNumber} area={area} />
+        ))}
+      </Accordion>
     </section>
   );
 }
