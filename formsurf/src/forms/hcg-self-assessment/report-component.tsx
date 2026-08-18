@@ -267,7 +267,7 @@ function AreaAssessmentCard({ area }: { area: AreaAssessment }) {
   return (
     <AccordionItem
       value={String(area.areaNumber)}
-      className="bg-digg-white border border-digg-black-10 p-6 mb-4"
+      className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
     >
       <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
         <div className="flex flex-1 items-start justify-between gap-4">
