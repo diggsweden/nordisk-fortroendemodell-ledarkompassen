@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useWizard, WizardProvider } from "@/hooks/use-wizard";
 import type { WizardPage } from "@/lib/form-wizard";
+import en from "@/messages/en.json";
 import { ChatDrawerHeading } from "./chat-drawer-heading";
 
 // The global next-intl stub in vitest.setup.ts returns the key and drops
@@ -118,5 +119,13 @@ describe("ChatDrawerHeading", () => {
     expect(
       await screen.findByText("Principle 1 — Communicate clearly"),
     ).toBeInTheDocument();
+  });
+
+  // The mock above substitutes values itself, so it cannot catch the real
+  // catalogue drifting away from the placeholder names the component passes.
+  it("matches the placeholder names in the real message catalogue", () => {
+    expect(en.chat.contextHeading).toContain("{label}");
+    expect(en.chat.contextHeading).toContain("{title}");
+    expect(en.forms.numbering.principle).toContain("{index}");
   });
 });
