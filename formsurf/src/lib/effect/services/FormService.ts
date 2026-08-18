@@ -150,7 +150,12 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
      * prompt tail — see buildActivePageContext.
      */
     function buildPagesContext(pages: WizardPage[]): string {
-      const lines = pages.map((p) => `- Page ${p.page}: ${pageLabel(p)}`);
+      const lines = pages.map((p) => {
+        const line = `- Page ${p.page}: ${pageLabel(p)}`;
+        // The description is what actually defines the principle — users read
+        // it behind the section info button, so the model should have it too.
+        return p.description ? `${line}\n    Covers: ${p.description}` : line;
+      });
 
       return [
         `This is a multi-step form with ${pages.length} pages:`,
@@ -163,6 +168,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
         "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
         "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
+        "- The user sees an assistant heading naming the active principle. Frame guidance around that principle, but answer questions about ANY part of the form when asked.",
       ].join("\n");
     }
 
@@ -189,6 +195,9 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         return "Current Page: unknown (assume page 1)";
       }
 
+      // Safe to index by validStep - 1: buildWizardPages assigns
+      // `page: idx + 1`, so page numbers are always contiguous 1..N in
+      // array order.
       return `Current Page: ${validStep} (${pageLabel(pages[validStep - 1])})`;
     }
 
@@ -360,6 +369,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           // Build form info content. Wizard forms carry the step exclusively
           // as "Current Page" in the Form Pages block — avoid a dual label.
           const formInfoParts = [`Form ID: ${form.id}`];
+          // Only reachable for forms without wizard pages — chat-provider.tsx
+          // sends currentStep exclusively when a wizard exists. Keep it that
+          // way: Form Information sits ahead of the static Available Fields
+          // block, so volatile content here would break prefix caching.
           if (!wizardPages && currentStep !== undefined) {
             formInfoParts.push(`Current Step: ${String(currentStep)}`);
           }

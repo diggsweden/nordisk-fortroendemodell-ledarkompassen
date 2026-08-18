@@ -189,6 +189,39 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
       activeOf(onStep7.systemPrompt),
     );
   });
+
+  it("includes each principle's description and the framing rule", async () => {
+    const form = getFormById("wizard-hcg-self-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const result = await run(
+      Effect.gen(function* () {
+        const svc = yield* FormService;
+        return yield* svc.buildPromptContext({
+          form,
+          fieldState: {},
+          currentStep: 3,
+          locale: "en",
+        });
+      }),
+    );
+
+    const pagesBlock = result.systemPrompt.find((m) =>
+      String(m.content).startsWith("## Form Pages"),
+    );
+    if (!pagesBlock) throw new Error("no Form Pages block");
+    const block = String(pagesBlock.content);
+
+    // Principle 2's description follows its page line, indented
+    expect(block).toMatch(
+      /- Page 3: Principle 2 — Communicate clearly\n {4}Covers: Use simple and easy-to-understand language/,
+    );
+    // Every one of the 8 principles carries a description
+    expect(block.match(/^ {4}Covers: /gm) ?? []).toHaveLength(8);
+    // Guidance is framed by the active principle without narrowing the scope
+    expect(block).toContain("Frame guidance around that principle");
+    expect(block).toContain("answer questions about ANY part of the form");
+  });
 });
 
 describe("FormService.buildPromptContext — suggestion status", () => {
