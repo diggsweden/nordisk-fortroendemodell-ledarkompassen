@@ -11,6 +11,10 @@
  *
  * No aria-live: the step change is user-initiated and the form's own heading
  * changes at the same moment, so announcing it here too is redundant.
+ *
+ * The context line is deliberately a plain sibling of the <h2>, not wired to
+ * it with aria-describedby: it already sits in linear reading order, and as a
+ * description it would be announced a second time on heading quick-nav.
  */
 
 import { useTranslations } from "next-intl";

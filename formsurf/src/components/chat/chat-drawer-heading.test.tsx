@@ -123,6 +123,7 @@ describe("ChatDrawerHeading", () => {
 
   // The mock above substitutes values itself, so it cannot catch the real
   // catalogue drifting away from the placeholder names the component passes.
+  // `en` stands in for all six locales — they share the same placeholders.
   it("matches the placeholder names in the real message catalogue", () => {
     expect(en.chat.contextHeading).toContain("{label}");
     expect(en.chat.contextHeading).toContain("{title}");
