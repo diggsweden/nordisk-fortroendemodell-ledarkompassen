@@ -134,12 +134,15 @@ function FieldStatePanel() {
     });
   }, [snapshot]);
 
+  // Anchored bottom-LEFT, offset past Next's own dev indicator. Bottom-right
+  // is taken by the chat FAB and, under lg, by the full-width chat drawer —
+  // this devtool sat on top of both and swallowed their clicks.
   if (!open) {
     return (
       <button
         type="button"
         onClick={handleToggle}
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-slate-900 px-4 py-2 font-mono text-xs text-white shadow-lg hover:bg-slate-700"
+        className="fixed bottom-4 left-20 z-50 rounded-full bg-slate-900 px-4 py-2 font-mono text-xs text-white shadow-lg hover:bg-slate-700"
       >
         field state
       </button>
@@ -152,7 +155,7 @@ function FieldStatePanel() {
   return (
     <section
       aria-label="Field state devtool"
-      className="fixed bottom-4 right-4 z-50 flex max-h-[70vh] w-[min(42rem,calc(100vw-2rem))] flex-col rounded-lg border border-slate-300 bg-white shadow-xl"
+      className="fixed bottom-4 left-4 z-50 flex max-h-[70vh] w-[min(42rem,calc(100vw-2rem))] flex-col rounded-lg border border-slate-300 bg-white shadow-xl"
     >
       <header className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-2">
         <div
