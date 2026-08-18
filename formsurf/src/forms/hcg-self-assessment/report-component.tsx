@@ -23,7 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import { getReferenceEntries } from "./citation-utils";
+import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
   HCGAnalysisReport,
@@ -263,7 +263,63 @@ function AssessmentSummary({
 // Area Assessment Cards
 // =============================================================================
 
-function AreaAssessmentCard({ area }: { area: AreaAssessment }) {
+function AreaSources({
+  sources,
+  areaNumber,
+}: {
+  sources: SourceDocument[];
+  areaNumber: number;
+}) {
+  const t = useTranslations("report");
+  const entries = getAreaSourceEntries(sources, areaNumber);
+
+  // null = attribution impossible (legacy report without tags): omit.
+  if (entries === null) return null;
+
+  return (
+    <div className="mt-4 border-t border-digg-black-10 pt-3">
+      <div className="text-sm font-medium text-digg-brown-100 mb-2">
+        {t("areas.sourcesTitle")}
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-sm text-digg-brown-50 italic">
+          {t("areas.sourcesEmpty")}
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {entries.map((entry) => (
+            <li key={entry.docKey} className="text-sm text-digg-brown-100">
+              {entry.link ? (
+                <a
+                  href={entry.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-digg-green hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {entry.title}
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <FileText className="w-3 h-3" />
+                  {entry.title}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function AreaAssessmentCard({
+  area,
+  sources,
+}: {
+  area: AreaAssessment;
+  sources: SourceDocument[];
+}) {
   const t = useTranslations("report");
 
   return (
@@ -349,12 +405,20 @@ function AreaAssessmentCard({ area }: { area: AreaAssessment }) {
             </div>
           </>
         )}
+
+        <AreaSources sources={sources} areaNumber={area.areaNumber} />
       </AccordionContent>
     </AccordionItem>
   );
 }
 
-function AreaAssessmentsSection({ areas }: { areas: AreaAssessment[] }) {
+function AreaAssessmentsSection({
+  areas,
+  sources,
+}: {
+  areas: AreaAssessment[];
+  sources: SourceDocument[];
+}) {
   const t = useTranslations("report");
   const [openAreas, setOpenAreas] = useState<string[]>([]);
   const preprintOpenAreas = useRef<string[] | null>(null);
@@ -401,7 +465,11 @@ function AreaAssessmentsSection({ areas }: { areas: AreaAssessment[] }) {
       </div>
       <Accordion type="multiple" value={openAreas} onValueChange={setOpenAreas}>
         {areas.map((area) => (
-          <AreaAssessmentCard key={area.areaNumber} area={area} />
+          <AreaAssessmentCard
+            key={area.areaNumber}
+            area={area}
+            sources={sources}
+          />
         ))}
       </Accordion>
     </section>
@@ -565,7 +633,10 @@ export function HCGSelfAssessmentReport({
         {t("implementationIntro")}
       </p>
       <AssessmentSummary data={report.assessmentSummary} />
-      <AreaAssessmentsSection areas={report.areaAssessments} />
+      <AreaAssessmentsSection
+        areas={report.areaAssessments}
+        sources={sources}
+      />
       <ImplementationSection data={report.implementationRecommendations} />
       <ReferencesSection sources={sources} />
     </article>

@@ -155,3 +155,54 @@ describe("area accordions", () => {
     expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+describe("per-area sources", () => {
+  it("lists the documents that fed the area, grouped per document", async () => {
+    const user = userEvent.setup();
+    renderReport([
+      taggedSource(0, ["sections.prompt-1"], "https://example.gov/a"),
+      taggedSource(1, ["sections.prompt-1"], "https://example.gov/a"),
+      taggedSource(2, ["sections.prompt-2"], "https://example.gov/b"),
+    ]);
+
+    await user.click(areaTrigger(1));
+
+    const body = screen
+      .getByText("Summary for area 1")
+      .closest("[data-slot='accordion-content']") as HTMLElement;
+    expect(within(body).getByText("areas.sourcesTitle")).toBeInTheDocument();
+    // Doc 0 and Doc 1 share a URL → one grouped entry, titled by first chunk.
+    expect(within(body).getByRole("link", { name: /Doc 0/ })).toHaveAttribute(
+      "href",
+      "https://example.gov/a",
+    );
+    expect(within(body).queryByText(/Doc 2/)).not.toBeInTheDocument();
+  });
+
+  it("states explicitly when no sources fed the area", async () => {
+    const user = userEvent.setup();
+    renderReport([taggedSource(0, ["sections.prompt-2"])]);
+
+    await user.click(areaTrigger(1));
+
+    expect(screen.getByText("areas.sourcesEmpty")).toBeInTheDocument();
+  });
+
+  it("omits the block entirely for legacy reports without tags", async () => {
+    const user = userEvent.setup();
+    renderReport([
+      {
+        index: 0,
+        content: "legacy chunk",
+        title: "Legacy Doc",
+        mediaType: "url",
+        url: "https://example.gov/legacy",
+      },
+    ]);
+
+    await user.click(areaTrigger(1));
+
+    expect(screen.queryByText("areas.sourcesTitle")).not.toBeInTheDocument();
+    expect(screen.queryByText("areas.sourcesEmpty")).not.toBeInTheDocument();
+  });
+});

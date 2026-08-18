@@ -204,7 +204,9 @@
       "keyObservations": "Keskeiset havainnot",
       "topRecommendations": "Tärkeimmät suositukset",
       "expandAll": "Laajenna kaikki",
-      "collapseAll": "Supista kaikki"
+      "collapseAll": "Supista kaikki",
+      "sourcesTitle": "Tämän osa-alueen lähteet",
+      "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä."
     },
     "implementationCategories": {
       "implementation": "Toteutus",

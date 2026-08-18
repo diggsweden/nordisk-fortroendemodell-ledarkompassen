@@ -204,7 +204,9 @@
       "keyObservations": "Key Observations",
       "topRecommendations": "Top Recommendations",
       "expandAll": "Expand all",
-      "collapseAll": "Collapse all"
+      "collapseAll": "Collapse all",
+      "sourcesTitle": "Sources for this area",
+      "sourcesEmpty": "No knowledge-base sources informed this assessment."
     },
     "implementationCategories": {
       "implementation": "Implementation",
