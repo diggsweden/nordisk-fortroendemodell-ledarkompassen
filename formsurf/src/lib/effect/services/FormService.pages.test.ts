@@ -85,6 +85,32 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     const all = result.systemPrompt.map((m) => m.content).join("\n");
     expect(all).not.toContain("## Form Pages");
   });
+
+  it("labels numbered pages as principles and leaves unnumbered pages bare", async () => {
+    const form = getFormById("wizard-hcg-self-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const result = await run(
+      Effect.gen(function* () {
+        const svc = yield* FormService;
+        return yield* svc.buildPromptContext({
+          form,
+          fieldState: {},
+          currentStep: 3,
+          locale: "en",
+        });
+      }),
+    );
+
+    const all = result.systemPrompt.map((m) => m.content).join("\n");
+
+    // Page 3 is the second numbered page -> "Principle 2"
+    expect(all).toContain("- Page 3: Principle 2 — Communicate clearly");
+    // Page 1 is the unnumbered intro step -> bare title, no principle label
+    expect(all).toContain("- Page 1: About your initiative");
+    // The old "(step N of M)" suffix is gone
+    expect(all).not.toMatch(/\(step \d+ of \d+\)/);
+  });
 });
 
 describe("FormService.buildPromptContext — suggestion status", () => {

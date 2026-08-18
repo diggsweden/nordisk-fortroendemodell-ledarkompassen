@@ -132,6 +132,13 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         .join("\n");
     }
 
+    /** Human label for a page: "Principle 2 — Communicate clearly". */
+    function pageLabel(page: WizardPage): string {
+      return page.numberedIndex !== null
+        ? `Principle ${page.numberedIndex} — ${page.title}`
+        : page.title;
+    }
+
     /**
      * Build the multi-page context block: page list, current page, and
      * cross-page behavior rules for the assistant.
@@ -151,12 +158,8 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           : undefined;
 
       const lines = pages.map((p) => {
-        const label =
-          p.numberedIndex !== null
-            ? `${p.title} (step ${p.numberedIndex} of ${p.numberedTotal})`
-            : p.title;
         const marker = p.page === validStep ? " <- user is here" : "";
-        return `- Page ${p.page}: ${label}${marker}`;
+        return `- Page ${p.page}: ${pageLabel(p)}${marker}`;
       });
 
       return [
