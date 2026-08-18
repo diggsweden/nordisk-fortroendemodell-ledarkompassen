@@ -286,3 +286,12 @@
   -webkit-text-fill-color: rgb(182 175 173) !important;
   opacity: 1 !important;
 }
+
+@media print {
+  /* Radix accordion content must render at natural height in print —
+     the open animation starts at height 0 and print capture happens
+     right after beforeprint fires. */
+  [data-slot="accordion-content"] {
+    animation: none !important;
+  }
+}

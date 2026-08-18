@@ -426,22 +426,21 @@ function AreaAssessmentsSection({
   const allOpen = areas.length > 0 && openAreas.length === allValues.length;
 
   useEffect(() => {
-    // flushSync: the browser captures print layout right after beforeprint,
-    // so the expansion must hit the DOM synchronously.
+    // Ref reads/writes must live outside the setOpenAreas updaters: React
+    // StrictMode double-invokes updater functions, so any side effect inside
+    // one (like mutating preprintOpenAreas) runs twice and corrupts state.
     const expandForPrint = () => {
+      preprintOpenAreas.current = openAreas;
+      // flushSync: the browser captures print layout right after beforeprint,
+      // so the expansion must hit the DOM synchronously.
       flushSync(() => {
-        setOpenAreas((current) => {
-          preprintOpenAreas.current = current;
-          return areas.map((area) => String(area.areaNumber));
-        });
+        setOpenAreas(areas.map((area) => String(area.areaNumber)));
       });
     };
     const restoreAfterPrint = () => {
-      setOpenAreas((current) => {
-        const saved = preprintOpenAreas.current;
-        preprintOpenAreas.current = null;
-        return saved ?? current;
-      });
+      const saved = preprintOpenAreas.current;
+      preprintOpenAreas.current = null;
+      if (saved !== null) setOpenAreas(saved);
     };
     window.addEventListener("beforeprint", expandForPrint);
     window.addEventListener("afterprint", restoreAfterPrint);
@@ -449,7 +448,7 @@ function AreaAssessmentsSection({
       window.removeEventListener("beforeprint", expandForPrint);
       window.removeEventListener("afterprint", restoreAfterPrint);
     };
-  }, [areas]);
+  }, [areas, openAreas]);
 
   return (
     <section className="mb-10">

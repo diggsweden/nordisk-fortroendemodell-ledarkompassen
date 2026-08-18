@@ -1,5 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
@@ -50,15 +51,20 @@ const taggedSource = (
   tags,
 });
 
-const renderReport = (sources: SourceDocument[] = []) =>
-  render(
+const renderReport = (
+  sources: SourceDocument[] = [],
+  options?: { strict?: boolean },
+) => {
+  const ui = (
     <HCGSelfAssessmentReport
       report={report}
       sources={sources}
       locale="en"
       createdAt="2026-08-18T00:00:00.000Z"
-    />,
+    />
   );
+  return render(options?.strict ? <StrictMode>{ui}</StrictMode> : ui);
+};
 
 // The vitest setup stubs useTranslations to return raw keys, so labels
 // assert on keys ("areas.expandAll"), not English copy.
@@ -139,6 +145,27 @@ describe("area accordions", () => {
   it("expands everything for print and restores the prior state after", async () => {
     const user = userEvent.setup();
     renderReport();
+
+    await user.click(areaTrigger(1));
+
+    act(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+    });
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "true");
+
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+    expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  // StrictMode double-invokes state updaters; any ref side effect performed
+  // inside a setOpenAreas updater must not run twice, or the restore breaks.
+  it("expands everything for print and restores the prior state after under StrictMode", async () => {
+    const user = userEvent.setup();
+    renderReport([], { strict: true });
 
     await user.click(areaTrigger(1));
 
