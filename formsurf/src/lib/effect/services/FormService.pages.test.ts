@@ -31,9 +31,8 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     expect(all).toContain("Current Page: 3");
     // 9 pages listed
     expect(all).toMatch(/Page 9:/);
-    // Current page is marked in the page list (and only there)
-    expect(all).toMatch(/- Page 3: .+ <- user is here/);
-    expect(all).not.toMatch(/- Page 2: .+ <- user is here/);
+    // The page list is static — the step is not marked inside it
+    expect(all).not.toContain("<- user is here");
     // Per-field page attribution within the q1 field block only —
     // the (?: {2}.*\n)*? lazily spans indented continuation lines so the
     // match cannot leak into a later field's Page line.
@@ -63,8 +62,8 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
 
     const all = result.systemPrompt.map((m) => m.content).join("\n");
 
+    expect(all).toContain("## Active Page");
     expect(all).toContain("Current Page: unknown (assume page 1)");
-    expect(all).not.toContain("<- user is here");
   });
 
   it("emits no pages block for single-page forms", async () => {
@@ -110,6 +109,85 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     expect(all).toContain("- Page 1: About your initiative");
     // The old "(step N of M)" suffix is gone
     expect(all).not.toMatch(/\(step \d+ of \d+\)/);
+  });
+
+  it("puts the active page in its own block after the static blocks", async () => {
+    const form = getFormById("wizard-hcg-self-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const result = await run(
+      Effect.gen(function* () {
+        const svc = yield* FormService;
+        return yield* svc.buildPromptContext({
+          form,
+          fieldState: {},
+          currentStep: 3,
+          locale: "en",
+        });
+      }),
+    );
+
+    const headings = result.systemPrompt.map(
+      (m) => String(m.content).split("\n")[0],
+    );
+
+    expect(headings).toContain("## Active Page");
+    // Volatile blocks live at the tail: the static field schema must come first
+    expect(headings.indexOf("## Available Fields")).toBeLessThan(
+      headings.indexOf("## Active Page"),
+    );
+    expect(headings.indexOf("## Active Page")).toBeLessThan(
+      headings.indexOf("## Current Field State"),
+    );
+
+    const activeBlock = result.systemPrompt.find((m) =>
+      String(m.content).startsWith("## Active Page"),
+    );
+    expect(activeBlock?.content).toContain(
+      "Current Page: 3 (Principle 2 — Communicate clearly)",
+    );
+  });
+
+  it("keeps every block before the active page identical across steps", async () => {
+    const form = getFormById("wizard-hcg-self-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const promptFor = (currentStep: number) =>
+      run(
+        Effect.gen(function* () {
+          const svc = yield* FormService;
+          return yield* svc.buildPromptContext({
+            form,
+            fieldState: {},
+            currentStep,
+            locale: "en",
+          });
+        }),
+      );
+
+    const [onStep2, onStep7] = await Promise.all([promptFor(2), promptFor(7)]);
+
+    const staticPrefix = (messages: typeof onStep2.systemPrompt) => {
+      const index = messages.findIndex((m) =>
+        String(m.content).startsWith("## Active Page"),
+      );
+      expect(index).toBeGreaterThan(0);
+      return messages.slice(0, index).map((m) => m.content);
+    };
+
+    // The cacheable prefix — providers key on it, so a step change must not
+    // alter a single byte of it.
+    expect(staticPrefix(onStep2.systemPrompt)).toEqual(
+      staticPrefix(onStep7.systemPrompt),
+    );
+
+    // ...and the step really does differ in the tail, or the check above is vacuous.
+    const activeOf = (messages: typeof onStep2.systemPrompt) =>
+      messages.find((m) => String(m.content).startsWith("## Active Page"))
+        ?.content;
+    expect(activeOf(onStep2.systemPrompt)).not.toEqual(
+      activeOf(onStep7.systemPrompt),
+    );
   });
 });
 
