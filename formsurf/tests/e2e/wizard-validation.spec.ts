@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
+import { gotoHydrated } from "./helpers/hydration";
 
 /**
  * E2E: Wizard forward navigation gates on client validation with
@@ -19,9 +20,9 @@ test.describe("Wizard client validation localization", () => {
     page,
   }) => {
     await skipAssistantIntro(page);
-    await page.goto("/sv/form/wizard-hcg-self-assessment/form");
+    await gotoHydrated(page, "/sv/form/hcg-self-assessment/form");
 
-    const nextButton = page.getByRole("button", { name: "Nästa - Princip 1" });
+    const nextButton = page.getByTestId("wizard-next");
     await expect(nextButton).toBeVisible();
     await nextButton.click();
 
@@ -39,10 +40,8 @@ test.describe("Wizard client validation localization", () => {
     page,
   }) => {
     await skipAssistantIntro(page);
-    await page.goto("/en/form/wizard-hcg-self-assessment/form");
-
-    // exact:true so this doesn't match the "Open Next.js Dev Tools" button.
-    await page.getByRole("button", { name: "Next - Principle 1" }).click();
+    await gotoHydrated(page, "/en/form/hcg-self-assessment/form");
+    await page.getByTestId("wizard-next").click();
 
     await expect(
       page.getByText("This field is required").first(),

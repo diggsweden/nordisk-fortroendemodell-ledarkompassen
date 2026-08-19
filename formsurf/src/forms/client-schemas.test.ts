@@ -16,7 +16,7 @@ import { clientSchemas } from "./client-schemas";
  * all-or-nothing superRefine ever sees them.
  */
 
-const schema = clientSchemas["wizard-hcg-self-assessment"];
+const schema = clientSchemas["hcg-self-assessment"];
 
 const QUESTION_FIELDS = [
   "q1-budget-for-involvement",
@@ -100,7 +100,7 @@ function expectAllOrNothingOnQ4(values: Record<string, string | null>) {
   expect(q4Issues[0].message).not.toContain("Invalid option");
 }
 
-describe("clientSchemas wizard-hcg-self-assessment", () => {
+describe("clientSchemas hcg-self-assessment", () => {
   it("reports the all-or-nothing message on a partial principle (null radio)", () => {
     // q3 answered, q4 untouched (null) — same principle (prompt-2).
     expectAllOrNothingOnQ4(rhfValues({ "q3-message-testing": "4" }));

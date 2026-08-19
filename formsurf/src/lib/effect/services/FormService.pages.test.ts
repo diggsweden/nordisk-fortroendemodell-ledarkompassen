@@ -10,7 +10,7 @@ const run = <A>(effect: Effect.Effect<A, unknown, FormService>) =>
 
 describe("FormService.buildPromptContext — multi-page forms", () => {
   it("includes a Form Pages block, per-field page lines, and guidance", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(
@@ -46,7 +46,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("treats a missing currentStep as unknown (assume page 1)", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(
@@ -86,7 +86,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("labels numbered pages as principles and leaves unnumbered pages bare", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(
@@ -112,7 +112,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("puts the active page in its own block after the static blocks", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(
@@ -149,7 +149,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("keeps every block before the active page identical across steps", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const promptFor = (currentStep: number) =>
@@ -191,7 +191,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("includes each principle's description and the framing rule", async () => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(
@@ -231,7 +231,7 @@ describe("FormService.buildPromptContext — suggestion status", () => {
     status: "pending" | "confirmed" | "rejected",
     value: string,
   ) => {
-    const form = getFormById("wizard-hcg-self-assessment", "en");
+    const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
     const result = await run(

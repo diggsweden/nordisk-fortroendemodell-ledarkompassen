@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
+import { gotoHydrated } from "./helpers/hydration";
 
 /**
  * E2E: Form fill → submit → wait for analysis → verify results page.
@@ -35,7 +36,7 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
     page,
   }) => {
     await skipAssistantIntro(page);
-    await page.goto("/en/form/ai-risk-assessment/form");
+    await gotoHydrated(page, "/en/form/ai-risk-assessment/form");
 
     // -----------------------------------------------------------------------
     // Fill required text fields

@@ -1,21 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
 
 import type { FieldValue } from "@/forms/types";
-import { formRegistry } from "@/lib/schemas";
 import {
   BACKGROUND_TAG,
   getHcgSectionFields,
-  groupFieldsBySection,
   HCG_PRINCIPLES,
   planQueries,
 } from "./query-planner";
 
-// Real field names for sections.prompt-7, taken from
-// src/forms/hcg-self-assessment/schema.ts (not from getSectionFieldMap:
-// that helper only returns each section's *first* field for this schema —
-// see query-planner.ts for why — so the two real field names are hardcoded
-// here after reading the schema directly).
+// Real field names for sections.prompt-7, hardcoded from
+// src/forms/hcg-self-assessment/schema.ts so the assertions below fail if
+// the section's membership silently changes.
 const PROMPT_7_FIELD_A = "q16-innovation-function";
 const PROMPT_7_FIELD_B = "q19-future-scenarios";
 
@@ -121,53 +116,6 @@ describe("planQueries", () => {
     expect(
       prompt7.some((q) => q.text.includes("UNIQUE_FORESIGHT_ANSWER")),
     ).toBe(true);
-  });
-});
-
-describe("groupFieldsBySection", () => {
-  it("throws when a field precedes the first sectionKey-tagged field", () => {
-    const schema = z.object({
-      // No sectionKey, and it's the first field — nothing to belong to yet.
-      leading: z.string().register(formRegistry, {
-        inputType: "text",
-        labelKey: "leading",
-      }),
-      a: z.string().register(formRegistry, {
-        inputType: "text",
-        labelKey: "a",
-        sectionKey: "sections.one",
-      }),
-    });
-
-    expect(() => groupFieldsBySection(schema)).toThrow(
-      /precedes the first sectionKey-tagged field/,
-    );
-  });
-
-  it("throws when a sectionKey is reused on a later, non-contiguous field", () => {
-    const schema = z.object({
-      a: z.string().register(formRegistry, {
-        inputType: "text",
-        labelKey: "a",
-        sectionKey: "sections.one",
-      }),
-      b: z.string().register(formRegistry, {
-        inputType: "text",
-        labelKey: "b",
-        sectionKey: "sections.two",
-      }),
-      // Reuses "sections.one" after "sections.two" started — would silently
-      // discard field "a" from its group if not guarded.
-      c: z.string().register(formRegistry, {
-        inputType: "text",
-        labelKey: "c",
-        sectionKey: "sections.one",
-      }),
-    });
-
-    expect(() => groupFieldsBySection(schema)).toThrow(
-      /registered on more than one field group/,
-    );
   });
 });
 

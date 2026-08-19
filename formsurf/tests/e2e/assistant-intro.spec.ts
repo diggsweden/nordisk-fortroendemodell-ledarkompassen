@@ -8,10 +8,12 @@ import { skipAssistantIntro } from "./helpers/assistant-intro";
  * morphs it into the docked drawer; dismissing leaves the FAB available.
  */
 test.describe("AI assistant introduction", () => {
-  test.beforeEach(async ({ page }) => {
-    // Disable the 3s auto-accept so assertions aren't racing the timer.
-    await page.emulateMedia({ reducedMotion: "reduce" });
-  });
+  // Disables the 3s auto-accept (INTRO_AUTO_ACCEPT_MS in chat-drawer.tsx is
+  // gated on prefers-reduced-motion) so assertions aren't racing the timer.
+  // A context option rather than emulateMedia in a hook: it applies from
+  // context creation and every page in the context inherits it. Switch to
+  // page.emulateMedia if a test ever needs to assert both motion preferences.
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test("shows the intro on a first visit and opens the drawer on accept", async ({
     page,

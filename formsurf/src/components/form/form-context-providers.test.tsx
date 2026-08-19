@@ -56,7 +56,7 @@ function makeWrapper(formId: string, locale: "en" | "sv" = "en") {
 describe("FormContextProviders client-side validation", () => {
   it("trigger() fails on an empty required field for a registered form", async () => {
     const { result } = renderHook(() => useFormContext(), {
-      wrapper: makeWrapper("wizard-hcg-self-assessment"),
+      wrapper: makeWrapper("hcg-self-assessment"),
     });
 
     let valid: boolean | undefined;
@@ -72,7 +72,7 @@ describe("FormContextProviders client-side validation", () => {
 
   it("reports the localized required message for the active locale", async () => {
     const { result } = renderHook(() => useFormContext(), {
-      wrapper: makeWrapper("wizard-hcg-self-assessment", "sv"),
+      wrapper: makeWrapper("hcg-self-assessment", "sv"),
     });
 
     await act(async () => {
@@ -86,7 +86,7 @@ describe("FormContextProviders client-side validation", () => {
 
   it("reports the required message instead of a raw length complaint", async () => {
     const { result } = renderHook(() => useFormContext(), {
-      wrapper: makeWrapper("wizard-hcg-self-assessment"),
+      wrapper: makeWrapper("hcg-self-assessment"),
     });
 
     await act(async () => {

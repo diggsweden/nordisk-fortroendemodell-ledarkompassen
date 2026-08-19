@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
+import { gotoHydrated } from "./helpers/hydration";
 
 /**
  * E2E: Chat interaction on the AI risk assessment form.
@@ -18,7 +19,7 @@ test.describe("Chat interaction on AI risk assessment form", () => {
   test("can send a message and receive an AI response", async ({ page }) => {
     await skipAssistantIntro(page);
     // Navigate to the English form page
-    await page.goto("/en/form/ai-risk-assessment/form");
+    await gotoHydrated(page, "/en/form/ai-risk-assessment/form");
 
     // The chat drawer opens by default (isOpen starts true)
     const drawer = page.locator("#chat-drawer");
@@ -56,7 +57,7 @@ test.describe("Chat interaction on AI risk assessment form", () => {
 
   test("FAB reopens chat drawer after closing", async ({ page }) => {
     await skipAssistantIntro(page);
-    await page.goto("/en/form/ai-risk-assessment/form");
+    await gotoHydrated(page, "/en/form/ai-risk-assessment/form");
 
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toHaveAttribute("data-open", "true");

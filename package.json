@@ -26,7 +26,7 @@
     "lint": "pnpm -C formsurf lint && pnpm -C livekit-service lint",
     "install:all": "pnpm -C formsurf install && pnpm -C livekit-service install",
     "typecheck": "pnpm -C formsurf typecheck && pnpm -C livekit-service typecheck",
-    "test:services:up": "docker compose --profile test up -d --wait",
+    "test:services:up": "docker compose --profile test up -d --wait --build",
     "test:services:down": "docker compose --profile test down",
     "test:smoke": "pnpm test:services:up && node --test tests/smoke.test.ts; EXIT=$?; pnpm test:services:down; exit $EXIT",
     "test:smoke:run": "node --test tests/smoke.test.ts",

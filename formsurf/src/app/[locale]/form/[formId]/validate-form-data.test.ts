@@ -15,7 +15,7 @@ import { localeErrorMap, validateFormData } from "./validate-form-data";
  * server/client message parity for the same invalid input.
  */
 
-const FORM_ID = "wizard-hcg-self-assessment";
+const FORM_ID = "hcg-self-assessment";
 
 /** Valid context fields; question radios absent (unchecked = missing in FormData). */
 function wizardFormData(overrides: Record<string, string> = {}): FormData {

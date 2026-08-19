@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getSectionFieldMap } from "@/lib/schemas/types";
-import { wizardHcgSelfAssessmentSchema } from "./schema";
+import { hcgSelfAssessmentSchema } from "./schema";
 
 const validContext = {
   "project-description": "A digital service",
@@ -11,14 +11,14 @@ const validContext = {
 
 const ALL_OR_NOTHING_MESSAGE = "Please answer all questions";
 
-describe("wizardHcgSelfAssessmentSchema all-or-nothing sections", () => {
+describe("hcgSelfAssessmentSchema all-or-nothing sections", () => {
   it("accepts fully blank principles", () => {
-    const result = wizardHcgSelfAssessmentSchema.safeParse(validContext);
+    const result = hcgSelfAssessmentSchema.safeParse(validContext);
     expect(result.success).toBe(true);
   });
 
   it("accepts a fully answered principle", () => {
-    const result = wizardHcgSelfAssessmentSchema.safeParse({
+    const result = hcgSelfAssessmentSchema.safeParse({
       ...validContext,
       "q3-message-testing": "4",
       "q4-plain-language": "5",
@@ -28,7 +28,7 @@ describe("wizardHcgSelfAssessmentSchema all-or-nothing sections", () => {
 
   it("rejects a partially answered principle, flagging ALL unanswered fields", () => {
     // prompt-1 has three fields — answering only one must flag both others.
-    const result = wizardHcgSelfAssessmentSchema.safeParse({
+    const result = hcgSelfAssessmentSchema.safeParse({
       ...validContext,
       "q1-budget-for-involvement": "4",
       // q2-end-to-end-ownership and q17-data-driven-decisions missing — same section
@@ -42,7 +42,7 @@ describe("wizardHcgSelfAssessmentSchema all-or-nothing sections", () => {
   it("does not apply all-or-nothing to the context section", () => {
     // Context fields are individually required — missing one must yield a
     // required error on that field, not an all-or-nothing message.
-    const result = wizardHcgSelfAssessmentSchema.safeParse({
+    const result = hcgSelfAssessmentSchema.safeParse({
       "project-description": "x",
       "target-audience": "y",
       // role-in-organization missing
@@ -59,7 +59,7 @@ describe("wizardHcgSelfAssessmentSchema all-or-nothing sections", () => {
 
 describe("wizard-hcg section membership", () => {
   it("derives the full section map from the registry (all 9 sections, 25 fields)", () => {
-    const map = getSectionFieldMap(wizardHcgSelfAssessmentSchema);
+    const map = getSectionFieldMap(hcgSelfAssessmentSchema);
     const all = Object.values(map).flat();
     expect(all).toHaveLength(25);
     // Back-port fidelity guard: pin the exact section → field mapping.
@@ -108,7 +108,7 @@ describe("wizard-hcg section membership", () => {
     // Guards ALL_OR_NOTHING_EXCLUDED against typos/renames turning the
     // exclusion into a silent no-op: "sections.context" must exist as a key
     // of the derived map.
-    const map = getSectionFieldMap(wizardHcgSelfAssessmentSchema);
+    const map = getSectionFieldMap(hcgSelfAssessmentSchema);
     expect(Object.keys(map)).toContain("sections.context");
   });
 });

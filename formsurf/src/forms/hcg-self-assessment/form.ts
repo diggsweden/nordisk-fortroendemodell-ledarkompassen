@@ -3,7 +3,8 @@
  * and colocated translation loading.
  *
  * Human Centric Governance self-evaluation for leaders assessing
- * digital transformation through 8 HCG dimensions.
+ * digital transformation through 8 HCG dimensions, presented as a
+ * multi-page wizard — one page per section (see `schema.ts`).
  */
 
 import { defineForm } from "../types";
@@ -17,6 +18,41 @@ export const hcgSelfAssessmentForm = defineForm({
   nameKey: "hcg-self-assessment.name",
   descriptionKey: "hcg-self-assessment.description",
   schema: hcgSelfAssessmentSchema,
+  sections: [
+    { key: "sections.context", numbered: false },
+    {
+      key: "sections.prompt-1",
+      descriptionKey: "sections.descriptions.prompt-1",
+    },
+    {
+      key: "sections.prompt-2",
+      descriptionKey: "sections.descriptions.prompt-2",
+    },
+    {
+      key: "sections.prompt-3",
+      descriptionKey: "sections.descriptions.prompt-3",
+    },
+    {
+      key: "sections.prompt-4",
+      descriptionKey: "sections.descriptions.prompt-4",
+    },
+    {
+      key: "sections.prompt-5",
+      descriptionKey: "sections.descriptions.prompt-5",
+    },
+    {
+      key: "sections.prompt-6",
+      descriptionKey: "sections.descriptions.prompt-6",
+    },
+    {
+      key: "sections.prompt-7",
+      descriptionKey: "sections.descriptions.prompt-7",
+    },
+    {
+      key: "sections.prompt-8",
+      descriptionKey: "sections.descriptions.prompt-8",
+    },
+  ],
   aiConfiguration: {
     systemPrompt: [
       {
@@ -67,7 +103,7 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
 - The underlying material and perspectives can evolve over time`,
       },
     ],
-    tools: ["editFields", "highlightFields", "searchKnowledge"],
+    tools: ["editFields", "highlightFields", "searchKnowledge", "navigateForm"],
     temperature: 0.1,
   },
   analysisConfiguration: {
