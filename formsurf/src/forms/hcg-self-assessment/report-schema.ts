@@ -123,14 +123,19 @@ export const assessmentSummarySchema = z.object({
     .describe("Top 3-5 key uncertainties to reflect on"),
 });
 
+/**
+ * Version of this form's analysis pipeline. Owned by code, never by the model:
+ * it describes how the report was produced, not what the submission said.
+ * Bump when the pipeline or report shape changes.
+ */
+export const HCG_REPORT_VERSION = "1.0";
+
 export const reportMetadataSchema = z.object({
-  organizationName: z.string().describe("Name of the organisation assessed"),
   projectName: z
     .string()
-    .describe("Name of the initiative or service assessed"),
-  analysisVersion: z
-    .string()
-    .describe("Version of the analysis framework used"),
+    .describe(
+      "Short name for the initiative or service assessed, derived from the submission. A title, not a sentence — no trailing punctuation.",
+    ),
 });
 
 // =============================================================================

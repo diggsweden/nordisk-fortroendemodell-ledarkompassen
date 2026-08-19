@@ -34,6 +34,7 @@ import type {
   RiskLevel,
   RoadmapItem,
 } from "./report-schema";
+import { AI_RISK_REPORT_VERSION } from "./report-schema";
 
 // =============================================================================
 // Types
@@ -279,7 +280,7 @@ function ReportHeader({
         </div>
         <div className="text-right text-sm text-digg-brown-50">
           <DynamicDateDisplay date={date} locale={locale} />
-          <div className="text-xs mt-1">v{metadata.analysisVersion}</div>
+          <div className="text-xs mt-1">v{AI_RISK_REPORT_VERSION}</div>
         </div>
       </div>
       <Separator className="mt-6" />

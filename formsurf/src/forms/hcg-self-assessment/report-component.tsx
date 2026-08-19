@@ -31,6 +31,7 @@ import type {
   Priority,
   RiskLevel,
 } from "./report-schema";
+import { HCG_REPORT_VERSION } from "./report-schema";
 
 // =============================================================================
 // Types
@@ -163,14 +164,13 @@ function ReportHeader({
           <div className="text-sm text-digg-brown-50 uppercase tracking-wide mb-1">
             {t("reportTitle")}
           </div>
-          <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
+          <h1 className="text-2xl font-bold text-digg-black-100">
             {metadata.projectName}
           </h1>
-          <div className="text-digg-brown-100">{metadata.organizationName}</div>
         </div>
         <div className="text-right text-sm text-digg-brown-50">
           <DynamicDateDisplay date={date} locale={locale} />
-          <div className="text-xs mt-1">v{metadata.analysisVersion}</div>
+          <div className="text-xs mt-1">v{HCG_REPORT_VERSION}</div>
         </div>
       </div>
       <Separator className="mt-6" />

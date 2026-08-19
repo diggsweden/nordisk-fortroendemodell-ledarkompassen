@@ -18,6 +18,7 @@ import type {
   Priority,
   RiskLevel,
 } from "./report-schema";
+import { HCG_REPORT_VERSION } from "./report-schema";
 
 // =============================================================================
 // Types
@@ -90,7 +91,19 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 16,
+  },
+  // Title column shrinks and wraps instead of running under the date column.
+  headerMain: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    paddingRight: 16,
+  },
+  // Date column keeps its width so the title has a boundary to wrap against.
+  headerMeta: {
+    flexGrow: 0,
+    flexShrink: 0,
+    width: 90,
   },
   headerLabel: {
     fontSize: 8,
@@ -103,11 +116,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: "Roboto",
     fontWeight: "bold",
-    marginBottom: 4,
-  },
-  headerOrg: {
-    fontSize: 11,
-    color: colors.darkGrey,
   },
   headerDate: {
     fontSize: 9,
@@ -117,7 +125,8 @@ const styles = StyleSheet.create({
   separator: {
     borderBottomWidth: 1,
     borderBottomColor: colors.lightGrey,
-    marginVertical: 16,
+    marginTop: 16,
+    marginBottom: 24,
   },
   // Sections
   section: {
@@ -369,14 +378,13 @@ function ReportHeader({
   return (
     <View>
       <View style={styles.headerRow}>
-        <View>
+        <View style={styles.headerMain}>
           <Text style={styles.headerLabel}>{t("reportTitle")}</Text>
           <Text style={styles.headerTitle}>{metadata.projectName}</Text>
-          <Text style={styles.headerOrg}>{metadata.organizationName}</Text>
         </View>
-        <View>
+        <View style={styles.headerMeta}>
           <Text style={styles.headerDate}>{date}</Text>
-          <Text style={styles.headerDate}>v{metadata.analysisVersion}</Text>
+          <Text style={styles.headerDate}>v{HCG_REPORT_VERSION}</Text>
         </View>
       </View>
       <View style={styles.separator} />
