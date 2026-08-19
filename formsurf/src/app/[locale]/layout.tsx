@@ -11,7 +11,7 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Link from "next/link";
 import { Suspense } from "react";
-import { MatomoScript } from "@/components/analytics/matomo-script";
+import { MatomoTagManager } from "@/components/analytics/matomo-tag-manager";
 import { LanguageSelector } from "@/components/navigation/language-selector";
 import Logo from "./logo";
 
@@ -91,7 +91,9 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale}>
-      <head>{process.env.NODE_ENV === "production" && <MatomoScript />}</head>
+      <head>
+        {process.env.NODE_ENV === "production" && <MatomoTagManager />}
+      </head>
       <body
         className={`${ubuntu.variable} antialiased bg-background min-h-screen flex flex-col`}
       >

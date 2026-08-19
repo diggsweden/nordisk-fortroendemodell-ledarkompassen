@@ -31,7 +31,7 @@ export const SUBDOMAIN_TO_FORM_ID: Record<string, FormId> = {
  */
 export function getFormIdForHost(
   host: string | null | undefined,
-): string | undefined {
+): FormId | undefined {
   if (!host) return undefined;
   const label = host.split(":")[0].split(".")[0];
   return SUBDOMAIN_TO_FORM_ID[label];
