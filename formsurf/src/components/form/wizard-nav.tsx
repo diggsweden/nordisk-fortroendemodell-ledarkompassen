@@ -176,6 +176,7 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
         type="button"
         variant="outline"
         onClick={() => void previous()}
+        data-testid="wizard-previous"
         disabled={isFirst}
       >
         {t("previous")}
@@ -183,7 +184,11 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
       {isLast ? (
         submitButton
       ) : (
-        <Button type="button" onClick={() => void next()}>
+        <Button
+          type="button"
+          onClick={() => void next()}
+          data-testid="wizard-next"
+        >
           {nextLabel}
         </Button>
       )}

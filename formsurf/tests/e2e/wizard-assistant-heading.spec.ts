@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoHydrated } from "./helpers/hydration";
 
 /**
  * E2E: the assistant heading tracks the active principle, and stepping
@@ -18,7 +19,7 @@ test.describe("Assistant heading follows the active principle", () => {
   test("updates on step change and keeps conversation history", async ({
     page,
   }) => {
-    await page.goto("/sv/form/hcg-self-assessment/form");
+    await gotoHydrated(page, "/sv/form/hcg-self-assessment/form");
 
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toBeVisible();
@@ -56,7 +57,7 @@ test.describe("Assistant heading follows the active principle", () => {
       .getByRole("textbox", { name: "Vad är din roll i organisationen?" })
       .fill("Chef för digitala tjänster.");
 
-    await page.getByRole("button", { name: "Nästa - Princip 1" }).click();
+    await page.getByTestId("wizard-next").click();
 
     // Heading now names principle 1
     await expect(
