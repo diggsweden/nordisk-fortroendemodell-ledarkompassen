@@ -257,12 +257,10 @@
  * prevents the padding from animating during client-side navigation.
  */
 @media (min-width: 1024px) {
-  body:has([data-chat-route][data-settled]) > header,
   [data-chat-route][data-settled] {
     @apply motion-safe:transition-[padding-right] motion-safe:duration-300 motion-safe:ease-in-out;
   }
 
-  body:has(aside[data-open="true"]):has([data-chat-route]) > header,
   [data-chat-route]:has(aside[data-open="true"]) {
     padding-right: calc(var(--chat-drawer-width) + 1rem);
   }
