@@ -29,7 +29,10 @@ export default defineConfig({
 
   use: {
     baseURL: baseUrl,
-    trace: "on-first-retry",
+    // retain-on-failure, not on-first-retry: retries are 0 locally, so
+    // on-first-retry never captures anything on a dev machine — a local
+    // failure would leave an empty artifact dir and nothing to debug.
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
 

@@ -105,6 +105,14 @@ The test suite is split into three tiers:
   [`playwright.config.ts`](./playwright.config.ts). Use these for full
   browser-driven flows.
 
+  Run it from the repo root: that script brings up the `test` compose profile
+  and points Playwright at the containerised production build on `:3100` via
+  `PLAYWRIGHT_BASE_URL`. The source is baked into that image, so root
+  `test:services:up` passes `--build` — without it `docker compose up` happily
+  starts a months-old image and the suite silently tests stale code. Running
+  `pnpm test:e2e` inside `formsurf/` instead targets `:3000` and your dev
+  server, which is faster but not what CI does.
+
 Coverage thresholds (Tier 1) are set at 30% statements/branches/functions/lines
 in `vitest.config.ts`; raise them as the suite matures.
 
