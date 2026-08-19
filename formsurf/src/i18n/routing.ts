@@ -4,7 +4,7 @@ import { defineRouting } from "next-intl/routing";
 /**
  * Site-wide supported locales.
  */
-export const locales = ["en", "no", "sv", "fi", "da", "is"] as const;
+export const locales = ["en", "no", "sv", "fi", "da", "is", "lv"] as const;
 
 /** Maps ISO locale codes to full language names */
 const LOCALE_TO_LANGUAGE: Record<string, string> = {
@@ -14,6 +14,7 @@ const LOCALE_TO_LANGUAGE: Record<string, string> = {
   fi: "Finnish",
   da: "Danish",
   is: "Icelandic",
+  lv: "Latvian",
 };
 
 /** Gets the full language name from a locale code */
@@ -40,6 +41,7 @@ export const routing = defineRouting({
       fi: "/tietosuojakaytanto",
       da: "/privatlivspolitik",
       is: "/personuverndarstefna",
+      lv: "/privatuma-politika",
     },
     // Form routes are keyed by form id and intentionally NOT localized: on the
     // per-form subdomains the path is hidden behind the proxy rewrite (URL bar
@@ -57,6 +59,7 @@ export const routing = defineRouting({
       fi: "/tulokset/[uuid]",
       da: "/resultater/[uuid]",
       is: "/nidurstodur/[uuid]",
+      lv: "/rezultati/[uuid]",
     },
     "/login": "/login",
   },

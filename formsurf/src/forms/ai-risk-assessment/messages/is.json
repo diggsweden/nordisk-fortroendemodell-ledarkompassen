@@ -279,6 +279,20 @@
       "identifiedRisks": "Greindar áhættur",
       "likelihood": "Líkindi",
       "impact": "Áhrif",
+      "likelihoodLabels": {
+        "very-low": "Mjög litlar",
+        "low": "Litlar",
+        "medium": "Miðlungs",
+        "high": "Miklar",
+        "very-high": "Mjög miklar"
+      },
+      "impactLabels": {
+        "minimal": "Óveruleg",
+        "minor": "Minniháttar",
+        "moderate": "Hófleg",
+        "major": "Veruleg",
+        "severe": "Alvarleg"
+      },
       "mitigationStrategies": "Mótvægisaðgerðir",
       "matrixLabels": {
         "critical": "Alvarleg",

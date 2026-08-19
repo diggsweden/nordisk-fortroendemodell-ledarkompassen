@@ -359,8 +359,9 @@ function RiskSection({
               <Paragraph>{risk.description}</Paragraph>
               <View style={styles.labeledField}>
                 <Text style={styles.meta}>
-                  {t("risk.likelihood")}: {risk.likelihood.replace("-", " ")} |{" "}
-                  {t("risk.impact")}: {risk.impact}
+                  {t("risk.likelihood")}:{" "}
+                  {t(`risk.likelihoodLabels.${risk.likelihood}`)} |{" "}
+                  {t("risk.impact")}: {t(`risk.impactLabels.${risk.impact}`)}
                 </Text>
               </View>
               {risk.mitigationStrategies.length > 0 && (

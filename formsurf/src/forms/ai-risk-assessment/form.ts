@@ -51,6 +51,7 @@ Be particularly careful with:
     no: () => import("./messages/no.json"),
     is: () => import("./messages/is.json"),
     fi: () => import("./messages/fi.json"),
+    lv: () => import("./messages/lv.json"),
   },
   suggestions: {
     sv: [
@@ -94,6 +95,13 @@ Be particularly careful with:
       "Mitkä tekoälyjärjestelmät katsotaan korkean riskin järjestelmiksi?",
       "Pitääkö minun ilmoittaa käyttäjille, että he ovat vuorovaikutuksessa tekoälyn kanssa?",
       "Mitkä ovat vaaditut tietosuojatoimenpiteet?",
+    ],
+    lv: [
+      "Kas ir MI riska novērtējums?",
+      "Kas ir sociālā vērtēšana?",
+      "Kuras MI sistēmas tiek uzskatītas par augsta riska sistēmām?",
+      "Vai man jāinformē lietotāji, ka viņi mijiedarbojas ar MI?",
+      "Kādi datu aizsardzības pasākumi ir nepieciešami?",
     ],
   },
 });

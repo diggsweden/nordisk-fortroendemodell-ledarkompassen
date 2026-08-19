@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   page: {
     padding: 40,
     fontSize: 10,
-    fontFamily: "Helvetica",
+    fontFamily: "Roboto",
     color: colors.black,
   },
   // Header
@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     marginBottom: 4,
   },
   headerOrg: {
@@ -122,14 +122,14 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 14,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 10,
   },
   subsectionTitle: {
     fontSize: 12,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     marginBottom: 6,
   },
   paragraph: {
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 28,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
   },
   scoreLabel: {
     fontSize: 8,
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 2,
     fontSize: 9,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
   },
   // Lists
   bulletItem: {
@@ -195,13 +195,13 @@ const styles = StyleSheet.create({
   },
   areaName: {
     fontSize: 11,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     flex: 1,
     paddingRight: 8,
   },
   areaScore: {
     fontSize: 20,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     textAlign: "right",
   },
   badgeRow: {
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   recTitle: {
     fontSize: 9,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     marginBottom: 2,
   },
   recDesc: {

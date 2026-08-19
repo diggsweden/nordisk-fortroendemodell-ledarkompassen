@@ -4,7 +4,8 @@
  * Uses @react-pdf/renderer StyleSheet — not Tailwind.
  * Professional government/compliance document style optimized for A4 print.
  *
- * Typography: Helvetica family (built-in, no font registration needed).
+ * Typography: Roboto family (registered in @/lib/pdf/fonts — full Latin
+ * Extended coverage, unlike the built-in WinAnsi-encoded Helvetica).
  * Scale: 10pt body, 1.6 line-height, generous margins for readability.
  */
 
@@ -38,7 +39,7 @@ const fontSize = {
 export const styles = StyleSheet.create({
   // ── Page ───────────────────────────────────────────────────────────────
   page: {
-    fontFamily: "Helvetica",
+    fontFamily: "Roboto",
     fontSize: fontSize.body,
     color: colors.black,
     paddingTop: PAGE_MARGIN,
@@ -76,7 +77,7 @@ export const styles = StyleSheet.create({
   },
   reportLabel: {
     fontSize: fontSize.small,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     color: colors.mediumGray,
     textTransform: "uppercase",
     letterSpacing: 1,
@@ -84,7 +85,7 @@ export const styles = StyleSheet.create({
   },
   reportTitle: {
     fontSize: fontSize.title,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     color: colors.black,
     marginBottom: 4,
     lineHeight: 1.3,
@@ -113,7 +114,7 @@ export const styles = StyleSheet.create({
   // ── Section titles ────────────────────────────────────────────────────
   sectionTitle: {
     fontSize: fontSize.sectionTitle,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     color: colors.black,
     marginBottom: 10,
     marginTop: 6,
@@ -125,7 +126,7 @@ export const styles = StyleSheet.create({
   },
   subsectionTitle: {
     fontSize: fontSize.subsectionTitle,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     color: colors.darkGray,
     marginBottom: 6,
     marginTop: 14,
@@ -163,7 +164,7 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   label: {
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     fontSize: fontSize.body,
     color: colors.darkGray,
     marginRight: 6,
@@ -182,7 +183,7 @@ export const styles = StyleSheet.create({
     borderLeftColor: colors.border,
   },
   blockTitle: {
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
     fontSize: fontSize.body,
     color: colors.darkGray,
     marginBottom: 4,
@@ -197,7 +198,7 @@ export const styles = StyleSheet.create({
     width: 24,
     fontSize: fontSize.small,
     color: colors.mediumGray,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
   },
   referenceContent: {
     flex: 1,
@@ -205,7 +206,7 @@ export const styles = StyleSheet.create({
   referenceTitle: {
     fontSize: fontSize.small,
     color: colors.darkGray,
-    fontFamily: "Helvetica-Bold",
+    fontFamily: "Roboto-Bold",
   },
   referenceUrl: {
     fontSize: fontSize.footnote,

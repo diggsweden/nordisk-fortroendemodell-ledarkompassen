@@ -1,0 +1,399 @@
+{
+  "metadata": {
+    "title": "Cilvēkcentrētais kompass",
+    "description": "MI atbalstīts ceļvedis, kas palīdz vadītājiem novērtēt un pilnveidot cilvēkcentrētu pārvaldību digitālajā transformācijā",
+    "titleTemplate": "Cilvēkcentrētais kompass"
+  },
+  "common": {
+    "submit": "Iesniegt",
+    "cancel": "Atcelt",
+    "save": "Saglabāt",
+    "delete": "Dzēst",
+    "edit": "Rediģēt",
+    "close": "Aizvērt",
+    "loading": "Notiek ielāde…",
+    "yes": "Jā",
+    "no": "Nē",
+    "logoAriaLabel": "Dataportal logotips, saite uz sākumlapu",
+    "errors": {
+      "ANALYSIS_ERROR": "Ģenerējot analīzi, radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+      "VALIDATION_ERROR": "Pārbaudot jūsu iesniegumu, radās problēma. Lūdzu, pārbaudiet ievadītos datus.",
+      "GUARDRAIL_ERROR": "Jūsu iesniegumu nevarēja apstrādāt. Lūdzu, pārskatiet ievadītos datus.",
+      "STORAGE_ERROR": "Neizdevās saglabāt jūsu rezultātus. Lūdzu, mēģiniet vēlreiz.",
+      "NOT_FOUND_ERROR": "Pieprasītais resurss netika atrasts.",
+      "UNKNOWN_ERROR": "Radās neparedzēta kļūda. Lūdzu, mēģiniet vēlreiz.",
+      "UPLOAD_FILE_REQUIRED": "Nepieciešams fails.",
+      "UPLOAD_READ_FAILED": "Neizdevās nolasīt failu.",
+      "UPLOAD_DETECTION_FAILED": "Neizdevās noteikt faila tipu.",
+      "UPLOAD_TYPE_NOT_ALLOWED": "Šis faila tips netiek pieņemts. Tiek pieņemti: attēli, PDF, TXT, MD, CSV, DOCX, XLSX.",
+      "UPLOAD_TOO_LARGE": "Fails ir pārāk liels. Maksimālais izmērs ir {maxSize} MB.",
+      "UPLOAD_INVALID_ID": "Nederīgs pieprasījums.",
+      "UPLOAD_EXTRACTION_FAILED": "Neizdevās apstrādāt dokumentu. Lūdzu, mēģiniet citu faila formātu.",
+      "UPLOAD_FAILED": "Faila augšupielāde neizdevās. Lūdzu, mēģiniet vēlreiz."
+    },
+    "pendingSuggestions": "Pirms iesniegšanas, lūdzu, pieņemiet vai noraidiet visus MI ieteikumus."
+  },
+  "suggestion": {
+    "aiSuggests": "MI iesaka:",
+    "accept": "Pieņemt",
+    "acceptAriaLabel": "Pieņemt ieteikumu",
+    "reject": "Noraidīt",
+    "rejectAriaLabel": "Noraidīt ieteikumu",
+    "reviewStarted": "Pārskatīšana: {count, plural, zero {# ieteikumu} one {# ieteikums} other {# ieteikumi}}. Nospiediet Tab, lai pārvietotos.",
+    "reviewComplete": "Visi ieteikumi pārskatīti.",
+    "reviewAriaLabel": "Nospiediet Enter, lai pieņemtu, Escape — lai noraidītu.",
+    "suggestionsReady": "{count, plural, zero {# ieteikumu gatavi pārskatīšanai} one {# ieteikums gatavs pārskatīšanai} other {# ieteikumi gatavi pārskatīšanai}}. Nospiediet Tab, lai sāktu.",
+    "pendingSummary": "{count, plural, zero {# ieteikumu jāpārskata} one {# ieteikums jāpārskata} other {# ieteikumi jāpārskata}}",
+    "tabToReview": "Nospiediet Tab, lai pārskatītu izmaiņas"
+  },
+  "chat": {
+    "blockedMessage": "Diemžēl nevaru atbildēt uz šo ziņu. Lūdzu, mēģiniet pārformulēt jautājumu, un es labprāt palīdzēšu jums ar veidlapu.",
+    "blockedFieldMessage": "Dažu veidlapas lauku vērtības satur saturu, ko nevar apstrādāt. Lūdzu, pārskatiet un labojiet ievadīto, pirms turpināt.",
+    "title": "MI asistents",
+    "closeLabel": "Aizvērt tērzēšanu",
+    "description": "MI asistents, kas palīdz aizpildīt veidlapu",
+    "fabAriaLabel": "Atvērt tērzēšanas asistentu",
+    "chainOfThought": {
+      "title": "Domu gaita"
+    },
+    "context": {
+      "usageAriaLabel": "Modeļa konteksta izmantojums"
+    },
+    "inlineCitation": {
+      "previous": "Iepriekšējais",
+      "next": "Nākamais"
+    },
+    "voiceMode": {
+      "title": "Pārslēgties uz balss režīmu",
+      "ariaLabel": "Balss režīms",
+      "busyTitle": "Uzgaidiet, līdz atbilde ir pabeigta"
+    },
+    "promptInput": {
+      "placeholder": "Jautājiet man jebko…",
+      "uploadFiles": "Augšupielādēt failus",
+      "addPhotosOrFiles": "Pievienot fotoattēlus vai failus",
+      "submit": "Iesniegt",
+      "stop": "Apturēt"
+    },
+    "promptInputErrors": {
+      "noFilesMatchAccepted": "Neviens fails neatbilst pieņemtajiem tipiem.",
+      "allFilesExceedSize": "Visi faili pārsniedz maksimālo izmēru.",
+      "tooManyFiles": "Pārāk daudz failu. Daži netika pievienoti."
+    },
+    "sources": {
+      "usedSources": "{count, plural, zero {Izmantoti # avotu} one {Izmantots # avots} other {Izmantoti # avoti}}"
+    },
+    "reasoning": {
+      "thinking": "Domā",
+      "thoughtForFewSeconds": "Domāja dažas sekundes",
+      "thoughtForSeconds": "Domāja {duration} sekundes"
+    },
+    "tools": {
+      "editFields": "Rediģēt laukus",
+      "highlightFields": "Izcelt laukus",
+      "navigateForm": "Pārvietoties pa veidlapu",
+      "searchKnowledge": "Meklēt zināšanu bāzē"
+    },
+    "tool": {
+      "statusPending": "Gaida",
+      "statusRunning": "Darbojas",
+      "statusAwaitingApproval": "Gaida apstiprinājumu",
+      "statusResponded": "Atbildēts",
+      "statusCompleted": "Pabeigts",
+      "statusError": "Kļūda",
+      "statusDenied": "Noraidīts",
+      "parameters": "Parametri",
+      "result": "Rezultāts",
+      "error": "Kļūda"
+    },
+    "message": {
+      "previousBranch": "Iepriekšējais zars",
+      "nextBranch": "Nākamais zars",
+      "branchPosition": "{current} no {total}"
+    },
+    "attachments": {
+      "source": "Avots",
+      "image": "Attēls",
+      "attachment": "Pielikums",
+      "remove": "Noņemt",
+      "noAttachments": "Nav pielikumu"
+    },
+    "conversation": {
+      "noMessagesTitle": "Sveiki! Esmu šeit, lai jums palīdzētu",
+      "noMessagesDescription": "Vai nepieciešama palīdzība, atbildot uz novērtējuma jautājumiem? Varu paskaidrot, ko jautājums nozīmē, ieteikt, kā novērtēt jūsu situāciju, vai sniegt labas prakses piemērus. Ja augšupielādēsiet atbilstošus failus vai dokumentāciju, varu palīdzēt aizpildīt jautājumus."
+    },
+    "aiDisclaimerText": "MI var kļūdīties. Vienmēr pārbaudiet rezultātus.",
+    "aiModelAttribution": "MI modeli nodrošina Francijas uzņēmums Mistral",
+    "suggestedTitle": "Ieteiktie jautājumi",
+    "showMoreSuggestions": "Rādīt vairāk ieteikto jautājumu",
+    "errors": {
+      "streamFailed": "Ģenerējot atbildi, radās kļūda. Lūdzu, mēģiniet vēlreiz.",
+      "contextOverflow": "Saruna vai pievienotie faili ir pārāk lieli modelim. Noņemiet dažus pielikumus vai sāciet jaunu sarunu.",
+      "dismiss": "Aizvērt"
+    },
+    "addAttachment": "Pievienot fotoattēlus vai failus"
+  },
+  "forms": {
+    "submitModal": {
+      "title": "Notiek jūsu pašnovērtējuma analīze",
+      "description": "Tas var aizņemt aptuveni minūti. Kad analīze būs gatava, jūs tiksiet pāradresēts.",
+      "statusLines": [
+        "Analizējam jūsu atbildes…",
+        "Meklējam zināšanu bāzē atbilstošus avotus…",
+        "Salīdzinām jūsu atbildes ar cilvēkcentrētas pārvaldības vadlīnijām…",
+        "Novērtējam prakses līmeņus astoņos principos…",
+        "Apkopojam analīzes ziņojumu…"
+      ]
+    },
+    "notFound": {
+      "title": "Veidlapa nav atrasta"
+    },
+    "selectPlaceholder": "Izvēlieties variantu",
+    "validation": {
+      "required": "Šis lauks ir obligāts",
+      "invalid": "Nederīga vērtība",
+      "invalidType": "Gaidīts {expected}, saņemts {received}",
+      "invalidString": "Nederīgs virknes formāts",
+      "invalidEnum": "Nederīga izvēle. Gaidīta viena no: {options}",
+      "invalidLiteral": "Gaidīts {expected}",
+      "invalidUnion": "Nederīga ievade",
+      "invalidIntersection": "Nederīga ievade",
+      "unrecognizedKeys": "Neatpazītas atslēgas: {keys}",
+      "custom": "{message}",
+      "answerAllInSection": "Lūdzu, atbildiet uz visiem šī principa jautājumiem vai atstājiet visu principu neaizpildītu.",
+      "email": "Lūdzu, ievadiet derīgu e-pasta adresi",
+      "url": "Lūdzu, ievadiet derīgu URL",
+      "uuid": "Lūdzu, ievadiet derīgu UUID",
+      "regex": "Nederīgs formāts",
+      "lengthMin": "Jābūt vismaz {min} rakstzīmēm",
+      "lengthMax": "Nedrīkst pārsniegt {max} rakstzīmes",
+      "arrayMin": "Jāizvēlas vismaz {min} vienumi",
+      "arrayMax": "Nedrīkst būt vairāk par {max} vienumiem",
+      "numberMin": "Jābūt vismaz {min}",
+      "numberMax": "Nedrīkst pārsniegt {max}",
+      "dateMin": "Datumam jābūt pēc {min}",
+      "dateMax": "Datumam jābūt pirms {max}",
+      "acceptTerms": "Jums jāpiekrīt noteikumiem un nosacījumiem"
+    },
+    "numbering": {
+      "categoryOf": "Princips {index} no {total}",
+      "principle": "Princips {index}",
+      "questionOf": "Jautājums {index} no {total}"
+    },
+    "sectionInfo": {
+      "label": "Par šo principu"
+    }
+  },
+  "wizard": {
+    "navLabel": "Veidlapas lapas",
+    "aboutStep": "Par",
+    "pageOf": "Lapa {index} no {total}",
+    "previous": "Atpakaļ",
+    "next": "Tālāk",
+    "nextPrinciple": "Tālāk — {index}. princips",
+    "pageStatus": "{title}, lapa {index} no {total}",
+    "hasErrors": "ir validācijas kļūdas",
+    "hasSuggestions": "ir neizskatīti MI ieteikumi",
+    "pageChanged": "Tagad lapā {index} no {total}: {title}"
+  },
+  "localeSwitcher": {
+    "label": "Mainīt valodu",
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Nezināma}}"
+  },
+  "home": {
+    "howAiAssistantWorks": "Kā darbojas MI asistents",
+    "forms": {
+      "aiRiskAssessment": {
+        "cta": "Pārbaude un analīze"
+      },
+      "hcgSelfAssessment": {
+        "cta": "Sākt pašnovērtējumu"
+      }
+    },
+    "dialog": {
+      "title": "Kā darbojas MI asistents",
+      "description": "Pašnovērtējumu atbalsta MI asistents, kas skaidro jēdzienus, sniedz norādes par cilvēkcentrētu pārvaldību un var ieteikt atbildes, balstoties uz jūsu kontekstu.",
+      "tabAsk": "Uzdot jautājumus",
+      "tabHighlight": "Izcelt laukus",
+      "tabFillIn": "Ļaut MI aizpildīt",
+      "tabUpload": "Augšupielādēt failu",
+      "tabVoice": "Balss režīms",
+      "tabLanguage": "Mainīt valodu",
+      "ask": {
+        "title": "Uzdodiet precizējošus jautājumus",
+        "description": "Uzdodiet precizējošus jautājumus mūsu apmācītajam MI asistentam. MI var meklēt zināšanu bāzē, lai sniegtu atbilstošas atbildes un palīdzētu izprast astoņus cilvēkcentrētas pārvaldības principus."
+      },
+      "highlight": {
+        "title": "Izcelt laukus",
+        "description": "Ļaujiet MI izcelt veidlapā atbilstošos laukus, lai vadītu jūsu uzmanību. MI var vizuāli norādīt, kuri lauki ir saistīti ar jūsu jautājumu vai prasa jūsu uzmanību."
+      },
+      "fillIn": {
+        "title": "Ļaujiet MI aizpildīt laukus",
+        "description": "Aprakstiet savas organizācijas pašreizējo praksi un ļaujiet MI analizēt saturu, lai automātiski aizpildītu atbilstošos veidlapas laukus. Pirms ieteikumu pieņemšanas varat tos pārskatīt un pielāgot."
+      },
+      "upload": {
+        "title": "Augšupielādēt failu",
+        "description": "Augšupielādējiet dokumentu, kas apraksta jūsu organizācijas pārvaldības praksi (PDF, Word vai teksta failu), un ļaujiet MI izgūt atbilstošo informāciju, lai automātiski aizpildītu veidlapas laukus."
+      },
+      "voice": {
+        "title": "Balss režīms",
+        "description": "Izmantojiet balsi, lai sazinātos ar MI asistentu. MI spēj saprast balss komandas un ar tām aizpildīt veidlapas laukus."
+      },
+      "language": {
+        "title": "Mainīt valodu",
+        "description": "Pašnovērtējums ir pieejams angļu, norvēģu, zviedru, somu, dāņu, islandiešu un latviešu valodā. Valodu var mainīt, izmantojot valodas izvēlni lapas augšējā labajā stūrī. Gan saskarne, gan MI asistents pielāgojas izvēlētajai valodai."
+      }
+    },
+    "trustModel": {
+      "buttonLabel": "Par uzticamības modeli",
+      "title": "Šis ir uzticamības modelis",
+      "description": "Uzticamības modeļa mērķis ir saglabāt uzticēšanos publiskajiem pakalpojumiem arī tad, ja tie tiek sniegti ar MI atbalstu. Tā pamatā ir pieņēmums, ka MI pakalpojumu izstrāde un sniegšana balstās uz kompetenci, atbildību un pārredzamību. Kompetence ir gan organizatoriska — darbinieku un vadības kompetence nodrošināt, ka darbība, lēmumi un pakalpojumi atbilst normatīvajiem aktiem un norādījumiem —, gan arī pašos MI risinājumos iebūvētā kompetence. Ir svarīgi, lai arī tehniskā kompetence tiktu aprakstīta, testēta un pilnveidota laika gaitā. Attēls zemāk ilustrē, kā uzticamības modeļa jēdzieni sader kopā.",
+      "diagramAlt": "Ziemeļvalstu MI uzticamības modeļa diagramma"
+    }
+  },
+  "aboutPage": {
+    "backToHome": "Atpakaļ uz sākumlapu",
+    "metaTitle": "Privātuma politika un sīkdatnes",
+    "metaDescription": "Kā Cilvēkcentrētais kompass apstrādā datus, izmanto sīkdatnes un sadarbojas ar trešo pušu pakalpojumiem.",
+    "title": "Privātuma politika un sīkdatnes",
+    "intro": "Šajā lapā paskaidrots, kāda informācija tiek apstrādāta, kad izmantojat pašnovērtējumu un MI asistentu, kādi pakalpojumi ir iesaistīti un kādas sīkdatnes (ja tādas ir) tiek izmantotas.",
+    "sections": {
+      "privacy": {
+        "title": "Privātuma politika",
+        "body": "Pakalpojums ir veidots tā, lai darbotos bez lietotāju kontiem. Jūs pats nosakāt, ko ievadāt veidlapā un ko kopīgojat ar MI asistentu. Neievadiet sensitīvus personas datus, ja vien tas nav nepieciešams jūsu novērtējumam."
+      },
+      "terms": {
+        "title": "Lietošanas noteikumi",
+        "body": "Izmantojot šo pakalpojumu, jūs apņematies to lietot atbildīgi. Pakalpojums tiek nodrošināts beta versijā, un MI asistents var kļūdīties.",
+        "items": {
+          "acceptableUse": "Lietojiet pakalpojumu likumīgi un nemēģiniet to traucēt, pārslogot vai izmantot ļaunprātīgi.",
+          "noSensitiveData": "Neievadiet sensitīvus personas datus, ja vien tas nav nepieciešams jūsu pašnovērtējumam.",
+          "aiLimitations": "MI radītais saturs ir tikai ieteikums un nav juridiska konsultācija. Jūs esat atbildīgs par to, kā izmantojat rezultātus.",
+          "betaAsIs": "Pakalpojums tiek nodrošināts \"tāds, kāds tas ir\", laika gaitā var mainīties, un ļaunprātīgas izmantošanas novēršanai tam var tikt piemēroti pieprasījumu ierobežojumi."
+        }
+      },
+      "dataWeProcess": {
+        "title": "Dati, ko apstrādājam",
+        "items": {
+          "formAnswers": "Veidlapas atbildes un brīvais teksts, ko ievadāt pašnovērtējuma laikā.",
+          "chatMessages": "Tērzēšanas ziņas, ko sūtāt MI asistentam (tostarp rīku mijiedarbības, piemēram, lauku izcelšana un ieteikumi).",
+          "uploads": "Faili vai attēli, ko augšupielādējat, lai palīdzētu asistentam atbildēt uz jautājumiem vai ieteikt veidlapas ierakstus.",
+          "analytics": "Analītikas notikumi par veidlapas lietošanu (piemēram, soļu maiņas un mijiedarbības).",
+          "feedback": "Ja iesniedzat atsauksmes, izmantojot atsauksmju veidlapu, mēs apstrādājam tajā iekļauto informāciju (piemēram, komentārus un neobligāti norādīto kontaktinformāciju).",
+          "technicalData": "Tehniskie dati, kas nepieciešami pakalpojuma darbībai un aizsardzībai, piemēram, IP adrese (izmantota pieprasījumu ierobežošanai) un pārlūka identifikators (user-agent).",
+          "telemetry": "Darbības žurnāli un veiktspējas izsekošanas dati (OpenTelemetry). Izsekošanas dati tiek eksportēti tikai tad, ja ir konfigurēts OTLP eksportētāja galapunkts."
+        }
+      },
+      "thirdParties": {
+        "title": "Trešo pušu pakalpojumi",
+        "body": "Atkarībā no konfigurācijas MI asistents un semantiskā meklēšana var izmantot ārējus pakalpojumu sniedzējus. Kad uzdodat asistentam jautājumu vai augšupielādējat saturu, jūsu sniegtais saturs var tikt nosūtīts šiem pakalpojumiem atbildes ģenerēšanai.",
+        "items": {
+          "aiProvider": "MI pakalpojumu sniedzējs: Mistral apstrādā tērzēšanas ziņas un atbilstošo veidlapas kontekstu.",
+          "embeddings": "Iegulšanas (embeddings) pakalpojums: Mistral tiek izmantots, lai izveidotu vektoru reprezentācijas zināšanu bāzes meklēšanai.",
+          "chroma": "Zināšanu bāze: ChromaDB tiek izmantota atbilstošu dokumentu izgūšanai (RAG).",
+          "livekit": "Balss režīms: ja iespējots, reāllaika balss sesijām tiek izmantoti LiveKit un ElevenLabs.",
+          "rateLimitStore": "Ļaunprātīgas izmantošanas novēršana: ja iespējots, Valkey tiek izmantots pieprasījumu ierobežošanas skaitītāju glabāšanai pēc IP adreses.",
+          "matomo": "Analītika: lietošanas statistikas vākšanai var tikt izmantots Matomo (konfigurācija var būt ar sīkdatnēm vai bez tām)."
+        }
+      },
+      "cookies": {
+        "title": "Sīkdatnes",
+        "body": "Cilvēkcentrētais kompass neizmanto sīkdatnes valodas iestatījuma saglabāšanai (lokalizācija ir daļa no URL) un neizmanto mārketinga sīkdatnes. Analītika var tikt vākta ar Matomo; atkarībā no konfigurācijas Matomo var izmantot pirmās puses sīkdatnes vai darboties bez tām. Dažas mitināšanas platformas drošības vai piegādes nolūkos var iestatīt arī obligāti nepieciešamas sīkdatnes."
+      },
+      "retention": {
+        "title": "Datu glabāšana",
+        "body": "Tērzēšanas atbildes tiek straumētas, un lietotne pēc noklusējuma neglabā pastāvīgu tērzēšanas vēsturi datubāzē. Veidlapu iesniegumi tiek validēti servera pusē; beta versijas laikā iesniegtie dati atkarībā no izvietojuma var tikt reģistrēti atkļūdošanas nolūkos."
+      }
+    }
+  },
+  "voiceMode": {
+    "endCall": "BEIGT ZVANU",
+    "end": "BEIGT",
+    "toggleMicrophone": "Ieslēgt/izslēgt mikrofonu",
+    "toggleCamera": "Ieslēgt/izslēgt kameru",
+    "toggleScreenShare": "Ieslēgt/izslēgt ekrāna kopīgošanu",
+    "toggleTranscript": "Rādīt/paslēpt transkripciju",
+    "status": {
+      "connecting": "Veido savienojumu…",
+      "disconnected": "Atvienots",
+      "idleDisconnected": "Atvienots neaktivitātes dēļ",
+      "connectingToAgent": "Veido savienojumu ar aģentu…",
+      "initializing": "Notiek inicializācija…",
+      "listening": "Klausās",
+      "thinking": "Domā…",
+      "speaking": "Runā",
+      "ready": "Gatavs"
+    }
+  },
+  "resultsPage": {
+    "feedback": {
+      "title": "Sniedziet mums atsauksmes"
+    },
+    "feedbackForm": {
+      "title": "Jūsu atsauksmes",
+      "description": "Turpmākai attīstībai mēs būtu pateicīgi par jūsu atbildēm uz šiem jautājumiem",
+      "openButton": "Sniedziet mums savas atsauksmes",
+      "stickyTab": "Atsauksmes",
+      "rating": {
+        "label": "Kā jūs novērtētu analīzi?",
+        "ariaLabel": "Novērtēt ar {value} no 5 zvaigznēm",
+        "valueLabel": "{value} no 5"
+      },
+      "registerQuestion": {
+        "label": "Vai, jūsuprāt, šāds pašnovērtējuma rīks ir noderīgs jūsu organizācijai?",
+        "options": {
+          "yes": "Jā",
+          "no": "Nē",
+          "unsure": "Neesmu pārliecināts"
+        }
+      },
+      "guidance": {
+        "label": "Vai analīze sniedz pietiekamas norādes?",
+        "options": {
+          "yes": "Jā",
+          "no": "Nē",
+          "unsure": "Neesmu pārliecināts"
+        }
+      },
+      "developMore": {
+        "label": "Vai, jūsuprāt, analīze būtu jāattīsta tālāk?",
+        "options": {
+          "yes": "Jā",
+          "no": "Nē",
+          "unsure": "Neesmu pārliecināts"
+        }
+      },
+      "comment": {
+        "label": "Citi viedokļi par Cilvēkcentrēto kompasu",
+        "placeholder": "Rakstiet savas atsauksmes šeit...",
+        "privacyNote": "Lūdzu, neiekļaujiet atsauksmēs personas datus."
+      },
+      "submit": "Iesniegt atsauksmes",
+      "submitting": "Notiek iesniegšana...",
+      "success": {
+        "title": "Paldies!",
+        "body": "Jūsu atsauksmes ir veiksmīgi iesniegtas."
+      },
+      "error": "Radās kļūda. Lūdzu, mēģiniet vēlreiz."
+    },
+    "downloadWarning": "Jūsu pašnovērtējuma ziņojums tiks automātiski dzēsts stundas laikā. Noteikti lejupielādējiet to, lai saglabātu savus rezultātus."
+  },
+  "assistantPage": {
+    "metaTitle": "MI asistents — Cilvēkcentrētais kompass",
+    "metaDescription": "Atsevišķs MI asistents jautājumiem par cilvēkcentrētiem pakalpojumiem.",
+    "backToHome": "Atpakaļ uz sākumlapu",
+    "comingSoonTag": "Drīzumā",
+    "title": "Atsevišķs MI asistents",
+    "body": "Drīzumā būs pieejama īpaša vieta, kur uzdot MI asistentam jautājumus par cilvēkcentrētiem pakalpojumiem. Pagaidām asistents ir pieejams pašnovērtējuma ietvaros — tas var paskaidrot jautājumus, ieteikt, kā novērtēt jūsu situāciju, un palīdzēt izprast principus.",
+    "startAssessmentCta": "Sākt pašnovērtējumu",
+    "backToHomeCta": "Atpakaļ uz sākumlapu"
+  },
+  "loginPage": {
+    "metaTitle": "Pieteikšanās",
+    "title": "Ievadiet paroli, lai turpinātu",
+    "passwordLabel": "Parole",
+    "passwordPlaceholder": "Ievadiet paroli",
+    "submit": "Turpināt",
+    "error": "Nepareiza parole. Lūdzu, mēģiniet vēlreiz."
+  }
+}

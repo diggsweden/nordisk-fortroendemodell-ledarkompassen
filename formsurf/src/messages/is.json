@@ -189,6 +189,7 @@
     "notFound": {
       "title": "Eyðublaðið fannst ekki"
     },
+    "selectPlaceholder": "Veldu valkost",
     "numbering": {
       "categoryOf": "Flokkur {index} af {total}",
       "principle": "Meginregla {index}",
@@ -216,7 +217,7 @@
   },
   "localeSwitcher": {
     "label": "Skipta um tungumál",
-    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Óþekkt}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Óþekkt}}"
   },
   "home": {
     "howAiAssistantWorks": "Hvernig gervigreindaraðstoðin virkar",
@@ -259,7 +260,7 @@
       },
       "language": {
         "title": "Skipta um tungumál",
-        "description": "Sjálfsmatið er í boði á ensku, norsku, sænsku, finnsku, dönsku og íslensku. Þú getur skipt um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin laga sig að valinu tungumáli."
+        "description": "Sjálfsmatið er í boði á ensku, norsku, sænsku, finnsku, dönsku, íslensku og lettnesku. Þú getur skipt um tungumál með tungumálavalinu efst til hægri. Bæði viðmótið og gervigreindaraðstoðin laga sig að valinu tungumáli."
       }
     },
     "trustModel": {

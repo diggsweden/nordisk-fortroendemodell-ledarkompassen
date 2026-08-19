@@ -279,6 +279,20 @@
       "identifiedRisks": "Tunnistetut riskit",
       "likelihood": "Todennäköisyys",
       "impact": "Vaikutus",
+      "likelihoodLabels": {
+        "very-low": "Erittäin pieni",
+        "low": "Pieni",
+        "medium": "Keskisuuri",
+        "high": "Suuri",
+        "very-high": "Erittäin suuri"
+      },
+      "impactLabels": {
+        "minimal": "Minimaalinen",
+        "minor": "Vähäinen",
+        "moderate": "Kohtalainen",
+        "major": "Merkittävä",
+        "severe": "Vakava"
+      },
       "mitigationStrategies": "Riskinhallintastrategiat",
       "matrixLabels": {
         "critical": "Kriittinen",

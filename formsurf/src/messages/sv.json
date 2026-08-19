@@ -163,6 +163,7 @@
     "notFound": {
       "title": "Formuläret hittades inte"
     },
+    "selectPlaceholder": "Välj ett alternativ",
     "validation": {
       "required": "Detta fält är obligatoriskt",
       "invalid": "Ogiltigt värde",
@@ -216,7 +217,7 @@
   },
   "localeSwitcher": {
     "label": "Byt språk",
-    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} other {Okänt}}"
+    "locale": "{locale, select, en {English} no {Norsk} sv {Svenska} fi {Suomi} da {Dansk} is {Íslenska} lv {Latviešu} other {Okänt}}"
   },
   "home": {
     "howAiAssistantWorks": "Så fungerar AI-assistenten",
@@ -259,7 +260,7 @@
       },
       "language": {
         "title": "Byt språk",
-        "description": "Självskattningen är tillgänglig på engelska, norska, svenska, finska, danska och isländska. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassar sig till det valda språket."
+        "description": "Självskattningen är tillgänglig på engelska, norska, svenska, finska, danska, isländska och lettiska. Du byter språk med språkväljaren uppe till höger. Både gränssnittet och AI-assistenten anpassar sig till det valda språket."
       }
     },
     "trustModel": {

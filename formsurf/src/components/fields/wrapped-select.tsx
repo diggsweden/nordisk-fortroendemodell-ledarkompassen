@@ -7,6 +7,7 @@
  * Uses useController for controlled value binding (shadcn Select requires this).
  */
 
+import { useTranslations } from "next-intl";
 import { useController, useFormContext } from "react-hook-form";
 
 import {
@@ -26,6 +27,7 @@ type WrappedSelectProps = {
 };
 
 export function WrappedSelect({ config }: WrappedSelectProps) {
+  const t = useTranslations("forms");
   const {
     error,
     isHighlighted,
@@ -67,7 +69,9 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
           ref={field.ref}
           onBlur={field.onBlur}
         >
-          <SelectValue placeholder={config.placeholder || "Select an option"} />
+          <SelectValue
+            placeholder={config.placeholder || t("selectPlaceholder")}
+          />
         </SelectTrigger>
         <SelectContent>
           {config.options.map((option) => (

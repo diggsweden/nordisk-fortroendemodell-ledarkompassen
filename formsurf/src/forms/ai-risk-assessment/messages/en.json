@@ -279,6 +279,20 @@
       "identifiedRisks": "Identified Risks",
       "likelihood": "Likelihood",
       "impact": "Impact",
+      "likelihoodLabels": {
+        "very-low": "Very low",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "very-high": "Very high"
+      },
+      "impactLabels": {
+        "minimal": "Minimal",
+        "minor": "Minor",
+        "moderate": "Moderate",
+        "major": "Major",
+        "severe": "Severe"
+      },
       "mitigationStrategies": "Mitigation Strategies",
       "matrixLabels": {
         "critical": "Critical",
