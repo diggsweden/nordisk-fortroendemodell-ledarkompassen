@@ -182,6 +182,10 @@
     },
     "sectionInfo": {
       "label": "Par šo principu"
+    },
+    "fieldInfo": {
+      "label": "Pajautājiet MI par \"{label}\"",
+      "tooltip": "Palūdziet MI paskaidrot šo jautājumu"
     }
   },
   "wizard": {
