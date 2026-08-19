@@ -44,7 +44,6 @@ describe("getAnalyticsFormName", () => {
       "fortroendemodellen",
     );
     expect(getAnalyticsFormName("hcg-self-assessment")).toBe("ledarkompassen");
-    expect(getAnalyticsFormName("wizard-hcg-self-assessment")).toBe("wizard");
   });
 
   it("falls back to the form id for unmapped forms", () => {

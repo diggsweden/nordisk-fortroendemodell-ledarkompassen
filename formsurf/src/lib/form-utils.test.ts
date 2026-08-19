@@ -442,16 +442,12 @@ describe("prepareWizardPages", () => {
     expect(await prepareWizardPages("ai-risk-assessment", "en")).toBeNull();
   });
 
-  it("returns null for the original hcg form (unchanged, no sections)", async () => {
-    expect(await prepareWizardPages("hcg-self-assessment", "en")).toBeNull();
-  });
-
   it("throws for unknown form ids", async () => {
     await expect(prepareWizardPages("nope", "en")).rejects.toThrow(/not found/);
   });
 
-  it("builds pages for wizard-hcg-self-assessment (context + 8 principles)", async () => {
-    const pages = await prepareWizardPages("wizard-hcg-self-assessment", "en");
+  it("builds pages for hcg-self-assessment (context + 8 principles)", async () => {
+    const pages = await prepareWizardPages("hcg-self-assessment", "en");
     expect(pages).not.toBeNull();
     expect(pages).toHaveLength(9);
     expect(pages?.[0].numberedIndex).toBeNull();

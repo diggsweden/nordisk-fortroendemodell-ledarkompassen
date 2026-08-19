@@ -11,7 +11,7 @@ import type { FieldValues } from "react-hook-form";
 import type { z } from "zod";
 
 import type { FormId } from "./form-ids";
-import { wizardHcgSelfAssessmentClientSchema } from "./wizard-hcg-self-assessment/schema";
+import { hcgSelfAssessmentClientSchema } from "./hcg-self-assessment/schema";
 
 export const clientSchemas: Partial<
   Record<FormId, z.ZodType<FieldValues, FieldValues>>
@@ -20,6 +20,8 @@ export const clientSchemas: Partial<
   // optional-enum fields before parsing (see the schema module). Cast:
   // z.preprocess types its input as unknown, which no longer satisfies the
   // FieldValues bound; the resolver only ever feeds it RHF FieldValues.
-  "wizard-hcg-self-assessment":
-    wizardHcgSelfAssessmentClientSchema as z.ZodType<FieldValues, FieldValues>,
+  "hcg-self-assessment": hcgSelfAssessmentClientSchema as z.ZodType<
+    FieldValues,
+    FieldValues
+  >,
 };

@@ -8,10 +8,9 @@
  * `server-only` import — must stay importable and unit-testable outside the
  * Next.js runtime.
  */
-import type { z } from "zod";
 import type { FieldValue } from "@/forms/types";
 import type { ResearchQuery } from "@/lib/effect/services/analysis-types";
-import { getSchemaFieldMeta } from "@/lib/schemas/types";
+import { getSectionFieldMap } from "@/lib/schemas/types";
 import messages from "./messages/en.json";
 import { hcgSelfAssessmentSchema } from "./schema";
 
@@ -46,62 +45,15 @@ export const HCG_PRINCIPLES: ReadonlyArray<{
 }));
 
 /**
- * Groups field names by their registered `sectionKey`, in schema
- * declaration order.
- *
- * The HCC schema only tags a section's *first* field with `sectionKey`
- * (used to place the UI section heading — see `form-content.tsx`); it does
- * not tag every field in the section, so `getSectionFieldMap()` (also in
- * `@/lib/schemas/types`) returns a single field per section here. This
- * replicates the ordering rule the UI itself relies on instead: a new
- * `sectionKey` starts a new group, and every subsequent untagged field
- * belongs to that group.
- *
- * Invariants (throw on violation — these are schema-definition bugs, same
- * convention as `buildWizardPages` in `@/lib/form-wizard`):
- * - the first field in declaration order must carry a `sectionKey`
- * - a `sectionKey` value must not be reused on a later, non-contiguous
- *   field (that would silently discard the fields already collected under
- *   it when the group is restarted)
- */
-export function groupFieldsBySection(
-  schema: z.ZodObject<z.ZodRawShape>,
-): Record<string, string[]> {
-  const result: Record<string, string[]> = {};
-  let currentTag: string | undefined;
-
-  for (const [name, meta] of getSchemaFieldMeta(schema)) {
-    if (meta.sectionKey) {
-      if (meta.sectionKey in result) {
-        throw new Error(
-          `groupFieldsBySection: sectionKey "${meta.sectionKey}" is registered on more than one field group — already started earlier in schema declaration order, re-encountered at field "${name}". Each section must be tagged exactly once, on its first field.`,
-        );
-      }
-      currentTag = meta.sectionKey;
-      result[currentTag] = [];
-    }
-
-    if (currentTag === undefined) {
-      throw new Error(
-        `groupFieldsBySection: field "${name}" has no sectionKey and precedes the first sectionKey-tagged field, so it cannot be assigned to any section.`,
-      );
-    }
-
-    result[currentTag].push(name);
-  }
-
-  return result;
-}
-
-/**
  * Section → field-names map for the HCC schema, computed once at module
- * scope (avoids recomputing `groupFieldsBySection` on every `planQueries`
- * call). Exported for downstream consumers (e.g. Task 9's eval suite) that
- * need the full per-principle field lists without duplicating the grouping
- * rule above.
+ * scope (avoids recomputing the grouping on every `planQueries` call).
+ * Every field carries its own `sectionKey` (the wizard's page membership is
+ * derived from it), so the shared `getSectionFieldMap()` helper is the whole
+ * grouping rule. Exported for downstream consumers (e.g. the eval suite)
+ * that need the full per-principle field lists.
  */
 const HCG_SECTION_FIELDS: Readonly<Record<string, readonly string[]>> =
-  groupFieldsBySection(hcgSelfAssessmentSchema);
+  getSectionFieldMap(hcgSelfAssessmentSchema);
 
 export function getHcgSectionFields(): Readonly<
   Record<string, readonly string[]>

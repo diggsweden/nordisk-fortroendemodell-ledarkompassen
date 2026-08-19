@@ -18,7 +18,7 @@ test.describe("Assistant heading follows the active principle", () => {
   test("updates on step change and keeps conversation history", async ({
     page,
   }) => {
-    await page.goto("/sv/form/wizard-hcg-self-assessment/form");
+    await page.goto("/sv/form/hcg-self-assessment/form");
 
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toBeVisible();

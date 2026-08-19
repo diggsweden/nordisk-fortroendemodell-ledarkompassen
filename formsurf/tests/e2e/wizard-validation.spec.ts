@@ -19,7 +19,7 @@ test.describe("Wizard client validation localization", () => {
     page,
   }) => {
     await skipAssistantIntro(page);
-    await page.goto("/sv/form/wizard-hcg-self-assessment/form");
+    await page.goto("/sv/form/hcg-self-assessment/form");
 
     const nextButton = page.getByRole("button", { name: "Nästa - Princip 1" });
     await expect(nextButton).toBeVisible();
@@ -39,7 +39,7 @@ test.describe("Wizard client validation localization", () => {
     page,
   }) => {
     await skipAssistantIntro(page);
-    await page.goto("/en/form/wizard-hcg-self-assessment/form");
+    await page.goto("/en/form/hcg-self-assessment/form");
 
     // exact:true so this doesn't match the "Open Next.js Dev Tools" button.
     await page.getByRole("button", { name: "Next - Principle 1" }).click();
