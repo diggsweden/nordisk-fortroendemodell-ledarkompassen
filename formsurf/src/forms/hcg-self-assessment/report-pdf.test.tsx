@@ -2,6 +2,9 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+// Font registration side effect - the template uses the Roboto family,
+// including the italic face for the intro line.
+import "@/lib/pdf/fonts";
 
 import { AnalysisReportPDF } from "./report-pdf";
 import type { AreaAssessment, HCGAnalysisReport } from "./report-schema";

@@ -8,6 +8,7 @@
 
 import { Document, Link, Page, Text, View } from "@react-pdf/renderer";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { KeepTogether, KeepWithNext } from "@/lib/pdf/layout";
 import {
   formatSource,
   getAllSourcesForReferences,
@@ -68,16 +69,25 @@ function Paragraph({ children }: { children: string }) {
   return <Text style={styles.paragraph}>{children}</Text>;
 }
 
+// A bullet is atomic: splitting one leaves its marker stranded at the foot of
+// a page with the text overleaf. Safe because a single bullet is a sentence or
+// two — a row taller than the whole page would overflow instead of splitting.
+function BulletItem({ item }: { item: string }) {
+  return (
+    <View style={styles.bulletItem} wrap={false}>
+      <Text style={styles.bulletMarker}>•</Text>
+      <Text style={styles.bulletText}>{item}</Text>
+    </View>
+  );
+}
+
 function BulletList({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   return (
     <View>
       {items.map((item, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static list
-        <View key={i} style={styles.bulletItem}>
-          <Text style={styles.bulletMarker}>•</Text>
-          <Text style={styles.bulletText}>{item}</Text>
-        </View>
+        <BulletItem key={i} item={item} />
       ))}
     </View>
   );
@@ -288,15 +298,20 @@ function ComplianceAreasSection({
     <View>
       <SectionTitle>{t("sections.complianceAnalysis")}</SectionTitle>
       {areas.map((area) => (
-        <View key={area.area} style={styles.block} wrap={false}>
-          <View style={styles.labeledField}>
-            <Text style={styles.blockTitle}>{area.area}</Text>
-            <Text style={styles.meta}>
-              {"  "}
-              {area.score}/100 — {t(`statusLabels.${area.status}`)} —{" "}
-              {t(`riskLabels.${area.riskLevel}`)}
-            </Text>
-          </View>
+        <KeepWithNext
+          key={area.area}
+          style={styles.block}
+          header={
+            <View style={styles.labeledField}>
+              <Text style={styles.blockTitle}>{area.area}</Text>
+              <Text style={styles.meta}>
+                {"  "}
+                {area.score}/100 — {t(`statusLabels.${area.status}`)} —{" "}
+                {t(`riskLabels.${area.riskLevel}`)}
+              </Text>
+            </View>
+          }
+        >
           <Paragraph>{area.summary}</Paragraph>
           {area.keyFindings.length > 0 && (
             <>
@@ -315,7 +330,7 @@ function ComplianceAreasSection({
             sources={sources}
             t={t}
           />
-        </View>
+        </KeepWithNext>
       ))}
     </View>
   );
@@ -354,8 +369,11 @@ function RiskSection({
         <>
           <SubsectionTitle>{t("risk.identifiedRisks")}</SubsectionTitle>
           {data.identifiedRisks.map((risk) => (
-            <View key={risk.category} style={styles.block} wrap={false}>
-              <Text style={styles.blockTitle}>{risk.category}</Text>
+            <KeepWithNext
+              key={risk.category}
+              style={styles.block}
+              header={<Text style={styles.blockTitle}>{risk.category}</Text>}
+            >
               <Paragraph>{risk.description}</Paragraph>
               <View style={styles.labeledField}>
                 <Text style={styles.meta}>
@@ -377,7 +395,7 @@ function RiskSection({
                 sources={sources}
                 t={t}
               />
-            </View>
+            </KeepWithNext>
           ))}
         </>
       )}
@@ -399,7 +417,7 @@ function RoadmapPhase({
     <View>
       <SubsectionTitle>{title}</SubsectionTitle>
       {items.map((item) => (
-        <View key={item.title} style={styles.block} wrap={false}>
+        <KeepTogether key={item.title} style={styles.block}>
           <Text style={styles.blockTitle}>{item.title}</Text>
           <Paragraph>{item.description}</Paragraph>
           <Text style={styles.meta}>
@@ -408,7 +426,7 @@ function RoadmapPhase({
             {item.complianceAreas.length > 0 &&
               `  |  ${item.complianceAreas.join(", ")}`}
           </Text>
-        </View>
+        </KeepTogether>
       ))}
     </View>
   );
@@ -470,10 +488,14 @@ function AdditionalSection({
     <View>
       <SectionTitle>{t("sections.additionalConsiderations")}</SectionTitle>
       {sections.map((section) => (
-        <View key={section.titleKey} wrap={false}>
-          <SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>
-          <BulletList items={section.items} />
-        </View>
+        <KeepWithNext
+          key={section.titleKey}
+          header={<SubsectionTitle>{t(section.titleKey)}</SubsectionTitle>}
+        >
+          {section.items.map((item) => (
+            <BulletItem key={item} item={item} />
+          ))}
+        </KeepWithNext>
       ))}
     </View>
   );

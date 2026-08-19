@@ -7,7 +7,9 @@
  */
 
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import type { ReactNode } from "react";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { KeepWithNext, type PdfStyle } from "@/lib/pdf/layout";
 import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
@@ -135,6 +137,32 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 6,
   },
+  // Subsection headings inside an area card sit a level down from the
+  // report-level ones.
+  areaSubsectionTitle: {
+    fontSize: 9,
+    fontFamily: "Roboto",
+    fontWeight: "bold",
+    marginBottom: 6,
+  },
+  intro: {
+    fontSize: 9,
+    color: colors.midGrey,
+    fontStyle: "italic",
+    marginBottom: 12,
+  },
+  summarySubsection: {
+    marginBottom: 8,
+  },
+  areaObservations: {
+    marginBottom: 6,
+  },
+  areaSources: {
+    marginTop: 6,
+  },
+  implementationCategory: {
+    marginBottom: 12,
+  },
   paragraph: {
     fontSize: 10,
     lineHeight: 1.5,
@@ -167,6 +195,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 2,
+    borderWidth: 1,
     fontSize: 9,
     fontFamily: "Roboto",
     fontWeight: "bold",
@@ -234,7 +263,32 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
     color: colors.darkGrey,
   },
+  recRelatedAreas: {
+    fontSize: 7,
+    color: colors.midGrey,
+    marginTop: 2,
+  },
+  // References
+  referenceRow: {
+    flexDirection: "row",
+    marginBottom: 4,
+    gap: 6,
+  },
+  referenceIndex: {
+    fontSize: 8,
+    color: colors.midGrey,
+    width: 16,
+  },
+  referenceText: {
+    fontSize: 8,
+    color: colors.darkGrey,
+    flex: 1,
+  },
   // Footer
+  // If this ever becomes a <View> with children, give it an explicit `height`:
+  // an absolutely-positioned View without one collapses to Yoga's "auto"
+  // sentinel (~2^37), which propagates into child coordinates and crashes
+  // pdfkit with `unsupported number`. A bare <Text> is unaffected.
   footer: {
     position: "absolute",
     bottom: 24,
@@ -262,22 +316,38 @@ const styles = StyleSheet.create({
 
 function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <Text style={[styles.badge, { color, borderWidth: 1, borderColor: color }]}>
-      {label}
-    </Text>
+    <Text style={[styles.badge, { color, borderColor: color }]}>{label}</Text>
   );
 }
 
-function BulletList({ items }: { items: string[] }) {
+function BulletItem({ item }: { item: string }) {
   return (
-    <View>
-      {items.map((item) => (
-        <View key={item} style={styles.bulletItem}>
-          <Text style={styles.bullet}>{"\u2022"}</Text>
-          <Text style={styles.bulletText}>{item}</Text>
-        </View>
-      ))}
+    <View style={styles.bulletItem} wrap={false}>
+      <Text style={styles.bullet}>{"\u2022"}</Text>
+      <Text style={styles.bulletText}>{item}</Text>
     </View>
+  );
+}
+
+/** A subsection heading bound to its first row (see `KeepWithNext`). */
+function Subsection({
+  title,
+  titleStyle,
+  style,
+  children,
+}: {
+  title: string;
+  titleStyle?: PdfStyle;
+  style?: PdfStyle;
+  children: ReactNode;
+}) {
+  return (
+    <KeepWithNext
+      style={style}
+      header={<Text style={titleStyle ?? styles.subsectionTitle}>{title}</Text>}
+    >
+      {children}
+    </KeepWithNext>
   );
 }
 
@@ -345,19 +415,25 @@ function AssessmentSummary({
       </View>
 
       {data.keyStrengths.length > 0 && (
-        <View style={{ marginBottom: 8 }}>
-          <Text style={styles.subsectionTitle}>
-            {t("summary.keyStrengths")}
-          </Text>
-          <BulletList items={data.keyStrengths} />
-        </View>
+        <Subsection
+          title={t("summary.keyStrengths")}
+          style={styles.summarySubsection}
+        >
+          {data.keyStrengths.map((item) => (
+            <BulletItem key={item} item={item} />
+          ))}
+        </Subsection>
       )}
 
       {data.keyGaps.length > 0 && (
-        <View style={{ marginBottom: 8 }}>
-          <Text style={styles.subsectionTitle}>{t("summary.keyGaps")}</Text>
-          <BulletList items={data.keyGaps} />
-        </View>
+        <Subsection
+          title={t("summary.keyGaps")}
+          style={styles.summarySubsection}
+        >
+          {data.keyGaps.map((item) => (
+            <BulletItem key={item} item={item} />
+          ))}
+        </Subsection>
       )}
 
       <Text style={styles.paragraph}>{data.overallRecommendation}</Text>
@@ -377,41 +453,48 @@ function AreaAssessmentCard({
   const sourceEntries = getAreaSourceEntries(sources, area.areaNumber);
 
   return (
-    <View style={styles.areaCard} wrap={false}>
-      <View style={styles.areaHeader}>
-        <Text style={styles.areaName}>{area.areaName}</Text>
-        <Text style={[styles.areaScore, { color: scoreColor(area.score) }]}>
-          {area.score}%
-        </Text>
-      </View>
+    <View style={styles.areaCard}>
+      {/* Title, score and badges stay together, with enough of the summary
+          following them to avoid an orphaned header at a page break. */}
+      <View wrap={false} minPresenceAhead={60}>
+        <View style={styles.areaHeader}>
+          <Text style={styles.areaName}>{area.areaName}</Text>
+          <Text style={[styles.areaScore, { color: scoreColor(area.score) }]}>
+            {area.score}%
+          </Text>
+        </View>
 
-      <View style={styles.badgeRow}>
-        <Badge
-          label={t(`practiceLevelLabels.${area.practiceLevel}`)}
-          color={practiceLevelColors[area.practiceLevel]}
-        />
-        <Badge
-          label={t(`riskLabels.${area.riskLevel}`)}
-          color={riskLevelColors[area.riskLevel]}
-        />
+        <View style={styles.badgeRow}>
+          <Badge
+            label={t(`practiceLevelLabels.${area.practiceLevel}`)}
+            color={practiceLevelColors[area.practiceLevel]}
+          />
+          <Badge
+            label={t(`riskLabels.${area.riskLevel}`)}
+            color={riskLevelColors[area.riskLevel]}
+          />
+        </View>
       </View>
 
       <Text style={styles.paragraph}>{area.summary}</Text>
 
       {area.keyObservations.length > 0 && (
-        <View style={{ marginBottom: 6 }}>
-          <Text style={[styles.subsectionTitle, { fontSize: 9 }]}>
-            {t("areas.keyObservations")}
-          </Text>
-          <BulletList items={area.keyObservations} />
-        </View>
+        <Subsection
+          title={t("areas.keyObservations")}
+          titleStyle={styles.areaSubsectionTitle}
+          style={styles.areaObservations}
+        >
+          {area.keyObservations.map((item) => (
+            <BulletItem key={item} item={item} />
+          ))}
+        </Subsection>
       )}
 
       {area.recommendations.length > 0 && (
-        <View>
-          <Text style={[styles.subsectionTitle, { fontSize: 9 }]}>
-            {t("areas.topRecommendations")}
-          </Text>
+        <Subsection
+          title={t("areas.topRecommendations")}
+          titleStyle={styles.areaSubsectionTitle}
+        >
           {area.recommendations.map((rec) => (
             <View
               key={rec.title}
@@ -419,6 +502,7 @@ function AreaAssessmentCard({
                 styles.recommendation,
                 { borderLeftColor: priorityColors[rec.priority] },
               ]}
+              wrap={false}
             >
               <Text style={styles.recTitle}>
                 {rec.title} ({t(`priorityLabels.${rec.priority}`)})
@@ -426,14 +510,15 @@ function AreaAssessmentCard({
               <Text style={styles.recDesc}>{rec.description}</Text>
             </View>
           ))}
-        </View>
+        </Subsection>
       )}
 
       {sourceEntries !== null && (
-        <View style={{ marginTop: 6 }}>
-          <Text style={[styles.subsectionTitle, { fontSize: 9 }]}>
-            {t("areas.sourcesTitle")}
-          </Text>
+        <Subsection
+          title={t("areas.sourcesTitle")}
+          titleStyle={styles.areaSubsectionTitle}
+          style={styles.areaSources}
+        >
           {sourceEntries.length === 0 ? (
             <Text style={styles.recDesc}>{t("areas.sourcesEmpty")}</Text>
           ) : (
@@ -444,7 +529,7 @@ function AreaAssessmentCard({
               </Text>
             ))
           )}
-        </View>
+        </Subsection>
       )}
     </View>
   );
@@ -464,7 +549,7 @@ function ImplementationSection({
       </Text>
 
       {data.map((category) => (
-        <View key={category.category} style={{ marginBottom: 12 }}>
+        <View key={category.category} style={styles.implementationCategory}>
           <Text style={styles.subsectionTitle}>
             {t(`implementationCategories.${category.category}`)}
           </Text>
@@ -482,13 +567,7 @@ function ImplementationSection({
               </Text>
               <Text style={styles.recDesc}>{action.description}</Text>
               {action.relatedAreas.length > 0 && (
-                <Text
-                  style={{
-                    fontSize: 7,
-                    color: colors.midGrey,
-                    marginTop: 2,
-                  }}
-                >
+                <Text style={styles.recRelatedAreas}>
                   {action.relatedAreas.join(", ")}
                 </Text>
               )}
@@ -515,15 +594,9 @@ function ReferencesSection({
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t("sections.references")}</Text>
       {entries.map((entry, entryIndex) => (
-        <View
-          key={entry.docKey}
-          style={{ flexDirection: "row", marginBottom: 4, gap: 6 }}
-          wrap={false}
-        >
-          <Text style={{ fontSize: 8, color: colors.midGrey, width: 16 }}>
-            [{entryIndex + 1}]
-          </Text>
-          <Text style={{ fontSize: 8, color: colors.darkGrey, flex: 1 }}>
+        <View key={entry.docKey} style={styles.referenceRow} wrap={false}>
+          <Text style={styles.referenceIndex}>[{entryIndex + 1}]</Text>
+          <Text style={styles.referenceText}>
             {entry.title}
             {entry.link ? ` — ${entry.link}` : ""}
           </Text>
@@ -542,16 +615,7 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
     <Document>
       <Page size="A4" style={styles.page}>
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
-        <Text
-          style={{
-            fontSize: 9,
-            color: colors.midGrey,
-            fontStyle: "italic",
-            marginBottom: 12,
-          }}
-        >
-          {t("implementationIntro")}
-        </Text>
+        <Text style={styles.intro}>{t("implementationIntro")}</Text>
         <AssessmentSummary data={report.assessmentSummary} t={t} />
 
         <Text style={styles.sectionTitle}>
