@@ -37,6 +37,10 @@ import { getClientToolExecutor } from "@/lib/ai/tools/clientRegistry";
 import type { WizardToolApi } from "@/lib/ai/tools/types";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { classifyChatError } from "@/lib/chat/classify-error";
+import {
+  hasSeenAssistantIntro,
+  markAssistantIntroSeen,
+} from "@/lib/chat/intro-session";
 
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
@@ -47,6 +51,12 @@ type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
   chatError: string | null;
   /** Dismiss the current chat error */
   clearChatError: () => void;
+  /** Whether the first-visit intro card is showing */
+  isIntroOpen: boolean;
+  /** Accept the intro and morph it into the open drawer */
+  acceptIntro: () => void;
+  /** Dismiss the intro without opening the drawer */
+  dismissIntro: () => void;
   /** Whether the chat drawer is open */
   isDrawerOpen: boolean;
   /** Open the chat drawer */
@@ -112,8 +122,27 @@ export function ChatProvider({
 
   const wizard = useOptionalWizard();
 
-  const [isDrawerOpen, setIsDrawerOpen] = useState(true);
-  const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
+  const [isIntroOpen, setIsIntroOpen] = useState(
+    () => !hasSeenAssistantIntro(),
+  );
+  const [isDrawerOpen, setIsDrawerOpen] = useState(() =>
+    hasSeenAssistantIntro(),
+  );
+
+  const finishIntro = useCallback((openDrawerAfter: boolean) => {
+    markAssistantIntroSeen();
+    setIsIntroOpen(false);
+    setIsDrawerOpen(openDrawerAfter);
+  }, []);
+
+  const acceptIntro = useCallback(() => finishIntro(true), [finishIntro]);
+  const dismissIntro = useCallback(() => finishIntro(false), [finishIntro]);
+
+  const openDrawer = useCallback(() => {
+    if (isIntroOpen) markAssistantIntroSeen();
+    setIsIntroOpen(false);
+    setIsDrawerOpen(true);
+  }, [isIntroOpen]);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
   // Wizard API handed to client tool executors (null on single-page forms).
@@ -313,6 +342,9 @@ export function ChatProvider({
     conversationId,
     chatError,
     clearChatError,
+    isIntroOpen,
+    acceptIntro,
+    dismissIntro,
     isDrawerOpen,
     openDrawer,
     closeDrawer,

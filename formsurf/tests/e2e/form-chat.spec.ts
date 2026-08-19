@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { skipAssistantIntro } from "./helpers/assistant-intro";
 
 /**
  * E2E: Chat interaction on the AI risk assessment form.
@@ -15,6 +16,7 @@ import { expect, test } from "@playwright/test";
  */
 test.describe("Chat interaction on AI risk assessment form", () => {
   test("can send a message and receive an AI response", async ({ page }) => {
+    await skipAssistantIntro(page);
     // Navigate to the English form page
     await page.goto("/en/form/ai-risk-assessment/form");
 
@@ -53,6 +55,7 @@ test.describe("Chat interaction on AI risk assessment form", () => {
   });
 
   test("FAB reopens chat drawer after closing", async ({ page }) => {
+    await skipAssistantIntro(page);
     await page.goto("/en/form/ai-risk-assessment/form");
 
     const drawer = page.locator("#chat-drawer");

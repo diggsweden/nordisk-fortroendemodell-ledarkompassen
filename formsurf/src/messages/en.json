@@ -132,7 +132,20 @@
       "contextOverflow": "The conversation or attached files are too large for the model. Remove some attachments or start a new conversation.",
       "dismiss": "Dismiss"
     },
-    "addAttachment": "Add photos or files"
+    "addAttachment": "Add photos or files",
+    "intro": {
+      "title": "Hi! I'm your AI Assistant.",
+      "body": "I'll sit on the right-hand side whenever you need me.",
+      "capabilitiesLabel": "I can help you:",
+      "capabilities": {
+        "explain": "Explain questions",
+        "suggest": "Suggest how to phrase answers",
+        "fill": "Fill in form fields",
+        "search": "Search the knowledge base"
+      },
+      "accept": "Let's go!",
+      "closeLabel": "Close introduction"
+    }
   },
   "forms": {
     "submitModal": {

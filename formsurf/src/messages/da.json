@@ -132,7 +132,20 @@
       "contextOverflow": "Samtalen eller vedhæftede filer er for store for modellen. Fjern vedhæftninger eller start en ny samtale.",
       "dismiss": "Luk"
     },
-    "addAttachment": "Tilføj billeder eller filer"
+    "addAttachment": "Tilføj billeder eller filer",
+    "intro": {
+      "title": "Hej! Jeg er din AI-assistent.",
+      "body": "Jeg sidder i højre side, når du har brug for mig.",
+      "capabilitiesLabel": "Jeg kan hjælpe dig med at:",
+      "capabilities": {
+        "explain": "Forklare spørgsmål",
+        "suggest": "Foreslå formuleringer",
+        "fill": "Udfylde felter",
+        "search": "Søge i vidensbasen"
+      },
+      "accept": "Så gør vi det!",
+      "closeLabel": "Luk introduktionen"
+    }
   },
   "forms": {
     "submitModal": {

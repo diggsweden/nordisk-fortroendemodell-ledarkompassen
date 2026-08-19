@@ -132,7 +132,20 @@
       "contextOverflow": "Keskustelu tai liitetiedostot ovat liian suuria mallille. Poista liitteitä tai aloita uusi keskustelu.",
       "dismiss": "Sulje"
     },
-    "addAttachment": "Lisää kuvia tai tiedostoja"
+    "addAttachment": "Lisää kuvia tai tiedostoja",
+    "intro": {
+      "title": "Hei! Olen tekoälyavustajasi.",
+      "body": "Olen oikealla puolella aina kun tarvitset minua.",
+      "capabilitiesLabel": "Voin auttaa sinua:",
+      "capabilities": {
+        "explain": "Selittämään kysymyksiä",
+        "suggest": "Ehdottamaan muotoiluja",
+        "fill": "Täyttämään kenttiä",
+        "search": "Etsimään tietopankista"
+      },
+      "accept": "Aloitetaan!",
+      "closeLabel": "Sulje esittely"
+    }
   },
   "forms": {
     "submitModal": {

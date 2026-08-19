@@ -229,6 +229,26 @@
 }
 
 /*
+ * Named view-transition group for the intro card → drawer morph.
+ * Layout for each phase lives on the component; this only names the
+ * element so the browser can interpolate the two snapshots.
+ */
+#chat-drawer {
+  view-transition-name: ai-assistant-shell;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chat-drawer {
+    view-transition-name: none;
+  }
+}
+
+::view-transition-group(ai-assistant-shell) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
  * Form layout responsive margin for chat drawer.
  *
  * Padding applies immediately when selectors match.

@@ -132,7 +132,20 @@
       "contextOverflow": "Konversationen eller bifogade filer är för stora för modellen. Ta bort några bilagor eller starta en ny konversation.",
       "dismiss": "Stäng"
     },
-    "addAttachment": "Lägg till bilder eller filer"
+    "addAttachment": "Lägg till bilder eller filer",
+    "intro": {
+      "title": "Hej! Jag är din AI-assistent.",
+      "body": "Jag finns till höger när du behöver mig.",
+      "capabilitiesLabel": "Jag kan hjälpa dig att:",
+      "capabilities": {
+        "explain": "Förklara frågor",
+        "suggest": "Föreslå formuleringar",
+        "fill": "Fylla i fält",
+        "search": "Söka i kunskapsbanken"
+      },
+      "accept": "Då kör vi!",
+      "closeLabel": "Stäng introduktionen"
+    }
   },
   "forms": {
     "submitModal": {

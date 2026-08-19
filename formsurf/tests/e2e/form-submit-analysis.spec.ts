@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { skipAssistantIntro } from "./helpers/assistant-intro";
 
 /**
  * E2E: Form fill → submit → wait for analysis → verify results page.
@@ -33,6 +34,7 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
   test("fills form, submits, waits for results page with PDF download", async ({
     page,
   }) => {
+    await skipAssistantIntro(page);
     await page.goto("/en/form/ai-risk-assessment/form");
 
     // -----------------------------------------------------------------------

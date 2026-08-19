@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { skipAssistantIntro } from "./helpers/assistant-intro";
 
 /**
  * E2E: Wizard forward navigation gates on client validation with
@@ -17,6 +18,7 @@ test.describe("Wizard client validation localization", () => {
   test("blocks forward nav and shows Swedish required messages", async ({
     page,
   }) => {
+    await skipAssistantIntro(page);
     await page.goto("/sv/form/wizard-hcg-self-assessment/form");
 
     const nextButton = page.getByRole("button", { name: "Nästa - Princip 1" });
@@ -36,6 +38,7 @@ test.describe("Wizard client validation localization", () => {
   test("shows English required messages on the English locale", async ({
     page,
   }) => {
+    await skipAssistantIntro(page);
     await page.goto("/en/form/wizard-hcg-self-assessment/form");
 
     // exact:true so this doesn't match the "Open Next.js Dev Tools" button.

@@ -39,6 +39,9 @@ what is currently broken.
 | Suggestion review   | `Enter`              | Accept the AI suggestion (focus stays on field).                    |
 | Suggestion review   | `Esc`                | Reject the AI suggestion (focus returns to field).                  |
 | Multi-step form     | `Tab` to "Next"      | Advance to next step. Step changes announced via `aria-live`.       |
+| Assistant intro     | First visit          | Modal dialog; focus moves to the dialog. Tab cycles its controls.   |
+| Assistant intro     | `Esc` or Close       | Dismisses the intro; it does not return in this session. FAB stays. |
+| Assistant intro     | Activate "Let's go"  | Dialog becomes the chat drawer; focus moves to the chat input.      |
 | Chat drawer         | Activate chat toggle | Opens drawer; focus moves to the chat input.                        |
 | Chat drawer         | `Esc`                | Close drawer; focus returns to the trigger.                         |
 | Chat input          | `Enter`              | Send message. `Shift+Enter` inserts a newline.                      |
@@ -67,8 +70,12 @@ appropriate for your reader if needed.
    Expect: skip link, site logo (link), language switcher (button),
    navigation, hero heading (`<h1>`), form description, "Start form"
    call-to-action.
-3. **Starting a form.** Activate the CTA (`VO+Space`). The form page
-   should announce its `<h1>`, then the section heading, then the
+3. **Starting a form.** Activate the CTA (`VO+Space`). On a first visit
+   in the session an AI assistant introduction dialog opens and takes
+   focus. It announces the dialog title and what the assistant can do.
+   Activate "Let's go" to move into the chat drawer, or `Esc` to dismiss
+   (the assistant stays available via the chat toggle). After the intro,
+   the form page announces its `<h1>`, then the section heading, then the
    first field. Each field is announced as
    `<label>, <input type>, <required?>, <aiHint description>`.
 4. **Filling a field.** Type your value. Errors are announced live

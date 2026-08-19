@@ -132,7 +132,20 @@
       "contextOverflow": "Samtalið eða viðhengi eru of stór fyrir líkanið. Fjarlægðu viðhengi eða byrjaðu nýja samtal.",
       "dismiss": "Loka"
     },
-    "addAttachment": "Bæta við myndum eða skrám"
+    "addAttachment": "Bæta við myndum eða skrám",
+    "intro": {
+      "title": "Hæ! Ég er gervigreindaraðstoðin þín.",
+      "body": "Ég er hægra megin þegar þú þarft á mér að halda.",
+      "capabilitiesLabel": "Ég get hjálpað þér að:",
+      "capabilities": {
+        "explain": "Útskýra spurningar",
+        "suggest": "Leggja til orðalag",
+        "fill": "Fylla út reiti",
+        "search": "Leita í þekkingargrunni"
+      },
+      "accept": "Áfram!",
+      "closeLabel": "Loka kynningu"
+    }
   },
   "forms": {
     "submitModal": {

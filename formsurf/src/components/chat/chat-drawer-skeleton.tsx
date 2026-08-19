@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { hasSeenAssistantIntro } from "@/lib/chat/intro-session";
 
 /**
  * Skeleton placeholder for ChatDrawer while loading.
@@ -9,10 +10,18 @@ import { useTranslations } from "next-intl";
  * Self-translates its title so it can be used as `next/dynamic`'s `loading`
  * fallback, which cannot receive runtime props. The `chat` namespace is global
  * (no form overrides it), so this is 1:1 with the drawer's title.
+ *
+ * On a first session visit the intro card will replace this, so we skip the
+ * docked-drawer skeleton to avoid a flash of the side panel.
  */
 export function ChatDrawerSkeleton() {
   const t = useTranslations("chat");
   const title = t("title");
+
+  if (!hasSeenAssistantIntro()) {
+    return null;
+  }
+
   return (
     <aside
       aria-label={title}
