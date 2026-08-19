@@ -62,3 +62,6 @@ test-results
 
 # eval run artifacts (generated reports kept for manual coherence review)
 tests/evals/.output/
+
+# Local PDF preview fixtures (dumped Valkey analysis blobs)
+dev-reports/
