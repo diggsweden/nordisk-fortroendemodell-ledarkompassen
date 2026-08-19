@@ -50,6 +50,7 @@
     "blockedMessage": "Því miður get ég ekki svarað þessu. Vinsamlegast reyndu að orða spurninguna á annan hátt og ég mun aðstoða þig við eyðublaðið.",
     "blockedFieldMessage": "Sum reitgildi innihalda efni sem ekki er hægt að vinna úr. Vinsamlegast farðu yfir og breyttu færslunum áður en þú heldur áfram.",
     "title": "Gervigreindaraðstoð",
+    "contextHeading": "{label} — {title}",
     "closeLabel": "Loka spjalli",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",
     "fabAriaLabel": "Opna spjallaðstoðina",

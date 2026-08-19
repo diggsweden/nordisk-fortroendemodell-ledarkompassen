@@ -132,11 +132,52 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         .join("\n");
     }
 
+    /** Human label for a page: "Principle 2 — Communicate clearly". */
+    function pageLabel(page: WizardPage): string {
+      return page.numberedIndex !== null
+        ? `Principle ${page.numberedIndex} — ${page.title}`
+        : page.title;
+    }
+
     /**
-     * Build the multi-page context block: page list, current page, and
+     * Build the STATIC multi-page context block: the page list plus
      * cross-page behavior rules for the assistant.
+     *
+     * Deliberately step-free. Both configured providers (mistral, openai)
+     * cache on the longest stable request prefix, so anything volatile here
+     * would invalidate the large "Available Fields" block that follows it
+     * on every step change. The active step gets its own block at the
+     * prompt tail — see buildActivePageContext.
      */
-    function buildPagesContext(
+    function buildPagesContext(pages: WizardPage[]): string {
+      const lines = pages.map((p) => {
+        const line = `- Page ${p.page}: ${pageLabel(p)}`;
+        // The description is what actually defines the principle — users read
+        // it behind the section info button, so the model should have it too.
+        return p.description ? `${line}\n    Covers: ${p.description}` : line;
+      });
+
+      return [
+        `This is a multi-step form with ${pages.length} pages:`,
+        ...lines,
+        "",
+        "### Multi-Page Rules",
+        "- You may suggest edits (editFields) for fields on ANY page.",
+        "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
+        "- Prefer fields on the current page unless the user asks otherwise.",
+        "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
+        "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
+        "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
+        "- The user sees an assistant heading naming the active principle. Frame guidance around that principle, but answer questions about ANY part of the form when asked.",
+      ].join("\n");
+    }
+
+    /**
+     * Build the VOLATILE active-page block. Kept at the prompt tail next to
+     * the field state so a step change invalidates only a few tokens of
+     * cached prefix.
+     */
+    function buildActivePageContext(
       pages: WizardPage[],
       currentStep: number | undefined,
     ): string {
@@ -150,32 +191,14 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           ? currentStep
           : undefined;
 
-      const lines = pages.map((p) => {
-        const label =
-          p.numberedIndex !== null
-            ? `${p.title} (step ${p.numberedIndex} of ${p.numberedTotal})`
-            : p.title;
-        const marker = p.page === validStep ? " <- user is here" : "";
-        return `- Page ${p.page}: ${label}${marker}`;
-      });
+      if (validStep === undefined) {
+        return "Current Page: unknown (assume page 1)";
+      }
 
-      return [
-        `This is a multi-step form with ${pages.length} pages:`,
-        ...lines,
-        validStep !== undefined
-          ? `Current Page: ${validStep}`
-          : "Current Page: unknown (assume page 1)",
-        "",
-        "### Multi-Page Rules",
-        "- You may suggest edits (editFields) for fields on ANY page.",
-        "- When any edit targets a field on a page BEFORE the current page, you MUST explicitly tell the user which page it is on and what you suggested — they have already passed that page and will not see it otherwise.",
-        "- Prefer fields on the current page unless the user asks otherwise.",
-        "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
-        "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
-        "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
-      ]
-        .filter(Boolean)
-        .join("\n");
+      // Safe to index by validStep - 1: buildWizardPages assigns
+      // `page: idx + 1`, so page numbers are always contiguous 1..N in
+      // array order.
+      return `Current Page: ${validStep} (${pageLabel(pages[validStep - 1])})`;
     }
 
     /**
@@ -346,6 +369,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           // Build form info content. Wizard forms carry the step exclusively
           // as "Current Page" in the Form Pages block — avoid a dual label.
           const formInfoParts = [`Form ID: ${form.id}`];
+          // Only reachable for forms without wizard pages — chat-provider.tsx
+          // sends currentStep exclusively when a wizard exists. Keep it that
+          // way: Form Information sits ahead of the static Available Fields
+          // block, so volatile content here would break prefix caching.
           if (!wizardPages && currentStep !== undefined) {
             formInfoParts.push(`Current Step: ${String(currentStep)}`);
           }
@@ -364,12 +391,12 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               content: `## Form Information\n${formInfoParts.join("\n")}`,
             },
 
-            // Form Pages (multi-page forms only)
+            // Form Pages (multi-page forms only) — static, stays cacheable
             ...(wizardPages
               ? [
                   {
                     role: "system" as const,
-                    content: `## Form Pages\n${buildPagesContext(wizardPages, currentStep)}`,
+                    content: `## Form Pages\n${buildPagesContext(wizardPages)}`,
                   },
                 ]
               : []),
@@ -379,6 +406,18 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
               role: "system",
               content: `## Available Fields\n${schemaContext}`,
             },
+
+            // Active Page (multi-page forms only) — volatile. Must stay AFTER
+            // every static block: providers cache on the longest stable
+            // prefix, so a step change here invalidates only the tail.
+            ...(wizardPages
+              ? [
+                  {
+                    role: "system" as const,
+                    content: `## Active Page\n${buildActivePageContext(wizardPages, currentStep)}`,
+                  },
+                ]
+              : []),
 
             // Current Field State
             {

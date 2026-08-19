@@ -50,6 +50,7 @@
     "blockedMessage": "Valitettavasti en voi vastata tuohon viestiin. Yritä muotoilla kysymyksesi uudelleen, niin autan sinua mielelläni lomakkeen täyttämisessä.",
     "blockedFieldMessage": "Jotkin lomakekentät sisältävät sisältöä, jota ei voida käsitellä. Tarkista ja muokkaa merkintöjäsi ennen jatkamista.",
     "title": "Tekoälyavustaja",
+    "contextHeading": "{label} — {title}",
     "closeLabel": "Sulje keskustelu",
     "description": "Tekoälyavustaja auttaa sinua lomakkeen täyttämisessä",
     "fabAriaLabel": "Avaa keskusteluavustaja",

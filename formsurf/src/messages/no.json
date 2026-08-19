@@ -50,6 +50,7 @@
     "blockedMessage": "Beklager, men jeg kan ikke svare på den meldingen. Prøv å omformulere spørsmålet ditt, så hjelper jeg deg gjerne med skjemaet ditt.",
     "blockedFieldMessage": "Noen skjemafelt inneholder innhold som ikke kan behandles. Vennligst gjennomgå og endre oppføringene dine før du fortsetter.",
     "title": "AI-assistent",
+    "contextHeading": "{label} — {title}",
     "closeLabel": "Lukk chat",
     "description": "AI-assistent for å hjelpe deg med å fylle ut skjemaet",
     "fabAriaLabel": "Åpne chat-assistenten",

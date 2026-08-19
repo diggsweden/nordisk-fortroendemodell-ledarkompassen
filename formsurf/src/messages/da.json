@@ -50,6 +50,7 @@
     "blockedMessage": "Beklager, men jeg kan ikke svare på den besked. Prøv at omformulere dit spørgsmål, så hjælper jeg dig gerne med din formular.",
     "blockedFieldMessage": "Nogle formularfelter indeholder indhold, der ikke kan behandles. Gennemgå og ret venligst dine indtastninger, før du fortsætter.",
     "title": "AI-assistent",
+    "contextHeading": "{label} — {title}",
     "closeLabel": "Luk chat",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
     "fabAriaLabel": "Åbn chat-assistenten",

@@ -50,6 +50,7 @@
     "blockedMessage": "Tyvärr kan jag inte svara på det meddelandet. Försök formulera om din fråga, så hjälper jag dig gärna med ditt formulär.",
     "blockedFieldMessage": "Vissa formulärfält innehåller innehåll som inte kan behandlas. Granska och ändra dina uppgifter innan du fortsätter.",
     "title": "AI-assistent",
+    "contextHeading": "{label} — {title}",
     "closeLabel": "Stäng chatt",
     "description": "AI-assistent som hjälper dig att fylla i formuläret",
     "fabAriaLabel": "Öppna chattassistenten",
