@@ -128,6 +128,35 @@ export type ResearchResult = {
 };
 
 // =============================================================================
+// RetrievalService.research() Types
+// =============================================================================
+
+/** One tagged query fed into RetrievalService.research(). */
+export type ResearchQuery = { readonly text: string; readonly tag: string };
+
+/** A SourceDocument annotated with the tag(s) whose brief it was packed into. */
+export type ConsumedSource = SourceDocument & {
+  readonly tags: readonly string[];
+};
+
+/**
+ * Output of RetrievalService.research(): a fused, budget-packed brief with
+ * exact source attribution.
+ */
+export type ResearchOutput = {
+  readonly brief: string;
+  readonly briefByTag: Readonly<Record<string, string>>;
+  /** Exactly the chunks inside `brief`, index = packed order. */
+  readonly sources: readonly ConsumedSource[];
+  readonly stats: {
+    readonly candidates: number;
+    readonly packed: number;
+    readonly distinctDocs: number;
+    readonly truncatedCandidates: number;
+  };
+};
+
+// =============================================================================
 // Generation Types
 // =============================================================================
 

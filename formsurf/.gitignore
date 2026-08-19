@@ -59,3 +59,6 @@ next-env.d.ts
 
 # e2e test results
 test-results
+
+# eval run artifacts (generated reports kept for manual coherence review)
+tests/evals/.output/

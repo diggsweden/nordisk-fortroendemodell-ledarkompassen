@@ -46,7 +46,7 @@ All server-side logic uses Effect for typed errors, dependency injection, and co
 
 | Service | Purpose |
 |---------|---------|
-| `RetrievalService` | Coverage-aware search, Mistral rerank, document browsing |
+| `RetrievalService` | Budget-packed multi-query research (RRF + rerank + diversity floor), legacy search, document browsing |
 | `GenerationService` | Structured output generation with retry |
 | `CitationService` | Inline `[§N]` citation validation and source collection |
 | `FormKnowledgeService` | ChromaDB operations, contextual chunking, ingestion |

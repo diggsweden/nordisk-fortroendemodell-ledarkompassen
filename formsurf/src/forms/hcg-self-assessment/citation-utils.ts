@@ -1,39 +1,40 @@
 /**
  * Source document utilities for the HCG report references section.
  *
- * Deduplicates and formats source documents from RAG retrieval
- * for the "Further Reading" section of the report.
+ * Groups retrieved chunks into one entry per source document for the
+ * "Further Reading" section of the report — the report must not show
+ * a row per retrieved chunk.
  */
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
-export function getAllSourcesForReferences(
-  sources: SourceDocument[],
-): SourceDocument[] {
-  const seen = new Map<number, SourceDocument>();
-  for (const source of sources) {
-    if (!seen.has(source.index)) {
-      seen.set(source.index, source);
-    }
-  }
-  return [...seen.values()].sort((a, b) => a.index - b.index);
-}
+export type ReferenceEntry = {
+  readonly docKey: string;
+  readonly title: string;
+  readonly link: string | null;
+  readonly chunkCount: number;
+};
 
-export function formatSource(source: SourceDocument): {
-  title: string;
-  link: string | null;
-  type: "url" | "file";
-} {
-  if (source.mediaType === "url") {
-    return {
+/** One entry per document, packed order preserved, link from url-typed sources. */
+export function getReferenceEntries(
+  sources: readonly SourceDocument[],
+): ReferenceEntry[] {
+  const entries = new Map<string, ReferenceEntry>();
+
+  for (const source of sources) {
+    const docKey = source.mediaType === "file" ? source.filename : source.url;
+    const existing = entries.get(docKey);
+    if (existing) {
+      entries.set(docKey, { ...existing, chunkCount: existing.chunkCount + 1 });
+      continue;
+    }
+    entries.set(docKey, {
+      docKey,
       title: source.title,
-      link: source.url,
-      type: "url",
-    };
+      link: source.mediaType === "url" ? source.url : null,
+      chunkCount: 1,
+    });
   }
-  return {
-    title: source.title,
-    link: null,
-    type: "file",
-  };
+
+  return [...entries.values()];
 }

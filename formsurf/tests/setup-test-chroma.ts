@@ -3,7 +3,7 @@
  *
  * Usage: tsx tests/setup-test-chroma.ts
  *
- * Expects ChromaDB running on CHROMA_HOST:CHROMA_PORT (defaults to localhost:8001).
+ * Expects ChromaDB running on CHROMA_HOST:CHROMA_PORT (defaults to localhost:8000).
  * Uses a simple default embedding function (ChromaDB's built-in) to avoid
  * needing API keys for Tier 1 tests.
  */
@@ -14,7 +14,7 @@ import { ChromaClient } from "chromadb";
 import matter from "gray-matter";
 
 const CHROMA_HOST = process.env.CHROMA_HOST ?? "localhost";
-const CHROMA_PORT = Number(process.env.CHROMA_PORT ?? "8001");
+const CHROMA_PORT = Number(process.env.CHROMA_PORT ?? "8000");
 const FIXTURES_DIR = path.resolve(import.meta.dirname, "fixtures/knowledge");
 const TEST_COLLECTION = "test-knowledge-docs";
 

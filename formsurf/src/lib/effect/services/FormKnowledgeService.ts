@@ -15,7 +15,6 @@ import * as path from "node:path";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import type { Metadata } from "chromadb";
 import { Effect } from "effect";
-import matter from "gray-matter";
 
 import { getForms } from "@/forms";
 import type { Form } from "@/forms/types";
@@ -27,6 +26,13 @@ import {
   NotFoundError,
 } from "../errors";
 import { ChromaProvider } from "./ChromaProvider";
+import {
+  buildHeadingPath,
+  computeContentHash,
+  extractHeadings,
+  hashString,
+  parseKnowledgeFile,
+} from "./knowledge-parsing";
 
 // =============================================================================
 // Configuration
@@ -69,6 +75,8 @@ export interface KnowledgeFrontmatter {
   readonly title?: string;
   /** External link to source document */
   readonly url?: string;
+  /** Synonym for url, used by new-knowledge/promote.py */
+  readonly source?: string;
   /** EUR-Lex URI for official EU documents (e.g., CELEX:32024R1689) */
   readonly eurLexUri?: string;
 }
@@ -103,6 +111,8 @@ export interface SearchKnowledgeParams {
   readonly startIndex?: number;
   /** Filter results to a specific source file by filename */
   readonly filename?: string;
+  /** Per-call relevance floor override; absent keeps the default MIN_RELEVANCE (0.3), 0 keeps everything */
+  readonly minRelevance?: number;
 }
 
 /**
@@ -115,6 +125,8 @@ export type SourceDocument = {
   readonly content: string;
   readonly title: string;
   readonly relevance?: number;
+  /** Stable chunk identity: `${filename}#${chunk_index}` */
+  readonly chunkId?: string;
 } & (
   | { readonly mediaType: "url"; readonly url: string }
   | { readonly mediaType: "file"; readonly filename: string }
@@ -159,98 +171,6 @@ export interface IngestSummary {
 // =============================================================================
 // Helper Functions
 // =============================================================================
-
-/**
- * Generate a deterministic hash for a string.
- */
-function hashString(str: string): string {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(16).padStart(8, "0");
-}
-
-/**
- * Parse a markdown file and extract frontmatter, content, and title.
- *
- * Title is required in frontmatter. Returns null if missing (logs warning).
- */
-function parseKnowledgeFile(
-  rawContent: string,
-  filename: string,
-): {
-  content: string;
-  title: string;
-  url: string | null;
-  eurLexUri: string | null;
-} | null {
-  const { data, content } = matter(rawContent);
-  const frontmatter = data as KnowledgeFrontmatter;
-
-  if (!frontmatter.title) {
-    console.warn(
-      `[FormKnowledgeService] Skipping ${filename}: missing required 'title' in frontmatter`,
-    );
-    return null;
-  }
-
-  return {
-    content,
-    title: frontmatter.title,
-    url: frontmatter.url ?? null,
-    eurLexUri: frontmatter.eurLexUri ?? null,
-  };
-}
-
-/**
- * Extract markdown heading hierarchy from content.
- * Returns array of { level, text, offset } for building heading paths.
- */
-function extractHeadings(
-  content: string,
-): Array<{ level: number; text: string; offset: number }> {
-  const headings: Array<{ level: number; text: string; offset: number }> = [];
-  const lines = content.split("\n");
-  let offset = 0;
-  for (const line of lines) {
-    const match = line.match(/^(#{1,6})\s+(.+)$/);
-    if (match) {
-      headings.push({
-        level: match[1].length,
-        text: match[2].trim(),
-        offset,
-      });
-    }
-    offset += line.length + 1;
-  }
-  return headings;
-}
-
-/**
- * Build the heading hierarchy path for a given character offset.
- * Returns a string like "[Title > Section > Subsection] ".
- */
-function buildHeadingPath(
-  headings: Array<{ level: number; text: string; offset: number }>,
-  chunkOffset: number,
-): string {
-  const activeHeadings: Array<{ level: number; text: string }> = [];
-  for (const heading of headings) {
-    if (heading.offset > chunkOffset) break;
-    while (
-      activeHeadings.length > 0 &&
-      activeHeadings[activeHeadings.length - 1].level >= heading.level
-    ) {
-      activeHeadings.pop();
-    }
-    activeHeadings.push({ level: heading.level, text: heading.text });
-  }
-  if (activeHeadings.length === 0) return "";
-  return `[${activeHeadings.map((h) => h.text).join(" > ")}] `;
-}
 
 /**
  * Find the directory name for a form by searching for its ID in form.ts files.
@@ -498,6 +418,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
                   name: collectionName,
                   embeddingFunction,
                   metadata: { provider: providerName },
+                  configuration: { hnsw: { space: "cosine" } },
                 }),
               catch: (cause) =>
                 new ChromaConnectionError({ url: "ChromaDB", cause }),
@@ -506,7 +427,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             // Index all files
             let totalChunks = 0;
             for (const file of files) {
-              const contentHash = hashString(file.content);
+              const contentHash = computeContentHash(file);
               const chunks = yield* addFileChunks(
                 file,
                 contentHash,
@@ -573,7 +494,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
 
           // Process each current file
           for (const file of files) {
-            const contentHash = hashString(file.content);
+            const contentHash = computeContentHash(file);
             const existingHash = existingHashes.get(file.filename);
 
             if (existingHash === contentHash) {
@@ -699,7 +620,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               new ChromaConnectionError({ url: "ChromaDB", cause }),
           });
 
-          const maxResults = Math.min(params.maxResults ?? 5, 10);
+          const maxResults = Math.min(params.maxResults ?? 5, 50);
 
           const results = yield* Effect.tryPromise({
             try: () =>
@@ -741,6 +662,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
               content: doc ?? "",
               title: metadata.title,
               relevance: distance != null ? 1 - distance : undefined,
+              chunkId: `${metadata.filename}#${metadata.chunk_index}`,
             } as const;
 
             if (metadata.url) {
@@ -767,10 +689,11 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
             }
           }
 
+          const relevanceFloor = params.minRelevance ?? MIN_RELEVANCE;
           const relevantDocuments = documents.filter(
             (document) =>
               document.relevance !== undefined &&
-              document.relevance >= MIN_RELEVANCE,
+              document.relevance >= relevanceFloor,
           );
 
           return {

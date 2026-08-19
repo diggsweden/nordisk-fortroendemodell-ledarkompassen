@@ -22,7 +22,7 @@ const TIER_REQUIREMENTS: Record<Tier, string[]> = {
 };
 
 const TIER_SETUP_HINTS: Record<Tier, string> = {
-  1: "Run: docker compose -f docker-compose.test.yml up -d --wait",
+  1: "Run: docker compose up -d chroma valkey",
   2: "Set MISTRAL_API_KEY in .env.test (see .env.test.example)",
   3: "Run: pnpm dev  and set TEST_API_URL=http://localhost:3000 in .env.test",
   4: "Run: pnpm dev  and set PLAYWRIGHT_BASE_URL=http://localhost:3000 in .env.test",
@@ -70,14 +70,14 @@ export async function isReachable(url: string): Promise<boolean> {
  */
 export async function checkChroma(): Promise<boolean> {
   const host = process.env.CHROMA_HOST ?? "localhost";
-  const port = process.env.CHROMA_PORT ?? "8001";
+  const port = process.env.CHROMA_PORT ?? "8000";
   const reachable = await isReachable(
     `http://${host}:${port}/api/v2/heartbeat`,
   );
   if (!reachable) {
     console.warn(
       `\n  ChromaDB not reachable at ${host}:${port}\n` +
-        `   Run: docker compose -f docker-compose.test.yml up -d --wait\n`,
+        `   Run: docker compose up -d chroma valkey\n`,
     );
   }
   return reachable;
@@ -89,7 +89,7 @@ export async function checkChroma(): Promise<boolean> {
  */
 export async function checkValkey(): Promise<boolean> {
   const host = process.env.VALKEY_HOST ?? "localhost";
-  const port = Number(process.env.VALKEY_PORT ?? "6380");
+  const port = Number(process.env.VALKEY_PORT ?? "6379");
   try {
     const { createConnection } = await import("node:net");
     return new Promise((resolve) => {
@@ -100,7 +100,7 @@ export async function checkValkey(): Promise<boolean> {
       socket.on("error", () => {
         console.warn(
           `\n  Valkey not reachable at ${host}:${String(port)}\n` +
-            `   Run: docker compose -f docker-compose.test.yml up -d --wait\n`,
+            `   Run: docker compose up -d chroma valkey\n`,
         );
         resolve(false);
       });

@@ -1,0 +1,241 @@
+/**
+ * Pure reciprocal-rank fusion + budget-constrained brief packer.
+ *
+ * No "server-only", no Effect imports — kept unit-testable with plain vitest.
+ */
+
+import type { SourceDocument } from "./FormKnowledgeService";
+
+export type RankedChunk = {
+  readonly chunkId: string;
+  readonly docKey: string; // filename (mediaType file) or url
+  readonly fusedScore: number;
+  readonly doc: SourceDocument;
+};
+
+function docKeyOf(doc: SourceDocument): string {
+  return doc.mediaType === "file" ? doc.filename : doc.url;
+}
+
+/** Defensive only — real search results always carry chunkId (Task 2). */
+function chunkIdOf(doc: SourceDocument): string {
+  return doc.chunkId ?? `${docKeyOf(doc)}#${String(doc.index)}`;
+}
+
+function entryFor(doc: SourceDocument): string {
+  return `[${doc.title}]: ${doc.content}`;
+}
+
+/** Shared tie-break for equal scores: docKey ascending, then chunkId ascending. */
+function compareRanked(a: RankedChunk, b: RankedChunk): number {
+  if (b.fusedScore !== a.fusedScore) return b.fusedScore - a.fusedScore;
+  if (a.docKey !== b.docKey) return a.docKey < b.docKey ? -1 : 1;
+  return a.chunkId < b.chunkId ? -1 : a.chunkId > b.chunkId ? 1 : 0;
+}
+
+/**
+ * Reciprocal-rank fusion of one-or-more result lists (default k=60).
+ * Dedupes by chunkId, summing 1/(k+rank) contributions across lists.
+ * Output is sorted fusedScore desc (see compareRanked for the tie-break).
+ */
+export function fuseRankings(
+  lists: ReadonlyArray<ReadonlyArray<SourceDocument>>,
+  k = 60,
+): RankedChunk[] {
+  const byChunk = new Map<string, RankedChunk>();
+  for (const list of lists) {
+    list.forEach((doc, i) => {
+      const chunkId = chunkIdOf(doc);
+      const contribution = 1 / (k + i + 1);
+      const existing = byChunk.get(chunkId);
+      if (existing) {
+        byChunk.set(chunkId, {
+          ...existing,
+          fusedScore: existing.fusedScore + contribution,
+        });
+      } else {
+        byChunk.set(chunkId, {
+          chunkId,
+          docKey: docKeyOf(doc),
+          fusedScore: contribution,
+          doc,
+        });
+      }
+    });
+  }
+  return Array.from(byChunk.values()).sort(compareRanked);
+}
+
+export type PackResult = {
+  readonly packed: ReadonlyArray<{
+    chunk: RankedChunk;
+    tags: readonly string[];
+  }>;
+  readonly brief: string; // `[title]: content` entries joined "\n\n"
+  readonly briefByTag: Readonly<Record<string, string>>;
+  readonly stats: {
+    readonly candidates: number;
+    readonly packed: number;
+    readonly distinctDocs: number;
+    readonly truncatedCandidates: number;
+  };
+};
+
+/**
+ * Budget-constrained, diversity-guaranteeing packer.
+ *
+ * Pass 1 (floor, global): visits documents best-chunk-first (score desc, tie
+ * docKey asc) and packs each new document's single best chunk until
+ * diversityFloor distinct docs are packed, the budget is exhausted, or the
+ * corpus runs out.
+ *
+ * Pass 2 (round-robin): cycles tags in rankedByTag's key order; each visit
+ * scans a tag's remaining chunks for the next one to pack. Chunks already
+ * packed (by chunkId) are skipped as free tag-gains (no budget cost, no
+ * perDocCap check — this is how a chunk ranked under two tags ends up packed
+ * once with both). Chunks whose (tag, doc) is already at perDocCap are
+ * skipped permanently (the count only grows). A tag drops out once its list
+ * is exhausted; the whole pass stops the moment a candidate would exceed
+ * maxChars.
+ */
+export function packBrief(params: {
+  rankedByTag: Readonly<Record<string, ReadonlyArray<RankedChunk>>>;
+  maxChars: number;
+  perDocCap: number; // per doc PER TAG
+  diversityFloor: number; // GLOBAL distinct-doc minimum (when corpus allows)
+}): PackResult {
+  const { rankedByTag, maxChars, perDocCap, diversityFloor } = params;
+  const tags = Object.keys(rankedByTag);
+
+  // Merge tags' chunks into one candidate pool, keeping each chunk's best
+  // score and the tag it achieved that score under (ties keep the first tag
+  // in `tags` order).
+  const bestByChunk = new Map<
+    string,
+    { chunk: RankedChunk; score: number; tag: string }
+  >();
+  for (const tag of tags) {
+    for (const chunk of rankedByTag[tag]) {
+      const existing = bestByChunk.get(chunk.chunkId);
+      if (!existing || chunk.fusedScore > existing.score) {
+        bestByChunk.set(chunk.chunkId, { chunk, score: chunk.fusedScore, tag });
+      }
+    }
+  }
+  const candidates = bestByChunk.size;
+
+  // Best chunk per document (for the floor pass). Ties broken by chunkId asc.
+  const bestByDoc = new Map<
+    string,
+    { chunk: RankedChunk; tag: string; score: number }
+  >();
+  for (const [chunkId, entry] of bestByChunk) {
+    const docKey = entry.chunk.docKey;
+    const existing = bestByDoc.get(docKey);
+    if (
+      !existing ||
+      entry.score > existing.score ||
+      (entry.score === existing.score && chunkId < existing.chunk.chunkId)
+    ) {
+      bestByDoc.set(docKey, {
+        chunk: entry.chunk,
+        tag: entry.tag,
+        score: entry.score,
+      });
+    }
+  }
+  const docOrder = Array.from(bestByDoc.entries()).sort(
+    ([keyA, a], [keyB, b]) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+    },
+  );
+
+  const packedList: Array<{ chunk: RankedChunk; tags: Set<string> }> = [];
+  const packedByChunkId = new Map<
+    string,
+    { chunk: RankedChunk; tags: Set<string> }
+  >();
+  const capCount = new Map<string, number>();
+  let total = 0;
+
+  const capKey = (tag: string, docKey: string) => `${tag} ${docKey}`;
+
+  function pack(chunk: RankedChunk, tag: string): boolean {
+    const cost = entryFor(chunk.doc).length + 2;
+    if (total + cost > maxChars) return false;
+    const entry = { chunk, tags: new Set([tag]) };
+    packedByChunkId.set(chunk.chunkId, entry);
+    packedList.push(entry);
+    const key = capKey(tag, chunk.docKey);
+    capCount.set(key, (capCount.get(key) ?? 0) + 1);
+    total += cost;
+    return true;
+  }
+
+  // Pass 1: floor.
+  const floorDocs = new Set<string>();
+  for (const [docKey, best] of docOrder) {
+    if (floorDocs.size >= diversityFloor) break;
+    if (!pack(best.chunk, best.tag)) break;
+    floorDocs.add(docKey);
+  }
+
+  // Pass 2: round-robin.
+  const pointer = new Map<string, number>(tags.map((t) => [t, 0]));
+  const active = new Set(tags);
+  outer: while (active.size > 0) {
+    for (const tag of tags) {
+      if (!active.has(tag)) continue;
+      const list = rankedByTag[tag];
+      let idx = pointer.get(tag) as number;
+      while (idx < list.length) {
+        const chunk = list[idx];
+        const already = packedByChunkId.get(chunk.chunkId);
+        if (already) {
+          already.tags.add(tag);
+          idx++;
+          continue;
+        }
+        const key = capKey(tag, chunk.docKey);
+        if ((capCount.get(key) ?? 0) >= perDocCap) {
+          idx++;
+          continue;
+        }
+        if (!pack(chunk, tag)) {
+          pointer.set(tag, idx);
+          break outer;
+        }
+        idx++;
+        break;
+      }
+      pointer.set(tag, idx);
+      if (idx >= list.length) active.delete(tag);
+    }
+  }
+
+  const packed = packedList.map((e) => ({
+    chunk: e.chunk,
+    tags: Array.from(e.tags),
+  }));
+  const brief = packedList.map((e) => entryFor(e.chunk.doc)).join("\n\n");
+  const briefByTag: Record<string, string> = {};
+  for (const tag of tags) {
+    briefByTag[tag] = packedList
+      .filter((e) => e.tags.has(tag))
+      .map((e) => entryFor(e.chunk.doc))
+      .join("\n\n");
+  }
+
+  return {
+    packed,
+    brief,
+    briefByTag,
+    stats: {
+      candidates,
+      packed: packedList.length,
+      distinctDocs: new Set(packedList.map((e) => e.chunk.docKey)).size,
+      truncatedCandidates: candidates - packedList.length,
+    },
+  };
+}
