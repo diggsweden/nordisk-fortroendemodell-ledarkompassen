@@ -77,7 +77,8 @@ export const styles = StyleSheet.create({
   },
   reportLabel: {
     fontSize: fontSize.small,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     color: colors.mediumGray,
     textTransform: "uppercase",
     letterSpacing: 1,
@@ -85,7 +86,8 @@ export const styles = StyleSheet.create({
   },
   reportTitle: {
     fontSize: fontSize.title,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     color: colors.black,
     marginBottom: 4,
     lineHeight: 1.3,
@@ -114,7 +116,8 @@ export const styles = StyleSheet.create({
   // ── Section titles ────────────────────────────────────────────────────
   sectionTitle: {
     fontSize: fontSize.sectionTitle,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     color: colors.black,
     marginBottom: 10,
     marginTop: 6,
@@ -126,7 +129,8 @@ export const styles = StyleSheet.create({
   },
   subsectionTitle: {
     fontSize: fontSize.subsectionTitle,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     color: colors.darkGray,
     marginBottom: 6,
     marginTop: 14,
@@ -164,7 +168,8 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   label: {
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     fontSize: fontSize.body,
     color: colors.darkGray,
     marginRight: 6,
@@ -183,7 +188,8 @@ export const styles = StyleSheet.create({
     borderLeftColor: colors.border,
   },
   blockTitle: {
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
     fontSize: fontSize.body,
     color: colors.darkGray,
     marginBottom: 4,
@@ -198,7 +204,8 @@ export const styles = StyleSheet.create({
     width: 24,
     fontSize: fontSize.small,
     color: colors.mediumGray,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
   },
   referenceContent: {
     flex: 1,
@@ -206,7 +213,8 @@ export const styles = StyleSheet.create({
   referenceTitle: {
     fontSize: fontSize.small,
     color: colors.darkGray,
-    fontFamily: "Roboto-Bold",
+    fontFamily: "Roboto",
+    fontWeight: "bold",
   },
   referenceUrl: {
     fontSize: fontSize.footnote,

@@ -21,10 +21,14 @@ const fontsDir = path.join(process.cwd(), "src", "lib", "pdf", "fonts");
 
 Font.register({
   family: "Roboto",
-  src: path.join(fontsDir, "Roboto-Regular.ttf"),
-});
-
-Font.register({
-  family: "Roboto-Bold",
-  src: path.join(fontsDir, "Roboto-Bold.ttf"),
+  fonts: [
+    { src: path.join(fontsDir, "Roboto-Regular.ttf") },
+    { src: path.join(fontsDir, "Roboto-Bold.ttf"), fontWeight: "bold" },
+    { src: path.join(fontsDir, "Roboto-Italic.ttf"), fontStyle: "italic" },
+    {
+      src: path.join(fontsDir, "Roboto-BoldItalic.ttf"),
+      fontWeight: "bold",
+      fontStyle: "italic",
+    },
+  ],
 });
