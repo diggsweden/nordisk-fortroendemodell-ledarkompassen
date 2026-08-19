@@ -8,7 +8,7 @@
 
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import { getReferenceEntries } from "./citation-utils";
+import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
   HCGAnalysisReport,
@@ -359,11 +359,15 @@ function AssessmentSummary({
 
 function AreaAssessmentCard({
   area,
+  sources,
   t,
 }: {
   area: AreaAssessment;
+  sources: SourceDocument[];
   t: Props["t"];
 }) {
+  const sourceEntries = getAreaSourceEntries(sources, area.areaNumber);
+
   return (
     <View style={styles.areaCard} wrap={false}>
       <View style={styles.areaHeader}>
@@ -414,6 +418,24 @@ function AreaAssessmentCard({
               <Text style={styles.recDesc}>{rec.description}</Text>
             </View>
           ))}
+        </View>
+      )}
+
+      {sourceEntries !== null && (
+        <View style={{ marginTop: 6 }}>
+          <Text style={[styles.subsectionTitle, { fontSize: 9 }]}>
+            {t("areas.sourcesTitle")}
+          </Text>
+          {sourceEntries.length === 0 ? (
+            <Text style={styles.recDesc}>{t("areas.sourcesEmpty")}</Text>
+          ) : (
+            sourceEntries.map((entry) => (
+              <Text key={entry.docKey} style={styles.recDesc}>
+                • {entry.title}
+                {entry.link ? ` — ${entry.link}` : ""}
+              </Text>
+            ))
+          )}
         </View>
       )}
     </View>
@@ -528,7 +550,12 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
           {t("sections.detailedOverview")}
         </Text>
         {report.areaAssessments.map((area) => (
-          <AreaAssessmentCard key={area.areaNumber} area={area} t={t} />
+          <AreaAssessmentCard
+            key={area.areaNumber}
+            area={area}
+            sources={sources}
+            t={t}
+          />
         ))}
 
         <ImplementationSection

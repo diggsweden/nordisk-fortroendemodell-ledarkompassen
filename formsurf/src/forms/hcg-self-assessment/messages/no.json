@@ -202,7 +202,11 @@
     "areas": {
       "score": "Poengsum",
       "keyObservations": "Viktige observasjoner",
-      "topRecommendations": "Topanbefalinger"
+      "topRecommendations": "Topanbefalinger",
+      "expandAll": "Utvid alle",
+      "collapseAll": "Fold sammen alle",
+      "sourcesTitle": "Kilder for dette området",
+      "sourcesEmpty": "Ingen kilder fra kunnskapsbasen lå til grunn for denne vurderingen."
     },
     "implementationCategories": {
       "implementation": "Implementering",

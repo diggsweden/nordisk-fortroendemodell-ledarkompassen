@@ -202,7 +202,11 @@
     "areas": {
       "score": "Stig",
       "keyObservations": "Helstu athuganir",
-      "topRecommendations": "Helstu ráðleggingar"
+      "topRecommendations": "Helstu ráðleggingar",
+      "expandAll": "Opna allt",
+      "collapseAll": "Loka öllu",
+      "sourcesTitle": "Heimildir fyrir þetta svið",
+      "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati."
     },
     "implementationCategories": {
       "implementation": "Innleiðing",

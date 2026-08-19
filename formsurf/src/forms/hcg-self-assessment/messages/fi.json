@@ -202,7 +202,11 @@
     "areas": {
       "score": "Pisteet",
       "keyObservations": "Keskeiset havainnot",
-      "topRecommendations": "Tärkeimmät suositukset"
+      "topRecommendations": "Tärkeimmät suositukset",
+      "expandAll": "Laajenna kaikki",
+      "collapseAll": "Supista kaikki",
+      "sourcesTitle": "Tämän osa-alueen lähteet",
+      "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä."
     },
     "implementationCategories": {
       "implementation": "Toteutus",

@@ -202,7 +202,11 @@
     "areas": {
       "score": "Score",
       "keyObservations": "Vigtige observationer",
-      "topRecommendations": "Topanbefalinger"
+      "topRecommendations": "Topanbefalinger",
+      "expandAll": "Udvid alle",
+      "collapseAll": "Fold alle sammen",
+      "sourcesTitle": "Kilder til dette område",
+      "sourcesEmpty": "Ingen kilder fra vidensbasen lå til grund for denne vurdering."
     },
     "implementationCategories": {
       "implementation": "Implementering",
