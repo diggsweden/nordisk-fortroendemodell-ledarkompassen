@@ -35,7 +35,6 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   reactCompiler: true,
   experimental: {
-    instantNavigationDevToolsToggle: true,
     staticGenerationMaxConcurrency,
     cpus,
     serverActions: {
@@ -48,6 +47,11 @@ const nextConfig: NextConfig = {
   // and are not import-traced, so include them in the standalone output.
   outputFileTracingIncludes: {
     "/api/results/\\[uuid\\]/pdf": ["src/lib/pdf/fonts/**/*"],
+    // The standalone tracer resolves @swc/helpers subpaths with the "default"
+    // export condition, so it only copies cjs/*.cjs. Node 24 resolves the same
+    // require() through "module-sync", which points at esm/*.js — files that
+    // never made it into the output. Copy the whole package instead.
+    "/*": ["node_modules/.pnpm/@swc+helpers@*/node_modules/@swc/helpers/**/*"],
   },
   turbopack: {
     root: import.meta.dirname,

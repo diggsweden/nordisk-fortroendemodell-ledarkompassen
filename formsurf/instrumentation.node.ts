@@ -18,23 +18,8 @@
  * - NEXT_OTEL_VERBOSE=1: Show all Next.js spans (not just top-level)
  */
 
-import { type Configuration, registerOTel } from "@vercel/otel";
-
-let traceExporter: Configuration["traceExporter"] = "auto";
-
-if (process.env.GCP_CLIENT_EMAIL && process.env.GCP_PRIVATE_KEY) {
-  const { TraceExporter } = await import(
-    "@google-cloud/opentelemetry-cloud-trace-exporter"
-  );
-  traceExporter = new TraceExporter({
-    credentials: {
-      client_email: process.env.GCP_CLIENT_EMAIL,
-      private_key: process.env.GCP_PRIVATE_KEY,
-    },
-  });
-}
+import { registerOTel } from "@vercel/otel";
 
 registerOTel({
   serviceName: "formsurf",
-  traceExporter,
 });
