@@ -13,7 +13,7 @@
  */
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { useFormState } from "react-hook-form";
 
 import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
@@ -209,10 +209,18 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
       >
         {t("previous")}
       </Button>
+      {/*
+       * The keys are load-bearing. Both branches render a Button in the same
+       * child slot, so without them React reuses the DOM node and merely
+       * flips type="button" to type="submit" — leaving the button the user
+       * just pressed sitting under the cursor as a submit button, where a key
+       * repeat or a second click submits the form. Distinct keys remount.
+       */}
       {isLast ? (
-        submitButton
+        <Fragment key="wizard-submit">{submitButton}</Fragment>
       ) : (
         <Button
+          key="wizard-next"
           type="button"
           onClick={() => void next()}
           data-testid="wizard-next"

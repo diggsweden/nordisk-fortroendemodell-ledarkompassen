@@ -14,7 +14,8 @@ import {
 
 import { WizardProvider } from "@/hooks/use-wizard";
 import type { WizardPage } from "@/lib/form-wizard";
-import { WizardPageIndicator } from "./wizard-nav";
+import { Button } from "../ui/button";
+import { WizardControls, WizardPageIndicator } from "./wizard-nav";
 
 const pages: WizardPage[] = [1, 2, 3].map((page) => ({
   page,
@@ -112,5 +113,25 @@ describe("WizardPageIndicator", () => {
       ...CENTERED,
       behavior: "auto",
     });
+  });
+});
+
+describe("WizardControls", () => {
+  it("remounts the button when Next becomes Submit", async () => {
+    render(
+      <WizardControls submitButton={<Button type="submit">Send</Button>} />,
+      { wrapper: Wrapper },
+    );
+
+    // Page 3 of 3 is the last page, where the submit button replaces Next.
+    const next = screen.getByTestId("wizard-next");
+    await userEvent.click(next);
+    await userEvent.click(screen.getByTestId("wizard-next"));
+
+    const submit = screen.getByText("Send");
+    // Reusing the node would leave the just-pressed button as a live submit
+    // control under the cursor, where a key repeat submits the whole form.
+    expect(submit).not.toBe(next);
+    expect(next).not.toBeInTheDocument();
   });
 });
