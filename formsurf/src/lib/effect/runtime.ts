@@ -10,14 +10,14 @@
 
 import { Layer, ManagedRuntime } from "effect";
 
-import { SimpleLogLayer } from "./logger";
+import { StructuredLogLayer } from "./logger";
 import { AppLayer } from "./services";
 import { AITelemetryLayer } from "./telemetry";
 import { TracingLayer } from "./tracing";
 
 const AppLayerWithTracing = TracingLayer.pipe(
   Layer.provideMerge(AppLayer),
-  Layer.provideMerge(SimpleLogLayer),
+  Layer.provideMerge(StructuredLogLayer),
   Layer.merge(AITelemetryLayer),
 );
 

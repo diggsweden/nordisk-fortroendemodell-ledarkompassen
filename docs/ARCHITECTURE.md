@@ -18,6 +18,7 @@ flowchart LR
     Chroma[(ChromaDB<br/>vector store)]
     Valkey[(Valkey<br/>Redis-compat)]
     Tika[(Apache Tika<br/>text extraction)]
+    Jaeger[(Jaeger<br/>traces + UI)]
     LLM{{Mistral / OpenAI<br/>LLM + embeddings + rerank}}
 
     User -- HTTPS / WebSocket --> App
@@ -28,12 +29,13 @@ flowchart LR
     App -- analysis storage / rate limit --> Valkey
     App -- ingestion text extraction --> Tika
     App -- streaming completions --> LLM
+    App -- OTLP/HTTP spans --> Jaeger
     Voice -- STT / TTS --> LLM
 ```
 
 The system is small on purpose: two first-party services (the Next.js
-app and the voice agent worker) and four backing services
-(ChromaDB, Valkey, Tika, LiveKit). Everything else is the upstream LLM
+app and the voice agent worker) and five backing services
+(ChromaDB, Valkey, Tika, LiveKit, Jaeger). Everything else is the upstream LLM
 provider.
 
 ## Service boundaries
@@ -130,7 +132,7 @@ metadata plumbing, see
 The primary deployment target is **Upsun**. The recipe and complete
 list of variables live in [`./deploy/upsun.md`](./deploy/upsun.md). The
 Upsun config in [`.upsun/config.yaml`](../.upsun/config.yaml) defines
-three apps and one managed service:
+four apps and one managed service:
 
 - `frontend` (Next.js, web app) — serves HTTP traffic, holds the
   prerendered cache and uploads on persistent mounts, runs an hourly
@@ -142,6 +144,10 @@ three apps and one managed service:
   server (typically self-hosted on a VM, or LiveKit Cloud) and to the
   `frontend` app over the internal `formsurf:` relationship.
 - `valkey` (managed `valkey:8.1` service) — Redis-compatible KV.
+- `jaeger` (composable image, `observability/jaeger/`) — self-hosted
+  trace store and UI. Receives OTLP/HTTP from `frontend`; Caddy runs in
+  the same container because Upsun exposes one port per app and Jaeger
+  has two listeners.
 
 For local development, [`docker-compose.yml`](../docker-compose.yml)
 brings up ChromaDB, Valkey, LiveKit (`--dev`), Apache Tika, an nginx
@@ -175,17 +181,36 @@ upload server, and Jaeger for OTLP traces.
 
 ## Logging & observability
 
-- **Structured logs.** Effect's logger is configured in
-  `formsurf/src/lib/effect/logger.ts`. The voice agent logs through
-  console with a `[VoiceProxy]` prefix and emits LiveKit pipeline
+- **Structured logs.** Effect's logger
+  (`formsurf/src/lib/effect/logger.ts`) emits one JSON object per line
+  to stdout in production, and each line carries `trace_id` / `span_id`
+  pulled from the current Effect span. In development it switches to
+  Effect's pretty logger. `LOG_LEVEL` sets the minimum level. The voice
+  agent logs through pino via `@livekit/agents` (plus a few
+  `[VoiceProxy]`-prefixed console lines, because pino's error
+  serializer only fires on the `err` key) and emits LiveKit pipeline
   metrics via `metrics.UsageCollector`.
+- **Logs are not stored anywhere.** stdout goes to the Upsun app log
+  (`upsun log --app frontend app`) and that is the whole pipeline. The
+  workflow is: find a slow or failed request in Jaeger, copy its trace
+  ID, grep the app log for it. Deliberately *not* solved with span
+  events — those vanish for anything outside a span (startup, crons,
+  the voice agent, unhandled rejections) and die with a sampled-out
+  span. A real log store (Quickwit; Loki and friends are AGPL) is
+  deferred until grep stops scaling — see `docs/deploy/upsun.md`.
 - **OpenTelemetry tracing.** The Next.js app wires `@vercel/otel` and
-  `@effect/opentelemetry`; spans for Effect programs are emitted with
-  the appropriate runtime tracer. Locally,
-  `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` exports to the
-  Jaeger container started by `docker-compose.yml`
-  (UI: <http://localhost:16686>). On Upsun, traces are exported to
-  Google Cloud Trace (see `.upsun/config.yaml` comment).
+  `@effect/opentelemetry`; `Tracer.layerGlobal` gives Effect the global
+  OTel tracer, so Effect spans inherit the exporter, resource
+  attributes and sampler. No exporter is constructed in code — the
+  standard `OTEL_*` environment variables decide where spans go, which
+  makes switching backends a config change.
+  - Locally: `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` →
+    the Jaeger container from `docker-compose.yml`
+    (UI: <http://localhost:16686>).
+  - On Upsun: `http://jaeger.internal/v1/traces` → the self-hosted
+    `jaeger` app (Jaeger v2, Apache-2.0), UI at `https://jaeger.<domain>`
+    behind Caddy basic auth. Traces never leave the project network.
+    Retention is Badger's 7-day span TTL.
 - **AI SDK devtools.** `pnpm dev` runs the `@ai-sdk/devtools` server
   alongside the app for local inspection of streaming chat traffic.
 

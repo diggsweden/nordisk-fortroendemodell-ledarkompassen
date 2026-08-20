@@ -60,11 +60,22 @@ describe("SUBDOMAIN_TO_FORM_ID <-> .upsun/config.yaml routes", () => {
   const configPath = resolve(process.cwd(), "../.upsun/config.yaml");
   const config = readFileSync(configPath, "utf8");
 
-  // Route keys look like: "https://<label>.{default}/":
-  const routeLabels = [
-    ...config.matchAll(/"https:\/\/([^."]+)\.\{default\}\/":/g),
-  ]
-    .map((m) => m[1])
+  // Only routes served by the frontend app are form routes. Infrastructure apps
+  // get their own subdomains too (jaeger), and those must not be expected to
+  // appear in the form map — so each route block is checked for its upstream
+  // rather than matching every "https://<label>.{default}/": key in the file.
+  const routesSection = config.slice(config.indexOf("\nroutes:"));
+  const routeLabels = routesSection
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("#"))
+    .join("\n")
+    // Split before each route key so a block holds one route and its properties.
+    .split(/(?=\n {2}")/)
+    .flatMap((block) => {
+      const label = block.match(/"https:\/\/([^."]+)\.\{default\}\/":/)?.[1];
+      if (label === undefined) return [];
+      return block.includes('upstream: "frontend:http"') ? [label] : [];
+    })
     .sort();
   const mapLabels = Object.keys(SUBDOMAIN_TO_FORM_ID).sort();
 

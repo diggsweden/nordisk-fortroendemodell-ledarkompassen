@@ -4,7 +4,12 @@
 # - frontend: Next.js application (formsurf/)
 # - chroma: ChromaDB vector database
 # - livekit-agent: Voice AI agent (livekit-service/)
-# Traces are exported to Google Cloud Trace (via GCP_CLIENT_EMAIL / GCP_PRIVATE_KEY).
+# - jaeger: self-hosted trace store + UI (observability/jaeger/)
+#
+# Traces are exported over OTLP/HTTP to the jaeger app (http://jaeger.internal).
+# Logs are structured JSON on stdout, correlated by trace_id — read them with
+# `upsun log --app frontend app`. There is no log store yet; see
+# docs/deploy/upsun.md for the deferred option.
 #
 # See docs/DEPLOYMENT.md for detailed deployment instructions.
 
@@ -119,6 +124,10 @@ applications:
     relationships:
       chroma: "chroma:http"
       valkey:
+      # Trace export target (OTLP/HTTP). .environment turns this into
+      # OTEL_EXPORTER_OTLP_TRACES_ENDPOINT. One direction only — Upsun forbids
+      # circular relationships, so jaeger must never relate back to frontend.
+      jaeger: "jaeger:http"
 
     # Cron jobs for maintenance
     crons:
@@ -202,6 +211,76 @@ applications:
         NODE_ENV: production
         LOG_LEVEL: debug
 
+  # =============================================================================
+  # Jaeger — trace store + UI (Apache-2.0)
+  # =============================================================================
+  # Jaeger is not packaged in nixpkgs, so the binary comes from a pinned,
+  # checksum-verified GitHub release. Caddy IS in nixpkgs and fronts Jaeger's two
+  # listeners on the single $PORT (see observability/jaeger/Caddyfile).
+  #
+  # Requires, out of band (flexible resources are not in git):
+  #   upsun resources:set --size jaeger:1 --disk jaeger:5120
+  #   upsun variable:create --level project --name env:JAEGER_INGEST_TOKEN --sensitive true --value "$(openssl rand -hex 32)"
+  #   upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
+  #   upsun variable:create --level project --name env:JAEGER_UI_BCRYPT --sensitive true --value '<caddy hash-password>'
+  jaeger:
+    type: "composable:25.11"
+    # The HIGH_CPU default at 0.25 CPU is 128MB; Badger memory-maps its value log.
+    container_profile: BALANCED
+    stack:
+      packages: ["caddy"]
+    source:
+      root: "/observability/jaeger"
+
+    mounts:
+      "/data":
+        source: storage
+        source_path: jaeger-data
+
+    hooks:
+      build: |
+        set -e
+        VER="2.20.0"
+        BASE="https://github.com/jaegertracing/jaeger/releases/download/v${VER}"
+        TARBALL="jaeger-${VER}-linux-amd64.tar.gz"
+        curl -fsSLO "${BASE}/${TARBALL}"
+        curl -fsSLO "${BASE}/jaeger-${VER}-linux-amd64.sha256sum.txt"
+        sha256sum -c "jaeger-${VER}-linux-amd64.sha256sum.txt"
+        mkdir -p bin
+        tar -xzf "$TARBALL" --strip-components=1 -C bin "jaeger-${VER}-linux-amd64/jaeger"
+        chmod +x bin/jaeger
+        rm -f "$TARBALL" "jaeger-${VER}-linux-amd64.sha256sum.txt"
+
+    web:
+      upstream:
+        socket_family: tcp
+        protocol: http
+      commands:
+        # Jaeger in the background on loopback, Caddy in the foreground on $PORT.
+        start: |
+          # Caddy's default storage dir ($HOME/.config, $HOME/.local) is on the
+          # read-only root FS — point it at the writable mount.
+          export XDG_CONFIG_HOME=/app/data/caddy XDG_DATA_HOME=/app/data/caddy
+          mkdir -p /app/data/badger/keys /app/data/badger/values
+          ./bin/jaeger --config jaeger.yaml &
+          JAEGER_PID=$!
+          # If Jaeger dies, take the container down so Upsun restarts it.
+          # Without this Caddy keeps answering and every trace 502s forever.
+          #
+          # The zombie check is load-bearing: `exec` below replaces this shell,
+          # so nothing is left to reap Jaeger, and `kill -0` keeps returning
+          # success for the unreaped corpse. Verified by killing Jaeger in a
+          # container — with `kill -0` alone the watchdog spins forever.
+          (
+            while kill -0 "$JAEGER_PID" 2>/dev/null &&
+              ! grep -qs '^State:.*Z' "/proc/$JAEGER_PID/status"; do
+              sleep 5
+            done
+            echo "[jaeger] died — bringing the container down"
+            kill -TERM "$$"
+          ) &
+          exec caddy run --config Caddyfile --adapter caddyfile
+
 services:
   # The name of the service container. Must be unique within a project.
   valkey:
@@ -228,3 +307,12 @@ routes:
     cache:
       enabled: true
       cookies: ["auth-token"]
+
+  # Jaeger UI. Gated by Caddy's basic_auth inside the app, because Upsun's HTTP
+  # access control is environment-wide and would also gate frontend. /v1/traces
+  # on this same host requires a bearer token.
+  # ⚠ Set JAEGER_UI_USER + JAEGER_UI_BCRYPT before this route goes live, or the
+  #   UI is open to the internet.
+  "https://jaeger.{default}/":
+    type: upstream
+    upstream: "jaeger:http"

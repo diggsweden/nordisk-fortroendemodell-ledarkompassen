@@ -42,9 +42,20 @@ This skill covers deployment patterns, caching strategies, and infrastructure ar
                                |
 +------------------------------v------------------------------+
 |                      Data Layer                              |
-|  ChromaDB (Upsun service / K8s StatefulSet)                  |
+|  ChromaDB (custom python:3.12 app, NOT an Upsun service)     |
++------------------------------+------------------------------+
+                               |
++------------------------------v------------------------------+
+|                      Observability                           |
+|  Jaeger (composable app + Caddy) <- OTLP/HTTP                |
+|  Logs: structured JSON on stdout -> `upsun log`               |
 +-------------------------------------------------------------+
 ```
+
+Upsun exposes **one port per app**, for internal `.internal` traffic as
+well as public routes. Any off-the-shelf service with more than one
+listener needs a reverse proxy inside the same container — see the
+`jaeger` app in `.upsun/config.yaml` and `docs/deploy/upsun.md`.
 
 ## Local Development Parity
 

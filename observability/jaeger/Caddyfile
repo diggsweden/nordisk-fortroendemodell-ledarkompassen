@@ -1,0 +1,33 @@
+# Caddy exists in this container for two reasons:
+#   1. Upsun exposes one port per app; Jaeger has two listeners (OTLP + UI).
+#   2. Jaeger has no authentication of its own, and this app has a public route.
+#
+# Upsun's router terminates TLS and forwards plain HTTP to $PORT, so automatic
+# HTTPS must be off. A port-only site address already disables it, but say so
+# explicitly rather than depend on that behaviour.
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT} {
+	# Trace ingest. Shared-secret header, so a public route cannot be used to
+	# inject spans or fill the disk. frontend sends it via
+	# OTEL_EXPORTER_OTLP_TRACES_HEADERS (see formsurf/.environment).
+	@ingest path /v1/traces*
+	handle @ingest {
+		@unauthorized not header Authorization "Bearer {$JAEGER_INGEST_TOKEN}"
+		respond @unauthorized 401
+		reverse_proxy 127.0.0.1:4318
+	}
+
+	# UI + query API. basic_auth is per-app on purpose: Upsun's HTTP access
+	# control is environment-wide and would also gate frontend (which previously
+	# broke AI file fetching — see FORCE_DOWNLOAD_FILES in formsurf/.environment).
+	handle {
+		basic_auth {
+			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}
+		}
+		reverse_proxy 127.0.0.1:16686
+	}
+}
