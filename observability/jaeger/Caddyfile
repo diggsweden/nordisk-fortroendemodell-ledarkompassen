@@ -41,9 +41,10 @@
 	# environment-wide and would also gate frontend (which is what
 	# FORCE_DOWNLOAD_FILES in formsurf/.environment exists to work around).
 	#
-	# JAEGER_UI_BCRYPT is a plain bcrypt hash ($2a$/$2b$/$2y$ all accepted).
-	# With it unset this fails closed — every request 401s rather than falling
-	# through. See docs/deploy/upsun.md for how to generate one.
+	# basic_auth only accepts bcrypt, so the app's start command derives
+	# JAEGER_UI_BCRYPT from the plaintext JAEGER_UI_PASSWORD using this same
+	# Caddy binary — nothing has to be hashed before deploying. With neither
+	# set this fails closed: every request 401s rather than falling through.
 	handle {
 		basic_auth {
 			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}
