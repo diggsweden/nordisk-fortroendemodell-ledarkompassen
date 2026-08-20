@@ -55,14 +55,12 @@ export NEXT_CPUS=1
 # hostname, not a public route, so this traffic never leaves the project network.
 # ---------------------------------------------------------------------------
 if [ -n "$PLATFORM_RELATIONSHIPS" ]; then
+  # Container-to-container on the project network: it never passes through
+  # Upsun's router, so no credentials are needed and none are sent. Caddy
+  # recognises this path by the .internal host and lets it through
+  # unauthenticated; the same path from the public route is refused.
   export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://jaeger.internal/v1/traces"
   export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
-
-  # Shared secret checked by Caddy in front of Jaeger's OTLP receiver. Without
-  # it ingest returns 401 — set JAEGER_INGEST_TOKEN as a sensitive project var.
-  if [ -n "$JAEGER_INGEST_TOKEN" ]; then
-    export OTEL_EXPORTER_OTLP_TRACES_HEADERS="Authorization=Bearer ${JAEGER_INGEST_TOKEN}"
-  fi
 
   export OTEL_SERVICE_NAME="formsurf"
 

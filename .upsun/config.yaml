@@ -220,7 +220,6 @@ applications:
   #
   # Requires, out of band (flexible resources are not in git):
   #   upsun resources:set --size jaeger:1 --disk jaeger:5120
-  #   upsun variable:create --level project --name env:JAEGER_INGEST_TOKEN --sensitive true --value "$(openssl rand -hex 32)"
   #   upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
   #   upsun variable:create --level project --name env:JAEGER_UI_BCRYPT --sensitive true --value '<caddy hash-password>'
   jaeger:
@@ -310,9 +309,10 @@ routes:
 
   # Jaeger UI. Gated by Caddy's basic_auth inside the app, because Upsun's HTTP
   # access control is environment-wide and would also gate frontend. /v1/traces
-  # on this same host requires a bearer token.
-  # ⚠ Set JAEGER_UI_USER + JAEGER_UI_BCRYPT before this route goes live, or the
-  #   UI is open to the internet.
+  # is refused on this hostname — ingest is internal-only.
+  # ⚠ Set JAEGER_UI_USER + JAEGER_UI_BCRYPT before this route goes live. Unset,
+  #   basic_auth fails closed (every request 401s), so the UI is unreachable
+  #   rather than exposed — but nobody can read traces either.
   "https://jaeger.{default}/":
     type: upstream
     upstream: "jaeger:http"

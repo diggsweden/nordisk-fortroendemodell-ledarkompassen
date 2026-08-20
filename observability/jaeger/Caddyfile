@@ -11,19 +11,38 @@
 }
 
 :{$PORT} {
-	# Trace ingest. Shared-secret header, so a public route cannot be used to
-	# inject spans or fill the disk. frontend sends it via
-	# OTEL_EXPORTER_OTLP_TRACES_HEADERS (see formsurf/.environment).
-	@ingest path /v1/traces*
-	handle @ingest {
-		@unauthorized not header Authorization "Bearer {$JAEGER_INGEST_TOKEN}"
-		respond @unauthorized 401
+	# Trace ingest, private path. frontend reaches us at http://jaeger.internal,
+	# which is container-to-container on the project network and never passes
+	# through Upsun's router. That network IS the boundary, so no credentials:
+	# a shared secret here would only add a rotation chore and a value to leak.
+	#
+	# Both conditions must hold. The public route resolves to the routed
+	# hostname, not jaeger.internal, and anything that arrived through the
+	# router carries X-Forwarded-For.
+	@internal_ingest {
+		path /v1/traces*
+		host jaeger.internal
+		not header X-Forwarded-For *
+	}
+	handle @internal_ingest {
 		reverse_proxy 127.0.0.1:4318
 	}
 
-	# UI + query API. basic_auth is per-app on purpose: Upsun's HTTP access
-	# control is environment-wide and would also gate frontend (which previously
-	# broke AI file fetching — see FORCE_DOWNLOAD_FILES in formsurf/.environment).
+	# Trace ingest, public path. Nothing legitimate posts spans from the
+	# internet, so refuse outright rather than gate it — an open receiver on a
+	# public route is a free way to pollute the store and fill the disk.
+	@ingest path /v1/traces*
+	handle @ingest {
+		respond "trace ingest is internal-only" 403
+	}
+
+	# UI + query API. This is the part that is deliberately public, so it is the
+	# part that carries auth. Per-app on purpose: Upsun's HTTP access control is
+	# environment-wide and would also gate frontend (which is what
+	# FORCE_DOWNLOAD_FILES in formsurf/.environment exists to work around).
+	#
+	# With JAEGER_UI_USER / JAEGER_UI_BCRYPT unset this fails closed — every
+	# request 401s rather than falling through.
 	handle {
 		basic_auth {
 			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}

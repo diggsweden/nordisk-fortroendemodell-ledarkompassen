@@ -114,13 +114,36 @@ Three things about this app are load-bearing and easy to break:
    `upsun ssh -A jaeger -- pkill -f bin/jaeger`, then check
    `upsun log --app jaeger app` shows a restart.
 
-**Auth.** Jaeger has none of its own, and this app has a public route,
-so Caddy provides it: `basic_auth` on the UI, and a bearer-token check
-on `/v1/traces` so the public route cannot be used to inject spans or
-fill the disk. Per-app auth is deliberate — Upsun's HTTP access control
-is environment-wide and would also gate `frontend` (which is what
-`FORCE_DOWNLOAD_FILES` in `formsurf/.environment` exists to work
-around).
+**Auth.** Jaeger has none of its own. What needs protecting is only the
+part that is public, so Caddy splits the two paths:
+
+- **Ingest is internal-only and unauthenticated.** `frontend` posts to
+  `http://jaeger.internal/v1/traces`, which is container-to-container on
+  the project network and never passes through Upsun's router. That
+  network is the boundary; a shared secret on top would add a rotation
+  chore and a value to leak, and buy nothing. Caddy recognises this path
+  by the `.internal` host plus the absence of `X-Forwarded-For`, and
+  refuses `/v1/traces` with a 403 on the public hostname — an open
+  receiver on a public route is a free way to pollute the store and fill
+  the disk.
+- **The UI carries `basic_auth`,** because that is what is deliberately
+  exposed. Per-app rather than Upsun's HTTP access control, which is
+  environment-wide and would also gate `frontend` (that is what
+  `FORCE_DOWNLOAD_FILES` in `formsurf/.environment` exists to work
+  around).
+
+The host-based split is the one assumption here not confirmed from
+Upsun's docs: it holds unless the router forwards a request whose `Host`
+was forged to `jaeger.internal` *and* strips `X-Forwarded-For`. Verify
+on the first branch deploy:
+
+```bash
+# expect 403, not 200
+curl -i -X POST -H 'Host: jaeger.internal' \
+  "https://jaeger.<branch>.<project>.upsun.app/v1/traces"
+```
+
+If that ever returns anything but 403, put the bearer token back.
 
 **Required out-of-band setup.** This project uses flexible resources
 and has no `resources.yaml`, so sizing is invisible to git and a new
@@ -129,18 +152,17 @@ app gets nothing until you say so:
 ```bash
 upsun resources:set --size jaeger:1 --disk jaeger:5120
 
-# Ingest secret — frontend sends it as a bearer token.
-upsun variable:create --level project --name env:JAEGER_INGEST_TOKEN \
-  --sensitive true --value "$(openssl rand -hex 32)"
-
-# UI credentials. Generate the hash with `caddy hash-password`.
+# UI credentials — the only secrets this app needs.
+# Generate the hash with `caddy hash-password`.
 upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
 upsun variable:create --level project --name env:JAEGER_UI_BCRYPT \
   --sensitive true --value '<bcrypt hash>'
 ```
 
-Set `JAEGER_UI_USER` and `JAEGER_UI_BCRYPT` *before* the route goes
-live, or the UI is open to the internet.
+Set both *before* the route goes live. Unset, `basic_auth` fails closed
+— every request 401s rather than falling through — so a forgotten
+variable locks you out rather than exposing traces. Verified against
+Caddy 2.11.4 with the variables absent.
 
 ### Logs
 
