@@ -41,8 +41,9 @@
 	# environment-wide and would also gate frontend (which is what
 	# FORCE_DOWNLOAD_FILES in formsurf/.environment exists to work around).
 	#
-	# With JAEGER_UI_USER / JAEGER_UI_BCRYPT unset this fails closed — every
-	# request 401s rather than falling through.
+	# JAEGER_UI_BCRYPT is a plain bcrypt hash ($2a$/$2b$/$2y$ all accepted).
+	# With it unset this fails closed — every request 401s rather than falling
+	# through. See docs/deploy/upsun.md for how to generate one.
 	handle {
 		basic_auth {
 			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}

@@ -221,7 +221,10 @@ applications:
   # Requires, out of band (flexible resources are not in git):
   #   upsun resources:set --size jaeger:1 --disk jaeger:5120
   #   upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
-  #   upsun variable:create --level project --name env:JAEGER_UI_BCRYPT --sensitive true --value '<caddy hash-password>'
+  #   upsun variable:create --level project --name env:JAEGER_UI_BCRYPT --sensitive true --value '<bcrypt hash>'
+  # JAEGER_UI_BCRYPT is a plain bcrypt hash (htpasswd -nbB -C 12, or any bcrypt
+  # tool — not `openssl passwd`, which has no bcrypt). Single-quote it: the `$`
+  # segments expand to nothing inside double quotes. See docs/deploy/upsun.md.
   jaeger:
     type: "composable:25.11"
     # The HIGH_CPU default at 0.25 CPU is 128MB; Badger memory-maps its value log.

@@ -153,11 +153,65 @@ app gets nothing until you say so:
 upsun resources:set --size jaeger:1 --disk jaeger:5120
 
 # UI credentials — the only secrets this app needs.
-# Generate the hash with `caddy hash-password`.
+# JAEGER_UI_BCRYPT is a plain bcrypt hash; see "Generating the hash" below.
 upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
 upsun variable:create --level project --name env:JAEGER_UI_BCRYPT \
-  --sensitive true --value '<bcrypt hash>'
+  --sensitive true --value '$2y$12$Kv7qn...'   # note: SINGLE quotes
 ```
+
+#### Generating the hash
+
+`JAEGER_UI_BCRYPT` is an ordinary **bcrypt** hash — nothing
+Caddy-specific about the format. Any bcrypt generator works, and all
+three common variant prefixes (`$2a$`, `$2b$`, `$2y$`) are accepted;
+verified against Caddy 2.11.4 with an `htpasswd`-produced `$2y$` hash.
+Use a cost of 12 or higher.
+
+```bash
+# htpasswd (apache2-utils on Debian/Ubuntu, httpd-tools on RHEL) — the
+# most widely available option. -n prints instead of writing a file.
+htpasswd -nbB -C 12 ops 'your-password'
+# => ops:$2y$12$Kv7qn...   (the value is everything after the colon)
+
+# No local install: run either tool in a container.
+docker run --rm httpd:alpine htpasswd -nbB -C 12 ops 'your-password'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'your-password'
+
+# Python, if bcrypt is available:
+python3 -c "import bcrypt; print(bcrypt.hashpw(b'your-password', bcrypt.gensalt(12)).decode())"
+```
+
+**`openssl passwd` cannot do this.** It only offers MD5 (`-1`,
+`-apr1`) and SHA (`-5`, `-6`); there is no bcrypt option, and Caddy
+will reject those hashes.
+
+**Single-quote the hash, always.** bcrypt hashes are full of `$`, which
+a shell expands inside double quotes — every segment becomes an empty
+variable:
+
+```bash
+$ echo "$2y$12$Kv7qnzQLAQcV0XWoyRS20ORQ0SweRu0qCUpdC2hSIbuMfFiT7Kaqi"
+y2
+```
+
+That silently stores the two-character value `y2`. The same applies to
+`htpasswd`'s password argument if it contains `$`.
+
+#### What each state actually does
+
+Verified against Caddy 2.11.4 with `caddy validate`:
+
+| `JAEGER_UI_BCRYPT` | Result |
+|---|---|
+| valid bcrypt (`$2a$`/`$2b$`/`$2y$`) | works |
+| unset or empty | config loads, **every request 401s** — you are locked out, but the app runs and trace ingest is unaffected |
+| anything else: plaintext password, a `y2` from bad quoting, a SHA hash from `openssl passwd` | **Caddy refuses to start** — `provision http.authentication.providers.http_basic: base64-decoding password: illegal base64 data` |
+
+That last row is the one to recognise: the whole `jaeger` app fails to
+boot and Upsun restarts it in a loop, so the symptom is a dead app
+rather than an auth error. Check `upsun log --app jaeger app` for the
+`base64-decoding password` line. Note that neither failure mode exposes
+anything — the app is either locked or down.
 
 Set both *before* the route goes live. Unset, `basic_auth` fails closed
 — every request 401s rather than falling through — so a forgotten
