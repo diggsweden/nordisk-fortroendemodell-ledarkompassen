@@ -52,8 +52,6 @@
     "title": "Gervigreindaraðstoð",
     "contextHeading": "{label} — {title}",
     "closeLabel": "Loka spjalli",
-    "expandLabel": "Sýna aðstoðina á öllum skjánum",
-    "collapseLabel": "Minnka aðstoðina",
     "description": "Gervigreindaraðstoð til að hjálpa þér að fylla út eyðublaðið",
     "fabAriaLabel": "Opna spjallaðstoðina",
     "explainFieldPrompt": "Útskýrðu hvað þessi spurning þýðir og hvernig ég ætti að svara henni: \"{label}\" (reitauðkenni: {fieldId})",

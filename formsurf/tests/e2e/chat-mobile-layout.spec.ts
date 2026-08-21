@@ -54,9 +54,9 @@ test.describe("chat drawer layout on mobile", () => {
   }) => {
     const { drawer, log, composer, viewport } = await measure(page);
 
-    // The sheet has to be worth opening: a half-viewport drawer leaves too
-    // little behind the header and composer to read an answer in.
-    expect(drawer).toBeGreaterThan(viewport * 0.6);
+    // A partial-height sheet measured out at zero form fields visible above it
+    // while costing the log half its space, so the sheet takes the viewport.
+    expect(drawer).toBeCloseTo(viewport, 0);
 
     // The log is the point of the panel; the composer must not out-rank it.
     expect(log).toBeGreaterThan(composer);
@@ -79,40 +79,30 @@ test.describe("chat drawer layout on mobile", () => {
     expect(after.log).toBeGreaterThan(before.drawer * 0.3);
   });
 
-  test("expands to the full viewport and back", async ({ page }) => {
-    const toggle = page.getByTestId("chat-expand-toggle");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  test("closing is how the form gets uncovered, and it keeps the thread", async ({
+    page,
+  }) => {
+    // The sheet covers the form outright, so this is the only way back to it.
+    // It has to be cheap, and it must not cost the conversation.
+    await page
+      .locator('#chat-drawer [data-slot="input-group-control"]')
+      .fill("vad menas med princip 1?");
 
-    const collapsed = await measure(page);
-    // Collapsed deliberately leaves the form behind the sheet reachable.
-    expect(collapsed.drawer).toBeLessThan(collapsed.viewport * 0.8);
-
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    const expanded = await measure(page);
-
-    expect(expanded.drawer).toBeCloseTo(expanded.viewport, 0);
-    expect(expanded.log).toBeGreaterThan(collapsed.log);
-
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect((await measure(page)).drawer).toBeCloseTo(collapsed.drawer, 0);
-  });
-
-  test("reopening the drawer starts collapsed again", async ({ page }) => {
-    await page.getByTestId("chat-expand-toggle").click();
-    await expect(page.getByTestId("chat-expand-toggle")).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-
-    await page.getByRole("button", { name: "Close chat" }).click();
-    await page.getByTestId("chat-fab").click();
-
-    await expect(page.getByTestId("chat-expand-toggle")).toHaveAttribute(
-      "aria-expanded",
+    await page.getByTestId("chat-close").click();
+    await expect(page.locator("#chat-drawer")).toHaveAttribute(
+      "data-open",
       "false",
     );
+    await expect(page.getByTestId("chat-fab")).toBeVisible();
+
+    await page.getByTestId("chat-fab").click();
+    await expect(page.locator("#chat-drawer")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
+    await expect(
+      page.locator('#chat-drawer [data-slot="input-group-control"]'),
+    ).toHaveValue("vad menas med princip 1?");
   });
 
   test("does not open the keyboard just because the drawer opened", async ({
@@ -149,9 +139,9 @@ test.describe("chat drawer layout on mobile", () => {
     const { composerBottom, viewport, log, drawer } = await measure(page);
     expect(composerBottom).toBeLessThanOrEqual(viewport + 1);
 
-    // A percentage height would hand 65% of an already-halved viewport to a
-    // composer that does not shrink, putting the log back at a few pixels. The
-    // sheet takes the whole viewport instead once it gets this short.
+    // Being a full 100dvh is what makes this self-correcting: a percentage
+    // would hand most of an already-halved viewport to a composer that does
+    // not shrink, putting the log back at a few pixels.
     expect(drawer).toBeCloseTo(viewport, 0);
     expect(log).toBeGreaterThan(100);
   });
@@ -160,16 +150,24 @@ test.describe("chat drawer layout on mobile", () => {
 test.describe("chat drawer layout on desktop", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  test("has no expand toggle on the lg rail", async ({ page }) => {
+  test("keeps the rail's own geometry and focuses the composer", async ({
+    page,
+  }) => {
     await skipAssistantIntro(page);
     await page.goto("/en/form/hcg-self-assessment/form");
-    await expect(page.locator("#chat-drawer")).toHaveAttribute(
-      "data-open",
-      "true",
-    );
+    const drawer = page.locator("#chat-drawer");
+    await expect(drawer).toHaveAttribute("data-open", "true");
 
-    // Rendered for the a11y tree either way; the rail has nothing to uncover.
-    await expect(page.getByTestId("chat-expand-toggle")).toBeHidden();
+    // The rail is a fixed-width column at 80dvh, not the phone's full-height
+    // sheet — none of the mobile geometry may leak up past `lg`.
+    const rail = await drawer.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    });
+    expect(rail.w).toBe(400);
+    expect(rail.h).toBeLessThan(await page.evaluate(() => window.innerHeight));
+
+    // A fine pointer has no keyboard to raise, so the composer takes focus.
     await expect(
       page.locator('#chat-drawer [data-slot="input-group-control"]'),
     ).toBeFocused();

@@ -14,14 +14,9 @@
  * Open state lives in ChatProvider so field info buttons can open the drawer.
  */
 
-import {
-  ChevronsDownUpIcon,
-  ChevronsUpDownIcon,
-  MessageSquareIcon,
-  XIcon,
-} from "lucide-react";
+import { MessageSquareIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { runViewTransition } from "@/lib/chat/view-transition";
@@ -54,7 +49,7 @@ type ChatDrawerProps = {
 };
 
 const chatShellBaseClasses =
-  "group/shell bg-chat-background fixed z-50 flex flex-col border border-brown-200 shadow-xl";
+  "bg-chat-background fixed z-50 flex flex-col border border-brown-200 shadow-xl";
 
 const introShellClasses = [
   chatShellBaseClasses,
@@ -65,7 +60,7 @@ const drawerShellClasses = [
   chatShellBaseClasses,
   CHAT_DRAWER_GEOMETRY,
   "overflow-hidden",
-  "motion-safe:transition-[transform,height] motion-safe:duration-300 motion-safe:ease-in-out",
+  "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out",
   "data-[open=true]:translate-y-0 data-[open=true]:lg:translate-x-0 data-[open=false]:translate-y-full data-[open=false]:lg:translate-y-0 data-[open=false]:lg:translate-x-full",
 ].join(" ");
 
@@ -86,7 +81,6 @@ export function ChatDrawer({
   const fabRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const shellRef = useRef<HTMLElement>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const isShellVisible = isIntroOpen || isDrawerOpen;
 
@@ -94,16 +88,7 @@ export function ChatDrawer({
     runViewTransition(acceptIntro);
   }, [acceptIntro]);
 
-  const toggleExpanded = useCallback(() => {
-    setIsExpanded((expanded) => !expanded);
-  }, []);
-
   useFocusTrap(shellRef, isIntroOpen, dismissIntro);
-
-  // Collapse on close so reopening never starts full-height unexpectedly.
-  useEffect(() => {
-    if (!isDrawerOpen) setIsExpanded(false);
-  }, [isDrawerOpen]);
 
   useEffect(() => {
     if (isIntroOpen) return;
@@ -219,7 +204,6 @@ export function ChatDrawer({
         aria-hidden={!isShellVisible}
         data-open={isDrawerOpen && !isIntroOpen}
         data-phase={isIntroOpen ? "intro" : "drawer"}
-        data-expanded={isExpanded}
         className={isIntroOpen ? introShellClasses : drawerShellClasses}
         inert={!isShellVisible || undefined}
         {...(isIntroOpen
@@ -235,37 +219,16 @@ export function ChatDrawer({
           <>
             <header className={CHAT_HEADER_CLASSES}>
               <ChatDrawerHeading title={title} />
-              <div className="flex shrink-0 items-center gap-1">
-                {/* Sheet-only: the lg rail has no form to uncover behind it. */}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={toggleExpanded}
-                  className="size-8 text-white hover:bg-white/10 hover:text-white lg:hidden"
-                  aria-label={
-                    isExpanded ? t("collapseLabel") : t("expandLabel")
-                  }
-                  aria-expanded={isExpanded}
-                  aria-controls="chat-drawer"
-                  data-testid="chat-expand-toggle"
-                >
-                  {isExpanded ? (
-                    <ChevronsDownUpIcon className="size-4" />
-                  ) : (
-                    <ChevronsUpDownIcon className="size-4" />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={close}
-                  className="size-8 text-white hover:bg-white/10 hover:text-white"
-                  aria-label={closeLabel}
-                  data-testid="chat-close"
-                >
-                  <XIcon className="size-4" />
-                </Button>
-              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={close}
+                className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white"
+                aria-label={closeLabel}
+                data-testid="chat-close"
+              >
+                <XIcon className="size-4" />
+              </Button>
               <p className="sr-only">{description}</p>
             </header>
 

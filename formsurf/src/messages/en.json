@@ -52,8 +52,6 @@
     "title": "AI Assistant",
     "contextHeading": "{label} — {title}",
     "closeLabel": "Close chat",
-    "expandLabel": "Expand assistant to full screen",
-    "collapseLabel": "Shrink assistant",
     "description": "AI assistant to help you fill out the form",
     "fabAriaLabel": "Open chat assistant",
     "explainFieldPrompt": "Explain what this question means and how I should answer it: \"{label}\" (field id: {fieldId})",

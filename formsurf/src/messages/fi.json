@@ -52,8 +52,6 @@
     "title": "Tekoälyavustaja",
     "contextHeading": "{label} — {title}",
     "closeLabel": "Sulje keskustelu",
-    "expandLabel": "Näytä avustaja koko näytöllä",
-    "collapseLabel": "Pienennä avustaja",
     "description": "Tekoälyavustaja auttaa sinua lomakkeen täyttämisessä",
     "fabAriaLabel": "Avaa keskusteluavustaja",
     "explainFieldPrompt": "Selitä, mitä tämä kysymys tarkoittaa ja miten minun pitäisi vastata siihen: \"{label}\" (kentän tunniste: {fieldId})",

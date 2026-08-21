@@ -40,11 +40,7 @@ export function ChatDrawerSkeleton() {
       {/* Header */}
       <header className={CHAT_HEADER_CLASSES}>
         <h2 className="text-base font-semibold">{title}</h2>
-        <div className="flex shrink-0 items-center gap-1">
-          {/* Expand toggle placeholder — sheet only, as in the drawer. */}
-          <div className="size-8 animate-pulse rounded-md bg-white/20 lg:hidden" />
-          <div className="size-8 animate-pulse rounded-md bg-white/20" />
-        </div>
+        <div className="size-8 shrink-0 animate-pulse rounded-md bg-white/20" />
       </header>
 
       {/* Skeleton content */}

@@ -62,8 +62,8 @@ test.describe("Chat interaction on AI risk assessment form", () => {
     const drawer = page.locator("#chat-drawer");
     await expect(drawer).toHaveAttribute("data-open", "true");
 
-    // data-testid, not the first labelled button: the header also carries the
-    // sheet's expand toggle, and not a positional guess at which is which.
+    // data-testid rather than a positional guess at which labelled button in
+    // the header happens to be the close one.
     await drawer.getByTestId("chat-close").click();
 
     // Drawer should now be closed
