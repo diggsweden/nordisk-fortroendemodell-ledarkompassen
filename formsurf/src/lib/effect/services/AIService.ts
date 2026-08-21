@@ -129,8 +129,10 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
        * @param params - Chat streaming parameters (with validated types)
        * @returns Effect that yields a stream result or fails with AIError
        */
-      streamText: (params: StreamTextParams) =>
-        Effect.gen(function* () {
+      streamText: Effect.fn("ai.streamText", {
+        attributes: { provider: config.providerName },
+      })(
+        function* (params: StreamTextParams) {
           // Convert validated messages to AI SDK model format
           const messages = yield* Effect.tryPromise({
             try: () => convertToModelMessages(params.messages.messages),
@@ -185,12 +187,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
                 provider: config.providerName,
               }),
           });
-        }).pipe(
-          Effect.tapError((error) => Effect.logError(error)),
-          Effect.withSpan("ai.streamText", {
-            attributes: { provider: config.providerName },
-          }),
-        ),
+        },
+        Effect.tapError((error) => Effect.logError(error)),
+      ),
     };
   }),
 }) {}

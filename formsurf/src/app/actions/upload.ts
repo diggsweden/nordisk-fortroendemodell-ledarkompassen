@@ -79,8 +79,8 @@ async function detectMimeType(
 // Effect Program
 // =============================================================================
 
-function uploadProgram(formData: FormData) {
-  return Effect.gen(function* () {
+const uploadProgram = Effect.fn("upload.action")(
+  function* (formData: FormData) {
     // Extract file and id
     const file = formData.get("file");
     const idRaw = formData.get("id");
@@ -175,50 +175,48 @@ function uploadProgram(formData: FormData) {
       mediaType: result.mediaType,
       size: result.size,
     };
-  }).pipe(
-    Effect.catchTags({
-      ValidationError: (e: ValidationError) =>
-        Effect.succeed({
-          success: false as const,
-          errorKey: e.message,
-          errorParams: e.value as Record<string, string | number> | undefined,
-          status: 400 as const,
-        }),
-      SchemaError: (e: SchemaError) =>
-        Effect.succeed({
-          success: false as const,
-          errorKey: e.message,
-          status: 400 as const,
-        }),
-      StorageError: (e: StorageError) =>
-        Effect.succeed(
-          e.key === "extraction"
-            ? {
-                success: false as const,
-                errorKey: "UPLOAD_EXTRACTION_FAILED" as const,
-                status: 422 as const,
-              }
-            : {
-                success: false as const,
-                errorKey: "UPLOAD_FAILED" as const,
-                status: 500 as const,
-              },
-        ),
-    }),
-    Effect.catchAllDefect((defect) =>
-      Effect.logError("Unexpected upload error", {
-        defect: String(defect),
-      }).pipe(
-        Effect.as({
-          success: false as const,
-          errorKey: "UPLOAD_FAILED" as const,
-          status: 500 as const,
-        }),
+  },
+  Effect.catchTags({
+    ValidationError: (e: ValidationError) =>
+      Effect.succeed({
+        success: false as const,
+        errorKey: e.message,
+        errorParams: e.value as Record<string, string | number> | undefined,
+        status: 400 as const,
+      }),
+    SchemaError: (e: SchemaError) =>
+      Effect.succeed({
+        success: false as const,
+        errorKey: e.message,
+        status: 400 as const,
+      }),
+    StorageError: (e: StorageError) =>
+      Effect.succeed(
+        e.key === "extraction"
+          ? {
+              success: false as const,
+              errorKey: "UPLOAD_EXTRACTION_FAILED" as const,
+              status: 422 as const,
+            }
+          : {
+              success: false as const,
+              errorKey: "UPLOAD_FAILED" as const,
+              status: 500 as const,
+            },
       ),
+  }),
+  Effect.catchAllDefect((defect) =>
+    Effect.logError("Unexpected upload error", {
+      defect: String(defect),
+    }).pipe(
+      Effect.as({
+        success: false as const,
+        errorKey: "UPLOAD_FAILED" as const,
+        status: 500 as const,
+      }),
     ),
-    Effect.withSpan("upload.action"),
-  );
-}
+  ),
+);
 
 // =============================================================================
 // Delete
@@ -228,33 +226,31 @@ export type DeleteResult =
   | { success: true }
   | { success: false; error: string };
 
-function deleteProgram(url: string, conversationId: string) {
-  return Effect.gen(function* () {
+const deleteProgram = Effect.fn("delete.action")(
+  function* (url: string, conversationId: string) {
     const fileStorage = yield* FileStorageService;
     yield* fileStorage.deleteFile(url, conversationId);
     return { success: true as const };
-  }).pipe(
-    Effect.catchTags({
-      NotFoundError: () => Effect.succeed({ success: true as const }),
-      StorageError: (e: StorageError) =>
-        Effect.succeed({
-          success: false as const,
-          error: e.message,
-        }),
-    }),
-    Effect.catchAllDefect((defect) =>
-      Effect.logError("Unexpected delete error", {
-        defect: String(defect),
-      }).pipe(
-        Effect.as({
-          success: false as const,
-          error: "Internal server error",
-        }),
-      ),
+  },
+  Effect.catchTags({
+    NotFoundError: () => Effect.succeed({ success: true as const }),
+    StorageError: (e: StorageError) =>
+      Effect.succeed({
+        success: false as const,
+        error: e.message,
+      }),
+  }),
+  Effect.catchAllDefect((defect) =>
+    Effect.logError("Unexpected delete error", {
+      defect: String(defect),
+    }).pipe(
+      Effect.as({
+        success: false as const,
+        error: "Internal server error",
+      }),
     ),
-    Effect.withSpan("delete.action"),
-  );
-}
+  ),
+);
 
 // =============================================================================
 // Server Actions
