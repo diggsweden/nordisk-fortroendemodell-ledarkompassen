@@ -2,6 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { hasSeenAssistantIntro } from "@/lib/chat/intro-session";
+import { cn } from "@/lib/utils";
+import {
+  CHAT_DRAWER_GEOMETRY,
+  CHAT_HEADER_CLASSES,
+} from "./chat-shell-classes";
 
 /**
  * Skeleton placeholder for ChatDrawer while loading.
@@ -27,10 +32,13 @@ export function ChatDrawerSkeleton() {
       aria-label={title}
       aria-busy="true"
       data-open="true"
-      className="bg-chat-background fixed z-50 flex flex-col border border-brown-200 shadow-xl inset-x-0 bottom-0 h-[50vh] max-h-[80vh] rounded-t-2xl border-t lg:top-[10dvh] lg:right-0 lg:left-auto lg:h-[80dvh] lg:max-h-[80dvh] lg:w-(--chat-drawer-width) lg:rounded-none lg:rounded-l-2xl lg:border-t-0 lg:border-r-0 lg:border-l"
+      className={cn(
+        "bg-chat-background fixed z-50 flex flex-col border border-brown-200 shadow-xl",
+        CHAT_DRAWER_GEOMETRY,
+      )}
     >
       {/* Header */}
-      <header className="flex shrink-0 items-center justify-between rounded-t-2xl bg-digg-green-100 px-4 py-3.5 text-white lg:rounded-none lg:rounded-tl-2xl">
+      <header className={CHAT_HEADER_CLASSES}>
         <h2 className="text-base font-semibold">{title}</h2>
         <div className="size-8 animate-pulse rounded-md bg-white/20" />
       </header>
@@ -48,9 +56,9 @@ export function ChatDrawerSkeleton() {
         </div>
 
         {/* Input area - matches PromptInput structure */}
-        <div className="shrink-0 border-t border-brown-200 px-4 pt-4 pb-4">
-          <div className="bg-white min-h-32 animate-pulse rounded-xl border border-digg-pink-50" />
-          <div className="mt-3 h-4 animate-pulse rounded bg-brown-200" />
+        <div className="shrink-0 border-t border-brown-200 px-4 pt-3 pb-3 lg:pt-4 lg:pb-4">
+          <div className="bg-white min-h-24 animate-pulse rounded-xl border border-digg-pink-50 lg:min-h-32" />
+          <div className="mt-2 h-4 animate-pulse rounded bg-brown-200 lg:mt-3" />
           <div className="mt-1 h-3 animate-pulse rounded bg-brown-200" />
         </div>
       </div>
