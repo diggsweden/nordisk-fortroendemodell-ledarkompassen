@@ -81,7 +81,10 @@ to any form with an `analysisConfiguration`.
      output (not a parallel call).
 5. **Report stored + rendered.** `AnalysisStorageService` persists the
    report to Valkey with a TTL. The results page reads from Valkey and
-   renders via the form's `ReportComponent`.
+   renders via the form's `ReportComponent`, resolved by form id from the
+   renderer registry (`formsurf/src/forms/report-renderers.ts`) — kept
+   apart from the form registry so the form graph stays JSX-free for CLI
+   scripts running under node's type stripping.
 
 The data model lives in `formsurf/src/lib/effect/services/analysis-types.ts`
 and `formsurf/src/forms/<form-id>/report-schema.ts`.

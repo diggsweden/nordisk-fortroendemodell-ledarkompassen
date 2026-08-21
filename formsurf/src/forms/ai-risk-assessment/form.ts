@@ -5,8 +5,6 @@
 
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
-import { AIRiskAssessmentReport } from "./report-component";
-import { AnalysisReportPDF } from "./report-pdf";
 import { aiRiskAssessmentSchema } from "./schema";
 
 export const aiRiskAssessmentForm = defineForm({
@@ -51,17 +49,15 @@ Be particularly careful with:
   },
   analysisConfiguration: {
     analyze,
-    ReportComponent: AIRiskAssessmentReport,
-    ReportPDF: AnalysisReportPDF,
   },
   messages: {
-    sv: () => import("./messages/sv.json"),
-    en: () => import("./messages/en.json"),
-    da: () => import("./messages/da.json"),
-    no: () => import("./messages/no.json"),
-    is: () => import("./messages/is.json"),
-    fi: () => import("./messages/fi.json"),
-    lv: () => import("./messages/lv.json"),
+    sv: () => import("./messages/sv.json", { with: { type: "json" } }),
+    en: () => import("./messages/en.json", { with: { type: "json" } }),
+    da: () => import("./messages/da.json", { with: { type: "json" } }),
+    no: () => import("./messages/no.json", { with: { type: "json" } }),
+    is: () => import("./messages/is.json", { with: { type: "json" } }),
+    fi: () => import("./messages/fi.json", { with: { type: "json" } }),
+    lv: () => import("./messages/lv.json", { with: { type: "json" } }),
   },
   suggestions: {
     sv: [

@@ -11,7 +11,7 @@
 import type { FieldValue } from "@/forms/types";
 import type { ResearchQuery } from "@/lib/effect/services/analysis-types";
 import { getSectionFieldMap } from "@/lib/schemas/types";
-import messages from "./messages/en.json";
+import messages from "./messages/en.json" with { type: "json" };
 import { hcgSelfAssessmentSchema } from "./schema";
 
 const MAX_QUERY_CHARS = 600;

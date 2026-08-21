@@ -15,7 +15,9 @@ export default getRequestConfig(async ({ locale }) => {
     }
   }
 
-  const messagesModule = (await import(`../messages/${locale}.json`)) as {
+  const messagesModule = (await import(`../messages/${locale}.json`, {
+    with: { type: "json" },
+  })) as {
     default: Messages;
   };
 
