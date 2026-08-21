@@ -8,7 +8,7 @@ import { Cause, Effect } from "effect";
 import { revalidateTag } from "next/cache";
 import { getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
-import { redirect } from "@/i18n/routing";
+import { redirect } from "@/i18n/navigation";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { NotFoundError, type SchemaError } from "@/lib/effect/errors";
 import { appRuntime } from "@/lib/effect/runtime";

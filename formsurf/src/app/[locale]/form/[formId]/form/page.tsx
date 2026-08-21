@@ -10,7 +10,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
@@ -23,10 +23,6 @@ import { prepareFieldConfigs, prepareWizardPages } from "@/lib/form-utils";
 import { submitAndAnalyze } from "../actions";
 import RouteRoot from "../root";
 
-type Props = {
-  params: Promise<{ locale: string; formId: string }>;
-};
-
 /**
  * Generate static params for all form + locale combinations.
  * Enables static generation of form pages at build time.
@@ -37,12 +33,14 @@ export async function generateStaticParams() {
   );
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, formId } = await params;
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/form/[formId]/form">): Promise<Metadata> {
+  const { formId } = await params;
+  const locale = await getLocale();
   const form = getFormById(formId, locale);
 
   if (!form) {
-    setRequestLocale(locale);
     const tNotFound = await getTranslations({
       locale,
       namespace: "forms.notFound",
@@ -50,7 +48,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: tNotFound("title") };
   }
 
-  setRequestLocale(locale);
   const t = await createFormTranslator(locale, form.id);
 
   return {
@@ -69,8 +66,11 @@ function getFormSuggestions(form: Form, locale: string) {
   return undefined;
 }
 
-export default async function FormPage({ params }: Props) {
-  const { locale, formId } = await params;
+export default async function FormPage({
+  params,
+}: PageProps<"/[locale]/form/[formId]/form">) {
+  const { formId } = await params;
+  const locale = await getLocale();
   const form = getFormById(formId, locale);
 
   if (!form) {

@@ -2,11 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import {
-  getMessages,
-  getTranslations,
-  setRequestLocale,
-} from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 import Link from "next/link";
@@ -54,14 +50,15 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
 
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
-  setRequestLocale(locale);
   const t = await getTranslations("metadata");
 
   const title = t("title");
@@ -104,9 +101,6 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
-
-  // Enable static rendering
-  setRequestLocale(locale);
 
   // Message JSON resolves from the module graph - build-time work, no cache needed
   const messages = await getMessages({ locale });

@@ -67,7 +67,10 @@ export async function setAuthCookie(token: string): Promise<void> {
  * Sanitize a redirect URL to prevent open redirects.
  * Only allows relative paths starting with "/".
  */
-export function getSafeRedirectUrl(url?: string): string {
+export function getSafeRedirectUrl(url?: string | string[]): string {
+  if (Array.isArray(url)) {
+    return getSafeRedirectUrl(url[0]);
+  }
   if (!url?.startsWith("/") || url.startsWith("//")) {
     return "/";
   }

@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
@@ -14,13 +15,6 @@ import {
 } from "@/lib/effect/services/AnalysisStorageService";
 import { DownloadPdfButton } from "./download-pdf-button";
 import { ResultsDates } from "./results-dates";
-
-type Props = {
-  params: Promise<{
-    locale: string;
-    uuid: string;
-  }>;
-};
 
 /**
  * Cached data fetching for analysis results.
@@ -68,8 +62,11 @@ function ResultsSkeleton() {
  * Wrapped in Suspense to allow PPR - the shell renders immediately,
  * then this streams in with the cached data.
  */
-async function ResultsContent({ params }: { params: Props["params"] }) {
-  const { uuid, locale } = await params;
+async function ResultsContent({
+  params,
+}: Pick<PageProps<"/[locale]/results/[uuid]">, "params">) {
+  const { uuid } = await params;
+  const locale = await getLocale();
   // Fetch from cached function
   const result = await getAnalysisResult(uuid);
 
@@ -132,7 +129,9 @@ async function ResultsContent({ params }: { params: Props["params"] }) {
   );
 }
 
-export default function ResultsPage({ params }: Props) {
+export default function ResultsPage({
+  params,
+}: PageProps<"/[locale]/results/[uuid]">) {
   return (
     <Suspense fallback={<ResultsSkeleton />}>
       <ResultsContent params={params} />

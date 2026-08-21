@@ -8,16 +8,12 @@
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { FormInfoActions } from "@/components/form/form-info-actions";
 import { Button } from "@/components/ui/button";
 import { getFormById, getFormLocales, getForms } from "@/forms";
-import { Link as IntlLink } from "@/i18n/routing";
+import { Link as IntlLink } from "@/i18n/navigation";
 import { createFormTranslator } from "@/i18n/translator";
-
-type Props = {
-  params: Promise<{ locale: string; formId: string }>;
-};
 
 /**
  * Generate static params for all form + locale combinations.
@@ -28,12 +24,14 @@ export async function generateStaticParams() {
   );
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, formId } = await params;
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/form/[formId]">): Promise<Metadata> {
+  const { formId } = await params;
+  const locale = await getLocale();
   const form = getFormById(formId, locale);
 
   if (!form) {
-    setRequestLocale(locale);
     const tNotFound = await getTranslations({
       locale,
       namespace: "forms.notFound",
@@ -41,7 +39,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: tNotFound("title") };
   }
 
-  setRequestLocale(locale);
   const t = await createFormTranslator(locale, form.id);
 
   return {
@@ -56,15 +53,17 @@ const FORM_MESSAGE_KEYS: Record<string, string> = {
   "hcg-self-assessment": "hcgSelfAssessment",
 };
 
-export default async function FormInfoPage({ params }: Props) {
-  const { locale, formId } = await params;
+export default async function FormInfoPage({
+  params,
+}: PageProps<"/[locale]/form/[formId]">) {
+  const { formId } = await params;
+  const locale = await getLocale();
   const form = getFormById(formId, locale);
 
   if (!form) {
     notFound();
   }
 
-  setRequestLocale(locale);
   const t = await createFormTranslator(locale, form.id);
   const tHome = await getTranslations({ locale, namespace: "home" });
 

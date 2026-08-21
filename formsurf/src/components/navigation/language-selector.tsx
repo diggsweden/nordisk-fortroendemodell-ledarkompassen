@@ -10,7 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { locales, usePathname, useRouter } from "@/i18n/routing";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { locales } from "@/i18n/routing";
 import { getFormIdForHost } from "@/lib/form-hosts";
 import { cn } from "@/lib/utils";
 
