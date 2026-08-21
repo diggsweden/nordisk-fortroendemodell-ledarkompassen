@@ -243,15 +243,22 @@ applications:
       build: |
         set -e
         VER="2.20.0"
-        BASE="https://github.com/jaegertracing/jaeger/releases/download/v${VER}"
+        # Digest of the release archive, pinned here on purpose: fetching the
+        # published .sha256sum.txt from the same host only catches corruption,
+        # since whoever can serve a bad tarball can serve a matching checksum.
+        # Bumping VER therefore requires bumping SHA — see
+        # jaeger-${VER}.sha256sum.txt in the GitHub release for the value.
+        SHA="c967368ba09be356089ef7e8aab2a76d170dc007ff6ccf7925c8167ede2900d7"
         TARBALL="jaeger-${VER}-linux-amd64.tar.gz"
-        curl -fsSLO "${BASE}/${TARBALL}"
-        curl -fsSLO "${BASE}/jaeger-${VER}-linux-amd64.sha256sum.txt"
-        sha256sum -c "jaeger-${VER}-linux-amd64.sha256sum.txt"
+        curl -fsSLO "https://github.com/jaegertracing/jaeger/releases/download/v${VER}/${TARBALL}"
+        # Verify BEFORE extracting, so an untrusted archive never hits the disk.
+        # (The per-platform .sha256sum.txt cannot be used this way: it hashes the
+        # extracted members, not the archive.)
+        echo "${SHA}  ${TARBALL}" | sha256sum -c -
         mkdir -p bin
         tar -xzf "$TARBALL" --strip-components=1 -C bin "jaeger-${VER}-linux-amd64/jaeger"
         chmod +x bin/jaeger
-        rm -f "$TARBALL" "jaeger-${VER}-linux-amd64.sha256sum.txt"
+        rm -f "$TARBALL"
 
     web:
       upstream:
