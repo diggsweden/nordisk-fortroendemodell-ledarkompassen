@@ -17,6 +17,14 @@
  * - OTEL_RESOURCE_ATTRIBUTES: deployment.environment, service.version
  * - OTEL_TRACES_SAMPLER / OTEL_TRACES_SAMPLER_ARG: sampling
  * - NEXT_OTEL_VERBOSE=1: show all Next.js spans, not just top-level
+ *
+ * AI SDK telemetry is registered here too. Once an integration is registered,
+ * every AI SDK call emits GenAI spans by default, so per-call options decide
+ * what is recorded — see src/lib/observability/ai-telemetry.ts.
+ *
+ * `runtimeContext: true` is the one supplemental attribute we enable: it emits
+ * the per-call labels we pass as `ai.settings.context.*` (e.g. which compliance
+ * area a generation belongs to), and is not gated by input/output recording.
  */
 
 import { OpenTelemetry } from "@ai-sdk/otel";
@@ -28,4 +36,4 @@ registerOTel({
   serviceName: SERVICE_NAME,
 });
 
-registerTelemetry(new OpenTelemetry());
+registerTelemetry(new OpenTelemetry({ runtimeContext: true }));

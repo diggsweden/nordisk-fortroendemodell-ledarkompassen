@@ -11,6 +11,7 @@ import "server-only";
 import { generateText, Output } from "ai";
 import { Effect, Schedule } from "effect";
 
+import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
 import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
@@ -39,6 +40,11 @@ export class GenerationService extends Effect.Service<GenerationService>()(
           const result = yield* Effect.tryPromise({
             try: () =>
               generateText({
+                telemetry: aiTelemetry(
+                  params.functionId ?? "generation.generateObject",
+                  params.telemetryContext,
+                ),
+                runtimeContext: params.telemetryContext,
                 model: provider.languageModel,
                 output: Output.object({ schema: params.schema }),
                 prompt: params.prompt,

@@ -199,6 +199,7 @@ export const analyze = (input: AnalysisInput) =>
           { concurrency: 6 },
         ),
         generation.generateObject({
+          functionId: "aiRiskAssessment.areaPlan",
           schema: areaListSchema,
           prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}${languageInstruction(input.locale)}`,
           system: "List specific compliance areas relevant to this AI system.",
@@ -249,6 +250,8 @@ export const analyze = (input: AnalysisInput) =>
         Effect.all(
           areaPlan.areas.map((areaName) =>
             generation.generateObject({
+              functionId: "aiRiskAssessment.complianceArea",
+              telemetryContext: { area: areaName },
               schema: lightComplianceAreaSchema,
               prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}${languageInstruction(input.locale)}`,
               system: citeSystem(
@@ -262,6 +265,7 @@ export const analyze = (input: AnalysisInput) =>
         Effect.all(
           [
             generation.generateObject({
+              functionId: "aiRiskAssessment.riskAssessment",
               schema: lightRiskAssessmentSchema,
               prompt: riskAssessmentPrompt(input, brief),
               system: citeSystem(
@@ -269,29 +273,39 @@ export const analyze = (input: AnalysisInput) =>
               ),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.regulatoryAlignment",
               schema: regulatoryAlignmentSchema,
               prompt: regulatoryAlignmentPrompt(input, brief),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.additionalConsiderations",
               schema: additionalConsiderationsSchema,
               prompt: additionalConsiderationsPrompt(input, brief),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.roadmap",
+              telemetryContext: { timeframe: "immediate" },
               schema: roadmapTimeframeSchema,
               prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).${languageInstruction(input.locale)}`,
               system: citeSystem("Immediate compliance actions. Plain text."),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.roadmap",
+              telemetryContext: { timeframe: "shortTerm" },
               schema: roadmapTimeframeSchema,
               prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).${languageInstruction(input.locale)}`,
               system: citeSystem("Short-term actions. Plain text."),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.roadmap",
+              telemetryContext: { timeframe: "mediumTerm" },
               schema: roadmapTimeframeSchema,
               prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).${languageInstruction(input.locale)}`,
               system: citeSystem("Medium-term actions. Plain text."),
             }),
             generation.generateObject({
+              functionId: "aiRiskAssessment.roadmap",
+              telemetryContext: { timeframe: "longTerm" },
               schema: roadmapTimeframeSchema,
               prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).${languageInstruction(input.locale)}`,
               system: citeSystem("Long-term actions. Plain text."),
@@ -352,6 +366,7 @@ export const analyze = (input: AnalysisInput) =>
     };
 
     const executiveSummary = yield* generation.generateObject({
+      functionId: "aiRiskAssessment.executiveSummary",
       schema: lightExecutiveSummarySchema,
       prompt: `Generate an executive summary for this AI risk assessment based on actual analysis results.
 

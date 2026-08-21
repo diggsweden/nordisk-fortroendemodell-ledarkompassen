@@ -10,6 +10,14 @@
  * built, which — via the app's ManagedRuntime — happens exactly once per
  * process, so DevTools is not registered more than once.
  *
+ * This is not the only registration: `instrumentation.node.ts` registers the
+ * OpenTelemetry integration for every environment. `registerTelemetry` appends
+ * to a global array rather than replacing, so in development both integrations
+ * receive events — DevTools locally, OTel to Jaeger.
+ *
+ * What each call records is decided per call site, in
+ * `src/lib/observability/ai-telemetry.ts`.
+ *
  * Provider selection is NODE_ENV-based:
  * - development → DevTools telemetry (dynamically imported, keeping
  *   `@ai-sdk/devtools` out of the production bundle)

@@ -211,8 +211,29 @@ upload server, and Jaeger for OTLP traces.
     `jaeger` app (Jaeger v2, Apache-2.0), UI at `https://jaeger.<domain>`
     behind Caddy basic auth. Traces never leave the project network.
     Retention is Badger's 7-day span TTL.
+- **AI SDK telemetry.** `instrumentation.node.ts` registers
+  `@ai-sdk/otel`, so every model call becomes a GenAI span in the same
+  trace as the Effect spans around it — a report generation shows up as
+  its individual model calls rather than one opaque `analyze` span, each
+  with its own model, token usage, duration and finish reason.
+  `functionId` names them (`gen_ai.agent.name`), and parallel fan-outs
+  add a label such as the compliance area (`ai.settings.context.*`).
+  - **Prompts and completions are not recorded.** The SDK records both
+    by default and offers no global switch, so `recordInputs` /
+    `recordOutputs` are set per call from
+    `src/lib/observability/ai-telemetry.ts` — otherwise form
+    submissions and generated reports would sit in span attributes.
+    `AI_TELEMETRY_RECORD_CONTENT=true` turns them on for local
+    debugging; nothing else changes, since the call breakdown is
+    recorded either way.
+  - One consequence: `recordInputs` is a single per-call flag covering
+    every span type, so tool call arguments (the search query the model
+    chose) are suppressed along with the conversation. Tool *names* and
+    durations are always recorded.
 - **AI SDK devtools.** `pnpm dev` runs the `@ai-sdk/devtools` server
-  alongside the app for local inspection of streaming chat traffic.
+  alongside the app for local inspection of streaming chat traffic. Its
+  integration is registered separately (`src/lib/effect/telemetry.ts`)
+  and coexists with the OTel one — `registerTelemetry` appends.
 
 ## Where to extend the system
 
