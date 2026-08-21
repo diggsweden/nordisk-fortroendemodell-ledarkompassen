@@ -19,9 +19,13 @@
  * - NEXT_OTEL_VERBOSE=1: show all Next.js spans, not just top-level
  */
 
+import { OpenTelemetry } from "@ai-sdk/otel";
 import { registerOTel } from "@vercel/otel";
+import { registerTelemetry } from "ai";
 import { SERVICE_NAME } from "@/lib/observability/service-name";
 
 registerOTel({
   serviceName: SERVICE_NAME,
 });
+
+registerTelemetry(new OpenTelemetry());
