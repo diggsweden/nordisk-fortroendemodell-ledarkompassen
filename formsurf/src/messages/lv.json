@@ -51,6 +51,8 @@
     "blockedFieldMessage": "Dažu veidlapas lauku vērtības satur saturu, ko nevar apstrādāt. Lūdzu, pārskatiet un labojiet ievadīto, pirms turpināt.",
     "title": "MI asistents",
     "closeLabel": "Aizvērt tērzēšanu",
+    "expandLabel": "Rādīt asistentu pilnekrānā",
+    "collapseLabel": "Samazināt asistentu",
     "description": "MI asistents, kas palīdz aizpildīt veidlapu",
     "fabAriaLabel": "Atvērt tērzēšanas asistentu",
     "chainOfThought": {

@@ -687,7 +687,9 @@ const ChatWidget = () => {
       </Conversation>
       <SuggestionReviewCTA />
       <div
-        className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-3 pb-3 lg:pt-4 lg:pb-4"
+        // pb clears the iOS home indicator / Android gesture bar, which sit over
+        // the sheet's bottom edge; env() resolves to 0px where there is no inset.
+        className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pt-4 lg:pb-4"
         data-testid="chat-composer"
       >
         {voiceMode ? (

@@ -52,6 +52,8 @@
     "title": "AI-assistent",
     "contextHeading": "{label} — {title}",
     "closeLabel": "Stäng chatt",
+    "expandLabel": "Visa assistenten i helskärm",
+    "collapseLabel": "Förminska assistenten",
     "description": "AI-assistent som hjälper dig att fylla i formuläret",
     "fabAriaLabel": "Öppna chattassistenten",
     "explainFieldPrompt": "Förklara vad den här frågan betyder och hur jag bör svara: \"{label}\" (fält-id: {fieldId})",

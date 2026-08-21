@@ -40,7 +40,11 @@ export function ChatDrawerSkeleton() {
       {/* Header */}
       <header className={CHAT_HEADER_CLASSES}>
         <h2 className="text-base font-semibold">{title}</h2>
-        <div className="size-8 animate-pulse rounded-md bg-white/20" />
+        <div className="flex shrink-0 items-center gap-1">
+          {/* Expand toggle placeholder — sheet only, as in the drawer. */}
+          <div className="size-8 animate-pulse rounded-md bg-white/20 lg:hidden" />
+          <div className="size-8 animate-pulse rounded-md bg-white/20" />
+        </div>
       </header>
 
       {/* Skeleton content */}
@@ -56,7 +60,7 @@ export function ChatDrawerSkeleton() {
         </div>
 
         {/* Input area - matches PromptInput structure */}
-        <div className="shrink-0 border-t border-brown-200 px-4 pt-3 pb-3 lg:pt-4 lg:pb-4">
+        <div className="shrink-0 border-t border-brown-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pt-4 lg:pb-4">
           <div className="bg-white min-h-24 animate-pulse rounded-xl border border-digg-pink-50 lg:min-h-32" />
           <div className="mt-2 h-4 animate-pulse rounded bg-brown-200 lg:mt-3" />
           <div className="mt-1 h-3 animate-pulse rounded bg-brown-200" />

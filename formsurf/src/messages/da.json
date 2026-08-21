@@ -52,6 +52,8 @@
     "title": "AI-assistent",
     "contextHeading": "{label} — {title}",
     "closeLabel": "Luk chat",
+    "expandLabel": "Vis assistenten i fuld skærm",
+    "collapseLabel": "Formindsk assistenten",
     "description": "AI-assistent til at hjælpe dig med at udfylde formularen",
     "fabAriaLabel": "Åbn chat-assistenten",
     "explainFieldPrompt": "Forklar, hvad dette spørgsmål betyder, og hvordan jeg bør besvare det: \"{label}\" (felt-id: {fieldId})",

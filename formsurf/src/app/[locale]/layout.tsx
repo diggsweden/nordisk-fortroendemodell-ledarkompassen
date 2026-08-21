@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Ubuntu } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -39,6 +39,20 @@ type Props = {
 export async function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
+
+/**
+ * `resizes-content` shrinks the layout viewport — and with it every `dvh` unit —
+ * when the software keyboard opens. The chat sheet is `fixed bottom-0`, so under
+ * the default `resizes-visual` the keyboard would slide up over the composer and
+ * hide what the user is typing.
+ *
+ * Deliberately no `maximumScale`/`userScalable`: pinch-zoom stays available.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
