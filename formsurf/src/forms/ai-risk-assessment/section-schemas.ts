@@ -36,11 +36,3 @@ export const additionalConsiderationsSchema = z.object({
     .array(z.string())
     .describe("Documentation improvements needed"),
 });
-
-export const metadataSchema = z.object({
-  aiSystemName: z.string().describe("Name of the AI system analyzed"),
-  organizationName: z.string().describe("Name of the organization"),
-  analysisVersion: z
-    .string()
-    .describe("Version of the analysis framework used"),
-});

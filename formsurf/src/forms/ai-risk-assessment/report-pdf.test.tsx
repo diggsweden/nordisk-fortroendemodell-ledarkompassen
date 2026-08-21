@@ -120,7 +120,6 @@ const largeReport: AnalysisReport = {
   metadata: {
     aiSystemName: "Synthetic Test AI",
     organizationName: "Synthetic Test Org",
-    analysisVersion: "1.0.0",
   },
 };
 

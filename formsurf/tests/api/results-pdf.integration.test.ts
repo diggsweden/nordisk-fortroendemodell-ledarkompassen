@@ -82,7 +82,6 @@ const minimalReport = {
   metadata: {
     aiSystemName: "Test AI System",
     organizationName: "Test Organization AB",
-    analysisVersion: "1.0.0",
   },
 };
 

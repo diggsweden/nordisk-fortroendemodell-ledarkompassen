@@ -4,7 +4,7 @@
  * 3-phase dependency-aware architecture with inline citations:
  *   Phase 0: Direct retrieval + compliance area planning (parallel)
  *   Phase 1: All content sections — per-area compliance, risks, regulatory,
- *            metadata, additional considerations, per-timeframe roadmap
+ *            additional considerations, per-timeframe roadmap
  *            (unbounded parallel, light schemas, inline [§N] citations)
  *   Phase 2: Executive summary based on actual Phase 1 results
  *
@@ -35,13 +35,11 @@ import {
 import {
   additionalConsiderationsPrompt,
   languageInstruction,
-  metadataPrompt,
   regulatoryAlignmentPrompt,
   riskAssessmentPrompt,
 } from "./section-prompts";
 import {
   additionalConsiderationsSchema,
-  metadataSchema,
   regulatoryAlignmentSchema,
 } from "./section-schemas";
 
@@ -147,6 +145,27 @@ Multiple sources: "This applies to both GDPR [§1, §5] and the AI Act [§3]."
 Do NOT make uncited claims about regulations or requirements. If you cannot cite a source, state it as a general observation.`;
 
 // =============================================================================
+// Metadata
+// =============================================================================
+
+/**
+ * Report metadata comes straight from the submission: the form asks for both
+ * names outright, so there is nothing for the model to extract, and the report
+ * version describes this pipeline, not the submission.
+ */
+function reportMetadata(input: AnalysisInput): AnalysisReport["metadata"] {
+  const text = (fieldId: string): string => {
+    const value = input.formData[fieldId];
+    return typeof value === "string" ? value.trim() : "";
+  };
+
+  return {
+    aiSystemName: text("ai-system-name"),
+    organizationName: text("organization-name"),
+  };
+}
+
+// =============================================================================
 // Pipeline
 // =============================================================================
 
@@ -218,7 +237,7 @@ export const analyze = (input: AnalysisInput) =>
     // --- Phase 1: All content generation (unbounded parallel) ---
     const citeSystem = (base: string) => `${base}${CITE_INSTRUCTION}`;
     const roadmapBase = `${brief}\n\nForm data:\n${input.prompt}`;
-    const totalCalls = areaPlan.areas.length + 8;
+    const totalCalls = areaPlan.areas.length + 7;
 
     yield* Effect.log(
       `[analyze] Phase 1: ${String(totalCalls)} calls (unbounded parallel)`,
@@ -252,10 +271,6 @@ export const analyze = (input: AnalysisInput) =>
             generation.generateObject({
               schema: regulatoryAlignmentSchema,
               prompt: regulatoryAlignmentPrompt(input, brief),
-            }),
-            generation.generateObject({
-              schema: metadataSchema,
-              prompt: metadataPrompt(input),
             }),
             generation.generateObject({
               schema: additionalConsiderationsSchema,
@@ -292,7 +307,6 @@ export const analyze = (input: AnalysisInput) =>
     const [
       riskAssessment,
       regulatoryAlignment,
-      metadata,
       additionalConsiderations,
       roadmapImmediate,
       roadmapShort,
@@ -365,7 +379,7 @@ ${input.prompt}${languageInstruction(input.locale)}`,
       implementationRoadmap,
       industryConsiderations: undefined,
       additionalConsiderations,
-      metadata,
+      metadata: reportMetadata(input),
     };
 
     // --- Extract inline citations ---

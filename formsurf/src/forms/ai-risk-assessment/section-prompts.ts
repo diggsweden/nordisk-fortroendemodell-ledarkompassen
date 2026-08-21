@@ -50,9 +50,3 @@ ${BASE_CONTEXT(input, brief)}
 
 Provide recommendations for stakeholder engagement, ongoing monitoring, training, and documentation improvements.${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
 }
-
-export function metadataPrompt(input: AnalysisInput): string {
-  return `Extract metadata from this form submission. Return the AI system name, organization name, and set analysis version to "2.0".
-
-${input.prompt}${languageInstruction(input.locale)}${FORMAT_INSTRUCTION}`;
-}

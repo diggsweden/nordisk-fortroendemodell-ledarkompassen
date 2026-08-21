@@ -38,9 +38,7 @@ const DUMMY_HCG_REPORT = {
   areaAssessments: [],
   implementationRecommendations: [],
   metadata: {
-    organizationName: "stub",
     projectName: "stub",
-    analysisVersion: "stub",
   },
 
   // areaAssessmentSchema fields (per-area Phase 1 returns this same object).
