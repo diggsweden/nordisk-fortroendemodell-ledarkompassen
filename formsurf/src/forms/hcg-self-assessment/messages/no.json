@@ -223,5 +223,17 @@
       "error": "Kunne ikke generere rapport",
       "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Det menneskesentrerte kompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering."
     }
+  },
+  "wizard": {
+    "nextStep": "Neste - Prinsipp {index}"
+  },
+  "forms": {
+    "numbering": {
+      "step": "Prinsipp {index}",
+      "stepOf": "Prinsipp {index} av {total}"
+    },
+    "sectionInfo": {
+      "label": "Om dette prinsippet"
+    }
   }
 }

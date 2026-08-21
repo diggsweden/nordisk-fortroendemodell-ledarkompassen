@@ -191,12 +191,13 @@
     },
     "selectPlaceholder": "Veldu valkost",
     "numbering": {
-      "categoryOf": "Flokkur {index} af {total}",
-      "principle": "Meginregla {index}",
+      "categoryOf": "Hluti {index} af {total}",
+      "stepOf": "Skref {index} af {total}",
+      "step": "Skref {index}",
       "questionOf": "Spurning {index} af {total}"
     },
     "sectionInfo": {
-      "label": "Um þennan flokk"
+      "label": "Um þetta skref"
     },
     "fieldInfo": {
       "label": "Spyrðu gervigreindina um \"{label}\"",
@@ -209,7 +210,7 @@
     "pageOf": "Síða {index} af {total}",
     "previous": "Til baka",
     "next": "Áfram",
-    "nextPrinciple": "Áfram - Meginregla {index}",
+    "nextStep": "Áfram - Skref {index}",
     "pageStatus": "{title}, síða {index} af {total}",
     "hasErrors": "inniheldur villur",
     "hasSuggestions": "inniheldur óafgreiddar gervigreindartillögur",

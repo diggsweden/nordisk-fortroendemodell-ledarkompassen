@@ -176,12 +176,13 @@
       "acceptTerms": "Jums jāpiekrīt noteikumiem un nosacījumiem"
     },
     "numbering": {
-      "categoryOf": "Princips {index} no {total}",
-      "principle": "Princips {index}",
+      "categoryOf": "{index}. sadaļa no {total}",
+      "stepOf": "{index}. solis no {total}",
+      "step": "{index}. solis",
       "questionOf": "Jautājums {index} no {total}"
     },
     "sectionInfo": {
-      "label": "Par šo principu"
+      "label": "Par šo soli"
     },
     "fieldInfo": {
       "label": "Pajautājiet MI par \"{label}\"",
@@ -194,7 +195,7 @@
     "pageOf": "Lapa {index} no {total}",
     "previous": "Atpakaļ",
     "next": "Tālāk",
-    "nextPrinciple": "Tālāk — {index}. princips",
+    "nextStep": "Tālāk — {index}. solis",
     "pageStatus": "{title}, lapa {index} no {total}",
     "hasErrors": "ir validācijas kļūdas",
     "hasSuggestions": "ir neizskatīti MI ieteikumi",

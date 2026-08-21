@@ -175,3 +175,110 @@ describe("clientSchemas hcg-self-assessment", () => {
     expect(issue?.code).toBe("too_small");
   });
 });
+
+/**
+ * ai-risk-assessment: unlike HCG, almost every field is REQUIRED. The
+ * client schema must still normalize RHF's radio/select sentinels
+ * (""/null → undefined) so an unanswered field maps to the "required"
+ * message — matching the server, where the key is absent from FormData —
+ * instead of a raw "Invalid option" enum error.
+ */
+const airaSchema = clientSchemas["ai-risk-assessment"];
+
+/** A fully and validly answered ai-risk-assessment form (RHF-shaped). */
+function airaValidValues(
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    "organization-number": "556000-1234",
+    "organization-name": "Test Organisation AB",
+    "ai-system-name": "Test AI System",
+    "ai-system-url": "",
+    "ai-system-type": ["nlp"],
+    "affected-groups": ["general-public"],
+    "users-informed": "yes",
+    "data-usage-lawful": "yes",
+    "sensitive-data-processed": "no",
+    "social-scoring": "no",
+    "biometric-identification": "no",
+    "system-used-in": ["education"],
+    "license-requirements": "no",
+    "organization-responsibility": "yes",
+    "system-components": "yes",
+    "security-analysis": "yes",
+    "data-sharing-third-party": "no",
+    "data-sharing-misuse": "no",
+    "data-availability": "continuous",
+    "data-storage": ["own-servers"],
+    "data-protection-methods": ["encryption"],
+    "data-retention": "yes",
+    "collection-bias": "no",
+    "automatic-updates": "no",
+    "reproducible-results": "yes",
+    "training-measurements": ["accuracy-score"],
+    "user-testing": "yes",
+    "traceability-monitoring": "yes",
+    "malfunction-planning": "yes",
+    "system-optimization": "yes",
+    "ai-interaction-notification": "yes",
+    "ai-content-notification": "yes",
+    "decision-making-used": "yes",
+    "system-explainability": "yes",
+    "decision-making": "assisted",
+    "decision-notification": "yes",
+    ...overrides,
+  };
+}
+
+describe("clientSchemas ai-risk-assessment", () => {
+  it("is registered", () => {
+    expect(airaSchema).toBeDefined();
+  });
+
+  it("accepts a fully answered form", () => {
+    const result = airaSchema?.safeParse(airaValidValues(), {
+      error: enErrorMap,
+    });
+    expect(result?.success).toBe(true);
+  });
+
+  it("maps an untouched required radio (null) to the required message", () => {
+    const result = airaSchema?.safeParse(
+      airaValidValues({ "users-informed": null }),
+      { error: enErrorMap },
+    );
+
+    expect(result?.success).toBe(false);
+    const issue = result?.error?.issues.find(
+      (i) => i.path[0] === "users-informed",
+    );
+    expect(issue?.message).toBe("This field is required");
+  });
+
+  it("maps an empty-string required select to the required message, not an enum error", () => {
+    const result = airaSchema?.safeParse(
+      airaValidValues({ "data-availability": "" }),
+      { error: enErrorMap },
+    );
+
+    expect(result?.success).toBe(false);
+    const issue = result?.error?.issues.find(
+      (i) => i.path[0] === "data-availability",
+    );
+    expect(issue?.message).toBe("This field is required");
+    expect(issue?.message).not.toContain("Invalid option");
+  });
+
+  it("localizes the required message through the i18n error map (sv)", () => {
+    const result = airaSchema?.safeParse(
+      airaValidValues({ "users-informed": null }),
+      { error: makeErrorMap("sv", sv) },
+    );
+
+    expect(result?.success).toBe(false);
+    const issue = result?.error?.issues.find(
+      (i) => i.path[0] === "users-informed",
+    );
+    expect(issue?.message).toBe("Detta fält är obligatoriskt");
+  });
+});

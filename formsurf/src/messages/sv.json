@@ -191,12 +191,13 @@
       "acceptTerms": "Du måste godkänna villkoren"
     },
     "numbering": {
-      "categoryOf": "Kategori {index} av {total}",
-      "principle": "Princip {index}",
+      "categoryOf": "Avsnitt {index} av {total}",
+      "stepOf": "Steg {index} av {total}",
+      "step": "Steg {index}",
       "questionOf": "Fråga {index} av {total}"
     },
     "sectionInfo": {
-      "label": "Om denna kategori"
+      "label": "Om detta steg"
     },
     "fieldInfo": {
       "label": "Fråga AI om \"{label}\"",
@@ -209,7 +210,7 @@
     "pageOf": "Sida {index} av {total}",
     "previous": "Föregående",
     "next": "Nästa",
-    "nextPrinciple": "Nästa - Princip {index}",
+    "nextStep": "Nästa - Steg {index}",
     "pageStatus": "{title}, sida {index} av {total}",
     "hasErrors": "har valideringsfel",
     "hasSuggestions": "har väntande AI-förslag",

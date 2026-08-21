@@ -132,10 +132,10 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         .join("\n");
     }
 
-    /** Human label for a page: "Principle 2 — Communicate clearly". */
+    /** Human label for a page: "Step 2 — Communicate clearly". */
     function pageLabel(page: WizardPage): string {
       return page.numberedIndex !== null
-        ? `Principle ${page.numberedIndex} — ${page.title}`
+        ? `Step ${page.numberedIndex} — ${page.title}`
         : page.title;
     }
 
@@ -168,7 +168,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         "- Use navigateForm to move between pages when the user asks to go somewhere or wants to review a suggestion on another page. Offer navigation; do not navigate unasked.",
         "- Moving forward validates ONLY the current page; intermediate pages may be left blank and revisited later.",
         "- When the user asks to navigate, ALWAYS call navigateForm — never predict failure from earlier attempts or conversation history. Field state changes between turns; the tool's result is the only source of truth for whether navigation succeeds.",
-        "- The user sees an assistant heading naming the active principle. Frame guidance around that principle, but answer questions about ANY part of the form when asked.",
+        "- The user sees an assistant heading naming the active step. Frame guidance around that step, but answer questions about ANY part of the form when asked.",
       ].join("\n");
     }
 

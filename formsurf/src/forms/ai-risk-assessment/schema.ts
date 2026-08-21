@@ -8,6 +8,7 @@
 import { z } from "zod";
 
 import { formRegistry } from "@/lib/schemas";
+import { createEnumSentinelNormalizer } from "@/lib/schemas/enum-sentinels";
 
 export const aiRiskAssessmentSchema = z.object({
   // =============================================================================
@@ -26,6 +27,7 @@ export const aiRiskAssessmentSchema = z.object({
   "organization-name": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.organization-name.label",
+    sectionKey: "sections.general",
     aiHint: "Legal name of the organization",
     gridColumn: "half",
   }),
@@ -33,6 +35,7 @@ export const aiRiskAssessmentSchema = z.object({
   "ai-system-name": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.ai-system-name.label",
+    sectionKey: "sections.general",
     aiHint: "Name or identifier of the AI system being assessed",
     gridColumn: "half",
   }),
@@ -40,6 +43,7 @@ export const aiRiskAssessmentSchema = z.object({
   "ai-system-url": z.string().optional().register(formRegistry, {
     inputType: "text",
     labelKey: "fields.ai-system-url.label",
+    sectionKey: "sections.general",
     placeholderKey: "fields.ai-system-url.placeholder",
     aiHint: "URL to documentation or information about the AI system",
     gridColumn: "half",
@@ -52,6 +56,7 @@ export const aiRiskAssessmentSchema = z.object({
   "ai-system-type": z.array(z.string()).register(formRegistry, {
     inputType: "checkbox-group",
     labelKey: "fields.ai-system-type.label",
+    sectionKey: "sections.general",
     aiHint:
       "Select all groups that may be affected by this AI system. Consider both direct and indirect impacts.",
     optionsColumns: 2,
@@ -182,6 +187,7 @@ export const aiRiskAssessmentSchema = z.object({
   "users-informed": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.users-informed.label",
+    sectionKey: "sections.legal-ethics",
     aiHint: "Transparency about AI system operation",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -192,6 +198,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-usage-lawful": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.data-usage-lawful.label",
+    sectionKey: "sections.legal-ethics",
     aiHint: "Legal basis for data processing under GDPR or other regulations",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -202,6 +209,7 @@ export const aiRiskAssessmentSchema = z.object({
   "sensitive-data-processed": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.sensitive-data-processed.label",
+    sectionKey: "sections.legal-ethics",
     aiHint:
       "Special category data under GDPR: health, biometric, religious, political, etc.",
     options: [
@@ -213,6 +221,7 @@ export const aiRiskAssessmentSchema = z.object({
   "social-scoring": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.social-scoring.label",
+    sectionKey: "sections.legal-ethics",
     aiHint: "Social scoring is prohibited under EU AI Act for general purposes",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -223,6 +232,7 @@ export const aiRiskAssessmentSchema = z.object({
   "biometric-identification": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.biometric-identification.label",
+    sectionKey: "sections.legal-ethics",
     aiHint:
       "Real-time biometric identification in public spaces is heavily regulated",
     options: [
@@ -238,6 +248,7 @@ export const aiRiskAssessmentSchema = z.object({
   "system-used-in": z.array(z.string()).register(formRegistry, {
     inputType: "checkbox-group",
     labelKey: "fields.system-used-in.label",
+    sectionKey: "sections.legal-ethics",
     aiHint:
       "High-risk areas under EU AI Act require additional compliance measures",
     options: [
@@ -272,6 +283,7 @@ export const aiRiskAssessmentSchema = z.object({
   "license-requirements": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.license-requirements.label",
+    sectionKey: "sections.legal-ethics",
     aiHint: "License requirements for the AI system",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -303,6 +315,7 @@ export const aiRiskAssessmentSchema = z.object({
   "system-components": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.system-components.label",
+    sectionKey: "sections.system-info",
     aiHint: "System components that may influence AI outcomes",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -328,6 +341,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-sharing-third-party": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.data-sharing-third-party.label",
+    sectionKey: "sections.data-security",
     aiHint: "Third-party data sharing requires data processing agreements",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -338,6 +352,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-sharing-misuse": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.data-sharing-misuse.label",
+    sectionKey: "sections.data-security",
     aiHint: "Safeguards against data misuse by third parties",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -354,6 +369,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "select",
       labelKey: "fields.data-availability.label",
+      sectionKey: "sections.data-security",
       aiHint: "Availability and quality of training/operational data",
       options: [
         {
@@ -383,6 +399,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-storage": z.array(z.string()).register(formRegistry, {
     inputType: "checkbox-group",
     labelKey: "fields.data-storage.label",
+    sectionKey: "sections.data-security",
     aiHint: "Where and how data is stored affects security and compliance",
     options: [
       {
@@ -421,6 +438,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-protection-methods": z.array(z.string()).register(formRegistry, {
     inputType: "checkbox-group",
     labelKey: "fields.data-protection-methods.label",
+    sectionKey: "sections.data-security",
     aiHint: "Technical and organizational measures for data protection",
     options: [
       {
@@ -455,6 +473,7 @@ export const aiRiskAssessmentSchema = z.object({
   "data-retention": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.data-retention.label",
+    sectionKey: "sections.data-security",
     aiHint: "Data retention policies and deletion requirements",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -465,6 +484,7 @@ export const aiRiskAssessmentSchema = z.object({
   "collection-bias": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.collection-bias.label",
+    sectionKey: "sections.data-security",
     aiHint: "Bias in training or test data can lead to discriminatory outcomes",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -492,6 +512,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "radio",
       labelKey: "fields.reproducible-results.label",
+      sectionKey: "sections.model-performance",
       aiHint:
         "Reproducibility is important for auditing and verification purposes",
       options: [
@@ -511,6 +532,7 @@ export const aiRiskAssessmentSchema = z.object({
   "training-measurements": z.array(z.string()).register(formRegistry, {
     inputType: "checkbox-group",
     labelKey: "fields.training-measurements.label",
+    sectionKey: "sections.model-performance",
     aiHint: "Performance metrics used during model training and evaluation",
     options: [
       {
@@ -558,6 +580,7 @@ export const aiRiskAssessmentSchema = z.object({
   "user-testing": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.user-testing.label",
+    sectionKey: "sections.model-performance",
     aiHint: "Testing with actual end users before deployment",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -568,6 +591,7 @@ export const aiRiskAssessmentSchema = z.object({
   "traceability-monitoring": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.traceability-monitoring.label",
+    sectionKey: "sections.model-performance",
     aiHint: "Ability to trace AI decisions and monitor system behavior",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -578,6 +602,7 @@ export const aiRiskAssessmentSchema = z.object({
   "malfunction-planning": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.malfunction-planning.label",
+    sectionKey: "sections.model-performance",
     aiHint: "Procedures for handling AI system failures or errors",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -588,6 +613,7 @@ export const aiRiskAssessmentSchema = z.object({
   "system-optimization": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.system-optimization.label",
+    sectionKey: "sections.model-performance",
     aiHint: "Continuous improvement based on performance data",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -627,6 +653,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "radio",
       labelKey: "fields.ai-content-notification.label",
+      sectionKey: "sections.transparency-control",
       aiHint: "Notification when content is AI-generated",
       options: [
         {
@@ -644,6 +671,7 @@ export const aiRiskAssessmentSchema = z.object({
   "decision-making-used": z.enum(["yes", "no"]).register(formRegistry, {
     inputType: "radio",
     labelKey: "fields.decision-making-used.label",
+    sectionKey: "sections.transparency-control",
     aiHint: "Decision-making is used by the AI system",
     options: [
       { value: "yes", labelKey: "common.options.yes" },
@@ -656,6 +684,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "radio",
       labelKey: "fields.system-explainability.label",
+      sectionKey: "sections.transparency-control",
       aiHint: "Ability to explain AI decisions to affected individuals",
       options: [
         { value: "yes", labelKey: "common.options.yes" },
@@ -676,6 +705,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "select",
       labelKey: "fields.decision-making.label",
+      sectionKey: "sections.transparency-control",
       aiHint:
         "Level of human involvement in AI-assisted decision-making processes",
       options: [
@@ -700,6 +730,7 @@ export const aiRiskAssessmentSchema = z.object({
     .register(formRegistry, {
       inputType: "radio",
       labelKey: "fields.decision-notification.label",
+      sectionKey: "sections.transparency-control",
       aiHint:
         "Individuals have right to know about automated decision-making under GDPR",
       options: [
@@ -714,3 +745,17 @@ export const aiRiskAssessmentSchema = z.object({
 });
 
 export type AIRiskAssessmentFormData = z.infer<typeof aiRiskAssessmentSchema>;
+
+/**
+ * Client-validation copy of the schema: normalizes RHF's radio/select
+ * empty sentinels before parsing (see enum-sentinels.ts). These enums are
+ * REQUIRED here, so an unanswered field must fail as missing — mapping to
+ * the "required" message, matching the server (where an unanswered radio
+ * is simply absent from FormData) — rather than as `""` tripping a raw
+ * "Invalid option" enum error. Used by the clientSchemas registry for
+ * in-browser (per-page wizard + pre-submit) validation.
+ */
+export const aiRiskAssessmentClientSchema = z.preprocess(
+  createEnumSentinelNormalizer(aiRiskAssessmentSchema),
+  aiRiskAssessmentSchema,
+);

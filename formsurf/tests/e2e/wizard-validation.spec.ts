@@ -48,3 +48,37 @@ test.describe("Wizard client validation localization", () => {
     ).toBeVisible();
   });
 });
+
+/**
+ * The AI risk assessment wizard uses the neutral "Steg" vocabulary (the
+ * global default), while HCG overrides it with "Princip" via its per-form
+ * messages — both served by the same wizard machinery. Its first page is
+ * all-optional (forward nav passes untouched); its second page is all
+ * required radios/checkboxes (forward nav gates).
+ */
+test.describe("AI risk assessment wizard", () => {
+  test("uses Steg vocabulary, allows the optional first page, gates the second", async ({
+    page,
+  }) => {
+    await skipAssistantIntro(page);
+    await gotoHydrated(page, "/sv/form/ai-risk-assessment/form");
+
+    // Neutral step vocabulary — not HCG's "Princip"
+    await expect(page.getByTestId("wizard-next")).toHaveText("Nästa - Steg 2");
+
+    // Page 1 is all-optional: forward navigation passes untouched
+    await page.getByTestId("wizard-next").click();
+    await expect(
+      page.getByRole("heading", { name: /Steg 2 av 6/ }),
+    ).toBeVisible();
+
+    // Page 2 is required: forward navigation gates with localized messages
+    await page.getByTestId("wizard-next").click();
+    await expect(
+      page.getByText("Detta fält är obligatoriskt").first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Steg 2 av 6/ }),
+    ).toBeVisible();
+  });
+});

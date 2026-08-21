@@ -18,7 +18,8 @@
 import { z } from "zod";
 
 import { formRegistry } from "@/lib/schemas";
-import { getSchemaFieldMeta, getSectionFieldMap } from "@/lib/schemas/types";
+import { createEnumSentinelNormalizer } from "@/lib/schemas/enum-sentinels";
+import { getSectionFieldMap } from "@/lib/schemas/types";
 
 const baseSchema = z.object({
   // =============================================================================
@@ -591,48 +592,15 @@ export const hcgSelfAssessmentSchema = baseSchema.superRefine((data, ctx) => {
 export type HCGSelfAssessmentFormData = z.infer<typeof hcgSelfAssessmentSchema>;
 
 /**
- * Field ids whose RHF empty sentinel must be normalized to `undefined`
- * before client validation. Scoped to the optional-enum inputs (radio,
- * select): RHF holds an untouched radio group as `null` and an untouched
- * select as `""`, neither of which `.optional().enum()` accepts, so
- * without this every skipped question errors with a raw "Invalid option"
- * before the all-or-nothing superRefine runs.
- *
- * Deliberately EXCLUDES text/textarea and checkbox:
- * - required strings keep `""` so they fail `.min(1)` with a "too small"
- *   message matching the server (which parses FormData where an empty
- *   textarea is present as `""`, not absent);
- * - checkbox holds a real `boolean` — `false` is a meaningful answer, not
- *   absence, so it must never be coerced away.
- *
- * Derived from the registry `inputType` metadata (single source of truth),
- * off `baseSchema` because `.shape` is unavailable on the superRefined
- * ZodEffects.
- */
-const OPTIONAL_ENUM_FIELDS = new Set(
-  [...getSchemaFieldMeta(baseSchema)]
-    .filter(
-      ([, meta]) => meta.inputType === "radio" || meta.inputType === "select",
-    )
-    .map(([name]) => name),
-);
-
-function normalizeOptionalEnums(values: unknown): unknown {
-  if (values === null || typeof values !== "object") return values;
-  return Object.fromEntries(
-    Object.entries(values as Record<string, unknown>).map(([k, v]) => [
-      k,
-      OPTIONAL_ENUM_FIELDS.has(k) && (v === "" || v === null) ? undefined : v,
-    ]),
-  );
-}
-
-/**
- * Client-validation copy of the schema: normalizes RHF's optional-enum
- * empty sentinels before parsing. Used by the clientSchemas registry for
- * in-browser (per-page wizard + pre-submit) validation.
+ * Client-validation copy of the schema: normalizes RHF's radio/select
+ * empty sentinels before parsing (see enum-sentinels.ts), so skipped
+ * optional questions pass as missing instead of erroring with a raw
+ * "Invalid option" before the all-or-nothing superRefine runs. The
+ * normalizer derives its field set from `baseSchema` — `.shape` is
+ * unavailable on the superRefined ZodEffects. Used by the clientSchemas
+ * registry for in-browser (per-page wizard + pre-submit) validation.
  */
 export const hcgSelfAssessmentClientSchema = z.preprocess(
-  normalizeOptionalEnums,
+  createEnumSentinelNormalizer(baseSchema),
   hcgSelfAssessmentSchema,
 );
