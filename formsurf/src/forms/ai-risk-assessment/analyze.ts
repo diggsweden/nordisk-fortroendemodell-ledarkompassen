@@ -169,206 +169,207 @@ function reportMetadata(input: AnalysisInput): AnalysisReport["metadata"] {
 // Pipeline
 // =============================================================================
 
-export const analyze = (input: AnalysisInput) =>
-  Effect.gen(function* () {
-    const t0 = performance.now();
-    const retrieval = yield* RetrievalService;
-    const generation = yield* GenerationService;
+export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
+  input: AnalysisInput,
+) {
+  const t0 = performance.now();
+  const retrieval = yield* RetrievalService;
+  const generation = yield* GenerationService;
 
-    // --- Phase 0: Retrieval + area planning (parallel) ---
-    yield* Effect.log("[analyze] Phase 0: Retrieval + area planning");
+  // --- Phase 0: Retrieval + area planning (parallel) ---
+  yield* Effect.log("[analyze] Phase 0: Retrieval + area planning");
 
-    const queries = [
-      `EU AI Act ${String(input.formData.riskCategory ?? "")} risk requirements`,
-      `GDPR ${String(input.formData.sector ?? "")} AI system personal data`,
-      `AI transparency obligations ${String(input.formData.sector ?? "")}`,
-      `AI system human oversight requirements`,
-      `${String(input.formData.sector ?? "")} AI regulations compliance`,
-      `AI risk assessment implementation roadmap`,
-    ];
+  const queries = [
+    `EU AI Act ${String(input.formData.riskCategory ?? "")} risk requirements`,
+    `GDPR ${String(input.formData.sector ?? "")} AI system personal data`,
+    `AI transparency obligations ${String(input.formData.sector ?? "")}`,
+    `AI system human oversight requirements`,
+    `${String(input.formData.sector ?? "")} AI regulations compliance`,
+    `AI risk assessment implementation roadmap`,
+  ];
 
-    const [searchResults, areaPlan] = yield* Effect.all(
-      [
-        Effect.all(
-          queries.map((query) =>
-            retrieval.search(query, input.knowledgeCollection, {
-              maxResults: 5,
-              coverage: "best-effort",
-            }),
-          ),
-          { concurrency: 6 },
+  const [searchResults, areaPlan] = yield* Effect.all(
+    [
+      Effect.all(
+        queries.map((query) =>
+          retrieval.search(query, input.knowledgeCollection, {
+            maxResults: 5,
+            coverage: "best-effort",
+          }),
         ),
-        generation.generateObject({
-          functionId: "aiRiskAssessment.areaPlan",
-          schema: areaListSchema,
-          prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}${languageInstruction(input.locale)}`,
-          system: "List specific compliance areas relevant to this AI system.",
-        }),
-      ],
-      { concurrency: "unbounded" },
-    );
+        { concurrency: 6 },
+      ),
+      generation.generateObject({
+        functionId: "aiRiskAssessment.areaPlan",
+        schema: areaListSchema,
+        prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}${languageInstruction(input.locale)}`,
+        system: "List specific compliance areas relevant to this AI system.",
+      }),
+    ],
+    { concurrency: "unbounded" },
+  );
 
-    // Deduplicate sources
-    const seen = new Set<string>();
-    const allSources: SourceDocument[] = [];
-    let srcIdx = 0;
-    for (const result of searchResults) {
-      for (const doc of result.documents) {
-        const key = `${doc.title}:${doc.content.slice(0, 80)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        allSources.push({ ...doc, index: srcIdx });
-        srcIdx++;
-      }
+  // Deduplicate sources
+  const seen = new Set<string>();
+  const allSources: SourceDocument[] = [];
+  let srcIdx = 0;
+  for (const result of searchResults) {
+    for (const doc of result.documents) {
+      const key = `${doc.title}:${doc.content.slice(0, 80)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      allSources.push({ ...doc, index: srcIdx });
+      srcIdx++;
     }
+  }
 
-    // Build research brief with source indexes for inline citation
-    let brief = allSources
-      .map((d) => `[§${String(d.index)} - ${d.title}]: ${d.content}`)
-      .join("\n\n");
-    if (brief.length > MAX_BRIEF_CHARS) {
-      brief = `${brief.slice(0, MAX_BRIEF_CHARS)}\n\n[Research truncated for length]`;
-    }
+  // Build research brief with source indexes for inline citation
+  let brief = allSources
+    .map((d) => `[§${String(d.index)} - ${d.title}]: ${d.content}`)
+    .join("\n\n");
+  if (brief.length > MAX_BRIEF_CHARS) {
+    brief = `${brief.slice(0, MAX_BRIEF_CHARS)}\n\n[Research truncated for length]`;
+  }
 
-    const t1 = performance.now();
-    yield* Effect.log(
-      `[analyze] Phase 0: ${((t1 - t0) / 1000).toFixed(1)}s | ${String(allSources.length)} sources | ${String(areaPlan.areas.length)} areas`,
-    );
+  const t1 = performance.now();
+  yield* Effect.log(
+    `[analyze] Phase 0: ${((t1 - t0) / 1000).toFixed(1)}s | ${String(allSources.length)} sources | ${String(areaPlan.areas.length)} areas`,
+  );
 
-    // --- Phase 1: All content generation (unbounded parallel) ---
-    const citeSystem = (base: string) => `${base}${CITE_INSTRUCTION}`;
-    const roadmapBase = `${brief}\n\nForm data:\n${input.prompt}`;
-    const totalCalls = areaPlan.areas.length + 7;
+  // --- Phase 1: All content generation (unbounded parallel) ---
+  const citeSystem = (base: string) => `${base}${CITE_INSTRUCTION}`;
+  const roadmapBase = `${brief}\n\nForm data:\n${input.prompt}`;
+  const totalCalls = areaPlan.areas.length + 7;
 
-    yield* Effect.log(
-      `[analyze] Phase 1: ${String(totalCalls)} calls (unbounded parallel)`,
-    );
+  yield* Effect.log(
+    `[analyze] Phase 1: ${String(totalCalls)} calls (unbounded parallel)`,
+  );
 
-    const [complianceAreas, fixedResults] = yield* Effect.all(
-      [
-        // Dynamic: per-area compliance
-        Effect.all(
-          areaPlan.areas.map((areaName) =>
-            generation.generateObject({
-              functionId: "aiRiskAssessment.complianceArea",
-              telemetryContext: { area: areaName },
-              schema: lightComplianceAreaSchema,
-              prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}${languageInstruction(input.locale)}`,
-              system: citeSystem(
-                `Assess the "${areaName}" compliance area. Include score, status, risk level, findings, recommendations, and regulatory references. Plain text only.`,
-              ),
-            }),
-          ),
-          { concurrency: "unbounded" },
+  const [complianceAreas, fixedResults] = yield* Effect.all(
+    [
+      // Dynamic: per-area compliance
+      Effect.all(
+        areaPlan.areas.map((areaName) =>
+          generation.generateObject({
+            functionId: "aiRiskAssessment.complianceArea",
+            telemetryContext: { area: areaName },
+            schema: lightComplianceAreaSchema,
+            prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}${languageInstruction(input.locale)}`,
+            system: citeSystem(
+              `Assess the "${areaName}" compliance area. Include score, status, risk level, findings, recommendations, and regulatory references. Plain text only.`,
+            ),
+          }),
         ),
-        // Fixed: all other sections
-        Effect.all(
-          [
-            generation.generateObject({
-              functionId: "aiRiskAssessment.riskAssessment",
-              schema: lightRiskAssessmentSchema,
-              prompt: riskAssessmentPrompt(input, brief),
-              system: citeSystem(
-                "You are an AI compliance expert. Generate a risk assessment. Plain text, no markdown.",
-              ),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.regulatoryAlignment",
-              schema: regulatoryAlignmentSchema,
-              prompt: regulatoryAlignmentPrompt(input, brief),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.additionalConsiderations",
-              schema: additionalConsiderationsSchema,
-              prompt: additionalConsiderationsPrompt(input, brief),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.roadmap",
-              telemetryContext: { timeframe: "immediate" },
-              schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).${languageInstruction(input.locale)}`,
-              system: citeSystem("Immediate compliance actions. Plain text."),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.roadmap",
-              telemetryContext: { timeframe: "shortTerm" },
-              schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).${languageInstruction(input.locale)}`,
-              system: citeSystem("Short-term actions. Plain text."),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.roadmap",
-              telemetryContext: { timeframe: "mediumTerm" },
-              schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).${languageInstruction(input.locale)}`,
-              system: citeSystem("Medium-term actions. Plain text."),
-            }),
-            generation.generateObject({
-              functionId: "aiRiskAssessment.roadmap",
-              telemetryContext: { timeframe: "longTerm" },
-              schema: roadmapTimeframeSchema,
-              prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).${languageInstruction(input.locale)}`,
-              system: citeSystem("Long-term actions. Plain text."),
-            }),
-          ] as const,
-          { concurrency: "unbounded" },
-        ),
-      ],
-      { concurrency: "unbounded" },
-    );
+        { concurrency: "unbounded" },
+      ),
+      // Fixed: all other sections
+      Effect.all(
+        [
+          generation.generateObject({
+            functionId: "aiRiskAssessment.riskAssessment",
+            schema: lightRiskAssessmentSchema,
+            prompt: riskAssessmentPrompt(input, brief),
+            system: citeSystem(
+              "You are an AI compliance expert. Generate a risk assessment. Plain text, no markdown.",
+            ),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.regulatoryAlignment",
+            schema: regulatoryAlignmentSchema,
+            prompt: regulatoryAlignmentPrompt(input, brief),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.additionalConsiderations",
+            schema: additionalConsiderationsSchema,
+            prompt: additionalConsiderationsPrompt(input, brief),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.roadmap",
+            telemetryContext: { timeframe: "immediate" },
+            schema: roadmapTimeframeSchema,
+            prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).${languageInstruction(input.locale)}`,
+            system: citeSystem("Immediate compliance actions. Plain text."),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.roadmap",
+            telemetryContext: { timeframe: "shortTerm" },
+            schema: roadmapTimeframeSchema,
+            prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).${languageInstruction(input.locale)}`,
+            system: citeSystem("Short-term actions. Plain text."),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.roadmap",
+            telemetryContext: { timeframe: "mediumTerm" },
+            schema: roadmapTimeframeSchema,
+            prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).${languageInstruction(input.locale)}`,
+            system: citeSystem("Medium-term actions. Plain text."),
+          }),
+          generation.generateObject({
+            functionId: "aiRiskAssessment.roadmap",
+            telemetryContext: { timeframe: "longTerm" },
+            schema: roadmapTimeframeSchema,
+            prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).${languageInstruction(input.locale)}`,
+            system: citeSystem("Long-term actions. Plain text."),
+          }),
+        ] as const,
+        { concurrency: "unbounded" },
+      ),
+    ],
+    { concurrency: "unbounded" },
+  );
 
-    // Unpack results
-    const [
-      riskAssessment,
-      regulatoryAlignment,
-      additionalConsiderations,
-      roadmapImmediate,
-      roadmapShort,
-      roadmapMedium,
-      roadmapLong,
-    ] = fixedResults;
-    const implementationRoadmap: AnalysisReport["implementationRoadmap"] = {
-      immediate: roadmapImmediate.items,
-      shortTerm: roadmapShort.items,
-      mediumTerm: roadmapMedium.items,
-      longTerm: roadmapLong.items,
-    };
+  // Unpack results
+  const [
+    riskAssessment,
+    regulatoryAlignment,
+    additionalConsiderations,
+    roadmapImmediate,
+    roadmapShort,
+    roadmapMedium,
+    roadmapLong,
+  ] = fixedResults;
+  const implementationRoadmap: AnalysisReport["implementationRoadmap"] = {
+    immediate: roadmapImmediate.items,
+    shortTerm: roadmapShort.items,
+    mediumTerm: roadmapMedium.items,
+    longTerm: roadmapLong.items,
+  };
 
-    const t2 = performance.now();
-    yield* Effect.log(`[analyze] Phase 1: ${((t2 - t1) / 1000).toFixed(1)}s`);
+  const t2 = performance.now();
+  yield* Effect.log(`[analyze] Phase 1: ${((t2 - t1) / 1000).toFixed(1)}s`);
 
-    // --- Phase 2: Executive summary with real results ---
-    yield* Effect.log("[analyze] Phase 2: Executive summary");
+  // --- Phase 2: Executive summary with real results ---
+  yield* Effect.log("[analyze] Phase 2: Executive summary");
 
-    const summaryContext = {
-      complianceAreas: complianceAreas.map((a) => ({
-        area: a.area,
-        score: a.score,
-        status: a.status,
-        riskLevel: a.riskLevel,
-        summary: a.summary,
-      })),
-      riskAssessment: {
-        overallRiskLevel: riskAssessment.overallRiskLevel,
-        riskMatrix: riskAssessment.riskMatrix,
-        riskSummary: riskAssessment.riskSummary,
-      },
-      regulatoryAlignment: {
-        euAiActCategory: regulatoryAlignment.euAiAct.riskCategory,
-        gdprScore: regulatoryAlignment.gdprCompliance.score,
-        gdprStatus: regulatoryAlignment.gdprCompliance.status,
-      },
-      roadmapItemCount:
-        implementationRoadmap.immediate.length +
-        implementationRoadmap.shortTerm.length +
-        implementationRoadmap.mediumTerm.length +
-        implementationRoadmap.longTerm.length,
-    };
+  const summaryContext = {
+    complianceAreas: complianceAreas.map((a) => ({
+      area: a.area,
+      score: a.score,
+      status: a.status,
+      riskLevel: a.riskLevel,
+      summary: a.summary,
+    })),
+    riskAssessment: {
+      overallRiskLevel: riskAssessment.overallRiskLevel,
+      riskMatrix: riskAssessment.riskMatrix,
+      riskSummary: riskAssessment.riskSummary,
+    },
+    regulatoryAlignment: {
+      euAiActCategory: regulatoryAlignment.euAiAct.riskCategory,
+      gdprScore: regulatoryAlignment.gdprCompliance.score,
+      gdprStatus: regulatoryAlignment.gdprCompliance.status,
+    },
+    roadmapItemCount:
+      implementationRoadmap.immediate.length +
+      implementationRoadmap.shortTerm.length +
+      implementationRoadmap.mediumTerm.length +
+      implementationRoadmap.longTerm.length,
+  };
 
-    const executiveSummary = yield* generation.generateObject({
-      functionId: "aiRiskAssessment.executiveSummary",
-      schema: lightExecutiveSummarySchema,
-      prompt: `Generate an executive summary for this AI risk assessment based on actual analysis results.
+  const executiveSummary = yield* generation.generateObject({
+    functionId: "aiRiskAssessment.executiveSummary",
+    schema: lightExecutiveSummarySchema,
+    prompt: `Generate an executive summary for this AI risk assessment based on actual analysis results.
 
 ## Analysis Results
 ${JSON.stringify(summaryContext, null, 2)}
@@ -378,60 +379,60 @@ ${brief}
 
 ## Form Data
 ${input.prompt}${languageInstruction(input.locale)}`,
-      system:
-        "You are an AI compliance expert. The overall score should reflect the average of compliance area scores. Key strengths and critical gaps must reference specific findings. Plain text, no markdown.",
-    });
+    system:
+      "You are an AI compliance expert. The overall score should reflect the average of compliance area scores. Key strengths and critical gaps must reference specific findings. Plain text, no markdown.",
+  });
 
-    const t3 = performance.now();
-    yield* Effect.log(`[analyze] Phase 2: ${((t3 - t2) / 1000).toFixed(1)}s`);
+  const t3 = performance.now();
+  yield* Effect.log(`[analyze] Phase 2: ${((t3 - t2) / 1000).toFixed(1)}s`);
 
-    // --- Merge report ---
-    const report: AnalysisReport = {
-      executiveSummary: executiveSummary as AnalysisReport["executiveSummary"],
-      complianceAreas,
-      riskAssessment,
-      regulatoryAlignment,
-      implementationRoadmap,
-      industryConsiderations: undefined,
-      additionalConsiderations,
-      metadata: reportMetadata(input),
-    };
+  // --- Merge report ---
+  const report: AnalysisReport = {
+    executiveSummary: executiveSummary as AnalysisReport["executiveSummary"],
+    complianceAreas,
+    riskAssessment,
+    regulatoryAlignment,
+    implementationRoadmap,
+    industryConsiderations: undefined,
+    additionalConsiderations,
+    metadata: reportMetadata(input),
+  };
 
-    // --- Extract inline citations ---
-    const citedIndexes = new Set<number>();
-    function extractCitations(obj: unknown): void {
-      if (typeof obj === "string") {
-        for (const match of obj.matchAll(/§(\d+)/g)) {
-          citedIndexes.add(Number(match[1]));
-        }
-      } else if (Array.isArray(obj)) {
-        for (const item of obj) extractCitations(item);
-      } else if (obj !== null && typeof obj === "object") {
-        for (const value of Object.values(obj as Record<string, unknown>))
-          extractCitations(value);
+  // --- Extract inline citations ---
+  const citedIndexes = new Set<number>();
+  function extractCitations(obj: unknown): void {
+    if (typeof obj === "string") {
+      for (const match of obj.matchAll(/§(\d+)/g)) {
+        citedIndexes.add(Number(match[1]));
       }
+    } else if (Array.isArray(obj)) {
+      for (const item of obj) extractCitations(item);
+    } else if (obj !== null && typeof obj === "object") {
+      for (const value of Object.values(obj as Record<string, unknown>))
+        extractCitations(value);
     }
-    extractCitations(report);
+  }
+  extractCitations(report);
 
-    // --- Best-effort citation validation ---
-    const citations = yield* CitationService;
-    yield* citations.validateCitations(report, allSources).pipe(
-      Effect.catchAll((error) =>
-        Effect.logWarning("Citation validation failed", {
-          message: error.message,
-          invalidIndexes: error.invalidIndexes,
-        }).pipe(
-          Effect.as({ valid: false, invalidIndexes: error.invalidIndexes }),
-        ),
+  // --- Best-effort citation validation ---
+  const citations = yield* CitationService;
+  yield* citations.validateCitations(report, allSources).pipe(
+    Effect.catchAll((error) =>
+      Effect.logWarning("Citation validation failed", {
+        message: error.message,
+        invalidIndexes: error.invalidIndexes,
+      }).pipe(
+        Effect.as({ valid: false, invalidIndexes: error.invalidIndexes }),
       ),
-    );
+    ),
+  );
 
-    yield* Effect.log(
-      `[analyze] Complete: ${((performance.now() - t0) / 1000).toFixed(1)}s | ${String(citedIndexes.size)} sources cited`,
-    );
+  yield* Effect.log(
+    `[analyze] Complete: ${((performance.now() - t0) / 1000).toFixed(1)}s | ${String(citedIndexes.size)} sources cited`,
+  );
 
-    return {
-      report,
-      sources: [...allSources],
-    } satisfies AnalysisResult<AnalysisReport>;
-  }).pipe(Effect.withSpan("aiRiskAssessment.analyze"));
+  return {
+    report,
+    sources: [...allSources],
+  } satisfies AnalysisResult<AnalysisReport>;
+});

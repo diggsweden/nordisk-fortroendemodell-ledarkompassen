@@ -16,12 +16,14 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Config, Effect } from "effect";
 import { z } from "zod";
 import { getLanguageName } from "@/i18n/routing";
 import type {
+  AnalysisError,
   AnalysisInput,
   AnalysisResult,
+  ResearchOutput,
 } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
@@ -154,57 +156,94 @@ The report structure is defined by the schema — the UI handles all visual form
 // Pipeline
 // =============================================================================
 
-export const analyze = (
-  input: AnalysisInput,
-): Effect.Effect<
-  AnalysisResult<HCGAnalysisReport>,
-  import("@/lib/effect/services/analysis-types").AnalysisError,
-  RetrievalService | GenerationService
-> => {
-  const strategy: Strategy =
-    process.env.HCG_ANALYSIS_STRATEGY === "single-pass"
-      ? "single-pass"
-      : "per-area";
+/**
+ * `HCG_ANALYSIS_STRATEGY`, validated. Missing falls back to `per-area`; an
+ * unrecognised value is a deployment mistake, so it dies rather than silently
+ * becoming the default — which is what the old `=== "single-pass"` ternary did.
+ */
+const strategyConfig = Config.literal(
+  "per-area",
+  "single-pass",
+)("HCG_ANALYSIS_STRATEGY").pipe(Config.withDefault("per-area" as const));
 
-  return Effect.gen(function* () {
-    const t0 = performance.now();
-    const retrieval = yield* RetrievalService;
+/** Everything Phase 0 produces that both strategies read. */
+type StrategyContext = {
+  readonly input: AnalysisInput;
+  readonly system: string;
+  readonly languageName: string;
+  readonly research: ResearchOutput;
+};
+
+/**
+ * The contract every strategy satisfies. Because `STRATEGIES` is annotated
+ * `Record<Strategy, StrategyProgram>`, adding a member to `Strategy` is a type
+ * error until a program exists for it, and each program's report shape is
+ * checked at its own definition rather than only collectively at `analyze`.
+ */
+type StrategyProgram = (
+  ctx: StrategyContext,
+) => Effect.Effect<
+  AnalysisResult<HCGAnalysisReport>,
+  AnalysisError,
+  GenerationService
+>;
+
+/** Phase 0 (both strategies): submission-driven research over the HCG KB. */
+const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
+  input: AnalysisInput,
+) {
+  const retrieval = yield* RetrievalService;
+
+  const languageName = getLanguageName(input.locale);
+  const system = `${ANALYSIS_SYSTEM_PROMPT}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
+
+  const research = yield* retrieval.research({
+    collection: input.knowledgeCollection,
+    queries: planQueries(input.formData),
+    budget: { maxChars: RESEARCH_BUDGET_CHARS },
+    perDocCap: RESEARCH_PER_DOC_CAP,
+    diversityFloor: RESEARCH_DIVERSITY_FLOOR,
+    rerank: RESEARCH_RERANK,
+  });
+
+  yield* Effect.log(
+    `[hcg-analyze] Phase 0: packed=${String(research.stats.packed)}/${String(research.stats.candidates)} chunks | distinctDocs=${String(research.stats.distinctDocs)} | truncatedCandidates=${String(research.stats.truncatedCandidates)} | brief=${String(research.brief.length)} chars`,
+  );
+
+  return {
+    input,
+    system,
+    languageName,
+    research,
+  } satisfies StrategyContext;
+});
+
+/** One pass producing the whole report from the fused brief. */
+const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
+  function* (ctx: StrategyContext) {
     const generation = yield* GenerationService;
 
-    const languageName = getLanguageName(input.locale);
-    const system = `${ANALYSIS_SYSTEM_PROMPT}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
-
-    // --- Phase 0: Submission-driven research over the HCG knowledge base ---
-    const research = yield* retrieval.research({
-      collection: input.knowledgeCollection,
-      queries: planQueries(input.formData),
-      budget: { maxChars: RESEARCH_BUDGET_CHARS },
-      perDocCap: RESEARCH_PER_DOC_CAP,
-      diversityFloor: RESEARCH_DIVERSITY_FLOOR,
-      rerank: RESEARCH_RERANK,
+    const report = yield* generation.generateObject({
+      functionId: "hcgSelfAssessment.singlePass",
+      schema: hcgAnalysisReportSchema,
+      system: ctx.system,
+      prompt: `## Research Context (background material — summarise, never quote)\n\n${ctx.research.brief}\n\n${ctx.input.prompt}`,
+      temperature: 0.15,
     });
 
-    const t1 = performance.now();
-    yield* Effect.log(
-      `[hcg-analyze] Phase 0: ${((t1 - t0) / 1000).toFixed(1)}s | strategy=${strategy} | packed=${String(research.stats.packed)}/${String(research.stats.candidates)} chunks | distinctDocs=${String(research.stats.distinctDocs)} | truncatedCandidates=${String(research.stats.truncatedCandidates)} | brief=${String(research.brief.length)} chars`,
-    );
+    return { report, sources: ctx.research.sources };
+  },
+);
 
-    if (strategy === "single-pass") {
-      const report = yield* generation.generateObject({
-        functionId: "hcgSelfAssessment.singlePass",
-        schema: hcgAnalysisReportSchema,
-        system,
-        prompt: `## Research Context (background material — summarise, never quote)\n\n${research.brief}\n\n${input.prompt}`,
-        temperature: 0.15,
-      });
+/**
+ * One pass per principle against that principle's own sub-brief, then a
+ * synthesis pass over the eight area results.
+ */
+const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
+  function* (ctx: StrategyContext) {
+    const generation = yield* GenerationService;
 
-      yield* Effect.log(
-        `[hcg-analyze] single-pass complete: ${((performance.now() - t1) / 1000).toFixed(1)}s`,
-      );
-      return { report, sources: research.sources };
-    }
-
-    // --- Phase 1: One pass per principle, against that principle's sub-brief ---
+    // --- Phase 1: One pass per principle ---
     const areaResults = yield* Effect.all(
       HCG_PRINCIPLES.map((principle) =>
         generation.generateObject({
@@ -214,8 +253,8 @@ export const analyze = (
             area: principle.title,
           },
           schema: areaAssessmentSchema,
-          system,
-          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${research.briefByTag[principle.tag] ?? ""}\n\n${research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". If the submission contains no answers relevant to this principle, do not infer practice: assign practiceLevel "early" with a correspondingly low score and state in the summary that the submission did not address this area. Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${languageName}.`,
+          system: ctx.system,
+          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${ctx.research.briefByTag[principle.tag] ?? ""}\n\n${ctx.research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${ctx.input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". If the submission contains no answers relevant to this principle, do not infer practice: assign practiceLevel "early" with a correspondingly low score and state in the summary that the submission did not address this area. Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${ctx.languageName}.`,
           temperature: 0.15,
         }),
       ),
@@ -230,24 +269,18 @@ export const analyze = (
       areaNumber: HCG_PRINCIPLES[i].number,
     }));
 
-    const t2 = performance.now();
     yield* Effect.log(
-      `[hcg-analyze] Phase 1: ${((t2 - t1) / 1000).toFixed(1)}s | ${String(areaAssessments.length)} area assessments`,
+      `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments`,
     );
 
     // --- Phase 2: Synthesis over the area results (not the raw sources) ---
     const synthesis = yield* generation.generateObject({
       functionId: "hcgSelfAssessment.synthesis",
       schema: synthesisSchema,
-      system,
-      prompt: `${input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
+      system: ctx.system,
+      prompt: `${ctx.input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
       temperature: 0.15,
     });
-
-    const t3 = performance.now();
-    yield* Effect.log(
-      `[hcg-analyze] Phase 2: ${((t3 - t2) / 1000).toFixed(1)}s | total ${((t3 - t0) / 1000).toFixed(1)}s`,
-    );
 
     return {
       report: {
@@ -256,9 +289,33 @@ export const analyze = (
         implementationRecommendations: synthesis.implementationRecommendations,
         metadata: synthesis.metadata,
       },
-      sources: research.sources,
+      sources: ctx.research.sources,
     };
-  }).pipe(
-    Effect.withSpan("hcgSelfAssessment.analyze", { attributes: { strategy } }),
-  );
+  },
+);
+
+const STRATEGIES: Record<Strategy, StrategyProgram> = {
+  "per-area": perArea,
+  "single-pass": singlePass,
 };
+
+/**
+ * Phase 0, then the selected strategy. Each stage is its own named span, so
+ * Jaeger shows which strategy ran and what it cost without needing the
+ * `strategy` attribute or the stdout logs — spans time themselves.
+ */
+export const analyze: (
+  input: AnalysisInput,
+) => Effect.Effect<
+  AnalysisResult<HCGAnalysisReport>,
+  AnalysisError,
+  RetrievalService | GenerationService
+> = Effect.fn("hcgSelfAssessment.analyze")(function* (input: AnalysisInput) {
+  // orDie keeps ConfigError out of the AnalysisError channel: a bad env value
+  // is a defect, not an analysis failure the caller could handle.
+  const strategy = yield* Effect.orDie(strategyConfig);
+  yield* Effect.annotateCurrentSpan("strategy", strategy);
+
+  const ctx = yield* researchPhase(input);
+  return yield* STRATEGIES[strategy](ctx);
+});
