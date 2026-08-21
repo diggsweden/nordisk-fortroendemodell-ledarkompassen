@@ -132,8 +132,10 @@ const KNOWN_ERROR_KEYS = new Set([
 
 const VISIBLE_SUGGESTIONS = 2;
 
+// The composer shares a fixed-height sheet with the message log on phones, so
+// its floors stay small until the `lg` rail has the room to spend on them.
 const promptInputClassName =
-  "[&_[data-slot=input-group]]:min-h-32 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-digg-pink-50 [&_[data-slot=input-group]]:bg-white [&_[data-slot=input-group]]:shadow-none [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:border-digg-pink-50 [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:ring-digg-pink-25/40";
+  "[&_[data-slot=input-group]]:min-h-24 lg:[&_[data-slot=input-group]]:min-h-32 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-digg-pink-50 [&_[data-slot=input-group]]:bg-white [&_[data-slot=input-group]]:shadow-none [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:border-digg-pink-50 [&_[data-slot=input-group]]:has-[[data-slot=input-group-control]:focus-visible]:ring-digg-pink-25/40";
 
 const PromptInputAttachmentsDisplay = ({
   uploading,
@@ -414,7 +416,9 @@ const ChatInputWithUpload = ({
               setInput(e.target.value);
             }}
             value={input}
-            className="min-h-24 text-sm placeholder:text-digg-brown-25"
+            // max-h caps the field-sizing:content growth; without a smaller cap
+            // here a long question grows the composer over the whole sheet.
+            className="min-h-12 max-h-20 text-sm placeholder:text-digg-brown-25 lg:min-h-24 lg:max-h-48"
           />
         </PromptInputBody>
         <PromptInputFooter>
@@ -454,7 +458,7 @@ const ChatInputWithUpload = ({
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-3 text-center text-xs text-digg-brown-50">
+      <p className="mt-2 text-center text-xs text-digg-brown-50 lg:mt-3">
         {t("aiDisclaimerText")}
       </p>
       <p className="mt-1 text-center text-[12px] leading-4 text-digg-brown-25">
@@ -682,7 +686,12 @@ const ChatWidget = () => {
         <ConversationScrollButton />
       </Conversation>
       <SuggestionReviewCTA />
-      <div className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-4 pb-4">
+      <div
+        // pb clears the iOS home indicator / Android gesture bar, which sit over
+        // the sheet's bottom edge; env() resolves to 0px where there is no inset.
+        className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pt-4 lg:pb-4"
+        data-testid="chat-composer"
+      >
         {voiceMode ? (
           <div className="w-full">
             <LiveKitProvider availableFields={availableFields}>

@@ -6,21 +6,17 @@
  * so it is intentionally unlocalized and unstyled beyond the basics.
  */
 
-import { setRequestLocale } from "next-intl/server";
+import { getLocale } from "next-intl/server";
 import { getFormLocales, getForms } from "@/forms";
-import { Link as IntlLink, routing } from "@/i18n/routing";
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 
 export async function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-export default async function HomePage({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
+export default async function HomePage() {
+  const locale = await getLocale();
 
   const forms = getForms().filter((form) =>
     getFormLocales(form).includes(locale),
@@ -32,7 +28,7 @@ export default async function HomePage({ params }: Props) {
       <ul className="list-disc pl-6 space-y-2">
         {forms.map((form) => (
           <li key={form.id}>
-            <IntlLink
+            <Link
               href={{
                 pathname: "/form/[formId]",
                 params: { formId: form.id },
@@ -40,7 +36,7 @@ export default async function HomePage({ params }: Props) {
               className="underline"
             >
               {form.id}
-            </IntlLink>
+            </Link>
           </li>
         ))}
       </ul>

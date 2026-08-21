@@ -275,14 +275,18 @@ export const analysisReportSchema = z.object({
       .describe("Documentation improvements needed"),
   }),
 
-  // Metadata
+  // Metadata — filled from the submission by the pipeline, not generated
   metadata: z.object({
     aiSystemName: z.string().describe("Name of the AI system analyzed"),
     organizationName: z.string().describe("Name of the organization"),
-    analysisVersion: z
-      .string()
-      .describe("Version of the analysis framework used"),
   }),
 });
+
+/**
+ * Version of this form's analysis pipeline. Owned by code, never by the model:
+ * it describes how the report was produced, not what the submission said.
+ * Bump when the pipeline or report shape changes.
+ */
+export const AI_RISK_REPORT_VERSION = "2.0";
 
 export type AnalysisReport = z.infer<typeof analysisReportSchema>;

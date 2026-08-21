@@ -223,5 +223,17 @@
       "error": "Mistókst að búa til skýrslu",
       "disclaimer": "Þessi skýrsla var sjálfkrafa búin til með gervigreindargreiningu sem byggir á upplýsingum sem sendar voru inn í gegnum mannmiðaða spurningakompassið. Hún er hugsuð sem upphafspunktur fyrir ígrundun og umræðu og kemur ekki í stað faglegrar stjórnunarmats."
     }
+  },
+  "wizard": {
+    "nextStep": "Áfram - Meginregla {index}"
+  },
+  "forms": {
+    "numbering": {
+      "step": "Meginregla {index}",
+      "stepOf": "Flokkur {index} af {total}"
+    },
+    "sectionInfo": {
+      "label": "Um þennan flokk"
+    }
   }
 }

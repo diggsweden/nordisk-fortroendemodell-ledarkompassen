@@ -109,20 +109,49 @@ function WizardPages({
 }) {
   const tForms = useTranslations("forms");
   const tWizard = useTranslations("wizard");
-  const { currentPage } = useWizard();
+  const { currentPage, shouldScrollOnLand } = useWizard();
   const configById = useMemo(
     () => new Map(fieldConfigs.map((c) => [c.id, c])),
     [fieldConfigs],
   );
 
-  // Move focus to the active page heading on page change (skip initial mount)
+  // Scroll to the active page heading and focus it on page change (skip
+  // initial mount).
+  //
+  // The scroll is explicit rather than left to focus(), which scrolls with
+  // "nearest" alignment: after swapping a long page for a short one the
+  // document shrinks, the browser clamps scrollTop, and the heading is left
+  // mid-screen with focus() considering it "in view" already.
+  //
+  // But only when the heading is actually off-screen. On desktop the heading
+  // usually stays put across a page swap, and animating a scroll that has
+  // nowhere to go reads as jank — the content changes, then the page slides.
   const previousPageRef = useRef(currentPage);
   useEffect(() => {
     if (previousPageRef.current !== currentPage) {
       previousPageRef.current = currentPage;
-      document.getElementById(`wizard-page-heading-${currentPage}`)?.focus();
+      const heading = document.getElementById(
+        `wizard-page-heading-${currentPage}`,
+      );
+      const box = heading?.getBoundingClientRect();
+      const isVisible = box && box.top >= 0 && box.bottom <= window.innerHeight;
+
+      if (shouldScrollOnLand() && !isVisible) {
+        heading?.scrollIntoView({
+          block: "start",
+          // "auto" (the default) is instant — smooth has to be asked for, and
+          // has to be given up again when the user asks for reduced motion.
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "auto"
+            : "smooth",
+        });
+      }
+      // preventScroll always: any scroll above is deliberate, and step-click
+      // navigation must not scroll at all.
+      heading?.focus({ preventScroll: true });
     }
-  }, [currentPage]);
+  }, [currentPage, shouldScrollOnLand]);
 
   const activePage = pages[currentPage - 1];
 
@@ -153,7 +182,7 @@ function WizardPages({
           >
             {page.numberedIndex !== null && (
               <span className="text-sm font-normal text-digg-brown-50 block mb-1">
-                {tForms("numbering.categoryOf", {
+                {tForms("numbering.stepOf", {
                   index: page.numberedIndex,
                   total: page.numberedTotal,
                 })}

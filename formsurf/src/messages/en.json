@@ -191,12 +191,13 @@
       "acceptTerms": "You must accept the terms and conditions"
     },
     "numbering": {
-      "categoryOf": "Principle {index} of {total}",
-      "principle": "Principle {index}",
+      "categoryOf": "Section {index} of {total}",
+      "stepOf": "Step {index} of {total}",
+      "step": "Step {index}",
       "questionOf": "Question {index} of {total}"
     },
     "sectionInfo": {
-      "label": "About this principle"
+      "label": "About this step"
     },
     "fieldInfo": {
       "label": "Ask the AI about \"{label}\"",
@@ -209,7 +210,7 @@
     "pageOf": "Page {index} of {total}",
     "previous": "Previous",
     "next": "Next",
-    "nextPrinciple": "Next - Principle {index}",
+    "nextStep": "Next - Step {index}",
     "pageStatus": "{title}, page {index} of {total}",
     "hasErrors": "has validation errors",
     "hasSuggestions": "has pending AI suggestions",

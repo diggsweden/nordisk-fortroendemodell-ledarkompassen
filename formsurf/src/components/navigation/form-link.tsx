@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link as IntlLink } from "@/i18n/routing";
+import { Link as IntlLink } from "@/i18n/navigation";
 import { getFormIdForHost, getSubdomainForFormId } from "@/lib/form-hosts";
 
 type FormLinkProps = {

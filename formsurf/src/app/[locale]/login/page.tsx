@@ -1,18 +1,10 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { getSafeRedirectUrl } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ redirect?: string }>;
-};
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("loginPage");
   return {
     title: t("metaTitle"),
@@ -22,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 async function LoginContent({
   searchParams,
 }: {
-  searchParams: Props["searchParams"];
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { redirect } = await searchParams;
   const redirectTo = getSafeRedirectUrl(redirect);
@@ -36,10 +28,9 @@ async function LoginContent({
   );
 }
 
-export default async function LoginPage({ params, searchParams }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-
+export default async function LoginPage({
+  searchParams,
+}: PageProps<"/[locale]/login">) {
   return (
     <main className="flex flex-1 items-center justify-center bg-form-background px-4 py-12">
       <Suspense>

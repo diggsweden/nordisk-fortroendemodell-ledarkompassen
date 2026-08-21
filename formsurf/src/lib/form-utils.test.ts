@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
   getResolvedFieldConfig,
@@ -6,6 +6,24 @@ import {
   prepareWizardPages,
 } from "./form-utils";
 import { formRegistry, type ResolvedFieldConfig } from "./schemas/types";
+
+// Every registered form is a wizard now, so the sections-less branch of
+// prepareWizardPages needs a synthetic fixture: "sectionless-fixture"
+// resolves to the HCG form with its sections stripped. All real ids pass
+// through untouched.
+vi.mock("@/forms", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/forms")>();
+  return {
+    ...actual,
+    getFormById: (formId: string, locale?: string) => {
+      if (formId === "sectionless-fixture") {
+        const base = actual.getFormById("hcg-self-assessment", locale);
+        return base ? { ...base, sections: undefined } : undefined;
+      }
+      return actual.getFormById(formId, locale);
+    },
+  };
+});
 
 // We need to test internal functions, so we'll create similar implementations
 // for testing since they're not exported
@@ -439,7 +457,23 @@ describe("sectionKey passthrough", () => {
 
 describe("prepareWizardPages", () => {
   it("returns null for forms without sections", async () => {
-    expect(await prepareWizardPages("ai-risk-assessment", "en")).toBeNull();
+    expect(await prepareWizardPages("sectionless-fixture", "en")).toBeNull();
+  });
+
+  it("builds pages for ai-risk-assessment (6 numbered steps)", async () => {
+    const pages = await prepareWizardPages("ai-risk-assessment", "en");
+    expect(pages).not.toBeNull();
+    expect(pages).toHaveLength(6);
+    // No intro step — every page is numbered 1..6
+    expect(pages?.[0].numberedIndex).toBe(1);
+    expect(pages?.[5].numberedIndex).toBe(6);
+    expect(pages?.[0].numberedTotal).toBe(6);
+    // Field distribution follows the schema's contiguous section runs
+    expect(pages?.map((p) => p.fieldIds.length)).toEqual([5, 8, 2, 8, 7, 6]);
+    // Every schema field lands on exactly one page
+    const allIds = pages?.flatMap((p) => p.fieldIds) ?? [];
+    expect(allIds).toHaveLength(36);
+    expect(new Set(allIds).size).toBe(36);
   });
 
   it("throws for unknown form ids", async () => {

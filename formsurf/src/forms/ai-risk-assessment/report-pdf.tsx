@@ -21,6 +21,7 @@ import type {
   ComplianceArea,
   RoadmapItem,
 } from "./report-schema";
+import { AI_RISK_REPORT_VERSION } from "./report-schema";
 
 // =============================================================================
 // Types
@@ -165,7 +166,7 @@ function ReportHeader({
         {metadata.organizationName || ""}
       </Text>
       <Text style={styles.meta}>
-        {dateStr} — v{metadata.analysisVersion}
+        {dateStr} — v{AI_RISK_REPORT_VERSION}
       </Text>
     </View>
   );

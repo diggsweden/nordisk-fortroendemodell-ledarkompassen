@@ -14,6 +14,16 @@ export const aiRiskAssessmentForm = defineForm({
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
   schema: aiRiskAssessmentSchema,
+  // Multi-page wizard: one page per section, all numbered (no intro step).
+  // Page membership derives from each field's `sectionKey` (see schema.ts).
+  sections: [
+    { key: "sections.general" },
+    { key: "sections.legal-ethics" },
+    { key: "sections.system-info" },
+    { key: "sections.data-security" },
+    { key: "sections.model-performance" },
+    { key: "sections.transparency-control" },
+  ],
   aiConfiguration: {
     systemPrompt: [
       {
@@ -36,7 +46,7 @@ Be particularly careful with:
 - Transparency obligations (user notification, explainability)`,
       },
     ],
-    tools: ["editFields", "highlightFields", "searchKnowledge"],
+    tools: ["editFields", "highlightFields", "searchKnowledge", "navigateForm"],
     temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   analysisConfiguration: {

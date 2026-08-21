@@ -1,20 +1,9 @@
 import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link, routing } from "@/i18n/routing";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
-type Props = {
-  params: Promise<{ locale: string }>;
-};
-
-export async function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
-  setRequestLocale(locale);
-
+export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("aboutPage");
   return {
     title: t("metaTitle"),
@@ -22,10 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function AboutPage({ params }: Props) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-
+export default async function AboutPage() {
   const t = await getTranslations("aboutPage");
 
   return (

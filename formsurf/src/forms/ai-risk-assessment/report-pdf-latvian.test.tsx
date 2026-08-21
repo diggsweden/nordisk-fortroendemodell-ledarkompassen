@@ -104,7 +104,6 @@ const latvianReport: AnalysisReport = {
   metadata: {
     aiSystemName: "Mākslīgā intelekta sistēma ĀĒĪŪŌ ģķļņšž",
     organizationName: 'SIA "Piemērs" — Rīga',
-    analysisVersion: "1.0.0",
   },
 };
 

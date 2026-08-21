@@ -27,6 +27,10 @@ import {
 } from "./assistant-intro";
 import { ChatDrawerHeading } from "./chat-drawer-heading";
 import { useFormChat } from "./chat-provider";
+import {
+  CHAT_DRAWER_GEOMETRY,
+  CHAT_HEADER_CLASSES,
+} from "./chat-shell-classes";
 import ChatWidget from "./chat-widget";
 
 /** Chat drawer width constant for layout calculations */
@@ -54,8 +58,8 @@ const introShellClasses = [
 
 const drawerShellClasses = [
   chatShellBaseClasses,
-  "inset-x-0 bottom-0 h-[50vh] max-h-[80vh] overflow-hidden rounded-t-2xl border-t",
-  "lg:top-[10dvh] lg:right-0 lg:left-auto lg:h-[80dvh] lg:max-h-[80dvh] lg:w-(--chat-drawer-width) lg:rounded-none lg:rounded-l-2xl lg:border-t-0 lg:border-r-0 lg:border-l",
+  CHAT_DRAWER_GEOMETRY,
+  "overflow-hidden",
   "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out",
   "data-[open=true]:translate-y-0 data-[open=true]:lg:translate-x-0 data-[open=false]:translate-y-full data-[open=false]:lg:translate-y-0 data-[open=false]:lg:translate-x-full",
 ].join(" ");
@@ -88,16 +92,23 @@ export function ChatDrawer({
 
   useEffect(() => {
     if (isIntroOpen) return;
-    const textarea = document.querySelector(
+    const textarea = shellRef.current?.querySelector(
       '[data-slot="input-group-control"]',
     );
     if (textarea instanceof HTMLTextAreaElement) {
       textareaRef.current = textarea;
     }
-    if (isDrawerOpen) {
-      textareaRef.current?.focus();
-    } else {
+    if (!isDrawerOpen) {
       fabRef.current?.focus();
+      return;
+    }
+    // Focusing the composer opens the software keyboard, which on a phone means
+    // the panel is half keyboard before the user has decided to type. Announce
+    // the panel instead and let the tap that starts a message raise it.
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      shellRef.current?.focus();
+    } else {
+      textareaRef.current?.focus();
     }
   }, [isDrawerOpen, isIntroOpen]);
 
@@ -186,7 +197,7 @@ export function ChatDrawer({
       <aside
         ref={shellRef}
         id="chat-drawer"
-        tabIndex={isIntroOpen ? -1 : undefined}
+        tabIndex={-1}
         aria-labelledby={isIntroOpen ? ASSISTANT_INTRO_TITLE_ID : undefined}
         aria-describedby={isIntroOpen ? ASSISTANT_INTRO_DESC_ID : undefined}
         aria-label={isIntroOpen ? undefined : title}
@@ -206,14 +217,15 @@ export function ChatDrawer({
           />
         ) : (
           <>
-            <header className="flex shrink-0 items-center justify-between rounded-t-2xl bg-digg-green-100 px-4 py-3.5 text-white lg:rounded-none lg:rounded-tl-2xl">
+            <header className={CHAT_HEADER_CLASSES}>
               <ChatDrawerHeading title={title} />
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={close}
-                className="size-8 text-white hover:bg-white/10 hover:text-white"
+                className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white"
                 aria-label={closeLabel}
+                data-testid="chat-close"
               >
                 <XIcon className="size-4" />
               </Button>

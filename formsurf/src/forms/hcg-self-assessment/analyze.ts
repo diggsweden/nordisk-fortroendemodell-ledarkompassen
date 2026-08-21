@@ -233,7 +233,7 @@ export const analyze = (
     const synthesis = yield* generation.generateObject({
       schema: synthesisSchema,
       system,
-      prompt: `${input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
+      prompt: `${input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
       temperature: 0.15,
     });
 

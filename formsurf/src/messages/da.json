@@ -191,12 +191,13 @@
     },
     "selectPlaceholder": "Vælg en mulighed",
     "numbering": {
-      "categoryOf": "Kategori {index} af {total}",
-      "principle": "Princip {index}",
+      "categoryOf": "Afsnit {index} af {total}",
+      "stepOf": "Trin {index} af {total}",
+      "step": "Trin {index}",
       "questionOf": "Spørgsmål {index} af {total}"
     },
     "sectionInfo": {
-      "label": "Om denne kategori"
+      "label": "Om dette trin"
     },
     "fieldInfo": {
       "label": "Spørg AI om \"{label}\"",
@@ -209,7 +210,7 @@
     "pageOf": "Side {index} af {total}",
     "previous": "Forrige",
     "next": "Næste",
-    "nextPrinciple": "Næste - Princip {index}",
+    "nextStep": "Næste - Trin {index}",
     "pageStatus": "{title}, side {index} af {total}",
     "hasErrors": "har valideringsfejl",
     "hasSuggestions": "har afventende AI-forslag",

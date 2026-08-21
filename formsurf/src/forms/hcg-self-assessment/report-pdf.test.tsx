@@ -33,9 +33,7 @@ const report: HCGAnalysisReport = {
   areaAssessments: [makeArea(1), makeArea(2)],
   implementationRecommendations: [],
   metadata: {
-    organizationName: "Org",
     projectName: "Project",
-    analysisVersion: "1.0",
   },
 };
 

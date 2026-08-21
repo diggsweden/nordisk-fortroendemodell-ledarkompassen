@@ -41,13 +41,23 @@ export type WizardContextValue = {
    * focuses the first invalid field. LLM tool wiring should pass
    * `focusOnError: false` so failed tool navigation doesn't yank focus
    * while the user types.
+   *
+   * `scroll` (default true) controls whether landing on the page scrolls its
+   * heading to the top of the viewport. Step-indicator clicks pass false:
+   * the user is already looking at the stepper, so moving the page under
+   * them is disorienting.
    */
   goToPage: (
     page: number,
-    options?: { focusOnError?: boolean },
+    options?: { focusOnError?: boolean; scroll?: boolean },
   ) => Promise<WizardNavigationResult>;
   next: () => Promise<WizardNavigationResult>;
   previous: () => Promise<WizardNavigationResult>;
+  /**
+   * Whether the last navigation asked for the landing scroll. Read from the
+   * page-change effect, which runs after the commit that set it.
+   */
+  shouldScrollOnLand: () => boolean;
   /** Which page a field lives on */
   pageForField: (fieldId: string) => WizardPage | undefined;
   /**
@@ -87,6 +97,10 @@ function WizardProviderInner({
   // turn (no re-render between them) the state closure is stale — all
   // navigation logic reads/writes this ref instead.
   const currentPageRef = useRef(1);
+  // Landing-scroll intent of the last navigation. A ref, not state: the
+  // page-change effect reads it after the commit that set it, and it must not
+  // widen the context identity that downstream consumers memoize over.
+  const scrollOnLandRef = useRef(true);
 
   const fieldPageMap = useMemo(() => buildFieldPageMap(pages), [pages]);
 
@@ -97,7 +111,7 @@ function WizardProviderInner({
   const goToPage = useCallback(
     async (
       target: number,
-      options?: { focusOnError?: boolean },
+      options?: { focusOnError?: boolean; scroll?: boolean },
     ): Promise<WizardNavigationResult> => {
       if (!Number.isInteger(target) || target < 1 || target > pages.length) {
         return {
@@ -121,6 +135,7 @@ function WizardProviderInner({
       }
 
       currentPageRef.current = target;
+      scrollOnLandRef.current = options?.scroll ?? true;
       setCurrentPage(target);
       return { ok: true, page: target };
     },
@@ -138,6 +153,8 @@ function WizardProviderInner({
 
   const getCurrentPage = useCallback(() => currentPageRef.current, []);
 
+  const shouldScrollOnLand = useCallback(() => scrollOnLandRef.current, []);
+
   const pageForField = useCallback(
     (fieldId: string) => fieldPageMap.get(fieldId),
     [fieldPageMap],
@@ -154,6 +171,7 @@ function WizardProviderInner({
       previous,
       pageForField,
       getCurrentPage,
+      shouldScrollOnLand,
     }),
     [
       pages,
@@ -163,6 +181,7 @@ function WizardProviderInner({
       previous,
       pageForField,
       getCurrentPage,
+      shouldScrollOnLand,
     ],
   );
 

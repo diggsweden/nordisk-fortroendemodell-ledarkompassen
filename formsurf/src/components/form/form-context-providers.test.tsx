@@ -99,8 +99,10 @@ describe("FormContextProviders client-side validation", () => {
   });
 
   it("trigger() passes vacuously for a form without a client schema", async () => {
+    // Every registered form has a client schema now; an unregistered id
+    // exercises the schema-less branch (clientSchemas lookup → undefined).
     const { result } = renderHook(() => useFormContext(), {
-      wrapper: makeWrapper("ai-risk-assessment"),
+      wrapper: makeWrapper("form-without-client-schema"),
     });
 
     let valid: boolean | undefined;

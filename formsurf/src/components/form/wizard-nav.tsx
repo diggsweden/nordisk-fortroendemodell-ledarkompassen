@@ -13,6 +13,7 @@
  */
 
 import { useTranslations } from "next-intl";
+import { Fragment, useEffect, useRef } from "react";
 import { useFormState } from "react-hook-form";
 
 import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
@@ -27,6 +28,8 @@ type WizardStepProps = {
   hasSuggestions: boolean;
   onSelect: () => void;
   statusText: string;
+  /** 1-based page number, the scroll-into-view lookup key */
+  page: number;
 };
 
 function WizardStep({
@@ -36,12 +39,14 @@ function WizardStep({
   hasSuggestions,
   onSelect,
   statusText,
+  page,
 }: WizardStepProps) {
   return (
     <li className="flex min-w-0 flex-1 flex-col items-center">
       <button
         type="button"
         onClick={onSelect}
+        data-step={page}
         aria-current={isCurrent ? "step" : undefined}
         title={label}
         className="group relative flex cursor-pointer flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -92,6 +97,24 @@ export function WizardPageIndicator() {
   const { errors } = useFormState();
   const review = useOptionalSuggestionReview();
   const pendingFieldIds = review?.pendingFieldIds ?? [];
+  const scrollerRef = useRef<HTMLElement>(null);
+
+  // Keep the active step in view: the stepper has a min-width, so it scrolls
+  // horizontally on narrow viewports. `inline: "center"` leaves the centering
+  // and clamping to the browser; `block: "nearest"` keeps it from scrolling
+  // the page vertically (that is the page heading's focus() job). The step is
+  // looked up by data-step, so no ref is threaded through WizardStep.
+  useEffect(() => {
+    scrollerRef.current
+      ?.querySelector(`[data-step="${currentPage}"]`)
+      ?.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+      });
+  }, [currentPage]);
 
   if (pages.length === 0) {
     return null;
@@ -100,7 +123,11 @@ export function WizardPageIndicator() {
   const stepInset = `calc(100% / ${pages.length * 2})`;
 
   return (
-    <nav aria-label={t("navLabel")} className="mb-8 overflow-x-auto">
+    <nav
+      ref={scrollerRef}
+      aria-label={t("navLabel")}
+      className="mb-8 overflow-x-auto"
+    >
       <div className="relative min-w-2xl">
         <div
           aria-hidden="true"
@@ -118,18 +145,19 @@ export function WizardPageIndicator() {
             );
             const label = isIntroStep
               ? t("aboutStep")
-              : tForms("numbering.principle", {
+              : tForms("numbering.step", {
                   index: page.numberedIndex as number,
                 });
 
             return (
               <WizardStep
                 key={page.page}
+                page={page.page}
                 label={label}
                 isCurrent={isCurrent}
                 hasErrors={hasErrors}
                 hasSuggestions={hasSuggestions}
-                onSelect={() => void goToPage(page.page)}
+                onSelect={() => void goToPage(page.page, { scroll: false })}
                 statusText={[
                   t("pageStatus", {
                     title: page.title,
@@ -167,7 +195,7 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
   const nextPage = pages[currentPage];
   const nextLabel =
     nextPage?.numberedIndex != null
-      ? t("nextPrinciple", { index: nextPage.numberedIndex })
+      ? t("nextStep", { index: nextPage.numberedIndex })
       : t("next");
 
   return (
@@ -181,10 +209,18 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
       >
         {t("previous")}
       </Button>
+      {/*
+       * The keys are load-bearing. Both branches render a Button in the same
+       * child slot, so without them React reuses the DOM node and merely
+       * flips type="button" to type="submit" — leaving the button the user
+       * just pressed sitting under the cursor as a submit button, where a key
+       * repeat or a second click submits the form. Distinct keys remount.
+       */}
       {isLast ? (
-        submitButton
+        <Fragment key="wizard-submit">{submitButton}</Fragment>
       ) : (
         <Button
+          key="wizard-next"
           type="button"
           onClick={() => void next()}
           data-testid="wizard-next"
