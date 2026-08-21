@@ -88,15 +88,45 @@ src/forms/
     ├── schema.ts         # Zod schema with .register(formRegistry, ...)
     ├── analyze.ts        # Effect-based analysis pipeline
     ├── section-prompts.ts / section-schemas.ts
+    ├── renderers.ts       # defineReportRenderers(...) — the JSX pair
     ├── report-component.tsx / report-pdf.tsx
     └── messages/         # Per-locale translation JSON
 ```
 
 A new form ships as another directory under `src/forms/` plus an entry
-in the `formRegistry` Map. Forms without a structured analysis report
-simply omit `analysisConfiguration`. Use the `defineForm()` helper for
-type-safety: it validates that `ReportComponent`'s props match
-`reportSchema`'s inferred type at compile time.
+in the `formRegistry` Map (`src/forms/index.ts`) and, if it has a report,
+one in the renderer registry (`src/forms/report-renderers.ts`). Forms
+without a structured analysis report simply omit `analysisConfiguration`.
+
+### Why renderers live outside `form.ts`
+
+The form registry must stay free of JSX. CLI scripts (`pnpm ingest`) run
+the form graph under node's native type stripping, which erases types but
+cannot transform JSX — a single `.tsx` import reachable from
+`forms/index.ts` breaks ingestion with `ERR_UNKNOWN_FILE_EXTENSION`. So
+`form.ts` carries only `analysisConfiguration.analyze`, and each form's
+`renderers.ts` pairs its `ReportComponent` with its `ReportPDF`:
+
+```typescript
+// src/forms/<id>/renderers.ts
+export const myFormRenderers = defineReportRenderers<MyAnalysisReport>({
+  ReportComponent: MyReport,
+  ReportPDF: MyReportPDF,
+});
+```
+
+`defineReportRenderers<TReport>()` is where the compile-time check lives:
+both the component's props and the PDF template's props must match the
+form's report type (`report-schema.ts`), then `TReport` is erased so the
+pair is storable in the registry. Render sites — the results page and the
+PDF routes — look the pair up with `getReportRenderers(formId)`; nothing
+else imports it.
+
+For the same reason JSON imports carry `with { type: "json" }` throughout
+`src/`: node requires the attribute even where tsc's `resolveJsonModule`
+does not. Resolution differences that node *can't* be expected to know
+(extensionless specifiers, directory indexes, the `@/*` alias) are handled
+by the sync hooks in `scripts/cli-hooks.mjs`.
 
 Field-level metadata uses Zod's registry API — **not** `.meta()`:
 

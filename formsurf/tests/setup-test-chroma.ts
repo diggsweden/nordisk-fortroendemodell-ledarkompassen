@@ -1,7 +1,7 @@
 /**
  * Ingest test fixtures into ChromaDB for integration tests.
  *
- * Usage: tsx tests/setup-test-chroma.ts
+ * Usage: node tests/setup-test-chroma.ts
  *
  * Expects ChromaDB running on CHROMA_HOST:CHROMA_PORT (defaults to localhost:8000).
  * Uses a simple default embedding function (ChromaDB's built-in) to avoid

@@ -20,7 +20,7 @@ import { Readable } from "node:stream";
 import { renderToStream } from "@react-pdf/renderer";
 import type { NextRequest } from "next/server";
 
-import { getFormById } from "@/forms";
+import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 // Registers Unicode-capable PDF fonts (module side effect).
@@ -53,9 +53,7 @@ async function listFixtures() {
           file,
           formId,
           createdAt,
-          hasTemplate: Boolean(
-            getFormById(formId)?.analysisConfiguration?.ReportPDF,
-          ),
+          hasTemplate: Boolean(getReportRenderers(formId)?.ReportPDF),
           url: `/api/dev/report-pdf?file=${encodeURIComponent(file)}`,
         };
       } catch (cause) {
@@ -106,8 +104,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const ReportPDF = getFormById(stored.formId)?.analysisConfiguration
-    ?.ReportPDF;
+  const ReportPDF = getReportRenderers(stored.formId)?.ReportPDF;
   if (!ReportPDF) {
     return Response.json(
       { error: `No PDF template for form "${stored.formId}"` },

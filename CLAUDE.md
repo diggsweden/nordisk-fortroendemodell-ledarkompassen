@@ -113,6 +113,8 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 - Bypass `useFieldState` hook for input components
 - Use `useState` in `FieldHandlersProvider` (must be ref-based)
 - Use comments like "SERVER-SIDE USE ONLY" to protect server modules — use `import "server-only"` instead (enforced at build time)
+- Import JSX (`.tsx`) modules from the form registry graph (`forms/index.ts`, `forms/*/form.ts` and anything they pull in) — CLI scripts run that graph under node's native type stripping, which erases types but cannot transform JSX. Report renderers live in `forms/report-renderers.ts`, resolved by form id at the render site
+- Import JSON without `with { type: "json" }` — node requires the attribute even where tsc's `resolveJsonModule` does not
 - Add dark mode / `dark:` Tailwind classes — dark theme is intentionally removed until the design system provides dark mode colors
 - Use non-European AI providers for embeddings/reranking (Mistral only, no Cohere/Jina/OpenAI)
 
