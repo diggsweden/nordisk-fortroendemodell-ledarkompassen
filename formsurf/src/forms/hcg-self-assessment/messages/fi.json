@@ -223,5 +223,17 @@
       "error": "Raportin luominen epäonnistui",
       "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Ihmiskeskeisen kysymyskompassin kautta lähetettyjen tietojen perusteella. Se on tarkoitettu lähtökohdaksi reflektiolle ja vuoropuhelulle, eikä se korvaa ammattimaista hallinnon arviointia."
     }
+  },
+  "wizard": {
+    "nextStep": "Seuraava - Periaate {index}"
+  },
+  "forms": {
+    "numbering": {
+      "step": "Periaate {index}",
+      "stepOf": "Kategoria {index}/{total}"
+    },
+    "sectionInfo": {
+      "label": "Tietoa tästä kategoriasta"
+    }
   }
 }

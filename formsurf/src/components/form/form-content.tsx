@@ -153,7 +153,7 @@ function WizardPages({
           >
             {page.numberedIndex !== null && (
               <span className="text-sm font-normal text-digg-brown-50 block mb-1">
-                {tForms("numbering.categoryOf", {
+                {tForms("numbering.stepOf", {
                   index: page.numberedIndex,
                   total: page.numberedTotal,
                 })}

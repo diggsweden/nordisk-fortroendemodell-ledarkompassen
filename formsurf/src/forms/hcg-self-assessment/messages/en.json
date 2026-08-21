@@ -223,5 +223,17 @@
       "error": "Failed to generate report",
       "disclaimer": "This report was automatically generated using AI analysis based on information submitted via The Human-Centric Compass. It is intended as a starting point for reflection and dialogue, and does not replace professional governance assessment."
     }
+  },
+  "wizard": {
+    "nextStep": "Next - Principle {index}"
+  },
+  "forms": {
+    "numbering": {
+      "step": "Principle {index}",
+      "stepOf": "Principle {index} of {total}"
+    },
+    "sectionInfo": {
+      "label": "About this principle"
+    }
   }
 }

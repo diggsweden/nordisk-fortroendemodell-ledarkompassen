@@ -118,7 +118,7 @@ export function WizardPageIndicator() {
             );
             const label = isIntroStep
               ? t("aboutStep")
-              : tForms("numbering.principle", {
+              : tForms("numbering.step", {
                   index: page.numberedIndex as number,
                 });
 
@@ -167,7 +167,7 @@ export function WizardControls({ submitButton }: WizardControlsProps) {
   const nextPage = pages[currentPage];
   const nextLabel =
     nextPage?.numberedIndex != null
-      ? t("nextPrinciple", { index: nextPage.numberedIndex })
+      ? t("nextStep", { index: nextPage.numberedIndex })
       : t("next");
 
   return (

@@ -5,21 +5,16 @@ import { gotoHydrated } from "./helpers/hydration";
 /**
  * E2E: Form fill → submit → wait for analysis → verify results page.
  *
- * The AI risk assessment schema requires all fields to be filled.
- * Required text fields: organization-number, organization-name, ai-system-name
- * Optional text: ai-system-url
- * Checkbox groups (array): ai-system-type, affected-groups, system-used-in,
- *   data-storage, data-protection-methods, training-measurements
- * Radio (enum yes/no): users-informed, data-usage-lawful, sensitive-data-processed,
- *   social-scoring, biometric-identification,
- *   license-requirements, security-analysis, organization-responsibility,
- *   system-components, data-sharing-third-party, data-sharing-misuse,
- *   data-retention, collection-bias, automatic-updates,
- *   user-testing, traceability-monitoring, malfunction-planning, system-optimization,
- *   decision-making-used, decision-notification
- * Radio (enum yes/no/not-applicable): reproducible-results, ai-interaction-notification,
- *   ai-content-notification, system-explainability, decision-notification
- * Select: data-availability, decision-making
+ * The AI risk assessment form is a 6-page wizard (one page per section);
+ * forward navigation validates the current page, so each page is filled
+ * completely before clicking Next. Only fields on the active page are
+ * visible — inactive pages are `hidden` — which is why the fill order
+ * follows the page order.
+ *
+ * Pages: general (5 fields) → legal-ethics (8) → system-info (2) →
+ * data-security (8) → model-performance (7) → transparency-control (6).
+ * All fields are required except the four text inputs on page 1
+ * (ai-system-url is left empty to cover the optional path).
  *
  * After submit the server action redirects to /{locale}/results/{uuid}
  * which renders a report with a PDF download button.
@@ -38,123 +33,88 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
     await skipAssistantIntro(page);
     await gotoHydrated(page, "/en/form/ai-risk-assessment/form");
 
+    const checkYes = (field: string) =>
+      page.locator(`input[type="radio"][name="${field}"][value="yes"]`).check();
+    const checkBox = (field: string, value: string) =>
+      page
+        .locator(`input[type="checkbox"][name="${field}"][value="${value}"]`)
+        .check();
+    const nextPage = () => page.getByTestId("wizard-next").click();
+
     // -----------------------------------------------------------------------
-    // Fill required text fields
+    // Page 1 — General information
     // -----------------------------------------------------------------------
     await page.locator('input[name="organization-number"]').fill("556000-1234");
     await page
       .locator('input[name="organization-name"]')
       .fill("Test Organisation AB");
     await page.locator('input[name="ai-system-name"]').fill("Test AI System");
+    // ai-system-url intentionally left empty (optional)
+    await checkBox("ai-system-type", "nlp");
+    await nextPage();
 
     // -----------------------------------------------------------------------
-    // Checkbox groups — check one option in each group
+    // Page 2 — Legal and ethics
     // -----------------------------------------------------------------------
-
-    // ai-system-type
-    await page
-      .locator('input[type="checkbox"][name="ai-system-type"][value="nlp"]')
-      .check();
-
-    // affected-groups
-    await page
-      .locator(
-        'input[type="checkbox"][name="affected-groups"][value="general-public"]',
-      )
-      .check();
-
-    // system-used-in
-    await page
-      .locator(
-        'input[type="checkbox"][name="system-used-in"][value="education"]',
-      )
-      .check();
-
-    // data-storage
-    await page
-      .locator(
-        'input[type="checkbox"][name="data-storage"][value="own-servers"]',
-      )
-      .check();
-
-    // data-protection-methods
-    await page
-      .locator(
-        'input[type="checkbox"][name="data-protection-methods"][value="encryption"]',
-      )
-      .check();
-
-    // training-measurements
-    await page
-      .locator(
-        'input[type="checkbox"][name="training-measurements"][value="accuracy-score"]',
-      )
-      .check();
+    await checkBox("affected-groups", "general-public");
+    await checkYes("users-informed");
+    await checkYes("data-usage-lawful");
+    await checkYes("sensitive-data-processed");
+    await checkYes("social-scoring");
+    await checkYes("biometric-identification");
+    await checkBox("system-used-in", "education");
+    await checkYes("license-requirements");
+    await nextPage();
 
     // -----------------------------------------------------------------------
-    // Radio groups — yes/no fields
+    // Page 3 — System information
     // -----------------------------------------------------------------------
-    const yesNoFields = [
-      "users-informed",
-      "data-usage-lawful",
-      "sensitive-data-processed",
-      "social-scoring",
-      "biometric-identification",
-      "license-requirements",
-      "security-analysis",
-      "organization-responsibility",
-      "system-components",
-      "data-sharing-third-party",
-      "data-sharing-misuse",
-      "data-retention",
-      "collection-bias",
-      "automatic-updates",
-      "user-testing",
-      "traceability-monitoring",
-      "malfunction-planning",
-      "system-optimization",
-      "decision-making-used",
-    ];
-
-    for (const field of yesNoFields) {
-      await page
-        .locator(`input[type="radio"][name="${field}"][value="yes"]`)
-        .check();
-    }
-
-    // Radio groups — yes/no/not-applicable fields
-    const yesNoNaFields = [
-      "reproducible-results",
-      "ai-interaction-notification",
-      "ai-content-notification",
-      "system-explainability",
-      "decision-notification",
-    ];
-
-    for (const field of yesNoNaFields) {
-      await page
-        .locator(`input[type="radio"][name="${field}"][value="yes"]`)
-        .check();
-    }
+    await checkYes("organization-responsibility");
+    await checkYes("system-components");
+    await nextPage();
 
     // -----------------------------------------------------------------------
-    // Select fields
+    // Page 4 — Data and information security
     // -----------------------------------------------------------------------
-
-    // data-availability select
+    await checkYes("security-analysis");
+    await checkYes("data-sharing-third-party");
+    await checkYes("data-sharing-misuse");
     await page
       .locator('select[name="data-availability"]')
       .selectOption("continuous");
+    await checkBox("data-storage", "own-servers");
+    await checkBox("data-protection-methods", "encryption");
+    await checkYes("data-retention");
+    await checkYes("collection-bias");
+    await nextPage();
 
-    // decision-making select
+    // -----------------------------------------------------------------------
+    // Page 5 — Model and performance
+    // -----------------------------------------------------------------------
+    await checkYes("automatic-updates");
+    await checkYes("reproducible-results");
+    await checkBox("training-measurements", "accuracy-score");
+    await checkYes("user-testing");
+    await checkYes("traceability-monitoring");
+    await checkYes("malfunction-planning");
+    await checkYes("system-optimization");
+    await nextPage();
+
+    // -----------------------------------------------------------------------
+    // Page 6 — Transparency and control
+    // -----------------------------------------------------------------------
+    await checkYes("ai-interaction-notification");
+    await checkYes("ai-content-notification");
+    await checkYes("decision-making-used");
+    await checkYes("system-explainability");
     await page
       .locator('select[name="decision-making"]')
       .selectOption("assisted");
+    await checkYes("decision-notification");
 
     // -----------------------------------------------------------------------
-    // Submit the form
+    // Submit the form — the submit button renders only on the last page
     // -----------------------------------------------------------------------
-    // The submit button is type="submit" inside form
     await page.locator('form button[type="submit"]').click();
 
     // -----------------------------------------------------------------------

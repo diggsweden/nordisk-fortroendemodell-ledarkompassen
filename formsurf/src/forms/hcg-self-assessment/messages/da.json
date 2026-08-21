@@ -223,5 +223,17 @@
       "error": "Kunne ikke generere rapport",
       "disclaimer": "Denne rapport er automatisk genereret ved hjælp af AI-analyse baseret på oplysninger indsendt via det menneskecentrerede spørgsmålskompass. Den er tænkt som et udgangspunkt for refleksion og dialog og erstatter ikke en professionel styringsvurdering."
     }
+  },
+  "wizard": {
+    "nextStep": "Næste - Princip {index}"
+  },
+  "forms": {
+    "numbering": {
+      "step": "Princip {index}",
+      "stepOf": "Kategori {index} af {total}"
+    },
+    "sectionInfo": {
+      "label": "Om denne kategori"
+    }
   }
 }

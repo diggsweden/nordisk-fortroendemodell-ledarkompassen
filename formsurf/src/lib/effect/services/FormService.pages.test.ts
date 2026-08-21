@@ -67,8 +67,11 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
   });
 
   it("emits no pages block for single-page forms", async () => {
-    const form = getFormById("ai-risk-assessment", "en");
-    if (!form) throw new Error("form not found");
+    // Every registered form is a wizard now — strip sections from a real
+    // form to exercise the single-page branch.
+    const base = getFormById("hcg-self-assessment", "en");
+    if (!base) throw new Error("form not found");
+    const form = { ...base, sections: undefined };
 
     const result = await run(
       Effect.gen(function* () {
@@ -85,7 +88,7 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     expect(all).not.toContain("## Form Pages");
   });
 
-  it("labels numbered pages as principles and leaves unnumbered pages bare", async () => {
+  it("labels numbered pages as steps and leaves unnumbered pages bare", async () => {
     const form = getFormById("hcg-self-assessment", "en");
     if (!form) throw new Error("form not found");
 
@@ -103,9 +106,10 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
 
     const all = result.systemPrompt.map((m) => m.content).join("\n");
 
-    // Page 3 is the second numbered page -> "Principle 2"
-    expect(all).toContain("- Page 3: Principle 2 — Communicate clearly");
-    // Page 1 is the unnumbered intro step -> bare title, no principle label
+    // Page 3 is the second numbered page -> "Step 2" (form-neutral label —
+    // "Principle" is HCG UI vocabulary, not prompt vocabulary)
+    expect(all).toContain("- Page 3: Step 2 — Communicate clearly");
+    // Page 1 is the unnumbered intro step -> bare title, no step label
     expect(all).toContain("- Page 1: About your initiative");
     // The old "(step N of M)" suffix is gone
     expect(all).not.toMatch(/\(step \d+ of \d+\)/);
@@ -144,8 +148,33 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
       String(m.content).startsWith("## Active Page"),
     );
     expect(activeBlock?.content).toContain(
-      "Current Page: 3 (Principle 2 — Communicate clearly)",
+      "Current Page: 3 (Step 2 — Communicate clearly)",
     );
+  });
+
+  it("emits a pages block for ai-risk-assessment (6 numbered steps)", async () => {
+    const form = getFormById("ai-risk-assessment", "en");
+    if (!form) throw new Error("form not found");
+
+    const result = await run(
+      Effect.gen(function* () {
+        const svc = yield* FormService;
+        return yield* svc.buildPromptContext({
+          form,
+          fieldState: {},
+          currentStep: 2,
+          locale: "en",
+        });
+      }),
+    );
+
+    const all = result.systemPrompt.map((m) => m.content).join("\n");
+
+    expect(all).toContain("## Form Pages");
+    expect(all).toContain("- Page 2: Step 2 — Legal and ethics");
+    expect(all).toMatch(/Page 6:/);
+    expect(all).not.toMatch(/Page 7:/);
+    expect(all).toContain("Current Page: 2 (Step 2 — Legal and ethics)");
   });
 
   it("keeps every block before the active page identical across steps", async () => {
@@ -212,14 +241,14 @@ describe("FormService.buildPromptContext — multi-page forms", () => {
     if (!pagesBlock) throw new Error("no Form Pages block");
     const block = String(pagesBlock.content);
 
-    // Principle 2's description follows its page line, indented
+    // Step 2's description follows its page line, indented
     expect(block).toMatch(
-      /- Page 3: Principle 2 — Communicate clearly\n {4}Covers: Use simple and easy-to-understand language/,
+      /- Page 3: Step 2 — Communicate clearly\n {4}Covers: Use simple and easy-to-understand language/,
     );
     // Every one of the 8 principles carries a description
     expect(block.match(/^ {4}Covers: /gm) ?? []).toHaveLength(8);
-    // Guidance is framed by the active principle without narrowing the scope
-    expect(block).toContain("Frame guidance around that principle");
+    // Guidance is framed by the active step without narrowing the scope
+    expect(block).toContain("Frame guidance around that step");
     expect(block).toContain("answer questions about ANY part of the form");
   });
 });

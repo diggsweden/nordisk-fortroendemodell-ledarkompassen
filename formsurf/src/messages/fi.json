@@ -191,12 +191,13 @@
     },
     "selectPlaceholder": "Valitse vaihtoehto",
     "numbering": {
-      "categoryOf": "Kategoria {index}/{total}",
-      "principle": "Periaate {index}",
+      "categoryOf": "Osio {index}/{total}",
+      "stepOf": "Vaihe {index}/{total}",
+      "step": "Vaihe {index}",
       "questionOf": "Kysymys {index}/{total}"
     },
     "sectionInfo": {
-      "label": "Tietoa tästä kategoriasta"
+      "label": "Tietoa tästä vaiheesta"
     },
     "fieldInfo": {
       "label": "Kysy tekoälyltä kysymyksestä \"{label}\"",
@@ -209,7 +210,7 @@
     "pageOf": "Sivu {index}/{total}",
     "previous": "Edellinen",
     "next": "Seuraava",
-    "nextPrinciple": "Seuraava - Periaate {index}",
+    "nextStep": "Seuraava - Vaihe {index}",
     "pageStatus": "{title}, sivu {index}/{total}",
     "hasErrors": "sisältää validointivirheitä",
     "hasSuggestions": "sisältää odottavia tekoälyehdotuksia",
