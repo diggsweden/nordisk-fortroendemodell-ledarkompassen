@@ -302,6 +302,40 @@ describe("useWizard", () => {
     expect(triggerCalls[0][0]).toEqual(["name"]);
     expect(triggerCalls[0][1]).toEqual({ shouldFocus: false });
   });
+
+  it("reports the landing-scroll intent of the last navigation", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+
+    // Default: prev/next navigation scrolls the new page's heading to the top.
+    await act(async () => {
+      await result.current.next();
+    });
+    expect(result.current.shouldScrollOnLand()).toBe(true);
+
+    // Step-indicator clicks opt out — the user is looking at the stepper and
+    // the page must not move under them.
+    await act(async () => {
+      await result.current.goToPage(3, { scroll: false });
+    });
+    expect(result.current.shouldScrollOnLand()).toBe(false);
+
+    // The intent is per-navigation, not sticky.
+    await act(async () => {
+      await result.current.previous();
+    });
+    expect(result.current.shouldScrollOnLand()).toBe(true);
+  });
+
+  it("keeps the previous scroll intent when navigation is rejected", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.goToPage(2, { scroll: false });
+    });
+    expect(result.current.currentPage).toBe(1);
+    // Blocked by validation — nothing landed, so nothing was recorded.
+    expect(result.current.shouldScrollOnLand()).toBe(true);
+  });
 });
 
 describe("useOptionalWizard", () => {
