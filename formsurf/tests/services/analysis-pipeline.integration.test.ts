@@ -41,9 +41,7 @@ describe.skipIf(!canRun)("Analysis pipeline integration", () => {
       knowledgeCollection: TEST_COLLECTION,
     };
 
-    const program = Effect.gen(function* () {
-      return yield* analyze(input);
-    });
+    const program = analyze(input);
 
     const result = await Effect.runPromise(
       program.pipe(Effect.provide(FullTestLayer)),

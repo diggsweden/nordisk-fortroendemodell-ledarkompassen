@@ -76,7 +76,7 @@ describe("FileStorageService", () => {
         : null;
 
       if (!relativePath) {
-        return yield* Effect.fail(
+        return yield* Effect.die(
           new Error("Could not extract relative path from URL"),
         );
       }

@@ -214,14 +214,16 @@ export function createResearchAgent(
           }),
       });
 
-      try {
-        briefText = briefResult.output?.brief ?? briefText;
-      } catch {
-        // output getter may throw if no structured output was generated
-        console.log(
-          "[research-agent] Phase 2: Structured output failed, using raw text",
-        );
-      }
+      // The `output` getter may throw if no structured output was generated.
+      briefText = yield* Effect.try(
+        () => briefResult.output?.brief ?? briefText,
+      ).pipe(
+        Effect.catchAll(() =>
+          Effect.logWarning(
+            "[research-agent] Phase 2: Structured output failed, using raw text",
+          ).pipe(Effect.as(briefText)),
+        ),
+      );
     }
 
     yield* Effect.log(
