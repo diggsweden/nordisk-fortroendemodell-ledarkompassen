@@ -1,6 +1,14 @@
 packages:
   - .
 
+# pdfjs-dist 6.1.200 (pinned by officeparser 7.8.0) is affected by
+# GHSA-hq66-cqwq-w95j: arbitrary JS execution on opening a malicious PDF.
+# officeparser loads pdfjs-dist as an external dependency on the server path,
+# so overriding the resolution is sufficient — no package patch needed.
+# Upstream fix: https://github.com/harshankur/officeParser/pull/110
+overrides:
+  pdfjs-dist: 6.2.108
+
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
@@ -20,3 +28,13 @@ onlyBuiltDependencies:
 
 # Disabled because of https://github.com/pnpm/pnpm/issues/12337
 enableGlobalVirtualStore: false
+
+# GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs). Reached only via
+# the @chroma-core/default-embed devDependency (local ONNX embedder for Tier-1
+# integration tests) -> @huggingface/transformers, which pins sharp ^0.34.1 so
+# the patched 0.35.x is out of range. Never shipped: production uses the sharp
+# 0.35.3 that next@16 depends on. The vulnerable code is image preprocessing,
+# which text embedding never invokes. Revisit when transformers widens the range.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-f88m-g3jw-g9cj

@@ -346,7 +346,11 @@ export function FormContent({
         )}
         <WizardControls
           submitButton={
-            <Button type="submit" disabled={isPending}>
+            <Button
+              type="submit"
+              disabled={isPending}
+              data-testid="wizard-submit"
+            >
               {isPending ? tCommon("loading") : submitLabel}
             </Button>
           }
