@@ -1,6 +1,8 @@
 /**
  * RAG smoke test — query the HCG knowledge collection with a few sample
  * queries and print the top hits.
+ *
+ * Usage: node --import ./scripts/cli-hooks.mjs scripts/smoke-rag.ts
  */
 import "./setup-env";
 import { NodeRuntime } from "@effect/platform-node";

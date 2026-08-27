@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
+import { getReportRenderers } from "@/forms/report-renderers";
 import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { appRuntime } from "@/lib/effect/runtime";
@@ -75,13 +76,14 @@ async function ResultsContent({
     notFound();
   }
 
-  // Get form to access ReportComponent
+  // Check the form exists and supports this locale, then resolve its renderer
   const form = getFormById(result.formId, locale);
-  if (!form?.analysisConfiguration) {
+  const renderers = form && getReportRenderers(form.id);
+  if (!form?.analysisConfiguration || !renderers) {
     notFound();
   }
 
-  const { ReportComponent } = form.analysisConfiguration;
+  const { ReportComponent } = renderers;
 
   // Load merged messages (global + form-specific) for client components,
   // and a server-side translator for the results page shell

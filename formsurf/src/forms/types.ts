@@ -106,22 +106,6 @@ export type AnalysisConfigurationBase = {
     | import("@/lib/effect/services/CitationService").CitationService
     | import("@/lib/effect/services/AIProvider").AIProvider
   >;
-  /**
-   * React component for rendering the analysis report.
-   */
-  ReportComponent: React.ComponentType<{
-    // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
-    report: any;
-    locale?: string;
-    sources: SourceDocument[];
-    createdAt: string;
-  }>;
-  /**
-   * PDF template for the analysis report (@react-pdf/renderer document).
-   * Called as a plain function (not JSX) by the PDF route handler.
-   */
-  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - template receives typed report at runtime
-  ReportPDF: (props: ReportPDFProps<any>) => React.ReactElement<DocumentProps>;
 };
 
 /**
@@ -140,17 +124,75 @@ export type AnalysisConfiguration<TReport> = {
     | import("@/lib/effect/services/CitationService").CitationService
     | import("@/lib/effect/services/AIProvider").AIProvider
   >;
+};
+
+/**
+ * Render-side renderers for a form's analysis report.
+ *
+ * Deliberately NOT part of `Form`: these are JSX modules, and the form
+ * registry is imported by CLI scripts and server services that run under
+ * node's native type stripping, which cannot transform JSX. Renderers are
+ * resolved by form ID from `report-renderers.ts` at the render site instead.
+ *
+ * @template TReport - The type of the analysis report
+ */
+export type ReportRenderers<TReport> = {
+  /** React component for rendering the analysis report. */
   ReportComponent: React.ComponentType<{
     report: TReport;
     locale: string;
     sources: SourceDocument[];
     createdAt: string;
   }>;
-  /** PDF template validated against the same TReport as ReportComponent */
+  /**
+   * PDF template for the analysis report (@react-pdf/renderer document).
+   * Called as a plain function (not JSX) by the PDF route handlers.
+   * Validated against the same TReport as ReportComponent.
+   */
   ReportPDF: (
     props: ReportPDFProps<TReport>,
   ) => React.ReactElement<DocumentProps>;
 };
+
+/**
+ * Registry-compatible renderers, with the report type erased.
+ */
+export type ReportRenderersBase = {
+  ReportComponent: React.ComponentType<{
+    // biome-ignore lint/suspicious/noExplicitAny: Required for variance - component receives typed report at runtime
+    report: any;
+    locale?: string;
+    sources: SourceDocument[];
+    createdAt: string;
+  }>;
+  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - template receives typed report at runtime
+  ReportPDF: (props: ReportPDFProps<any>) => React.ReactElement<DocumentProps>;
+};
+
+/**
+ * Define a form's report renderers with full type safety.
+ *
+ * Validates at compile time that both `ReportComponent` and `ReportPDF`
+ * accept props matching the form's report type, then erases `TReport` so the
+ * pair is storable in the renderer registry.
+ *
+ * @example
+ * ```typescript
+ * import type { AnalysisReport } from "./report-schema";
+ *
+ * export const myFormRenderers = defineReportRenderers<AnalysisReport>({
+ *   ReportComponent: MyReport,
+ *   ReportPDF: MyReportPDF,
+ * });
+ * ```
+ */
+export function defineReportRenderers<TReport>(
+  renderers: ReportRenderers<TReport>,
+): ReportRenderersBase {
+  // The cast is safe: at runtime the types are compatible. TypeScript's
+  // variance rules prevent direct assignment - we're only erasing TReport.
+  return renderers as unknown as ReportRenderersBase;
+}
 
 /**
  * Messages object type for form-specific translations.

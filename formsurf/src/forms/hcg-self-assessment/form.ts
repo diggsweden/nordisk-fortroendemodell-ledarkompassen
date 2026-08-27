@@ -9,8 +9,6 @@
 
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
-import { HCGSelfAssessmentReport } from "./report-component";
-import { AnalysisReportPDF } from "./report-pdf";
 import { hcgSelfAssessmentSchema } from "./schema";
 
 export const hcgSelfAssessmentForm = defineForm({
@@ -108,16 +106,14 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
   },
   analysisConfiguration: {
     analyze,
-    ReportComponent: HCGSelfAssessmentReport,
-    ReportPDF: AnalysisReportPDF,
   },
   messages: {
-    en: () => import("./messages/en.json"),
-    no: () => import("./messages/no.json"),
-    sv: () => import("./messages/sv.json"),
-    fi: () => import("./messages/fi.json"),
-    da: () => import("./messages/da.json"),
-    is: () => import("./messages/is.json"),
+    en: () => import("./messages/en.json", { with: { type: "json" } }),
+    no: () => import("./messages/no.json", { with: { type: "json" } }),
+    sv: () => import("./messages/sv.json", { with: { type: "json" } }),
+    fi: () => import("./messages/fi.json", { with: { type: "json" } }),
+    da: () => import("./messages/da.json", { with: { type: "json" } }),
+    is: () => import("./messages/is.json", { with: { type: "json" } }),
   },
   suggestions: {
     en: [

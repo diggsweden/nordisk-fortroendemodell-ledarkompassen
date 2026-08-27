@@ -79,6 +79,9 @@ services:
   # =============================================================================
 
   jaeger:
+    # Stock all-in-one: no Caddy, no auth, memory storage. Production adds Caddy
+    # and Badger (see .upsun/config.yaml, app `jaeger`); locally none of that
+    # earns its keep.
     image: jaegertracing/jaeger:latest
     ports:
       - "16686:16686" # Jaeger UI

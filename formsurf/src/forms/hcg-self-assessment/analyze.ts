@@ -224,6 +224,7 @@ const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
     const generation = yield* GenerationService;
 
     const report = yield* generation.generateObject({
+      functionId: "hcgSelfAssessment.singlePass",
       schema: hcgAnalysisReportSchema,
       system: ctx.system,
       prompt: `## Research Context (background material — summarise, never quote)\n\n${ctx.research.brief}\n\n${ctx.input.prompt}`,
@@ -246,6 +247,11 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     const areaResults = yield* Effect.all(
       HCG_PRINCIPLES.map((principle) =>
         generation.generateObject({
+          functionId: "hcgSelfAssessment.perArea",
+          telemetryContext: {
+            principle: principle.number,
+            area: principle.title,
+          },
           schema: areaAssessmentSchema,
           system: ctx.system,
           prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${ctx.research.briefByTag[principle.tag] ?? ""}\n\n${ctx.research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${ctx.input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". If the submission contains no answers relevant to this principle, do not infer practice: assign practiceLevel "early" with a correspondingly low score and state in the summary that the submission did not address this area. Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${ctx.languageName}.`,
@@ -269,6 +275,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
 
     // --- Phase 2: Synthesis over the area results (not the raw sources) ---
     const synthesis = yield* generation.generateObject({
+      functionId: "hcgSelfAssessment.synthesis",
       schema: synthesisSchema,
       system: ctx.system,
       prompt: `${ctx.input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,

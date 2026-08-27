@@ -28,6 +28,7 @@ import {
 } from "ai";
 import { Effect, Runtime } from "effect";
 
+import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
 import { AIProvider, AIProviderLayer } from "./AIProvider";
 import { AIProviderConfig } from "./AIProviderConfig";
@@ -151,6 +152,9 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
             try: () =>
               streamText({
                 model: provider.languageModel,
+                // No allowlist: runtimeContext below is the generation's own
+                // state, not a telemetry label, so it is not exported.
+                telemetry: aiTelemetry("chat"),
                 system: params.systemPrompt.systemPrompt,
                 messages,
                 // aiConfig.tools is authored as loose strings

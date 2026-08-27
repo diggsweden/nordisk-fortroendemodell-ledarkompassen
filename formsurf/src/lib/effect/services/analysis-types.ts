@@ -8,6 +8,7 @@ import "server-only";
 
 import type { z } from "zod";
 import type { FieldValue } from "@/forms/types";
+import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
 import type {
   AIError,
   ChromaConnectionError,
@@ -169,4 +170,14 @@ export type GenerateObjectParams<T> = {
   readonly system?: string;
   readonly temperature?: number;
   readonly maxTokens?: number;
+  /**
+   * Identifies this generation in traces as `gen_ai.agent.name`. Without it
+   * the model calls of a parallel fan-out are indistinguishable.
+   */
+  readonly functionId?: string;
+  /**
+   * Computed labels emitted as `ai.settings.context.*` — e.g. which compliance
+   * area or roadmap timeframe this call covers. Never user-derived content.
+   */
+  readonly telemetryContext?: TelemetryContext;
 };

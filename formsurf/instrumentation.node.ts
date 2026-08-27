@@ -3,23 +3,37 @@
  *
  * Uses @vercel/otel for automatic instrumentation of Next.js.
  *
- * Production (Upsun): When GCP_CLIENT_EMAIL and GCP_PRIVATE_KEY are set,
- * traces are exported directly to Google Cloud Trace via the Cloud Trace
- * exporter. No OTLP endpoint needed.
+ * No exporter is constructed here. @vercel/otel's "auto" default builds an
+ * OTLP exporter from the standard OTEL_* environment variables, so switching
+ * backends is a config change and never a code change:
  *
- * Local dev: Falls back to "auto" which uses OTEL_EXPORTER_OTLP_ENDPOINT
- * (points to Jaeger at http://localhost:4318).
+ * - Local dev:  OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 (docker-compose jaeger)
+ * - Upsun:      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://jaeger.internal/v1/traces
+ *               plus _HEADERS / _PROTOCOL / sampler vars, all set in
+ *               formsurf/.environment
  *
- * Environment variables:
- * - GCP_CLIENT_EMAIL: Service account email for Cloud Trace (production)
- * - GCP_PRIVATE_KEY: Service account private key for Cloud Trace (production)
- * - OTEL_EXPORTER_OTLP_ENDPOINT: OTLP endpoint for local dev (e.g., http://localhost:4318)
- * - OTEL_SERVICE_NAME: Override service name (defaults to 'formsurf')
- * - NEXT_OTEL_VERBOSE=1: Show all Next.js spans (not just top-level)
+ * Other variables @vercel/otel honours that we rely on:
+ * - OTEL_SERVICE_NAME: service.name (see SERVICE_NAME below)
+ * - OTEL_RESOURCE_ATTRIBUTES: deployment.environment, service.version
+ * - OTEL_TRACES_SAMPLER / OTEL_TRACES_SAMPLER_ARG: sampling
+ * - NEXT_OTEL_VERBOSE=1: show all Next.js spans, not just top-level
+ *
+ * AI SDK telemetry is registered here too. Once an integration is registered,
+ * every AI SDK call emits GenAI spans by default, so per-call options decide
+ * what is recorded — see src/lib/observability/ai-telemetry.ts.
+ *
+ * `runtimeContext: true` is the one supplemental attribute we enable: it emits
+ * the per-call labels we pass as `ai.settings.context.*` (e.g. which compliance
+ * area a generation belongs to), and is not gated by input/output recording.
  */
 
+import { OpenTelemetry } from "@ai-sdk/otel";
 import { registerOTel } from "@vercel/otel";
+import { registerTelemetry } from "ai";
+import { SERVICE_NAME } from "@/lib/observability/service-name";
 
 registerOTel({
-  serviceName: "formsurf",
+  serviceName: SERVICE_NAME,
 });
+
+registerTelemetry(new OpenTelemetry({ runtimeContext: true }));

@@ -13,7 +13,7 @@ import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
-import { getFormById } from "@/forms";
+import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
 // Registers Unicode-capable PDF fonts (module side effect) — required for
@@ -58,8 +58,7 @@ function requestHandler(uuid: string, locale: string) {
     // Resolve the PDF template owned by the form that produced the report.
     // An unknown formId (stale data from a removed form, corruption) is a
     // typed failure — never a silently wrong template.
-    const ReportPDF = getFormById(result.formId)?.analysisConfiguration
-      ?.ReportPDF;
+    const ReportPDF = getReportRenderers(result.formId)?.ReportPDF;
     if (!ReportPDF) {
       return yield* new NotFoundError({
         resource: "Form PDF template",

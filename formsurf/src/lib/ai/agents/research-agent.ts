@@ -23,6 +23,7 @@ import type {
 } from "@/lib/effect/services/analysis-types";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
+import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { createResearchTools } from "./research-tools";
 
 // =============================================================================
@@ -93,11 +94,15 @@ export function createResearchAgent(
     const allSources: SourceDocument[] = [];
     let stepCount = 0;
 
+    const telemetryLabels = { collection: config.collection };
+
     // Phase 1: Agentic research loop
     yield* Effect.log("[research-agent] Phase 1: Starting agentic research");
     const researchResult = yield* Effect.tryPromise({
       try: () =>
         generateText({
+          telemetry: aiTelemetry("researchAgent.toolLoop", telemetryLabels),
+          runtimeContext: telemetryLabels,
           model: provider.languageModel,
           tools,
           system: config.systemPrompt ?? DEFAULT_RESEARCH_PROMPT,
@@ -192,6 +197,8 @@ export function createResearchAgent(
       const briefResult = yield* Effect.tryPromise({
         try: () =>
           generateText({
+            telemetry: aiTelemetry("researchAgent.brief", telemetryLabels),
+            runtimeContext: telemetryLabels,
             model: provider.languageModel,
             output: Output.object({ schema: researchBriefSchema }),
             prompt: `Based on the following research findings from a knowledge base, produce a comprehensive research brief:\n\n${toolContext}`,

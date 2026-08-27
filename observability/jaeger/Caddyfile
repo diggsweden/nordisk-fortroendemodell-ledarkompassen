@@ -1,0 +1,58 @@
+# Caddy exists in this container for two reasons:
+#   1. Upsun exposes one port per app; Jaeger has two listeners (OTLP + UI).
+#   2. Jaeger has no authentication of its own, and this app has a public route.
+#
+# Upsun's router terminates TLS and forwards plain HTTP to $PORT, so automatic
+# HTTPS must be off. A port-only site address already disables it, but say so
+# explicitly rather than depend on that behaviour.
+{
+	auto_https off
+	admin off
+}
+
+:{$PORT} {
+	# Trace ingest, private path. frontend reaches us at http://jaeger.internal,
+	# which is container-to-container on the project network and never passes
+	# through Upsun's router. That network IS the boundary, so no credentials:
+	# a shared secret here would only add a rotation chore and a value to leak.
+	#
+	# Both conditions must hold. The public route resolves to the routed
+	# hostname, not jaeger.internal, and anything that arrived through the
+	# router carries X-Forwarded-For.
+	@internal_ingest {
+		path /v1/traces*
+		host jaeger.internal
+		not header X-Forwarded-For *
+	}
+	handle @internal_ingest {
+		reverse_proxy 127.0.0.1:4318
+	}
+
+	# Trace ingest, public path. Nothing legitimate posts spans from the
+	# internet, so refuse outright rather than gate it — an open receiver on a
+	# public route is a free way to pollute the store and fill the disk.
+	@ingest path /v1/traces*
+	handle @ingest {
+		respond "trace ingest is internal-only" 403
+	}
+
+	# UI + query API. This is the part that is deliberately public, so it is the
+	# part that carries auth. Per-app on purpose: Upsun's HTTP access control is
+	# environment-wide and would also gate frontend (which is what
+	# FORCE_DOWNLOAD_FILES in formsurf/.environment exists to work around).
+	#
+	# basic_auth only accepts bcrypt, so the app's start command derives
+	# JAEGER_UI_BCRYPT from the plaintext JAEGER_UI_PASSWORD using this same
+	# Caddy binary — nothing has to be hashed before deploying.
+	#
+	# It also substitutes a random hash when neither is set, because an empty
+	# one does not fall through to a 401 — basic_auth fails to adapt and Caddy
+	# never starts. Do not "simplify" that fallback away: without it an unset
+	# password crash-loops the container and kills trace ingest too.
+	handle {
+		basic_auth {
+			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}
+		}
+		reverse_proxy 127.0.0.1:16686
+	}
+}

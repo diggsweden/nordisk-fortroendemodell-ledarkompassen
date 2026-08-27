@@ -13,7 +13,9 @@ import { getMessages } from "@/forms/types";
  * Load base/global messages for a locale.
  */
 async function getBaseMessages(locale: string): Promise<Messages> {
-  const messagesModule = (await import(`../messages/${locale}.json`)) as {
+  const messagesModule = (await import(`../messages/${locale}.json`, {
+    with: { type: "json" },
+  })) as {
     default: Messages;
   };
   return messagesModule.default;

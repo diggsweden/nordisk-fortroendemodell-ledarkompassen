@@ -46,3 +46,32 @@ fi
 # Static generation configuration.
 export NEXT_STATIC_GENERATION_MAX_CONCURRENCY=1
 export NEXT_CPUS=1
+
+# ---------------------------------------------------------------------------
+# OpenTelemetry — traces to the self-hosted jaeger app over OTLP/HTTP.
+#
+# Every variable below is read by @vercel/otel's auto mode (instrumentation.node.ts
+# passes no exporter of its own). The endpoint is the app-to-app relationship
+# hostname, not a public route, so this traffic never leaves the project network.
+# ---------------------------------------------------------------------------
+if [ -n "$PLATFORM_RELATIONSHIPS" ]; then
+  # Container-to-container on the project network: it never passes through
+  # Upsun's router, so no credentials are needed and none are sent. Caddy
+  # recognises this path by the .internal host and lets it through
+  # unauthenticated; the same path from the public route is refused.
+  export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://jaeger.internal/v1/traces"
+  export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
+
+  export OTEL_SERVICE_NAME="formsurf"
+
+  # Without deployment.environment, production / preview / every branch
+  # environment are indistinguishable in the trace backend. service.version is
+  # the git tree id, so a trace can be tied back to the exact deployed code.
+  export OTEL_RESOURCE_ATTRIBUTES="deployment.environment=${PLATFORM_ENVIRONMENT_TYPE},service.version=${PLATFORM_TREE_ID}"
+
+  # Sampling is a variable, not a code change: set OTEL_SAMPLE_RATIO (0.0–1.0)
+  # per environment. Defaults to keeping everything, which is what the current
+  # traffic volume wants.
+  export OTEL_TRACES_SAMPLER="parentbased_traceidratio"
+  export OTEL_TRACES_SAMPLER_ARG="${OTEL_SAMPLE_RATIO:-1.0}"
+fi

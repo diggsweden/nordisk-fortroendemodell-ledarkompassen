@@ -31,6 +31,10 @@ Ett formulär = en mapp `src/forms/<id>/` med tre delar:
   (text bara AI:n ser), `gridColumn`, `sectionKey`.
 - `form.ts` — `defineForm({ id, schema, aiConfiguration, analysisConfiguration, ... })`
 - `analyze.ts` — analys-pipelinen (väg 2)
+- `renderers.ts` — `defineReportRenderers(...)`: rapportens
+  `ReportComponent` + `ReportPDF`. Ligger utanför `form.ts` eftersom
+  formulärregistret måste vara JSX-fritt (CLI-skript kör grafen på nodes
+  inbyggda type stripping) — se `docs/architecture.md`.
 
 Server-komponenten `src/app/[locale]/form/[formId]/form/page.tsx` gör:
 
@@ -169,7 +173,8 @@ För AI Risk Assessment (`src/forms/ai-risk-assessment/analyze.ts`) är det
 - **Fas 2:** executive summary genererad från de faktiska Fas 1-resultaten.
 
 Resultatet lagras i Valkey med en UUID och renderas på `/results/[uuid]`
-via formulärets `ReportComponent`/`ReportPDF`.
+via formulärets `ReportComponent`/`ReportPDF`, som slås upp på formulär-id
+med `getReportRenderers()` (`src/forms/report-renderers.ts`).
 
 ---
 
@@ -185,7 +190,7 @@ via formulärets `ReportComponent`/`ReportPDF`.
 | Ändra streaming-beteende/modell         | `AIService.ts` (`streamText`-anropet), `AIMistralProvider.ts`                                  |
 | Ändra hur ett fält renderas             | `src/components/fields/wrapped-*.tsx` + `field-renderer.tsx`                                    |
 | Ändra AI↔fält-bryggan                   | `use-field-state.tsx` + `use-field-handlers.tsx`                                                |
-| Ändra analys-rapporten                  | `src/forms/<id>/analyze.ts` + `ReportComponent`/`ReportPDF`                                     |
+| Ändra analys-rapporten                  | `src/forms/<id>/analyze.ts` + `report-component.tsx`/`report-pdf.tsx` (kopplas i `renderers.ts`) |
 
 **Rekommenderad läsordning** (följer exakt en chattförfrågans väg genom
 systemet):

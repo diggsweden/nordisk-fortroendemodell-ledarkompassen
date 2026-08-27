@@ -173,12 +173,16 @@ An AI-powered form framework that:
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-
 | NFR-OBS-01 | OpenTelemetry integration | Should |
 | NFR-OBS-02 | AI interaction tracing | Should |
 | NFR-OBS-03 | Error tracking | Must |
 | NFR-OBS-04 | Performance metrics | Should |
-| NFR-OBS-04 | Wide Events via OTEL Attributes and Effect | Must |
+| NFR-OBS-05 | Wide Events via OTEL Attributes and Effect | Must |
+
+NFR-OBS-05 is the least served of these: `Effect.annotateCurrentSpan`
+appears once in the codebase (`RetrievalService`), against 46
+`Effect.withSpan` call sites. Spans exist; the attributes that would
+make them wide events mostly do not.
 
 ---
 

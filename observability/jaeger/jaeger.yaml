@@ -1,0 +1,67 @@
+# Jaeger v2 configuration (Apache-2.0).
+#
+# Jaeger v2 is an OpenTelemetry Collector distribution, so this is a collector
+# config with Jaeger's storage/query extensions. Derived from upstream
+# cmd/jaeger/config-badger.yaml at v2.20.0.
+#
+# Upsun exposes exactly one port per app, so BOTH of Jaeger's listeners bind
+# loopback and Caddy (see Caddyfile) is the only thing on $PORT.
+service:
+  extensions: [jaeger_storage, jaeger_query, healthcheckv2]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+  telemetry:
+    # The inline `service.name: jaeger` map form is deprecated and warns on boot.
+    resource:
+      attributes:
+        - name: service.name
+          value: jaeger
+    # Nothing scrapes collector self-metrics, and the default Prometheus reader
+    # would bind 0.0.0.0:8888 — a second listener we neither want nor can expose.
+    metrics:
+      level: none
+    logs:
+      level: info
+
+extensions:
+  healthcheckv2:
+    use_v2: true
+    http:
+      endpoint: 127.0.0.1:13133
+
+  jaeger_query:
+    storage:
+      traces: main
+    http:
+      endpoint: 127.0.0.1:16686
+
+  jaeger_storage:
+    backends:
+      # Badger: embedded, single-node, on the /data mount. No archive backend —
+      # one store, one TTL. Retention IS the TTL; there is no compaction job.
+      main:
+        badger:
+          directories:
+            keys: /app/data/badger/keys
+            values: /app/data/badger/values
+          ephemeral: false
+          ttl:
+            spans: 168h # 7 days
+
+receivers:
+  # OTLP/HTTP only. Upsun app relationships are plain HTTP, so a gRPC ingest
+  # listener could not be reached anyway.
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  batch:
+
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: main

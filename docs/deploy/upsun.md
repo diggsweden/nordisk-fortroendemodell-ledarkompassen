@@ -11,6 +11,7 @@ FormSurf is configured as a multi-app Upsun project:
 - **`frontend`** — the Next.js app (`formsurf/`).
 - **`chroma`** — the ChromaDB server (`chroma/` source root).
 - **`livekit-agent`** — the voice agent worker (`livekit-service/`).
+- **`jaeger`** — self-hosted trace store and UI (`observability/jaeger/`).
 - **`valkey`** — managed `valkey:8.1` service (Redis-compatible KV).
 
 The complete recipe is committed at
@@ -66,6 +67,150 @@ mounts, build hooks, cron jobs, relationships, and routes.
 
 - **Type:** `valkey:8.1`. Used by the frontend for analysis storage and
   rate limiting; consumed via the `valkey` relationship.
+
+### `jaeger` (composable image, web)
+
+Self-hosted trace store and UI, replacing Google Cloud Trace. Sources
+live in `observability/jaeger/`.
+
+- **Type:** `composable:25.11` with the Nix `caddy` package, `BALANCED`
+  container profile. The `HIGH_CPU` default at 0.25 CPU is 128 MB,
+  which is below what Badger's memory-mapped value log wants.
+- **Build hook:** downloads a pinned Jaeger release tarball from GitHub
+  and verifies its `sha256sum`. Jaeger is *not* in nixpkgs (checked
+  against `pkgs/by-name/ja/` on release-25.11), so unlike Caddy it
+  cannot come from `stack.packages`.
+- **Storage:** Badger on the `/data` storage mount. Retention is the
+  span TTL in `jaeger.yaml` (7 days) — there is no separate compaction
+  or purge job.
+- **Route:** `https://jaeger.{default}/`.
+
+Three things about this app are load-bearing and easy to break:
+
+1. **One port per app.** Upsun exposes a single `$PORT` per app, for
+   internal `.internal` traffic as much as for public routes. Jaeger
+   needs two listeners (OTLP receiver, query UI), so both bind
+   `127.0.0.1` and Caddy is the only process on `$PORT`, path-routing
+   `/v1/traces` to the receiver and everything else to the UI.
+2. **Caddy's storage dir is on a read-only filesystem.** Its default
+   (`$HOME/.config`, `$HOME/.local`) is not writable in an Upsun
+   container, so the start command exports `XDG_CONFIG_HOME` and
+   `XDG_DATA_HOME` into `/app/data`. Without this Caddy fails to start.
+3. **A background process needs a watchdog, and `kill -0` is not
+   enough.** Jaeger runs in the background and Caddy in the foreground.
+   If Jaeger dies, Caddy keeps answering and every trace 502s, so a
+   watchdog signals the foreground process to bring the container down
+   and let Upsun restart it.
+
+   The subtlety: `exec caddy` replaces the shell, so nothing is left to
+   reap Jaeger. A dead Jaeger becomes an unreaped zombie, and `kill -0`
+   *keeps succeeding* on a zombie — a watchdog that only checks
+   `kill -0` spins forever and never fires. Hence the extra
+   `/proc/$PID/status` state check. This was verified by killing Jaeger
+   inside a container: with `kill -0` alone the watchdog never noticed;
+   with the zombie check the container shut down cleanly.
+
+   Test it deliberately after touching the start command:
+   `upsun ssh -A jaeger -- pkill -f bin/jaeger`, then check
+   `upsun log --app jaeger app` shows a restart.
+
+**Auth.** Jaeger has none of its own. What needs protecting is only the
+part that is public, so Caddy splits the two paths:
+
+- **Ingest is internal-only and unauthenticated.** `frontend` posts to
+  `http://jaeger.internal/v1/traces`, which is container-to-container on
+  the project network and never passes through Upsun's router. That
+  network is the boundary; a shared secret on top would add a rotation
+  chore and a value to leak, and buy nothing. Caddy recognises this path
+  by the `.internal` host plus the absence of `X-Forwarded-For`, and
+  refuses `/v1/traces` with a 403 on the public hostname — an open
+  receiver on a public route is a free way to pollute the store and fill
+  the disk.
+- **The UI carries `basic_auth`,** because that is what is deliberately
+  exposed. Per-app rather than Upsun's HTTP access control, which is
+  environment-wide and would also gate `frontend` (that is what
+  `FORCE_DOWNLOAD_FILES` in `formsurf/.environment` exists to work
+  around).
+
+The host-based split is the one assumption here not confirmed from
+Upsun's docs: it holds unless the router forwards a request whose `Host`
+was forged to `jaeger.internal` *and* strips `X-Forwarded-For`. Verify
+on the first branch deploy:
+
+```bash
+# expect 403, not 200
+curl -i -X POST -H 'Host: jaeger.internal' \
+  "https://jaeger.<branch>.<project>.upsun.app/v1/traces"
+```
+
+If that ever returns anything but 403, put the bearer token back.
+
+**Required out-of-band setup.** This project uses flexible resources
+and has no `resources.yaml`, so sizing is invisible to git and a new
+app gets nothing until you say so:
+
+```bash
+upsun resources:set --size jaeger:1 --disk jaeger:5120
+
+# UI password — the only secret this app needs. Any plain string.
+upsun variable:create --level project --name env:JAEGER_UI_PASSWORD \
+  --sensitive true --value 'choose-something-long'
+
+# Optional; defaults to "ops" if unset.
+upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
+```
+
+No local tooling is involved. Caddy's `basic_auth` only accepts bcrypt,
+so the app's start command hashes `JAEGER_UI_PASSWORD` on boot using the
+Caddy binary that is already in the container — you never generate or
+handle a hash. Any characters are fine, including spaces and `$`
+(verified with a password containing both).
+
+Setting a plaintext variable rather than a hash is a deliberate call:
+anything that can read the app's environment already has the container,
+so a hash at rest there defends against nothing. If you would rather not
+store it in plaintext anyway, set `JAEGER_UI_BCRYPT` to a bcrypt hash
+instead and it takes precedence — `htpasswd -nbB -C 12 ops 'pw'` or
+`docker run --rm caddy:2-alpine caddy hash-password --plaintext 'pw'`
+both produce a usable value (`$2a$`, `$2b$` and `$2y$` all work). Note
+that `openssl passwd` cannot: it only offers MD5 and SHA. Single-quote
+the hash — inside double quotes the shell eats every `$` segment and
+`"$2y$12$Kv7..."` collapses to `y2`.
+
+Set the password *before* the route goes live. With neither variable
+set, the start command hashes a random string instead, so `basic_auth`
+401s every request: you are locked out of the UI, but the app stays
+healthy and trace ingest is unaffected. Look for `JAEGER_UI_PASSWORD
+unset` in `upsun log --app jaeger app`. That substitution is load-bearing
+— an empty hash does not fall through to a 401, it makes `basic_auth`
+refuse to adapt ("username and password cannot be empty or missing"), so
+Caddy never starts and the container crash-loops with ingest down.
+
+A malformed `JAEGER_UI_BCRYPT` (a plaintext password, a `y2` from bad
+quoting, a SHA hash) fails the same hard way, and is the one to
+recognise: it adapts fine but Caddy dies at startup, so the whole app
+sits in a restart loop rather than returning an auth error. Look for
+`base64-decoding password` in the same log. No failure mode exposes
+anything; the difference is whether traces keep flowing.
+
+### Logs
+
+There is no log store. Structured JSON goes to stdout and Upsun
+captures it: `upsun log --app frontend app`. Every line carries
+`trace_id`, so the workflow is to find a request in Jaeger, copy its
+trace ID, and grep. `LOG_LEVEL` sets the minimum level.
+
+If that stops scaling, the intended next step is **Quickwit**
+(Apache-2.0, Rust single binary, native OTLP logs and a search UI on
+one HTTP port — so it fits the one-port rule with no Caddy). Point
+`OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` at it and bridge Effect's logger
+with `@effect/opentelemetry`'s `Logger.layerLoggerAdd` +
+`Logger.layerLoggerProvider`; that is why `@opentelemetry/sdk-logs` and
+`@opentelemetry/api-logs` are dependencies with no importers yet. Note
+Quickwit's authors were acquired by Datadog — re-check its health
+before committing. Loki, Tempo, Grafana, OpenObserve and Uptrace are
+all AGPL-3.0 and therefore ruled out by the licence policy in
+`CLAUDE.md`.
 
 ## Environment variables
 
@@ -125,6 +270,11 @@ environment variables (`PLATFORM_RELATIONSHIPS`) at runtime. The
 frontend reads ChromaDB and Valkey through the standard Upsun
 relationship envs; the voice agent reaches the frontend through the
 `formsurf` relationship.
+
+The frontend also relates to `jaeger`, which `formsurf/.environment`
+turns into `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. Relationships are one
+directional and Upsun rejects cycles, so `jaeger` must never declare a
+relationship back to `frontend`.
 
 ## Deployment workflow
 
