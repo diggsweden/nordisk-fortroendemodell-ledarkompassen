@@ -104,6 +104,9 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
               ) : null}
               <Checkbox
                 id={optionId}
+                // Stable selector for e2e: optionId embeds a useId() suffix,
+                // and the mirror input above only exists once checked.
+                data-value={option.value}
                 checked={isChecked}
                 onCheckedChange={(checked) =>
                   handleToggle(option.value, checked === true)

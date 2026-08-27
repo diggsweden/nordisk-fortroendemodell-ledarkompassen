@@ -35,10 +35,15 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
 
     const checkYes = (field: string) =>
       page.locator(`input[type="radio"][name="${field}"][value="yes"]`).check();
+    // checkbox-group renders Radix checkboxes (role=checkbox buttons), not
+    // native inputs — the native input is a hidden mirror that only exists
+    // once the option is already checked, so it cannot be clicked.
     const checkBox = (field: string, value: string) =>
       page
-        .locator(`input[type="checkbox"][name="${field}"][value="${value}"]`)
-        .check();
+        .locator(
+          `[data-field-wrapper="${field}"] [role="checkbox"][data-value="${value}"]`,
+        )
+        .click();
     const nextPage = () => page.getByTestId("wizard-next").click();
 
     // -----------------------------------------------------------------------
@@ -115,7 +120,9 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
     // -----------------------------------------------------------------------
     // Submit the form — the submit button renders only on the last page
     // -----------------------------------------------------------------------
-    await page.locator('form button[type="submit"]').click();
+    // Not `form button[type="submit"]` — the chat composer's send button is
+    // also a submit inside a form, so that matches two elements.
+    await page.getByTestId("wizard-submit").click();
 
     // -----------------------------------------------------------------------
     // Wait for redirect to results page
