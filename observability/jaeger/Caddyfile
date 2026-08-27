@@ -43,8 +43,12 @@
 	#
 	# basic_auth only accepts bcrypt, so the app's start command derives
 	# JAEGER_UI_BCRYPT from the plaintext JAEGER_UI_PASSWORD using this same
-	# Caddy binary — nothing has to be hashed before deploying. With neither
-	# set this fails closed: every request 401s rather than falling through.
+	# Caddy binary — nothing has to be hashed before deploying.
+	#
+	# It also substitutes a random hash when neither is set, because an empty
+	# one does not fall through to a 401 — basic_auth fails to adapt and Caddy
+	# never starts. Do not "simplify" that fallback away: without it an unset
+	# password crash-loops the container and kills trace ingest too.
 	handle {
 		basic_auth {
 			{$JAEGER_UI_USER} {$JAEGER_UI_BCRYPT}

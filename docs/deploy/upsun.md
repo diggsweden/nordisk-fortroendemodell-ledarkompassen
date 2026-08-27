@@ -178,13 +178,20 @@ the hash — inside double quotes the shell eats every `$` segment and
 `"$2y$12$Kv7..."` collapses to `y2`.
 
 Set the password *before* the route goes live. With neither variable
-set, `basic_auth` fails closed and 401s every request — you are locked
-out, but the app stays healthy and trace ingest is unaffected. A
-malformed `JAEGER_UI_BCRYPT` (a plaintext password, a `y2` from bad
-quoting, a SHA hash) is the one to recognise: Caddy refuses to start, so
-the whole app dies in a restart loop rather than returning an auth
-error. Look for `base64-decoding password` in
-`upsun log --app jaeger app`. Neither failure mode exposes anything.
+set, the start command hashes a random string instead, so `basic_auth`
+401s every request: you are locked out of the UI, but the app stays
+healthy and trace ingest is unaffected. Look for `JAEGER_UI_PASSWORD
+unset` in `upsun log --app jaeger app`. That substitution is load-bearing
+— an empty hash does not fall through to a 401, it makes `basic_auth`
+refuse to adapt ("username and password cannot be empty or missing"), so
+Caddy never starts and the container crash-loops with ingest down.
+
+A malformed `JAEGER_UI_BCRYPT` (a plaintext password, a `y2` from bad
+quoting, a SHA hash) fails the same hard way, and is the one to
+recognise: it adapts fine but Caddy dies at startup, so the whole app
+sits in a restart loop rather than returning an auth error. Look for
+`base64-decoding password` in the same log. No failure mode exposes
+anything; the difference is whether traces keep flowing.
 
 ### Logs
 

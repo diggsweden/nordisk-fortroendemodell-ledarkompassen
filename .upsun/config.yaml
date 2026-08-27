@@ -276,8 +276,19 @@ applications:
           # container. Nobody needs htpasswd or a local Caddy to deploy this app.
           # A pre-computed JAEGER_UI_BCRYPT still wins if it is set.
           export JAEGER_UI_USER="${JAEGER_UI_USER:-ops}"
-          if [ -z "$JAEGER_UI_BCRYPT" ] && [ -n "$JAEGER_UI_PASSWORD" ]; then
-            export JAEGER_UI_BCRYPT="$(caddy hash-password --plaintext "$JAEGER_UI_PASSWORD")"
+          if [ -z "$JAEGER_UI_BCRYPT" ]; then
+            if [ -n "$JAEGER_UI_PASSWORD" ]; then
+              export JAEGER_UI_BCRYPT="$(caddy hash-password --plaintext "$JAEGER_UI_PASSWORD")"
+            else
+              # No credentials configured. An empty hash is NOT a soft failure:
+              # `basic_auth` refuses to adapt ("username and password cannot be
+              # empty or missing"), Caddy never starts, and the container
+              # crash-loops — taking trace ingest down with the UI. Hash an
+              # unguessable random string instead, so the config is valid and
+              # only the UI is unreachable (401 on every request).
+              echo "[jaeger] JAEGER_UI_PASSWORD unset — UI locked shut, ingest still up"
+              export JAEGER_UI_BCRYPT="$(caddy hash-password --plaintext "$(head -c 32 /dev/urandom | base64)")"
+            fi
           fi
           ./bin/jaeger --config jaeger.yaml &
           JAEGER_PID=$!
