@@ -339,9 +339,17 @@ routes:
   # Jaeger UI. Gated by Caddy's basic_auth inside the app, because Upsun's HTTP
   # access control is environment-wide and would also gate frontend. /v1/traces
   # is refused on this hostname — ingest is internal-only.
-  # ⚠ Set JAEGER_UI_PASSWORD before this route goes live. Unset, basic_auth
-  #   fails closed (every request 401s), so the UI is unreachable rather than
-  #   exposed — but nobody can read traces either.
+  # ⚠ Set JAEGER_UI_PASSWORD before this route goes live. Unset, the start
+  #   command substitutes a random hash, so basic_auth 401s every request:
+  #   the UI is unreachable rather than exposed, and ingest keeps working.
+  #
+  # Caching off, not inherited-on. Upsun's default cache key is host + path +
+  # query + declared cookies — it does not include Authorization, and Jaeger
+  # sends no Cache-Control of its own. An authenticated trace response would
+  # therefore be storable under an anonymous key and served to whoever asked
+  # next. Nothing here benefits from edge caching anyway.
   "https://jaeger.{default}/":
     type: upstream
     upstream: "jaeger:http"
+    cache:
+      enabled: false
