@@ -117,6 +117,7 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 - Import JSON without `with { type: "json" }` — node requires the attribute even where tsc's `resolveJsonModule` does not
 - Add dark mode / `dark:` Tailwind classes — dark theme is intentionally removed until the design system provides dark mode colors
 - Use non-European AI providers for embeddings/reranking (Mistral only, no Cohere/Jina/OpenAI)
+- Claim UI or runtime behavior works without driving it in a real browser — after editing app code, verify with the `next-dev-loop` skill (`agent-browser` + `/_next/mcp`); type-check and tests alone are not evidence
 
 ---
 

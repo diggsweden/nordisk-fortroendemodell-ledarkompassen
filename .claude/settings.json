@@ -8,6 +8,10 @@
     "autoCommit": false,
     "confirmBeforeApply": true
   },
+  "permissions": {
+    "allow": ["Bash(agent-browser:*)"]
+  },
+  "enabledMcpjsonServers": ["next-devtools"],
   "hooks": {
     "PostToolUse": [
       {
