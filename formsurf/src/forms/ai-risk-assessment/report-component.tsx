@@ -386,78 +386,77 @@ function ExecutiveSummary({
     <section className="mb-10">
       <SectionTitle>{t("sections.executiveSummary")}</SectionTitle>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        {/* Overall Score */}
-        <div className="border border-digg-black-10 p-6 text-center">
-          <div
-            className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-          >
-            {data.overallScore}
+      <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <div
+              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+            >
+              {data.overallScore}
+            </div>
+            <div className="text-sm text-digg-black-100 mt-2">
+              {t("executiveSummary.overallScore")}
+            </div>
+            <Progress
+              value={data.overallScore}
+              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+            />
           </div>
-          <div className="text-sm text-digg-black-100 mt-2">
-            {t("executiveSummary.overallScore")}
-          </div>
-          <Progress
-            value={data.overallScore}
-            className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-          />
-        </div>
 
-        {/* Compliance Status */}
-        <div className="border border-digg-black-10 p-6 text-center">
-          <Badge
-            variant="outline"
-            className={`text-sm px-4 py-2 ${
-              statusColors[data.complianceLevel]
-            }`}
-          >
-            {t(`statusLabels.${data.complianceLevel}`)}
-          </Badge>
-          <div className="text-sm text-digg-black-100 mt-3">
-            {t("executiveSummary.complianceLevel")}
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <Badge
+              variant="outline"
+              className={`text-sm px-4 py-2 ${statusColors[data.complianceLevel]}`}
+            >
+              {t(`statusLabels.${data.complianceLevel}`)}
+            </Badge>
+            <div className="text-sm text-digg-black-100 mt-3">
+              {t("executiveSummary.complianceLevel")}
+            </div>
           </div>
         </div>
 
-        {/* Risk Summary */}
-        <div className="border border-digg-black-10 p-6">
-          <div className="text-sm text-digg-black-100 mb-2">
-            {t("executiveSummary.keyStrengths")}
+        {/* Strengths and gaps run full width: they are sentence-length, and
+            squeezed into a third column they clipped to a couple of words. */}
+        {data.keyStrengths.length > 0 && (
+          <div className="border border-digg-black-10 bg-digg-white p-6">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("executiveSummary.keyStrengths")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.keyStrengths.map((strength) => (
+                <li key={strength} className="flex items-start gap-2">
+                  <span className="text-digg-green-100">&#10003;</span>
+                  <span>{strength}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyStrengths.slice(0, 3).map((strength) => (
-              <li key={strength} className="flex items-start gap-2">
-                <span className="text-digg-green-100">✓</span>
-                <span className="line-clamp-1">{strength}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        )}
+
+        {data.criticalGaps.length > 0 && (
+          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("executiveSummary.criticalGaps")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.criticalGaps.map((gap) => (
+                <li key={gap} className="flex items-start gap-2">
+                  <span>&#9888;</span>
+                  <span>{gap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <Paragraph>
+          {data.recommendationSummary}
+          <CitationMarkers citations={data.citations} sources={sources} />
+        </Paragraph>
+
+        <SectionFootnotes citations={data.citations} sources={sources} />
       </div>
-
-      {/* Critical Gaps */}
-      {data.criticalGaps.length > 0 && (
-        <div className="bg-digg-bg border border-digg-error border-l-4 p-4 mb-6">
-          <div className="text-sm font-medium text-digg-black-100 mb-2">
-            {t("executiveSummary.criticalGaps")}
-          </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.criticalGaps.map((gap) => (
-              <li key={gap} className="flex items-start gap-2">
-                <span>⚠</span>
-                <span>{gap}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Recommendation Summary */}
-      <Paragraph>
-        {data.recommendationSummary}
-        <CitationMarkers citations={data.citations} sources={sources} />
-      </Paragraph>
-
-      <SectionFootnotes citations={data.citations} sources={sources} />
     </section>
   );
 }

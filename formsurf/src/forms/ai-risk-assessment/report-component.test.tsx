@@ -107,11 +107,11 @@ const source = (
 const renderReport = (
   areas: ComplianceArea[] = [makeArea(1), makeArea(2)],
   sources: SourceDocument[] = [],
-  options?: { strict?: boolean },
+  options?: { strict?: boolean; report?: Partial<AnalysisReport> },
 ) => {
   const ui = (
     <AIRiskAssessmentReport
-      report={makeReport(areas)}
+      report={{ ...makeReport(areas), ...options?.report }}
       sources={sources}
       locale="en"
       createdAt="2026-08-18T00:00:00.000Z"
@@ -455,5 +455,31 @@ describe("print expansion across sections", () => {
     expect(screen.queryByText("Run a DPIA")).not.toBeInTheDocument();
     // The reader's own expansion survives the print round-trip.
     expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("executive summary", () => {
+  const longStrength =
+    "Implementation of anonymization techniques to protect data, aligning " +
+    "with GDPR and AI Act requirements for data protection.";
+
+  it("renders every strength in full, unclamped", () => {
+    renderReport([makeArea(1)], [], {
+      report: {
+        executiveSummary: {
+          overallScore: 45,
+          complianceLevel: "partial",
+          keyStrengths: [longStrength, "Second", "Third", "Fourth"],
+          criticalGaps: [],
+          recommendationSummary: "Keep going.",
+        },
+      },
+    });
+
+    const item = screen.getByText(longStrength);
+    expect(item).toBeInTheDocument();
+    expect(item.className).not.toContain("line-clamp");
+    // Strengths beyond the third used to be dropped by a slice(0, 3).
+    expect(screen.getByText("Fourth")).toBeInTheDocument();
   });
 });
