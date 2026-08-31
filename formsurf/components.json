@@ -19,7 +19,6 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@agents-ui": "https://livekit.io/ui/r/{name}.json",
     "@ai-elements": "https://ai-sdk.dev/elements/api/registry/{name}.json"
   }
 }
