@@ -4,7 +4,6 @@ import type { FileUIPart } from "ai";
 import {
   AlertCircleIcon,
   CopyIcon,
-  MicIcon,
   PaperclipIcon,
   RefreshCcwIcon,
   WrenchIcon,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteUploadedFile,
   uploadFile as uploadFileAction,
@@ -62,12 +61,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
-import { LiveKitProvider } from "../livekit/livekit-provider";
-import { VoiceSession } from "../livekit/voice-session";
 import { AssistantIcon } from "./assistant-icon";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
@@ -237,9 +233,6 @@ const ChatInputWithUpload = ({
   setInput,
   status,
   stop,
-  voiceMode,
-  setVoiceMode,
-  tVoiceMode,
   chatError,
   clearChatError,
 }: {
@@ -252,9 +245,6 @@ const ChatInputWithUpload = ({
   setInput: (value: string) => void;
   status: ReturnType<typeof useFormChat>["status"];
   stop: ReturnType<typeof useFormChat>["stop"];
-  voiceMode: boolean;
-  setVoiceMode: (value: boolean) => void;
-  tVoiceMode: ReturnType<typeof useTranslations>;
   chatError: string | null;
   clearChatError: () => void;
 }) => {
@@ -431,24 +421,6 @@ const ChatInputWithUpload = ({
               <PaperclipIcon size={16} />
               <span className="sr-only">{t("addAttachment")}</span>
             </PromptInputButton>
-            <PromptInputButton
-              onClick={() => setVoiceMode(!voiceMode)}
-              variant={voiceMode ? "default" : "ghost"}
-              title={
-                status !== "ready"
-                  ? tVoiceMode("busyTitle")
-                  : tVoiceMode("title")
-              }
-              disabled={status !== "ready"}
-              className={
-                voiceMode
-                  ? "bg-digg-green-100 text-white hover:bg-digg-green-hover"
-                  : "text-digg-brown-50 hover:text-brown-800"
-              }
-            >
-              <MicIcon size={16} />
-              <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
-            </PromptInputButton>
           </PromptInputTools>
           <PromptInputSubmit
             onStop={() => void stop()}
@@ -472,12 +444,9 @@ const ChatWidget = () => {
   const [input, setInput] = useState("");
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const tTools = useTranslations("chat.tools");
-  const tVoiceMode = useTranslations("chat.voiceMode");
-  const [voiceMode, setVoiceMode] = useState(false);
   const {
     messages,
     sendMessage,
-    setMessages,
     stop,
     status,
     regenerate,
@@ -486,12 +455,8 @@ const ChatWidget = () => {
     chatError,
     clearChatError,
   } = useFormChat();
-  const { getAllFieldIds } = useFieldHandlers();
 
   const t = useTranslations("chat");
-
-  // TODO: This will be a stable ref forever, so i dunno how we handle changes.
-  const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
   const lastAssistantMsg = messages.at(-1);
   const hasVisibleText =
@@ -525,13 +490,6 @@ const ChatWidget = () => {
     },
     [sendMessage],
   );
-
-  const handleVoiceDisconnect = useCallback(() => {
-    setVoiceMode(false);
-    // TODO: Notify in a toast that the voice session was ended due to inactivity.
-    // If using sonner, we could use:
-    // toast.info(t("voiceMode.status.idleDisconnected"));
-  }, []);
 
   return (
     <div className="relative flex size-full flex-col overflow-hidden">
@@ -692,37 +650,20 @@ const ChatWidget = () => {
         className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pt-4 lg:pb-4"
         data-testid="chat-composer"
       >
-        {voiceMode ? (
-          <div className="w-full">
-            <LiveKitProvider availableFields={availableFields}>
-              <VoiceSession
-                messages={messages}
-                setMessages={setMessages}
-                onDisconnect={handleVoiceDisconnect}
-                showTranscript={false}
-                visualizerSize="sm"
-              />
-            </LiveKitProvider>
-          </div>
-        ) : (
-          <div className="w-full">
-            <PromptInputProvider>
-              <ChatInputWithUpload
-                conversationId={conversationId}
-                onSubmit={handleSubmit}
-                input={input}
-                setInput={setInput}
-                status={status}
-                stop={stop}
-                voiceMode={voiceMode}
-                setVoiceMode={setVoiceMode}
-                tVoiceMode={tVoiceMode}
-                chatError={chatError}
-                clearChatError={clearChatError}
-              />
-            </PromptInputProvider>
-          </div>
-        )}
+        <div className="w-full">
+          <PromptInputProvider>
+            <ChatInputWithUpload
+              conversationId={conversationId}
+              onSubmit={handleSubmit}
+              input={input}
+              setInput={setInput}
+              status={status}
+              stop={stop}
+              chatError={chatError}
+              clearChatError={clearChatError}
+            />
+          </PromptInputProvider>
+        </div>
       </div>
     </div>
   );
