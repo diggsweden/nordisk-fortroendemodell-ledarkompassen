@@ -29,6 +29,36 @@ function getErrorMessage(error: FieldWrapperError): string | undefined {
   return typeof error.message === "string" ? error.message : undefined;
 }
 
+/**
+ * The error slot, rendered whether or not there is an error.
+ *
+ * The box has to exist up front. Validation runs on blur, so a message can
+ * appear or disappear on the very pointerdown that presses a button —
+ * mounting or unmounting it there moves everything below by its own height
+ * plus the stack gap (measured: 36px, which travels the wizard's Next
+ * button). The browser then dispatches mousedown and mouseup to different
+ * elements, or misses the button with both, and synthesises no click at all:
+ * the press is silently swallowed and the user has to press twice.
+ *
+ * min-h-6 matches the message's 24px line box, so a one-line error draws
+ * inside the space already reserved and shifts nothing.
+ */
+function FieldErrorSlot({
+  id,
+  error,
+}: {
+  id: string;
+  error?: FieldWrapperError;
+}) {
+  return (
+    <div className="min-h-6">
+      {error ? (
+        <FieldErrorDisplay id={id} message={getErrorMessage(error)} />
+      ) : null}
+    </div>
+  );
+}
+
 export type FieldWrapperProps = {
   /** Field configuration from schema */
   config: ResolvedFieldConfig;
@@ -201,12 +231,7 @@ export function FieldWrapper({
           />
         )}
 
-        {hasError && (
-          <FieldErrorDisplay
-            id={ids.errorId}
-            message={getErrorMessage(error)}
-          />
-        )}
+        <FieldErrorSlot id={ids.errorId} error={error} />
       </fieldset>
     );
   }
@@ -251,12 +276,7 @@ export function FieldWrapper({
           />
         )}
 
-        {hasError && (
-          <FieldErrorDisplay
-            id={ids.errorId}
-            message={getErrorMessage(error)}
-          />
-        )}
+        <FieldErrorSlot id={ids.errorId} error={error} />
       </div>
     );
   }
@@ -293,9 +313,7 @@ export function FieldWrapper({
         />
       )}
 
-      {hasError && (
-        <FieldErrorDisplay id={ids.errorId} message={getErrorMessage(error)} />
-      )}
+      <FieldErrorSlot id={ids.errorId} error={error} />
     </div>
   );
 }
