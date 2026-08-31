@@ -305,6 +305,16 @@ export function FormContent({
     [form, runAction, hasPendingSuggestions, tCommon],
   );
 
+  // noValidate on both layouts: every wizard page stays MOUNTED, inactive
+  // ones carrying a real `hidden` attribute, and the browser's constraint
+  // validation walks EVERY control in the form — hidden ones included —
+  // before the submit event fires. An empty `required` field on an off-screen
+  // page therefore aborts the submission, and since the browser can neither
+  // focus nor annotate a hidden control, it aborts in total silence: doSubmit
+  // never runs, no resolver, no error, nothing. RHF + Zod own validation
+  // instead; `required` stays on the fields, carrying the obligatory status
+  // to assistive tech.
+  //
   // Guard on length too: WizardProvider renders children WITHOUT wizard
   // context for an empty pages array, so WizardPages' useWizard would throw
   // if we branched on `pages` alone.
@@ -317,7 +327,7 @@ export function FormContent({
   // WHOLE form early — intercept it in doSubmit or the page markup.
   if (pages && pages.length > 0) {
     return (
-      <form ref={formRef} onSubmit={doSubmit} name={formName}>
+      <form ref={formRef} onSubmit={doSubmit} name={formName} noValidate>
         <SubmissionProgressModal pendingOpen={isPending} />
         <WizardPageIndicator />
         {state.errors &&
@@ -364,6 +374,7 @@ export function FormContent({
       ref={formRef}
       onSubmit={doSubmit}
       name={formName}
+      noValidate
       className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
