@@ -296,6 +296,56 @@ describe("wizard forward gate", () => {
     });
   });
 
+  it("focuses the rejected text field when Next is blocked", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
+    render(
+      <FormContent
+        fieldConfigs={hcgConfigs}
+        submitLabel="Send"
+        pages={hcgPages}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    await user.click(screen.getByTestId("wizard-next"));
+
+    await waitFor(() => {
+      expect(document.activeElement).toHaveAttribute(
+        "name",
+        hcgPages[0].fieldIds[0],
+      );
+    });
+  });
+
+  it("focuses the rejected checkbox group when Next is blocked", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("ai-risk-assessment", aiRiskPages);
+    render(
+      <FormContent
+        fieldConfigs={aiRiskConfigs}
+        submitLabel="Send"
+        pages={aiRiskPages}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    // A checkbox group registers no focusable ref, so RHF's own
+    // `trigger(..., { shouldFocus: true })` cannot reach it and leaves focus
+    // sitting on the Next button the user just pressed.
+    await user.click(screen.getByTestId("wizard-next"));
+
+    await waitFor(() => {
+      const active = document.activeElement as HTMLElement | null;
+      const field = active
+        ?.closest("[data-field-wrapper]")
+        ?.getAttribute("data-field-wrapper");
+
+      expect(active).not.toHaveAttribute("data-testid", "wizard-next");
+      expect(aiRiskPages[0].fieldIds).toContain(field);
+    });
+  });
+
   it("still blocks a stepper jump off a page with an empty required field", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);

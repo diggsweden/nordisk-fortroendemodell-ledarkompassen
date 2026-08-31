@@ -309,26 +309,6 @@ export function FormContent({
     if (!pendingFocus) return;
     setPendingFocus(null);
 
-    // Focus the field's own control through the DOM rather than
-    // form.setFocus: a checkbox group registers no focusable ref of its own —
-    // its options are Radix buttons and its native mirrors only exist once
-    // checked — so setFocus silently does nothing there and the heading keeps
-    // the landing focus.
-    //
-    // Matched by role rather than by tag so the Radix controls qualify while
-    // the caption's explain button (a plain <button>) does not, since
-    // querySelector returns the first match in DOCUMENT order regardless of
-    // the order selectors are listed in.
-    const control = document
-      .querySelector(`[data-field-wrapper="${CSS.escape(pendingFocus)}"]`)
-      ?.querySelector<HTMLElement>(
-        'input:not([type="hidden"]), select, textarea, [role="checkbox"], [role="radio"], [role="combobox"]',
-      );
-
-    if (control) {
-      control.focus();
-      return;
-    }
     form.setFocus(pendingFocus);
   }, [pendingFocus, form]);
 

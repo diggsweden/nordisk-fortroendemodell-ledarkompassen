@@ -93,7 +93,7 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
             "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0",
         )}
       >
-        {config.options.map((option) => {
+        {config.options.map((option, index) => {
           const optionId = `${ids.inputId}-${option.value}`;
           const isChecked = selectedValues.includes(option.value);
           return (
@@ -104,6 +104,15 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
               ) : null}
               <Checkbox
                 id={optionId}
+                // The group's focus target. RHF focuses a field by calling
+                // focus() on the ref it holds, so without this the group is
+                // silently unfocusable: a rejected submit or a blocked Next
+                // leaves focus on the button the user just pressed, and RHF's
+                // walk stops here regardless so no other field gets a turn
+                // either. First option rather than the fieldset, matching the
+                // GOV.UK Design System — a fieldset is not focusable, and the
+                // group's name and error are announced anyway on entering it.
+                ref={index === 0 ? field.ref : undefined}
                 // Stable selector for e2e: optionId embeds a useId() suffix,
                 // and the mirror input above only exists once checked.
                 data-value={option.value}
