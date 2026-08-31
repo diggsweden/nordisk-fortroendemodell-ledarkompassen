@@ -951,6 +951,7 @@ Erase, per the spec's decision: living docs read as though voice was never in sc
 - Delete: `docs/VOICE-INTEGRATION.md`
 - Modify: `docs/ACCESSIBILITY.md`, `docs/ARCHITECTURE.md`, `docs/deploy/upsun.md`, `docs/PRD.md`, `README.md`, `formsurf/README.md`, `formsurf/docs/architecture.md`, `CLAUDE.md`
 - Modify: `.github/ISSUE_TEMPLATE/bug_report.yml:55`, `.github/ISSUE_TEMPLATE/feature_request.yml:42`, `.github/PULL_REQUEST_TEMPLATE.md:7,22`
+- Modify: **`NOTICE`** and **`.github/CODEOWNERS`** — added mid-execution (2026-08-31) after the Task 5 review found them. Both are **extensionless**, so every `--include`-filtered grep in this plan was structurally blind to them. See Step 6b.
 - **DO NOT TOUCH** (false positives — the spec's §7 table listed these in error, corrected 2026-08-31):
   - `FEEDBACK.md:323` — the only hit is inside a completed **HCG-044 changelog row** ("chat voice-tab description"). It is a historical record of work already shipped; rewriting it would falsify the changelog. Leave it verbatim.
   - `.claude/commands/new-prd.md:14,252` — "Let the user's **voice** dominate the document" / "capture the user's voice and language". That is *voice* as authorial tone. Nothing to do with voice mode.
@@ -1033,16 +1034,38 @@ Do **not** edit `FEEDBACK.md` or `.claude/commands/new-prd.md` — see the false
 
 `.github/PULL_REQUEST_TEMPLATE.md`: line 7 — the grouping hint "(formsurf / livekit-service / repo-root)" → "(formsurf / repo-root)"; line 22 — delete the `pnpm -C livekit-service test` checklist row.
 
+- [ ] **Step 6b: `NOTICE` and `.github/CODEOWNERS` — the two extensionless files**
+
+**`NOTICE` is a legal attribution file. Read all 22 lines before editing.** Its *entire* attribution body exists only for LiveKit: lines 9-15 attribute Apache-2.0 code derived from LiveKit Agents in `livekit-service/src/tts-transforms.ts` (deleted in Task 5), and lines 19-22 note the LiveKit SDKs as runtime property of LiveKit Inc.
+
+Both obligations attached to code this branch no longer contains or ships, so both blocks come out — along with the two `-----` separators and the now-dangling `Notable attributions:` enumeration. Do not invent replacement attributions for other dependencies; that is a separate audit, not this task. The file must remain (it is a companion to `LICENSE`), reduced to:
+
+```
+FormSurf
+Copyright 2026 Digitalist Open Tech AB and contributors
+
+This product includes software developed by third parties under
+permissive open-source licenses.
+```
+
+**`.github/CODEOWNERS`** line 6 — drop the middle clause only, leaving the rest of the sentence and the whole DRAFT preamble intact:
+
+```
+# formsurf/ workspace, governance docs,
+```
+
 - [ ] **Step 7: Verify no voice references survive anywhere in the repo**
 
 Match on bare `voice`, not just `livekit` — a narrower pattern misses phrases like "the voice agent" and "voice mode" spelled without either keyword. The exclusions below are all legitimate survivors, each verified 2026-08-31:
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
+# NO --include filters: NOTICE and .github/CODEOWNERS are extensionless, and an
+# --include list is structurally blind to them. This is how they were missed until
+# the Task 5 review caught them.
 grep -rin -E '\bvoice|livekit|elevenlabs|eleven_api|röstläge' . \
-  --include='*.md' --include='*.yml' --include='*.yaml' --include='*.json' \
-  --include='*.ts' --include='*.tsx' --include='.env*' \
   | grep -v node_modules | grep -v '\.next/' | grep -v '^\./\.git/' \
+  | grep -v '\.superpowers/' | grep -v 'pnpm-lock' | grep -v 'test-results/' \
   | grep -v -i 'voiceover' \
   | grep -v '/knowledge/' \
   | grep -v 'docs/superpowers/' | grep -v '\.plans/' \
@@ -1118,7 +1141,7 @@ git add -u docs
 git add docs/ACCESSIBILITY.md docs/ARCHITECTURE.md docs/deploy/upsun.md docs/PRD.md \
         README.md formsurf/README.md formsurf/docs/architecture.md CLAUDE.md \
         .github/ISSUE_TEMPLATE/bug_report.yml .github/ISSUE_TEMPLATE/feature_request.yml \
-        .github/PULL_REQUEST_TEMPLATE.md
+        .github/PULL_REQUEST_TEMPLATE.md NOTICE .github/CODEOWNERS
 git status --short   # confirm the .docx is still untracked (??), not staged
 git commit -m "$(cat <<'EOF'
 docs: remove voice mode
