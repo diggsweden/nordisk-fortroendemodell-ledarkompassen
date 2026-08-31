@@ -506,7 +506,7 @@ function RegulatorySection({
             badges={
               <Badge
                 variant="outline"
-                className={`text-sm ${aiActRiskColors[euAiAct.riskCategory]}`}
+                className={`text-xs ${aiActRiskColors[euAiAct.riskCategory]}`}
               >
                 {euAiAct.riskCategory.charAt(0).toUpperCase() +
                   euAiAct.riskCategory.slice(1)}{" "}
@@ -555,7 +555,7 @@ function RegulatorySection({
             badges={
               <Badge
                 variant="outline"
-                className={`text-sm ${statusColors[gdprCompliance.status]}`}
+                className={`text-xs ${statusColors[gdprCompliance.status]}`}
               >
                 {t(`statusLabels.${gdprCompliance.status}`)}
               </Badge>
@@ -783,7 +783,7 @@ function RiskSection({
           <SubsectionTitle>{t("risk.overallRiskLevel")}</SubsectionTitle>
           <Badge
             variant="outline"
-            className={`text-lg px-4 py-2 mb-4 ${
+            className={`text-sm px-4 py-2 mb-4 ${
               riskColors[data.overallRiskLevel]
             }`}
           >
@@ -937,12 +937,14 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
 
   return (
     <div
-      className={`border border-digg-black-10 border-l-4 p-4 ${
+      className={`border border-digg-black-10 border-l-4 p-3 ${
         priorityColors[item.priority]
       }`}
     >
       <div className="flex items-start justify-between mb-2">
-        <h4 className="font-medium text-digg-black-100">{item.title}</h4>
+        <h4 className="font-medium text-sm text-digg-black-100">
+          {item.title}
+        </h4>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs bg-digg-white">
             {t(`roadmap.effortLabels.${item.effort}`)}{" "}
