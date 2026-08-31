@@ -16,9 +16,11 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
+import type { FieldErrors } from "react-hook-form";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
-import { useWizard } from "@/hooks/use-wizard";
+import { useOptionalWizard, useWizard } from "@/hooks/use-wizard";
 import { getAnalyticsFormName } from "@/lib/form-hosts";
 import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
@@ -237,6 +239,8 @@ export function FormContent({
 }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const { hasPendingSuggestions } = useFieldHandlers();
+  // Optional: the single-page layout renders without wizard context.
+  const wizard = useOptionalWizard();
   const tCommon = useTranslations("common");
   const tForms = useTranslations("forms");
 
@@ -293,6 +297,53 @@ export function FormContent({
     return map;
   }, [fieldConfigs]);
 
+  // Field to focus once the page holding it is on screen. Set by the submit
+  // rejection handler, consumed by the effect below — the field cannot be
+  // focused in the same turn, since the page it lives on is still `hidden`
+  // until React commits the navigation.
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
+
+  // Runs AFTER WizardPages' page-change effect (child effects first), so the
+  // field wins over the landing focus the heading would otherwise take.
+  useEffect(() => {
+    if (!pendingFocus) return;
+    setPendingFocus(null);
+    form.setFocus(pendingFocus);
+  }, [pendingFocus, form]);
+
+  /**
+   * Move the user to the first page holding a rejected field.
+   *
+   * RHF's own focus management cannot do this. `handleSubmit` walks every
+   * mounted field in register order and stops at the first one carrying an
+   * error whose ref exposes `focus` — on a wizard that is an off-page field,
+   * where focus() is a no-op inside the `hidden` subtree. The attempt is
+   * spent and no visible field gets one, which is why a rejected submit
+   * otherwise leaves focus sitting on the submit button.
+   *
+   * The stepper is deliberately left alone: its badges read
+   * `useFormState().errors`, so every page holding bad data stays flagged
+   * while the user is moved to the first of them.
+   */
+  const revealFirstError = useCallback(
+    async (errors: FieldErrors) => {
+      // Single-page layout hides nothing, so RHF's own focus already works.
+      if (!wizard) return;
+
+      const target = wizard.pages
+        .flatMap((page) => page.fieldIds.map((id) => ({ page, id })))
+        .find(({ id }) => errors[id]);
+      if (!target) return;
+
+      // Always a backward move (submit lives on the last page), so the
+      // forward gate — which would re-reject the page we just failed on —
+      // never applies.
+      await wizard.goToPage(target.page.page);
+      setPendingFocus(target.id);
+    },
+    [wizard],
+  );
+
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
       if (hasPendingSuggestions()) {
@@ -300,9 +351,11 @@ export function FormContent({
         alert(tCommon("pendingSuggestions"));
         return;
       }
-      void form.handleSubmit(runAction)(e);
+      void form.handleSubmit(runAction, (errors) => {
+        void revealFirstError(errors);
+      })(e);
     },
-    [form, runAction, hasPendingSuggestions, tCommon],
+    [form, runAction, hasPendingSuggestions, tCommon, revealFirstError],
   );
 
   // noValidate on both layouts: every wizard page stays MOUNTED, inactive

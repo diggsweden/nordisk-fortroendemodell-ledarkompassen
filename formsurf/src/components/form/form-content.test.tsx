@@ -270,3 +270,87 @@ describe("wizard forward gate", () => {
     expect(screen.queryByTestId("wizard-submit")).not.toBeInTheDocument();
   });
 });
+
+/**
+ * A rejected submit must land the user somewhere they can act. RHF's own
+ * focus management cannot do it here: `_focusInput` stops at the first
+ * errored field whose ref exposes `focus`, and `handleSubmit` scopes that
+ * walk to every mounted field in register order — so on a wizard it reaches
+ * an off-page field, calls focus() into a `hidden` subtree where it is a
+ * no-op, and stops. The attempt is spent and no visible field receives it.
+ * (`trigger(names, { shouldFocus })` takes the same path but scoped to the
+ * names passed, which is why the forward gate focuses correctly.)
+ *
+ * So FormContent navigates on rejection. The stepper is deliberately NOT
+ * narrowed to match: its badges read `useFormState().errors`, which is
+ * page-agnostic, so every page holding bad data stays flagged while the user
+ * is moved to the first one.
+ */
+describe("FormContent submit rejection recovery", () => {
+  /** Steps whose sr-only status reports errors, lowest page first. */
+  const erroredSteps = () =>
+    [...document.querySelectorAll("[data-step]")]
+      .filter((el) => el.textContent?.includes("hasErrors"))
+      .map((el) => Number(el.getAttribute("data-step")))
+      .sort((a, b) => a - b);
+
+  async function submitFromLastPage() {
+    const user = userEvent.setup();
+    const { Wrapper, submitAction } = makeWrapper(
+      "ai-risk-assessment",
+      aiRiskPages,
+    );
+    render(
+      <FormContent
+        fieldConfigs={aiRiskConfigs}
+        submitLabel="Send"
+        pages={aiRiskPages}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    await user.click(step(aiRiskPages.length));
+    await user.click(await screen.findByTestId("wizard-submit"));
+    await waitFor(() => expect(erroredSteps().length).toBeGreaterThan(0));
+    return { submitAction };
+  }
+
+  it("moves to the first page holding an error", async () => {
+    await submitFromLastPage();
+
+    // Relational, not a hardcoded page: whichever page the stepper flags
+    // first is the one the user must be shown.
+    await waitFor(() => {
+      expect(step(erroredSteps()[0])).toHaveAttribute("aria-current", "step");
+    });
+    expect(step(aiRiskPages.length)).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps every page with bad data flagged on the stepper", async () => {
+    await submitFromLastPage();
+
+    const flagged = erroredSteps();
+    // More than one, or the "first page" assertion above would pass for the
+    // wrong reason — a stepper narrowed to the landed page.
+    expect(flagged.length).toBeGreaterThan(1);
+    expect(flagged).toContain(aiRiskPages.length);
+  });
+
+  it("focuses a field on the page it moved to", async () => {
+    await submitFromLastPage();
+
+    await waitFor(() => {
+      const active = document.activeElement as HTMLInputElement | null;
+      const landed = aiRiskPages[erroredSteps()[0] - 1];
+
+      expect(active?.closest("[hidden]")).toBeFalsy();
+      expect(landed.fieldIds).toContain(active?.name);
+    });
+  });
+
+  it("does not reach the server action", async () => {
+    const { submitAction } = await submitFromLastPage();
+
+    expect(submitAction).not.toHaveBeenCalled();
+  });
+});
