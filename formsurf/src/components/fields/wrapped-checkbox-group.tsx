@@ -83,7 +83,8 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
       onRejectSuggestion={rejectEditSuggestion}
       fieldId={config.id}
     >
-      <fieldset
+      {/* Layout only — FieldWrapper's fieldset owns the group semantics. */}
+      <div
         className={cn(
           "space-y-2",
           config.optionsColumns === 2 &&
@@ -91,7 +92,6 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
           config.optionsColumns === 3 &&
             "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0",
         )}
-        aria-invalid={hasError}
       >
         {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;
@@ -120,7 +120,7 @@ export function WrappedCheckboxGroup({ config }: WrappedCheckboxGroupProps) {
             </div>
           );
         })}
-      </fieldset>
+      </div>
     </FieldWrapper>
   );
 }

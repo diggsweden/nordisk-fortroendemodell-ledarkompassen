@@ -159,16 +159,26 @@ export function FieldWrapper({
     !!hasPendingSuggestion,
   );
 
-  // Fieldset variant for radio groups
+  // Fieldset variant for radio and checkbox groups.
+  //
+  // A real <fieldset>, not a div: a group of options is ONE control with one
+  // question and one error, so the name, the description and the validity all
+  // belong to the group. <legend> only names the <fieldset> it sits inside,
+  // and aria-describedby on a roleless <div> is announced to nobody —
+  // assistive tech reads the description of the element that has focus, and
+  // focus lands on an option inside. The options themselves stay unflagged;
+  // marking each one invalid would announce "invalid" on every option as the
+  // user arrows through the group.
   if (variant === "fieldset") {
     return (
-      <div
+      <fieldset
         data-field-name={fieldId}
         className={cn(
           "scroll-my-4 space-y-3 rounded-md",
           isHighlighted && highlightClasses,
         )}
         aria-describedby={describedBy}
+        aria-invalid={hasError}
         data-field-wrapper={config.id}
       >
         <FieldCaption config={config} as="legend" />
@@ -197,7 +207,7 @@ export function FieldWrapper({
             message={getErrorMessage(error)}
           />
         )}
-      </div>
+      </fieldset>
     );
   }
 
