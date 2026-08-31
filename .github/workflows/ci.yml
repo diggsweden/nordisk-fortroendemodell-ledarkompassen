@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       formsurf: ${{ steps.filter.outputs.formsurf }}
-      livekit: ${{ steps.filter.outputs.livekit }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,8 +31,6 @@ jobs:
           filters: |
             formsurf:
               - 'formsurf/**'
-            livekit:
-              - 'livekit-service/**'
 
   formsurf:
     name: CI (formsurf)
@@ -80,40 +77,4 @@ jobs:
         continue-on-error: true
 
       - name: Unit tests
-        run: pnpm test
-
-  livekit-service:
-    name: CI (livekit-service)
-    needs: changes
-    if: needs.changes.outputs.livekit == 'true'
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: livekit-service
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-        with:
-          package_json_file: livekit-service/package.json
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: livekit-service/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint:ci
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
         run: pnpm test
