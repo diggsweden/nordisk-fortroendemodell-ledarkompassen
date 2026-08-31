@@ -483,3 +483,39 @@ describe("executive summary", () => {
     expect(screen.getByText("Fourth")).toBeInTheDocument();
   });
 });
+
+describe("row spacing", () => {
+  // The score bar used to carry the gap between a row and its body, so rows
+  // without one (a classification, a risk, a roadmap phase) opened flush
+  // against their badges.
+  it("gives a bar-less row the same gap above its body as a scored one", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(screen.getByRole("button", { name: /Bias/ }));
+    const barless = screen
+      .getByText("Training data skews.")
+      .closest("[data-slot='accordion-content']") as HTMLElement;
+    expect(barless.firstElementChild).toHaveClass("pt-4");
+
+    await user.click(areaTrigger(1));
+    const scored = screen
+      .getByText("Summary for area 1")
+      .closest("[data-slot='accordion-content']") as HTMLElement;
+    expect(scored.firstElementChild).toHaveClass("pt-4");
+  });
+
+  it("renders a score bar only for rows that have a score", () => {
+    renderReport();
+
+    const risk = screen
+      .getByRole("button", { name: /Bias/ })
+      .closest("[data-slot='accordion-item']") as HTMLElement;
+    expect(within(risk).queryByRole("progressbar")).not.toBeInTheDocument();
+
+    const area = areaTrigger(1).closest(
+      "[data-slot='accordion-item']",
+    ) as HTMLElement;
+    expect(within(area).getByRole("progressbar")).toBeInTheDocument();
+  });
+});

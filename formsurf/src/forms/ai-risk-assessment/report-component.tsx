@@ -136,40 +136,53 @@ function AccordionRow({
   metric,
   metricLabel,
   metricClassName,
+  progressValue,
+  progressClassName,
 }: {
   title: string;
   badges?: React.ReactNode;
   metric?: React.ReactNode;
   metricLabel?: string;
   metricClassName?: string;
+  /** Rows for a scored thing show a bar; a classification or count has none. */
+  progressValue?: number;
+  progressClassName?: string;
 }) {
   return (
-    <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
-      <div className="flex flex-1 items-start justify-between gap-4">
-        <div>
-          <span className="font-medium text-digg-black-100 text-lg">
-            {title}
-          </span>
-          {badges && (
-            <div className="flex items-center gap-3 mt-2">{badges}</div>
-          )}
-        </div>
-        {metric !== undefined && (
-          <div className="text-right">
-            <div className={`text-3xl font-bold ${metricClassName ?? ""}`}>
-              {metric}
-            </div>
-            {metricLabel && (
-              <div className="text-xs text-digg-brown-50">{metricLabel}</div>
+    <>
+      <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
+        <div className="flex flex-1 items-start justify-between gap-4">
+          <div>
+            <span className="font-medium text-digg-black-100 text-lg">
+              {title}
+            </span>
+            {badges && (
+              <div className="flex items-center gap-3 mt-2">{badges}</div>
             )}
           </div>
-        )}
-      </div>
-      <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
-        <Plus className="size-5 group-data-[state=open]:hidden" />
-        <Minus className="size-5 hidden group-data-[state=open]:block" />
-      </span>
-    </AccordionTrigger>
+          {metric !== undefined && (
+            <div className="text-right">
+              <div className={`text-3xl font-bold ${metricClassName ?? ""}`}>
+                {metric}
+              </div>
+              {metricLabel && (
+                <div className="text-xs text-digg-brown-50">{metricLabel}</div>
+              )}
+            </div>
+          )}
+        </div>
+        <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
+          <Plus className="size-5 group-data-[state=open]:hidden" />
+          <Minus className="size-5 hidden group-data-[state=open]:block" />
+        </span>
+      </AccordionTrigger>
+      {progressValue !== undefined && (
+        <Progress
+          value={progressValue}
+          className={`h-2 mt-4 ${progressClassName ?? ""}`}
+        />
+      )}
+    </>
   );
 }
 
@@ -514,7 +527,7 @@ function RegulatorySection({
               </Badge>
             }
           />
-          <AccordionContent className="pb-0 text-base">
+          <AccordionContent className="pt-4 pb-0 text-base">
             <Paragraph>{euAiAct.explanation}</Paragraph>
             {euAiAct.requirements.length > 0 && (
               <>
@@ -563,12 +576,10 @@ function RegulatorySection({
             metric={gdprCompliance.score}
             metricLabel={t("compliance.score")}
             metricClassName={scoreColor(gdprCompliance.score)}
+            progressValue={gdprCompliance.score}
+            progressClassName={progressColor(gdprCompliance.score)}
           />
-          <Progress
-            value={gdprCompliance.score}
-            className={`h-2 my-4 ${progressColor(gdprCompliance.score)}`}
-          />
-          <AccordionContent className="pb-0 text-base">
+          <AccordionContent className="pt-4 pb-0 text-base">
             {gdprCompliance.keyIssues.length > 0 && (
               <>
                 <div className="text-sm font-medium text-digg-brown-100 mb-2">
@@ -593,7 +604,7 @@ function RegulatorySection({
               metricLabel={t("regulatory.regulationsCount")}
               metricClassName="text-digg-black-100"
             />
-            <AccordionContent className="pb-0 text-base">
+            <AccordionContent className="pt-4 pb-0 text-base">
               <BulletList items={nationalRegulations} />
             </AccordionContent>
           </AccordionItem>
@@ -692,14 +703,11 @@ function ComplianceAreaCard({
         metric={area.score}
         metricLabel={t("compliance.score")}
         metricClassName={scoreColor(area.score)}
+        progressValue={area.score}
+        progressClassName={progressColor(area.score)}
       />
 
-      <Progress
-        value={area.score}
-        className={`h-2 my-4 ${progressColor(area.score)}`}
-      />
-
-      <AccordionContent className="pb-0 text-base">
+      <AccordionContent className="pt-4 pb-0 text-base">
         <Paragraph>
           {area.summary}
           <CitationMarkers citations={area.citations} sources={sources} />
@@ -881,7 +889,7 @@ function IdentifiedRisks({
                 </Badge>
               }
             />
-            <AccordionContent className="pb-0 text-base">
+            <AccordionContent className="pt-4 pb-0 text-base">
               <Paragraph>
                 {risk.description}
                 <CitationMarkers citations={risk.citations} sources={sources} />
@@ -1024,7 +1032,7 @@ function RoadmapSection({
               metricLabel={t("roadmap.itemsCount")}
               metricClassName="text-digg-black-100"
             />
-            <AccordionContent className="pb-0 text-base">
+            <AccordionContent className="pt-4 pb-0 text-base">
               <div className="space-y-3">
                 {phase.items.map((item) => (
                   <RoadmapItemCard key={item.title} item={item} />
