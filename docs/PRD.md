@@ -12,7 +12,7 @@
 
 ### Vision
 
-Create a framework for building AI-assisted forms that actively guide users through complex form completion with real-time suggestions, voice interactions, and intelligent analysis.
+Create a framework for building AI-assisted forms that actively guide users through complex form completion with real-time suggestions and intelligent analysis.
 
 ### Problem
 
@@ -31,7 +31,6 @@ Complex forms are frustrating:
 An AI-powered form framework that:
 - Provides real-time dynamic guidance as users fill forms
 - Suggests values, edits and change based on context and user queries
-- Supports voice-based form filling via LiveKit
 - Uses RAG to provide domain-specific help
 - Prioritizes accessibility and mobile experience
 - Can fill out form from a file upload
@@ -49,7 +48,6 @@ An AI-powered form framework that:
 - Relevant error messages on both field- and global level.
 - Clear guidance on what each field requires and why it matters in the context of the form.
 - Help when stuck or confused
-- Voice input option for accessibility/convenience
 - Access to AI derived expertise via RAG knowledge with all relevant knowledge and expertise potentially useful and required by the form filler.
 - Mobile-friendly experience
 
@@ -99,16 +97,7 @@ An AI-powered form framework that:
 | FR-AI-02 | Field highlighting via tool calls for focus direction and visual aid for the user when responding about specific fields | Must |
 | FR-AI-04 | support for RAG to add additional knowledge for the AI that might be relevant to the form and helping the user with the form | Should |
 
-### 3.3 Voice Interactions (FR-VOICE)
-
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-VOICE-01 | Voice input for form fields | Should |
-| FR-VOICE-02 | Voice-mode for AI assistant | Should |
-| FR-VOICE-03 | LiveKit integration | Should |
-| FR-VOICE-04 | Push-to-talk and continuous modes | Could |
-
-### 3.4 Form Rendering (FR-RENDER)
+### 3.3 Form Rendering (FR-RENDER)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -119,7 +108,7 @@ An AI-powered form framework that:
 | FR-RENDER-05 | Loading/streaming states | Must |
 | FR-RENDER-06 | Routing | Must |
 
-### 3.5 RAG Integration (FR-RAG)
+### 3.4 RAG Integration (FR-RAG)
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -214,7 +203,6 @@ make them wide events mostly do not.
 | Vercel AI SDK v7 | AI streaming | Low (stable) |
 | AI SDK OpenAI Provider | AI provider | Low |
 | ChromaDB | Vector storage | Medium (self-hosted) |
-| LiveKit | Voice | Medium (integration complexity) |
 | Effect | Error handling | Low (pure TypeScript) |
 | React Hook Form | Form State Handling | ??? |
 

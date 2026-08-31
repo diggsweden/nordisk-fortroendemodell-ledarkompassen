@@ -1,12 +1,12 @@
 # FormSurf
 
 FormSurf is an AI-assisted forms framework. It pairs structured form
-definitions (Zod + React Hook Form) with a streaming chat assistant, an
-optional voice agent, and a RAG-backed knowledge layer so users can fill
-out complex forms by typing, talking, or asking the form to explain
-itself. Forms can also produce a structured analysis report — the
-included AI Risk Assessment form, for example, runs a multi-phase
-generation pipeline that returns a citable, source-referenced report.
+definitions (Zod + React Hook Form) with a streaming chat assistant and
+a RAG-backed knowledge layer, so users can fill out complex forms by
+typing or by asking the form to explain itself. Forms can also produce
+a structured analysis report — the included AI Risk Assessment form,
+for example, runs a multi-phase generation pipeline that returns a
+citable, source-referenced report.
 
 ## Included forms
 
@@ -38,12 +38,9 @@ deployment outside Upsun, and English-first defaults.
 │   ├── src/              # App Router, components, Effect services
 │   ├── docs/             # App-level architecture notes
 │   └── scripts/          # Knowledge ingestion CLI
-├── livekit-service/      # LiveKit Agents worker — voice mode (Node.js)
-│   └── src/              # Agent entry, FormsurfLLM proxy, TTS transforms
 ├── docs/                 # Cross-cutting docs (PRD, architecture, deploy)
 │   ├── ARCHITECTURE.md
 │   ├── PRD.md
-│   ├── VOICE-INTEGRATION.md
 │   ├── ACCESSIBILITY.md
 │   ├── LICENSE-EXCEPTIONS.md
 │   └── deploy/
@@ -61,7 +58,7 @@ deployment outside Upsun, and English-first defaults.
 ## Quickstart
 
 Prerequisites: **Node.js 24+**, **pnpm 11+**, **Docker** (for the local
-ChromaDB / Valkey / LiveKit stack).
+ChromaDB / Valkey / Tika stack).
 
 ```bash
 git clone <repo-url> 
@@ -70,12 +67,9 @@ cd digg-ai-forms
 # 1. Install workspace dependencies
 pnpm install:all
 
-# 2. Configure env files for each workspace
+# 2. Configure the env file
 cp formsurf/.env.example formsurf/.env.local
-cp livekit-service/.env.example livekit-service/.env.local
 # Edit formsurf/.env.local — set AI_PROVIDER and the matching API key.
-# Voice mode also needs OPENAI_API_KEY + ELEVEN_API_KEY in
-# livekit-service/.env.local.
 
 # 3. Start local backing services
 docker compose up -d
@@ -84,13 +78,14 @@ docker compose up -d
 #    Required — analysis fails with ANALYSIS_ERROR if collections are missing.
 pnpm -C formsurf ingest
 
-# 5. Run the dev stack (Next.js + AI SDK devtools + voice agent)
+# 5. Run the dev stack (Next.js + AI SDK devtools)
 pnpm dev
 ```
 
-To run a single service, use `pnpm dev:formsurf` or `pnpm dev:livekit`.
-For the full setup walk-through (env vars, troubleshooting, model
-selection), see the per-workspace READMEs.
+To run just the Next.js app without the devtools, use
+`pnpm dev:formsurf`. For the full setup walk-through (env vars,
+troubleshooting, model selection), see
+[`formsurf/README.md`](./formsurf/README.md).
 
 ### Local URLs
 
@@ -114,17 +109,15 @@ The app also supports per-form subdomains in dev (see
 
 | Script                  | Purpose                                              |
 | ----------------------- | ---------------------------------------------------- |
-| `pnpm install:all`      | Install deps in `formsurf/` + `livekit-service/`     |
-| `pnpm dev`              | Run formsurf, AI SDK devtools, and the voice agent   |
+| `pnpm install:all`      | Install the app's dependencies (`formsurf/`)         |
+| `pnpm dev`              | Run formsurf and the AI SDK devtools                 |
 | `pnpm dev:formsurf`     | Just the Next.js app                                 |
-| `pnpm dev:livekit`      | Just the voice agent                                 |
-| `pnpm lint`             | Lint both workspaces (Biome)                         |
-| `pnpm typecheck`        | Type-check both workspaces                           |
+| `pnpm lint`             | Lint the app (Biome)                                 |
+| `pnpm typecheck`        | Type-check the app                                   |
 | `pnpm test:smoke`       | Bring up the test stack, run smoke tests, tear down  |
 
-Per-workspace scripts (build, unit/integration/e2e tests, ingest, …)
-live in [`formsurf/README.md`](./formsurf/README.md) and
-[`livekit-service/README.md`](./livekit-service/README.md).
+App-level scripts (build, unit/integration/e2e tests, ingest, …) live in
+[`formsurf/README.md`](./formsurf/README.md).
 
 ## Stack snapshot
 
@@ -133,7 +126,6 @@ live in [`formsurf/README.md`](./formsurf/README.md) and
 - **Vercel AI SDK v6** for streaming chat, tool calls, and structured output
 - **Mistral** as the default LLM, embedding, and rerank provider (OpenAI also supported)
 - **ChromaDB** for the RAG vector store
-- **LiveKit Agents** (worker in `livekit-service/`) for voice mode
 - **Valkey** (Redis-compatible) for analysis storage and rate limiting
 - **Apache Tika** for document text extraction during ingestion
 - **next-intl** for i18n (sv, en, da, no, is, fi)
@@ -145,7 +137,6 @@ Architecture and deployment:
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system-level architecture, service boundaries, data flows
 - [`formsurf/docs/architecture.md`](./formsurf/docs/architecture.md) — Next.js app internals (App Router, Effect services, forms)
 - [`docs/deploy/upsun.md`](./docs/deploy/upsun.md) — deploying to Upsun
-- [`docs/VOICE-INTEGRATION.md`](./docs/VOICE-INTEGRATION.md) — LiveKit voice architecture
 
 Product and policy:
 
@@ -156,6 +147,4 @@ Product and policy:
 ## License
 
 FormSurf is released under the [MIT License](./LICENSE). Third-party
-attributions, including the Apache-2.0 portions in
-`livekit-service/src/tts-transforms.ts`, are recorded in
-[`NOTICE`](./NOTICE).
+attributions are recorded in [`NOTICE`](./NOTICE).

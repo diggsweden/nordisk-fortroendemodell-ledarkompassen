@@ -4,7 +4,7 @@
 
 ## Changes
 
-<!-- Bullet list of the notable changes. Group by workspace (formsurf / livekit-service / repo-root) when relevant. -->
+<!-- Bullet list of the notable changes. Group by workspace (formsurf / repo-root) when relevant. -->
 
 -
 
@@ -19,7 +19,6 @@
 - [ ] `pnpm lint` passes
 - [ ] `pnpm typecheck` passes
 - [ ] `pnpm -C formsurf test` passes (if `formsurf/` is touched)
-- [ ] `pnpm -C livekit-service test` passes (if `livekit-service/` is touched)
 - [ ] No secrets, credentials, or internal-only paths added
 - [ ] Linked to the related issue or discussion below
 
