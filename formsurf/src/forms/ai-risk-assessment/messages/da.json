@@ -265,14 +265,13 @@
       "potentialProhibitions": "Potentielle forbud",
       "gdprCompliance": "GDPR-overholdelse",
       "keyIssues": "Vigtige problemstillinger",
-      "nationalRegulations": "Nationale reguleringer"
+      "nationalRegulations": "Nationale reguleringer",
+      "regulationsCount": "regelsæt"
     },
     "compliance": {
       "keyFindings": "Vigtige resultater",
       "regulatoryReferences": "Regulatoriske referencer",
       "score": "Score",
-      "expandAll": "Udvid alle",
-      "collapseAll": "Fold alle sammen",
       "sourcesTitle": "Kilder til dette område",
       "sourcesEmpty": "Ingen kilder fra vidensbasen lå til grund for denne vurdering."
     },
@@ -316,7 +315,8 @@
         "medium": "Middel",
         "high": "Høj",
         "extensive": "Omfattende"
-      }
+      },
+      "itemsCount": "handlinger"
     },
     "additional": {
       "stakeholderEngagement": "Interessentinddragelse",
@@ -334,6 +334,10 @@
       "generating": "Genererer rapport...",
       "error": "Kunne ikke generere rapport",
       "disclaimer": "Denne rapport er automatisk genereret ved hjælp af AI-analyse baseret på oplysninger indsendt via den Nordiske Tillidsmodel (dataportal.se). Rapporten er vejledende og erstatter ikke juridisk rådgivning eller formel revision."
+    },
+    "accordion": {
+      "expandAll": "Udvid alle",
+      "collapseAll": "Fold alle sammen"
     }
   }
 }

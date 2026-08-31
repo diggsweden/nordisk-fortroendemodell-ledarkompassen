@@ -265,14 +265,13 @@
       "potentialProhibitions": "Möguleg bann",
       "gdprCompliance": "GDPR-samræmi",
       "keyIssues": "Lykilatriði",
-      "nationalRegulations": "Innlendar reglugerðir"
+      "nationalRegulations": "Innlendar reglugerðir",
+      "regulationsCount": "reglur"
     },
     "compliance": {
       "keyFindings": "Helstu niðurstöður",
       "regulatoryReferences": "Reglugerðartilvísanir",
       "score": "Stig",
-      "expandAll": "Opna allt",
-      "collapseAll": "Loka öllu",
       "sourcesTitle": "Heimildir fyrir þetta svið",
       "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati."
     },
@@ -316,7 +315,8 @@
         "medium": "Miðlungs",
         "high": "Há",
         "extensive": "Umfangsmikil"
-      }
+      },
+      "itemsCount": "aðgerðir"
     },
     "additional": {
       "stakeholderEngagement": "Þátttaka hagsmunaaðila",
@@ -334,6 +334,10 @@
       "generating": "Býr til skýrslu...",
       "error": "Ekki tókst að búa til skýrslu",
       "disclaimer": "Þessi skýrsla var sjálfvirkt búin til með gervigreindargreiningu byggðri á upplýsingum sem sendar voru inn í gegnum Norræna traustslíkanið (dataportal.se). Skýrslan er ætluð sem leiðbeiningar og kemur ekki í stað lögfræðiráðgjafar eða formlegrar endurskoðunar."
+    },
+    "accordion": {
+      "expandAll": "Opna allt",
+      "collapseAll": "Loka öllu"
     }
   }
 }

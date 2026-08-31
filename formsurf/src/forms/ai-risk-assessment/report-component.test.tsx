@@ -37,7 +37,17 @@ const makeReport = (areas: ComplianceArea[]): AnalysisReport => ({
   complianceAreas: areas,
   riskAssessment: {
     overallRiskLevel: "medium",
-    identifiedRisks: [],
+    identifiedRisks: [
+      {
+        category: "Bias",
+        description: "Training data skews.",
+        likelihood: "medium",
+        impact: "major",
+        overallRisk: "high",
+        mitigationStrategies: ["Rebalance the corpus"],
+        timeframe: "short-term",
+      },
+    ],
     riskMatrix: { critical: 0, high: 0, medium: 1, low: 0 },
     riskSummary: "Manageable.",
   },
@@ -55,10 +65,20 @@ const makeReport = (areas: ComplianceArea[]): AnalysisReport => ({
       keyIssues: [],
       dataProcessingLawfulness: "lawful",
     },
-    nationalRegulations: [],
+    nationalRegulations: ["Patientdatalagen", "Bokföringslagen"],
   },
   implementationRoadmap: {
-    immediate: [],
+    immediate: [
+      {
+        title: "Run a DPIA",
+        description: "Assess the processing.",
+        priority: "critical",
+        effort: "medium",
+        timeframe: "immediate",
+        complianceAreas: ["Area 1"],
+        dependencies: [],
+      },
+    ],
     shortTerm: [],
     mediumTerm: [],
     longTerm: [],
@@ -101,9 +121,16 @@ const renderReport = (
 };
 
 // The vitest setup stubs useTranslations to return raw keys, so labels
-// assert on keys ("compliance.expandAll"), not English copy.
+// assert on keys ("accordion.expandAll"), not English copy.
 const areaTrigger = (name: number) =>
   screen.getByRole("button", { name: new RegExp(`Area ${name}`) });
+
+// Every collapsible section carries its own expand-all, so these queries
+// have to be scoped to the section under test.
+const complianceSection = () =>
+  screen
+    .getByRole("heading", { name: "sections.complianceAnalysis" })
+    .closest("section") as HTMLElement;
 
 describe("compliance area accordions", () => {
   it("renders every area collapsed by default", () => {
@@ -152,17 +179,23 @@ describe("compliance area accordions", () => {
     renderReport();
 
     await user.click(
-      screen.getByRole("button", { name: "compliance.expandAll" }),
+      within(complianceSection()).getByRole("button", {
+        name: "accordion.expandAll",
+      }),
     );
 
     expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
     expect(areaTrigger(2)).toHaveAttribute("aria-expanded", "true");
     expect(
-      screen.queryByRole("button", { name: "compliance.expandAll" }),
+      within(complianceSection()).queryByRole("button", {
+        name: "accordion.expandAll",
+      }),
     ).not.toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: "compliance.collapseAll" }),
+      within(complianceSection()).getByRole("button", {
+        name: "accordion.collapseAll",
+      }),
     );
 
     expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "false");
@@ -176,7 +209,9 @@ describe("compliance area accordions", () => {
     await user.click(areaTrigger(1));
 
     expect(
-      screen.getByRole("button", { name: "compliance.expandAll" }),
+      within(complianceSection()).getByRole("button", {
+        name: "accordion.expandAll",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -291,5 +326,134 @@ describe("per-area sources", () => {
     expect(
       screen.queryByText("compliance.sourcesEmpty"),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("regulatory alignment accordions", () => {
+  const trigger = (name: string) =>
+    screen.getByRole("button", { name: new RegExp(name) });
+
+  it("collapses all three blocks by default", () => {
+    renderReport();
+
+    expect(trigger("regulatory.euAiActClassification")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(trigger("regulatory.gdprCompliance")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(trigger("regulatory.nationalRegulations")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("keeps the AI Act risk badge visible without a score", () => {
+    renderReport();
+
+    const row = trigger("regulatory.euAiActClassification");
+    expect(row).toHaveTextContent("Limited");
+    // A classification has no score — the badge is the whole collapsed state.
+    expect(row).not.toHaveTextContent("compliance.score");
+  });
+
+  it("shows the regulation count as the national-regulations metric", () => {
+    renderReport();
+
+    const row = trigger("regulatory.nationalRegulations");
+    expect(row).toHaveTextContent("2");
+    expect(row).toHaveTextContent("regulatory.regulationsCount");
+  });
+
+  it("expands the GDPR block to its key issues", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(trigger("regulatory.gdprCompliance"));
+
+    expect(trigger("regulatory.gdprCompliance")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+});
+
+describe("identified risks accordions", () => {
+  it("keeps the risk summary and matrix open while risks collapse", () => {
+    renderReport();
+
+    // Summary prose is not behind a trigger.
+    expect(screen.getByText("Manageable.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bias/ })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.queryByText("Training data skews.")).not.toBeInTheDocument();
+  });
+
+  it("expands a risk to its description and mitigations", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(screen.getByRole("button", { name: /Bias/ }));
+
+    expect(screen.getByText(/Training data skews\./)).toBeInTheDocument();
+    expect(screen.getByText("Rebalance the corpus")).toBeInTheDocument();
+  });
+});
+
+describe("roadmap accordions", () => {
+  it("collapses by phase, showing the action count", () => {
+    renderReport();
+
+    const row = screen.getByRole("button", { name: /roadmap\.immediate/ });
+    expect(row).toHaveAttribute("aria-expanded", "false");
+    expect(row).toHaveTextContent("1");
+    expect(row).toHaveTextContent("roadmap.itemsCount");
+    expect(screen.queryByText("Run a DPIA")).not.toBeInTheDocument();
+  });
+
+  it("omits phases with no actions", () => {
+    renderReport();
+
+    expect(
+      screen.queryByRole("button", { name: /roadmap\.longTerm/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("expands a phase to its item cards", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(
+      screen.getByRole("button", { name: /roadmap\.immediate/ }),
+    );
+
+    expect(screen.getByText("Run a DPIA")).toBeInTheDocument();
+  });
+});
+
+describe("print expansion across sections", () => {
+  it("expands every collapsible section, then restores each", async () => {
+    const user = userEvent.setup();
+    renderReport();
+
+    await user.click(areaTrigger(1));
+
+    act(() => {
+      window.dispatchEvent(new Event("beforeprint"));
+    });
+    expect(screen.getByText("Training data skews.")).toBeInTheDocument();
+    expect(screen.getByText("Run a DPIA")).toBeInTheDocument();
+    expect(screen.getByText("Patientdatalagen")).toBeInTheDocument();
+
+    act(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+    expect(screen.queryByText("Run a DPIA")).not.toBeInTheDocument();
+    // The reader's own expansion survives the print round-trip.
+    expect(areaTrigger(1)).toHaveAttribute("aria-expanded", "true");
   });
 });

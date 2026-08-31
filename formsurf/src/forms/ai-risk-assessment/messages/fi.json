@@ -265,14 +265,13 @@
       "potentialProhibitions": "Mahdolliset kiellot",
       "gdprCompliance": "GDPR-vaatimustenmukaisuus",
       "keyIssues": "Keskeiset ongelmat",
-      "nationalRegulations": "Kansalliset säädökset"
+      "nationalRegulations": "Kansalliset säädökset",
+      "regulationsCount": "säädöstä"
     },
     "compliance": {
       "keyFindings": "Keskeiset havainnot",
       "regulatoryReferences": "Sääntelyviittaukset",
       "score": "Pisteet",
-      "expandAll": "Laajenna kaikki",
-      "collapseAll": "Supista kaikki",
       "sourcesTitle": "Tämän osa-alueen lähteet",
       "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä."
     },
@@ -316,7 +315,8 @@
         "medium": "Keskitaso",
         "high": "Korkea",
         "extensive": "Laaja"
-      }
+      },
+      "itemsCount": "toimenpidettä"
     },
     "additional": {
       "stakeholderEngagement": "Sidosryhmien osallistaminen",
@@ -334,6 +334,10 @@
       "generating": "Luodaan raporttia...",
       "error": "Raportin luominen epäonnistui",
       "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Pohjoismaisen luottamusmallin (dataportal.se) kautta toimitettujen tietojen perusteella. Raportti on tarkoitettu ohjeelliseksi eikä korvaa oikeudellista neuvontaa tai virallista tarkastusta."
+    },
+    "accordion": {
+      "expandAll": "Laajenna kaikki",
+      "collapseAll": "Supista kaikki"
     }
   }
 }
