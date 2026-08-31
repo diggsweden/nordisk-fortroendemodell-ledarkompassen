@@ -1,7 +1,7 @@
 # Remove voice mode
 
 **Date:** 2026-08-31
-**Status:** approved, not yet implemented
+**Status:** implemented on `chore/remove-voice-mode`, commits `0e83c1a..54c1a9e` (2026-08-31)
 
 This document is both the design for the removal and the decision record for it.
 Per the brainstorming decisions below, no other trace of voice mode is left in the
@@ -248,6 +248,15 @@ untouched — both are false positives of a `voice` grep:
 - `.claude/commands/new-prd.md:14,252` — "Let the user's **voice** dominate the
   document" / "capture the user's voice and language". That is *voice* as authorial
   tone, unrelated to voice mode.
+
+Historical plan documents under `docs/superpowers/plans/` and
+`formsurf/docs/superpowers/plans/` — including
+`formsurf/docs/superpowers/plans/2026-04-09-comprehensive-live-test-suite.md` and
+`formsurf/docs/superpowers/plans/2026-07-13-multi-step-form-wizard.md`, which still
+describe `livekit-service` — are left verbatim for the same reason as `FEEDBACK.md`:
+they are archives of already-completed work, and editing them would falsify the
+historical record rather than clean it up. They were never in scope; the grep gate
+excluded `docs/superpowers/` by construction, not by an unstated choice.
 
 Also never edit `src/forms/*/knowledge/**` — the ingested EU AI Act and Digdir/DIGG
 corpus discusses speech and voice on its own terms — and keep every `VoiceOver`

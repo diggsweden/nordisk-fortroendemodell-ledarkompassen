@@ -1,6 +1,8 @@
 # Remove Voice Mode Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox syntax for tracking.
+
+> **Status:** complete on `chore/remove-voice-mode`, commits `0e83c1a..54c1a9e` (2026-08-31). This is a historical record of how the deletion was sequenced and gated — it is not to be re-executed.
 
 **Goal:** Delete voice mode from FormSurf entirely — ~4,700 LOC across the `livekit-service` worker and the formsurf client, plus the deps, infra, i18n and docs that supported it.
 
@@ -75,7 +77,7 @@ Nothing is deleted yet — this task only stops `chat-widget.tsx` referencing vo
 - Consumes: nothing from earlier tasks.
 - Produces: `ChatInputWithUpload` with an 8-key prop object — `{ conversationId: string, onSubmit: (message: PromptInputMessage, uploadedUrls: Map<string, string>) => void, input: string, setInput: (value: string) => void, status: ReturnType<typeof useFormChat>["status"], stop: ReturnType<typeof useFormChat>["stop"], chatError: string | null, clearChatError: () => void }`. Task 2 relies on `components/livekit/*` having zero importers after this task.
 
-- [ ] **Step 1: Establish the baseline — confirm the file currently references voice**
+- [x] **Step 1: Establish the baseline — confirm the file currently references voice**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -84,7 +86,7 @@ grep -c -i -E 'voiceMode|LiveKitProvider|VoiceSession|MicIcon' src/components/ch
 
 Expected: `27` (verified against `9a6016e`). If the count differs, the file has moved on — re-read it and match on the code strings below rather than trusting the line numbers.
 
-- [ ] **Step 2: Drop `MicIcon` from the lucide import**
+- [x] **Step 2: Drop `MicIcon` from the lucide import**
 
 At line 3-12, remove the `MicIcon,` line:
 
@@ -99,7 +101,7 @@ import {
 } from "lucide-react";
 ```
 
-- [ ] **Step 3: Drop `useMemo` from the React import and `useFieldHandlers` entirely**
+- [x] **Step 3: Drop `useMemo` from the React import and `useFieldHandlers` entirely**
 
 Line 15 becomes:
 
@@ -115,7 +117,7 @@ import { useFieldHandlers } from "@/hooks/use-field-handlers";
 
 Both become unused once Step 7 lands. The `useFieldHandlers` **hook itself stays** — `chat-provider.tsx`, `form-content.tsx`, `field-state-devtool.tsx`, `use-field-state.tsx` and `use-suggestion-review.tsx` still use it. Only this file's edge to it goes.
 
-- [ ] **Step 4: Delete the two voice imports**
+- [x] **Step 4: Delete the two voice imports**
 
 Remove lines 69-70:
 
@@ -124,7 +126,7 @@ import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
 ```
 
-- [ ] **Step 5: Remove the three props from `ChatInputWithUpload`**
+- [x] **Step 5: Remove the three props from `ChatInputWithUpload`**
 
 The destructure (lines 233-245) and its type (lines 246-260) both lose `voiceMode`, `setVoiceMode`, `tVoiceMode`:
 
@@ -153,7 +155,7 @@ const ChatInputWithUpload = ({
 }) => {
 ```
 
-- [ ] **Step 6: Delete the mic button from the composer footer**
+- [x] **Step 6: Delete the mic button from the composer footer**
 
 Remove the entire second `PromptInputButton` (lines 434-451), leaving the paperclip alone in `PromptInputTools`:
 
@@ -173,7 +175,7 @@ Remove the entire second `PromptInputButton` (lines 434-451), leaving the paperc
 
 Do **not** touch `PromptInputSubmit` or add spacing classes.
 
-- [ ] **Step 7: Remove the orphaned state and bindings from `ChatWidget`**
+- [x] **Step 7: Remove the orphaned state and bindings from `ChatWidget`**
 
 Four separate removals in the `ChatWidget` body. Delete lines 475-476:
 
@@ -220,7 +222,7 @@ Delete `handleVoiceDisconnect` (lines 529-534) including its commented-out toast
   }, []);
 ```
 
-- [ ] **Step 8: Collapse the composer ternary**
+- [x] **Step 8: Collapse the composer ternary**
 
 Replace lines 695-725 (the whole `{voiceMode ? (…) : (…)}` expression) with just the text branch:
 
@@ -243,7 +245,7 @@ Replace lines 695-725 (the whole `{voiceMode ? (…) : (…)}` expression) with 
 
 Keep the enclosing `<div className="grid shrink-0 gap-4 …" data-testid="chat-composer">` exactly as it is — including the `pb-[max(0.75rem,env(safe-area-inset-bottom))]` iOS inset, which mobile chat depends on.
 
-- [ ] **Step 9: Verify the file is voice-free and nothing is orphaned**
+- [x] **Step 9: Verify the file is voice-free and nothing is orphaned**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -252,7 +254,7 @@ grep -n -i -E 'voice|livekit|MicIcon|setMessages|availableFields|getAllFieldIds|
 
 Expected: **no output.** Any hit means a binding or import survived.
 
-- [ ] **Step 10: Verify the app still compiles and passes**
+- [x] **Step 10: Verify the app still compiles and passes**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -261,7 +263,7 @@ pnpm typecheck && pnpm lint:check && pnpm test
 
 Expected: all three PASS. `typecheck` is the real gate here — it catches any binding removed in Step 7 that was still referenced, and any prop dropped in Step 5 that a caller still passes.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -302,7 +304,7 @@ Every target here is now a leaf. The grep in Step 1 is what proves it — run it
 - Consumes: Task 1's guarantee that `chat-widget.tsx` no longer imports `components/livekit/*`.
 - Produces: no importable surface. `livekit-client`, `@livekit/components-react`, `@livekit/protocol` and `livekit-server-sdk` have zero importers after this task — that is what Task 3 depends on.
 
-- [ ] **Step 1: Prove every deletion target is unreferenced from outside itself**
+- [x] **Step 1: Prove every deletion target is unreferenced from outside itself**
 
 Match on **symbol names**, not import paths — `chat-widget.tsx` imported these relatively (`"../livekit/livekit-provider"`), so a path-based grep passes vacuously and proves nothing:
 
@@ -329,7 +331,7 @@ That one is a test *description string*, not an import, and Task 5 Step 8 retarg
 
 Sanity note: run this same command before starting Task 1 and it returns six lines (the two `chat-widget.tsx` imports, three JSX usages, and the proxy string). If it returns one line now, Task 1 did its job.
 
-- [ ] **Step 2: Delete the directories and files**
+- [x] **Step 2: Delete the directories and files**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -341,7 +343,7 @@ git rm src/components/home/assets/voice.jpg
 
 `mic-selector.tsx` is vendored `ai-elements` scaffolding that **nothing imports even today** — it is dead code independent of voice, and it goes with the rest.
 
-- [ ] **Step 3: Remove the voice tab from the info dialog**
+- [x] **Step 3: Remove the voice tab from the info dialog**
 
 In `src/components/home/info-dialog.tsx`, delete the image import at line 24:
 
@@ -369,7 +371,7 @@ And delete the tab object at lines 67-71, so `upload` is followed directly by `l
 
 `tabContent` is data-driven — the tab list and carousel derive from the array, so no layout edit is needed.
 
-- [ ] **Step 4: Remove the LiveKit item from the /about processor list**
+- [x] **Step 4: Remove the LiveKit item from the /about processor list**
 
 In `src/app/[locale]/about/page.tsx`, delete line 79 from the "Third-party services" `<ul>`:
 
@@ -379,7 +381,7 @@ In `src/app/[locale]/about/page.tsx`, delete line 79 from the "Third-party servi
 
 The five siblings stay in order: `aiProvider`, `embeddings`, `chroma`, `rateLimitStore`, `matomo`. The matching locale key is removed in Task 4 — between this task and that one the key is orphaned but unrendered, which is harmless.
 
-- [ ] **Step 5: Verify no orphan references anywhere in the app**
+- [x] **Step 5: Verify no orphan references anywhere in the app**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -395,7 +397,7 @@ src/proxy.test.ts:185:            headers: { "next-action": "livekit-token-actio
 
 Those are the test description and header string retargeted by Task 5 Step 8. **Any third line is a miss** — in particular `about/page.tsx:79` appearing here means Step 4 was skipped.
 
-- [ ] **Step 6: Verify compile, lint and tests**
+- [x] **Step 6: Verify compile, lint and tests**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -404,7 +406,7 @@ pnpm typecheck && pnpm lint:check && pnpm test
 
 Expected: all three PASS.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -437,7 +439,7 @@ EOF
 - Consumes: Task 2's guarantee that no source file imports any `livekit*` package.
 - Produces: a `formsurf/package.json` with no LiveKit dependency and no `voice` keyword.
 
-- [ ] **Step 1: Confirm the packages have no importers left**
+- [x] **Step 1: Confirm the packages have no importers left**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -446,7 +448,7 @@ grep -rn -E "from \"(livekit-client|livekit-server-sdk|@livekit/[a-z-]+)\"|requi
 
 Expected: **no output.**
 
-- [ ] **Step 2: Remove the four dependencies and the `voice` keyword**
+- [x] **Step 2: Remove the four dependencies and the `voice` keyword**
 
 In `formsurf/package.json`, delete these four `dependencies` lines:
 
@@ -472,7 +474,7 @@ In `formsurf/package.json`, delete these four `dependencies` lines:
 
 Leave `cmdk` and `motion` alone — `ai-elements/prompt-input.tsx` needs `cmdk` via `ui/command.tsx`, and four unrelated modules use `motion`.
 
-- [ ] **Step 3: Remove the `@agents-ui` shadcn registry**
+- [x] **Step 3: Remove the `@agents-ui` shadcn registry**
 
 In `formsurf/components.json`, delete the registry entry at line 22:
 
@@ -482,7 +484,7 @@ In `formsurf/components.json`, delete the registry entry at line 22:
 
 Watch the trailing comma on the entry above it if `@agents-ui` was last in the object.
 
-- [ ] **Step 4: Regenerate the lockfile with pnpm 11**
+- [x] **Step 4: Regenerate the lockfile with pnpm 11**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -492,7 +494,7 @@ pnpm install
 
 Expected: install succeeds and `pnpm-lock.yaml` shrinks. If you see `ERR_PNPM_BROKEN_LOCKFILE`, you are on pnpm 10 — upgrade rather than deleting the lockfile.
 
-- [ ] **Step 5: Verify the lockfile actually dropped LiveKit**
+- [x] **Step 5: Verify the lockfile actually dropped LiveKit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -501,7 +503,7 @@ grep -c -i 'livekit' pnpm-lock.yaml package.json components.json
 
 Expected: `0` for all three files.
 
-- [ ] **Step 6: Verify compile, lint and tests against the pruned tree**
+- [x] **Step 6: Verify compile, lint and tests against the pruned tree**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -510,7 +512,7 @@ pnpm typecheck && pnpm lint:check && pnpm test
 
 Expected: all three PASS. This is the step that catches a package still needed transitively.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -540,7 +542,7 @@ Five removals per file, in all seven locales. **Edit by hand, one file at a time
 - Consumes: Tasks 1-2 removed every `useTranslations` call and `t()` lookup for these keys.
 - Produces: seven locale files with no voice keys. No later task reads them.
 
-- [ ] **Step 1: List the exact keys to remove, per file**
+- [x] **Step 1: List the exact keys to remove, per file**
 
 The five targets, with line numbers for the six files that share a layout (`sv`, `en`, `da`, `no`, `is`, `fi`) and then for `lv`, which is offset ~15 lines earlier:
 
@@ -561,7 +563,7 @@ for f in src/messages/*.json; do echo -n "$f: "; grep -c -E '"voiceMode"|"tabVoi
 
 Expected: `5` for every one of the seven files.
 
-- [ ] **Step 2: Edit each locale file**
+- [x] **Step 2: Edit each locale file**
 
 For each of the seven files, remove the five keys. Two are whole blocks and two are single lines; watch JSON commas — removing the **last** key in an object means the preceding key loses its trailing comma.
 
@@ -605,7 +607,7 @@ And the top-level block, whose exact keys vary slightly by locale — remove the
 
 **Leave the dead `loginPage` block alone** in all seven files — it is intentionally retained for the public-mirror patch set.
 
-- [ ] **Step 3: Verify all seven files are voice-free and still valid JSON**
+- [x] **Step 3: Verify all seven files are voice-free and still valid JSON**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -617,7 +619,7 @@ grep -rn -i -E 'voice|livekit|mikrofon|microphone' src/messages/
 
 Expected: seven `OK` lines, then **no grep output.** A `SyntaxError` means a comma is wrong.
 
-- [ ] **Step 4: Verify the locales are structurally identical to each other**
+- [x] **Step 4: Verify the locales are structurally identical to each other**
 
 next-intl resolves keys per locale, so a key removed from six files but not the seventh is a runtime `MISSING_MESSAGE` in one language only. Compare the key sets:
 
@@ -641,7 +643,7 @@ for (const l of ['en','da','no','is','fi','lv']) {
 
 Expected: `voice keys: 0` on every line. Pre-existing `extra`/`missing` counts may be non-zero — this repo's locales are not perfectly aligned — so compare against the same command run on `main` if a number looks surprising; only the `voice keys: 0` assertion is a hard gate.
 
-- [ ] **Step 5: Verify tests still pass**
+- [x] **Step 5: Verify tests still pass**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -650,7 +652,7 @@ pnpm typecheck && pnpm lint:check && pnpm test
 
 Expected: all three PASS. Biome also formats JSON, so `lint:check` catches indentation drift from the hand edits.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -687,7 +689,7 @@ The largest task by file count, but every edit is mechanical. This is where `liv
 - Consumes: nothing — `livekit-service/` was always a separate workspace with its own lockfile, reaching formsurf only over HTTP.
 - Produces: a single-workspace repo. Root scripts reference only `formsurf`.
 
-- [ ] **Step 1: Delete the workspace**
+- [x] **Step 1: Delete the workspace**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -696,7 +698,7 @@ git rm -r livekit-service
 
 That removes 5 src modules, 5 test modules, `Dockerfile`, `.dockerignore`, `biome.json`, `tsconfig.json`, `package.json`, its own `pnpm-lock.yaml` + `pnpm-workspace.yaml`, `LICENSE`, `README.md`, `.env*` and `.environment`. It never appeared in a root workspace file (there is no root `pnpm-workspace.yaml`), so nothing else needs updating for the install to work.
 
-- [ ] **Step 2: Clean the root `package.json`**
+- [x] **Step 2: Clean the root `package.json`**
 
 `dev` drops to two commands; `dev:livekit`, and the `livekit-service` halves of `lint`, `install:all` and `typecheck` go; `lint-staged` loses a glob; `keywords` loses `livekit`:
 
@@ -732,7 +734,7 @@ And in `lint-staged`, delete the `livekit-service/**` line, leaving:
   },
 ```
 
-- [ ] **Step 3: Clean `docker-compose.yml`**
+- [x] **Step 3: Clean `docker-compose.yml`**
 
 Three deletions and a comment rewrite.
 
@@ -764,7 +766,7 @@ In the header comment block, delete the `docker compose up livekit` usage line a
 
 Also fix the line that reads "The test app containers REUSE the dev chroma/valkey/livekit containers" → `chroma/valkey`.
 
-- [ ] **Step 4: Clean `.upsun/config.yaml`**
+- [x] **Step 4: Clean `.upsun/config.yaml`**
 
 Delete line 6 from the header comment:
 
@@ -788,7 +790,7 @@ console.log('no livekit refs; apps:', [...t.matchAll(/^  ([a-z][a-z0-9-]*):/gm)]
 
 Expected: no livekit refs, and the app list shows `frontend`, `chroma`, `jaeger` (plus any top-level keys) — **not** `livekit-agent`.
 
-- [ ] **Step 5: Clean `.github/workflows/ci.yml`**
+- [x] **Step 5: Clean `.github/workflows/ci.yml`**
 
 Three deletions, bottom-up so the line numbers hold:
 
@@ -806,7 +808,7 @@ Three deletions, bottom-up so the line numbers hold:
       livekit: ${{ steps.filter.outputs.livekit }}
 ```
 
-- [ ] **Step 6: Clean the env files**
+- [x] **Step 6: Clean the env files**
 
 In `.env.test.example`, delete the ElevenLabs entry entirely and **relabel** the OpenAI one — OpenAI is still a real alternate provider, so the key stays with an honest comment:
 
@@ -830,7 +832,7 @@ LIVEKIT_URL=ws://localhost:7880
 
 No other env file in the repo mentions LiveKit or ElevenLabs — verified across all 12.
 
-- [ ] **Step 7: Remove the LiveKit smoke assertion**
+- [x] **Step 7: Remove the LiveKit smoke assertion**
 
 In `tests/smoke.test.ts`, delete the constant at line 23:
 
@@ -847,7 +849,7 @@ and the test case at lines 53-55:
   });
 ```
 
-- [ ] **Step 8: Retarget the proxy test case — do not delete it**
+- [x] **Step 8: Retarget the proxy test case — do not delete it**
 
 `formsurf/src/proxy.test.ts:181-188` is named after `generateLiveKitToken` but actually tests **proxy** behavior: it sits beside a `submitAndAnalyze` case and exists to show that *any* action id gets a 401 when unauthenticated, not just one. Losing it would lose real coverage, so point it at a surviving action (`uploadFile`, from `src/app/actions/upload.ts`):
 
@@ -863,7 +865,7 @@ and the test case at lines 53-55:
       });
 ```
 
-- [ ] **Step 9: Verify the whole repo is voice-free**
+- [x] **Step 9: Verify the whole repo is voice-free**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -882,7 +884,7 @@ Expected: **exactly two lines** —
 
 Those two carry a `- livekit-service` dropdown option and are Task 6's (they are `.yml`, so unlike the other doc files they are not filtered out by the `--include` list). **Anything else is a miss.** Note that `*.md` is deliberately absent from `--include`, so the doc files Task 6 handles do not appear here.
 
-- [ ] **Step 10: Verify formsurf still builds and both test suites pass**
+- [x] **Step 10: Verify formsurf still builds and both test suites pass**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -891,7 +893,7 @@ pnpm typecheck && pnpm lint:check && pnpm test
 
 Expected: all three PASS, including the retargeted `proxy.test.ts` case.
 
-- [ ] **Step 11: Verify the docker test stack still comes up with one app instead of two**
+- [x] **Step 11: Verify the docker test stack still comes up with one app instead of two**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -912,7 +914,7 @@ if [ -f .env.test ]; then pnpm test:smoke; else echo "SKIPPED: no root .env.test
 
 Expected: either PASS with no LiveKit case in the output, or the `SKIPPED` line. **If it skips, say so explicitly in your report** — it is a real gap in verification, not a pass.
 
-- [ ] **Step 12: Commit**
+- [x] **Step 12: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -960,7 +962,7 @@ Erase, per the spec's decision: living docs read as though voice was never in sc
 - Consumes: nothing.
 - Produces: nothing. Terminal task.
 
-- [ ] **Step 1: Delete the voice integration doc**
+- [x] **Step 1: Delete the voice integration doc**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -969,7 +971,7 @@ git rm docs/VOICE-INTEGRATION.md
 
 Then remove the two links that pointed at it: `docs/ARCHITECTURE.md:7` and `docs/deploy/upsun.md:482`.
 
-- [ ] **Step 2: Rewrite `docs/ACCESSIBILITY.md` — the one needing judgment**
+- [x] **Step 2: Rewrite `docs/ACCESSIBILITY.md` — the one needing judgment**
 
 22 hits. Removals:
 
@@ -984,7 +986,7 @@ Then remove the two links that pointed at it: `docs/ARCHITECTURE.md:7` and `docs
 
 Note the surviving `VoiceOver` mentions are the **macOS screen reader** and must stay — lines 63, 65 and the section heading are not voice mode.
 
-- [ ] **Step 3: Rewrite `docs/ARCHITECTURE.md`**
+- [x] **Step 3: Rewrite `docs/ARCHITECTURE.md`**
 
 29 hits:
 
@@ -997,7 +999,7 @@ Note the surviving `VoiceOver` mentions are the **macOS screen reader** and must
 - Line 156 — the docker-compose service list: drop `LiveKit (--dev)`.
 - Lines 191-201 — the logging paragraph's voice-agent sentences (pino via `@livekit/agents`, the `[VoiceProxy]` prefix note, and "the voice agent" in the unhandled-rejection list).
 
-- [ ] **Step 4: Rewrite `docs/deploy/upsun.md`**
+- [x] **Step 4: Rewrite `docs/deploy/upsun.md`**
 
 24 hits:
 
@@ -1010,7 +1012,7 @@ Note the surviving `VoiceOver` mentions are the **macOS screen reader** and must
 - Lines 457-459 — the "Voice agent loops without producing audio" troubleshooting entry.
 - Line 482 — the VOICE-INTEGRATION link (done in Step 1).
 
-- [ ] **Step 5: Rewrite `docs/PRD.md`**
+- [x] **Step 5: Rewrite `docs/PRD.md`**
 
 - Line 15 — drop "voice interactions" from the goal sentence.
 - Line 34 — "Supports voice-based form filling via LiveKit" bullet.
@@ -1018,7 +1020,7 @@ Note the surviving `VoiceOver` mentions are the **macOS screen reader** and must
 - Lines 102-109 — the whole `### 3.3 Voice Interactions (FR-VOICE)` section including FR-VOICE-01 through FR-VOICE-04. Renumber later sections if they are numbered sequentially.
 - Line 217 — the `| LiveKit | Voice | Medium (integration complexity) |` row of the tech-risk table.
 
-- [ ] **Step 6: Rewrite the remaining docs**
+- [x] **Step 6: Rewrite the remaining docs**
 
 `README.md` (16 hits): the intro sentence's "voice mode", the setup instruction about running "the voice agent together", and the line-85 note "If you only want the app (no voice agent, no devtools)" — which now describes the default, so reword rather than just deleting.
 
@@ -1034,7 +1036,7 @@ Do **not** edit `FEEDBACK.md` or `.claude/commands/new-prd.md` — see the false
 
 `.github/PULL_REQUEST_TEMPLATE.md`: line 7 — the grouping hint "(formsurf / livekit-service / repo-root)" → "(formsurf / repo-root)"; line 22 — delete the `pnpm -C livekit-service test` checklist row.
 
-- [ ] **Step 6b: `NOTICE` and `.github/CODEOWNERS` — the two extensionless files**
+- [x] **Step 6b: `NOTICE` and `.github/CODEOWNERS` — the two extensionless files**
 
 **`NOTICE` is a legal attribution file. Read all 22 lines before editing.** Its *entire* attribution body exists only for LiveKit: lines 9-15 attribute Apache-2.0 code derived from LiveKit Agents in `livekit-service/src/tts-transforms.ts` (deleted in Task 5), and lines 19-22 note the LiveKit SDKs as runtime property of LiveKit Inc.
 
@@ -1054,7 +1056,7 @@ permissive open-source licenses.
 # formsurf/ workspace, governance docs,
 ```
 
-- [ ] **Step 7: Verify no voice references survive anywhere in the repo**
+- [x] **Step 7: Verify no voice references survive anywhere in the repo**
 
 Match on bare `voice`, not just `livekit` — a narrower pattern misses phrases like "the voice agent" and "voice mode" spelled without either keyword. The exclusions below are all legitimate survivors, each verified 2026-08-31:
 
@@ -1097,7 +1099,7 @@ grep -rn 'VOICE-INTEGRATION' . --include='*.md' | grep -v node_modules | grep -v
 
 Expected: **no output.**
 
-- [ ] **Step 8: Sanity-check the surviving screen-reader references**
+- [x] **Step 8: Sanity-check the surviving screen-reader references**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
@@ -1106,7 +1108,7 @@ grep -rn 'VoiceOver' docs/ACCESSIBILITY.md
 
 Expected: **several hits, all about the macOS screen reader** (`Cmd+F5`, the `### macOS — VoiceOver` heading, the JAWS-coverage note). These are correct and must survive — if this returns nothing, Step 2 over-deleted.
 
-- [ ] **Step 9: Final full verification**
+- [x] **Step 9: Final full verification**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
@@ -1115,7 +1117,7 @@ pnpm typecheck && pnpm lint:check && pnpm test && pnpm test:e2e:smoke
 
 Expected: all four PASS. Do **not** run root `pnpm test:e2e` — it tears down docker.
 
-- [ ] **Step 10: Prove the app builds and real page loads still work**
+- [x] **Step 10: Prove the app builds and real page loads still work**
 
 A production build catches anything the unit suite cannot — a missing module, a broken import graph, a server-component error on the pages that lost markup:
 
@@ -1132,7 +1134,7 @@ Do **not** try to drive a browser or start `pnpm dev` and eyeball it. The three 
 2. The home info dialog shows **5** tabs, no "Röstläge"/"Voice Mode".
 3. `/about` → Third-party services lists **5** items, no LiveKit/ElevenLabs.
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
