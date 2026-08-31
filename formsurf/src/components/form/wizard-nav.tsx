@@ -170,7 +170,14 @@ export function WizardPageIndicator() {
                 isCurrent={isCurrent}
                 hasErrors={hasErrors}
                 hasSuggestions={hasSuggestions}
-                onSelect={() => void goToPage(page.page, { scroll: false })}
+                onSelect={() =>
+                  void goToPage(page.page, {
+                    scroll: false,
+                    // A navigator navigates. See the navigation rules in
+                    // use-wizard.
+                    validate: false,
+                  })
+                }
                 statusText={[
                   t("pageStatus", {
                     title: page.title,

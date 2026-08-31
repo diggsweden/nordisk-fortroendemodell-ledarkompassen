@@ -346,7 +346,7 @@ describe("wizard forward gate", () => {
     });
   });
 
-  it("still blocks a stepper jump off a page with an empty required field", async () => {
+  it("lets a stepper jump leave a page with an empty required field", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
     render(
@@ -358,12 +358,16 @@ describe("wizard forward gate", () => {
       { wrapper: Wrapper },
     );
 
+    // The stepper is a navigator, and gating it guaranteed nothing: skipped
+    // pages are never validated, backward moves are always allowed, and the
+    // final submit validates everything. So a blocked jump was reachable
+    // anyway in two clicks — step 2 to step 1 to step 5 — while the badge was
+    // simultaneously advertising that step 5 had errors to go and fix.
     await user.click(step(hcgPages.length));
 
     await waitFor(() => {
-      expect(step(1)).toHaveAttribute("aria-current", "step");
+      expect(step(hcgPages.length)).toHaveAttribute("aria-current", "step");
     });
-    expect(screen.queryByTestId("wizard-submit")).not.toBeInTheDocument();
   });
 });
 
