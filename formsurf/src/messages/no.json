@@ -65,11 +65,6 @@
       "previous": "Forrige",
       "next": "Neste"
     },
-    "voiceMode": {
-      "title": "Bytt til stemmemodus",
-      "ariaLabel": "Stemmemodus",
-      "busyTitle": "Vent til svaret er ferdig"
-    },
     "promptInput": {
       "placeholder": "Spør meg om hva som helst…",
       "uploadFiles": "Last opp filer",
@@ -237,7 +232,6 @@
       "tabHighlight": "Fremhev felt",
       "tabFillIn": "La AI fylle ut",
       "tabUpload": "Last opp fil",
-      "tabVoice": "Stemmemodus",
       "tabLanguage": "Bytt språk",
       "ask": {
         "title": "Still avklarende spørsmål",
@@ -254,10 +248,6 @@
       "upload": {
         "title": "Last opp fil",
         "description": "Last opp et dokument som beskriver organisasjonens styringspraksis (PDF, Word eller tekstfil), og la AI-en trekke ut relevant informasjon for automatisk å fylle ut skjemafeltene."
-      },
-      "voice": {
-        "title": "Stemmemodus",
-        "description": "Bruk stemme til å samhandle med AI-assistenten. AI-en kan forstå og fylle ut skjemafelt ved hjelp av stemmekommandoer."
       },
       "language": {
         "title": "Bytt språk",
@@ -311,7 +301,6 @@
           "aiProvider": "AI-leverandør: Mistral behandler chat-meldinger og relevant skjemakontekst.",
           "embeddings": "Embeddings-leverandør: Mistral brukes til å opprette embeddings for kunnskapsbasesøk.",
           "chroma": "Kunnskapsbase: ChromaDB brukes til å hente relevante dokumenter (RAG).",
-          "livekit": "Stemmemodus: hvis aktivert, brukes LiveKit og ElevenLabs for sanntids stemmesesjoner.",
           "rateLimitStore": "Misbruksforebygging: hvis aktivert, brukes Valkey til å lagre hastighetsbegrensingsteller nøklet av IP-adresse.",
           "matomo": "Analyse: Matomo kan brukes til å samle inn bruksstatistikk (konfigurasjon kan være informasjonskapselbasert eller informasjonskapselfri)."
         }
@@ -324,25 +313,6 @@
         "title": "Oppbevaring",
         "body": "Chat-svar streames, og applikasjonen lagrer som standard ikke en vedvarende chat-historikk i en database. Skjemainnsendinger valideres på serversiden; under beta kan innsendte data logges for feilsøking avhengig av distribusjonen."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "AVSLUTT SAMTALE",
-    "end": "AVSLUTT",
-    "toggleMicrophone": "Skift mikrofon",
-    "toggleCamera": "Skift kamera",
-    "toggleScreenShare": "Skift skjermdeling",
-    "toggleTranscript": "Skift transkripsjon",
-    "status": {
-      "connecting": "Kobler til…",
-      "disconnected": "Frakoblet",
-      "idleDisconnected": "Frakoblet på grunn av inaktivitet",
-      "connectingToAgent": "Kobler til agent…",
-      "initializing": "Initialiserer…",
-      "listening": "Lytter",
-      "thinking": "Tenker…",
-      "speaking": "Snakker",
-      "ready": "Klar"
     }
   },
   "resultsPage": {
