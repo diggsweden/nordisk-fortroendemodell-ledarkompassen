@@ -270,7 +270,11 @@
     "compliance": {
       "keyFindings": "Keskeiset havainnot",
       "regulatoryReferences": "Sääntelyviittaukset",
-      "score": "Pisteet"
+      "score": "Pisteet",
+      "expandAll": "Laajenna kaikki",
+      "collapseAll": "Supista kaikki",
+      "sourcesTitle": "Tämän osa-alueen lähteet",
+      "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä."
     },
     "risk": {
       "overallRiskLevel": "Yleinen riskitaso",

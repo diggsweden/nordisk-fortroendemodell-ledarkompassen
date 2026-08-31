@@ -8,9 +8,11 @@
  * and a footnotes block at the end of the section.
  */
 
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Accordion,
   AccordionContent,
@@ -24,6 +26,7 @@ import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService"
 import {
   formatSource,
   getAllSourcesForReferences,
+  getAreaSourceEntries,
   resolveCitations,
 } from "./citation-utils";
 import type {
@@ -498,6 +501,56 @@ function RegulatorySection({
 // Compliance Areas
 // =============================================================================
 
+function AreaSources({
+  area,
+  sources,
+}: {
+  area: ComplianceArea;
+  sources: SourceDocument[];
+}) {
+  const t = useTranslations("report");
+  const entries = getAreaSourceEntries(sources, area);
+
+  // null = attribution impossible (nothing retrieved for this report): omit.
+  if (entries === null) return null;
+
+  return (
+    <div className="mt-4 border-t border-digg-black-10 pt-3">
+      <div className="text-sm font-medium text-digg-brown-100 mb-2">
+        {t("compliance.sourcesTitle")}
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-sm text-digg-brown-50 italic">
+          {t("compliance.sourcesEmpty")}
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {entries.map((entry) => (
+            <li key={entry.docKey} className="text-sm text-digg-brown-100">
+              {entry.link ? (
+                <a
+                  href={entry.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-digg-green hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {entry.title}
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <FileText className="w-3 h-3" />
+                  {entry.title}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function ComplianceAreaCard({
   area,
   sources,
@@ -508,67 +561,80 @@ function ComplianceAreaCard({
   const t = useTranslations("report");
 
   return (
-    <div className="bg-digg-white border border-digg-black-10 p-6 mb-4">
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h4 className="font-medium text-digg-black-100 text-lg">
-            {area.area}
-          </h4>
-          <div className="flex items-center gap-3 mt-2">
-            <Badge
-              variant="outline"
-              className={`text-xs ${statusColors[area.status]}`}
-            >
-              {t(`statusLabels.${area.status}`)}
-            </Badge>
-            <Badge
-              variant="outline"
-              className={`text-xs ${riskColors[area.riskLevel]}`}
-            >
-              {t(`riskLabels.${area.riskLevel}`)}
-            </Badge>
+    <AccordionItem
+      value={area.area}
+      className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+    >
+      <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
+        <div className="flex flex-1 items-start justify-between gap-4">
+          <div>
+            <span className="font-medium text-digg-black-100 text-lg">
+              {area.area}
+            </span>
+            <div className="flex items-center gap-3 mt-2">
+              <Badge
+                variant="outline"
+                className={`text-xs ${statusColors[area.status]}`}
+              >
+                {t(`statusLabels.${area.status}`)}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={`text-xs ${riskColors[area.riskLevel]}`}
+              >
+                {t(`riskLabels.${area.riskLevel}`)}
+              </Badge>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
+              {area.score}
+            </div>
+            <div className="text-xs text-digg-brown-50">
+              {t("compliance.score")}
+            </div>
           </div>
         </div>
-        <div className="text-right">
-          <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-            {area.score}
-          </div>
-          <div className="text-xs text-digg-brown-50">
-            {t("compliance.score")}
-          </div>
-        </div>
-      </div>
+        <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
+          <Plus className="size-5 group-data-[state=open]:hidden" />
+          <Minus className="size-5 hidden group-data-[state=open]:block" />
+        </span>
+      </AccordionTrigger>
 
       <Progress
         value={area.score}
-        className={`h-2 mb-4 ${progressColor(area.score)}`}
+        className={`h-2 my-4 ${progressColor(area.score)}`}
       />
 
-      <Paragraph>
-        {area.summary}
-        <CitationMarkers citations={area.citations} sources={sources} />
-      </Paragraph>
+      <AccordionContent className="pb-0 text-base">
+        <Paragraph>
+          {area.summary}
+          <CitationMarkers citations={area.citations} sources={sources} />
+        </Paragraph>
 
-      {area.keyFindings.length > 0 && (
-        <>
-          <div className="text-sm font-medium text-digg-brown-100 mb-2">
-            {t("compliance.keyFindings")}
+        {area.keyFindings.length > 0 && (
+          <>
+            <div className="text-sm font-medium text-digg-brown-100 mb-2">
+              {t("compliance.keyFindings")}
+            </div>
+            <BulletList items={area.keyFindings} />
+          </>
+        )}
+
+        {area.regulatoryReferences.length > 0 && (
+          <div className="text-xs text-digg-brown-50 mt-4">
+            <span className="font-medium">
+              {t("compliance.regulatoryReferences")}:{" "}
+            </span>
+            {area.regulatoryReferences.join(" • ")}
           </div>
-          <BulletList items={area.keyFindings} />
-        </>
-      )}
+        )}
 
-      {area.regulatoryReferences.length > 0 && (
-        <div className="text-xs text-digg-brown-50 mt-4">
-          <span className="font-medium">
-            {t("compliance.regulatoryReferences")}:{" "}
-          </span>
-          {area.regulatoryReferences.join(" • ")}
-        </div>
-      )}
+        <SectionFootnotes citations={area.citations} sources={sources} />
 
-      <SectionFootnotes citations={area.citations} sources={sources} />
-    </div>
+        <AreaSources area={area} sources={sources} />
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -580,13 +646,53 @@ function ComplianceAreasSection({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
+  const [openAreas, setOpenAreas] = useState<string[]>([]);
+  const preprintOpenAreas = useRef<string[] | null>(null);
+  const allValues = areas.map((area) => area.area);
+  const allOpen = areas.length > 0 && openAreas.length === allValues.length;
+
+  useEffect(() => {
+    // Ref reads/writes must live outside the setOpenAreas updaters: React
+    // StrictMode double-invokes updater functions, so any side effect inside
+    // one (like mutating preprintOpenAreas) runs twice and corrupts state.
+    const expandForPrint = () => {
+      preprintOpenAreas.current = openAreas;
+      // flushSync: the browser captures print layout right after beforeprint,
+      // so the expansion must hit the DOM synchronously.
+      flushSync(() => {
+        setOpenAreas(areas.map((area) => area.area));
+      });
+    };
+    const restoreAfterPrint = () => {
+      const saved = preprintOpenAreas.current;
+      preprintOpenAreas.current = null;
+      if (saved !== null) setOpenAreas(saved);
+    };
+    window.addEventListener("beforeprint", expandForPrint);
+    window.addEventListener("afterprint", restoreAfterPrint);
+    return () => {
+      window.removeEventListener("beforeprint", expandForPrint);
+      window.removeEventListener("afterprint", restoreAfterPrint);
+    };
+  }, [areas, openAreas]);
 
   return (
     <section className="mb-10">
-      <SectionTitle>{t("sections.complianceAnalysis")}</SectionTitle>
-      {areas.map((area) => (
-        <ComplianceAreaCard key={area.area} area={area} sources={sources} />
-      ))}
+      <div className="flex items-baseline justify-between gap-4">
+        <SectionTitle>{t("sections.complianceAnalysis")}</SectionTitle>
+        <button
+          type="button"
+          onClick={() => setOpenAreas(allOpen ? [] : allValues)}
+          className="text-sm font-medium text-digg-black-100 underline-offset-4 hover:underline whitespace-nowrap"
+        >
+          {allOpen ? t("compliance.collapseAll") : t("compliance.expandAll")}
+        </button>
+      </div>
+      <Accordion type="multiple" value={openAreas} onValueChange={setOpenAreas}>
+        {areas.map((area) => (
+          <ComplianceAreaCard key={area.area} area={area} sources={sources} />
+        ))}
+      </Accordion>
     </section>
   );
 }

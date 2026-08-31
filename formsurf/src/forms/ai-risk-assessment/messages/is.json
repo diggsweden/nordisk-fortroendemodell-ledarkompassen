@@ -270,7 +270,11 @@
     "compliance": {
       "keyFindings": "Helstu niðurstöður",
       "regulatoryReferences": "Reglugerðartilvísanir",
-      "score": "Stig"
+      "score": "Stig",
+      "expandAll": "Opna allt",
+      "collapseAll": "Loka öllu",
+      "sourcesTitle": "Heimildir fyrir þetta svið",
+      "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati."
     },
     "risk": {
       "overallRiskLevel": "Heildaráhættustig",

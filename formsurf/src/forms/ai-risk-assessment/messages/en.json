@@ -270,7 +270,11 @@
     "compliance": {
       "keyFindings": "Key Findings",
       "regulatoryReferences": "Regulatory References",
-      "score": "Score"
+      "score": "Score",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "sourcesTitle": "Sources for this area",
+      "sourcesEmpty": "No knowledge-base sources informed this assessment."
     },
     "risk": {
       "overallRiskLevel": "Overall Risk Level",

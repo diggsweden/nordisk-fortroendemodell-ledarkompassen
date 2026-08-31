@@ -270,7 +270,11 @@
     "compliance": {
       "keyFindings": "Viktige funn",
       "regulatoryReferences": "Regulatoriske referanser",
-      "score": "Poeng"
+      "score": "Poeng",
+      "expandAll": "Utvid alle",
+      "collapseAll": "Fold sammen alle",
+      "sourcesTitle": "Kilder for dette området",
+      "sourcesEmpty": "Ingen kilder fra kunnskapsbasen lå til grunn for denne vurderingen."
     },
     "risk": {
       "overallRiskLevel": "Overordnet risikonivå",

@@ -270,7 +270,11 @@
     "compliance": {
       "keyFindings": "Galvenie konstatējumi",
       "regulatoryReferences": "Normatīvās atsauces",
-      "score": "Vērtējums"
+      "score": "Vērtējums",
+      "expandAll": "Izvērst visu",
+      "collapseAll": "Sakļaut visu",
+      "sourcesTitle": "Šīs jomas avoti",
+      "sourcesEmpty": "Šo novērtējumu neietekmēja neviens zināšanu bāzes avots."
     },
     "risk": {
       "overallRiskLevel": "Kopējais riska līmenis",
