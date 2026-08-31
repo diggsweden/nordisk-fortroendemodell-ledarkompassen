@@ -175,7 +175,7 @@ function WizardPages({
           // detect off-current-page fields via `closest("[hidden]")` and skip
           // them — review is scoped to the visible page.
           hidden={page.page !== currentPage}
-          className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
           <h2
             id={`wizard-page-heading-${page.page}`}
