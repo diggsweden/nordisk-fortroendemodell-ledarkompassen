@@ -57,6 +57,14 @@ describe("createI18nErrorMap", () => {
       expect(firstMessage(nulled)).toBe("This field is required");
     });
 
+    it("maps an empty required array (too_small, min 1) to the required message", () => {
+      const result = z
+        .array(z.string())
+        .min(1)
+        .safeParse([], { error: errorMap });
+      expect(firstMessage(result)).toBe("This field is required");
+    });
+
     it("maps an unchecked required checkbox (literal true) to the required message", () => {
       const result = z.literal(true).safeParse(false, { error: errorMap });
       expect(firstMessage(result)).toBe("This field is required");
