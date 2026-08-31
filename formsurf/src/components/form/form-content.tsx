@@ -308,6 +308,27 @@ export function FormContent({
   useEffect(() => {
     if (!pendingFocus) return;
     setPendingFocus(null);
+
+    // Focus the field's own control through the DOM rather than
+    // form.setFocus: a checkbox group registers no focusable ref of its own —
+    // its options are Radix buttons and its native mirrors only exist once
+    // checked — so setFocus silently does nothing there and the heading keeps
+    // the landing focus.
+    //
+    // Matched by role rather than by tag so the Radix controls qualify while
+    // the caption's explain button (a plain <button>) does not, since
+    // querySelector returns the first match in DOCUMENT order regardless of
+    // the order selectors are listed in.
+    const control = document
+      .querySelector(`[data-field-wrapper="${CSS.escape(pendingFocus)}"]`)
+      ?.querySelector<HTMLElement>(
+        'input:not([type="hidden"]), select, textarea, [role="checkbox"], [role="radio"], [role="combobox"]',
+      );
+
+    if (control) {
+      control.focus();
+      return;
+    }
     form.setFocus(pendingFocus);
   }, [pendingFocus, form]);
 
@@ -330,16 +351,31 @@ export function FormContent({
       // Single-page layout hides nothing, so RHF's own focus already works.
       if (!wizard) return;
 
-      const target = wizard.pages
-        .flatMap((page) => page.fieldIds.map((id) => ({ page, id })))
-        .find(({ id }) => errors[id]);
-      if (!target) return;
+      const firstErrorOn = (page: WizardPage) =>
+        page.fieldIds.find((id) => errors[id]);
 
-      // Always a backward move (submit lives on the last page), so the
-      // forward gate — which would re-reject the page we just failed on —
-      // never applies.
-      await wizard.goToPage(target.page.page);
-      setPendingFocus(target.id);
+      // The current page wins. If it has rejected fields of its own the user
+      // is already standing where the work is, and its errors are on screen —
+      // moving them off it would hide what they were just shown. Earlier
+      // pages stay flagged on the stepper for them to go back to.
+      const current = wizard.pages[wizard.getCurrentPage() - 1];
+      const onCurrentPage = current && firstErrorOn(current);
+      if (onCurrentPage) {
+        setPendingFocus(onCurrentPage);
+        return;
+      }
+
+      // Nothing to act on here, so go to the first page that has something.
+      for (const page of wizard.pages) {
+        const fieldId = firstErrorOn(page);
+        if (!fieldId) continue;
+        // Always a backward move (submit lives on the last page, and it is
+        // clean or we would have stayed), so the forward gate — which would
+        // re-reject the page being left — never applies.
+        await wizard.goToPage(page.page);
+        setPendingFocus(fieldId);
+        return;
+      }
     },
     [wizard],
   );
