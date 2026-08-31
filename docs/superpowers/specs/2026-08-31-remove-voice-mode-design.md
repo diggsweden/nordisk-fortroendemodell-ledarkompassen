@@ -121,6 +121,24 @@ Result: `ChatInputWithUpload`'s signature loses three props, the composer's
 `PromptInputProvider` branch — removing one level of nesting inside the
 `data-testid="chat-composer"` div. `MicIcon` drops from the lucide import.
 
+**Orphan cascade (amendment, 2026-08-31).** Voice was the *only* consumer of three
+more bindings in this file. Removing the ternary orphans them, and biome/`tsc` will
+fail on the unused values, so they come out in the same commit:
+
+- `setMessages` — destructured from `useFormChat()` at `480`, referenced only at
+  `700` (`<VoiceSession setMessages=…>`). `messages` itself stays; it has six other
+  uses.
+- `availableFields` — `useMemo` at `494`, referenced only at `697`
+  (`<LiveKitProvider availableFields=…>`).
+- `getAllFieldIds` / `useFieldHandlers()` — destructured at `489`, feeding only
+  `availableFields`. This makes the `@/hooks/use-field-handlers` import at `65`
+  unused, so **`chat-widget.tsx` stops depending on `useFieldHandlers` entirely.**
+- `useMemo` in the React import at `15` — line `494` is its only use in the file.
+
+The `useFieldHandlers` hook itself survives untouched: `chat-provider.tsx`,
+`form-content.tsx`, `field-state-devtool.tsx`, `use-field-state.tsx` and
+`use-suggestion-review.tsx` all still use it. Only this file's edge to it goes.
+
 No layout work is required: `PromptInputTools` is a flex row and reflows. Do **not**
 re-center or restyle the remaining button; the paperclip keeps its existing classes.
 
@@ -193,12 +211,15 @@ form page and the about page in at least `sv` and `en`.
 
 - `tests/smoke.test.ts` — delete the `LIVEKIT_URL` constant (line 23) and the
   "LiveKit server is reachable" case (lines 53-55).
-- `formsurf/src/proxy.test.ts:181-185` — this case is
-  `POST with next-action header (generateLiveKitToken)` and uses
+- `formsurf/src/proxy.test.ts:181-188` — this case is
+  `POST with next-action header (generateLiveKitToken)` with
   `"next-action": "livekit-token-action"`. It tests **proxy** behaviour for Server
-  Action requests, not voice. **Rename it, do not delete it** — retarget the
-  description and header value at a generic/remaining Server Action so the proxy
-  coverage survives.
+  Action requests, not voice: it sits beside a `submitAndAnalyze` case and exists to
+  show that *any* action id gets a 401 when unauthenticated, not just one.
+  **Retarget it, do not delete it** — point the description and header value at
+  `uploadFile` (`src/app/actions/upload.ts`), which survives. Surviving actions to
+  choose from: `app/actions/upload.ts`, `app/[locale]/form/[formId]/actions.ts`,
+  `app/[locale]/login/actions.ts`.
 
 ## §7 Documentation
 
@@ -215,10 +236,22 @@ Erase; this file is the only record.
 | `formsurf/docs/architecture.md` | The Server Actions comment (22), the voice-agent request note (150-156), the whole "Voice integration (at-a-glance)" section (197-214), and the `agents-ui/` + `livekit/` directory-tree entries (224, 230). |
 | `formsurf/README.md` | 3 hits. |
 | `CLAUDE.md` | The LiveKit entry in the Quick Reference **AI** row, and the `docs/VOICE-INTEGRATION.md` row of the Documentation table. |
-| `FEEDBACK.md` | 1 hit. |
 | `.github/ISSUE_TEMPLATE/bug_report.yml:55`, `feature_request.yml:42` | The `livekit-service` option in both component dropdowns. |
 | `.github/PULL_REQUEST_TEMPLATE.md:7,22` | The workspace-grouping hint and the `pnpm -C livekit-service test` checklist row. |
-| `.claude/commands/new-prd.md` | 2 hits. |
+
+**Correction (2026-08-31).** Two files were listed here in error and must be left
+untouched — both are false positives of a `voice` grep:
+
+- `FEEDBACK.md:323` — the hit sits inside a **completed HCG-044 changelog row**
+  ("chat voice-tab description"), recording work already shipped. Editing it would
+  falsify a historical record.
+- `.claude/commands/new-prd.md:14,252` — "Let the user's **voice** dominate the
+  document" / "capture the user's voice and language". That is *voice* as authorial
+  tone, unrelated to voice mode.
+
+Also never edit `src/forms/*/knowledge/**` — the ingested EU AI Act and Digdir/DIGG
+corpus discusses speech and voice on its own terms — and keep every `VoiceOver`
+mention in `ACCESSIBILITY.md`, which is the macOS screen reader.
 
 ## §8 Verification
 
