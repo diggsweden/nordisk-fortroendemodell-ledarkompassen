@@ -47,20 +47,27 @@ function configFor(inputType: InputType): ResolvedFieldConfig {
   }
 }
 
-/** Every member of the union, so an added type shows up as a failure. */
-const INPUT_TYPES: InputType[] = [
-  "text",
-  "email",
-  "password",
-  "tel",
-  "url",
-  "number",
-  "textarea",
-  "select",
-  "radio",
-  "checkbox",
-  "checkbox-group",
-];
+/**
+ * Every member of InputType.
+ *
+ * Built from a `satisfies Record<InputType, true>` map rather than a plain
+ * array so the exhaustiveness is enforced: a plain `InputType[]` compiles
+ * happily with a member missing, which would drop that type's coverage
+ * silently. Adding an input type now breaks the typecheck until it is listed.
+ */
+const INPUT_TYPES = Object.keys({
+  text: true,
+  email: true,
+  password: true,
+  tel: true,
+  url: true,
+  number: true,
+  textarea: true,
+  select: true,
+  radio: true,
+  checkbox: true,
+  "checkbox-group": true,
+} satisfies Record<InputType, true>) as InputType[];
 
 type FormHandle = { current: UseFormReturn<FieldValues> | null };
 
