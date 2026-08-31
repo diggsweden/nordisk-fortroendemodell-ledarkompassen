@@ -901,19 +901,28 @@ docker compose --profile test config --services
 
 Expected: `compose config valid`, and the service list contains `formsurf-test` but **neither** `livekit` **nor** `agent-test`.
 
-Then run the smoke suite end to end (needs `.env.test` present):
+Those two assertions are the ones that actually prove the services are gone, and they need no secrets.
+
+The end-to-end smoke run is **conditional**. `docker-compose.yml` declares `.env.test` as `required: true`, and this repo has only `.env.test.example` at the root — no `.env.test`. Do **not** create one: it needs a live `MISTRAL_API_KEY`, and you must never fabricate a secret.
 
 ```bash
-pnpm test:smoke
+cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
+if [ -f .env.test ]; then pnpm test:smoke; else echo "SKIPPED: no root .env.test (requires a live MISTRAL_API_KEY)"; fi
 ```
 
-Expected: PASS, with no LiveKit case in the output. If `.env.test` is missing the `up` fails fast by design — create it from `.env.test.example` first.
+Expected: either PASS with no LiveKit case in the output, or the `SKIPPED` line. **If it skips, say so explicitly in your report** — it is a real gap in verification, not a pass.
 
 - [ ] **Step 12: Commit**
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
-git add -A
+# Explicit paths, NOT `git add -A` — an untracked client document
+# ("Pasnovertejuma veidlapa.docx") sits at the repo root and must never be committed.
+git add -u livekit-service
+git add package.json docker-compose.yml .upsun/config.yaml .env.test.example \
+        .github/workflows/ci.yml formsurf/.env.development tests/smoke.test.ts \
+        formsurf/src/proxy.test.ts
+git status --short   # confirm the .docx is still listed as untracked (??), not staged
 git commit -m "$(cat <<'EOF'
 chore: delete the voice agent workspace and its infra
 
@@ -1083,14 +1092,18 @@ pnpm typecheck && pnpm lint:check && pnpm test && pnpm test:e2e:smoke
 
 Expected: all four PASS. Do **not** run root `pnpm test:e2e` — it tears down docker.
 
-- [ ] **Step 10: Manual check in a browser**
+- [ ] **Step 10: Prove the app builds and real page loads still work**
+
+A production build catches anything the unit suite cannot — a missing module, a broken import graph, a server-component error on the pages that lost markup:
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms/formsurf
-pnpm dev
+pnpm build
 ```
 
-Then, watching the console for `next-intl` `MISSING_MESSAGE` warnings, confirm in both `sv` and `en`:
+Expected: build succeeds. Report any `next-intl` `MISSING_MESSAGE` warning in the output even if the build passes — that means Task 4 removed a key still being read.
+
+Do **not** try to drive a browser or start `pnpm dev` and eyeball it. The three visual confirmations below are the user's to make, and they are reported as a residual rather than claimed as done:
 
 1. A form page's chat composer shows **one** tool button (paperclip), no mic.
 2. The home info dialog shows **5** tabs, no "Röstläge"/"Voice Mode".
@@ -1100,7 +1113,13 @@ Then, watching the console for `next-intl` `MISSING_MESSAGE` warnings, confirm i
 
 ```bash
 cd /Users/vilgotstjarnborg/Documents/Digitalist/digg-ai-forms
-git add -A
+# Explicit paths, NOT `git add -A` — see the note in Task 5 Step 12.
+git add -u docs
+git add docs/ACCESSIBILITY.md docs/ARCHITECTURE.md docs/deploy/upsun.md docs/PRD.md \
+        README.md formsurf/README.md formsurf/docs/architecture.md CLAUDE.md \
+        .github/ISSUE_TEMPLATE/bug_report.yml .github/ISSUE_TEMPLATE/feature_request.yml \
+        .github/PULL_REQUEST_TEMPLATE.md
+git status --short   # confirm the .docx is still untracked (??), not staged
 git commit -m "$(cat <<'EOF'
 docs: remove voice mode
 
