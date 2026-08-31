@@ -21,9 +21,8 @@ import highlightImage from "./assets/highlight.jpg";
 import languageImage from "./assets/language.jpg";
 import suggestionsImage from "./assets/suggestions.jpg";
 import uploadImage from "./assets/upload.jpg";
-import voiceImage from "./assets/voice.jpg";
 
-type TabId = "ask" | "highlight" | "fill-in" | "upload" | "voice" | "language";
+type TabId = "ask" | "highlight" | "fill-in" | "upload" | "language";
 
 type TabContent = {
   id: TabId;
@@ -62,13 +61,6 @@ const tabContent: TabContent[] = [
     image: uploadImage,
     titleKey: "upload.title",
     descKey: "upload.description",
-  },
-  {
-    id: "voice",
-    labelKey: "tabVoice",
-    image: voiceImage,
-    titleKey: "voice.title",
-    descKey: "voice.description",
   },
   {
     id: "language",

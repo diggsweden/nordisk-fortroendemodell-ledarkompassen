@@ -76,7 +76,6 @@ export default async function AboutPage() {
               <li>{t("sections.thirdParties.items.aiProvider")}</li>
               <li>{t("sections.thirdParties.items.embeddings")}</li>
               <li>{t("sections.thirdParties.items.chroma")}</li>
-              <li>{t("sections.thirdParties.items.livekit")}</li>
               <li>{t("sections.thirdParties.items.rateLimitStore")}</li>
               <li>{t("sections.thirdParties.items.matomo")}</li>
             </ul>
