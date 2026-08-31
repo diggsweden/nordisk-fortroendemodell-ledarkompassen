@@ -130,9 +130,10 @@ re-center or restyle the remaining button; the paperclip keeps its existing clas
   `voiceImage` import (line 24), `"voice"` from the `TabId` union (line 26), and the
   tab object at lines 67-71. The tab list is data-driven, so no layout edit.
 - `formsurf/src/app/[locale]/about/page.tsx:79` — remove the
-  `sections.thirdParties.items.livekit` list item. **This changes a user-facing
-  privacy disclosure** (it names LiveKit and ElevenLabs as processors). Removing it is
-  correct once neither is used, but call it out in the PR description.
+  `sections.thirdParties.items.livekit` list item from the "Third-party services"
+  processor list, leaving the other five (`aiProvider`, `embeddings`, `chroma`,
+  `rateLimitStore`, `matomo`). Correct once neither vendor receives anything. The
+  matching locale key goes in §4.
 
 ## §3 Config and dependency edits
 
