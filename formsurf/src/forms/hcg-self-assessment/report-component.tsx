@@ -11,8 +11,6 @@
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import {
   Accordion,
   AccordionContent,
@@ -22,6 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import { useAccordionSection } from "@/hooks/use-accordion-section";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
@@ -363,10 +362,10 @@ function AreaAssessmentCard({
 
       <Progress
         value={area.score}
-        className={`h-2 my-4 ${progressColor(area.score)}`}
+        className={`h-2 mt-4 ${progressColor(area.score)}`}
       />
 
-      <AccordionContent className="pb-0 text-base">
+      <AccordionContent className="pt-4 pb-0 text-base">
         <Paragraph>{area.summary}</Paragraph>
 
         {area.keyObservations.length > 0 && (
@@ -420,35 +419,9 @@ function AreaAssessmentsSection({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
-  const [openAreas, setOpenAreas] = useState<string[]>([]);
-  const preprintOpenAreas = useRef<string[] | null>(null);
-  const allValues = areas.map((area) => String(area.areaNumber));
-  const allOpen = areas.length > 0 && openAreas.length === allValues.length;
-
-  useEffect(() => {
-    // Ref reads/writes must live outside the setOpenAreas updaters: React
-    // StrictMode double-invokes updater functions, so any side effect inside
-    // one (like mutating preprintOpenAreas) runs twice and corrupts state.
-    const expandForPrint = () => {
-      preprintOpenAreas.current = openAreas;
-      // flushSync: the browser captures print layout right after beforeprint,
-      // so the expansion must hit the DOM synchronously.
-      flushSync(() => {
-        setOpenAreas(areas.map((area) => String(area.areaNumber)));
-      });
-    };
-    const restoreAfterPrint = () => {
-      const saved = preprintOpenAreas.current;
-      preprintOpenAreas.current = null;
-      if (saved !== null) setOpenAreas(saved);
-    };
-    window.addEventListener("beforeprint", expandForPrint);
-    window.addEventListener("afterprint", restoreAfterPrint);
-    return () => {
-      window.removeEventListener("beforeprint", expandForPrint);
-      window.removeEventListener("afterprint", restoreAfterPrint);
-    };
-  }, [areas, openAreas]);
+  const section = useAccordionSection(
+    areas.map((area) => String(area.areaNumber)),
+  );
 
   return (
     <section className="mb-10">
@@ -456,13 +429,17 @@ function AreaAssessmentsSection({
         <SectionTitle>{t("sections.detailedOverview")}</SectionTitle>
         <button
           type="button"
-          onClick={() => setOpenAreas(allOpen ? [] : allValues)}
+          onClick={section.toggleAll}
           className="text-sm font-medium text-digg-black-100 underline-offset-4 hover:underline whitespace-nowrap"
         >
-          {allOpen ? t("areas.collapseAll") : t("areas.expandAll")}
+          {section.allOpen ? t("areas.collapseAll") : t("areas.expandAll")}
         </button>
       </div>
-      <Accordion type="multiple" value={openAreas} onValueChange={setOpenAreas}>
+      <Accordion
+        type="multiple"
+        value={section.open}
+        onValueChange={section.setOpen}
+      >
         {areas.map((area) => (
           <AreaAssessmentCard
             key={area.areaNumber}

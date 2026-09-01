@@ -12,6 +12,7 @@ import { KeepTogether, KeepWithNext } from "@/lib/pdf/layout";
 import {
   formatSource,
   getAllSourcesForReferences,
+  getAreaSourceEntries,
   resolveCitations,
 } from "./citation-utils";
 import { styles } from "./report-pdf-styles";
@@ -286,6 +287,37 @@ function RegulatorySection({
   );
 }
 
+function AreaSources({
+  area,
+  sources,
+  t,
+}: {
+  area: ComplianceArea;
+  sources: SourceDocument[];
+  t: (key: string) => string;
+}) {
+  const entries = getAreaSourceEntries(sources, area);
+
+  // null = attribution impossible (nothing retrieved for this report): omit.
+  if (entries === null) return null;
+
+  return (
+    <View style={{ marginTop: 6 }}>
+      <Text style={styles.label}>{t("compliance.sourcesTitle")}:</Text>
+      {entries.length === 0 ? (
+        <Text style={styles.meta}>{t("compliance.sourcesEmpty")}</Text>
+      ) : (
+        entries.map((entry) => (
+          <Text key={entry.docKey} style={styles.meta}>
+            • {entry.title}
+            {entry.link ? ` — ${entry.link}` : ""}
+          </Text>
+        ))
+      )}
+    </View>
+  );
+}
+
 function ComplianceAreasSection({
   areas,
   sources,
@@ -331,6 +363,7 @@ function ComplianceAreasSection({
             sources={sources}
             t={t}
           />
+          <AreaSources area={area} sources={sources} t={t} />
         </KeepWithNext>
       ))}
     </View>

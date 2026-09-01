@@ -20,7 +20,6 @@ const FORMSURF_URL = process.env.FORMSURF_URL ?? "http://localhost:3100";
 const CHROMA_URL = process.env.CHROMA_URL ?? "http://localhost:8000";
 const VALKEY_HOST = process.env.VALKEY_HOST ?? "localhost";
 const VALKEY_PORT = Number(process.env.VALKEY_PORT ?? "6379");
-const LIVEKIT_URL = process.env.LIVEKIT_URL ?? "http://localhost:7880";
 
 // =============================================================================
 // Infrastructure: backing services are alive
@@ -48,11 +47,6 @@ describe("Infrastructure", () => {
         reject(new Error("Valkey connection timeout"));
       });
     });
-  });
-
-  it("LiveKit server is reachable", { timeout: 5_000 }, async () => {
-    const res = await fetch(LIVEKIT_URL);
-    assert.ok(res.status < 500, `LiveKit returned ${String(res.status)}`);
   });
 });
 

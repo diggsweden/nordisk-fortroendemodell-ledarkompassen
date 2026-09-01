@@ -28,7 +28,6 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
   } = useFieldState(config.id);
 
   const ids = useFieldIds(config.id);
-  const hasError = !!error;
 
   return (
     <FieldWrapper
@@ -50,8 +49,6 @@ export function WrappedRadio({ config }: WrappedRadioProps) {
           config.optionsColumns === 3 &&
             "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 space-y-0",
         )}
-        role="radiogroup"
-        aria-invalid={hasError}
       >
         {config.options.map((option) => {
           const optionId = `${ids.inputId}-${option.value}`;

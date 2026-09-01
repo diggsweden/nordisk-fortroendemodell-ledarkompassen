@@ -65,11 +65,6 @@
       "previous": "Previous",
       "next": "Next"
     },
-    "voiceMode": {
-      "title": "Switch to voice mode",
-      "ariaLabel": "Voice mode",
-      "busyTitle": "Wait until the response is complete"
-    },
     "promptInput": {
       "placeholder": "Ask me anything…",
       "uploadFiles": "Upload files",
@@ -242,7 +237,6 @@
       "tabHighlight": "Highlight Fields",
       "tabFillIn": "Let AI Fill In",
       "tabUpload": "Upload File",
-      "tabVoice": "Voice Mode",
       "tabLanguage": "Change Language",
       "ask": {
         "title": "Ask Clarifying Questions",
@@ -259,10 +253,6 @@
       "upload": {
         "title": "Upload File",
         "description": "Upload a document describing your organisation's governance practices (PDF, Word, or text file) and let the AI extract relevant information to fill in the form fields automatically."
-      },
-      "voice": {
-        "title": "Voice Mode",
-        "description": "Use voice to interact with the AI assistant. The AI can understand and fill in form fields using voice commands."
       },
       "language": {
         "title": "Change Language",
@@ -316,7 +306,6 @@
           "aiProvider": "AI provider: Mistral processes chat messages and relevant form context.",
           "embeddings": "Embeddings provider: Mistral is used to create embeddings for knowledge-base search.",
           "chroma": "Knowledge base: ChromaDB is used for retrieval of relevant documents (RAG).",
-          "livekit": "Voice mode: if enabled, LiveKit and ElevenLabs are used for real-time voice sessions.",
           "rateLimitStore": "Abuse prevention: if enabled, Valkey is used to store rate-limiting counters keyed by IP address.",
           "matomo": "Analytics: Matomo may be used to collect usage statistics (configuration may be cookie-based or cookieless)."
         }
@@ -329,25 +318,6 @@
         "title": "Retention",
         "body": "Chat responses are streamed and the application does not store a persistent chat history in a database by default. Form submissions are validated server-side; during beta, submitted data may be logged for debugging depending on the deployment."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "END CALL",
-    "end": "END",
-    "toggleMicrophone": "Toggle microphone",
-    "toggleCamera": "Toggle camera",
-    "toggleScreenShare": "Toggle screen share",
-    "toggleTranscript": "Toggle transcript",
-    "status": {
-      "connecting": "Connecting…",
-      "disconnected": "Disconnected",
-      "idleDisconnected": "Disconnected due to inactivity",
-      "connectingToAgent": "Connecting to agent…",
-      "initializing": "Initializing…",
-      "listening": "Listening",
-      "thinking": "Thinking…",
-      "speaking": "Speaking",
-      "ready": "Ready"
     }
   },
   "resultsPage": {

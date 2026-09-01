@@ -17,6 +17,7 @@ import { gotoHydrated } from "./helpers/hydration";
  * (ai-system-url is left empty to cover the optional path).
  *
  * After submit the server action redirects to /{locale}/results/{uuid}
+ * (no /en prefix for the default locale — see localePrefix: "as-needed")
  * which renders a report with a PDF download button.
  *
  * The full analysis (an LLM pipeline) can take 5 minutes or more, so this
@@ -127,18 +128,24 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
     // -----------------------------------------------------------------------
     // Wait for redirect to results page
     // -----------------------------------------------------------------------
-    // URL pattern: /{locale}/results/{uuid}
-    await page.waitForURL(/\/en\/results\/[0-9a-f-]{36}/, {
+    // URL pattern: /{locale}/results/{uuid} — but `localePrefix: "as-needed"`
+    // with `defaultLocale: "en"` (src/i18n/routing.ts) strips the prefix for
+    // English, so the real URL is /results/{uuid}. Accept both shapes.
+    await page.waitForURL(/\/(en\/)?results\/[0-9a-f-]{36}/, {
       timeout: 540_000,
     });
 
     // -----------------------------------------------------------------------
     // Verify results page content
     // -----------------------------------------------------------------------
-    // Results page renders a <main> with h1 title
-    await expect(page.locator("main h1")).toBeVisible({ timeout: 30_000 });
+    // Results page renders a <main> with an h1 title. The report body carries
+    // its own h1s (the page chrome's "Analysis Report" plus the report's own
+    // title), so `main h1` matches several — take the first rather than
+    // tripping strict mode.
+    const reportHeading = page.locator("main h1").first();
+    await expect(reportHeading).toBeVisible({ timeout: 30_000 });
 
-    const headingText = await page.locator("main h1").textContent();
+    const headingText = await reportHeading.textContent();
     expect(headingText?.trim().length).toBeGreaterThan(0);
 
     // -----------------------------------------------------------------------

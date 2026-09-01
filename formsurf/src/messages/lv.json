@@ -63,11 +63,6 @@
       "previous": "Iepriekšējais",
       "next": "Nākamais"
     },
-    "voiceMode": {
-      "title": "Pārslēgties uz balss režīmu",
-      "ariaLabel": "Balss režīms",
-      "busyTitle": "Uzgaidiet, līdz atbilde ir pabeigta"
-    },
     "promptInput": {
       "placeholder": "Jautājiet man jebko…",
       "uploadFiles": "Augšupielādēt failus",
@@ -227,7 +222,6 @@
       "tabHighlight": "Izcelt laukus",
       "tabFillIn": "Ļaut MI aizpildīt",
       "tabUpload": "Augšupielādēt failu",
-      "tabVoice": "Balss režīms",
       "tabLanguage": "Mainīt valodu",
       "ask": {
         "title": "Uzdodiet precizējošus jautājumus",
@@ -244,10 +238,6 @@
       "upload": {
         "title": "Augšupielādēt failu",
         "description": "Augšupielādējiet dokumentu, kas apraksta jūsu organizācijas pārvaldības praksi (PDF, Word vai teksta failu), un ļaujiet MI izgūt atbilstošo informāciju, lai automātiski aizpildītu veidlapas laukus."
-      },
-      "voice": {
-        "title": "Balss režīms",
-        "description": "Izmantojiet balsi, lai sazinātos ar MI asistentu. MI spēj saprast balss komandas un ar tām aizpildīt veidlapas laukus."
       },
       "language": {
         "title": "Mainīt valodu",
@@ -301,7 +291,6 @@
           "aiProvider": "MI pakalpojumu sniedzējs: Mistral apstrādā tērzēšanas ziņas un atbilstošo veidlapas kontekstu.",
           "embeddings": "Iegulšanas (embeddings) pakalpojums: Mistral tiek izmantots, lai izveidotu vektoru reprezentācijas zināšanu bāzes meklēšanai.",
           "chroma": "Zināšanu bāze: ChromaDB tiek izmantota atbilstošu dokumentu izgūšanai (RAG).",
-          "livekit": "Balss režīms: ja iespējots, reāllaika balss sesijām tiek izmantoti LiveKit un ElevenLabs.",
           "rateLimitStore": "Ļaunprātīgas izmantošanas novēršana: ja iespējots, Valkey tiek izmantots pieprasījumu ierobežošanas skaitītāju glabāšanai pēc IP adreses.",
           "matomo": "Analītika: lietošanas statistikas vākšanai var tikt izmantots Matomo (konfigurācija var būt ar sīkdatnēm vai bez tām)."
         }
@@ -314,25 +303,6 @@
         "title": "Datu glabāšana",
         "body": "Tērzēšanas atbildes tiek straumētas, un lietotne pēc noklusējuma neglabā pastāvīgu tērzēšanas vēsturi datubāzē. Veidlapu iesniegumi tiek validēti servera pusē; beta versijas laikā iesniegtie dati atkarībā no izvietojuma var tikt reģistrēti atkļūdošanas nolūkos."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "BEIGT ZVANU",
-    "end": "BEIGT",
-    "toggleMicrophone": "Ieslēgt/izslēgt mikrofonu",
-    "toggleCamera": "Ieslēgt/izslēgt kameru",
-    "toggleScreenShare": "Ieslēgt/izslēgt ekrāna kopīgošanu",
-    "toggleTranscript": "Rādīt/paslēpt transkripciju",
-    "status": {
-      "connecting": "Veido savienojumu…",
-      "disconnected": "Atvienots",
-      "idleDisconnected": "Atvienots neaktivitātes dēļ",
-      "connectingToAgent": "Veido savienojumu ar aģentu…",
-      "initializing": "Notiek inicializācija…",
-      "listening": "Klausās",
-      "thinking": "Domā…",
-      "speaking": "Runā",
-      "ready": "Gatavs"
     }
   },
   "resultsPage": {

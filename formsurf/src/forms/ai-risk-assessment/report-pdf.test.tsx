@@ -156,4 +156,19 @@ describe("AnalysisReportPDF", () => {
     expect(buffer.byteLength).toBeGreaterThan(0);
     expect(buffer.subarray(0, 4).toString("ascii")).toBe("%PDF");
   }, 30_000);
+
+  // Per-area sources are omitted when nothing was retrieved; the template
+  // must still lay out every area card.
+  it("renders a report with no retrieved sources", async () => {
+    const buffer = await renderToBuffer(
+      AnalysisReportPDF({
+        report: largeReport,
+        sources: [],
+        createdAt: "2026-05-01T00:00:00.000Z",
+        t,
+      }),
+    );
+
+    expect(buffer.subarray(0, 4).toString("ascii")).toBe("%PDF");
+  }, 30_000);
 });

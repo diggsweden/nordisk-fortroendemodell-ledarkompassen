@@ -4,7 +4,6 @@ This document is for architects, senior engineers, and reviewers
 evaluating FormSurf as a whole. It complements the per-workspace docs:
 
 - [`formsurf/docs/architecture.md`](../formsurf/docs/architecture.md) — Next.js app internals.
-- [`docs/VOICE-INTEGRATION.md`](./VOICE-INTEGRATION.md) — voice agent message format and tool loop.
 - [`docs/deploy/upsun.md`](./deploy/upsun.md) — deployment topology on Upsun.
 
 ## High-level diagram
@@ -12,8 +11,6 @@ evaluating FormSurf as a whole. It complements the per-workspace docs:
 ```mermaid
 flowchart LR
     User([User browser])
-    Voice[Voice agent worker<br/>livekit-service/]
-    LiveKit[(LiveKit server<br/>WebRTC)]
     App[FormSurf<br/>Next.js app<br/>formsurf/]
     Chroma[(ChromaDB<br/>vector store)]
     Valkey[(Valkey<br/>Redis-compat)]
@@ -22,36 +19,25 @@ flowchart LR
     LLM{{Mistral / OpenAI<br/>LLM + embeddings + rerank}}
 
     User -- HTTPS / WebSocket --> App
-    User -- WebRTC mic / speaker --> LiveKit
-    LiveKit -- audio frames --> Voice
-    Voice -- HTTP POST /api/chat --> App
     App -- vector search --> Chroma
     App -- analysis storage / rate limit --> Valkey
     App -- ingestion text extraction --> Tika
     App -- streaming completions --> LLM
     App -- OTLP/HTTP spans --> Jaeger
-    Voice -- STT / TTS --> LLM
 ```
 
-The system is small on purpose: two first-party services (the Next.js
-app and the voice agent worker) and five backing services
-(ChromaDB, Valkey, Tika, LiveKit, Jaeger). Everything else is the upstream LLM
-provider.
+The system is small on purpose: one first-party service (the Next.js
+app) and four backing services (ChromaDB, Valkey, Tika, Jaeger).
+Everything else is the upstream LLM provider.
 
 ## Service boundaries
 
-| Service             | Runtime                | Responsibilities                                              | Direct dependencies                                  |
-| ------------------- | ---------------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
-| `formsurf`          | Node.js (Next.js 16)   | Web UI, App Router, Server Actions, `/api/chat`, ingestion CLI | ChromaDB, Valkey, Mistral/OpenAI, Tika (ingest), LiveKit (token mint) |
-| `livekit-service`   | Node.js (worker)       | Voice agent: STT → proxy LLM → TTS, RPC to browser            | LiveKit server, OpenAI (STT), ElevenLabs (TTS), `formsurf` (`/api/chat`) |
-| `chroma`            | Python (Chroma server) | Vector store for RAG knowledge base                           | Local disk                                           |
-| `valkey`            | Valkey 8               | Redis-compatible KV store                                     | Local disk                                           |
-| `tika`              | Apache Tika REST       | Document text extraction during ingestion                     | None                                                 |
-| `livekit`           | LiveKit server         | WebRTC SFU + signalling                                       | None (in dev)                                        |
-
-The voice agent never speaks to ChromaDB or Valkey directly — it always
-goes through `formsurf` so that voice mode and text mode share prompts,
-tools, guardrails, and observability.
+| Service    | Runtime                | Responsibilities                                               | Direct dependencies                             |
+| ---------- | ---------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| `formsurf` | Node.js (Next.js 16)   | Web UI, App Router, Server Actions, `/api/chat`, ingestion CLI | ChromaDB, Valkey, Mistral/OpenAI, Tika (ingest) |
+| `chroma`   | Python (Chroma server) | Vector store for RAG knowledge base                            | Local disk                                      |
+| `valkey`   | Valkey 8               | Redis-compatible KV store                                      | Local disk                                      |
+| `tika`     | Apache Tika REST       | Document text extraction during ingestion                      | None                                            |
 
 ## Data flow: form input → structured analysis
 
@@ -118,34 +104,18 @@ same `<formId>-docs` convention). `CitationService` validates inline
 `[§N]` citations against the actual retrieved sources before a section
 is accepted.
 
-## Voice mode
-
-`livekit-service` runs an STT → LLM → TTS pipeline on top of
-`@livekit/agents`. The "LLM" step is `FormsurfLLM`
-(`livekit-service/src/formsurf-llm.ts`), which posts UIMessage payloads
-to `formsurf` `/api/chat` and streams responses back. Client-side tools
-are executed via LiveKit RPC against the browser; the agent loops until
-no more client-side tool calls are pending. For the message format,
-`UIMessage` vs `ModelMessage` distinction, the tool-result loop, and
-metadata plumbing, see
-[`./VOICE-INTEGRATION.md`](./VOICE-INTEGRATION.md).
-
 ## Deployment topology
 
 The primary deployment target is **Upsun**. The recipe and complete
 list of variables live in [`./deploy/upsun.md`](./deploy/upsun.md). The
 Upsun config in [`.upsun/config.yaml`](../.upsun/config.yaml) defines
-four apps and one managed service:
+three apps and one managed service:
 
 - `frontend` (Next.js, web app) — serves HTTP traffic, holds the
   prerendered cache and uploads on persistent mounts, runs an hourly
   cron to clean uploads older than 24 hours.
 - `chroma` (Python, web app) — runs the ChromaDB server with
   persistent mounts for the segment cache and database.
-- `livekit-agent` (Node.js, worker) — runs the voice agent. Upsun
-  workers receive no inbound HTTP; the agent connects out to a LiveKit
-  server (typically self-hosted on a VM, or LiveKit Cloud) and to the
-  `frontend` app over the internal `formsurf:` relationship.
 - `valkey` (managed `valkey:8.1` service) — Redis-compatible KV.
 - `jaeger` (composable image, `observability/jaeger/`) — self-hosted
   trace store and UI. Receives OTLP/HTTP from `frontend`; Caddy runs in
@@ -153,8 +123,8 @@ four apps and one managed service:
   has two listeners.
 
 For local development, [`docker-compose.yml`](../docker-compose.yml)
-brings up ChromaDB, Valkey, LiveKit (`--dev`), Apache Tika, an nginx
-upload server, and Jaeger for OTLP traces.
+brings up ChromaDB, Valkey, Apache Tika, an nginx upload server, and
+Jaeger for OTLP traces.
 
 ## Security boundaries
 
@@ -188,19 +158,15 @@ upload server, and Jaeger for OTLP traces.
   (`formsurf/src/lib/effect/logger.ts`) emits one JSON object per line
   to stdout in production, and each line carries `trace_id` / `span_id`
   pulled from the current Effect span. In development it switches to
-  Effect's pretty logger. `LOG_LEVEL` sets the minimum level. The voice
-  agent logs through pino via `@livekit/agents` (plus a few
-  `[VoiceProxy]`-prefixed console lines, because pino's error
-  serializer only fires on the `err` key) and emits LiveKit pipeline
-  metrics via `metrics.UsageCollector`.
+  Effect's pretty logger. `LOG_LEVEL` sets the minimum level.
 - **Logs are not stored anywhere.** stdout goes to the Upsun app log
   (`upsun log --app frontend app`) and that is the whole pipeline. The
   workflow is: find a slow or failed request in Jaeger, copy its trace
   ID, grep the app log for it. Deliberately *not* solved with span
   events — those vanish for anything outside a span (startup, crons,
-  the voice agent, unhandled rejections) and die with a sampled-out
-  span. A real log store (Quickwit; Loki and friends are AGPL) is
-  deferred until grep stops scaling — see `docs/deploy/upsun.md`.
+  unhandled rejections) and die with a sampled-out span. A real log
+  store (Quickwit; Loki and friends are AGPL) is deferred until grep
+  stops scaling — see `docs/deploy/upsun.md`.
 - **OpenTelemetry tracing.** The Next.js app wires `@vercel/otel` and
   `@effect/opentelemetry`; `Tracer.layerGlobal` gives Effect the global
   OTel tracer, so Effect spans inherit the exporter, resource

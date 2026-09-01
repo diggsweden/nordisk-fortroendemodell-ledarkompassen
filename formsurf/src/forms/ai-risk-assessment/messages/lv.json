@@ -265,12 +265,15 @@
       "potentialProhibitions": "Iespējamie aizliegumi",
       "gdprCompliance": "VDAR atbilstība",
       "keyIssues": "Galvenās problēmas",
-      "nationalRegulations": "Nacionālie normatīvie akti"
+      "nationalRegulations": "Nacionālie normatīvie akti",
+      "regulationsCount": "regulējumi"
     },
     "compliance": {
       "keyFindings": "Galvenie konstatējumi",
       "regulatoryReferences": "Normatīvās atsauces",
-      "score": "Vērtējums"
+      "score": "Vērtējums",
+      "sourcesTitle": "Šīs jomas avoti",
+      "sourcesEmpty": "Šo novērtējumu neietekmēja neviens zināšanu bāzes avots."
     },
     "risk": {
       "overallRiskLevel": "Kopējais riska līmenis",
@@ -312,7 +315,8 @@
         "medium": "Vidēja",
         "high": "Augsta",
         "extensive": "Ļoti augsta"
-      }
+      },
+      "itemsCount": "darbības"
     },
     "additional": {
       "stakeholderEngagement": "Ieinteresēto pušu iesaiste",
@@ -330,6 +334,10 @@
       "generating": "Ģenerē ziņojumu...",
       "error": "Neizdevās ģenerēt ziņojumu",
       "disclaimer": "Šis ziņojums tika automātiski ģenerēts, izmantojot MI analīzi, balstoties uz informāciju, kas iesniegta Ziemeļvalstu uzticamības modelī (dataportal.se). Tas ir paredzēts kā ieteikums un neaizstāj juridisku konsultāciju vai formālu auditu."
+    },
+    "accordion": {
+      "expandAll": "Izvērst visu",
+      "collapseAll": "Sakļaut visu"
     }
   }
 }

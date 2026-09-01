@@ -34,6 +34,7 @@ import {
 } from "./report-schema";
 import {
   additionalConsiderationsPrompt,
+  FORMAT_INSTRUCTION,
   languageInstruction,
   regulatoryAlignmentPrompt,
   riskAssessmentPrompt,
@@ -203,7 +204,7 @@ export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
         functionId: "aiRiskAssessment.areaPlan",
         schema: areaListSchema,
         prompt: `Based on this AI system assessment, list 5-7 compliance areas to evaluate:\n\n${input.prompt}${languageInstruction(input.locale)}`,
-        system: "List specific compliance areas relevant to this AI system.",
+        system: `List specific compliance areas relevant to this AI system.${FORMAT_INSTRUCTION}`,
       }),
     ],
     { concurrency: "unbounded" },
@@ -237,7 +238,8 @@ export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
   );
 
   // --- Phase 1: All content generation (unbounded parallel) ---
-  const citeSystem = (base: string) => `${base}${CITE_INSTRUCTION}`;
+  const citeSystem = (base: string) =>
+    `${base}${CITE_INSTRUCTION}${FORMAT_INSTRUCTION}`;
   const roadmapBase = `${brief}\n\nForm data:\n${input.prompt}`;
   const totalCalls = areaPlan.areas.length + 7;
 
@@ -256,7 +258,7 @@ export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
             schema: lightComplianceAreaSchema,
             prompt: `Assess "${areaName}" compliance.\n\n${brief}\n\nForm data:\n${input.prompt}${languageInstruction(input.locale)}`,
             system: citeSystem(
-              `Assess the "${areaName}" compliance area. Include score, status, risk level, findings, recommendations, and regulatory references. Plain text only.`,
+              `Assess the "${areaName}" compliance area. Include score, status, risk level, findings, recommendations, and regulatory references.`,
             ),
           }),
         ),
@@ -270,7 +272,7 @@ export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
             schema: lightRiskAssessmentSchema,
             prompt: riskAssessmentPrompt(input, brief),
             system: citeSystem(
-              "You are an AI compliance expert. Generate a risk assessment. Plain text, no markdown.",
+              "You are an AI compliance expert. Generate a risk assessment.",
             ),
           }),
           generation.generateObject({
@@ -288,28 +290,28 @@ export const analyze = Effect.fn("aiRiskAssessment.analyze")(function* (
             telemetryContext: { timeframe: "immediate" },
             schema: roadmapTimeframeSchema,
             prompt: `${roadmapBase}\n\n3-5 IMMEDIATE actions (0-1 month).${languageInstruction(input.locale)}`,
-            system: citeSystem("Immediate compliance actions. Plain text."),
+            system: citeSystem("Immediate compliance actions."),
           }),
           generation.generateObject({
             functionId: "aiRiskAssessment.roadmap",
             telemetryContext: { timeframe: "shortTerm" },
             schema: roadmapTimeframeSchema,
             prompt: `${roadmapBase}\n\n3-5 SHORT-TERM actions (1-3 months).${languageInstruction(input.locale)}`,
-            system: citeSystem("Short-term actions. Plain text."),
+            system: citeSystem("Short-term actions."),
           }),
           generation.generateObject({
             functionId: "aiRiskAssessment.roadmap",
             telemetryContext: { timeframe: "mediumTerm" },
             schema: roadmapTimeframeSchema,
             prompt: `${roadmapBase}\n\n3-5 MEDIUM-TERM actions (3-6 months).${languageInstruction(input.locale)}`,
-            system: citeSystem("Medium-term actions. Plain text."),
+            system: citeSystem("Medium-term actions."),
           }),
           generation.generateObject({
             functionId: "aiRiskAssessment.roadmap",
             telemetryContext: { timeframe: "longTerm" },
             schema: roadmapTimeframeSchema,
             prompt: `${roadmapBase}\n\n3-5 LONG-TERM actions (6+ months).${languageInstruction(input.locale)}`,
-            system: citeSystem("Long-term actions. Plain text."),
+            system: citeSystem("Long-term actions."),
           }),
         ] as const,
         { concurrency: "unbounded" },
@@ -379,8 +381,7 @@ ${brief}
 
 ## Form Data
 ${input.prompt}${languageInstruction(input.locale)}`,
-    system:
-      "You are an AI compliance expert. The overall score should reflect the average of compliance area scores. Key strengths and critical gaps must reference specific findings. Plain text, no markdown.",
+    system: `You are an AI compliance expert. The overall score should reflect the average of compliance area scores. Key strengths and critical gaps must reference specific findings.${FORMAT_INSTRUCTION}`,
   });
 
   const t3 = performance.now();

@@ -19,7 +19,7 @@ src/app/
 │   ├── about/            # About page
 │   ├── form/             # Form filling experience
 │   └── results/          # Analysis report viewer
-├── actions/              # Server Actions (e.g. LiveKit token generation)
+├── actions/              # Server Actions (e.g. attachment upload)
 ├── api/                  # Route handlers
 │   ├── chat/route.ts     # Streaming chat endpoint
 │   └── results/          # Analysis report APIs
@@ -147,13 +147,13 @@ The metadata drives field rendering (`gridColumn`, `optionsColumns`,
 ## Chat & RAG flow
 
 The chat endpoint is `formsurf/src/app/api/chat/route.ts`. It accepts a
-`UIMessage`-formatted request from the AI SDK client (or the voice
-agent) and streams a response back as NDJSON.
+`UIMessage`-formatted request from the AI SDK client and streams a
+response back as NDJSON.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as Browser / voice agent
+    participant Client as Browser
     participant Route as /api/chat (route.ts)
     participant Guard as GuardrailsService
     participant AI as AIService
@@ -194,25 +194,6 @@ It runs in three phases (retrieval + planning, parallel section
 generation, executive summary synthesis) and persists its output via
 `AnalysisStorageService`.
 
-## Voice integration (at-a-glance)
-
-Voice mode is implemented by the `livekit-service` worker in the sibling
-workspace. From the formsurf side, voice mode hooks into:
-
-- `src/lib/livekit/actions.ts` — Server Action that mints LiveKit
-  access tokens with participant metadata (form ID, locale, available
-  fields).
-- `src/components/livekit/` — `LiveKitProvider`, `VoiceSession`.
-- `src/hooks/use-livekit-tools.tsx` — RPC handlers for `editField`,
-  `highlightField`, `navigateForm`, `getFormContext`.
-- `src/hooks/use-livekit-message-sync.ts` — sync voice transcriptions
-  into the AI SDK chat state (messages prefixed with `livekit-`).
-
-The voice agent itself proxies every LLM call back to `/api/chat`, so
-voice and text mode share the same prompts, tools, and guardrails. For
-the full message format and tool-result loop, see
-[`../../docs/VOICE-INTEGRATION.md`](../../docs/VOICE-INTEGRATION.md).
-
 ## Component conventions
 
 UI components live under `src/components/`:
@@ -221,13 +202,11 @@ UI components live under `src/components/`:
 src/components/
 ├── ui/                # shadcn/ui primitives (Button, Dialog, …)
 ├── ai-elements/       # AI SDK UI (tool result chrome, loading states)
-├── agents-ui/         # LiveKit Agents UI (audio visualiser, controls)
 ├── chat/              # Chat drawer, provider, widget
 ├── fields/            # AI-aware form field wrappers
 │   └── shared/        # FieldWrapper (variants: stacked | inline | fieldset)
 ├── form/              # Form rendering shell (sections, navigation)
 ├── home/              # Home page hero + cards
-├── livekit/           # Voice session + provider
 ├── feedback/          # Toasts, inline error UI
 ├── analytics/         # Optional Matomo wrapper (env-gated)
 └── navigation/        # Header, locale switcher, breadcrumbs
