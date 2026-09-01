@@ -486,6 +486,7 @@ const ChatWidget = () => {
     conversationId,
     chatError,
     clearChatError,
+    turnEnd,
   } = useFormChat();
   const { getAllFieldIds } = useFieldHandlers();
 
@@ -540,6 +541,7 @@ const ChatWidget = () => {
       <AssistantMessageAnnouncer
         isStreaming={isStreaming}
         messages={messages}
+        turnEnd={turnEnd}
       />
       <Conversation isStreaming={isStreaming}>
         <ConversationContent className="gap-6">

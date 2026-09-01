@@ -2,24 +2,22 @@
 
 import type { UIMessage } from "ai";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { usePoliteAnnouncer } from "@/components/a11y/polite-announcer";
 import { announcementText } from "@/lib/chat/announcement-text";
-
-/**
- * How long to wait after the stream stops before announcing the reply. A reply
- * that calls a tool streams in several steps and `isStreaming` dips between
- * them, so announcing immediately would read out a half-finished reply and then
- * read the rest again. Anything under a second is imperceptible next to the
- * seconds the reply itself took.
- */
-const TURN_SETTLE_MS = 600;
+import type { ChatTurnEnd } from "./chat-provider";
 
 export interface AssistantMessageAnnouncerProps {
   /** The full conversation. Only the last message is ever announced. */
   messages: UIMessage[];
   /** True while the assistant is generating. */
   isStreaming: boolean;
+  /**
+   * The most recently ended turn, from the chat's `onFinish`. This is what
+   * marks a reply as complete — `isStreaming` alone cannot, because it dips
+   * between the steps of a reply that calls a tool.
+   */
+  turnEnd: ChatTurnEnd | null;
 }
 
 /**
@@ -30,7 +28,7 @@ export interface AssistantMessageAnnouncerProps {
  * reader reads the first syllable of each word before the next token
  * interrupts it. The transcript is therefore not a live region at all (see
  * components/ai-elements/conversation.tsx) and the shared polite region
- * carries the announcement — written in one go when the stream ends, so
+ * carries the announcement — written in one go when the turn ends, so
  * aria-atomic gives one coherent read.
  *
  * This is the "live region twin" split from Microsoft's BotFramework-WebChat,
@@ -45,89 +43,54 @@ export interface AssistantMessageAnnouncerProps {
 export function AssistantMessageAnnouncer({
   messages,
   isStreaming,
+  turnEnd,
 }: AssistantMessageAnnouncerProps) {
   const announcer = usePoliteAnnouncer();
-  const wasStreaming = useRef(isStreaming);
-  // Set once per turn, so the status is not repeated for every tool step.
-  const statusAnnounced = useRef(false);
-  const pendingAnnouncement = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const pendingText = useRef<string | undefined>(undefined);
+  const turnActive = useRef(false);
   // Held for the length of a turn, so a notice triggered by this reply (field
   // suggestions becoming available) is heard after the reply explains it.
   const releaseHold = useRef<(() => void) | undefined>(undefined);
+  const announcedTurn = useRef(0);
   const t = useTranslations("chat.conversation");
 
-  // Ends the turn: the reply goes out ahead of the notices held behind it, and
-  // the hold is dropped so they follow. Runs from the settle timer, or early
-  // when a new turn begins before the timer fires.
-  const settle = useCallback(() => {
-    clearTimeout(pendingAnnouncement.current);
-    pendingAnnouncement.current = undefined;
+  // Turn start. Without this the region is silent from the moment the question
+  // is sent until the answer lands, which is several seconds of nothing.
+  useEffect(() => {
+    if (!(announcer && isStreaming) || turnActive.current) {
+      return;
+    }
 
-    const text = pendingText.current;
-    pendingText.current = undefined;
-    statusAnnounced.current = false;
+    turnActive.current = true;
+    announcer.announce(t("streamingStatus"), { bypassHold: true });
+    releaseHold.current ??= announcer.hold();
+  }, [announcer, isStreaming, t]);
 
-    if (text && announcer) {
+  // Turn end, as reported by the chat rather than inferred from the stream
+  // pausing. Steps of the same reply never reach this effect.
+  useEffect(() => {
+    if (!(announcer && turnEnd) || turnEnd.sequence === announcedTurn.current) {
+      return;
+    }
+
+    announcedTurn.current = turnEnd.sequence;
+    turnActive.current = false;
+
+    const last = messages.at(-1);
+    const text =
+      last?.role === "assistant" ? announcementText(last) : undefined;
+
+    // An interrupted turn leaves a partial reply on screen; reading it out as
+    // if it were the answer would mislead. Its own status is out of scope
+    // here, so stay quiet and let the hold go.
+    if (text && !turnEnd.wasInterrupted) {
       announcer.announce(t("assistantSaid", { text }), { bypassHold: true });
     }
 
     releaseHold.current?.();
     releaseHold.current = undefined;
-  }, [announcer, t]);
+  }, [announcer, messages, t, turnEnd]);
 
-  useEffect(() => {
-    const streamStarted = !wasStreaming.current && isStreaming;
-    const streamEnded = wasStreaming.current && !isStreaming;
-    wasStreaming.current = isStreaming;
-
-    if (!announcer) {
-      return;
-    }
-
-    // Without this the region is silent from the moment the question is sent
-    // until the answer lands, which is several seconds of nothing.
-    if (streamStarted) {
-      // A user message at the end means this is a new question, not the same
-      // turn resuming after a tool step. The previous reply is still waiting
-      // out its settle delay, so get it said before this turn takes over
-      // rather than dropping it.
-      if (messages.at(-1)?.role === "user") {
-        settle();
-      } else {
-        clearTimeout(pendingAnnouncement.current);
-        pendingAnnouncement.current = undefined;
-      }
-
-      if (!statusAnnounced.current) {
-        statusAnnounced.current = true;
-        announcer.announce(t("streamingStatus"), { bypassHold: true });
-      }
-
-      releaseHold.current ??= announcer.hold();
-      return;
-    }
-
-    if (!streamEnded) {
-      return;
-    }
-
-    const last = messages.at(-1);
-    pendingText.current =
-      last?.role === "assistant" ? announcementText(last) : undefined;
-
-    // The timer is set even with nothing to say, so the hold is always
-    // released and deferred notices are never stranded.
-    pendingAnnouncement.current = setTimeout(settle, TURN_SETTLE_MS);
-  }, [announcer, isStreaming, messages, settle, t]);
-
-  useEffect(
-    () => () => {
-      clearTimeout(pendingAnnouncement.current);
-      releaseHold.current?.();
-    },
-    [],
-  );
+  useEffect(() => () => releaseHold.current?.(), []);
 
   return null;
 }
