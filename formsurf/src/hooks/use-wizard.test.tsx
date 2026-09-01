@@ -175,6 +175,20 @@ describe("useWizard", () => {
     expect(nav).toEqual({ ok: true, page: 1 });
   });
 
+  it("goToPage with validate: false moves forward off an invalid page", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
+
+    // How the stepper navigates. `name` (page 1) is empty and the resolver
+    // rejects it, so the default gate would refuse.
+    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
+    await act(async () => {
+      nav = await result.current.goToPage(3, { validate: false });
+    });
+
+    expect(nav).toEqual({ ok: true, page: 3 });
+    expect(result.current.currentPage).toBe(3);
+  });
+
   it("rejects out-of-range and non-integer pages", async () => {
     const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
 

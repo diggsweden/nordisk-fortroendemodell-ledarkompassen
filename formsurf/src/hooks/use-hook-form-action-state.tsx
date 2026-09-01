@@ -60,7 +60,7 @@ export function useHookFormActionState<TState extends ActionState>({
 }: Props<TState>) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, actionFn, isPending] = useActionState(action, initialState);
-  const form = useForm({ mode: "onBlur", resolver });
+  const form = useForm({ mode: "onTouched", resolver });
 
   // Sync server errors to RHF for field-level display, then scroll to first error
   useEffect(() => {

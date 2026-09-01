@@ -16,9 +16,11 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
+import type { FieldErrors } from "react-hook-form";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
-import { useWizard } from "@/hooks/use-wizard";
+import { useOptionalWizard, useWizard } from "@/hooks/use-wizard";
 import { getAnalyticsFormName } from "@/lib/form-hosts";
 import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
@@ -173,7 +175,7 @@ function WizardPages({
           // detect off-current-page fields via `closest("[hidden]")` and skip
           // them — review is scoped to the visible page.
           hidden={page.page !== currentPage}
-          className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
           <h2
             id={`wizard-page-heading-${page.page}`}
@@ -237,6 +239,8 @@ export function FormContent({
 }: FormContentProps) {
   const { formRef, form, runAction, state, isPending } = useFormActionState();
   const { hasPendingSuggestions } = useFieldHandlers();
+  // Optional: the single-page layout renders without wizard context.
+  const wizard = useOptionalWizard();
   const tCommon = useTranslations("common");
   const tForms = useTranslations("forms");
 
@@ -293,6 +297,69 @@ export function FormContent({
     return map;
   }, [fieldConfigs]);
 
+  // Field to focus once the page holding it is on screen. Set by the submit
+  // rejection handler, consumed by the effect below — the field cannot be
+  // focused in the same turn, since the page it lives on is still `hidden`
+  // until React commits the navigation.
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
+
+  // Runs AFTER WizardPages' page-change effect (child effects first), so the
+  // field wins over the landing focus the heading would otherwise take.
+  useEffect(() => {
+    if (!pendingFocus) return;
+    setPendingFocus(null);
+
+    form.setFocus(pendingFocus);
+  }, [pendingFocus, form]);
+
+  /**
+   * Move the user to the first page holding a rejected field.
+   *
+   * RHF's own focus management cannot do this. `handleSubmit` walks every
+   * mounted field in register order and stops at the first one carrying an
+   * error whose ref exposes `focus` — on a wizard that is an off-page field,
+   * where focus() is a no-op inside the `hidden` subtree. The attempt is
+   * spent and no visible field gets one, which is why a rejected submit
+   * otherwise leaves focus sitting on the submit button.
+   *
+   * The stepper is deliberately left alone: its badges read
+   * `useFormState().errors`, so every page holding bad data stays flagged
+   * while the user is moved to the first of them.
+   */
+  const revealFirstError = useCallback(
+    async (errors: FieldErrors) => {
+      // Single-page layout hides nothing, so RHF's own focus already works.
+      if (!wizard) return;
+
+      const firstErrorOn = (page: WizardPage) =>
+        page.fieldIds.find((id) => errors[id]);
+
+      // The current page wins. If it has rejected fields of its own the user
+      // is already standing where the work is, and its errors are on screen —
+      // moving them off it would hide what they were just shown. Earlier
+      // pages stay flagged on the stepper for them to go back to.
+      const current = wizard.pages[wizard.getCurrentPage() - 1];
+      const onCurrentPage = current && firstErrorOn(current);
+      if (onCurrentPage) {
+        setPendingFocus(onCurrentPage);
+        return;
+      }
+
+      // Nothing to act on here, so go to the first page that has something.
+      for (const page of wizard.pages) {
+        const fieldId = firstErrorOn(page);
+        if (!fieldId) continue;
+        // Always a backward move (submit lives on the last page, and it is
+        // clean or we would have stayed), so the forward gate — which would
+        // re-reject the page being left — never applies.
+        await wizard.goToPage(page.page);
+        setPendingFocus(fieldId);
+        return;
+      }
+    },
+    [wizard],
+  );
+
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
       if (hasPendingSuggestions()) {
@@ -300,11 +367,23 @@ export function FormContent({
         alert(tCommon("pendingSuggestions"));
         return;
       }
-      void form.handleSubmit(runAction)(e);
+      void form.handleSubmit(runAction, (errors) => {
+        void revealFirstError(errors);
+      })(e);
     },
-    [form, runAction, hasPendingSuggestions, tCommon],
+    [form, runAction, hasPendingSuggestions, tCommon, revealFirstError],
   );
 
+  // noValidate on both layouts: every wizard page stays MOUNTED, inactive
+  // ones carrying a real `hidden` attribute, and the browser's constraint
+  // validation walks EVERY control in the form — hidden ones included —
+  // before the submit event fires. An empty `required` field on an off-screen
+  // page therefore aborts the submission, and since the browser can neither
+  // focus nor annotate a hidden control, it aborts in total silence: doSubmit
+  // never runs, no resolver, no error, nothing. RHF + Zod own validation
+  // instead; `required` stays on the fields, carrying the obligatory status
+  // to assistive tech.
+  //
   // Guard on length too: WizardProvider renders children WITHOUT wizard
   // context for an empty pages array, so WizardPages' useWizard would throw
   // if we branched on `pages` alone.
@@ -317,7 +396,7 @@ export function FormContent({
   // WHOLE form early — intercept it in doSubmit or the page markup.
   if (pages && pages.length > 0) {
     return (
-      <form ref={formRef} onSubmit={doSubmit} name={formName}>
+      <form ref={formRef} onSubmit={doSubmit} name={formName} noValidate>
         <SubmissionProgressModal pendingOpen={isPending} />
         <WizardPageIndicator />
         {state.errors &&
@@ -364,7 +443,8 @@ export function FormContent({
       ref={formRef}
       onSubmit={doSubmit}
       name={formName}
-      className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8"
+      noValidate
+      className="grid grid-cols-1 md:grid-cols-2 gap-6"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
       {state.errors &&

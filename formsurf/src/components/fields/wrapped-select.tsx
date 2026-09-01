@@ -58,7 +58,7 @@ export function WrappedSelect({ config }: WrappedSelectProps) {
     >
       <Select
         name={config.id}
-        value={field.value as string | undefined}
+        value={(field.value as string | undefined) ?? ""}
         onValueChange={field.onChange}
         required={config.required}
       >
