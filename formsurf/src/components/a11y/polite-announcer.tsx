@@ -160,9 +160,8 @@ export function PoliteAnnouncerProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Access to the shared polite live region. Returns null outside the provider,
- * so components that render in both form and standalone contexts can skip
- * announcing rather than crash.
+ * Access to the shared polite live region, or null where no provider is
+ * mounted — callers skip announcing rather than crash.
  */
 export function usePoliteAnnouncer(): PoliteAnnouncer | null {
   return useContext(PoliteAnnouncerContext);
