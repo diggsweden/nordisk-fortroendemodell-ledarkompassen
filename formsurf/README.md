@@ -1,13 +1,13 @@
 # FormSurf — Next.js application
 
 The FormSurf web application: an AI-assisted forms framework with chat
-guidance, voice mode, and a RAG-backed knowledge layer.
+guidance and a RAG-backed knowledge layer.
 
 ## Status
 
 Part of the FormSurf monorepo. See the [root README](../README.md) for
-overall project status and a quickstart that brings up both this app and
-the voice agent together.
+overall project status and a quickstart that brings up this app together
+with its backing services.
 
 ## Stack
 
@@ -82,9 +82,9 @@ ChromaDB, Valkey, uploads, and analytics options.
 4. Ingest the knowledge base: `pnpm ingest`. Analysis fails with `ANALYSIS_ERROR` if Chroma collections are empty.
 5. Run the dev server: `pnpm dev` and open <http://localhost:3000>.
 
-If you only want the app (no voice agent, no devtools), use
-`pnpm -C formsurf dev` from the repo root or `pnpm dev` from this
-directory.
+To start the app on its own, without the AI SDK devtools that root
+`pnpm dev` also launches, use `pnpm -C formsurf dev` from the repo root
+or `pnpm dev` from this directory.
 
 ## Testing
 

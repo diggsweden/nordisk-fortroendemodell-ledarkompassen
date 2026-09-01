@@ -52,7 +52,6 @@ body:
       description: Which part of the monorepo is affected?
       options:
         - formsurf
-        - livekit-service
         - repo-root / docs
         - unsure
     validations:

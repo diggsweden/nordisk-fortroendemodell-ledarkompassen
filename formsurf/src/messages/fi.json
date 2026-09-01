@@ -65,11 +65,6 @@
       "previous": "Edellinen",
       "next": "Seuraava"
     },
-    "voiceMode": {
-      "title": "Vaihda äänitilaan",
-      "ariaLabel": "Äänitila",
-      "busyTitle": "Odota, kunnes vastaus on valmis"
-    },
     "promptInput": {
       "placeholder": "Kysy minulta mitä vain…",
       "uploadFiles": "Lataa tiedostoja",
@@ -237,7 +232,6 @@
       "tabHighlight": "Korosta kenttiä",
       "tabFillIn": "Anna tekoälyn täyttää",
       "tabUpload": "Lataa tiedosto",
-      "tabVoice": "Äänitila",
       "tabLanguage": "Vaihda kieltä",
       "ask": {
         "title": "Kysy tarkentavia kysymyksiä",
@@ -254,10 +248,6 @@
       "upload": {
         "title": "Lataa tiedosto",
         "description": "Lataa asiakirja, joka kuvaa organisaatiosi hallintokäytäntöjä (PDF, Word tai tekstitiedosto), ja anna tekoälyn poimia olennaiset tiedot lomakekenttien automaattiseen täyttöön."
-      },
-      "voice": {
-        "title": "Äänitila",
-        "description": "Käytä ääntä vuorovaikutukseen tekoälyavustajan kanssa. Tekoäly voi ymmärtää ja täyttää lomakekenttiä äänikomennoilla."
       },
       "language": {
         "title": "Vaihda kieltä",
@@ -311,7 +301,6 @@
           "aiProvider": "Tekoälypalveluntarjoaja: Mistral käsittelee keskusteluviestejä ja asiaankuuluvaa lomakekontekstia.",
           "embeddings": "Upotuspalveluntarjoaja: Mistralia käytetään upotusten luomiseen tietokannan hakua varten.",
           "chroma": "Tietokanta: ChromaDB:tä käytetään asiaankuuluvien asiakirjojen hakuun (RAG).",
-          "livekit": "Äänitila: jos käytössä, LiveKit ja ElevenLabs hoitavat reaaliaikaiset ääni-istunnot.",
           "rateLimitStore": "Väärinkäytön esto: jos käytössä, Valkeyta käytetään IP-osoitekohtaisten nopeusrajoituslaskureiden tallentamiseen.",
           "matomo": "Analytiikka: Matomoa voidaan käyttää käyttötilastojen keräämiseen (määritys voi olla evästepohjainen tai evästeettömyys)."
         }
@@ -324,25 +313,6 @@
         "title": "Tietojen säilytys",
         "body": "Keskusteluvastaukset lähetetään suoratoistona, eikä sovellus tallenna oletuksena pysyvää keskusteluhistoriaa tietokantaan. Lomakelähetykset validoidaan palvelinpuolella; beta-vaiheen aikana lähetettyjä tietoja voidaan kirjata virheenkorjausta varten käyttöönotosta riippuen."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "LOPETA PUHELU",
-    "end": "LOPETA",
-    "toggleMicrophone": "Vaihda mikrofoni",
-    "toggleCamera": "Vaihda kamera",
-    "toggleScreenShare": "Vaihda näytön jakaminen",
-    "toggleTranscript": "Vaihda litterointi",
-    "status": {
-      "connecting": "Yhdistetään…",
-      "disconnected": "Yhteys katkaistu",
-      "idleDisconnected": "Yhteys katkaistu toimettomuuden vuoksi",
-      "connectingToAgent": "Yhdistetään agenttiin…",
-      "initializing": "Alustetaan…",
-      "listening": "Kuuntelee",
-      "thinking": "Ajattelee…",
-      "speaking": "Puhuu",
-      "ready": "Valmis"
     }
   },
   "resultsPage": {

@@ -65,11 +65,6 @@
       "previous": "Föregående",
       "next": "Nästa"
     },
-    "voiceMode": {
-      "title": "Växla till röstläge",
-      "ariaLabel": "Röstläge",
-      "busyTitle": "Vänta tills svaret är klart"
-    },
     "promptInput": {
       "placeholder": "Fråga mig vad som helst…",
       "uploadFiles": "Ladda upp filer",
@@ -237,7 +232,6 @@
       "tabHighlight": "Markera fält",
       "tabFillIn": "Låt AI fylla i",
       "tabUpload": "Ladda upp fil",
-      "tabVoice": "Röstläge",
       "tabLanguage": "Byt språk",
       "ask": {
         "title": "Ställ förtydligande frågor",
@@ -254,10 +248,6 @@
       "upload": {
         "title": "Ladda upp fil",
         "description": "Ladda upp ett dokument som beskriver din organisations styrningspraxis (PDF, Word eller textfil) och låt AI:n extrahera relevant information för att automatiskt fylla i formulärfälten."
-      },
-      "voice": {
-        "title": "Röstläge",
-        "description": "Använd rösten för att interagera med AI-assistenten. AI:n kan förstå och fylla i formulärfält med hjälp av röstkommandon."
       },
       "language": {
         "title": "Byt språk",
@@ -311,7 +301,6 @@
           "aiProvider": "AI-leverantör: Mistral behandlar chattmeddelanden och relevant formulärkontext.",
           "embeddings": "Embeddings-leverantör: Mistral används för att skapa embeddings för kunskapsbasens sökning.",
           "chroma": "Kunskapsbas: ChromaDB används för att hämta relevanta dokument (RAG).",
-          "livekit": "Röstläge: om aktiverat används LiveKit och ElevenLabs för realtidsröstsessioner.",
           "rateLimitStore": "Missbruksförebyggande: om aktiverat används Valkey för att lagra hastighetsbegränsande räknare kopplade till IP-adress.",
           "matomo": "Analys: Matomo kan användas för att samla in användningsstatistik (konfigurationen kan vara kakbaserad eller kakfri)."
         }
@@ -324,25 +313,6 @@
         "title": "Lagring",
         "body": "Chattsvar strömmas och applikationen lagrar som standard ingen beständig chatthistorik i en databas. Formulärinskickningar valideras på serversidan; under beta kan inskickade data loggas för felsökning beroende på driftsmiljön."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "AVSLUTA SAMTAL",
-    "end": "AVSLUTA",
-    "toggleMicrophone": "Växla mikrofon",
-    "toggleCamera": "Växla kamera",
-    "toggleScreenShare": "Växla skärmdelning",
-    "toggleTranscript": "Växla transkription",
-    "status": {
-      "connecting": "Ansluter…",
-      "disconnected": "Frånkopplad",
-      "idleDisconnected": "Frånkopplad på grund av inaktivitet",
-      "connectingToAgent": "Ansluter till agent…",
-      "initializing": "Initierar…",
-      "listening": "Lyssnar",
-      "thinking": "Tänker…",
-      "speaking": "Talar",
-      "ready": "Redo"
     }
   },
   "resultsPage": {

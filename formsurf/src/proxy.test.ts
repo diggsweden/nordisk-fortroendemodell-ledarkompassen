@@ -178,11 +178,11 @@ describe("proxy auth gate", () => {
         expect(body.error).toBe("Unauthorized");
       });
 
-      it("POST with next-action header (generateLiveKitToken)", async () => {
+      it("POST with next-action header (uploadFile)", async () => {
         const res = await proxy(
           createRequest("/en/form/hcg", {
             method: "POST",
-            headers: { "next-action": "livekit-token-action" },
+            headers: { "next-action": "upload-action" },
           }),
         );
         expect(res.status).toBe(401);

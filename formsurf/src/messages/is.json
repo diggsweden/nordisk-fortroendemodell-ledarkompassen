@@ -65,11 +65,6 @@
       "previous": "Fyrri",
       "next": "Næsta"
     },
-    "voiceMode": {
-      "title": "Skipta yfir í raddstillingu",
-      "ariaLabel": "Raddstilling",
-      "busyTitle": "Bíddu þar til svarið er tilbúið"
-    },
     "promptInput": {
       "placeholder": "Spurðu mig um hvað sem er…",
       "uploadFiles": "Hlaða upp skrám",
@@ -237,7 +232,6 @@
       "tabHighlight": "Auðkenna reiti",
       "tabFillIn": "Láta GG fylla út",
       "tabUpload": "Hlaða upp skrá",
-      "tabVoice": "Raddstilling",
       "tabLanguage": "Skipta um tungumál",
       "ask": {
         "title": "Spyrja skýrandi spurninga",
@@ -254,10 +248,6 @@
       "upload": {
         "title": "Hlaða upp skrá",
         "description": "Hladdu upp skjali sem lýsir stjórnunarháttum stofnunarinnar (PDF, Word eða textaskrá) og láttu gervigreindina draga út viðeigandi upplýsingar til að fylla sjálfkrafa út reiti eyðublaðsins."
-      },
-      "voice": {
-        "title": "Raddstilling",
-        "description": "Notaðu röddina til að eiga samskipti við gervigreindaraðstoðina. Gervigreindin getur skilið og fyllt út reiti eyðublaðsins með raddskipunum."
       },
       "language": {
         "title": "Skipta um tungumál",
@@ -311,7 +301,6 @@
           "aiProvider": "Gervigreindarveita: Mistral vinnur úr spjallskilaboðum og viðeigandi eyðublaðssamhengi.",
           "embeddings": "Innfellingarveita: Mistral er notað til að búa til innfellingar fyrir leit í þekkingargrunni.",
           "chroma": "Þekkingargrunnur: ChromaDB er notað til að sækja viðeigandi skjöl (RAG).",
-          "livekit": "Raddstilling: ef virkjuð eru LiveKit og ElevenLabs notuð fyrir raunntíma raddlotur.",
           "rateLimitStore": "Misnotkunarvörn: ef virkjuð er Valkey notað til að geyma hraðatakmarkateljara merkta eftir IP-tölu.",
           "matomo": "Greiningar: Matomo getur verið notað til að safna notkunartölfræði (uppsetning getur verið með vafrakökum eða án þeirra)."
         }
@@ -324,25 +313,6 @@
         "title": "Varðveisla gagna",
         "body": "Spjallsvör eru streymð og forritið geymir ekki viðvarandi spjallferil í gagnagrunni sjálfgefið. Innsendingar eyðublaðs eru staðfestar á þjóninum; á beta-tímabilinu geta innsend gögn verið skráð til villuleitar eftir uppsetningu."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "LJÚKA SÍMTALI",
-    "end": "LJÚKA",
-    "toggleMicrophone": "Skipta um hljóðnema",
-    "toggleCamera": "Skipta um myndavél",
-    "toggleScreenShare": "Skipta um skjámiðlun",
-    "toggleTranscript": "Skipta um umritun",
-    "status": {
-      "connecting": "Tengist…",
-      "disconnected": "Aftengt",
-      "idleDisconnected": "Aftengt vegna aðgerðaleysis",
-      "connectingToAgent": "Tengist aðstoð…",
-      "initializing": "Frumstilli…",
-      "listening": "Hlustar",
-      "thinking": "Hugsar…",
-      "speaking": "Talar",
-      "ready": "Tilbúið"
     }
   },
   "resultsPage": {

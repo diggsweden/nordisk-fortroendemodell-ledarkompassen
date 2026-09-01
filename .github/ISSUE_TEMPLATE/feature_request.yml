@@ -39,7 +39,6 @@ body:
       description: Which part of the monorepo would this change touch?
       options:
         - formsurf
-        - livekit-service
         - repo-root / docs
         - unsure
     validations:
