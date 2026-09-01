@@ -73,13 +73,38 @@ Vispero #257 in January 2024: JAWS 2024 "does not work as expected, works
 as expected with **NVDA**". One of them is wrong about NVDA, and neither
 is something we have verified ourselves.
 
-Nor is there a matrix to consult:
-[a11ysupport.io's aria-busy page](https://a11ysupport.io/tech/aria/aria-busy_attribute)
-has a definition and two assertions with no test cases behind them,
-`aria-busy` is absent from Adrian Roselli's
-[January 2026 live region testing](https://adrianroselli.com/2026/01/live-region-support.html),
-and the public [aria-at](https://github.com/w3c-cg/aria-at) project has no
-coverage for it.
+The one support matrix that exists is
+[a11ysupport.io's aria-busy page](https://a11ysupport.io/tech/aria/aria-busy_attribute),
+and it reports **MUST: partial (14/22)**:
+
+| Screen reader | Result |
+| ------------- | ------ |
+| JAWS (Chrome, Edge, Firefox) | supported |
+| NVDA (Chrome, Edge, Firefox) | none |
+| Narrator, Orca, TalkBack | none |
+| VoiceOver iOS, VoiceOver macOS | none |
+
+"none" there means only the expectations for a feature *not* being exposed
+passed, which the site reads as no support at all. Read the dates before
+leaning on it, though: the underlying test data
+(`data/tests/tech/aria/aria-busy.json`) is from 2019-09-04 to 2021-07-15,
+on JAWS 2020/2021, NVDA 2020.4/2021.1, VoiceOver macOS 11.2.2, iOS 14.4,
+TalkBack 9.1 and Orca 3.38. The page itself warns that failing results may
+be out of date.
+
+So all three sources point the same general way — most readers do not
+honour `aria-busy` — while contradicting each other on specifics:
+
+| | a11ysupport (2020–21) | Cohen (2025) |
+| --- | --- | --- |
+| JAWS | supported | ignores the attribute |
+| NVDA | none | holds, then drops the flush |
+| VoiceOver macOS | none | works as specified |
+
+The reader a11ysupport lists as supported is the one Vispero's own tracker
+says was broken until July 2026. The public
+[aria-at](https://github.com/w3c-cg/aria-at) project has no coverage that
+would settle it.
 
 So the screen reader test below is not a formality. It is the only thing
 standing between this implementation and shipping the original bug back.
