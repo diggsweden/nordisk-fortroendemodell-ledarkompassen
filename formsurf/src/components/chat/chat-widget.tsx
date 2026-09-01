@@ -61,6 +61,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useSuggestionReview } from "@/hooks/use-suggestion-review";
 import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
@@ -444,6 +445,7 @@ const ChatWidget = () => {
   const [input, setInput] = useState("");
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const tTools = useTranslations("chat.tools");
+  const tSuggestion = useTranslations("suggestion");
   const {
     messages,
     sendMessage,
@@ -454,6 +456,7 @@ const ChatWidget = () => {
     conversationId,
     chatError,
     clearChatError,
+    isTurnActive,
   } = useFormChat();
 
   const t = useTranslations("chat");
@@ -464,7 +467,36 @@ const ChatWidget = () => {
     lastAssistantMsg.parts.some(
       (part) => part.type === "text" && part.text.trim().length > 0,
     );
-  const isStreaming = status === "submitted" || status === "streaming";
+  // aria-busy must stay true for the whole turn. A reply that calls a tool
+  // arrives as several requests and `status` dips to ready in the gaps, so a
+  // reader honouring aria-busy would speak the half-finished turn — the tool
+  // activity and the suggestions notice, before any reply text exists.
+  // `isTurnActive` comes from the chat's own finish reason (see
+  // ./chat-provider.tsx) and spans the gaps.
+  const isStreaming =
+    status === "submitted" || status === "streaming" || isTurnActive;
+
+  // The notice that field suggestions are ready. It is rendered at the end of
+  // the transcript, inside the log, so aria-busy holds it back with the reply
+  // and both are spoken in DOM order — reply first, then what to do about it.
+  // Frozen when the batch arrives rather than following pendingCount, so
+  // accepting suggestions one by one does not re-announce the whole notice;
+  // the review flow narrates those itself.
+  const { pendingCount } = useSuggestionReview();
+  const [suggestionNotice, setSuggestionNotice] = useState("");
+  const previousPendingCount = useRef(0);
+
+  useEffect(() => {
+    if (previousPendingCount.current === 0 && pendingCount > 0) {
+      setSuggestionNotice(
+        tSuggestion("suggestionsReady", { count: pendingCount }),
+      );
+    } else if (pendingCount === 0) {
+      setSuggestionNotice("");
+    }
+
+    previousPendingCount.current = pendingCount;
+  }, [pendingCount, tSuggestion]);
   const isThinking =
     status === "submitted" || (status === "streaming" && !hasVisibleText);
 
@@ -662,6 +694,7 @@ const ChatWidget = () => {
             );
           })}
           {isThinking && <ThinkingMessage />}
+          {suggestionNotice && <p className="sr-only">{suggestionNotice}</p>}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>

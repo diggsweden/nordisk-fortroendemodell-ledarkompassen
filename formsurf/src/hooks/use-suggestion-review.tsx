@@ -161,14 +161,12 @@ export function SuggestionReviewProvider({
   // Announcement text for the aria-live region
   const [announcement, setAnnouncement] = useState("");
 
-  // Auto-announce when suggestions first arrive (0 → N)
-  const prevPendingCountRef = useRef(0);
-  useEffect(() => {
-    if (prevPendingCountRef.current === 0 && pendingCount > 0) {
-      setAnnouncement(t("suggestionsReady", { count: pendingCount }));
-    }
-    prevPendingCountRef.current = pendingCount;
-  }, [pendingCount, t]);
+  // Suggestions arriving is not announced from here. It happens mid-turn,
+  // while the assistant is still writing, and an assertive region would
+  // announce it ahead of the reply that explains it — or cut the reply off on
+  // a screen reader that does not honour aria-busy. The chat widget renders
+  // the notice inside the transcript instead, after the message, so it is
+  // held and then spoken in order along with the reply.
 
   // Ref for isReviewActive to avoid stale closures in event listeners
   const isReviewActiveRef = useRef(false);
