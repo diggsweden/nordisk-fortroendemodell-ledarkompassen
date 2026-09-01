@@ -20,6 +20,7 @@ import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import { useWizard } from "@/hooks/use-wizard";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
+import { getStepLabel } from "./wizard-step-label";
 
 type WizardStepProps = {
   label: string;
@@ -150,17 +151,12 @@ export function WizardPageIndicator() {
 
         <ol className="relative flex justify-between gap-1">
           {pages.map((page) => {
-            const isIntroStep = page.numberedIndex === null;
             const isCurrent = page.page === currentPage;
             const hasErrors = page.fieldIds.some((id) => id in errors);
             const hasSuggestions = page.fieldIds.some((id) =>
               pendingFieldIds.includes(id),
             );
-            const label = isIntroStep
-              ? t("aboutStep")
-              : tForms("numbering.step", {
-                  index: page.numberedIndex as number,
-                });
+            const label = getStepLabel(page, t, tForms);
 
             return (
               <WizardStep

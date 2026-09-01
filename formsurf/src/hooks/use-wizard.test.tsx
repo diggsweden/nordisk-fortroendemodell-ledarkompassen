@@ -9,7 +9,12 @@ import {
 import { describe, expect, it } from "vitest";
 
 import type { WizardPage } from "@/lib/form-wizard";
-import { useOptionalWizard, useWizard, WizardProvider } from "./use-wizard";
+import {
+  useBlockedNavigation,
+  useOptionalWizard,
+  useWizard,
+  WizardProvider,
+} from "./use-wizard";
 
 const pages: WizardPage[] = [
   {
@@ -259,7 +264,11 @@ describe("useWizard", () => {
     expect(result.current.currentPage).toBe(3);
   });
 
-  it("next() triggers only the current page's fields with shouldFocus: true", async () => {
+  it("next() triggers only the current page's fields, never focusing one", async () => {
+    // shouldFocus stays false whatever the caller asks for: RHF would put
+    // focus on the first invalid field, and the error summary — which says
+    // WHICH step was refused and how many answers are missing — is what takes
+    // focus on a refusal instead.
     const { SpyWrapper, triggerCalls } = createTriggerSpyWrapper();
     const { result } = renderHook(() => useWizard(), { wrapper: SpyWrapper });
 
@@ -269,7 +278,7 @@ describe("useWizard", () => {
 
     expect(triggerCalls).toHaveLength(1);
     expect(triggerCalls[0][0]).toEqual(["name"]);
-    expect(triggerCalls[0][1]).toEqual({ shouldFocus: true });
+    expect(triggerCalls[0][1]).toEqual({ shouldFocus: false });
   });
 
   it("same-tick tool batches see intermediate navigation (synchronous page ref)", async () => {
@@ -316,7 +325,6 @@ describe("useWizard", () => {
     expect(triggerCalls[0][0]).toEqual(["name"]);
     expect(triggerCalls[0][1]).toEqual({ shouldFocus: false });
   });
-
   it("reports the landing-scroll intent of the last navigation", async () => {
     const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
 
@@ -370,6 +378,84 @@ describe("useOptionalWizard", () => {
     const { result } = renderHook(() => useOptionalWizard(), {
       wrapper: NullWrapper,
     });
+    expect(result.current).toBeNull();
+  });
+});
+
+describe("useBlockedNavigation", () => {
+  /** The wizard plus the refusal it published, from one render. */
+  function useWizardAndBlock() {
+    return { wizard: useWizard(), blocked: useBlockedNavigation() };
+  }
+
+  it("publishes the refused target, the page that failed and its bad fields", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+
+    expect(result.current.blocked).toBeNull();
+
+    await act(async () => {
+      await result.current.wizard.goToPage(3);
+    });
+
+    expect(result.current.blocked).toEqual({
+      targetPage: 3,
+      sourcePage: 1,
+      fieldIds: ["name"],
+      attempt: 1,
+    });
+  });
+
+  it("publishes a NEW refusal on every attempt", async () => {
+    // The load-bearing case: nothing about the second attempt differs —
+    // same target, same empty field, same message. Only a fresh object with a
+    // higher `attempt` distinguishes it, which is what lets the summary pull
+    // focus again where a live region would have stayed silent.
+    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.wizard.next();
+    });
+    const first = result.current.blocked;
+
+    await act(async () => {
+      await result.current.wizard.next();
+    });
+    const second = result.current.blocked;
+
+    expect(first?.attempt).toBe(1);
+    expect(second?.attempt).toBe(2);
+    expect(second).not.toBe(first);
+  });
+
+  it("stays quiet for tool navigation (focusOnError: false)", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.wizard.goToPage(2, { focusOnError: false });
+    });
+
+    expect(result.current.wizard.currentPage).toBe(1);
+    expect(result.current.blocked).toBeNull();
+  });
+
+  it("clears once a navigation lands", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.wizard.next();
+    });
+    expect(result.current.blocked).not.toBeNull();
+
+    // Backward moves are always allowed; the stepper's ungated jump too.
+    await act(async () => {
+      await result.current.wizard.goToPage(3, { validate: false });
+    });
+
+    expect(result.current.blocked).toBeNull();
+  });
+
+  it("is null outside a wizard", () => {
+    const { result } = renderHook(() => useBlockedNavigation());
     expect(result.current).toBeNull();
   });
 });

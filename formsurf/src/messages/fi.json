@@ -212,7 +212,11 @@
     "pageStatus": "{title}, sivu {index}/{total}",
     "hasErrors": "sisältää validointivirheitä",
     "hasSuggestions": "sisältää odottavia tekoälyehdotuksia",
-    "pageChanged": "Nyt sivulla {index}/{total}: {title}"
+    "pageChanged": "Nyt sivulla {index}/{total}: {title}",
+    "errorSummary": {
+      "heading": "{step} ei voitu avata",
+      "description": "{count, plural, one {Yhteen kysymykseen sivulla ”{page}” on vastattava ensin.} other {# kysymykseen sivulla ”{page}” on vastattava ensin.}}"
+    }
   },
   "localeSwitcher": {
     "label": "Vaihda kieltä",

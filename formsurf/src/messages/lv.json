@@ -197,7 +197,11 @@
     "pageStatus": "{title}, lapa {index} no {total}",
     "hasErrors": "ir validācijas kļūdas",
     "hasSuggestions": "ir neizskatīti MI ieteikumi",
-    "pageChanged": "Tagad lapā {index} no {total}: {title}"
+    "pageChanged": "Tagad lapā {index} no {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} nevarēja atvērt",
+      "description": "{count, plural, zero {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.} one {Uz # jautājumu sadaļā “{page}” vispirms jāatbild.} other {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.}}"
+    }
   },
   "localeSwitcher": {
     "label": "Mainīt valodu",

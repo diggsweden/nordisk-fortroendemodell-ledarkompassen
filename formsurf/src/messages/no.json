@@ -212,7 +212,11 @@
     "pageStatus": "{title}, side {index} av {total}",
     "hasErrors": "har valideringsfeil",
     "hasSuggestions": "har ventende AI-forslag",
-    "pageChanged": "Nå på side {index} av {total}: {title}"
+    "pageChanged": "Nå på side {index} av {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} kunne ikke åpnes",
+      "description": "{count, plural, =1 {Ett spørsmål på «{page}» må besvares først.} other {# spørsmål på «{page}» må besvares først.}}"
+    }
   },
   "localeSwitcher": {
     "label": "Bytt språk",

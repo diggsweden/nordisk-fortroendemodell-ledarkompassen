@@ -212,7 +212,11 @@
     "pageStatus": "{title}, síða {index} af {total}",
     "hasErrors": "inniheldur villur",
     "hasSuggestions": "inniheldur óafgreiddar gervigreindartillögur",
-    "pageChanged": "Núna á síðu {index} af {total}: {title}"
+    "pageChanged": "Núna á síðu {index} af {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} var ekki hægt að opna",
+      "description": "{count, plural, one {Ein spurning á „{page}“ þarf svar fyrst.} other {# spurningar á „{page}“ þurfa svör fyrst.}}"
+    }
   },
   "localeSwitcher": {
     "label": "Skipta um tungumál",

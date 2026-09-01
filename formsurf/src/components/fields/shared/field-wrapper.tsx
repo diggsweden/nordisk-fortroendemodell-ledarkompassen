@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import type { EditSuggestion } from "@/hooks/types";
 import type { FieldIds } from "@/hooks/use-field-ids";
+import { fieldAnchorId } from "@/lib/field-anchor";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
 import { cn } from "@/lib/utils";
 import { ExplainFieldButton } from "./explain-field-button";
@@ -210,6 +211,7 @@ export function FieldWrapper({
         aria-describedby={describedBy}
         aria-invalid={hasError}
         data-field-wrapper={config.id}
+        id={fieldAnchorId(config.id)}
       >
         <FieldCaption config={config} as="legend" />
 
@@ -246,6 +248,7 @@ export function FieldWrapper({
           isHighlighted && highlightClasses,
         )}
         data-field-wrapper={config.id}
+        id={fieldAnchorId(config.id)}
       >
         <div className="flex items-start gap-3">
           {children}
@@ -290,6 +293,7 @@ export function FieldWrapper({
         isHighlighted && highlightClasses,
       )}
       data-field-wrapper={config.id}
+      id={fieldAnchorId(config.id)}
     >
       <div>
         <FieldCaption config={config} htmlFor={ids.inputId} />

@@ -36,6 +36,35 @@ test.describe("Wizard client validation localization", () => {
     ).toBeVisible();
   });
 
+  test("focuses an error summary naming the step, on every refused attempt", async ({
+    page,
+  }) => {
+    await skipAssistantIntro(page);
+    await gotoHydrated(page, "/en/form/hcg-self-assessment/form");
+
+    const summary = page.getByTestId("wizard-error-summary");
+    await page.getByTestId("wizard-next").click();
+
+    await expect(summary).toBeFocused();
+    await expect(
+      summary.getByRole("heading", { name: /could not be opened/ }),
+    ).toBeVisible();
+    const links = summary.getByRole("link");
+    await expect(links.first()).toBeVisible();
+
+    // The second attempt is where a live region goes silent: same fields,
+    // same wording, nothing changed. Focus has to move again.
+    await page.getByTestId("wizard-next").click();
+    await expect(summary).toBeFocused();
+
+    // A link lands focus on the control inside the field it points at — the
+    // href names the wrapper, but the wrapper is not what gets focus.
+    const firstLink = links.first();
+    const wrapper = await firstLink.getAttribute("href");
+    await firstLink.click();
+    await expect(page.locator(`${wrapper} :focus`)).toBeVisible();
+  });
+
   test("shows English required messages on the English locale", async ({
     page,
   }) => {

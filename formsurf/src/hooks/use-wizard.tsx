@@ -39,6 +39,26 @@ export type WizardNavigationResult =
   | { ok: true; page: number }
   | { ok: false; error: string };
 
+/**
+ * The last navigation the forward gate refused, for the error summary to
+ * render and take focus on.
+ *
+ * A fresh object per refusal — `attempt` is what makes the second and third
+ * try distinguishable from the first. Nothing else changes between them (the
+ * same fields are still empty), so identity alone is what tells the summary
+ * to pull focus back; a live region cannot, since its content never changes.
+ */
+export type BlockedNavigation = {
+  /** The page the user tried to open */
+  targetPage: number;
+  /** The page that failed to validate — the one they are standing on */
+  sourcePage: number;
+  /** Field ids on `sourcePage` that are invalid, in schema order */
+  fieldIds: string[];
+  /** 1-based count of refusals so far this session */
+  attempt: number;
+};
+
 export type WizardContextValue = {
   pages: WizardPage[];
   /** 1-based current page */
@@ -46,8 +66,9 @@ export type WizardContextValue = {
   /**
    * Navigate to a page (forward moves validate the current page).
    *
-   * `focusOnError` (default true) controls whether a failed validation
-   * focuses the first invalid field. LLM tool wiring should pass
+   * `focusOnError` (default true) controls whether a failed validation is
+   * reported to the user — it publishes the refusal as `useBlockedNavigation`,
+   * which the error summary renders and focuses. LLM tool wiring should pass
    * `focusOnError: false` so failed tool navigation doesn't yank focus
    * while the user types.
    *
@@ -86,6 +107,14 @@ export type WizardContextValue = {
 
 const WizardContext = createContext<WizardContextValue | null>(null);
 
+/**
+ * Kept OUT of WizardContextValue on purpose: consumers memoize over the
+ * wizard value (see the tool API in ChatProvider), and a refused navigation
+ * is not a page change. Separate context, separate subscribers — only the
+ * error summary re-renders when a jump is refused.
+ */
+const BlockedNavigationContext = createContext<BlockedNavigation | null>(null);
+
 type WizardProviderProps = {
   /** Resolved pages from prepareWizardPages; null renders children bare */
   pages: WizardPage[] | null;
@@ -106,8 +135,10 @@ function WizardProviderInner({
   pages: WizardPage[];
   children: ReactNode;
 }) {
-  const { trigger } = useFormContext();
+  const { trigger, getFieldState } = useFormContext();
   const [currentPage, setCurrentPage] = useState(1);
+  const [blocked, setBlocked] = useState<BlockedNavigation | null>(null);
+  const attemptsRef = useRef(0);
   // Synchronous mirror of currentPage. setCurrentPage only lands on the next
   // React commit, so when several tool calls navigate within one assistant
   // turn (no re-render between them) the state closure is stale — all
@@ -143,10 +174,21 @@ function WizardProviderInner({
       const current = currentPageRef.current;
       if (target > current && (options?.validate ?? true)) {
         const currentFields = pages[current - 1].fieldIds;
-        const valid = await trigger(currentFields, {
-          shouldFocus: options?.focusOnError ?? true,
-        });
+        // shouldFocus: false unconditionally. RHF would put focus on the
+        // first invalid field, which says nothing about WHY the jump was
+        // refused or how much is left to fill in — the error summary owns
+        // that focus, and two things cannot take it.
+        const valid = await trigger(currentFields, { shouldFocus: false });
         if (!valid) {
+          if (options?.focusOnError ?? true) {
+            attemptsRef.current += 1;
+            setBlocked({
+              targetPage: target,
+              sourcePage: current,
+              fieldIds: currentFields.filter((id) => getFieldState(id).invalid),
+              attempt: attemptsRef.current,
+            });
+          }
           return {
             ok: false,
             error: `Page ${current} has validation errors; fix them before moving forward.`,
@@ -154,12 +196,15 @@ function WizardProviderInner({
         }
       }
 
+      // Any move that lands retires the refusal: the summary is about a jump
+      // that did not happen. React bails out when it is already null.
+      setBlocked(null);
       currentPageRef.current = target;
       scrollOnLandRef.current = options?.scroll ?? true;
       setCurrentPage(target);
       return { ok: true, page: target };
     },
-    [pages, trigger],
+    [pages, trigger, getFieldState],
   );
 
   const next = useCallback(
@@ -206,7 +251,11 @@ function WizardProviderInner({
   );
 
   return (
-    <WizardContext.Provider value={value}>{children}</WizardContext.Provider>
+    <WizardContext.Provider value={value}>
+      <BlockedNavigationContext.Provider value={blocked}>
+        {children}
+      </BlockedNavigationContext.Provider>
+    </WizardContext.Provider>
   );
 }
 
@@ -222,4 +271,12 @@ export function useWizard(): WizardContextValue {
 /** Optional variant — null on single-page forms. */
 export function useOptionalWizard(): WizardContextValue | null {
   return useContext(WizardContext);
+}
+
+/**
+ * The last refused forward navigation, or null when the last one landed.
+ * Null outside a WizardProvider with pages, so single-page forms can call it.
+ */
+export function useBlockedNavigation(): BlockedNavigation | null {
+  return useContext(BlockedNavigationContext);
 }

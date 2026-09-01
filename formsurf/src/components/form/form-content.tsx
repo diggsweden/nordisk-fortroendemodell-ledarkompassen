@@ -29,6 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState, useFormId } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
+import { WizardErrorSummary } from "./wizard-error-summary";
 import { WizardControls, WizardPageIndicator } from "./wizard-nav";
 
 type FormContentProps = {
@@ -399,6 +400,12 @@ export function FormContent({
       <form ref={formRef} onSubmit={doSubmit} name={formName} noValidate>
         <SubmissionProgressModal pendingOpen={isPending} />
         <WizardPageIndicator />
+        {/*
+         * Directly under the stepper: it explains a refusal the user just
+         * provoked from there, and it takes focus, so it must sit ahead of
+         * the fields it links to in reading order.
+         */}
+        <WizardErrorSummary fieldConfigs={fieldConfigs} />
         {state.errors &&
           Object.keys(state.errors).length > 0 &&
           !state.message &&

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import {
@@ -296,7 +296,7 @@ describe("wizard forward gate", () => {
     });
   });
 
-  it("focuses the rejected text field when Next is blocked", async () => {
+  it("focuses the error summary when Next is blocked", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
     render(
@@ -310,15 +310,17 @@ describe("wizard forward gate", () => {
 
     await user.click(screen.getByTestId("wizard-next"));
 
+    // The summary, not the first rejected field: it is the only thing on the
+    // page that says WHICH step would not open and how much is left to do.
     await waitFor(() => {
-      expect(document.activeElement).toHaveAttribute(
-        "name",
-        hcgPages[0].fieldIds[0],
-      );
+      expect(screen.getByTestId("wizard-error-summary")).toHaveFocus();
     });
+    expect(
+      within(screen.getByTestId("wizard-error-summary")).getAllByRole("link"),
+    ).not.toHaveLength(0);
   });
 
-  it("focuses the rejected checkbox group when Next is blocked", async () => {
+  it("lists the rejected checkbox group in the summary when Next is blocked", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("ai-risk-assessment", aiRiskPages);
     render(
@@ -331,19 +333,28 @@ describe("wizard forward gate", () => {
     );
 
     // A checkbox group registers no focusable ref, so RHF's own
-    // `trigger(..., { shouldFocus: true })` cannot reach it and leaves focus
-    // sitting on the Next button the user just pressed.
+    // `trigger(..., { shouldFocus: true })` could not reach it and left focus
+    // sitting on the Next button the user just pressed. The summary reaches
+    // it by field id, and every rejected field gets a line, not just the
+    // first one.
     await user.click(screen.getByTestId("wizard-next"));
 
+    const summary = await screen.findByTestId("wizard-error-summary");
     await waitFor(() => {
-      const active = document.activeElement as HTMLElement | null;
-      const field = active
-        ?.closest("[data-field-wrapper]")
-        ?.getAttribute("data-field-wrapper");
-
-      expect(active).not.toHaveAttribute("data-testid", "wizard-next");
-      expect(aiRiskPages[0].fieldIds).toContain(field);
+      expect(summary).toHaveFocus();
     });
+
+    const labelsOnPageOne = aiRiskPages[0].fieldIds.map(
+      (id) => aiRiskConfigs.find((config) => config.id === id)?.label,
+    );
+    const listed = within(summary)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+
+    expect(listed).not.toHaveLength(0);
+    for (const label of listed) {
+      expect(labelsOnPageOne).toContain(label);
+    }
   });
 
   it("lets a stepper jump leave a page with an empty required field", async () => {

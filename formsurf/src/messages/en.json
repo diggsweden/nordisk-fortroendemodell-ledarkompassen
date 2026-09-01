@@ -212,7 +212,11 @@
     "pageStatus": "{title}, page {index} of {total}",
     "hasErrors": "has validation errors",
     "hasSuggestions": "has pending AI suggestions",
-    "pageChanged": "Now on page {index} of {total}: {title}"
+    "pageChanged": "Now on page {index} of {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} could not be opened",
+      "description": "{count, plural, =1 {One question on “{page}” needs an answer first.} other {# questions on “{page}” need answers first.}}"
+    }
   },
   "localeSwitcher": {
     "label": "Change language",

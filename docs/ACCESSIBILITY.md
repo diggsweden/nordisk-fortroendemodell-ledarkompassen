@@ -122,6 +122,14 @@ as a bug.
 - **Error association.** Errors render in a `role="alert"` element
   with an `id`, and the input's `aria-describedby` includes that id.
   When an error appears live, screen readers interrupt to read it.
+- **Refused navigation.** When the wizard's forward gate refuses to
+  open a step, focus moves to the error summary above the fields
+  (`WizardErrorSummary`): it names the step that would not open, says
+  how many answers are missing, and links each one by its question
+  text. It is deliberately NOT a live region — a live region announces
+  changes, and the second refusal renders exactly what the first one
+  did, so it would be silent. Focus is the announcement, and adding
+  `role="alert"` on top of it reads the panel twice in some readers.
 - **Descriptions and `aiHint`.** Field hints (`description`, `aiHint`)
   are referenced through `aria-describedby`. The AI assistant uses the
   same `aiHint` text in its prompt, so what the screen reader hears is
