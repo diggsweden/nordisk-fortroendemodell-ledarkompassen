@@ -8,7 +8,7 @@
  * and a footnotes block at the end of the section.
  */
 
-import { ExternalLink, FileText } from "lucide-react";
+import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -20,10 +20,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
+import type { AccordionSection } from "@/hooks/use-accordion-section";
+import { useAccordionSection } from "@/hooks/use-accordion-section";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import {
   formatSource,
   getAllSourcesForReferences,
+  getAreaSourceEntries,
   resolveCitations,
 } from "./citation-utils";
 import type {
@@ -89,6 +92,97 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
     <h2 className="text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide">
       {children}
     </h2>
+  );
+}
+
+function ExpandAllButton({ section }: { section: AccordionSection }) {
+  const t = useTranslations("report");
+
+  return (
+    <button
+      type="button"
+      onClick={section.toggleAll}
+      className="text-sm font-medium text-digg-black-100 underline-offset-4 hover:underline whitespace-nowrap"
+    >
+      {section.allOpen ? t("accordion.collapseAll") : t("accordion.expandAll")}
+    </button>
+  );
+}
+
+function AccordionSectionHeader({
+  title,
+  section,
+}: {
+  title: string;
+  section: AccordionSection;
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <SectionTitle>{title}</SectionTitle>
+      <ExpandAllButton section={section} />
+    </div>
+  );
+}
+
+/**
+ * The collapsed row of a report accordion: title and badges on the left, an
+ * optional metric on the right, and the ±. Sections whose rows have no score
+ * (the AI Act classification, a regulation list) simply leave `metric` out —
+ * the badge alone carries the state.
+ */
+function AccordionRow({
+  title,
+  badges,
+  metric,
+  metricLabel,
+  metricClassName,
+  progressValue,
+  progressClassName,
+}: {
+  title: string;
+  badges?: React.ReactNode;
+  metric?: React.ReactNode;
+  metricLabel?: string;
+  metricClassName?: string;
+  /** Rows for a scored thing show a bar; a classification or count has none. */
+  progressValue?: number;
+  progressClassName?: string;
+}) {
+  return (
+    <>
+      <AccordionTrigger className="group items-start py-0 text-base hover:no-underline [&>svg]:hidden">
+        <div className="flex flex-1 items-start justify-between gap-4">
+          <div>
+            <span className="font-medium text-digg-black-100 text-lg">
+              {title}
+            </span>
+            {badges && (
+              <div className="flex items-center gap-3 mt-2">{badges}</div>
+            )}
+          </div>
+          {metric !== undefined && (
+            <div className="text-right">
+              <div className={`text-3xl font-bold ${metricClassName ?? ""}`}>
+                {metric}
+              </div>
+              {metricLabel && (
+                <div className="text-xs text-digg-brown-50">{metricLabel}</div>
+              )}
+            </div>
+          )}
+        </div>
+        <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
+          <Plus className="size-5 group-data-[state=open]:hidden" />
+          <Minus className="size-5 hidden group-data-[state=open]:block" />
+        </span>
+      </AccordionTrigger>
+      {progressValue !== undefined && (
+        <Progress
+          value={progressValue}
+          className={`h-2 mt-4 ${progressClassName ?? ""}`}
+        />
+      )}
+    </>
   );
 }
 
@@ -305,78 +399,77 @@ function ExecutiveSummary({
     <section className="mb-10">
       <SectionTitle>{t("sections.executiveSummary")}</SectionTitle>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        {/* Overall Score */}
-        <div className="border border-digg-black-10 p-6 text-center">
-          <div
-            className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-          >
-            {data.overallScore}
+      <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <div
+              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+            >
+              {data.overallScore}
+            </div>
+            <div className="text-sm text-digg-black-100 mt-2">
+              {t("executiveSummary.overallScore")}
+            </div>
+            <Progress
+              value={data.overallScore}
+              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+            />
           </div>
-          <div className="text-sm text-digg-black-100 mt-2">
-            {t("executiveSummary.overallScore")}
-          </div>
-          <Progress
-            value={data.overallScore}
-            className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-          />
-        </div>
 
-        {/* Compliance Status */}
-        <div className="border border-digg-black-10 p-6 text-center">
-          <Badge
-            variant="outline"
-            className={`text-sm px-4 py-2 ${
-              statusColors[data.complianceLevel]
-            }`}
-          >
-            {t(`statusLabels.${data.complianceLevel}`)}
-          </Badge>
-          <div className="text-sm text-digg-black-100 mt-3">
-            {t("executiveSummary.complianceLevel")}
+          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+            <Badge
+              variant="outline"
+              className={`text-sm px-4 py-2 ${statusColors[data.complianceLevel]}`}
+            >
+              {t(`statusLabels.${data.complianceLevel}`)}
+            </Badge>
+            <div className="text-sm text-digg-black-100 mt-3">
+              {t("executiveSummary.complianceLevel")}
+            </div>
           </div>
         </div>
 
-        {/* Risk Summary */}
-        <div className="border border-digg-black-10 p-6">
-          <div className="text-sm text-digg-black-100 mb-2">
-            {t("executiveSummary.keyStrengths")}
+        {/* Strengths and gaps run full width: they are sentence-length, and
+            squeezed into a third column they clipped to a couple of words. */}
+        {data.keyStrengths.length > 0 && (
+          <div className="border border-digg-black-10 bg-digg-white p-6">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("executiveSummary.keyStrengths")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.keyStrengths.map((strength) => (
+                <li key={strength} className="flex items-start gap-2">
+                  <span className="text-digg-green-100">&#10003;</span>
+                  <span>{strength}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.keyStrengths.slice(0, 3).map((strength) => (
-              <li key={strength} className="flex items-start gap-2">
-                <span className="text-digg-green-100">✓</span>
-                <span className="line-clamp-1">{strength}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        )}
+
+        {data.criticalGaps.length > 0 && (
+          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+            <div className="text-sm font-medium text-digg-black-100 mb-2">
+              {t("executiveSummary.criticalGaps")}
+            </div>
+            <ul className="text-sm text-digg-black-100 space-y-1">
+              {data.criticalGaps.map((gap) => (
+                <li key={gap} className="flex items-start gap-2">
+                  <span>&#9888;</span>
+                  <span>{gap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <Paragraph>
+          {data.recommendationSummary}
+          <CitationMarkers citations={data.citations} sources={sources} />
+        </Paragraph>
+
+        <SectionFootnotes citations={data.citations} sources={sources} />
       </div>
-
-      {/* Critical Gaps */}
-      {data.criticalGaps.length > 0 && (
-        <div className="bg-digg-bg border border-digg-error border-l-4 p-4 mb-6">
-          <div className="text-sm font-medium text-digg-black-100 mb-2">
-            {t("executiveSummary.criticalGaps")}
-          </div>
-          <ul className="text-sm text-digg-black-100 space-y-1">
-            {data.criticalGaps.map((gap) => (
-              <li key={gap} className="flex items-start gap-2">
-                <span>⚠</span>
-                <span>{gap}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Recommendation Summary */}
-      <Paragraph>
-        {data.recommendationSummary}
-        <CitationMarkers citations={data.citations} sources={sources} />
-      </Paragraph>
-
-      <SectionFootnotes citations={data.citations} sources={sources} />
     </section>
   );
 }
@@ -400,96 +493,123 @@ function RegulatorySection({
     unacceptable: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
   };
 
+  const values = ["euAiAct", "gdpr"];
+  if (nationalRegulations.length > 0) values.push("national");
+  const section = useAccordionSection(values);
+
   return (
     <section className="mb-10">
-      <SectionTitle>{t("sections.regulatoryAlignment")}</SectionTitle>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        {/* EU AI Act */}
-        <div className="bg-digg-white border border-digg-black-10 p-6">
-          <SubsectionTitle>
-            {t("regulatory.euAiActClassification")}
-          </SubsectionTitle>
-          <div className="mb-4">
-            <Badge
-              variant="outline"
-              className={`text-sm ${aiActRiskColors[euAiAct.riskCategory]}`}
-            >
-              {euAiAct.riskCategory.charAt(0).toUpperCase() +
-                euAiAct.riskCategory.slice(1)}{" "}
-              {t("regulatory.riskSuffix")}
-            </Badge>
-          </div>
-          <Paragraph>{euAiAct.explanation}</Paragraph>
-          {euAiAct.requirements.length > 0 && (
-            <>
-              <div className="text-sm font-medium text-digg-brown-100 mb-2">
-                {t("regulatory.applicableRequirements")}
-              </div>
-              <BulletList items={euAiAct.requirements} />
-            </>
-          )}
-          {euAiAct.prohibitions.length > 0 && (
-            <>
-              <div className="text-sm font-medium text-digg-error mb-2">
-                {t("regulatory.potentialProhibitions")}
-              </div>
-              <ul className="space-y-1">
-                {euAiAct.prohibitions.map((p) => (
-                  <li
-                    key={p}
-                    className="text-sm text-digg-error flex items-start gap-2"
-                  >
-                    <span>⊘</span>
-                    <span>{p}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-
-        {/* GDPR */}
-        <div className="bg-digg-white border border-digg-black-10 p-6">
-          <SubsectionTitle>{t("regulatory.gdprCompliance")}</SubsectionTitle>
-          <div className="flex items-center gap-4 mb-4">
-            <div
-              className={`text-3xl font-bold ${scoreColor(
-                gdprCompliance.score,
-              )}`}
-            >
-              {gdprCompliance.score}
-            </div>
-            <Badge
-              variant="outline"
-              className={`text-sm ${statusColors[gdprCompliance.status]}`}
-            >
-              {t(`statusLabels.${gdprCompliance.status}`)}
-            </Badge>
-          </div>
-          <Progress
-            value={gdprCompliance.score}
-            className={`h-2 mb-4 ${progressColor(gdprCompliance.score)}`}
+      <AccordionSectionHeader
+        title={t("sections.regulatoryAlignment")}
+        section={section}
+      />
+      <Accordion
+        type="multiple"
+        value={section.open}
+        onValueChange={section.setOpen}
+      >
+        {/* EU AI Act — no score exists for a classification; the risk
+            category badge is the whole state. */}
+        <AccordionItem
+          value="euAiAct"
+          className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+        >
+          <AccordionRow
+            title={t("regulatory.euAiActClassification")}
+            badges={
+              <Badge
+                variant="outline"
+                className={`text-xs ${aiActRiskColors[euAiAct.riskCategory]}`}
+              >
+                {euAiAct.riskCategory.charAt(0).toUpperCase() +
+                  euAiAct.riskCategory.slice(1)}{" "}
+                {t("regulatory.riskSuffix")}
+              </Badge>
+            }
           />
-          {gdprCompliance.keyIssues.length > 0 && (
-            <>
-              <div className="text-sm font-medium text-digg-brown-100 mb-2">
-                {t("regulatory.keyIssues")}
-              </div>
-              <BulletList items={gdprCompliance.keyIssues} />
-            </>
-          )}
-        </div>
-      </div>
+          <AccordionContent className="pt-4 pb-0 text-base">
+            <Paragraph>{euAiAct.explanation}</Paragraph>
+            {euAiAct.requirements.length > 0 && (
+              <>
+                <div className="text-sm font-medium text-digg-brown-100 mb-2">
+                  {t("regulatory.applicableRequirements")}
+                </div>
+                <BulletList items={euAiAct.requirements} />
+              </>
+            )}
+            {euAiAct.prohibitions.length > 0 && (
+              <>
+                <div className="text-sm font-medium text-digg-error mb-2">
+                  {t("regulatory.potentialProhibitions")}
+                </div>
+                <ul className="space-y-1">
+                  {euAiAct.prohibitions.map((p) => (
+                    <li
+                      key={p}
+                      className="text-sm text-digg-error flex items-start gap-2"
+                    >
+                      <span>⊘</span>
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </AccordionContent>
+        </AccordionItem>
 
-      {nationalRegulations.length > 0 && (
-        <div className="bg-digg-white border border-digg-black-10 p-6">
-          <SubsectionTitle>
-            {t("regulatory.nationalRegulations")}
-          </SubsectionTitle>
-          <BulletList items={nationalRegulations} />
-        </div>
-      )}
+        {/* GDPR — same score/status/progress shape as a compliance area. */}
+        <AccordionItem
+          value="gdpr"
+          className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+        >
+          <AccordionRow
+            title={t("regulatory.gdprCompliance")}
+            badges={
+              <Badge
+                variant="outline"
+                className={`text-xs ${statusColors[gdprCompliance.status]}`}
+              >
+                {t(`statusLabels.${gdprCompliance.status}`)}
+              </Badge>
+            }
+            metric={gdprCompliance.score}
+            metricLabel={t("compliance.score")}
+            metricClassName={scoreColor(gdprCompliance.score)}
+            progressValue={gdprCompliance.score}
+            progressClassName={progressColor(gdprCompliance.score)}
+          />
+          <AccordionContent className="pt-4 pb-0 text-base">
+            {gdprCompliance.keyIssues.length > 0 && (
+              <>
+                <div className="text-sm font-medium text-digg-brown-100 mb-2">
+                  {t("regulatory.keyIssues")}
+                </div>
+                <BulletList items={gdprCompliance.keyIssues} />
+              </>
+            )}
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* National regulations — a bare string list in the schema, so the
+            count is the only honest indicator for the collapsed row. */}
+        {nationalRegulations.length > 0 && (
+          <AccordionItem
+            value="national"
+            className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+          >
+            <AccordionRow
+              title={t("regulatory.nationalRegulations")}
+              metric={nationalRegulations.length}
+              metricLabel={t("regulatory.regulationsCount")}
+              metricClassName="text-digg-black-100"
+            />
+            <AccordionContent className="pt-4 pb-0 text-base">
+              <BulletList items={nationalRegulations} />
+            </AccordionContent>
+          </AccordionItem>
+        )}
+      </Accordion>
     </section>
   );
 }
@@ -497,6 +617,56 @@ function RegulatorySection({
 // =============================================================================
 // Compliance Areas
 // =============================================================================
+
+function AreaSources({
+  area,
+  sources,
+}: {
+  area: ComplianceArea;
+  sources: SourceDocument[];
+}) {
+  const t = useTranslations("report");
+  const entries = getAreaSourceEntries(sources, area);
+
+  // null = attribution impossible (nothing retrieved for this report): omit.
+  if (entries === null) return null;
+
+  return (
+    <div className="mt-4 border-t border-digg-black-10 pt-3">
+      <div className="text-sm font-medium text-digg-brown-100 mb-2">
+        {t("compliance.sourcesTitle")}
+      </div>
+      {entries.length === 0 ? (
+        <p className="text-sm text-digg-brown-50 italic">
+          {t("compliance.sourcesEmpty")}
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {entries.map((entry) => (
+            <li key={entry.docKey} className="text-sm text-digg-brown-100">
+              {entry.link ? (
+                <a
+                  href={entry.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-digg-green hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {entry.title}
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1">
+                  <FileText className="w-3 h-3" />
+                  {entry.title}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function ComplianceAreaCard({
   area,
@@ -508,13 +678,14 @@ function ComplianceAreaCard({
   const t = useTranslations("report");
 
   return (
-    <div className="bg-digg-white border border-digg-black-10 p-6 mb-4">
-      <div className="flex items-start justify-between mb-4">
-        <div>
-          <h4 className="font-medium text-digg-black-100 text-lg">
-            {area.area}
-          </h4>
-          <div className="flex items-center gap-3 mt-2">
+    <AccordionItem
+      value={area.area}
+      className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+    >
+      <AccordionRow
+        title={area.area}
+        badges={
+          <>
             <Badge
               variant="outline"
               className={`text-xs ${statusColors[area.status]}`}
@@ -527,48 +698,44 @@ function ComplianceAreaCard({
             >
               {t(`riskLabels.${area.riskLevel}`)}
             </Badge>
-          </div>
-        </div>
-        <div className="text-right">
-          <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-            {area.score}
-          </div>
-          <div className="text-xs text-digg-brown-50">
-            {t("compliance.score")}
-          </div>
-        </div>
-      </div>
-
-      <Progress
-        value={area.score}
-        className={`h-2 mb-4 ${progressColor(area.score)}`}
+          </>
+        }
+        metric={area.score}
+        metricLabel={t("compliance.score")}
+        metricClassName={scoreColor(area.score)}
+        progressValue={area.score}
+        progressClassName={progressColor(area.score)}
       />
 
-      <Paragraph>
-        {area.summary}
-        <CitationMarkers citations={area.citations} sources={sources} />
-      </Paragraph>
+      <AccordionContent className="pt-4 pb-0 text-base">
+        <Paragraph>
+          {area.summary}
+          <CitationMarkers citations={area.citations} sources={sources} />
+        </Paragraph>
 
-      {area.keyFindings.length > 0 && (
-        <>
-          <div className="text-sm font-medium text-digg-brown-100 mb-2">
-            {t("compliance.keyFindings")}
+        {area.keyFindings.length > 0 && (
+          <>
+            <div className="text-sm font-medium text-digg-brown-100 mb-2">
+              {t("compliance.keyFindings")}
+            </div>
+            <BulletList items={area.keyFindings} />
+          </>
+        )}
+
+        {area.regulatoryReferences.length > 0 && (
+          <div className="text-xs text-digg-brown-50 mt-4">
+            <span className="font-medium">
+              {t("compliance.regulatoryReferences")}:{" "}
+            </span>
+            {area.regulatoryReferences.join(" • ")}
           </div>
-          <BulletList items={area.keyFindings} />
-        </>
-      )}
+        )}
 
-      {area.regulatoryReferences.length > 0 && (
-        <div className="text-xs text-digg-brown-50 mt-4">
-          <span className="font-medium">
-            {t("compliance.regulatoryReferences")}:{" "}
-          </span>
-          {area.regulatoryReferences.join(" • ")}
-        </div>
-      )}
+        <SectionFootnotes citations={area.citations} sources={sources} />
 
-      <SectionFootnotes citations={area.citations} sources={sources} />
-    </div>
+        <AreaSources area={area} sources={sources} />
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
@@ -580,13 +747,23 @@ function ComplianceAreasSection({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
+  const section = useAccordionSection(areas.map((area) => area.area));
 
   return (
     <section className="mb-10">
-      <SectionTitle>{t("sections.complianceAnalysis")}</SectionTitle>
-      {areas.map((area) => (
-        <ComplianceAreaCard key={area.area} area={area} sources={sources} />
-      ))}
+      <AccordionSectionHeader
+        title={t("sections.complianceAnalysis")}
+        section={section}
+      />
+      <Accordion
+        type="multiple"
+        value={section.open}
+        onValueChange={section.setOpen}
+      >
+        {areas.map((area) => (
+          <ComplianceAreaCard key={area.area} area={area} sources={sources} />
+        ))}
+      </Accordion>
     </section>
   );
 }
@@ -614,7 +791,7 @@ function RiskSection({
           <SubsectionTitle>{t("risk.overallRiskLevel")}</SubsectionTitle>
           <Badge
             variant="outline"
-            className={`text-lg px-4 py-2 mb-4 ${
+            className={`text-sm px-4 py-2 mb-4 ${
               riskColors[data.overallRiskLevel]
             }`}
           >
@@ -663,70 +840,92 @@ function RiskSection({
         </div>
       </div>
 
-      {/* Identified Risks */}
       {data.identifiedRisks.length > 0 && (
-        <>
-          <SubsectionTitle>{t("risk.identifiedRisks")}</SubsectionTitle>
-          <div className="space-y-4">
-            {data.identifiedRisks.map((risk) => (
-              <div
-                key={risk.category}
-                className="bg-digg-white border border-digg-black-10 p-6"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <h4 className="font-medium text-digg-black-100">
-                    {risk.category}
-                  </h4>
-                  <Badge
-                    variant="outline"
-                    className={`text-xs ${riskColors[risk.overallRisk]}`}
-                  >
-                    {t(`riskLabels.${risk.overallRisk}`)}
-                  </Badge>
-                </div>
-                <Paragraph>
-                  {risk.description}
-                  <CitationMarkers
-                    citations={risk.citations}
-                    sources={sources}
-                  />
-                </Paragraph>
-                <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-                  <div>
-                    <span className="text-digg-brown-50">
-                      {t("risk.likelihood")}:{" "}
-                    </span>
-                    <span className="text-brown-700">
-                      {t(`risk.likelihoodLabels.${risk.likelihood}`)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-digg-brown-50">
-                      {t("risk.impact")}:{" "}
-                    </span>
-                    <span className="text-brown-700">
-                      {t(`risk.impactLabels.${risk.impact}`)}
-                    </span>
-                  </div>
-                </div>
-                {risk.mitigationStrategies.length > 0 && (
-                  <>
-                    <div className="text-sm font-medium text-digg-brown-100 mb-2">
-                      {t("risk.mitigationStrategies")}
-                    </div>
-                    <BulletList items={risk.mitigationStrategies} />
-                  </>
-                )}
-                <SectionFootnotes
-                  citations={risk.citations}
-                  sources={sources}
-                />
-              </div>
-            ))}
-          </div>
-        </>
+        <IdentifiedRisks risks={data.identifiedRisks} sources={sources} />
       )}
     </section>
+  );
+}
+
+/**
+ * The overall risk level and matrix stay open above this — they are the
+ * section's summary. Only the individual risks collapse.
+ */
+function IdentifiedRisks({
+  risks,
+  sources,
+}: {
+  risks: AnalysisReport["riskAssessment"]["identifiedRisks"];
+  sources: SourceDocument[];
+}) {
+  const t = useTranslations("report");
+  const section = useAccordionSection(risks.map((risk) => risk.category));
+
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-4">
+        <SubsectionTitle>{t("risk.identifiedRisks")}</SubsectionTitle>
+        <ExpandAllButton section={section} />
+      </div>
+      <Accordion
+        type="multiple"
+        value={section.open}
+        onValueChange={section.setOpen}
+      >
+        {risks.map((risk) => (
+          <AccordionItem
+            key={risk.category}
+            value={risk.category}
+            className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+          >
+            <AccordionRow
+              title={risk.category}
+              badges={
+                <Badge
+                  variant="outline"
+                  className={`text-xs ${riskColors[risk.overallRisk]}`}
+                >
+                  {t(`riskLabels.${risk.overallRisk}`)}
+                </Badge>
+              }
+            />
+            <AccordionContent className="pt-4 pb-0 text-base">
+              <Paragraph>
+                {risk.description}
+                <CitationMarkers citations={risk.citations} sources={sources} />
+              </Paragraph>
+              <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                <div>
+                  <span className="text-digg-brown-50">
+                    {t("risk.likelihood")}:{" "}
+                  </span>
+                  <span className="text-brown-700">
+                    {t(`risk.likelihoodLabels.${risk.likelihood}`)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-digg-brown-50">
+                    {t("risk.impact")}:{" "}
+                  </span>
+                  <span className="text-brown-700">
+                    {t(`risk.impactLabels.${risk.impact}`)}
+                  </span>
+                </div>
+              </div>
+              {risk.mitigationStrategies.length > 0 && (
+                <>
+                  <div className="text-sm font-medium text-digg-brown-100 mb-2">
+                    {t("risk.mitigationStrategies")}
+                  </div>
+                  <BulletList items={risk.mitigationStrategies} />
+                </>
+              )}
+              <SectionFootnotes citations={risk.citations} sources={sources} />
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </>
   );
 }
 
@@ -746,12 +945,14 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
 
   return (
     <div
-      className={`border border-digg-black-10 border-l-4 p-4 ${
+      className={`border border-digg-black-10 border-l-4 p-3 ${
         priorityColors[item.priority]
       }`}
     >
       <div className="flex items-start justify-between mb-2">
-        <h4 className="font-medium text-digg-black-100">{item.title}</h4>
+        <h4 className="font-medium text-sm text-digg-black-100">
+          {item.title}
+        </h4>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-xs bg-digg-white">
             {t(`roadmap.effortLabels.${item.effort}`)}{" "}
@@ -801,27 +1002,46 @@ function RoadmapSection({
       titleKey: "roadmap.longTerm" as const,
       items: data.longTerm,
     },
-  ];
+  ].filter((phase) => phase.items.length > 0);
+
+  // The roadmap collapses by phase, not by item: its items are short, so a
+  // row per item would be twenty near-empty rows, and the timeframes are
+  // what a reader navigates by anyway.
+  const section = useAccordionSection(phases.map((phase) => phase.key));
 
   return (
     <section className="mb-10">
-      <SectionTitle>{t("sections.implementationRoadmap")}</SectionTitle>
-
-      <div className="space-y-8">
-        {phases.map(
-          (phase) =>
-            phase.items.length > 0 && (
-              <div key={phase.key}>
-                <SubsectionTitle>{t(phase.titleKey)}</SubsectionTitle>
-                <div className="space-y-3">
-                  {phase.items.map((item) => (
-                    <RoadmapItemCard key={item.title} item={item} />
-                  ))}
-                </div>
+      <AccordionSectionHeader
+        title={t("sections.implementationRoadmap")}
+        section={section}
+      />
+      <Accordion
+        type="multiple"
+        value={section.open}
+        onValueChange={section.setOpen}
+      >
+        {phases.map((phase) => (
+          <AccordionItem
+            key={phase.key}
+            value={phase.key}
+            className="bg-digg-white border border-digg-black-10 p-6 mb-4 last:border-b"
+          >
+            <AccordionRow
+              title={t(phase.titleKey)}
+              metric={phase.items.length}
+              metricLabel={t("roadmap.itemsCount")}
+              metricClassName="text-digg-black-100"
+            />
+            <AccordionContent className="pt-4 pb-0 text-base">
+              <div className="space-y-3">
+                {phase.items.map((item) => (
+                  <RoadmapItemCard key={item.title} item={item} />
+                ))}
               </div>
-            ),
-        )}
-      </div>
+            </AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }
