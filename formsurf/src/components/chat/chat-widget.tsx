@@ -69,6 +69,7 @@ import { ToolStatusBadge } from "../ai-elements/tool";
 import { LiveKitProvider } from "../livekit/livekit-provider";
 import { VoiceSession } from "../livekit/voice-session";
 import { AssistantIcon } from "./assistant-icon";
+import { AssistantMessageAnnouncer } from "./assistant-message-announcer";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { SuggestionReviewCTA } from "./suggestion-review-cta";
@@ -499,6 +500,7 @@ const ChatWidget = () => {
     lastAssistantMsg.parts.some(
       (part) => part.type === "text" && part.text.trim().length > 0,
     );
+  const isStreaming = status === "submitted" || status === "streaming";
   const isThinking =
     status === "submitted" || (status === "streaming" && !hasVisibleText);
 
@@ -535,7 +537,11 @@ const ChatWidget = () => {
 
   return (
     <div className="relative flex size-full flex-col overflow-hidden">
-      <Conversation>
+      <AssistantMessageAnnouncer
+        isStreaming={isStreaming}
+        messages={messages}
+      />
+      <Conversation isStreaming={isStreaming}>
         <ConversationContent className="gap-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center px-4 pt-8 pb-2 text-center">

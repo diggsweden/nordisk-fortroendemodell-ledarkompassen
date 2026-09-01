@@ -122,7 +122,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hi! I'm here to help you",
-      "noMessagesDescription": "Need help answering the questions in the assessment? I can explain what a question means, suggest how to assess your situation or give examples of good practice. If you upload relevant files or documentation, I can help you fill out the questions."
+      "noMessagesDescription": "Need help answering the questions in the assessment? I can explain what a question means, suggest how to assess your situation or give examples of good practice. If you upload relevant files or documentation, I can help you fill out the questions.",
+      "ariaLabel": "Conversation with the assistant",
+      "streamingStatus": "The assistant is writing a reply…",
+      "assistantSaid": "The assistant said: {text}"
     },
     "aiDisclaimerText": "AI may make mistakes. Always check results.",
     "aiModelAttribution": "AI model by French Mistral",
