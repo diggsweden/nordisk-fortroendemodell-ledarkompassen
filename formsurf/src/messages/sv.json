@@ -117,7 +117,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hej! Jag finns här för att hjälpa dig",
-      "noMessagesDescription": "Jag kan hjälpa dig att fylla i denna självskattning. Berätta vad du behöver hjälp med — jag kan förklara begrepp, föreslå svar eller vägleda dig genom frågorna."
+      "noMessagesDescription": "Jag kan hjälpa dig att fylla i denna självskattning. Berätta vad du behöver hjälp med — jag kan förklara begrepp, föreslå svar eller vägleda dig genom frågorna.",
+      "ariaLabel": "Konversation med assistenten",
+      "userSaid": "Du sa",
+      "assistantSaidHeading": "Assistenten sa"
     },
     "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultaten.",
     "aiModelAttribution": "AI-modell från franska Mistral",

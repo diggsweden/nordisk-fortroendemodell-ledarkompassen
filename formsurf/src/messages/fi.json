@@ -117,7 +117,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hei! Olen täällä auttamassa sinua",
-      "noMessagesDescription": "Voin auttaa sinua tämän itsearvioinnin täyttämisessä. Kerro, missä tarvitset apua — voin selittää käsitteitä, ehdottaa vastauksia tai opastaa sinua kysymysten läpi."
+      "noMessagesDescription": "Voin auttaa sinua tämän itsearvioinnin täyttämisessä. Kerro, missä tarvitset apua — voin selittää käsitteitä, ehdottaa vastauksia tai opastaa sinua kysymysten läpi.",
+      "ariaLabel": "Keskustelu avustajan kanssa",
+      "userSaid": "Sinä sanoit",
+      "assistantSaidHeading": "Avustaja sanoi"
     },
     "aiDisclaimerText": "Tekoäly voi tehdä virheitä. Tarkista tulokset aina.",
     "aiModelAttribution": "Tekoälymalli ranskalaisen Mistralin tuottama",

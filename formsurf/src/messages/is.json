@@ -117,7 +117,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hæ! Ég er hér til að hjálpa þér",
-      "noMessagesDescription": "Ég get aðstoðað þig við að fylla út þetta sjálfsmat. Segðu mér hvernig ég get hjálpað — ég get útskýrt hugtök, lagt til svör eða leiðbeint þér í gegnum spurningarnar."
+      "noMessagesDescription": "Ég get aðstoðað þig við að fylla út þetta sjálfsmat. Segðu mér hvernig ég get hjálpað — ég get útskýrt hugtök, lagt til svör eða leiðbeint þér í gegnum spurningarnar.",
+      "ariaLabel": "Samtal við aðstoðarmanninn",
+      "userSaid": "Þú sagðir",
+      "assistantSaidHeading": "Aðstoðarmaðurinn sagði"
     },
     "aiDisclaimerText": "Gervigreind getur gert mistök. Yfirfarðu alltaf niðurstöðurnar.",
     "aiModelAttribution": "Gervigreindarlíkan frá frönsku Mistral",

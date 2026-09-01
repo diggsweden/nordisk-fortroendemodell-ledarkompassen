@@ -117,7 +117,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hej! Jeg er her for at hjælpe dig",
-      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene."
+      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene.",
+      "ariaLabel": "Samtale med assistenten",
+      "userSaid": "Du sagde",
+      "assistantSaidHeading": "Assistenten sagde"
     },
     "aiDisclaimerText": "AI kan begå fejl. Kontrollér altid resultaterne.",
     "aiModelAttribution": "AI-model fra franske Mistral",

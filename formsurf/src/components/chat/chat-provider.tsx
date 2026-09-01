@@ -44,6 +44,12 @@ import {
 
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
+  /**
+   * True from the moment a question is sent until the assistant's turn is
+   * actually over. `status` alone cannot express this: a reply that calls a
+   * tool arrives as several requests and dips to ready in the gaps.
+   */
+  isTurnActive: boolean;
   suggestions?: string[];
   /** Conversation ID */
   conversationId: string;
@@ -121,6 +127,8 @@ export function ChatProvider({
   const t = useTranslations("chat");
 
   const wizard = useOptionalWizard();
+
+  const [isTurnActive, setIsTurnActive] = useState(false);
 
   const [isIntroOpen, setIsIntroOpen] = useState(
     () => !hasSeenAssistantIntro(),
@@ -263,6 +271,21 @@ export function ChatProvider({
     onError(error) {
       setChatError(classifyChatError(error));
     },
+    onFinish({ finishReason, isAbort, isDisconnect, isError, messages }) {
+      // Fires once per request, before the SDK decides to resubmit. A finish
+      // reason of "tool-calls" means the turn continues; anything else ends
+      // it. When a provider omits the reason, fall back to the predicate
+      // `sendAutomaticallyWhen` uses below.
+      const willContinue =
+        !(isAbort || isDisconnect || isError) &&
+        (finishReason === "tool-calls" ||
+          (finishReason === undefined &&
+            lastAssistantMessageIsCompleteWithToolCalls({ messages })));
+
+      if (!willContinue) {
+        setIsTurnActive(false);
+      }
+    },
     async onToolCall({ toolCall }) {
       // Skip dynamic tools
       if (toolCall.dynamic) {
@@ -313,9 +336,19 @@ export function ChatProvider({
         return Promise.resolve(undefined);
       }
       setChatError(null);
+      setIsTurnActive(true);
       return sendMessage(...args);
     },
     [sendMessage, status],
+  );
+
+  // Regenerating starts a turn too, so aria-busy has to go up for it as well.
+  const regenerateBound = useCallback<typeof regenerate>(
+    (...args) => {
+      setIsTurnActive(true);
+      return regenerate(...args);
+    },
+    [regenerate],
   );
 
   // Register field→chat bridge: open drawer and send an explain prompt.
@@ -334,9 +367,10 @@ export function ChatProvider({
   const value: ChatContextValue = {
     ...chat,
     status,
+    isTurnActive,
     addToolOutput,
     sendMessage: sendMessageBound,
-    regenerate,
+    regenerate: regenerateBound,
     resumeStream,
     suggestions,
     conversationId,
