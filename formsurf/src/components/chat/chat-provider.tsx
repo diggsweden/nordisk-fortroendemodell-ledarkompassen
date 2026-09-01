@@ -8,7 +8,6 @@
  */
 
 import { useChat } from "@ai-sdk/react";
-import type { FinishReason } from "ai";
 import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
@@ -43,24 +42,8 @@ import {
   markAssistantIntroSeen,
 } from "@/lib/chat/intro-session";
 
-/**
- * A turn that has actually ended, as opposed to a stream that has paused.
- * `onFinish` fires once per request, and a reply that calls a client tool takes
- * several: the SDK resubmits when `sendAutomaticallyWhen` holds, so the only
- * reliable end-of-turn marker is a finish reason that is not "tool-calls".
- */
-export type ChatTurnEnd = {
-  /** Increments per ended turn, so consumers can react to repeats. */
-  sequence: number;
-  finishReason?: FinishReason;
-  /** The user stopped generation, or the connection dropped. */
-  wasInterrupted: boolean;
-};
-
 /** Context value - useChat return type with curried sendMessage */
 type ChatContextValue = ReturnType<typeof useChat<FormSurfUIMessage>> & {
-  /** The most recently ended turn, or null before the first one ends */
-  turnEnd: ChatTurnEnd | null;
   suggestions?: string[];
   /** Conversation ID */
   conversationId: string;
@@ -138,9 +121,6 @@ export function ChatProvider({
   const t = useTranslations("chat");
 
   const wizard = useOptionalWizard();
-
-  const [turnEnd, setTurnEnd] = useState<ChatTurnEnd | null>(null);
-  const turnSequence = useRef(0);
 
   const [isIntroOpen, setIsIntroOpen] = useState(
     () => !hasSeenAssistantIntro(),
@@ -283,27 +263,6 @@ export function ChatProvider({
     onError(error) {
       setChatError(classifyChatError(error));
     },
-    onFinish({ finishReason, isAbort, isDisconnect, isError, messages }) {
-      // "tool-calls" means the SDK is about to resubmit for the next step, so
-      // the turn continues. Anything else ends it. When a provider omits the
-      // reason, fall back to the same predicate `sendAutomaticallyWhen` uses.
-      const willContinue =
-        !(isAbort || isDisconnect || isError) &&
-        (finishReason === "tool-calls" ||
-          (finishReason === undefined &&
-            lastAssistantMessageIsCompleteWithToolCalls({ messages })));
-
-      if (willContinue) {
-        return;
-      }
-
-      turnSequence.current += 1;
-      setTurnEnd({
-        sequence: turnSequence.current,
-        finishReason,
-        wasInterrupted: isAbort || isDisconnect,
-      });
-    },
     async onToolCall({ toolCall }) {
       // Skip dynamic tools
       if (toolCall.dynamic) {
@@ -375,7 +334,6 @@ export function ChatProvider({
   const value: ChatContextValue = {
     ...chat,
     status,
-    turnEnd,
     addToolOutput,
     sendMessage: sendMessageBound,
     regenerate,

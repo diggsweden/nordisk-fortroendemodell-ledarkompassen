@@ -33,7 +33,6 @@ import {
   useState,
 } from "react";
 
-import { usePoliteAnnouncer } from "@/components/a11y/polite-announcer";
 import { useFieldHandlers } from "./use-field-handlers";
 
 /** Selector for the chat textarea (used by ChatDrawer too) */
@@ -159,22 +158,17 @@ export function SuggestionReviewProvider({
   const [pendingCount, setPendingCount] = useState(0);
   const [pendingFieldIds, setPendingFieldIds] = useState<string[]>([]);
 
-  // Announcement text for the assertive region. Everything written here is a
-  // response to a keypress, so interrupting is the point.
+  // Announcement text for the aria-live region
   const [announcement, setAnnouncement] = useState("");
 
-  // Suggestions arriving is not user-initiated, and it lands within
-  // milliseconds of the assistant's reply being announced — an assertive
-  // region here would cut the reply off. It goes through the shared polite
-  // region instead, which queues the two in order.
-  const politeAnnouncer = usePoliteAnnouncer();
+  // Auto-announce when suggestions first arrive (0 → N)
   const prevPendingCountRef = useRef(0);
   useEffect(() => {
     if (prevPendingCountRef.current === 0 && pendingCount > 0) {
-      politeAnnouncer?.announce(t("suggestionsReady", { count: pendingCount }));
+      setAnnouncement(t("suggestionsReady", { count: pendingCount }));
     }
     prevPendingCountRef.current = pendingCount;
-  }, [pendingCount, politeAnnouncer, t]);
+  }, [pendingCount, t]);
 
   // Ref for isReviewActive to avoid stale closures in event listeners
   const isReviewActiveRef = useRef(false);

@@ -20,7 +20,6 @@ import {
   FormProvider,
   type UseFormReturn,
 } from "react-hook-form";
-import { PoliteAnnouncerProvider } from "@/components/a11y/polite-announcer";
 import { FieldStateDevtool } from "@/components/dev/field-state-devtool";
 import { clientSchemas } from "@/forms/client-schemas";
 import type { FormId } from "@/forms/form-ids";
@@ -123,12 +122,10 @@ export function FormContextProviders({
         <FormProvider {...form}>
           <FieldHandlersProvider>
             <ExplainFieldProvider>
-              <PoliteAnnouncerProvider>
-                <SuggestionReviewProvider>
-                  {children}
-                  <FieldStateDevtool />
-                </SuggestionReviewProvider>
-              </PoliteAnnouncerProvider>
+              <SuggestionReviewProvider>
+                {children}
+                <FieldStateDevtool />
+              </SuggestionReviewProvider>
             </ExplainFieldProvider>
           </FieldHandlersProvider>
         </FormProvider>

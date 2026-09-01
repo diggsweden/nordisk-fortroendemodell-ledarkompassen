@@ -117,8 +117,6 @@
       "noMessagesTitle": "Sveiki! Esmu šeit, lai jums palīdzētu",
       "noMessagesDescription": "Vai nepieciešama palīdzība, atbildot uz novērtējuma jautājumiem? Varu paskaidrot, ko jautājums nozīmē, ieteikt, kā novērtēt jūsu situāciju, vai sniegt labas prakses piemērus. Ja augšupielādēsiet atbilstošus failus vai dokumentāciju, varu palīdzēt aizpildīt jautājumus.",
       "ariaLabel": "Saruna ar asistentu",
-      "streamingStatus": "Asistents raksta atbildi…",
-      "assistantSaid": "Asistents teica: {text}",
       "userSaid": "Jūs teicāt",
       "assistantSaidHeading": "Asistents teica"
     },

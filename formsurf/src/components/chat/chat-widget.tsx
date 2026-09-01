@@ -65,7 +65,6 @@ import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
 import { AssistantIcon } from "./assistant-icon";
-import { AssistantMessageAnnouncer } from "./assistant-message-announcer";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
 import { SuggestionReviewCTA } from "./suggestion-review-cta";
@@ -455,7 +454,6 @@ const ChatWidget = () => {
     conversationId,
     chatError,
     clearChatError,
-    turnEnd,
   } = useFormChat();
 
   const t = useTranslations("chat");
@@ -496,12 +494,17 @@ const ChatWidget = () => {
 
   return (
     <div className="relative flex size-full flex-col overflow-hidden">
-      <AssistantMessageAnnouncer
-        isStreaming={isStreaming}
-        messages={messages}
-        turnEnd={turnEnd}
-      />
-      <Conversation isStreaming={isStreaming}>
+      <Conversation
+        // The transcript is the live region: assistant text streams into it,
+        // and aria-busy holds announcements until the reply is complete so
+        // that the whole thing is read as one unit instead of token by token.
+        // aria-atomic is explicit — the default, but load-bearing here, since
+        // an atomic region would re-read the entire conversation on every
+        // update. role="log" comes from ai-elements.
+        aria-atomic="false"
+        aria-busy={isStreaming}
+        aria-label={t("conversation.ariaLabel")}
+      >
         <ConversationContent className="gap-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center px-4 pt-8 pb-2 text-center">
@@ -553,7 +556,7 @@ const ChatWidget = () => {
             );
 
             return (
-              <article key={message.id} data-role={message.role}>
+              <article data-role={message.role} key={message.id}>
                 {/* Screen readers get no message boundaries otherwise: the
                     transcript is one undifferentiated run of text. A heading
                     per message makes each one reachable with heading
@@ -662,6 +665,15 @@ const ChatWidget = () => {
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
+      {/* The "Tänker …" indicator sits inside the log, so while aria-busy is
+          true its arrival is held back with everything else — the wait would
+          be silent, and by the time busy clears the indicator is gone. This
+          region is outside the log, so it is the one thing that does speak
+          between the question and the reply. Always rendered, because a live
+          region has to exist before content is put into it. */}
+      <p aria-live="polite" className="sr-only">
+        {isThinking ? t("reasoning.thinking") : ""}
+      </p>
       <SuggestionReviewCTA />
       <div
         // pb clears the iOS home indicator / Android gesture bar, which sit over
