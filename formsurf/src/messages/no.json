@@ -125,7 +125,9 @@
       "noMessagesDescription": "Trenger du hjelp med å svare på spørsmålene i egenvurderingen? Jeg kan forklare hva et spørsmål betyr, foreslå hvordan du kan vurdere din situasjon eller gi eksempler på god praksis. Hvis du laster opp relevante filer eller dokumentasjon, kan jeg hjelpe deg med å fylle ut spørsmålene.",
       "ariaLabel": "Samtale med assistenten",
       "streamingStatus": "Assistenten skriver et svar…",
-      "assistantSaid": "Assistenten sa: {text}"
+      "assistantSaid": "Assistenten sa: {text}",
+      "userSaid": "Du sa",
+      "assistantSaidHeading": "Assistenten sa"
     },
     "aiDisclaimerText": "AI kan gjøre feil. Kontroller alltid resultatene.",
     "aiModelAttribution": "AI-modell fra franske Mistral",

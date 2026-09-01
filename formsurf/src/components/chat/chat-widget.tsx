@@ -595,7 +595,18 @@ const ChatWidget = () => {
             );
 
             return (
-              <div key={message.id} data-role={message.role}>
+              <article key={message.id} data-role={message.role}>
+                {/* Screen readers get no message boundaries otherwise: the
+                    transcript is one undifferentiated run of text. A heading
+                    per message makes each one reachable with heading
+                    navigation, which needs no focus model — unlike role="feed"
+                    and its arrow-key contract. Markdown headings inside a
+                    reply render below this level (see MessageResponse). */}
+                <h3 className="sr-only">
+                  {message.role === "user"
+                    ? t("conversation.userSaid")
+                    : t("conversation.assistantSaidHeading")}
+                </h3>
                 {message.role === "assistant" && (
                   <MessageSources parts={message.parts} />
                 )}
@@ -686,7 +697,7 @@ const ChatWidget = () => {
                       return null;
                   }
                 })}
-              </div>
+              </article>
             );
           })}
           {isThinking && <ThinkingMessage />}

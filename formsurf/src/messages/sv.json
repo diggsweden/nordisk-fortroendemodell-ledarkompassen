@@ -125,7 +125,9 @@
       "noMessagesDescription": "Jag kan hjälpa dig att fylla i denna självskattning. Berätta vad du behöver hjälp med — jag kan förklara begrepp, föreslå svar eller vägleda dig genom frågorna.",
       "ariaLabel": "Konversation med assistenten",
       "streamingStatus": "Assistenten skriver ett svar…",
-      "assistantSaid": "Assistenten sa: {text}"
+      "assistantSaid": "Assistenten sa: {text}",
+      "userSaid": "Du sa",
+      "assistantSaidHeading": "Assistenten sa"
     },
     "aiDisclaimerText": "AI kan göra fel. Kontrollera alltid resultaten.",
     "aiModelAttribution": "AI-modell från franska Mistral",
