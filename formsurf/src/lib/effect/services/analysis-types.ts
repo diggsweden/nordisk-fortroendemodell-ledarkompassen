@@ -6,6 +6,7 @@
  */
 import "server-only";
 
+import type { Duration } from "effect";
 import type { z } from "zod";
 import type { FieldValue } from "@/forms/types";
 import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
@@ -15,6 +16,7 @@ import type {
   ChromaQueryError,
   CitationValidationError,
 } from "../errors";
+import type { AnalysisSubmission } from "./analysis-submission";
 import type { SourceDocument } from "./FormKnowledgeService";
 
 // =============================================================================
@@ -75,6 +77,12 @@ export type AnalysisInput = {
   readonly formData: Record<string, FieldValue>;
   /** Pre-built analysis prompt with formatted form data */
   readonly prompt: string;
+  /**
+   * The same submission split per section, so a pipeline can show one
+   * section's answers at a time. Optional: inputs built by hand (tests,
+   * evals) may carry only `prompt`.
+   */
+  readonly submission?: AnalysisSubmission;
   /** Current locale */
   readonly locale: string;
   /** ChromaDB collection name for this form's knowledge base */
@@ -180,4 +188,11 @@ export type GenerateObjectParams<T> = {
    * area or roadmap timeframe this call covers. Never user-derived content.
    */
   readonly telemetryContext?: TelemetryContext;
+  /**
+   * How long one attempt may take. A provider that accepts a request and then
+   * goes quiet would otherwise hold the analysis open indefinitely — one such
+   * stall took a report from 48 s to 638 s. A timed-out attempt is retried
+   * like any other transient failure.
+   */
+  readonly timeout?: Duration.DurationInput;
 };

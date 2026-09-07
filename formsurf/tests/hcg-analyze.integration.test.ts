@@ -71,13 +71,13 @@ describe("hcg-self-assessment analyze", () => {
     vi.unstubAllEnvs();
   });
 
-  it("per-area strategy: 9 research-driven generation calls, honest sources", async () => {
+  it("per-area strategy: 10 research-driven generation calls, honest sources", async () => {
     vi.stubEnv("HCG_ANALYSIS_STRATEGY", "per-area");
     recordedGenerations.length = 0;
 
     const result = await runAnalyze();
 
-    expect(recordedGenerations).toHaveLength(9); // 8 areas + 1 synthesis
+    expect(recordedGenerations).toHaveLength(10); // 8 areas + summary + collected points
 
     // The packer's diversity floor (8) is best-effort — "when the corpus
     // allows". With the single-query planner the union of the tags' top-20
@@ -112,10 +112,13 @@ describe("hcg-self-assessment analyze", () => {
       expect(call.prompt).toContain(`Assess ONLY principle ${i + 1}:`);
       expect(call.prompt).toContain("including areaName, in English");
     }
-    // Synthesis sees the area results, not raw sources.
-    expect(recordedGenerations[8].prompt).not.toContain(
-      "Assess ONLY principle",
-    );
+    // Both synthesis passes see the area results, not raw sources.
+    for (const call of recordedGenerations.slice(8)) {
+      expect(call.prompt).not.toContain("Assess ONLY principle");
+      expect(call.prompt).toContain(
+        "Per-Principle Assessments Already Produced",
+      );
+    }
   }, 600_000);
 
   it("single-pass strategy: exactly 1 generation call with the packed brief", async () => {

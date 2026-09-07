@@ -70,7 +70,26 @@ export class GenerationService extends Effect.Service<GenerationService>()(
               }),
           });
 
-          if (!result.output) {
+          // `output` is a getter: on a response the schema could not parse it
+          // throws (AI_NoOutputGeneratedError) rather than returning nothing.
+          // Reading it outside a catch made that a defect, which killed the
+          // whole analysis instead of retrying the one call — seen once in an
+          // eval run against the live provider. A stubbed model raises the
+          // same error inside the promise, so only the live path reaches this
+          // branch; the test below covers the unparseable answer, not the
+          // throwing getter.
+          const output = yield* Effect.try({
+            try: () => result.output,
+            catch: (cause) =>
+              new AIError({
+                cause,
+                message: "Model did not generate a valid object",
+                provider: config.providerName,
+                retryable: true,
+              }),
+          });
+
+          if (!output) {
             return yield* new AIError({
               cause: null,
               message: "Model did not generate a valid object",
@@ -79,8 +98,20 @@ export class GenerationService extends Effect.Service<GenerationService>()(
             });
           }
 
-          return result.output as T;
+          return output as T;
         }).pipe(
+          // Bound one attempt: a provider that never answers is a transient
+          // failure, not a reason to hold the analysis open.
+          Effect.timeoutFail({
+            duration: params.timeout ?? "90 seconds",
+            onTimeout: () =>
+              new AIError({
+                cause: null,
+                message: `Generation timed out after ${String(params.timeout ?? "90 seconds")}`,
+                provider: config.providerName,
+                retryable: true,
+              }),
+          }),
           Effect.retry({
             times: 2,
             schedule: Schedule.exponential("1 second"),

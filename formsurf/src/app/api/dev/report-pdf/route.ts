@@ -117,7 +117,8 @@ export async function GET(request: NextRequest) {
     report: stored.report as never,
     sources: stored.sources as never,
     createdAt: stored.createdAt,
-    t: (key: string) => translator(`report.${key}`),
+    t: (key: string, values?: Record<string, string | number>) =>
+      translator(`report.${key}`, values),
   });
 
   const nodeStream = await renderToStream(document);

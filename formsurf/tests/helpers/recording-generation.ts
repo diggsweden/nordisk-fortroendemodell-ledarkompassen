@@ -32,8 +32,8 @@ const DUMMY_HCG_REPORT = {
     overallLevel: "partial",
     overallScore: 50,
     overallRecommendation: "recording stub",
-    keyStrengths: ["recording stub"],
-    keyGaps: ["recording stub"],
+    keyStrengths: [{ text: "recording stub", basedOn: [] }],
+    keyGaps: [{ text: "recording stub", basedOn: [] }],
   },
   areaAssessments: [],
   implementationRecommendations: [],
@@ -50,6 +50,7 @@ const DUMMY_HCG_REPORT = {
   summary: "recording stub",
   keyObservations: ["recording stub"],
   recommendations: [],
+  basedOn: [],
 };
 
 /**

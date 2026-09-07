@@ -22,6 +22,10 @@ import {
 import { type FieldMeta, getSchemaFieldMeta } from "@/lib/schemas/types";
 import { NotFoundError, ValidationError } from "../errors";
 import {
+  type AnalysisSubmission,
+  formatSubmission,
+} from "./analysis-submission";
+import {
   type FieldStateRecord,
   type PromptContext,
   ValidatedSystemPrompt,
@@ -245,26 +249,35 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
     /**
      * Format form data with translated field labels for analysis.
      */
-    function formatDataWithLabels(
+    /**
+     * Build the structured analysis submission: every question with the
+     * option label the respondent chose (and its scale position), blanks
+     * marked, grouped by the form's sections. See analysis-submission.ts.
+     */
+    const buildAnalysisSubmission = (
+      form: Form,
       data: Record<string, unknown>,
-      fieldConfigs: ResolvedFieldConfig[],
-    ): string {
-      const configMap = new Map(fieldConfigs.map((c) => [c.id, c]));
+      locale: string,
+    ): Effect.Effect<AnalysisSubmission, ValidationError> =>
+      Effect.gen(function* () {
+        if (!form.analysisConfiguration) {
+          return yield* new ValidationError({
+            field: "form",
+            message: "Form does not support analysis",
+          });
+        }
 
-      return Object.entries(data)
-        .map(([name, value]) => {
-          const config = configMap.get(name);
-          const label = config?.label ?? name;
-          const formattedValue = formatValue(value);
+        const fieldConfigs = yield* Effect.promise(() =>
+          prepareFieldConfigs(form.id, locale),
+        );
 
-          const parts = [`**${label}**: ${formattedValue}`];
-          if (config?.description) {
-            parts.push(`  _${config.description}_`);
-          }
-          return parts.join("\n");
-        })
-        .join("\n\n");
-    }
+        return formatSubmission({
+          fieldConfigs,
+          data,
+          sections: form.sections,
+          locale,
+        });
+      });
 
     return {
       /**
@@ -430,37 +443,28 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         }),
 
       /**
-       * Build the analysis prompt with formatted form data.
-       *
-       * Formats the submitted data with translated field labels so the AI
-       * understands what each field represents.
+       * Build the structured analysis submission (see above). Pipelines that
+       * assess one section at a time read `sections`; `prompt` is the whole
+       * submission as one string.
        *
        * @param form - The form definition (must have analysisConfiguration)
        * @param data - Validated form data
-       * @param locale - Locale for field label translations
-       * @returns Effect yielding the formatted prompt string
+       * @param locale - Locale for field and option label translations
+       */
+      buildAnalysisSubmission,
+
+      /**
+       * Build the analysis prompt with formatted form data — the flat form of
+       * `buildAnalysisSubmission` for callers that need only the string.
        */
       buildAnalysisPrompt: (
         form: Form,
         data: Record<string, unknown>,
         locale: string,
       ): Effect.Effect<string, ValidationError> =>
-        Effect.gen(function* () {
-          if (!form.analysisConfiguration) {
-            return yield* new ValidationError({
-              field: "form",
-              message: "Form does not support analysis",
-            });
-          }
-
-          const fieldConfigs = yield* Effect.promise(() =>
-            prepareFieldConfigs(form.id, locale),
-          );
-
-          const formattedData = formatDataWithLabels(data, fieldConfigs);
-
-          return `## Form Submission Data\n\n${formattedData}`;
-        }),
+        buildAnalysisSubmission(form, data, locale).pipe(
+          Effect.map((submission) => submission.prompt),
+        ),
     };
   }),
 }) {}

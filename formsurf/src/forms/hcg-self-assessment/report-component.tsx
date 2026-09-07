@@ -28,7 +28,6 @@ import type {
   AreaAssessment,
   HCGAnalysisReport,
   PracticeLevel,
-  Priority,
   RiskLevel,
 } from "./report-schema";
 import { HCG_REPORT_VERSION } from "./report-schema";
@@ -62,12 +61,13 @@ const riskColors: Record<RiskLevel, string> = {
   high: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
 };
 
-const priorityColors: Record<Priority, string> = {
-  critical: "border-l-digg-error bg-digg-pink-10",
-  high: "border-l-digg-pink-100 bg-digg-pink-10",
-  medium: "border-l-digg-orange-100 bg-digg-orange-10",
-  low: "border-l-digg-green-100 bg-digg-green-10",
-};
+/**
+ * Discussion points carry no priority: a point to discuss with a "critical"
+ * badge would contradict itself, and the client asked for the graded register
+ * to go. One neutral treatment for every point.
+ */
+const discussionPointClasses =
+  "border border-digg-black-10 border-l-4 border-l-digg-brown-25 bg-digg-bg";
 
 const scoreColor = (score: number): string => {
   if (score >= 80) return "text-digg-green-100";
@@ -184,8 +184,11 @@ function ReportHeader({
 
 function AssessmentSummary({
   data,
+  coverage,
 }: {
   data: HCGAnalysisReport["assessmentSummary"];
+  /** How many principles the respondents answered, of how many in the form. */
+  coverage: { answered: number; total: number };
 }) {
   const t = useTranslations("report");
 
@@ -194,34 +197,51 @@ function AssessmentSummary({
       <SectionTitle>{t("sections.assessmentSummary")}</SectionTitle>
 
       <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {coverage.answered === 0 ? (
+          // Nothing was answered: there is no total to estimate from.
           <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
-            <div
-              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-            >
-              {data.overallScore}%
-            </div>
-            <div className="text-sm text-digg-black-100 mt-2">
-              {t("summary.totalScore")}
-            </div>
-            <Progress
-              value={data.overallScore}
-              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-            />
-          </div>
-
-          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
-            <Badge
-              variant="outline"
-              className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
-            >
-              {t(`practiceLevelLabels.${data.overallLevel}`)}
+            <Badge variant="outline" className="text-sm px-4 py-2">
+              {t("areas.notAssessed")}
             </Badge>
             <div className="text-sm text-digg-black-100 mt-3">
-              {t("summary.overallLevel")}
+              {t("summary.totalScore")}
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+              <div
+                className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+              >
+                {data.overallScore}%
+              </div>
+              <div className="text-sm text-digg-black-100 mt-2">
+                {t("summary.totalScore")}
+              </div>
+              <Progress
+                value={data.overallScore}
+                className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+              />
+              {coverage.answered < coverage.total && (
+                <p className="text-xs text-digg-brown-50 mt-3">
+                  {t("summary.coverage", coverage)}
+                </p>
+              )}
+            </div>
+
+            <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+              <Badge
+                variant="outline"
+                className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
+              >
+                {t(`practiceLevelLabels.${data.overallLevel}`)}
+              </Badge>
+              <div className="text-sm text-digg-black-100 mt-3">
+                {t("summary.overallLevel")}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="border border-digg-black-10 bg-digg-white p-6">
           <div className="text-sm font-medium text-digg-black-100 mb-2">
@@ -321,6 +341,10 @@ function AreaAssessmentCard({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
+  // `answered` is written by code from the answers; reports stored before it
+  // existed carry no flag, and keep the level, risk and score they were
+  // generated with.
+  const unanswered = area.answered === false;
 
   return (
     <AccordionItem
@@ -334,26 +358,38 @@ function AreaAssessmentCard({
               {area.areaName}
             </span>
             <div className="flex items-center gap-3 mt-2">
-              <Badge
-                variant="outline"
-                className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
-              >
-                {t(`practiceLevelLabels.${area.practiceLevel}`)}
-              </Badge>
-              <Badge
-                variant="outline"
-                className={`text-xs ${riskColors[area.riskLevel]}`}
-              >
-                {t(`riskLabels.${area.riskLevel}`)}
-              </Badge>
+              {unanswered ? (
+                <Badge variant="outline" className="text-xs">
+                  {t("areas.notAssessed")}
+                </Badge>
+              ) : (
+                <>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
+                  >
+                    {t(`practiceLevelLabels.${area.practiceLevel}`)}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${riskColors[area.riskLevel]}`}
+                  >
+                    {t(`riskLabels.${area.riskLevel}`)}
+                  </Badge>
+                </>
+              )}
             </div>
           </div>
-          <div className="text-right">
-            <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-              {area.score}%
+          {!unanswered && (
+            <div className="text-right">
+              <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
+                {area.score}%
+              </div>
+              <div className="text-xs text-digg-brown-50">
+                {t("areas.score")}
+              </div>
             </div>
-            <div className="text-xs text-digg-brown-50">{t("areas.score")}</div>
-          </div>
+          )}
         </div>
         <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
           <Plus className="size-5 group-data-[state=open]:hidden" />
@@ -361,10 +397,12 @@ function AreaAssessmentCard({
         </span>
       </AccordionTrigger>
 
-      <Progress
-        value={area.score}
-        className={`h-2 my-4 ${progressColor(area.score)}`}
-      />
+      {!unanswered && (
+        <Progress
+          value={area.score}
+          className={`h-2 my-4 ${progressColor(area.score)}`}
+        />
+      )}
 
       <AccordionContent className="pb-0 text-base">
         <Paragraph>{area.summary}</Paragraph>
@@ -387,15 +425,10 @@ function AreaAssessmentCard({
               {area.recommendations.map((rec) => (
                 <div
                   key={rec.title}
-                  className={`border border-digg-black-10 border-l-4 p-3 ${priorityColors[rec.priority]}`}
+                  className={`${discussionPointClasses} p-3`}
                 >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-sm text-digg-black-100">
-                      {rec.title}
-                    </span>
-                    <Badge variant="outline" className="text-xs">
-                      {t(`priorityLabels.${rec.priority}`)}
-                    </Badge>
+                  <div className="font-medium text-sm text-digg-black-100 mb-1">
+                    {rec.title}
                   </div>
                   <p className="text-sm text-digg-brown-100">
                     {rec.description}
@@ -500,16 +533,11 @@ function ImplementationSection({
               {category.actions.map((action) => (
                 <div
                   key={action.title}
-                  className={`border border-digg-black-10 border-l-4 p-4 ${priorityColors[action.priority]}`}
+                  className={`${discussionPointClasses} p-4`}
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <h4 className="font-medium text-digg-black-100">
-                      {action.title}
-                    </h4>
-                    <Badge variant="outline" className="text-xs bg-digg-white">
-                      {t(`priorityLabels.${action.priority}`)}
-                    </Badge>
-                  </div>
+                  <h4 className="font-medium text-digg-black-100 mb-2">
+                    {action.title}
+                  </h4>
                   <p className="text-sm text-digg-brown-100 mb-3">
                     {action.description}
                   </p>
@@ -631,7 +659,15 @@ export function HCGSelfAssessmentReport({
       <p className="text-sm text-digg-brown-50 italic mb-8">
         {t("implementationIntro")}
       </p>
-      <AssessmentSummary data={report.assessmentSummary} />
+      <AssessmentSummary
+        data={report.assessmentSummary}
+        coverage={{
+          answered: report.areaAssessments.filter(
+            (area) => area.answered !== false,
+          ).length,
+          total: report.areaAssessments.length,
+        }}
+      />
       <AreaAssessmentsSection
         areas={report.areaAssessments}
         sources={sources}
