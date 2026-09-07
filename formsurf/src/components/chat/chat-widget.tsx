@@ -4,7 +4,6 @@ import type { FileUIPart } from "ai";
 import {
   AlertCircleIcon,
   CopyIcon,
-  MicIcon,
   PaperclipIcon,
   RefreshCcwIcon,
   WrenchIcon,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteUploadedFile,
   uploadFile as uploadFileAction,
@@ -62,12 +61,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useFieldHandlers } from "@/hooks/use-field-handlers";
+import { useSuggestionReview } from "@/hooks/use-suggestion-review";
 import { UPLOAD_ACCEPT } from "@/lib/uploads/config";
 import { Suggestion, Suggestions } from "../ai-elements/suggestion";
 import { ToolStatusBadge } from "../ai-elements/tool";
-import { LiveKitProvider } from "../livekit/livekit-provider";
-import { VoiceSession } from "../livekit/voice-session";
 import { AssistantIcon } from "./assistant-icon";
 import { useFormChat } from "./chat-provider";
 import { MessageSources } from "./message-sources";
@@ -237,9 +234,6 @@ const ChatInputWithUpload = ({
   setInput,
   status,
   stop,
-  voiceMode,
-  setVoiceMode,
-  tVoiceMode,
   chatError,
   clearChatError,
 }: {
@@ -252,9 +246,6 @@ const ChatInputWithUpload = ({
   setInput: (value: string) => void;
   status: ReturnType<typeof useFormChat>["status"];
   stop: ReturnType<typeof useFormChat>["stop"];
-  voiceMode: boolean;
-  setVoiceMode: (value: boolean) => void;
-  tVoiceMode: ReturnType<typeof useTranslations>;
   chatError: string | null;
   clearChatError: () => void;
 }) => {
@@ -431,24 +422,6 @@ const ChatInputWithUpload = ({
               <PaperclipIcon size={16} />
               <span className="sr-only">{t("addAttachment")}</span>
             </PromptInputButton>
-            <PromptInputButton
-              onClick={() => setVoiceMode(!voiceMode)}
-              variant={voiceMode ? "default" : "ghost"}
-              title={
-                status !== "ready"
-                  ? tVoiceMode("busyTitle")
-                  : tVoiceMode("title")
-              }
-              disabled={status !== "ready"}
-              className={
-                voiceMode
-                  ? "bg-digg-green-100 text-white hover:bg-digg-green-hover"
-                  : "text-digg-brown-50 hover:text-brown-800"
-              }
-            >
-              <MicIcon size={16} />
-              <span className="sr-only">{tVoiceMode("ariaLabel")}</span>
-            </PromptInputButton>
           </PromptInputTools>
           <PromptInputSubmit
             onStop={() => void stop()}
@@ -472,12 +445,10 @@ const ChatWidget = () => {
   const [input, setInput] = useState("");
   const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const tTools = useTranslations("chat.tools");
-  const tVoiceMode = useTranslations("chat.voiceMode");
-  const [voiceMode, setVoiceMode] = useState(false);
+  const tSuggestion = useTranslations("suggestion");
   const {
     messages,
     sendMessage,
-    setMessages,
     stop,
     status,
     regenerate,
@@ -485,13 +456,10 @@ const ChatWidget = () => {
     conversationId,
     chatError,
     clearChatError,
+    isTurnActive,
   } = useFormChat();
-  const { getAllFieldIds } = useFieldHandlers();
 
   const t = useTranslations("chat");
-
-  // TODO: This will be a stable ref forever, so i dunno how we handle changes.
-  const availableFields = useMemo(() => getAllFieldIds(), [getAllFieldIds]);
 
   const lastAssistantMsg = messages.at(-1);
   const hasVisibleText =
@@ -499,6 +467,36 @@ const ChatWidget = () => {
     lastAssistantMsg.parts.some(
       (part) => part.type === "text" && part.text.trim().length > 0,
     );
+  // aria-busy must stay true for the whole turn. A reply that calls a tool
+  // arrives as several requests and `status` dips to ready in the gaps, so a
+  // reader honouring aria-busy would speak the half-finished turn — the tool
+  // activity and the suggestions notice, before any reply text exists.
+  // `isTurnActive` comes from the chat's own finish reason (see
+  // ./chat-provider.tsx) and spans the gaps.
+  const isStreaming =
+    status === "submitted" || status === "streaming" || isTurnActive;
+
+  // The notice that field suggestions are ready. It is rendered at the end of
+  // the transcript, inside the log, so aria-busy holds it back with the reply
+  // and both are spoken in DOM order — reply first, then what to do about it.
+  // Frozen when the batch arrives rather than following pendingCount, so
+  // accepting suggestions one by one does not re-announce the whole notice;
+  // the review flow narrates those itself.
+  const { pendingCount } = useSuggestionReview();
+  const [suggestionNotice, setSuggestionNotice] = useState("");
+  const previousPendingCount = useRef(0);
+
+  useEffect(() => {
+    if (previousPendingCount.current === 0 && pendingCount > 0) {
+      setSuggestionNotice(
+        tSuggestion("suggestionsReady", { count: pendingCount }),
+      );
+    } else if (pendingCount === 0) {
+      setSuggestionNotice("");
+    }
+
+    previousPendingCount.current = pendingCount;
+  }, [pendingCount, tSuggestion]);
   const isThinking =
     status === "submitted" || (status === "streaming" && !hasVisibleText);
 
@@ -526,16 +524,19 @@ const ChatWidget = () => {
     [sendMessage],
   );
 
-  const handleVoiceDisconnect = useCallback(() => {
-    setVoiceMode(false);
-    // TODO: Notify in a toast that the voice session was ended due to inactivity.
-    // If using sonner, we could use:
-    // toast.info(t("voiceMode.status.idleDisconnected"));
-  }, []);
-
   return (
     <div className="relative flex size-full flex-col overflow-hidden">
-      <Conversation>
+      <Conversation
+        // The transcript is the live region: assistant text streams into it,
+        // and aria-busy holds announcements until the reply is complete so
+        // that the whole thing is read as one unit instead of token by token.
+        // aria-atomic is explicit — the default, but load-bearing here, since
+        // an atomic region would re-read the entire conversation on every
+        // update. role="log" comes from ai-elements.
+        aria-atomic="false"
+        aria-busy={isStreaming}
+        aria-label={t("conversation.ariaLabel")}
+      >
         <ConversationContent className="gap-6">
           {messages.length === 0 && (
             <div className="flex flex-col items-center px-4 pt-8 pb-2 text-center">
@@ -587,7 +588,18 @@ const ChatWidget = () => {
             );
 
             return (
-              <div key={message.id} data-role={message.role}>
+              <article data-role={message.role} key={message.id}>
+                {/* Screen readers get no message boundaries otherwise: the
+                    transcript is one undifferentiated run of text. A heading
+                    per message makes each one reachable with heading
+                    navigation, which needs no focus model — unlike role="feed"
+                    and its arrow-key contract. Markdown headings inside a
+                    reply render below this level (see MessageResponse). */}
+                <h3 className="sr-only">
+                  {message.role === "user"
+                    ? t("conversation.userSaid")
+                    : t("conversation.assistantSaidHeading")}
+                </h3>
                 {message.role === "assistant" && (
                   <MessageSources parts={message.parts} />
                 )}
@@ -678,13 +690,23 @@ const ChatWidget = () => {
                       return null;
                   }
                 })}
-              </div>
+              </article>
             );
           })}
           {isThinking && <ThinkingMessage />}
+          {suggestionNotice && <p className="sr-only">{suggestionNotice}</p>}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
+      {/* The "Tänker …" indicator sits inside the log, so while aria-busy is
+          true its arrival is held back with everything else — the wait would
+          be silent, and by the time busy clears the indicator is gone. This
+          region is outside the log, so it is the one thing that does speak
+          between the question and the reply. Always rendered, because a live
+          region has to exist before content is put into it. */}
+      <p aria-live="polite" className="sr-only">
+        {isThinking ? t("reasoning.thinking") : ""}
+      </p>
       <SuggestionReviewCTA />
       <div
         // pb clears the iOS home indicator / Android gesture bar, which sit over
@@ -692,37 +714,20 @@ const ChatWidget = () => {
         className="grid shrink-0 gap-4 border-t border-brown-200 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:pt-4 lg:pb-4"
         data-testid="chat-composer"
       >
-        {voiceMode ? (
-          <div className="w-full">
-            <LiveKitProvider availableFields={availableFields}>
-              <VoiceSession
-                messages={messages}
-                setMessages={setMessages}
-                onDisconnect={handleVoiceDisconnect}
-                showTranscript={false}
-                visualizerSize="sm"
-              />
-            </LiveKitProvider>
-          </div>
-        ) : (
-          <div className="w-full">
-            <PromptInputProvider>
-              <ChatInputWithUpload
-                conversationId={conversationId}
-                onSubmit={handleSubmit}
-                input={input}
-                setInput={setInput}
-                status={status}
-                stop={stop}
-                voiceMode={voiceMode}
-                setVoiceMode={setVoiceMode}
-                tVoiceMode={tVoiceMode}
-                chatError={chatError}
-                clearChatError={clearChatError}
-              />
-            </PromptInputProvider>
-          </div>
-        )}
+        <div className="w-full">
+          <PromptInputProvider>
+            <ChatInputWithUpload
+              conversationId={conversationId}
+              onSubmit={handleSubmit}
+              input={input}
+              setInput={setInput}
+              status={status}
+              stop={stop}
+              chatError={chatError}
+              clearChatError={clearChatError}
+            />
+          </PromptInputProvider>
+        </div>
       </div>
     </div>
   );

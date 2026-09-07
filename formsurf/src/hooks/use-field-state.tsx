@@ -56,7 +56,8 @@ export type UseFieldStateReturn = {
  * Components spread register() on their inputs.
  */
 export function useFieldState(fieldId: string): UseFieldStateReturn {
-  const { setValue, getValues, register, subscribe } = useFormContext();
+  const { setValue, getValues, register, subscribe, trigger } =
+    useFormContext();
   const { registerHandler, unregisterHandler } = useFieldHandlers();
   // Pull the stable callbacks off the context rather than depending on the
   // whole context object: its identity changes on every review state change,
@@ -210,6 +211,42 @@ export function useFieldState(fieldId: string): UseFieldStateReturn {
     writeFieldValue,
     addPending,
   ]);
+
+  // Once this field has been rejected, revalidate it on its own change, so
+  // the message goes at the click or keystroke that fixes the value instead
+  // of surviving until the next blur.
+  //
+  // RHF cannot express this. `reValidateMode: "onChange"` is the right
+  // semantics but is only consulted when `isSubmitted`, whose one write site
+  // is inside handleSubmit — and the wizard's per-page gate uses `trigger()`,
+  // so it never arms. `mode` is global to the whole wizard (one useForm, all
+  // pages mounted inside it), so arming change-validation for the rejected
+  // page arms it everywhere, and a field with a minimum length then complains
+  // at every character until it is satisfied.
+  //
+  // Scoped to the field instead of the page: the error is the arming signal,
+  // so there is no page bookkeeping and no global state, and a field that has
+  // never been rejected stays quiet.
+  //
+  // Sticky rather than tied to the error still being present: clearing it
+  // must not unsubscribe, or an edit that breaks the field again would go
+  // unnoticed and leave it silently invalid.
+  const [wasRejected, setWasRejected] = useState(false);
+  useEffect(() => {
+    if (error) setWasRejected(true);
+  }, [error]);
+
+  useEffect(() => {
+    if (!wasRejected) return;
+    return subscribe({
+      name: fieldId,
+      exact: true,
+      formState: { values: true },
+      callback: () => {
+        void trigger(fieldId);
+      },
+    });
+  }, [wasRejected, subscribe, trigger, fieldId]);
 
   // Supersede a pending suggestion when the user edits the field themselves.
   // A direct edit is neither accept nor reject — keep the user's value and

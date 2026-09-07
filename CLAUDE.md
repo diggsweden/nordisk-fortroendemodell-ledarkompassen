@@ -10,14 +10,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 > Internal agent-assistant guidance.
 
-> An application for building AI-assisted forms with real-time guidance, voice interactions, and intelligent dynamic analysis via structured output generation.
+> An application for building AI-assisted forms with real-time guidance and intelligent dynamic analysis via structured output generation.
 
 ## Quick Reference
 
 | Category            | Details                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
-| **AI**              | Vercel AI SDK v7, Mistral (LLM + embeddings + rerank), ChromaDB (RAG), LiveKit (voice)  |
+| **AI**              | Vercel AI SDK v7, Mistral (LLM + embeddings + rerank), ChromaDB (RAG)                   |
 | **Forms**           | Zod v4 + React Hook Form                                                                |
 | **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
 | **i18n**            | next-intl (sv, en, da, no, is, fi)                                                      |
@@ -117,6 +117,7 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 - Import JSON without `with { type: "json" }` — node requires the attribute even where tsc's `resolveJsonModule` does not
 - Add dark mode / `dark:` Tailwind classes — dark theme is intentionally removed until the design system provides dark mode colors
 - Use non-European AI providers for embeddings/reranking (Mistral only, no Cohere/Jina/OpenAI)
+- Claim UI or runtime behavior works without driving it in a real browser — after editing app code, verify with the `next-dev-loop` skill (`agent-browser` + `/_next/mcp`); type-check and tests alone are not evidence
 
 ---
 
@@ -150,5 +151,4 @@ Detailed implementation patterns are in `.claude/skills/`:
 | ------------------------------------------------------------ | --------------------------- |
 | [docs/PRD.md](docs/PRD.md)                                   | Product requirements        |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md)               | Accessibility standards     |
-| [docs/VOICE-INTEGRATION.md](docs/VOICE-INTEGRATION.md)       | LiveKit voice architecture  |
 | [docs/LICENSE-EXCEPTIONS.md](docs/LICENSE-EXCEPTIONS.md)      | License policy              |

@@ -65,11 +65,6 @@
       "previous": "Forrige",
       "next": "Næste"
     },
-    "voiceMode": {
-      "title": "Skift til stemmetilstand",
-      "ariaLabel": "Stemmetilstand",
-      "busyTitle": "Vent til svaret er færdigt"
-    },
     "promptInput": {
       "placeholder": "Spørg mig om hvad som helst…",
       "uploadFiles": "Upload filer",
@@ -122,7 +117,10 @@
     },
     "conversation": {
       "noMessagesTitle": "Hej! Jeg er her for at hjælpe dig",
-      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene."
+      "noMessagesDescription": "Jeg kan hjælpe dig med at udfylde denne selvevaluering. Fortæl mig, hvad du har brug for hjælp til — jeg kan forklare begreber, foreslå svar eller guide dig gennem spørgsmålene.",
+      "ariaLabel": "Samtale med assistenten",
+      "userSaid": "Du sagde",
+      "assistantSaidHeading": "Assistenten sagde"
     },
     "aiDisclaimerText": "AI kan begå fejl. Kontrollér altid resultaterne.",
     "aiModelAttribution": "AI-model fra franske Mistral",
@@ -237,7 +235,6 @@
       "tabHighlight": "Fremhæv felter",
       "tabFillIn": "Lad AI udfylde",
       "tabUpload": "Upload fil",
-      "tabVoice": "Stemmetilstand",
       "tabLanguage": "Skift sprog",
       "ask": {
         "title": "Stil afklarende spørgsmål",
@@ -254,10 +251,6 @@
       "upload": {
         "title": "Upload fil",
         "description": "Upload et dokument, der beskriver din organisations styringspraksis (PDF, Word eller tekstfil), og lad AI'en udtrække relevant information for automatisk at udfylde formularfelterne."
-      },
-      "voice": {
-        "title": "Stemmetilstand",
-        "description": "Brug stemme til at interagere med AI-assistenten. AI'en kan forstå og udfylde formularfelter ved hjælp af stemmekommandoer."
       },
       "language": {
         "title": "Skift sprog",
@@ -311,7 +304,6 @@
           "aiProvider": "AI-udbyder: Mistral behandler chatbeskeder og relevant formularkontekst.",
           "embeddings": "Embeddings-udbyder: Mistral bruges til at oprette embeddings til videnbasesøgning.",
           "chroma": "Vidensbase: ChromaDB bruges til at hente relevante dokumenter (RAG).",
-          "livekit": "Stemmetilstand: hvis aktiveret, bruges LiveKit og ElevenLabs til realtids-stemmesessioner.",
           "rateLimitStore": "Misbrugsforebyggelse: hvis aktiveret, bruges Valkey til at lagre hastighedsbegrænsningstællere baseret på IP-adresse.",
           "matomo": "Analyse: Matomo kan bruges til at indsamle brugsstatistik (konfiguration kan være cookiebaseret eller cookiefri)."
         }
@@ -324,25 +316,6 @@
         "title": "Opbevaring",
         "body": "Chatsvar streames, og applikationen gemmer som standard ikke en vedvarende chathistorik i en database. Formularindsendelser valideres på serversiden; under betaperioden kan indsendte data logges til fejlfinding afhængigt af implementeringen."
       }
-    }
-  },
-  "voiceMode": {
-    "endCall": "AFSLUT OPKALD",
-    "end": "AFSLUT",
-    "toggleMicrophone": "Skift mikrofon",
-    "toggleCamera": "Skift kamera",
-    "toggleScreenShare": "Skift skærmdeling",
-    "toggleTranscript": "Skift transskription",
-    "status": {
-      "connecting": "Opretter forbindelse…",
-      "disconnected": "Afbrudt",
-      "idleDisconnected": "Afbrudt på grund af inaktivitet",
-      "connectingToAgent": "Opretter forbindelse til agent…",
-      "initializing": "Initialiserer…",
-      "listening": "Lytter",
-      "thinking": "Tænker…",
-      "speaking": "Taler",
-      "ready": "Klar"
     }
   },
   "resultsPage": {

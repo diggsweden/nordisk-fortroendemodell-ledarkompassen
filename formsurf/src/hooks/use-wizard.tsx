@@ -9,8 +9,17 @@
  *
  * Navigation rules:
  * - backward (or same page): always allowed
- * - forward (next or goto > current): the CURRENT page must validate.
+ * - forward (next or goto > current): the CURRENT page must validate, unless
+ *   the caller passes `validate: false`.
  *   Skipped pages are not validated — final submit validates everything.
+ *
+ * The gate is advance semantics for the Next button, not an invariant. It
+ * cannot be one: skipped pages go unvalidated, backward moves are free, and
+ * the final submit checks everything anyway — so any blocked forward jump was
+ * always reachable in two clicks via an earlier page. The stepper therefore
+ * navigates unconditionally (`validate: false`); gating it only added
+ * friction, and contradicted its own badges, which advertise which steps have
+ * errors to go and fix.
  */
 
 import {
@@ -46,10 +55,17 @@ export type WizardContextValue = {
    * heading to the top of the viewport. Step-indicator clicks pass false:
    * the user is already looking at the stepper, so moving the page under
    * them is disorienting.
+   *
+   * `validate` (default true) controls whether a forward move gates on the
+   * current page. The stepper passes false — see the navigation rules above.
    */
   goToPage: (
     page: number,
-    options?: { focusOnError?: boolean; scroll?: boolean },
+    options?: {
+      focusOnError?: boolean;
+      scroll?: boolean;
+      validate?: boolean;
+    },
   ) => Promise<WizardNavigationResult>;
   next: () => Promise<WizardNavigationResult>;
   previous: () => Promise<WizardNavigationResult>;
@@ -111,7 +127,11 @@ function WizardProviderInner({
   const goToPage = useCallback(
     async (
       target: number,
-      options?: { focusOnError?: boolean; scroll?: boolean },
+      options?: {
+        focusOnError?: boolean;
+        scroll?: boolean;
+        validate?: boolean;
+      },
     ): Promise<WizardNavigationResult> => {
       if (!Number.isInteger(target) || target < 1 || target > pages.length) {
         return {
@@ -121,7 +141,7 @@ function WizardProviderInner({
       }
 
       const current = currentPageRef.current;
-      if (target > current) {
+      if (target > current && (options?.validate ?? true)) {
         const currentFields = pages[current - 1].fieldIds;
         const valid = await trigger(currentFields, {
           shouldFocus: options?.focusOnError ?? true,

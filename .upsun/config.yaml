@@ -3,7 +3,6 @@
 # Applications:
 # - frontend: Next.js application (formsurf/)
 # - chroma: ChromaDB vector database
-# - livekit-agent: Voice AI agent (livekit-service/)
 # - jaeger: self-hosted trace store + UI (observability/jaeger/)
 #
 # Traces are exported over OTLP/HTTP to the jaeger app (http://jaeger.internal).
@@ -171,45 +170,6 @@ applications:
         PYTHONPATH: "."
         CHROMA_SEGMENT_CACHE_POLICY: "LRU"
         CHROMA_MEMORY_LIMIT_BYTES: 1200000000 # ~1.2GB
-
-  # =============================================================================
-  # LiveKit Voice Agent (Worker)
-  # =============================================================================
-  livekit-agent:
-    type: "nodejs:24"
-    dependencies:
-      nodejs:
-        pnpm: "*"
-    container_profile: HIGH_MEMORY
-    build:
-      flavor: none
-    source:
-      root: "livekit-service"
-
-    hooks:
-      build: |
-        set -e
-        pnpm install --frozen-lockfile
-        pnpm build
-        pnpm download-files
-
-    # Worker process (no HTTP traffic)
-    workers:
-      agent:
-        commands:
-          start: pnpm start
-
-    # Internal connection to frontend for API calls
-    relationships:
-      formsurf: "frontend:http"
-
-    # Environment variables set via `upsun variable:create`:
-    #   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET
-    #   OPENAI_API_KEY, ELEVEN_API_KEY
-    variables:
-      env:
-        NODE_ENV: production
-        LOG_LEVEL: debug
 
   # =============================================================================
   # Jaeger — trace store + UI (Apache-2.0)

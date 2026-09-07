@@ -10,8 +10,9 @@
  * Required-field semantics: an empty required string arrives as `""` from both
  * RHF (client) and FormData (server) and fails `min(1)` with `too_small`, so
  * that exact shape maps to the `required` message rather than a literal
- * "at least 1 characters" length complaint. Missing/null inputs map to
- * `required` likewise.
+ * "at least 1 characters" length complaint. An empty required checkbox group
+ * arrives as `[]` and fails the same way, so a `min(1)` array maps to
+ * `required` too. Missing/null inputs map to `required` likewise.
  *
  * @see https://zod.dev/error-customization
  */
@@ -64,7 +65,12 @@ function tooSmallKey(issue: ZodIssueBase): ValidationMessageKey {
         ? required
         : { key: `${PREFIX}.lengthMin`, values: { min } };
     case "array":
-      return { key: `${PREFIX}.arrayMin`, values: { min } };
+      // Same reasoning as strings: an empty required checkbox group arrives
+      // as `[]` and fails min(1), and "at least 1 item" is a length
+      // complaint about an unanswered question.
+      return min <= 1
+        ? required
+        : { key: `${PREFIX}.arrayMin`, values: { min } };
     case "date":
       return { key: `${PREFIX}.dateMin`, values: { min } };
     default:

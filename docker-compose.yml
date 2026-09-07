@@ -3,14 +3,13 @@
 # Usage:
 #   docker compose up chroma      # Start ChromaDB server
 #   docker compose up valkey      # Start Valkey (Redis-compatible) for analysis storage
-#   docker compose up livekit     # Start LiveKit server
 #   docker compose up uploads     # Start nginx for file uploads (port 3001)
 #   docker compose up -d          # Start all services in background
 #   docker compose down           # Stop all services
 #   docker compose logs -f chroma # Follow ChromaDB logs
 #
-# Integration test stack (formsurf + voice agent + backing services), gated
-# behind the `test` profile so it never starts during normal dev use:
+# Integration test stack (formsurf + backing services), gated behind the
+# `test` profile so it never starts during normal dev use:
 #   docker compose --profile test up -d --wait   # `up` fails if .env.test is
 #                                                 # missing (see env_file below)
 #   docker compose --profile test down           # (no -v — keeps dev volumes)
@@ -19,7 +18,7 @@
 # service's `env_file:` — so `up` fails fast if it's absent, while `down` still
 # works without it.
 #
-# The test app containers REUSE the dev chroma/valkey/livekit containers rather
+# The test app containers REUSE the dev chroma/valkey containers rather
 # than running duplicates. Data is isolated logically, not physically:
 #   - Valkey  → formsurf-test runs on DB 1 (VALKEY_DB), dev keeps DB 0.
 #   - Chroma  → formsurf-test namespaces collections (CHROMA_COLLECTION_PREFIX).
@@ -29,36 +28,8 @@
 # OpenTelemetry:
 #   To export traces to Jaeger, set OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 #   View traces at http://localhost:16686
-#
-# LiveKit (local dev):
-#   URL: ws://localhost:7880
-#   API Key: devkey
-#   API Secret: secret
 
 services:
-  # =============================================================================
-  # LiveKit - WebRTC SFU for voice/video
-  # =============================================================================
-  livekit:
-    image: livekit/livekit-server:latest
-    command: --dev --bind 0.0.0.0
-    ports:
-      - "7880:7880" # WebSocket signaling
-      - "7881:7881" # WebRTC over TCP
-      - "7882:7882/udp" # WebRTC over UDP (simplified for local dev)
-    environment:
-      # LOCAL DEV ONLY — these credentials are intended for `localhost` development
-      # against the `--dev` LiveKit server. Do NOT use them on any host that is
-      # reachable beyond the developer's machine. Production / staging keys belong
-      # in the deployment platform's secret store (e.g. Upsun env vars).
-      - "LIVEKIT_KEYS=devkey: secret"
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7880"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
   # =============================================================================
   # Valkey - Redis-compatible key-value store for analysis storage
   # =============================================================================
@@ -164,9 +135,6 @@ services:
       - VALKEY_PORT=6379
       # Separate logical DB from dev (which uses the default DB 0).
       - VALKEY_DB=1
-      - LIVEKIT_URL=ws://livekit:7880
-      - LIVEKIT_API_KEY=devkey
-      - LIVEKIT_API_SECRET=secret
       - UPLOADS_URL_PREFIX=/uploads
       - UPLOADS_DISK_PATH=./uploads
     depends_on:
@@ -174,32 +142,8 @@ services:
         condition: service_healthy
       valkey:
         condition: service_healthy
-      livekit:
-        condition: service_healthy
     # Healthcheck inherited from the Dockerfile (Node http probe — node:24-slim
     # has no wget/curl). Do not override with wget here.
-
-  # Voice Agent — LiveKit agent that proxies to formsurf /api/chat
-  agent-test:
-    profiles: ["test"]
-    build:
-      context: ./livekit-service
-      dockerfile: Dockerfile
-    # Voice keys (OPENAI_API_KEY, ELEVEN_API_KEY) come from here.
-    env_file:
-      - path: .env.test
-        required: true
-    environment:
-      - LIVEKIT_URL=ws://livekit:7880
-      - LIVEKIT_API_KEY=devkey
-      - LIVEKIT_API_SECRET=secret
-      - FORMSURF_API_URL=http://formsurf-test:3000
-      - NODE_ENV=development
-    depends_on:
-      livekit:
-        condition: service_healthy
-      formsurf-test:
-        condition: service_healthy
 
 volumes:
   chroma_data:

@@ -306,11 +306,18 @@ export const MessageResponse = memo(
         "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
         className,
       )}
+      // Headings render below the message's own heading (h3, set in
+      // chat-widget), so a reply that uses markdown headings nests under its
+      // message instead of jumping to h1 in the middle of the transcript.
+      // Two markdown levels share each html level: replies commonly start at
+      // "##", and skipping from h3 straight to h5 reads as a missing level.
+      // Every level keeps the same size — the visual design does not
+      // distinguish them, only the reading order does.
       components={{
-        h1: ({ children }) => <h1 className="text-md">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-md">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-md">{children}</h3>,
-        h4: ({ children }) => <h4 className="text-md">{children}</h4>,
+        h1: ({ children }) => <h4 className="text-md">{children}</h4>,
+        h2: ({ children }) => <h4 className="text-md">{children}</h4>,
+        h3: ({ children }) => <h5 className="text-md">{children}</h5>,
+        h4: ({ children }) => <h5 className="text-md">{children}</h5>,
       }}
       {...props}
     />

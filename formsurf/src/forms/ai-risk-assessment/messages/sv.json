@@ -265,12 +265,15 @@
       "potentialProhibitions": "Potentiella förbud",
       "gdprCompliance": "GDPR-efterlevnad",
       "keyIssues": "Viktiga problem",
-      "nationalRegulations": "Nationella regleringar"
+      "nationalRegulations": "Nationella regleringar",
+      "regulationsCount": "regelverk"
     },
     "compliance": {
       "keyFindings": "Viktiga resultat",
       "regulatoryReferences": "Regulatoriska referenser",
-      "score": "Poäng"
+      "score": "Poäng",
+      "sourcesTitle": "Källor för detta område",
+      "sourcesEmpty": "Inga källor från kunskapsbasen låg till grund för denna bedömning."
     },
     "risk": {
       "overallRiskLevel": "Övergripande risknivå",
@@ -312,7 +315,8 @@
         "medium": "Medel",
         "high": "Hög",
         "extensive": "Omfattande"
-      }
+      },
+      "itemsCount": "åtgärder"
     },
     "additional": {
       "stakeholderEngagement": "Intressentengagemang",
@@ -330,6 +334,10 @@
       "generating": "Genererar rapport...",
       "error": "Kunde inte generera rapport",
       "disclaimer": "Denna rapport har genererats automatiskt med hjälp av AI-analys baserad på uppgifter som lämnats via Nordisk förtroendemodell (dataportal.se). Rapporten är avsedd som vägledning och ersätter inte juridisk rådgivning eller formell revision."
+    },
+    "accordion": {
+      "expandAll": "Expandera alla",
+      "collapseAll": "Fäll ihop alla"
     }
   }
 }

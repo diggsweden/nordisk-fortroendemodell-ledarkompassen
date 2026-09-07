@@ -8,14 +8,15 @@
  * `formId`, so any form with a `ReportPDF` renders here.
  *
  * Fixtures live in `dev-reports/` (gitignored) at the app root; dump one with:
- *   upsun ssh -- 'valkey-cli ... get analysis:<uuid>' > dev-reports/<name>.json
+ *   scripts/get-report.sh <uuid>            # local docker compose valkey
+ *   scripts/get-report.sh --upsun <uuid>    # Upsun
+ *
+ * The HTML twin of this route is `/dev/report?file=<fixture>.json`.
  *
  * Called without `file`, it lists the fixtures it can render. Returns 404
  * outside development, so it cannot be reached in a deployed environment.
  */
 
-import fs from "node:fs/promises";
-import path from "node:path";
 import { Readable } from "node:stream";
 import { renderToStream } from "@react-pdf/renderer";
 import type { NextRequest } from "next/server";
@@ -23,48 +24,17 @@ import type { NextRequest } from "next/server";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
+import {
+  devPreviewEnabled,
+  listFixtures,
+  readFixture,
+  type StoredAnalysisFixture,
+} from "@/lib/dev/report-fixtures";
 // Registers Unicode-capable PDF fonts (module side effect).
 import "@/lib/pdf/fonts";
 
-const FIXTURE_DIR = path.join(process.cwd(), "dev-reports");
-
-type StoredAnalysis = {
-  formId: string;
-  report: unknown;
-  sources: unknown;
-  createdAt: string;
-};
-
-async function readFixture(file: string): Promise<StoredAnalysis> {
-  return JSON.parse(await fs.readFile(path.join(FIXTURE_DIR, file), "utf8"));
-}
-
-/** Every fixture in `dev-reports/`, with the form each one renders as. */
-async function listFixtures() {
-  const files = (await fs.readdir(FIXTURE_DIR)).filter((name) =>
-    name.endsWith(".json"),
-  );
-
-  return Promise.all(
-    files.map(async (file) => {
-      try {
-        const { formId, createdAt } = await readFixture(file);
-        return {
-          file,
-          formId,
-          createdAt,
-          hasTemplate: Boolean(getReportRenderers(formId)?.ReportPDF),
-          url: `/api/dev/report-pdf?file=${encodeURIComponent(file)}`,
-        };
-      } catch (cause) {
-        return { file, error: String(cause) };
-      }
-    }),
-  );
-}
-
 export async function GET(request: NextRequest) {
-  if (process.env.NODE_ENV !== "development") {
+  if (!devPreviewEnabled()) {
     return Response.json({ error: "Not found" }, { status: 404 });
   }
 
@@ -74,6 +44,7 @@ export async function GET(request: NextRequest) {
   if (!requestedFile) {
     return Response.json({
       usage: "/api/dev/report-pdf?file=<fixture>.json&locale=<locale>",
+      htmlPreview: "/dev/report?file=<fixture>.json",
       locales,
       fixtures: await listFixtures(),
     });
@@ -87,16 +58,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Basename-only: the fixture directory is the boundary, no traversal out.
-  const file = path.basename(requestedFile);
-
-  let stored: StoredAnalysis;
+  let stored: StoredAnalysisFixture;
   try {
-    stored = await readFixture(file);
+    stored = await readFixture(requestedFile);
   } catch (cause) {
     return Response.json(
       {
-        error: `Could not read dev-reports/${file}`,
+        error: `Could not read dev-reports/${requestedFile}`,
         cause: String(cause),
         fixtures: await listFixtures(),
       },
@@ -130,7 +98,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Content-Type": "application/pdf",
         // Inline so a browser tab reload is the whole iteration loop.
-        "Content-Disposition": `inline; filename="dev-${file}.pdf"`,
+        "Content-Disposition": `inline; filename="dev-${requestedFile}.pdf"`,
         "Cache-Control": "no-store",
       },
     },

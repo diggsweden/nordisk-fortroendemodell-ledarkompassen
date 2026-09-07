@@ -1,8 +1,7 @@
 # Accessibility
 
-**Target:** WCAG 2.1 Level AA. Voice and chat are additive — every form
-must be fully usable with keyboard + screen reader, with no audio or
-mouse.
+**Target:** WCAG 2.1 Level AA. Chat is additive — every form must be
+fully usable with keyboard + screen reader, with no mouse.
 
 Field-level ARIA wiring lives in
 [`FieldWrapper`](../formsurf/src/components/fields/shared/field-wrapper.tsx).
@@ -45,8 +44,6 @@ what is currently broken.
 | Chat drawer         | Activate chat toggle | Opens drawer; focus moves to the chat input.                        |
 | Chat drawer         | `Esc`                | Close drawer; focus returns to the trigger.                         |
 | Chat input          | `Enter`              | Send message. `Shift+Enter` inserts a newline.                      |
-| Voice mode          | Activate mic toggle  | Connects voice session; an `aria-live` region announces state.      |
-| Voice mode          | `Esc`                | Disconnects voice session; focus returns to the trigger.            |
 
 Tab order on the form pages is: skip link → header (logo, locale,
 navigation) → form section nav → form fields in source order → submit
@@ -86,11 +83,6 @@ appropriate for your reader if needed.
    moves into the drawer; the drawer is a focus trap until you press
    `Esc`. Streaming AI responses are announced incrementally via an
    `aria-live="polite"` region.
-6. **Voice mode.** Open the mic toggle. VoiceOver and the voice agent
-   may both try to use the speakers — VoiceOver wins on macOS, so the
-   agent's audio interleaves with VoiceOver speech. Voice mode is
-   strictly **additive**; the text input is always available
-   (see "Voice mode accessibility" below).
 
 ### Windows — NVDA (Firefox or Chrome, latest)
 
@@ -108,10 +100,6 @@ appropriate for your reader if needed.
    announce via the polite live region.
 5. **Chat drawer.** Activate the chat toggle. NVDA enters focus mode
    inside the drawer. `Esc` closes the drawer and restores focus.
-6. **Voice mode.** Activate the mic toggle. The voice session UI
-   announces "connecting", "listening", and "speaking" via
-   `aria-live`. Voice transcriptions sync into the chat history so the
-   text rendering is always available to the screen reader.
 
 ### Windows — JAWS (Chrome / Edge, latest supported)
 
@@ -163,32 +151,6 @@ as a bug.
 
 ---
 
-## Voice mode accessibility
-
-Voice mode is **never** the only way to do something. The text input,
-chat drawer, and form fields remain the primary interface; voice is an
-optional accelerator.
-
-- **Equivalent text path.** Anything the user can do with voice
-  ("fill in my name as John") can be done by typing the same instruction
-  in the chat drawer or by typing the value directly.
-- **Transcription.** Voice transcriptions are synced into the chat
-  message history with the `livekit-` prefix on message IDs, so a user
-  who cannot use audio still sees the same conversation rendered as
-  text.
-- **No mic permission required to use the form.** The mic toggle is
-  visible but optional; the form page works in browsers without
-  microphone access.
-- **Audio output is announced.** The voice session UI uses
-  `aria-live` to announce "connecting", "listening", "speaking", and
-  "disconnected" so screen-reader users know the session state without
-  hearing the audio.
-- **Reduced motion.** Audio visualisations honour
-  `prefers-reduced-motion: reduce` (no looping waveforms). Verify with
-  the OS-level setting.
-
----
-
 ## Testing
 
 - **Manual.**
@@ -197,7 +159,7 @@ optional accelerator.
   - [ ] Use the form with VoiceOver and NVDA at least once before
         merging UI changes.
   - [ ] Verify focus returns to the trigger after closing the chat
-        drawer and the voice session.
+        drawer.
   - [ ] Test with 200% browser zoom; layout must reflow without
         horizontal scrolling.
   - [ ] Test with `prefers-reduced-motion: reduce` enabled; no

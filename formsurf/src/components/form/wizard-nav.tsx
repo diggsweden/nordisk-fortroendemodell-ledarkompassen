@@ -57,7 +57,14 @@ function WizardStep({
             className={cn(
               "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
               isCurrent ? "border-digg-black-100" : "border-brown-400",
-              hasErrors && "border-digg-error",
+              // A second ring rather than only a different hue: the 1px
+              // border colour on its own was the sole visual cue, which
+              // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
+              // negative offset so it sits over the border instead of
+              // outside it — see the nav's vertical padding, which is what
+              // gives the 1px that still bleeds somewhere to land.
+              hasErrors &&
+                "border-digg-error outline-2 -outline-offset-1 outline-digg-error",
             )}
           >
             {isCurrent && (
@@ -126,7 +133,13 @@ export function WizardPageIndicator() {
     <nav
       ref={scrollerRef}
       aria-label={t("navLabel")}
-      className="mb-8 overflow-x-auto"
+      // py-2: overflow-x-auto makes the computed overflow-y `auto` too (a
+      // `visible` paired with a scrollable axis resolves to `auto`), so this
+      // is a scroll container that clips vertically as well. The step badges
+      // sit flush with its edge, so an error outline would be shaved off top
+      // and bottom. Clipping happens at the PADDING box, so padding gives the
+      // outline room inside the clip region.
+      className="mb-8 overflow-x-auto py-2"
     >
       <div className="relative min-w-2xl">
         <div
@@ -157,7 +170,14 @@ export function WizardPageIndicator() {
                 isCurrent={isCurrent}
                 hasErrors={hasErrors}
                 hasSuggestions={hasSuggestions}
-                onSelect={() => void goToPage(page.page, { scroll: false })}
+                onSelect={() =>
+                  void goToPage(page.page, {
+                    scroll: false,
+                    // A navigator navigates. See the navigation rules in
+                    // use-wizard.
+                    validate: false,
+                  })
+                }
                 statusText={[
                   t("pageStatus", {
                     title: page.title,

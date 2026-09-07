@@ -14,18 +14,16 @@
     "forms",
     "ai",
     "nextjs",
-    "livekit",
     "rag",
     "effect-ts"
   ],
   "scripts": {
     "prepare": "husky",
-    "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C formsurf ai-devtools\" \"pnpm -C livekit-service dev\"",
+    "dev": "concurrently \"pnpm -C formsurf dev\" \"pnpm -C formsurf ai-devtools\"",
     "dev:formsurf": "pnpm -C formsurf dev",
-    "dev:livekit": "pnpm -C livekit-service dev",
-    "lint": "pnpm -C formsurf lint && pnpm -C livekit-service lint",
-    "install:all": "pnpm -C formsurf install && pnpm -C livekit-service install",
-    "typecheck": "pnpm -C formsurf typecheck && pnpm -C livekit-service typecheck",
+    "lint": "pnpm -C formsurf lint",
+    "install:all": "pnpm -C formsurf install",
+    "typecheck": "pnpm -C formsurf typecheck",
     "test:services:up": "docker compose --profile test up -d --wait --build",
     "test:services:down": "docker compose --profile test down",
     "test:smoke": "pnpm test:services:up && node --test tests/smoke.test.ts; EXIT=$?; pnpm test:services:down; exit $EXIT",
@@ -38,8 +36,7 @@
     "lint-staged": "^15.5.2"
   },
   "lint-staged": {
-    "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint",
-    "livekit-service/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C livekit-service lint"
+    "formsurf/**/*.{js,jsx,ts,tsx,json,jsonc}": "pnpm -C formsurf lint"
   },
   "devEngines": {
     "packageManager": {
