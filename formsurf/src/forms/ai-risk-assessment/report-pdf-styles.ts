@@ -19,7 +19,11 @@ const colors = {
   black: "#1a1a1a",
   darkGray: "#333333",
   mediumGray: "#555555",
-  lightGray: "#777777",
+  // Footer and metadata text. #777777 measured 4.48 on white — a hairline
+  // miss on 4.5 — and 4.07 on the #f4f4f4 panel. #6e6e6e clears both
+  // (5.06 / 4.60). Note this greyscale set is not the DIGG palette; see
+  // docs/ACCESSIBILITY.md on aligning the PDF with the design system.
+  lightGray: "#6e6e6e",
   border: "#cccccc",
   borderLight: "#dddddd",
   accent: "#444444",

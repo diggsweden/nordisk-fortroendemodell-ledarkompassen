@@ -83,7 +83,7 @@ export function DownloadPdfButton({ uuid, locale }: Props) {
         )}
       </Button>
       {error && (
-        <p className="text-sm text-digg-error mt-1">{t("pdf.error")}</p>
+        <p className="text-sm text-digg-error-text mt-1">{t("pdf.error")}</p>
       )}
       <p className="text-xs text-digg-orange-100 mt-2 max-w-xs">
         {resultsPageT("downloadWarning")}

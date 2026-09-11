@@ -40,17 +40,17 @@ async function FixtureIndex({ notice }: { notice?: string }) {
       <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
         Dev report preview
       </h1>
-      <p className="text-sm text-digg-brown-50 mb-6">
+      <p className="text-sm text-digg-brown-100 mb-6">
         Fixtures in <code>dev-reports/</code>. Dump one with{" "}
         <code>scripts/get-report.sh &lt;uuid&gt;</code>.
       </p>
 
       {notice ? (
-        <p className="mb-6 text-sm text-digg-red-100">{notice}</p>
+        <p className="mb-6 text-sm text-digg-error-text">{notice}</p>
       ) : null}
 
       {fixtures.length === 0 ? (
-        <p className="text-sm text-digg-brown-50">No fixtures yet.</p>
+        <p className="text-sm text-digg-brown-100">No fixtures yet.</p>
       ) : (
         <ul className="space-y-3">
           {fixtures.map((fixture: FixtureListing) => (
@@ -61,7 +61,7 @@ async function FixtureIndex({ notice }: { notice?: string }) {
               <div className="font-medium text-digg-black-100">
                 {fixture.file}
               </div>
-              <div className="text-sm text-digg-brown-50">
+              <div className="text-sm text-digg-brown-100">
                 {fixture.error ?? `${fixture.formId} · ${fixture.createdAt}`}
               </div>
               <div className="mt-2 flex gap-4 text-sm">
@@ -137,7 +137,7 @@ export default async function DevReportPage({
               <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
                 {t("title")}
               </h1>
-              <p className="text-sm text-digg-brown-50">
+              <p className="text-sm text-digg-brown-100">
                 {file} · {stored.formId} · {locale}
               </p>
             </div>

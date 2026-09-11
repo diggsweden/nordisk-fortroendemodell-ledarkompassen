@@ -31,7 +31,11 @@
       "UPLOAD_EXTRACTION_FAILED": "Neizdevās apstrādāt dokumentu. Lūdzu, mēģiniet citu faila formātu.",
       "UPLOAD_FAILED": "Faila augšupielāde neizdevās. Lūdzu, mēģiniet vēlreiz."
     },
-    "pendingSuggestions": "Pirms iesniegšanas, lūdzu, pieņemiet vai noraidiet visus MI ieteikumus."
+    "pendingSuggestions": "Pirms iesniegšanas, lūdzu, pieņemiet vai noraidiet visus MI ieteikumus.",
+    "beta": {
+      "label": "Beta",
+      "description": "Beta — pakalpojums vēl tiek izstrādāts un var mainīties."
+    }
   },
   "suggestion": {
     "aiSuggests": "MI iesaka:",

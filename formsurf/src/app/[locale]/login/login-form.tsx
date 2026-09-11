@@ -24,7 +24,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       <div className="flex flex-col gap-2">
         <label
           htmlFor="password"
-          className="text-sm font-medium text-brown-700"
+          className="text-sm font-medium text-brown-600"
         >
           {t("passwordLabel")}
         </label>

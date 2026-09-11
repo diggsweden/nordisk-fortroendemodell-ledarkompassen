@@ -31,7 +31,11 @@
       "UPLOAD_EXTRACTION_FAILED": "Ekki tókst að vinna úr skjalinu. Vinsamlegast reyndu annað skráarsnið.",
       "UPLOAD_FAILED": "Skráarupphleðsla mistókst. Vinsamlegast reyndu aftur."
     },
-    "pendingSuggestions": "Vinsamlegast samþykktu eða hafnaðu öllum AI-tillögum áður en þú sendir inn."
+    "pendingSuggestions": "Vinsamlegast samþykktu eða hafnaðu öllum AI-tillögum áður en þú sendir inn.",
+    "beta": {
+      "label": "Beta",
+      "description": "Beta — þjónustan er enn í þróun og getur breyst."
+    }
   },
   "suggestion": {
     "aiSuggests": "Gervigreind leggur til:",

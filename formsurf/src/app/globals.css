@@ -123,6 +123,7 @@
   --color-digg-green-hover: var(--digg-green-hover);
   --color-digg-black-hover: var(--digg-black-hover);
   --color-digg-error: var(--digg-error);
+  --color-digg-error-text: var(--digg-error-text);
 }
 
 :root {
@@ -139,13 +140,47 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /*
+   * Secondary body text (card, dialog and sheet descriptions, chat meta).
+   * oklch(0.556 0 0) measured 3.45 on white — below the 4.5 that normal text
+   * owes. --digg-brown-100 measures 6.21 / 5.72 / 5.60.
+   */
+  --muted-foreground: var(--digg-brown-100);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /*
+   * The invalid-field ring and border. Was oklch(0.577 0.245 27.325), a stock
+   * shadcn red that belongs to no DIGG ramp — the kind of divergence HCG-50
+   * is about. It also only looked tolerable because it was drawn at 20%
+   * opacity; once the ring is opaque (as 1.4.11 requires) that red shouts.
+   */
+  --destructive: var(--digg-error-text);
   --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /*
+   * The border that draws a form control's own boundary — checkbox, select,
+   * input group. That boundary is what identifies the control, so 1.4.11
+   * asks 3:1 of it. oklch(0.922 0 0) (#e5e5e5) measured 1.24 against the
+   * white fill; --digg-brown-100 measures 6.21.
+   *
+   * --border above stays light: it draws decorative rules and dividers,
+   * which carry no information and are exempt.
+   */
+  --input: var(--digg-brown-100);
+  /*
+   * Focus indicator (WCAG 1.4.11, 3:1 against the adjacent background).
+   *
+   * The ring is drawn outside the element, so it meets the *page*, not the
+   * control's own fill. The app paints three page backgrounds, and the ring
+   * has to clear 3:1 on all of them:
+   *
+   *   --digg-brown-100 #695f59  white 6.21 · --digg-bg 5.72 · --digg-background 5.60
+   *
+   * The previous oklch(0.708 0 0) (#a1a1a1) measured 2.58 / 2.38 / 2.33 and
+   * failed on all three. Note that the opacity matters more than the hue: at
+   * the `ring-ring/50` this codebase used to apply, *no* colour passes — even
+   * pure black composites to 3.00 / 2.95 / 2.92. Keep focus rings opaque.
+   */
+  --ring: var(--digg-brown-100);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -205,7 +240,21 @@
   /* Interaction & Status */
   --digg-green-hover: #657c54;
   --digg-black-hover: #5a5856;
+  /*
+   * The brand error pink. Decorative only — as a fill, a card's left stripe,
+   * or a border beside text that already carries the message. It measures
+   * 3.18 on white, 2.93 on --digg-bg and 2.59 on its own --digg-pink-10
+   * surface, so it must never carry text or stand alone as an indicator.
+   */
   --digg-error: #cd7a6e;
+  /*
+   * Error text and error indicators: --digg-error darkened to 72%, hue
+   * preserved, which is the lightest point in the pink family that clears
+   * 4.5:1 everywhere it lands.
+   *
+   *   white 5.57 · --digg-bg 5.13 · --digg-background 5.02 · --digg-pink-10 4.55
+   */
+  --digg-error-text: #94584f;
 }
 
 @keyframes assistant-icon-nod {
@@ -224,7 +273,8 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    /* Opaque: see --ring. At /50 no colour reaches 3:1 on our backgrounds. */
+    @apply border-border outline-ring;
   }
   html {
     /* Prevent layout shift when modal/dropdown/select opens
@@ -311,12 +361,18 @@
   -webkit-text-fill-color: var(--brown-900);
 }
 
+/*
+ * Placeholders are text and carry the same 4.5:1 duty as any other text.
+ * --digg-brown-100 measures 6.21 on the white input fill, while typed text
+ * (--brown-900) sits at 14.33, so the two stay clearly distinguishable.
+ * The previous #b6afad measured 2.16.
+ */
 [data-slot="input"]::placeholder,
 [data-slot="textarea"]::placeholder,
 [data-slot="input"]::-webkit-input-placeholder,
 [data-slot="textarea"]::-webkit-input-placeholder {
-  color: rgb(182 175 173) !important;
-  -webkit-text-fill-color: rgb(182 175 173) !important;
+  color: var(--digg-brown-100) !important;
+  -webkit-text-fill-color: var(--digg-brown-100) !important;
   opacity: 1 !important;
 }
 

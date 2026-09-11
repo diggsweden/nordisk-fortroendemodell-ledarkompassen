@@ -58,11 +58,11 @@ const riskColors: Record<RiskLevel, string> = {
   low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
   "low-medium": "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
   medium: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
-  high: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+  high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
 };
 
 const priorityColors: Record<Priority, string> = {
-  critical: "border-l-digg-error bg-digg-pink-10",
+  critical: "border-l-digg-error-text bg-digg-pink-10",
   high: "border-l-digg-pink-100 bg-digg-pink-10",
   medium: "border-l-digg-orange-100 bg-digg-orange-10",
   low: "border-l-digg-green-100 bg-digg-green-10",
@@ -72,14 +72,14 @@ const scoreColor = (score: number): string => {
   if (score >= 80) return "text-digg-green-100";
   if (score >= 60) return "text-digg-orange-100";
   if (score >= 40) return "text-digg-pink-100";
-  return "text-digg-error";
+  return "text-digg-error-text";
 };
 
 const progressColor = (score: number): string => {
   if (score >= 80) return "[&>div]:bg-digg-green-100";
   if (score >= 60) return "[&>div]:bg-digg-orange-100";
   if (score >= 40) return "[&>div]:bg-digg-pink-100";
-  return "[&>div]:bg-digg-error";
+  return "[&>div]:bg-digg-error-text";
 };
 
 // =============================================================================
@@ -110,7 +110,7 @@ function BulletList({ items }: { items: string[] }) {
     <ul className="space-y-2 mb-4">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2 text-digg-brown-100">
-          <span className="text-digg-brown-25 mt-1">•</span>
+          <span className="text-digg-brown-100 mt-1">•</span>
           <span>{item}</span>
         </li>
       ))}
@@ -160,14 +160,14 @@ function ReportHeader({
     <header className="mb-10">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-sm text-digg-brown-50 uppercase tracking-wide mb-1">
+          <div className="text-sm text-digg-brown-100 uppercase tracking-wide mb-1">
             {t("reportTitle")}
           </div>
           <h1 className="text-2xl font-bold text-digg-black-100">
             {metadata.projectName}
           </h1>
         </div>
-        <div className="text-right text-sm text-digg-brown-50">
+        <div className="text-right text-sm text-digg-brown-100">
           <DynamicDateDisplay date={date} locale={locale} />
           <div className="text-xs mt-1">v{HCG_REPORT_VERSION}</div>
         </div>
@@ -237,7 +237,7 @@ function AssessmentSummary({
         </div>
 
         {data.keyGaps.length > 0 && (
-          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+          <div className="border border-digg-error-text border-l-4 bg-digg-white p-4">
             <div className="text-sm font-medium text-digg-black-100 mb-2">
               {t("summary.keyGaps")}
             </div>
@@ -281,7 +281,7 @@ function AreaSources({
         {t("areas.sourcesTitle")}
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-digg-brown-50 italic">
+        <p className="text-sm text-digg-brown-100 italic">
           {t("areas.sourcesEmpty")}
         </p>
       ) : (
@@ -351,7 +351,9 @@ function AreaAssessmentCard({
             <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
               {area.score}%
             </div>
-            <div className="text-xs text-digg-brown-50">{t("areas.score")}</div>
+            <div className="text-xs text-digg-brown-100">
+              {t("areas.score")}
+            </div>
           </div>
         </div>
         <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
@@ -545,17 +547,17 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       {entry.link ? (
-                        <span className="text-xs text-digg-brown-25">
+                        <span className="text-xs text-digg-brown-100">
                           {new URL(entry.link).hostname}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
+                        <span className="inline-flex items-center gap-1 text-xs text-digg-brown-100">
                           <FileText className="w-3 h-3" />
                           {t("citations.document")}
                         </span>
                       )}
                       {entry.chunkCount > 1 && (
-                        <span className="text-xs text-digg-brown-25">
+                        <span className="text-xs text-digg-brown-100">
                           ×{entry.chunkCount}
                         </span>
                       )}
@@ -605,7 +607,7 @@ export function HCGSelfAssessmentReport({
         locale={locale}
         createdAt={createdAt}
       />
-      <p className="text-sm text-digg-brown-50 italic mb-8">
+      <p className="text-sm text-digg-brown-100 italic mb-8">
         {t("implementationIntro")}
       </p>
       <AssessmentSummary data={report.assessmentSummary} />

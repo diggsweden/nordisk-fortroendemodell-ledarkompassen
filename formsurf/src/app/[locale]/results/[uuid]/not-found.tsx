@@ -19,7 +19,7 @@ export default function ResultsNotFound() {
         <h1 className="text-2xl font-bold text-digg-brown-100 mb-4">
           Results Not Available
         </h1>
-        <p className="text-digg-brown-50 mb-6">
+        <p className="text-digg-brown-100 mb-6">
           This analysis report has expired or does not exist. Analysis results
           are only available for a limited time after generation.
         </p>

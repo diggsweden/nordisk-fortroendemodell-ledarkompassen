@@ -31,7 +31,11 @@
       "UPLOAD_EXTRACTION_FAILED": "Asiakirjan käsittely epäonnistui. Kokeile toista tiedostomuotoa.",
       "UPLOAD_FAILED": "Tiedoston lataus epäonnistui. Yritä uudelleen."
     },
-    "pendingSuggestions": "Hyväksy tai hylkää kaikki AI-ehdotukset ennen lähettämistä."
+    "pendingSuggestions": "Hyväksy tai hylkää kaikki AI-ehdotukset ennen lähettämistä.",
+    "beta": {
+      "label": "Beta",
+      "description": "Beta — palvelu on yhä kehitteillä ja voi muuttua."
+    }
   },
   "suggestion": {
     "aiSuggests": "Tekoäly ehdottaa:",

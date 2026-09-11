@@ -140,11 +140,26 @@ as a bug.
 
 - **Target.** WCAG 2.1 AA: 4.5:1 for normal text, 3:1 for large text
   (≥18 pt or ≥14 pt bold) and UI components / focus indicators.
-- **Verification.** Run axe DevTools (browser extension) on every page.
-  In CI, run Playwright tests with axe assertions (see "Testing"
-  below). For one-off checks, the
+- **Verification.** `tests/e2e/color-contrast.spec.ts` walks every
+  text-bearing element on the product routes and fails below threshold.
+  It is hand-rolled rather than axe-core because axe ships under
+  MPL-2.0, which is not on the licence allowlist in CLAUDE.md. For
+  one-off checks, the
   [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
   is the canonical reference.
+- **Three backgrounds, not one.** The app paints `--white`,
+  `--digg-bg` (`#FBF4F3`, the form) and `--digg-background`
+  (`#F3F3F3`, the info pages). A colour must clear its threshold on
+  every background it can land on — the tinted ones cost about 0.05
+  against white, which is enough to move a borderline value under.
+- **Opacity before hue.** A translucent focus ring cannot be rescued by
+  picking a darker colour: at `ring-ring/50` even pure black composites
+  to 3.00 / 2.95 / 2.92 and fails two of the three backgrounds. Keep
+  focus indicators and error indicators fully opaque.
+- **Two usable steps.** On our light grounds, AA leaves roughly two
+  usable brown steps (`--digg-brown-100` and darker). Build hierarchy
+  from size and weight rather than lightness; a third, lighter "muted"
+  tone will not pass.
 - **No dark mode.** We do not ship a dark theme yet; do not add
   `dark:` Tailwind classes. Adding one without an audited dark-mode
   token palette will fail contrast targets.
@@ -168,9 +183,11 @@ as a bug.
         chrome must remain identifiable.
 - **Automated.**
   - Tier 1 (`pnpm -C formsurf test`) and Tier 3 (`pnpm -C formsurf test:e2e`)
-    are the right home for accessibility assertions. Today the suite
-    is light on dedicated a11y tests — adding axe-core via
-    `@axe-core/playwright` is on the backlog (see "Known gaps" below).
+    are the right home for accessibility assertions.
+  - Colour contrast is covered by `tests/e2e/color-contrast.spec.ts`:
+    per-route text walking plus token-level assertions for the focus
+    ring, the form-control border and error text. Other a11y rules
+    (labels, roles, landmarks) are still manual — see "Known gaps".
   - Use the axe DevTools browser extension on each page during
     development; commit any rule exceptions you have to make.
 
@@ -180,9 +197,12 @@ as a bug.
 
 These are tracked here so contributors don't rediscover them.
 
-- **No automated a11y CI gate.** We don't yet run `@axe-core/playwright`
-  or equivalent in Tier 3. A regression that introduces a missing label
-  will only be caught by manual review or screen-reader testing.
+- **The a11y CI gate covers contrast only.** Tier 3 fails on colour
+  contrast (`color-contrast.spec.ts`), but nothing else is automated:
+  a regression that introduces a missing label or a broken landmark is
+  still caught only by manual review or screen-reader testing.
+  `@axe-core/playwright` would cover the rest, but axe-core is
+  MPL-2.0 — see `docs/LICENSE-EXCEPTIONS.md` before adding it.
 - **Dark mode is intentionally absent.** Until the design system ships
   audited dark tokens, we will not match common OS-level "dark mode"
   preferences. The light theme is contrast-validated; switching half
