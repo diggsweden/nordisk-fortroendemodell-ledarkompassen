@@ -203,7 +203,12 @@ function AssessmentSummary({
             <div className="text-sm text-digg-black-100 mt-2">
               {t("summary.totalScore")}
             </div>
+            {/* The score is rendered as text right above; the bar only
+                reinforces it. Radix gives this role="progressbar" but supplies
+                neither an accessible name nor aria-valuenow, so exposing it
+                announces a nameless, valueless progress bar (WCAG 4.1.2). */}
             <Progress
+              aria-hidden="true"
               value={data.overallScore}
               className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
             />
@@ -362,7 +367,9 @@ function AreaAssessmentCard({
         </span>
       </AccordionTrigger>
 
+      {/* Decorative — see the note on the other Progress above. */}
       <Progress
+        aria-hidden="true"
         value={area.score}
         className={`h-2 mt-4 ${progressColor(area.score)}`}
       />

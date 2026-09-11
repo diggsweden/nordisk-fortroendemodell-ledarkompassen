@@ -177,7 +177,12 @@ function AccordionRow({
         </span>
       </AccordionTrigger>
       {progressValue !== undefined && (
+        // The score is rendered as text right above; the bar only reinforces
+        // it. Radix gives this role="progressbar" but supplies neither an
+        // accessible name nor aria-valuenow, so exposing it announces a
+        // nameless, valueless progress bar (WCAG 4.1.2). Hidden instead.
         <Progress
+          aria-hidden="true"
           value={progressValue}
           className={`h-2 mt-4 ${progressClassName ?? ""}`}
         />
@@ -410,7 +415,9 @@ function ExecutiveSummary({
             <div className="text-sm text-digg-black-100 mt-2">
               {t("executiveSummary.overallScore")}
             </div>
+            {/* Decorative — see the note on the other Progress above. */}
             <Progress
+              aria-hidden="true"
               value={data.overallScore}
               className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
             />
