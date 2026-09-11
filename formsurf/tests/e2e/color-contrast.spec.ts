@@ -80,6 +80,126 @@ test.describe("colour contrast", () => {
   });
 
   /**
+   * Every focusable control, measured where it actually sits.
+   *
+   * The token test above only covers the three page backgrounds, and that is
+   * not the whole story: the chat header is a fourth surface
+   * (--digg-green-100), and the default ring measured 1.03 against it —
+   * invisible — while every token-level assertion stayed green. Walking the
+   * real tab order is what catches a control on a surface nobody listed.
+   */
+  test("every focusable control paints an indicator clearing 3:1", async ({
+    page,
+  }) => {
+    await skipAssistantIntro(page);
+    await page.goto("/form/hcg-self-assessment/form");
+    await page.waitForLoadState("networkidle");
+
+    const weak: string[] = [];
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press("Tab");
+      await page
+        .evaluate(() =>
+          Promise.all(
+            (document.activeElement?.getAnimations() ?? []).map(
+              (a) => a.finished,
+            ),
+          ).then(() => undefined),
+        )
+        .catch(() => undefined);
+
+      const finding = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || el === document.body) return null;
+        // Next.js dev tooling injects its own controls; not our UI.
+        if (el.tagName.toLowerCase().startsWith("nextjs-")) return null;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d", {
+          willReadFrequently: true,
+        }) as CanvasRenderingContext2D;
+        ctx.globalCompositeOperation = "copy";
+        const rgba = (v: string) => {
+          ctx.fillStyle = "rgba(0,0,0,0)";
+          ctx.fillStyle = v;
+          ctx.fillRect(0, 0, 1, 1);
+          const d = ctx.getImageData(0, 0, 1, 1).data;
+          return [d[0], d[1], d[2], d[3] / 255];
+        };
+        const lum = ([r, g, b]: number[]) => {
+          const ch = (c: number) => {
+            const s = c / 255;
+            return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+          };
+          return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);
+        };
+        const cr = (a: number[], b: number[]) => {
+          const [hi, lo] =
+            lum(a) > lum(b) ? [lum(a), lum(b)] : [lum(b), lum(a)];
+          return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+        };
+
+        // From the PARENT: the ring is drawn outside the control, so it meets
+        // the page, not the control's own fill.
+        let node: Element | null = el.parentElement;
+        let bg: number[] = [255, 255, 255, 1];
+        while (node) {
+          const c = rgba(getComputedStyle(node).backgroundColor);
+          if (c[3] === 1) {
+            bg = c;
+            break;
+          }
+          node = node.parentElement;
+        }
+
+        const cs = getComputedStyle(el);
+        const ratios: number[] = [];
+
+        if (
+          cs.outlineStyle !== "none" &&
+          Number.parseFloat(cs.outlineWidth) > 0
+        ) {
+          ratios.push(cr(rgba(cs.outlineColor), bg));
+        }
+
+        // Widest spread layer: ring-offset paints a lighter layer inside the
+        // real ring, and the first match would read the offset instead.
+        const widest = cs.boxShadow
+          .split(/,(?![^(]*\))/)
+          .map((layer) => {
+            const lengths = layer
+              .match(/(-?[\d.]+)px/g)
+              ?.map(Number.parseFloat);
+            if (!lengths || lengths.length < 4) return null;
+            const [x, y, blur, spread] = lengths;
+            if (x !== 0 || y !== 0 || blur !== 0 || spread <= 0) return null;
+            return { layer, spread };
+          })
+          .filter((l): l is { layer: string; spread: number } => l !== null)
+          .sort((a, b) => b.spread - a.spread)[0];
+        const ringColor = widest?.layer.match(
+          /(rgba?\([^)]*\)|oklab\([^)]*\)|oklch\([^)]*\)|#[0-9a-f]{3,8})/i,
+        )?.[0];
+        if (ringColor) ratios.push(cr(rgba(ringColor), bg));
+
+        if (ratios.length === 0) return null;
+        const best = Math.max(...ratios);
+        if (best >= 3) return null;
+
+        const name = (el.getAttribute("aria-label") || el.textContent || "")
+          .trim()
+          .slice(0, 40);
+        return `${el.tagName.toLowerCase()} "${name}" — best indicator ${best}:1`;
+      });
+
+      if (finding && !weak.includes(finding)) weak.push(finding);
+    }
+
+    expect(weak, weak.join("\n")).toEqual([]);
+  });
+
+  /**
    * The token test above proves the ring *colour* is right. This one proves
    * the ring that actually paints is opaque, which is the failure that shipped:
    * `ring-ring/50` composites every hue — black included — below 3:1, so a
