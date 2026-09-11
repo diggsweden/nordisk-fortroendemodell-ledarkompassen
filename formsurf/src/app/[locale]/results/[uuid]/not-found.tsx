@@ -23,7 +23,7 @@ export default function ResultsNotFound() {
           This analysis report has expired or does not exist. Analysis results
           are only available for a limited time after generation.
         </p>
-        <p className="text-sm text-digg-orange-100 mb-8">
+        <p className="text-sm text-digg-warning-text mb-8">
           If you need a new analysis, please submit the form again.
         </p>
         <Link

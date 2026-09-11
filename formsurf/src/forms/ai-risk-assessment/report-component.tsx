@@ -56,7 +56,7 @@ type Props = {
 
 const statusColors: Record<ComplianceStatus, string> = {
   compliant: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
-  partial: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
+  partial: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
   "non-compliant": "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   "requires-review":
     "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
@@ -64,21 +64,21 @@ const statusColors: Record<ComplianceStatus, string> = {
 
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
-  medium: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
+  medium: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
   high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
   critical: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
 };
 
 const scoreColor = (score: number): string => {
   if (score >= 80) return "text-digg-green-100";
-  if (score >= 60) return "text-digg-orange-100";
+  if (score >= 60) return "text-digg-warning-text";
   if (score >= 40) return "text-digg-pink-100";
   return "text-digg-error-text";
 };
 
 const progressColor = (score: number): string => {
   if (score >= 80) return "[&>div]:bg-digg-green-100";
-  if (score >= 60) return "[&>div]:bg-digg-orange-100";
+  if (score >= 60) return "[&>div]:bg-digg-warning-text";
   if (score >= 40) return "[&>div]:bg-digg-pink-100";
   return "[&>div]:bg-digg-error-text";
 };
@@ -821,10 +821,10 @@ function RiskSection({
               </div>
             </div>
             <div className="p-3 bg-digg-orange-10">
-              <div className="text-2xl font-bold text-digg-orange-100">
+              <div className="text-2xl font-bold text-digg-warning-text">
                 {data.riskMatrix.medium}
               </div>
-              <div className="text-xs text-digg-orange-100">
+              <div className="text-xs text-digg-warning-text">
                 {t("risk.matrixLabels.medium")}
               </div>
             </div>
@@ -939,7 +939,7 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
   const priorityColors: Record<string, string> = {
     critical: "border-l-digg-error-text bg-digg-pink-10",
     high: "border-l-digg-pink-100 bg-digg-pink-10",
-    medium: "border-l-digg-orange-100 bg-digg-orange-10",
+    medium: "border-l-digg-warning-text bg-digg-orange-10",
     low: "border-l-digg-green-100 bg-digg-green-10",
   };
 

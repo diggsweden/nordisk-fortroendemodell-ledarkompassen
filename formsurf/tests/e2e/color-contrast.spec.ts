@@ -1,3 +1,5 @@
+import { copyFile, mkdir } from "node:fs/promises";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
 import { findContrastViolations, resolveRatio } from "./helpers/contrast";
@@ -58,6 +60,52 @@ test.describe("colour contrast", () => {
       ).toEqual([]);
     });
   }
+
+  /**
+   * The analysis report, rendered through the dev preview.
+   *
+   * Worth its own case: the report components carry most of the status
+   * colours, and they are the one surface a normal run never reaches — a live
+   * /results/<uuid> needs credentials, a wizard submission and an unexpired
+   * Valkey entry. Checking it caught seven violations the page walk on the
+   * wizard could not see, all from --digg-orange-100 used as text (2.39 on
+   * its own badge tint, 2.63 as the large score number).
+   *
+   * The fixture is copied into `dev-reports/`, which is gitignored, so the
+   * committed copy under `fixtures/` is the source of truth.
+   */
+  test("the analysis report has no text below its AA threshold", async ({
+    page,
+  }) => {
+    const fixture = "report-contrast.json";
+    const dir = path.join(process.cwd(), "dev-reports");
+    await mkdir(dir, { recursive: true });
+    await copyFile(
+      path.join(import.meta.dirname, "fixtures", fixture),
+      path.join(dir, fixture),
+    );
+
+    const response = await page.goto(`/dev/report?file=${fixture}`);
+    // The preview route is development-only; against a production-like server
+    // (PLAYWRIGHT_BASE_URL) it 404s and there is nothing to measure here.
+    test.skip(response?.status() === 404, "/dev/report is development-only");
+    await page.waitForLoadState("networkidle");
+
+    // Guard against measuring an error page and calling it clean.
+    await expect(page.locator("h1").first()).not.toHaveText(/couldn.t load/i);
+
+    const violations = await findContrastViolations(page);
+    expect(
+      violations,
+      violations
+        .map(
+          (v) =>
+            `${v.ratio}:1 (needs ${v.required}:1) — ${v.foreground} on ${v.background}` +
+            ` at ${v.fontSizePx}px${v.bold ? " bold" : ""}\n    ${v.selector}\n    "${v.text}"`,
+        )
+        .join("\n\n"),
+    ).toEqual([]);
+  });
 
   /**
    * 1.4.11 for the focus ring. Asserted token-against-token: the ring is drawn
