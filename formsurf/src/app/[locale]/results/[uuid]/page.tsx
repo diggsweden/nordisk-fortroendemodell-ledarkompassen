@@ -15,6 +15,7 @@ import {
   type StoredAnalysis,
 } from "@/lib/effect/services/AnalysisStorageService";
 import { DownloadPdfButton } from "./download-pdf-button";
+import { FocusReportHeading } from "./focus-report-heading";
 import { ResultsDates } from "./results-dates";
 
 /**
@@ -100,9 +101,14 @@ async function ResultsContent({
         <div className="mb-8 pb-4 border-b border-digg-brown-25">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
+              <h1
+                id="results-heading"
+                tabIndex={-1}
+                className="text-2xl font-bold text-digg-black-100 mb-2"
+              >
                 {t("title")}
               </h1>
+              <FocusReportHeading targetId="results-heading" />
               <div className="text-sm text-digg-brown-50">
                 <ResultsDates
                   generatedLabel={t("generated")}
