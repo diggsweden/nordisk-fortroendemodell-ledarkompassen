@@ -73,14 +73,14 @@ function renderField(formId: string, config: ResolvedFieldConfig) {
   return handle;
 }
 
-const alerts = () => document.querySelectorAll('[role="alert"]').length;
+const messages = () => document.querySelectorAll("[data-field-error]").length;
 
 /** Reject the field the way the wizard's forward gate does. */
 async function reject(handle: FormHandle, fieldId: string) {
   await act(async () => {
     await handle.current?.trigger(fieldId);
   });
-  expect(alerts()).toBe(1);
+  expect(messages()).toBe(1);
 }
 
 describe("a rejected field revalidates as it is edited", () => {
@@ -94,7 +94,7 @@ describe("a rejected field revalidates as it is edited", () => {
     // blurs nothing, so no mode built on blur would clear this.
     await user.click(document.querySelectorAll('[role="checkbox"]')[0]);
 
-    expect(alerts()).toBe(0);
+    expect(messages()).toBe(0);
   });
 
   it("clears a radio group's error on selection", async () => {
@@ -105,7 +105,7 @@ describe("a rejected field revalidates as it is edited", () => {
 
     await user.click(document.querySelectorAll('input[type="radio"]')[0]);
 
-    expect(alerts()).toBe(0);
+    expect(messages()).toBe(0);
   });
 
   it("clears a textarea's error on the keystroke that satisfies it", async () => {
@@ -119,7 +119,7 @@ describe("a rejected field revalidates as it is edited", () => {
       "a",
     );
 
-    expect(alerts()).toBe(0);
+    expect(messages()).toBe(0);
   });
 
   it("brings the error back when an edit leaves the field invalid again", async () => {
@@ -130,12 +130,12 @@ describe("a rejected field revalidates as it is edited", () => {
 
     const option = document.querySelectorAll('[role="checkbox"]')[0];
     await user.click(option);
-    expect(alerts()).toBe(0);
+    expect(messages()).toBe(0);
 
     // Back to an empty selection.
     await user.click(option);
 
-    expect(alerts()).toBe(1);
+    expect(messages()).toBe(1);
   });
 
   it("stays quiet on a field that has never been rejected", async () => {
@@ -150,6 +150,6 @@ describe("a rejected field revalidates as it is edited", () => {
     await user.click(option);
     await user.click(option);
 
-    expect(alerts()).toBe(0);
+    expect(messages()).toBe(0);
   });
 });

@@ -221,7 +221,7 @@ describe("FormContent submit with invalid off-page fields", () => {
   it("shows the failure instead of staying silent", async () => {
     const { user, submitAction } = await renderOnLastPage();
 
-    expect(document.querySelectorAll('[role="alert"]')).toHaveLength(0);
+    expect(document.querySelectorAll("[data-field-error]")).toHaveLength(0);
 
     await user.click(screen.getByTestId("wizard-submit"));
 
@@ -229,7 +229,7 @@ describe("FormContent submit with invalid off-page fields", () => {
     // error messages, and the server action was never reached.
     await waitFor(() => {
       expect(
-        document.querySelectorAll('[role="alert"]').length,
+        document.querySelectorAll("[data-field-error]").length,
       ).toBeGreaterThan(0);
     });
     expect(submitAction).not.toHaveBeenCalled();

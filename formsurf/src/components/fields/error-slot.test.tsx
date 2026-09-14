@@ -86,7 +86,7 @@ describe.each([
   it("is rendered before any error exists", () => {
     const { container } = renderField(fieldId);
 
-    expect(container.querySelectorAll('[role="alert"]')).toHaveLength(0);
+    expect(container.querySelectorAll("[data-field-error]")).toHaveLength(0);
     expect(slotIn(container)).not.toBeNull();
   });
 
@@ -98,14 +98,14 @@ describe.each([
       await handle.current?.trigger(fieldId);
     });
 
-    const alert = container.querySelector('[role="alert"]');
+    const message = container.querySelector("[data-field-error]");
     // organization-name is optional, so it never rejects — the slot still has
     // to be there, which the first case covers.
-    if (!alert) return;
+    if (!message) return;
 
     // Same element, and the message is a child of it: the box was not
     // created by the error appearing.
     expect(slotIn(container)).toBe(slot);
-    expect(slot?.contains(alert)).toBe(true);
+    expect(slot?.contains(message)).toBe(true);
   });
 });

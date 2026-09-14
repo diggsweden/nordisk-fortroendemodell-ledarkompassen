@@ -75,10 +75,12 @@ appropriate for your reader if needed.
    the form page announces its `<h1>`, then the section heading, then the
    first field. Each field is announced as
    `<label>, <input type>, <required?>, <aiHint description>`.
-4. **Filling a field.** Type your value. Errors are announced live
-   through `role="alert"` on the field's error region. Suggestions
-   from the AI are announced through `role="status"` (polite) so they
-   don't interrupt typing.
+4. **Filling a field.** Type your value. A field's error message is
+   linked through `aria-describedby`, so it is read when the field has
+   focus — not announced live on blur. Refused Next and submit moves
+   focus to the error summary, which lists every missing answer.
+   Suggestions from the AI are announced through `role="status"`
+   (polite) so they don't interrupt typing.
 5. **Chat drawer.** Open with `VO+Space` on the chat toggle. Focus
    moves into the drawer; the drawer is a focus trap until you press
    `Esc`. Streaming AI responses are announced incrementally via an
@@ -96,7 +98,8 @@ appropriate for your reader if needed.
    between form fields. Each field announces label, type, required
    state, and the `aiHint`.
 4. **Filling a field.** Switch to focus mode (`NVDA+Space`) and type.
-   Validation errors announce via `role="alert"`; AI suggestions
+   Error messages are read with the field (`aria-describedby`); a
+   refused Next or submit focuses the error summary. AI suggestions
    announce via the polite live region.
 5. **Chat drawer.** Activate the chat toggle. NVDA enters focus mode
    inside the drawer. `Esc` closes the drawer and restores focus.
@@ -119,9 +122,13 @@ as a bug.
 - **Required fields.** Required inputs carry both a visible asterisk
   and `aria-required="true"`. The required indicator is announced once
   per field, not for every value.
-- **Error association.** Errors render in a `role="alert"` element
-  with an `id`, and the input's `aria-describedby` includes that id.
-  When an error appears live, screen readers interrupt to read it.
+- **Error association.** Errors render in an element with an `id`, and
+  the input's `aria-describedby` includes that id, so the message is
+  read with the field. The message is deliberately NOT a live region:
+  one `role="alert"` per rejected field fired in the same millisecond,
+  none naming its field, and competed with the error summary's focus
+  announcement. The summary is the single announcer for a rejection;
+  a blur-time error is read when the user returns to the field.
 - **Refused navigation.** When the wizard's forward gate refuses to
   open a step, focus moves to the error summary above the fields
   (`WizardErrorSummary`): it names the step that would not open, says

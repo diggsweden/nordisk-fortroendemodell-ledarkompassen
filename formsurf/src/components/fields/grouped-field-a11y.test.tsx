@@ -127,7 +127,7 @@ describe.each([
     const config = configFor(fieldId);
     await renderGrouped(renderField(config), fieldId);
 
-    const error = document.querySelector('[role="alert"]');
+    const error = document.querySelector("[data-field-error]");
     expect(error).not.toBeNull();
     expect(error?.id).toBeTruthy();
     expect(
