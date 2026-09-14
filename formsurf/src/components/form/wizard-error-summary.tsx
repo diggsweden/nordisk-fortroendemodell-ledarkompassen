@@ -1,16 +1,14 @@
 "use client";
 
 /**
- * WizardErrorSummary - what a refused forward navigation says out loud.
+ * WizardErrorSummary - what a refusal says out loud.
  *
- * The wizard's forward gate refuses to open the next step while the current
- * one has empty required fields. Nothing in the UI expressed WHY: the step
- * buttons carry no disabled state, and the only output was the per-field
- * messages appearing at the bottom of each field — three identically worded
- * assertive regions announcing "This field is required" in the same
- * millisecond, naming no field, and interrupting each other. On the second
- * attempt they were already on screen, so nothing changed and the whole
- * interaction was silent.
+ * Two things get refused on a wizard: a forward move while the current page
+ * has empty required fields, and a submit while any field is invalid (client
+ * resolver or server response). Nothing in the UI used to express WHY: the
+ * step buttons carry no disabled state, and the only output was the per-field
+ * messages appearing at the bottom of each field — on the current page only,
+ * since the other pages are hidden.
  *
  * Hence focus, not a live region: a live region can only announce a CHANGE,
  * and a second identical refusal has none to announce. Moving focus is an
@@ -19,15 +17,28 @@
  * the whole (freshly allocated) object rather than on its contents.
  *
  * No role="alert" here on purpose: the focus move already announces the
- * container, and some assistive tech would then read it twice.
+ * container, and some assistive tech would then read it twice. It is a
+ * `section` named by its heading and described by its count line (a region,
+ * in ARIA terms), so what a screen reader says on focus is deterministic
+ * across readers instead of "whatever this one does with a focused generic
+ * div".
+ *
+ * The list is derived from RHF's LIVE errors, filtered to the ids the refusal
+ * named — not from a snapshot. A field fixed after the refusal drops off the
+ * list at once, and when nothing is left the panel goes away.
  */
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
-import { useFormContext } from "react-hook-form";
+import { useEffect, useId, useRef } from "react";
+import { useFormState } from "react-hook-form";
 
-import { useBlockedNavigation, useWizard } from "@/hooks/use-wizard";
+import {
+  type BlockedNavigation,
+  useBlockedNavigation,
+  useWizard,
+} from "@/hooks/use-wizard";
 import { fieldAnchorId } from "@/lib/field-anchor";
+import type { WizardPage } from "@/lib/form-wizard";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
 import { getStepLabel } from "./wizard-step-label";
 
@@ -36,53 +47,95 @@ type WizardErrorSummaryProps = {
   fieldConfigs: ResolvedFieldConfig[];
 };
 
+type MissingField = {
+  id: string;
+  label: string;
+  page: WizardPage | undefined;
+};
+
 export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
   const t = useTranslations("wizard");
   const tForms = useTranslations("forms");
-  const { pages } = useWizard();
-  const { setFocus } = useFormContext();
+  const { pages, focusField, pageForField } = useWizard();
+  const { errors } = useFormState();
   const blocked = useBlockedNavigation();
-  const summaryRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
+  const headingId = useId();
+  const descriptionId = useId();
 
+  const missing: MissingField[] = blocked
+    ? blocked.fieldIds
+        .filter((id) => id in errors)
+        .map((id) => ({
+          id,
+          // The question text, which is what the user is looking for on the
+          // page. The raw id is a last resort and means a field is missing
+          // from configs.
+          label: fieldConfigs.find((config) => config.id === id)?.label ?? id,
+          page: pageForField(id),
+        }))
+    : [];
+  const formError = blocked?.kind === "submit" ? blocked.formError : undefined;
+  const hasContent = missing.length > 0 || Boolean(formError);
+
+  // Focus once per refusal, on the render where there is something to
+  // focus. A server refusal publishes before its errors reach RHF (the sync
+  // effect runs in an ancestor, so it runs later), which means the first
+  // render of a refusal can be empty — hence the dependency on `hasContent`
+  // and the ref remembering which refusal was already announced.
+  const announcedRef = useRef<BlockedNavigation | null>(null);
   useEffect(() => {
-    if (!blocked) return;
+    if (!blocked || !hasContent) return;
+    if (announcedRef.current === blocked) return;
+    announcedRef.current = blocked;
     // Every refusal publishes a new object, so this runs again on the second
     // and third attempt even though the fields listed are unchanged.
     summaryRef.current?.focus();
-  }, [blocked]);
+  }, [blocked, hasContent]);
 
-  if (!blocked) return null;
+  if (!blocked || !hasContent) return null;
 
-  const targetPage = pages[blocked.targetPage - 1];
-  const sourcePage = pages[blocked.sourcePage - 1];
-  if (!targetPage || !sourcePage) return null;
+  const stepLabel = (page: WizardPage) => getStepLabel(page, t, tForms);
 
-  const labels = new Map(fieldConfigs.map((config) => [config.id, config]));
-  const missing = blocked.fieldIds.map((id) => ({
-    id,
-    // The question text, which is what the user is looking for on the page.
-    // The raw id is a last resort and means a field is missing from configs.
-    label: labels.get(id)?.label ?? id,
-  }));
+  let heading: string;
+  let description: string;
+  if (blocked.kind === "navigation") {
+    const targetPage = pages[blocked.targetPage - 1];
+    const sourcePage = pages[blocked.sourcePage - 1];
+    if (!targetPage || !sourcePage) return null;
+    heading = t("errorSummary.heading", { step: stepLabel(targetPage) });
+    description = t("errorSummary.description", {
+      count: missing.length,
+      page: sourcePage.title,
+    });
+  } else {
+    heading = t("errorSummary.submitHeading");
+    description = t("errorSummary.submitDescription", {
+      count: missing.length,
+    });
+  }
+
+  // Name the step on each item only when the list spans more than one page;
+  // on a single page (the common case) the prefix would be noise.
+  const pagesSpanned = new Set(missing.map((field) => field.page?.page));
+  const prefixSteps = pagesSpanned.size > 1;
 
   return (
-    <div
+    <section
       ref={summaryRef}
       tabIndex={-1}
+      aria-labelledby={headingId}
+      aria-describedby={descriptionId}
       data-testid="wizard-error-summary"
-      className="mb-6 rounded-md border border-digg-error bg-digg-pink-10 p-4 text-digg-error"
+      className="mb-6 rounded-md border border-digg-error bg-digg-pink-10 p-4 text-digg-error-text"
     >
-      <h2 className="text-base font-semibold">
-        {t("errorSummary.heading", {
-          step: getStepLabel(targetPage, t, tForms),
-        })}
+      <h2 id={headingId} className="text-base font-semibold">
+        {heading}
       </h2>
-      <p className="mt-1 text-sm">
-        {t("errorSummary.description", {
-          count: missing.length,
-          page: sourcePage.title,
-        })}
+      <p id={descriptionId} className="mt-1 text-sm">
+        {description}
       </p>
+      {formError && <p className="mt-1 text-sm">{formError}</p>}
       {missing.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {missing.map((field) => (
@@ -94,18 +147,24 @@ export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
                   // copied link shows), but following it would only scroll:
                   // the wrapper is not focusable, and for a radio group or a
                   // select the control to land on is not the wrapper anyway.
-                  // RHF focuses the field's own registered ref instead.
+                  // focusField opens the field's page if it is hidden and
+                  // hands focus to RHF's registered ref.
                   event.preventDefault();
-                  setFocus(field.id);
+                  void focusField(field.id);
                 }}
                 className="underline underline-offset-2"
               >
-                {field.label}
+                {prefixSteps && field.page
+                  ? t("errorSummary.fieldOnStep", {
+                      step: stepLabel(field.page),
+                      label: field.label,
+                    })
+                  : field.label}
               </a>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </section>
   );
 }

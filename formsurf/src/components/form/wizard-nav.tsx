@@ -4,6 +4,9 @@
  * WizardNav - horizontal stepper indicator and prev/next controls
  * for multi-page forms.
  *
+ * Steps past the highest page reached are shown but not openable
+ * (aria-disabled, dashed ring): a page is opened by advancing onto it.
+ *
  * Stepper badges:
  * - error: any RHF error on a field of that page (appears after a
  *   validation attempt — Next click or final submit). The step ring
@@ -25,6 +28,8 @@ import { getStepLabel } from "./wizard-step-label";
 type WizardStepProps = {
   label: string;
   isCurrent: boolean;
+  /** Whether the page has been reached; unreached steps cannot be opened */
+  isReachable: boolean;
   hasErrors: boolean;
   hasSuggestions: boolean;
   onSelect: () => void;
@@ -36,6 +41,7 @@ type WizardStepProps = {
 function WizardStep({
   label,
   isCurrent,
+  isReachable,
   hasErrors,
   hasSuggestions,
   onSelect,
@@ -46,11 +52,17 @@ function WizardStep({
     <li className="flex min-w-0 flex-1 flex-col items-center">
       <button
         type="button"
-        onClick={onSelect}
+        onClick={isReachable ? onSelect : undefined}
         data-step={page}
         aria-current={isCurrent ? "step" : undefined}
+        // aria-disabled, not disabled: the step stays in the tab order so a
+        // screen reader can read what is ahead and that it is not open yet.
+        aria-disabled={isReachable ? undefined : true}
         title={label}
-        className="group relative flex cursor-pointer flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className={cn(
+          "group relative flex flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          isReachable ? "cursor-pointer" : "cursor-default",
+        )}
       >
         <span className="relative">
           <span
@@ -58,6 +70,7 @@ function WizardStep({
             className={cn(
               "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
               isCurrent ? "border-digg-black-100" : "border-brown-400",
+              !isReachable && "border-dashed",
               // A second ring rather than only a different hue: the 1px
               // border colour on its own was the sole visual cue, which
               // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
@@ -101,7 +114,7 @@ function WizardStep({
 export function WizardPageIndicator() {
   const t = useTranslations("wizard");
   const tForms = useTranslations("forms");
-  const { pages, currentPage, goToPage } = useWizard();
+  const { pages, currentPage, maxReached, goToPage } = useWizard();
   const { errors } = useFormState();
   const review = useOptionalSuggestionReview();
   const pendingFieldIds = review?.pendingFieldIds ?? [];
@@ -152,6 +165,7 @@ export function WizardPageIndicator() {
         <ol className="relative flex justify-between gap-1">
           {pages.map((page) => {
             const isCurrent = page.page === currentPage;
+            const isReachable = page.page <= maxReached;
             const hasErrors = page.fieldIds.some((id) => id in errors);
             const hasSuggestions = page.fieldIds.some((id) =>
               pendingFieldIds.includes(id),
@@ -164,22 +178,20 @@ export function WizardPageIndicator() {
                 page={page.page}
                 label={label}
                 isCurrent={isCurrent}
+                isReachable={isReachable}
                 hasErrors={hasErrors}
                 hasSuggestions={hasSuggestions}
-                onSelect={() =>
-                  void goToPage(page.page, {
-                    scroll: false,
-                    // A navigator navigates. See the navigation rules in
-                    // use-wizard.
-                    validate: false,
-                  })
-                }
+                // Revisiting is free backward and gated forward; pages past
+                // maxReached are not offered at all. See the navigation
+                // rules in use-wizard.
+                onSelect={() => void goToPage(page.page, { scroll: false })}
                 statusText={[
                   t("pageStatus", {
                     title: page.title,
                     index: page.page,
                     total: pages.length,
                   }),
+                  isReachable ? "" : t("notReached"),
                   hasErrors ? t("hasErrors") : "",
                   hasSuggestions ? t("hasSuggestions") : "",
                 ]

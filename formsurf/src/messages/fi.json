@@ -215,8 +215,12 @@
     "pageChanged": "Nyt sivulla {index}/{total}: {title}",
     "errorSummary": {
       "heading": "{step} ei voitu avata",
-      "description": "{count, plural, one {Yhteen kysymykseen sivulla ”{page}” on vastattava ensin.} other {# kysymykseen sivulla ”{page}” on vastattava ensin.}}"
-    }
+      "description": "{count, plural, one {Yhteen kysymykseen sivulla ”{page}” on vastattava ensin.} other {# kysymykseen sivulla ”{page}” on vastattava ensin.}}",
+      "submitHeading": "Lomaketta ei voitu lähettää",
+      "submitDescription": "{count, plural, =0 {Lomake hylättiin.} one {Yksi vastaus puuttuu.} other {# vastausta puuttuu.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "ei vielä saavutettu"
   },
   "localeSwitcher": {
     "label": "Vaihda kieltä",

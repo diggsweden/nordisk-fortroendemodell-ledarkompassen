@@ -65,6 +65,47 @@ test.describe("Wizard client validation localization", () => {
     await expect(page.locator(`${wrapper} :focus`)).toBeVisible();
   });
 
+  test("offers only the steps already reached on the stepper", async ({
+    page,
+  }) => {
+    await skipAssistantIntro(page);
+    await gotoHydrated(page, "/en/form/hcg-self-assessment/form");
+
+    const step = (n: number) => page.locator(`[data-step="${n}"]`);
+    const last = await page.locator("[data-step]").count();
+
+    // A page is opened by advancing onto it. Steps ahead are shown, focusable
+    // (aria-disabled, not disabled) and inert.
+    await expect(step(last)).toHaveAttribute("aria-disabled", "true");
+    // force: Playwright's actionability check treats aria-disabled as
+    // disabled and would wait forever; the point is that the click is inert.
+    await step(last).click({ force: true });
+    await expect(step(1)).toHaveAttribute("aria-current", "step");
+    await expect(page.getByTestId("wizard-error-summary")).not.toBeAttached();
+  });
+
+  test("drops a question from the summary as soon as it is answered", async ({
+    page,
+  }) => {
+    await skipAssistantIntro(page);
+    await gotoHydrated(page, "/en/form/hcg-self-assessment/form");
+
+    const summary = page.getByTestId("wizard-error-summary");
+    await page.getByTestId("wizard-next").click();
+    const before = await summary.getByRole("link").count();
+    expect(before).toBeGreaterThan(1);
+
+    // Answer the first listed question and leave it: the rejected field
+    // revalidates on blur and the summary is derived from live errors.
+    await summary.getByRole("link").first().click();
+    const field = page.locator("textarea:focus");
+    await expect(field).toHaveAttribute("name", "project-description");
+    await field.fill("An assistant for case workers");
+    await field.blur();
+
+    await expect(summary.getByRole("link")).toHaveCount(before - 1);
+  });
+
   test("shows English required messages on the English locale", async ({
     page,
   }) => {

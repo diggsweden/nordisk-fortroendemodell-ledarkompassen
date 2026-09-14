@@ -129,14 +129,25 @@ as a bug.
   none naming its field, and competed with the error summary's focus
   announcement. The summary is the single announcer for a rejection;
   a blur-time error is read when the user returns to the field.
-- **Refused navigation.** When the wizard's forward gate refuses to
-  open a step, focus moves to the error summary above the fields
-  (`WizardErrorSummary`): it names the step that would not open, says
-  how many answers are missing, and links each one by its question
-  text. It is deliberately NOT a live region — a live region announces
+- **Refused navigation and rejected submits.** When the wizard's forward
+  gate refuses to open a step, or a submit is rejected (by the client
+  resolver or by the server), focus moves to the error summary above the
+  fields (`WizardErrorSummary`): a `<section>` named by its heading and
+  described by its count line. It names the step that would not open (or
+  says the form could not be submitted), says how many answers are
+  missing, and links each one by its question text — prefixed with its
+  step when the list spans pages. Following a link opens that field's
+  page if it is hidden and focuses the control. The list is derived from
+  live errors, so an answer given after the refusal drops off at once.
+  It is deliberately NOT a live region — a live region announces
   changes, and the second refusal renders exactly what the first one
   did, so it would be silent. Focus is the announcement, and adding
   `role="alert"` on top of it reads the panel twice in some readers.
+- **Stepper reach.** A page is opened by advancing onto it: the stepper
+  offers only pages already reached, and steps ahead are `aria-disabled`
+  (still focusable, announced as "not yet reached") rather than
+  `disabled`. Forward moves — Next, or a stepper revisit — validate the
+  page being left, so no page below the current one is ever unvalidated.
 - **Descriptions and `aiHint`.** Field hints (`description`, `aiHint`)
   are referenced through `aria-describedby`. The AI assistant uses the
   same `aiHint` text in its prompt, so what the screen reader hears is

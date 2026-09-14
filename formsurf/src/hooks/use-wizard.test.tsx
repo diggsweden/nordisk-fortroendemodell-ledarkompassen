@@ -64,8 +64,8 @@ const passingResolver: Resolver<WrapperFormValues> = async (values) => ({
   errors: {} as Record<string, never>,
 });
 
-// Fails ONLY while `q1` (page 2) is empty — used to prove that forward
-// jumps validate the current page, not intermediate pages.
+// Fails ONLY while `q1` (page 2) is empty — used to prove that the gate
+// checks the page being LEFT, wherever the user is heading.
 const q1FailingResolver: Resolver<WrapperFormValues> = async (values) => {
   if (!values.q1) {
     return {
@@ -169,7 +169,7 @@ describe("useWizard", () => {
 
     let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
     await act(async () => {
-      nav = await result.current.goToPage(3);
+      nav = await result.current.goToPage(2);
     });
     expect(nav).toMatchObject({ ok: false });
     expect(result.current.currentPage).toBe(1);
@@ -178,20 +178,6 @@ describe("useWizard", () => {
       nav = await result.current.goToPage(1);
     });
     expect(nav).toEqual({ ok: true, page: 1 });
-  });
-
-  it("goToPage with validate: false moves forward off an invalid page", async () => {
-    const { result } = renderHook(() => useWizard(), { wrapper: Wrapper });
-
-    // How the stepper navigates. `name` (page 1) is empty and the resolver
-    // rejects it, so the default gate would refuse.
-    let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
-    await act(async () => {
-      nav = await result.current.goToPage(3, { validate: false });
-    });
-
-    expect(nav).toEqual({ ok: true, page: 3 });
-    expect(result.current.currentPage).toBe(3);
   });
 
   it("rejects out-of-range and non-integer pages", async () => {
@@ -227,15 +213,52 @@ describe("useWizard", () => {
     expect(result.current.currentPage).toBe(1);
   });
 
-  it("forward jumps skip validating intermediate pages (only current is gated)", async () => {
-    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+  it("refuses a forward jump past the highest page reached, even off a valid page", async () => {
+    // A page is opened by advancing onto it. 1 -> 3 would skip page 2
+    // without ever validating it, so it is refused before any validation
+    // runs — and refused silently: there is nothing on page 1 to fix.
+    const { result } = renderHook(
+      () => ({ wizard: useWizard(), blocked: useBlockedNavigation() }),
+      { wrapper: ValidWrapper },
+    );
 
+    let nav:
+      | Awaited<ReturnType<typeof result.current.wizard.goToPage>>
+      | undefined;
+    await act(async () => {
+      nav = await result.current.wizard.goToPage(3);
+    });
+    expect(nav).toMatchObject({ ok: false });
+    expect((nav as { error: string }).error).toMatch(/not been reached/);
+    expect(result.current.wizard.currentPage).toBe(1);
+    expect(result.current.blocked).toBeNull();
+  });
+
+  it("tracks the highest page reached and lets the user revisit it", async () => {
+    const { result } = renderHook(() => useWizard(), { wrapper: ValidWrapper });
+    expect(result.current.maxReached).toBe(1);
+
+    await act(async () => {
+      await result.current.next();
+    });
+    await act(async () => {
+      await result.current.next();
+    });
+    expect(result.current.maxReached).toBe(3);
+
+    await act(async () => {
+      await result.current.goToPage(1);
+    });
+    expect(result.current.currentPage).toBe(1);
+    // maxReached does not shrink on the way back
+    expect(result.current.maxReached).toBe(3);
+
+    // Page 3 was reached, so jumping back to it is a revisit, not a skip.
     let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
     await act(async () => {
       nav = await result.current.goToPage(3);
     });
     expect(nav).toEqual({ ok: true, page: 3 });
-    expect(result.current.currentPage).toBe(3);
   });
 
   it("previous() on page 1 errors without moving", async () => {
@@ -248,20 +271,28 @@ describe("useWizard", () => {
     expect(result.current.currentPage).toBe(1);
   });
 
-  it("forward jump succeeds even when a skipped intermediate page is invalid", async () => {
-    // q1 (page 2) is invalid; page 1 is valid. Jumping 1 -> 3 must succeed
-    // because only the CURRENT page's fields are validated. An
-    // over-validating implementation (triggering skipped pages) fails here.
+  it("gates a revisit forward on the page being left", async () => {
+    // Reach page 3 while everything passes, go back to 2, and find it
+    // invalid: returning to 3 is within reach, but the gate still applies
+    // to the page being left — otherwise a revisit would smuggle a broken
+    // page past the invariant.
     const { result } = renderHook(() => useWizard(), {
       wrapper: Q1InvalidWrapper,
     });
+    // Page 1 is valid; page 2 (q1) is not, but nothing checks page 2 until
+    // it is being left.
+    await act(async () => {
+      await result.current.next();
+    });
+    expect(result.current.currentPage).toBe(2);
 
     let nav: Awaited<ReturnType<typeof result.current.goToPage>> | undefined;
     await act(async () => {
-      nav = await result.current.goToPage(3);
+      nav = await result.current.next();
     });
-    expect(nav).toEqual({ ok: true, page: 3 });
-    expect(result.current.currentPage).toBe(3);
+    expect(nav).toMatchObject({ ok: false });
+    expect(result.current.currentPage).toBe(2);
+    expect(result.current.maxReached).toBe(2);
   });
 
   it("next() triggers only the current page's fields, never focusing one", async () => {
@@ -394,11 +425,12 @@ describe("useBlockedNavigation", () => {
     expect(result.current.blocked).toBeNull();
 
     await act(async () => {
-      await result.current.wizard.goToPage(3);
+      await result.current.wizard.goToPage(2);
     });
 
     expect(result.current.blocked).toEqual({
-      targetPage: 3,
+      kind: "navigation",
+      targetPage: 2,
       sourcePage: 1,
       fieldIds: ["name"],
       attempt: 1,
@@ -446,12 +478,65 @@ describe("useBlockedNavigation", () => {
     });
     expect(result.current.blocked).not.toBeNull();
 
-    // Backward moves are always allowed; the stepper's ungated jump too.
+    // A refused move leaves it standing…
     await act(async () => {
-      await result.current.wizard.goToPage(3, { validate: false });
+      await result.current.wizard.goToPage(2, { focusOnError: false });
+    });
+    expect(result.current.blocked).not.toBeNull();
+    // …and any move that lands retires it. Backward and same-page moves are
+    // never gated; page 1 is the only landing available off a broken page 1.
+    await act(async () => {
+      await result.current.wizard.goToPage(1);
     });
 
     expect(result.current.blocked).toBeNull();
+  });
+
+  it("publishes a rejected submit with fields from any page", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: ValidWrapper });
+
+    act(() => {
+      result.current.wizard.publishSubmitRefusal(["name", "q2"], "Rejected");
+    });
+
+    expect(result.current.blocked).toEqual({
+      kind: "submit",
+      fieldIds: ["name", "q2"],
+      formError: "Rejected",
+      attempt: 1,
+    });
+
+    // Same rule as the gate: a second identical submit is a new object.
+    act(() => {
+      result.current.wizard.publishSubmitRefusal(["name", "q2"], "Rejected");
+    });
+    expect(result.current.blocked?.attempt).toBe(2);
+  });
+
+  it("focusField opens the field's page and keeps the refusal that listed it", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: ValidWrapper });
+    await act(async () => {
+      await result.current.wizard.next();
+      await result.current.wizard.next();
+    });
+    expect(result.current.wizard.currentPage).toBe(3);
+
+    act(() => {
+      result.current.wizard.publishSubmitRefusal(["name"]);
+    });
+    const refusal = result.current.blocked;
+
+    // `name` lives on page 1: a backward move, then focus once it renders.
+    let nav:
+      | Awaited<ReturnType<typeof result.current.wizard.focusField>>
+      | undefined;
+    await act(async () => {
+      nav = await result.current.wizard.focusField("name");
+    });
+    expect(nav).toEqual({ ok: true, page: 1 });
+    expect(result.current.wizard.currentPage).toBe(1);
+    // Landing normally retires a refusal; working through its list must not.
+    expect(result.current.blocked).toBe(refusal);
   });
 
   it("is null outside a wizard", () => {

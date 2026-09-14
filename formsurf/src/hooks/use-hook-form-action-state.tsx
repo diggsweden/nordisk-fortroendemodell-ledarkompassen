@@ -60,31 +60,27 @@ export function useHookFormActionState<TState extends ActionState>({
 }: Props<TState>) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, actionFn, isPending] = useActionState(action, initialState);
-  const form = useForm({ mode: "onTouched", resolver });
+  // shouldFocusError: false — RHF would focus the first invalid field on a
+  // rejected submit, which on a wizard is often inside a hidden page (a
+  // no-op that spends the attempt) and on any layout says nothing about how
+  // much is left. The layout owns that focus: the wizard's error summary,
+  // or an explicit setFocus on the single-page form.
+  const form = useForm({
+    mode: "onTouched",
+    resolver,
+    shouldFocusError: false,
+  });
 
-  // Sync server errors to RHF for field-level display, then scroll to first error
+  // Sync server errors to RHF for field-level display. Where the user is
+  // sent afterwards is the layout's call (FormContent): on a wizard the
+  // rejected fields may sit on hidden pages, where neither scrollIntoView
+  // nor focus() can reach them, so the error summary takes focus instead.
   useEffect(() => {
     if (state.errors) {
-      const fieldNames = Object.keys(state.errors);
       for (const [field, messages] of Object.entries(state.errors)) {
         if (messages?.[0]) {
           form.setError(field, { message: messages[0] });
         }
-      }
-      if (fieldNames.length > 0) {
-        requestAnimationFrame(() => {
-          const firstField = fieldNames[0];
-          const input = formRef.current?.querySelector(
-            `[name="${firstField}"], [data-field-id="${firstField}"]`,
-          );
-          if (input) {
-            const wrapper = input.closest("[data-field-wrapper]") ?? input;
-            wrapper.scrollIntoView({ behavior: "smooth", block: "center" });
-            if (input instanceof HTMLElement) {
-              input.focus({ preventScroll: true });
-            }
-          }
-        });
       }
     }
     if (state.success) {

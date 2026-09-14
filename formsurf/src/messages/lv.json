@@ -200,8 +200,12 @@
     "pageChanged": "Tagad lapā {index} no {total}: {title}",
     "errorSummary": {
       "heading": "{step} nevarēja atvērt",
-      "description": "{count, plural, zero {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.} one {Uz # jautājumu sadaļā “{page}” vispirms jāatbild.} other {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.}}"
-    }
+      "description": "{count, plural, zero {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.} one {Uz # jautājumu sadaļā “{page}” vispirms jāatbild.} other {Uz # jautājumiem sadaļā “{page}” vispirms jāatbild.}}",
+      "submitHeading": "Veidlapu nevarēja nosūtīt",
+      "submitDescription": "{count, plural, =0 {Veidlapa tika noraidīta.} zero {Trūkst # atbilžu.} one {Trūkst # atbildes.} other {Trūkst # atbilžu.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "vēl nav sasniegts"
   },
   "localeSwitcher": {
     "label": "Mainīt valodu",

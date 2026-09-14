@@ -90,15 +90,57 @@ describe("WizardPageIndicator", () => {
   });
 
   it("scrolls the newly active step into view after navigating", async () => {
-    render(<WizardPageIndicator />, { wrapper: Wrapper });
+    render(
+      <>
+        <WizardPageIndicator />
+        <WizardControls submitButton={<Button type="submit">Send</Button>} />
+      </>,
+      { wrapper: Wrapper },
+    );
     scrollIntoView.mockClear();
 
-    const step3 = screen.getAllByRole("button")[2];
-    await userEvent.click(step3);
+    // Pages are opened by advancing onto them, so step 3 is reached via Next.
+    await userEvent.click(screen.getByTestId("wizard-next"));
+    await userEvent.click(screen.getByTestId("wizard-next"));
 
+    const step3 = document.querySelector('[data-step="3"]') as HTMLElement;
     expect(step3).toHaveAttribute("aria-current", "step");
     expect(scrollIntoView).toHaveBeenCalledWith(CENTERED);
     expect(scrollIntoView.mock.instances.at(-1)).toBe(step3);
+  });
+
+  it("offers only the pages already reached", async () => {
+    render(
+      <>
+        <WizardPageIndicator />
+        <WizardControls submitButton={<Button type="submit">Send</Button>} />
+      </>,
+      { wrapper: Wrapper },
+    );
+    const steps = () =>
+      [...document.querySelectorAll("[data-step]")] as HTMLButtonElement[];
+
+    // Unreached steps are aria-disabled, not disabled: they stay focusable
+    // so a screen reader can read what lies ahead. Clicking does nothing.
+    expect(steps()[0]).not.toHaveAttribute("aria-disabled");
+    expect(steps()[1]).toHaveAttribute("aria-disabled", "true");
+    expect(steps()[2]).toHaveAttribute("aria-disabled", "true");
+    expect(steps()[2]).not.toBeDisabled();
+    expect(steps()[2].textContent).toContain("notReached");
+
+    await userEvent.click(steps()[2]);
+    expect(steps()[0]).toHaveAttribute("aria-current", "step");
+
+    // Advance twice, then the stepper may take the user back and forth.
+    await userEvent.click(screen.getByTestId("wizard-next"));
+    await userEvent.click(screen.getByTestId("wizard-next"));
+    expect(steps()[2]).toHaveAttribute("aria-current", "step");
+    expect(steps()[1]).not.toHaveAttribute("aria-disabled");
+
+    await userEvent.click(steps()[0]);
+    expect(steps()[0]).toHaveAttribute("aria-current", "step");
+    await userEvent.click(steps()[2]);
+    expect(steps()[2]).toHaveAttribute("aria-current", "step");
   });
 
   it("scrolls instantly under prefers-reduced-motion", () => {

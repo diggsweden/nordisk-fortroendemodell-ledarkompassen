@@ -215,8 +215,12 @@
     "pageChanged": "Now on page {index} of {total}: {title}",
     "errorSummary": {
       "heading": "{step} could not be opened",
-      "description": "{count, plural, =1 {One question on “{page}” needs an answer first.} other {# questions on “{page}” need answers first.}}"
-    }
+      "description": "{count, plural, =1 {One question on “{page}” needs an answer first.} other {# questions on “{page}” need answers first.}}",
+      "submitHeading": "The form could not be submitted",
+      "submitDescription": "{count, plural, =0 {The form was rejected.} =1 {One answer is missing.} other {# answers are missing.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "not yet reached"
   },
   "localeSwitcher": {
     "label": "Change language",
