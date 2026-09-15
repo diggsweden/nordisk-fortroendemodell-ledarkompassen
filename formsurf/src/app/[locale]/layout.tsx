@@ -91,6 +91,9 @@ export async function generateMetadata({
       locale,
       alternateLocale: routing.locales.filter((cur) => cur !== locale),
     },
+    verification: {
+      google: "KED3GEssKovqDcA58fXvLkfwUAx0aza4EhkcraNS2TQ",
+    },
   };
 }
 
