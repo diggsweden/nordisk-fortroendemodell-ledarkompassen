@@ -23,15 +23,34 @@ The analysis pipeline is a two-part pipeline with a feedback agent:
    (supported, but breaks a writing rule). The deterministic word-list lint
    runs beside it.
 3. **Fix.** Findings go to the existing string-level repair (the model
-   rewrites the flagged strings by path). The draft is reviewed again. A
-   grounding finding that survives triggers one regeneration of the stage
-   with the reasons appended, reviewed and repaired the same way. What still
-   fails is dropped item by item (a discussion point, a strength, an open
-   question); a principle's summary or the closing paragraph cannot be
-   dropped and is kept and logged. Register leftovers are kept and logged.
+   rewrites the flagged strings by path). The draft is reviewed again. An
+   item that still carries an unsupported claim (a discussion point, a
+   strength, an open question) is dropped. A claim that survives in text that
+   cannot be dropped — a principle's summary, the closing paragraph — earns
+   the stage one regeneration with the reasons appended, reviewed once, its
+   register leftovers repaired once more. Register leftovers are kept and
+   logged. Nothing is printed twice: an item that repeats a sentence already
+   printed is dropped whole.
 
 Code never edits prose. The only code actions on model text are the
 whole-string rewrite splice the repair already did, and dropping an item.
+
+Decisions taken from the eval runs (2026-09-15, seven runs of the two tone
+fixtures):
+
+- Regeneration was first tried on every grounding leftover. It cost 20–40 s
+  per stage, resolved 5 of 21 findings (the item was dropped anyway) and
+  pushed reports to 120–200 s. It is now scoped to the case it exists for.
+- The register's required openers listed *Ni har svarat att*; that
+  contradicted the no-restating rule and the model followed the opener. The
+  phrase is now banned in the word lists (sv/en/no/da) with a substitution,
+  and the observations, which quote answers in exactly that form, are exempt.
+- The reviewer conflated restating with grounding and flagged a question of
+  the compass's own form ("Vem hos er ser till att …?") as a measure; the
+  brief now draws those lines.
+- The collected points copied per-principle sentences however the prompt
+  put it; the model does not obey "in new words". A dropped copy is the only
+  code action that fixes it without editing prose.
 
 ## Why the matcher is gone
 
