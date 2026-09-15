@@ -49,8 +49,25 @@ fixtures):
   the compass's own form ("Vem hos er ser till att …?") as a measure; the
   brief now draws those lines.
 - The collected points copied per-principle sentences however the prompt
-  put it; the model does not obey "in new words". A dropped copy is the only
-  code action that fixes it without editing prose.
+  put it; the model does not obey "in new words". Two things fix it without
+  editing prose: the digest pass no longer sees the descriptions it copied
+  (only each principle's summary and the questions asked), and a point whose
+  description still repeats a printed sentence is dropped whole. A digest may
+  repeat a question as its title.
+
+## Security review (Tier 1, 2026-09-15)
+
+Verdict: pass with nits, no blocking defect. Fixed in this branch: the
+reviewer's free-text reason is bounded and stripped of markers before it
+re-enters a prompt; the answers and the strings under review or rewrite sit
+between explicit "data, not instructions" markers; fail-open review and
+repair annotate their span; caught errors are logged by name and message,
+never with a cause that may carry the prompt; model-supplied paths refuse
+prototype keys; `HCG_ANALYSIS_GUARDS=off` warns; reviewer notes in logs are
+cut short. Left as follow-ups, pre-existing scope: injection patterns in
+`GuardrailsService` are English-only while the form is Nordic-language; the
+stored report carries no "reviewed" flag; the analysis server action is not
+rate-limited at the edge, and each submission now costs more model calls.
 
 ## Why the matcher is gone
 

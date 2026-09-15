@@ -139,8 +139,8 @@ carry most weight.
 | Hur kan ni säkerställa att …? | Vem hos er …? / Hur ser ni på …? / Vad skulle krävas för att …? |
 | funktionsnedsatta | personer med funktionsnedsättning |
 | vilket enligt era svar kan … | vilket kan … |
-| Era svar visar att ni har … | Ni har svarat att … |
-| Ni har inte svarat på … (something the form never asked) | Självskattningen frågar inte om … |
+| Ni har svarat att … / Era svar visar att ni har … | Era svar tyder på att … — or what the answer leaves open; the observations already quote the answer |
+| Ni har inte svarat på … / Självskattningen frågar inte om … (something the form never asked) | leave it out |
 | Ni kan vilja diskutera | Det kan vara värt att diskutera |
 | etablerad praxis | förekommer, enligt era svar |
 | betydande / avsevärd / kritisk | stryk förstärkningsordet |
@@ -210,10 +210,11 @@ all.
   states a consequence as a fact is a register finding. The word lists above
   are checked by code alongside.
 - Findings go back to the model as a rewrite of the flagged strings only, and
-  the section is reviewed again. A grounding finding that survives triggers
-  one new draft of the section, reviewed the same way. What still fails is
-  removed — a discussion point, a strength, an open question — and a summary
-  that cannot be removed is kept and logged. Nothing flagged ships silently.
+  the section is reviewed again. A discussion point, a strength or an open
+  question that still claims something the answers do not support is
+  removed. A summary cannot be removed, so a claim that survives there earns
+  the section one new draft, reviewed once more. A point that repeats a
+  sentence already printed is removed too. Nothing flagged ships silently.
   Every review and rewrite has a time budget, so a slow model never costs the
   analysis its time target.
 - A principle nobody answered is shown as *Inte besvarat* instead of a level,

@@ -285,10 +285,14 @@ const SV: WordList = {
       use: "Vem hos er …? / Hur ser ni på …? / Vad skulle krävas för att …?",
     },
     { avoid: "funktionsnedsatta", use: "personer med funktionsnedsättning" },
-    { avoid: "Era svar visar att ni har …", use: "Ni har svarat att …" },
     {
-      avoid: "Ni har inte svarat på … (about something the form never asked)",
-      use: "Självskattningen frågar inte om …",
+      avoid: "Era svar visar att ni har …",
+      use: "Era svar tyder på att … — eller vad svaret lämnar öppet",
+    },
+    {
+      avoid:
+        "Ni har inte svarat på … / Självskattningen frågar inte om … (about something the form never asked)",
+      use: "utelämna det — skriv inget om ämnen formuläret inte frågar om",
     },
     {
       avoid: "till exempel genom att … (a measure inside a discussion point)",
