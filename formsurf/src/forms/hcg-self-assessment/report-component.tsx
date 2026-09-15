@@ -48,7 +48,7 @@ type Props = {
 // =============================================================================
 
 const practiceLevelColors: Record<PracticeLevel, string> = {
-  early: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
+  early: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   partial: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
   moderate: "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
   advanced: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",

@@ -65,7 +65,7 @@ const statusColors: Record<ComplianceStatus, string> = {
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
   medium: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
-  high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
+  high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   critical: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
 };
 
@@ -496,7 +496,7 @@ function RegulatorySection({
   const aiActRiskColors: Record<string, string> = {
     minimal: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
     limited: "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
-    high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
+    high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
     unacceptable: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   };
 
@@ -820,10 +820,10 @@ function RiskSection({
               </div>
             </div>
             <div className="p-3 bg-digg-pink-10">
-              <div className="text-2xl font-bold text-digg-pink-100">
+              <div className="text-2xl font-bold text-digg-error-text">
                 {data.riskMatrix.high}
               </div>
-              <div className="text-xs text-digg-pink-100">
+              <div className="text-xs text-digg-error-text">
                 {t("risk.matrixLabels.high")}
               </div>
             </div>
