@@ -51,6 +51,7 @@ export const reviewVerdictSchema = z.object({
           ),
         reason: z
           .string()
+          .max(300)
           .describe(
             "For grounding and register: one sentence naming the answer or the rule concerned. Empty for pass.",
           ),
@@ -118,6 +119,22 @@ type ReviewArgs = {
 };
 
 /**
+ * A reviewer's reason as it may re-enter a prompt: one line, no heading or
+ * code markers, bounded. The reason is model-written about user-written text,
+ * so it is data in the next prompt, never structure.
+ */
+const asNote = (reason: string): string =>
+  reason
+    .replace(/[\r\n]+/g, " ")
+    .replace(/[#`<>]/g, "")
+    .trim()
+    .slice(0, 300);
+
+/** What a caught error is safe to log: its tag and message, never its cause. */
+const errorLine = (error: unknown): string =>
+  error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
+/**
  * The review's findings for a draft: one per string the reviewer did not
  * pass, in the shape the repair takes. Never fails; see the module comment.
  */
@@ -148,14 +165,16 @@ export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
         Effect.catchAll((error) =>
           Effect.logWarning(
             `[hcg-analyze] review of ${functionId} failed; draft passes unreviewed`,
-            { error: String(error) },
+            { error: errorLine(error) },
           ).pipe(Effect.as(Option.none())),
         ),
       );
 
     if (Option.isNone(answer)) {
+      // Fail open, but never silently: the span carries it for traceability.
+      yield* Effect.annotateCurrentSpan("review.failOpen", true);
       yield* Effect.logWarning(
-        `[hcg-analyze] review of ${functionId} did not answer within the budget; draft passes unreviewed`,
+        `[hcg-analyze] review of ${functionId} did not answer within the budget or failed; draft passes unreviewed`,
       );
       return [] as LintFinding[];
     }
@@ -165,6 +184,7 @@ export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
     for (const item of answer.value.items) {
       const text = textAt.get(item.path);
       if (text === undefined || item.verdict === "pass") continue;
+      const note = asNote(item.reason);
       findings.push(
         item.verdict === "grounding"
           ? {
@@ -172,14 +192,14 @@ export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
               term: "unsupported claim",
               excerpt: text,
               path: item.path,
-              note: item.reason,
+              note,
             }
           : {
               category: "review",
               term: "register",
               excerpt: text,
               path: item.path,
-              note: item.reason,
+              note,
             },
       );
     }
@@ -330,8 +350,10 @@ const sentenceKeys = (text: string): string[] =>
  * points are asked for in new words each; the model copies anyway, and
  * readers notice. Texts that cannot be dropped — the closing paragraph, the
  * principle summaries — are what the rest is checked against, then each
- * droppable item in reading order keeps its first occurrence. Code never
- * rewrites a sentence here: an item goes whole or stays whole.
+ * droppable item in reading order keeps its first occurrence. A collected
+ * point is a digest and may repeat a question as its title; only its
+ * description is checked. Code never rewrites a sentence here: an item goes
+ * whole or stays whole.
  */
 export function dropRepeats(report: HCGAnalysisReport): {
   readonly report: HCGAnalysisReport;
@@ -377,7 +399,6 @@ export function dropRepeats(report: HCGAnalysisReport): {
       actions: category.actions.filter((action, i) =>
         keep(
           `implementationRecommendations[${String(c)}].actions[${String(i)}]`,
-          action.title,
           action.description,
         ),
       ),

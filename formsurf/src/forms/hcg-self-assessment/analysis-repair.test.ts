@@ -159,6 +159,23 @@ describe("applyRewrites and parsePath", () => {
     ]);
     expect(parsePath("[1].summary")).toEqual([1, "summary"]);
   });
+
+  it("refuses a path into the prototype chain, so a model-supplied path can never pollute it", () => {
+    for (const path of [
+      "__proto__.polluted",
+      "constructor.prototype.polluted",
+      "recommendations[0].__proto__.title",
+    ]) {
+      expect(parsePath(path)).toEqual([]);
+    }
+    const draft = { summary: "s" };
+    const patched = applyRewrites(draft, [
+      { path: "__proto__.polluted", text: "x" },
+      { path: "constructor.prototype.polluted", text: "x" },
+    ]);
+    expect(patched).toEqual({ summary: "s" });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
 });
 
 describe("repairRegister — findings from the review", () => {

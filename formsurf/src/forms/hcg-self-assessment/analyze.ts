@@ -162,12 +162,13 @@ type Stage<T> = {
   ) => Effect.Effect<T, AnalysisError, GenerationService>;
 };
 
+/** A finding as it is logged: what and where, and the reviewer's reason cut short. */
 const describeFindings = (findings: readonly LintFinding[]) =>
   findings.map((f) => ({
     category: f.category,
     term: f.term,
     path: f.path,
-    note: f.note,
+    note: f.note?.slice(0, 160),
   }));
 
 /**
@@ -475,7 +476,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     // The collected points digest the per-principle points; their reviewer
     // sees those points too, so a copy can be sent back to be said in new
     // words.
-    const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. Each must carry the substance in new words, never a sentence copied from here.\n\n${JSON.stringify(
+    const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
       areaAssessments.map((area) => ({
         areaNumber: area.areaNumber,
         points: area.recommendations.map((point) => ({
@@ -571,6 +572,12 @@ export const analyze: (
   const strategy = yield* Effect.orDie(strategyConfig);
   const guards = yield* Effect.orDie(guardsConfig);
   yield* Effect.annotateCurrentSpan("strategy", strategy);
+  yield* Effect.annotateCurrentSpan("guards", guards);
+  if (guards === "off") {
+    yield* Effect.logWarning(
+      "[hcg-analyze] HCG_ANALYSIS_GUARDS=off: no review, no repair, no recomputed total — the model's draft ships as generated. Never in production.",
+    );
+  }
 
   const ctx = yield* researchPhase(input, guards);
   return yield* STRATEGIES[strategy](ctx);

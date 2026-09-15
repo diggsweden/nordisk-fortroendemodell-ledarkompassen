@@ -142,7 +142,11 @@ async function measure(
 
   const seen = new Set<string>();
   let repeatedSentences = 0;
-  for (const { text } of texts) {
+  // A collected point is a digest and may repeat a question as its title.
+  const digestTitle =
+    /^implementationRecommendations\[\d+\]\.actions\[\d+\]\.title$/;
+  for (const { path: at, text } of texts) {
+    if (digestTitle.test(at)) continue;
     for (const sentence of text.split(/(?<=[.!?])\s+/)) {
       const key = normalise(sentence);
       if (key.length < 60) continue;

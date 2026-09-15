@@ -323,7 +323,8 @@ describe("dropRepeats", () => {
             basedOn: ["q3"],
           },
           {
-            title: "Ny fråga?",
+            // A digest may repeat the question; the description is new.
+            title: "Vem hos er …?",
             description: long(6),
             relatedAreas: [],
             basedOn: ["q3"],
@@ -338,15 +339,16 @@ describe("dropRepeats", () => {
     const { report: out, dropped } = dropRepeats(report);
     // The closing paragraph wins over the strength that copies it; the second
     // open question copies the first; the point copies its principle's
-    // summary; the collected point copies the per-principle point.
+    // summary; the first collected point copies the per-principle point's
+    // description, the second only its title.
     expect(out.assessmentSummary.keyStrengths).toEqual([long(2)]);
     expect(out.assessmentSummary.keyGaps).toEqual([long(3)]);
     expect(out.areaAssessments[0].recommendations.map((p) => p.title)).toEqual([
       "Vem hos er …?",
     ]);
     expect(
-      out.implementationRecommendations[0].actions.map((a) => a.title),
-    ).toEqual(["Ny fråga?"]);
+      out.implementationRecommendations[0].actions.map((a) => a.description),
+    ).toEqual([long(6)]);
     expect(dropped).toEqual([
       "assessmentSummary.keyStrengths[1]",
       "assessmentSummary.keyGaps[1]",

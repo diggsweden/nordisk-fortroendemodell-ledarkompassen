@@ -55,14 +55,27 @@ const rewritesSchema = z.object({
 // Paths
 // =============================================================================
 
-/** "areaAssessments[0].recommendations[1].title" → ["areaAssessments", 0, "recommendations", 1, "title"] */
+/** Keys a model-supplied path may never address: they would walk into the prototype chain. */
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/**
+ * "areaAssessments[0].recommendations[1].title" → ["areaAssessments", 0,
+ * "recommendations", 1, "title"]. A path with a forbidden key parses to
+ * nothing, so every caller treats it as unknown.
+ */
 export function parsePath(path: string): Array<string | number> {
   const keys: Array<string | number> = [];
   for (const match of path.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) {
-    keys.push(match[2] !== undefined ? Number(match[2]) : match[1]);
+    const key = match[2] !== undefined ? Number(match[2]) : match[1];
+    if (typeof key === "string" && FORBIDDEN_KEYS.has(key)) return [];
+    keys.push(key);
   }
   return keys;
 }
+
+/** What a caught error is safe to log: its tag and message, never its cause. */
+const errorLine = (error: unknown): string =>
+  error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
 type Node = Record<string | number, unknown>;
 
@@ -200,14 +213,15 @@ export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
         Effect.catchAll((error) =>
           Effect.logWarning(
             `[hcg-analyze] register repair in ${functionId} failed; draft kept as generated`,
-            { error: String(error) },
+            { error: errorLine(error) },
           ).pipe(Effect.as(Option.none())),
         ),
       );
 
     if (Option.isNone(answer)) {
+      yield* Effect.annotateCurrentSpan("repair.failOpen", true);
       yield* Effect.logWarning(
-        `[hcg-analyze] register repair in ${functionId} did not answer within the budget; draft kept as generated`,
+        `[hcg-analyze] register repair in ${functionId} did not answer within the budget or failed; draft kept as generated`,
       );
       return current;
     }

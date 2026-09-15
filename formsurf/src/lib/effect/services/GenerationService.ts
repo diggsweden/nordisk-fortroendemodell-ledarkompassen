@@ -118,7 +118,15 @@ export class GenerationService extends Effect.Service<GenerationService>()(
             while: (error) =>
               error._tag === "AIError" && error.retryable === true,
           }),
-          Effect.tapError((error) => Effect.logError(error)),
+          // The message, never the cause: an AI SDK error carries the request
+          // body, i.e. the prompt with the respondent's answers.
+          Effect.tapError((error) =>
+            Effect.logError(`generation failed: ${error.message}`, {
+              tag: error._tag,
+              provider: error.provider,
+              retryable: error.retryable,
+            }),
+          ),
           Effect.withSpan("generation.generateObject", {
             attributes: { provider: config.providerName },
           }),

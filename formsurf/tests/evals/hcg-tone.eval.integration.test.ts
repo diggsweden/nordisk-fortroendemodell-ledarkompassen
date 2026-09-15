@@ -342,7 +342,11 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
 
       const printed = new Map<string, string>();
       const repeated: string[] = [];
+      // A collected point is a digest and may repeat a question as its title.
+      const digestTitle =
+        /^implementationRecommendations\[\d+\]\.actions\[\d+\]\.title$/;
       for (const { path, text } of prose) {
+        if (digestTitle.test(path)) continue;
         for (const sentence of text.split(/(?<=[.!?])\s+/)) {
           const key = sentence
             .toLowerCase()

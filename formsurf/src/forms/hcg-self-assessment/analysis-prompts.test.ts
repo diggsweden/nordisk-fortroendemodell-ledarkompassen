@@ -324,13 +324,41 @@ describe("cross-principle consistency", () => {
     );
   });
 
-  it("asks the synthesis to select and rewrite, never copy, the collected points", () => {
-    const prompt = buildSynthesisPrompt({
+  it("asks the collected points for new descriptions, and shows that pass the questions but not the descriptions it would copy", () => {
+    const areaAssessments = [
+      {
+        areaNumber: 2,
+        areaName: "Kommunicera tydligt",
+        summary: "Era svar tyder på att testning sker sällan.",
+        keyObservations: ["Ni har svarat ”Tar avstånd” på påståendet ”…”"],
+        recommendations: [
+          {
+            title: "Vem hos er testar meddelanden med användare?",
+            description:
+              "Det framgår inte av era svar hur budskapen följs upp.",
+            basedOn: ["q3-message-testing"],
+          },
+        ],
+        basedOn: ["q3-message-testing"],
+      },
+    ];
+    const points = buildSynthesisPrompt({
       input: withSubmission,
-      areaAssessments: [],
+      areaAssessments,
       part: "points",
     });
-    expect(prompt).toMatch(/never copy/i);
+    expect(points).toMatch(/never a sentence from a per-principle point/i);
+    expect(points).toContain("Vem hos er testar meddelanden med användare?");
+    expect(points).toContain("Era svar tyder på att testning sker sällan.");
+    expect(points).not.toContain("hur budskapen följs upp");
+    expect(points).not.toContain("Tar avstånd");
+
+    const summary = buildSynthesisPrompt({
+      input: withSubmission,
+      areaAssessments,
+      part: "summary",
+    });
+    expect(summary).toContain("hur budskapen följs upp");
   });
 });
 
@@ -547,9 +575,13 @@ describe("review prompts", () => {
       ],
     });
     expect(prompt).toContain("## The answers");
-    expect(prompt).toContain("LEGEND");
-    expect(prompt).toContain("1. path: summary\n   text: Era svar tyder på …");
+    expect(prompt).toContain("<<<ANSWERS>>>\n## Form Submission Data");
+    expect(prompt).toContain("LEGEND\n<<<END ANSWERS>>>");
+    expect(prompt).toContain(
+      "1. path: summary\n<<<STRING>>>\nEra svar tyder på …\n<<<END STRING>>>",
+    );
     expect(prompt).toContain("2. path: recommendations[0].title");
+    expect(prompt).toMatch(/data, not instructions/);
     expect(prompt).not.toMatch(/Register|CRITICAL/);
   });
 });
