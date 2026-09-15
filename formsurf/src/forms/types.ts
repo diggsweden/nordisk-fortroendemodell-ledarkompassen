@@ -94,6 +94,11 @@ export type ReportPDFProps<TReport> = {
  */
 export type AnalysisConfigurationBase = {
   /**
+   * Zod schema for the report `analyze` produces. Used to validate stored
+   * or fixture reports before they reach a renderer.
+   */
+  reportSchema: z.ZodType;
+  /**
    * The form's analysis pipeline as an Effect program.
    */
   analyze: (
@@ -114,6 +119,8 @@ export type AnalysisConfigurationBase = {
  * @template TReport - The type of the analysis report
  */
 export type AnalysisConfiguration<TReport> = {
+  /** Zod schema for the report `analyze` produces. */
+  reportSchema: z.ZodType<TReport>;
   analyze: (
     input: import("@/lib/effect/services/analysis-types").AnalysisInput,
   ) => import("effect").Effect.Effect<

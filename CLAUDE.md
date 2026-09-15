@@ -38,7 +38,7 @@ Each form owns its analysis implementation via `analysisConfiguration.analyze()`
 - **Phase 1**: Unbounded parallel generation — per-area compliance, risks, regulatory, roadmap sections
 - **Phase 2**: Executive summary synthesized from actual Phase 1 results
 
-Forms without analysis simply omit `analysisConfiguration`. New forms implement their own `analyze()` function using shared services.
+Forms without analysis simply omit `analysisConfiguration`. New forms implement their own `analyze()` function using shared services and declare the report's Zod schema as `analysisConfiguration.reportSchema`, which the dev report preview uses to validate fixtures before rendering.
 
 ### Effect Service Architecture
 

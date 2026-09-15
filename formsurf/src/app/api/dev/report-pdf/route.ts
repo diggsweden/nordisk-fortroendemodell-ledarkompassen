@@ -29,6 +29,7 @@ import {
   listFixtures,
   readFixture,
   type StoredAnalysisFixture,
+  validateFixtureReport,
 } from "@/lib/dev/report-fixtures";
 // Registers Unicode-capable PDF fonts (module side effect).
 import "@/lib/pdf/fonts";
@@ -77,6 +78,14 @@ export async function GET(request: NextRequest) {
     return Response.json(
       { error: `No PDF template for form "${stored.formId}"` },
       { status: 404 },
+    );
+  }
+
+  const validation = validateFixtureReport(stored);
+  if (!validation.ok) {
+    return Response.json(
+      { error: `dev-reports/${requestedFile}: ${validation.error}` },
+      { status: 422 },
     );
   }
 
