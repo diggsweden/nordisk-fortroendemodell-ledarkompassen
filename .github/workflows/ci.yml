@@ -78,3 +78,58 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+  # Accessibility gate: axe-core on its defaults plus the focus-ring contrast
+  # spec, against the rendered product routes. The audited pages never touch
+  # the AI layer, Valkey or ChromaDB, so no secrets are needed and none are
+  # passed.
+  e2e-a11y:
+    name: E2E accessibility (formsurf)
+    needs: changes
+    if: needs.changes.outputs.formsurf == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: formsurf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: formsurf/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: formsurf/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # NODE_ENV=test makes `next dev` load only the committed `.env`:
+      # `.env.development` points VALKEY_HOST, OTEL and uploads at a dev
+      # machine's docker, and with VALKEY_HOST set proxy.ts opens a Valkey
+      # rate limiter on every request, which times out here and 500s every
+      # page. The compiled app still runs as development (Turbopack inlines
+      # that), so /dev/report and the dev overlay behave as they do locally.
+      - name: Accessibility e2e
+        run: pnpm test:e2e:a11y
+        env:
+          NODE_ENV: test
+
+      - name: Upload traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-a11y
+          path: formsurf/test-results/
+          retention-days: 7
