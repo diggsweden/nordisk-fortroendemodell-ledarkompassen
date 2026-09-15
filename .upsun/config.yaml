@@ -65,6 +65,8 @@ applications:
 
         rm -rf "$PLATFORM_CACHE_DIR/next-cache"
         cp -a .next-compile/cache "$PLATFORM_CACHE_DIR/next-cache"
+        # Prune dependencies to runtime set after building - ignore the 'prepare' script
+        pnpm prune --production --ignore-scripts
 
       # NOTE: the deploy hook runs AFTER the app container has started (i.e.
       # after `next start` has already read .next into memory) but before the
