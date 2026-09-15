@@ -22,7 +22,9 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
   echo 'A git commit was just created. Check if any documentation needs updating.'
   echo
   echo 'DIFF:'
-  git diff HEAD~1 2>/dev/null | head -200
+  # HEAD~1..HEAD only: a bare `git diff HEAD~1` also folds in whatever is
+  # still uncommitted in the working tree.
+  git diff HEAD~1 HEAD 2>/dev/null | head -200
   echo
   echo 'DOCS:'
   cat CLAUDE.md docs/*.md formsurf/docs/*.md 2>/dev/null
