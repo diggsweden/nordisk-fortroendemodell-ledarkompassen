@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { InlineScript } from "./inline-script";
+import { InlineScript, toScriptLiteral } from "./inline-script";
 
 type LocalDateProps = {
   /** ISO 8601 timestamp. */
@@ -10,17 +10,6 @@ type LocalDateProps = {
   options?: Intl.DateTimeFormatOptions;
   className?: string;
 };
-
-/**
- * Encode a value as a JS literal safe to embed in an inline script body.
- * JSON escapes quotes and backslashes; `<` is escaped too so a value can
- * never close the surrounding `<script>` element.
- */
-function toScriptLiteral(value: unknown): string {
-  return value === undefined
-    ? "undefined"
-    : JSON.stringify(value).replace(/</g, "\\u003c");
-}
 
 /**
  * A date formatted in the visitor's time zone, without a hydration mismatch
