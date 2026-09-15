@@ -11,6 +11,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # pnpm/setup downloads the version devEngines asks for; if a fresh release
+  # has no binary published yet, fall back to whatever is installed instead
+  # of failing the job.
+  pnpm_config_pm_on_fail: ignore
+
 jobs:
   changes:
     permissions:
