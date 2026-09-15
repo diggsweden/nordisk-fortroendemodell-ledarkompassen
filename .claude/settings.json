@@ -20,12 +20,12 @@
           {
             "type": "command",
             "command": "pnpm typecheck 2>&1 | head -20",
-            "timeout": 120
+            "timeout": 180
           },
           {
             "type": "command",
             "command": "pnpm lint",
-            "timeout": 60
+            "timeout": 180
           }
         ]
       },
