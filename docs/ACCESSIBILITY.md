@@ -144,9 +144,12 @@ as a bug.
   did, so it would be silent. Focus is the announcement, and adding
   `role="alert"` on top of it reads the panel twice in some readers.
 - **Stepper reach.** A page is opened by advancing onto it: the stepper
-  offers only pages already reached, and steps ahead are `aria-disabled`
-  (still focusable, announced as "not yet reached") rather than
-  `disabled`. Forward moves — Next, or a stepper revisit — validate the
+  offers only pages already reached. Steps ahead are content, not
+  controls — plain text with a dashed ring and the sr-only status "not
+  yet reached", neither `disabled` nor `aria-disabled` (both would claim
+  a control that is merely unavailable), so keyboard users get no inert
+  tab stops. This is the GOV.UK task-list shape ("Cannot start yet" is
+  text, not a disabled link). Forward moves — Next, or a stepper revisit — validate the
   page being left, so no page below the current one is ever unvalidated.
 - **Descriptions and `aiHint`.** Field hints (`description`, `aiHint`)
   are referenced through `aria-describedby`. The AI assistant uses the

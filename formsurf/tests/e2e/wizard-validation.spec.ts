@@ -74,12 +74,14 @@ test.describe("Wizard client validation localization", () => {
     const step = (n: number) => page.locator(`[data-step="${n}"]`);
     const last = await page.locator("[data-step]").count();
 
-    // A page is opened by advancing onto it. Steps ahead are shown, focusable
-    // (aria-disabled, not disabled) and inert.
-    await expect(step(last)).toHaveAttribute("aria-disabled", "true");
-    // force: Playwright's actionability check treats aria-disabled as
-    // disabled and would wait forever; the point is that the click is inert.
-    await step(last).click({ force: true });
+    // A page is opened by advancing onto it. Steps ahead are shown as plain
+    // content — not buttons, not disabled buttons — so there is nothing to
+    // press and no tab stop to wade through.
+    await expect(step(last)).not.toHaveRole("button");
+    await expect(
+      page.getByRole("navigation", { name: "Form pages" }).getByRole("button"),
+    ).toHaveCount(1);
+    await step(last).click();
     await expect(step(1)).toHaveAttribute("aria-current", "step");
     await expect(page.getByTestId("wizard-error-summary")).not.toBeAttached();
   });

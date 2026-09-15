@@ -4,8 +4,8 @@
  * WizardNav - horizontal stepper indicator and prev/next controls
  * for multi-page forms.
  *
- * Steps past the highest page reached are shown but not openable
- * (aria-disabled, dashed ring): a page is opened by advancing onto it.
+ * Steps past the highest page reached are shown but are not controls (plain
+ * text, dashed ring): a page is opened by advancing onto it.
  *
  * Stepper badges:
  * - error: any RHF error on a field of that page (appears after a
@@ -48,65 +48,83 @@ function WizardStep({
   statusText,
   page,
 }: WizardStepProps) {
-  return (
-    <li className="flex min-w-0 flex-1 flex-col items-center">
-      <button
-        type="button"
-        onClick={isReachable ? onSelect : undefined}
-        data-step={page}
-        aria-current={isCurrent ? "step" : undefined}
-        // aria-disabled, not disabled: the step stays in the tab order so a
-        // screen reader can read what is ahead and that it is not open yet.
-        aria-disabled={isReachable ? undefined : true}
-        title={label}
-        className={cn(
-          "group relative flex flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-          isReachable ? "cursor-pointer" : "cursor-default",
-        )}
-      >
-        <span className="relative">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
-              isCurrent ? "border-digg-black-100" : "border-brown-400",
-              !isReachable && "border-dashed",
-              // A second ring rather than only a different hue: the 1px
-              // border colour on its own was the sole visual cue, which
-              // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
-              // negative offset so it sits over the border instead of
-              // outside it — see the nav's vertical padding, which is what
-              // gives the 1px that still bleeds somewhere to land.
-              hasErrors &&
-                "border-digg-error outline-2 -outline-offset-1 outline-digg-error",
-            )}
-          >
-            {isCurrent && (
-              <span className="size-2.5 rounded-full bg-digg-black-100" />
-            )}
-          </span>
-
-          {hasSuggestions && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
-            />
-          )}
-        </span>
-
+  // A step you can open is a control; a step you cannot is content. Neither
+  // `disabled` nor `aria-disabled` fits an unreached step: both claim a
+  // control that is temporarily unavailable, and nothing the user does on
+  // this page makes it available — only advancing does. So it renders as
+  // plain text (no tab stop, still in reading order with its sr-only
+  // status), the way GOV.UK's task list prints "Cannot start yet" and the
+  // USWDS step indicator prints upcoming steps.
+  const body = (
+    <>
+      <span className="relative">
         <span
+          aria-hidden="true"
           className={cn(
-            "mt-2.5 max-w-full px-0.5 text-center text-sm leading-tight",
-            isCurrent
-              ? "font-semibold text-digg-black-100"
-              : "font-normal text-digg-brown-50",
+            "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
+            isCurrent ? "border-digg-black-100" : "border-brown-400",
+            !isReachable && "border-dashed",
+            // A second ring rather than only a different hue: the 1px
+            // border colour on its own was the sole visual cue, which
+            // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
+            // negative offset so it sits over the border instead of
+            // outside it — see the nav's vertical padding, which is what
+            // gives the 1px that still bleeds somewhere to land.
+            hasErrors &&
+              "border-digg-error outline-2 -outline-offset-1 outline-digg-error",
           )}
         >
-          {label}
+          {isCurrent && (
+            <span className="size-2.5 rounded-full bg-digg-black-100" />
+          )}
         </span>
 
-        <span className="sr-only">{statusText}</span>
-      </button>
+        {hasSuggestions && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
+          />
+        )}
+      </span>
+
+      <span
+        className={cn(
+          "mt-2.5 max-w-full px-0.5 text-center text-sm leading-tight",
+          isCurrent
+            ? "font-semibold text-digg-black-100"
+            : "font-normal text-digg-brown-50",
+        )}
+      >
+        {label}
+      </span>
+
+      <span className="sr-only">{statusText}</span>
+    </>
+  );
+
+  const layout = "group relative flex flex-col items-center";
+
+  return (
+    <li className="flex min-w-0 flex-1 flex-col items-center">
+      {isReachable ? (
+        <button
+          type="button"
+          onClick={onSelect}
+          data-step={page}
+          aria-current={isCurrent ? "step" : undefined}
+          title={label}
+          className={cn(
+            layout,
+            "cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          )}
+        >
+          {body}
+        </button>
+      ) : (
+        <span data-step={page} title={label} className={layout}>
+          {body}
+        </span>
+      )}
     </li>
   );
 }

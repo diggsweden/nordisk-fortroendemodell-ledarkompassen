@@ -441,8 +441,9 @@ describe("wizard forward gate", () => {
     // A page is opened by advancing onto it. An earlier revision let the
     // stepper jump anywhere because a gate that only checked the page being
     // left "guaranteed nothing" — the reach cap is what makes it hold: no
-    // page below the current one is ever unvalidated.
-    expect(step(hcgPages.length)).toHaveAttribute("aria-disabled", "true");
+    // page below the current one is ever unvalidated. Unreached steps are
+    // not controls at all.
+    expect(step(hcgPages.length).tagName).not.toBe("BUTTON");
     await user.click(step(hcgPages.length));
 
     expect(step(1)).toHaveAttribute("aria-current", "step");

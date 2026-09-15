@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { FormProvider, type Resolver, useForm } from "react-hook-form";
@@ -118,24 +118,32 @@ describe("WizardPageIndicator", () => {
       { wrapper: Wrapper },
     );
     const steps = () =>
-      [...document.querySelectorAll("[data-step]")] as HTMLButtonElement[];
+      [...document.querySelectorAll("[data-step]")] as HTMLElement[];
 
-    // Unreached steps are aria-disabled, not disabled: they stay focusable
-    // so a screen reader can read what lies ahead. Clicking does nothing.
-    expect(steps()[0]).not.toHaveAttribute("aria-disabled");
-    expect(steps()[1]).toHaveAttribute("aria-disabled", "true");
-    expect(steps()[2]).toHaveAttribute("aria-disabled", "true");
-    expect(steps()[2]).not.toBeDisabled();
+    // Unreached steps are content, not controls: no button, no tab stop,
+    // neither disabled nor aria-disabled (both would claim a control that is
+    // merely unavailable). Still in reading order with their status.
+    expect(steps()[0].tagName).toBe("BUTTON");
+    expect(steps()[1].tagName).not.toBe("BUTTON");
+    expect(steps()[2].tagName).not.toBe("BUTTON");
+    expect(steps()[2]).not.toHaveAttribute("aria-disabled");
     expect(steps()[2].textContent).toContain("notReached");
+    expect(
+      within(screen.getByRole("navigation")).getAllByRole("button"),
+    ).toHaveLength(1);
 
     await userEvent.click(steps()[2]);
     expect(steps()[0]).toHaveAttribute("aria-current", "step");
 
-    // Advance twice, then the stepper may take the user back and forth.
+    // Advance twice, then every step is a button and the stepper may take
+    // the user back and forth.
     await userEvent.click(screen.getByTestId("wizard-next"));
     await userEvent.click(screen.getByTestId("wizard-next"));
     expect(steps()[2]).toHaveAttribute("aria-current", "step");
-    expect(steps()[1]).not.toHaveAttribute("aria-disabled");
+    expect(steps()[1].tagName).toBe("BUTTON");
+    expect(
+      within(screen.getByRole("navigation")).getAllByRole("button"),
+    ).toHaveLength(3);
 
     await userEvent.click(steps()[0]);
     expect(steps()[0]).toHaveAttribute("aria-current", "step");
