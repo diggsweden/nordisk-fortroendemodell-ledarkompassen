@@ -142,8 +142,9 @@ as a bug.
   (≥18 pt or ≥14 pt bold) and UI components / focus indicators.
 - **Verification.** `tests/e2e/color-contrast.spec.ts` walks every
   text-bearing element on the product routes and fails below threshold.
-  It is hand-rolled rather than axe-core because axe ships under
-  MPL-2.0, which is not on the licence allowlist in CLAUDE.md. For
+  It is hand-rolled on purpose: axe's colour rule skips elements whose
+  background it cannot resolve, and it has no opinion on tokens, so the
+  focus ring is measured here against every page background. For
   one-off checks, the
   [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
   is the canonical reference.
@@ -186,10 +187,19 @@ as a bug.
     are the right home for accessibility assertions.
   - Colour contrast is covered by `tests/e2e/color-contrast.spec.ts`:
     per-route text walking plus token-level assertions for the focus
-    ring, the form-control border and error text. Other a11y rules
-    (labels, roles, landmarks) are still manual — see "Known gaps".
-  - Use the axe DevTools browser extension on each page during
-    development; commit any rule exceptions you have to make.
+    ring, the form-control border and error text.
+  - Everything axe can automate (names, roles, landmarks, ARIA
+    validity, structure, text contrast) is covered by `tests/e2e/axe.spec.ts`, which
+    runs `@axe-core/playwright` on the same route list plus the wizard
+    in its validation-error state and the analysis report. Add a route
+    to `tests/e2e/helpers/product-pages.ts` and both specs pick it up.
+    axe runs on its defaults (WCAG A/AA and Deque best-practice rules,
+    no tag or rule allowlist); a rule that has to be disabled goes
+    through `disableRules` in `helpers/axe.ts` with a comment saying
+    why, and fixing the page is preferred. axe "incomplete" results
+    are attached as `axe-incomplete` test annotations, not failures.
+  - Use the axe DevTools browser extension for states the specs do not
+    drive (open chat, later wizard pages, mobile viewport).
 
 ---
 
@@ -197,12 +207,11 @@ as a bug.
 
 These are tracked here so contributors don't rediscover them.
 
-- **The a11y CI gate covers contrast only.** Tier 3 fails on colour
-  contrast (`color-contrast.spec.ts`), but nothing else is automated:
-  a regression that introduces a missing label or a broken landmark is
-  still caught only by manual review or screen-reader testing.
-  `@axe-core/playwright` would cover the rest, but axe-core is
-  MPL-2.0 — see `docs/LICENSE-EXCEPTIONS.md` before adding it.
+- **The automated gate only sees the states it drives.** Tier 3 runs
+  contrast (`color-contrast.spec.ts`) and axe (`axe.spec.ts`) on the
+  first wizard page, its validation errors, the info pages and the
+  report. Later wizard pages, the open chat drawer and the mobile
+  viewport are still manual. Tier 3 is also not wired into CI yet.
 - **Dark mode is intentionally absent.** Until the design system ships
   audited dark tokens, we will not match common OS-level "dark mode"
   preferences. The light theme is contrast-validated; switching half
