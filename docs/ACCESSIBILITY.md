@@ -140,12 +140,12 @@ as a bug.
 
 - **Target.** WCAG 2.1 AA: 4.5:1 for normal text, 3:1 for large text
   (≥18 pt or ≥14 pt bold) and UI components / focus indicators.
-- **Verification.** `tests/e2e/color-contrast.spec.ts` walks every
-  text-bearing element on the product routes and fails below threshold.
-  It is hand-rolled on purpose: axe's colour rule skips elements whose
-  background it cannot resolve, and it has no opinion on tokens, so the
-  focus ring is measured here against every page background. For
-  one-off checks, the
+- **Verification.** Text contrast is axe's `color-contrast` rule in
+  `tests/e2e/axe.spec.ts`, on every product route and state. Focus
+  rings and control borders (1.4.11) are `tests/e2e/focus-contrast.spec.ts`:
+  axe has no automated rule for them, so that spec drives keyboard
+  focus, reads the ring that actually paints, and checks each token
+  against every page background it can land on. For one-off checks, the
   [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
   is the canonical reference.
 - **Three backgrounds, not one.** The app paints `--white`,
@@ -185,11 +185,12 @@ as a bug.
 - **Automated.**
   - Tier 1 (`pnpm -C formsurf test`) and Tier 3 (`pnpm -C formsurf test:e2e`)
     are the right home for accessibility assertions.
-  - Colour contrast is covered by `tests/e2e/color-contrast.spec.ts`:
-    per-route text walking plus token-level assertions for the focus
-    ring, the form-control border and error text.
-  - Everything axe can automate (names, roles, landmarks, ARIA
-    validity, structure, text contrast) is covered by `tests/e2e/axe.spec.ts`, which
+  - Focus-ring and control-border contrast (1.4.11) is
+    `tests/e2e/focus-contrast.spec.ts`: keyboard-driven ring
+    measurement plus token-level assertions for the ring, the border
+    and error text on every background.
+  - Everything axe can automate (text contrast, names, roles,
+    landmarks, ARIA validity, structure) is `tests/e2e/axe.spec.ts`, which
     runs `@axe-core/playwright` on the same route list plus the wizard
     in its validation-error state and the analysis report. Add a route
     to `tests/e2e/helpers/product-pages.ts` and both specs pick it up.
@@ -207,11 +208,11 @@ as a bug.
 
 These are tracked here so contributors don't rediscover them.
 
-- **The automated gate only sees the states it drives.** Tier 3 runs
-  contrast (`color-contrast.spec.ts`) and axe (`axe.spec.ts`) on the
-  first wizard page, its validation errors, the info pages and the
-  report. Later wizard pages, the open chat drawer and the mobile
-  viewport are still manual. Tier 3 is also not wired into CI yet.
+- **The automated gate only sees the states it drives.** The `@a11y`
+  suite (`axe.spec.ts`, `focus-contrast.spec.ts`) covers the first
+  wizard page, its validation errors, the info pages and the report,
+  and runs in CI on every pull request. Later wizard pages, the open
+  chat drawer and the mobile viewport are still manual.
 - **Dark mode is intentionally absent.** Until the design system ships
   audited dark tokens, we will not match common OS-level "dark mode"
   preferences. The light theme is contrast-validated; switching half

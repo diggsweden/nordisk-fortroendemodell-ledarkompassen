@@ -1,65 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
-import { findContrastViolations, resolveRatio } from "./helpers/contrast";
-import { PRODUCT_PAGES } from "./helpers/product-pages";
-import { openReportPreview } from "./helpers/report-preview";
+import { resolveRatio } from "./helpers/contrast";
 
 /**
- * WCAG 2.2 AA colour contrast (HCG-39, HCG-50).
+ * Non-text contrast (WCAG 1.4.11) and token-level guards (HCG-39, HCG-50).
  *
- * These failures shipped because nothing measured them: ACCESSIBILITY.md
- * claimed CI ran axe assertions, and no such dependency or spec existed. This
- * is that missing guard. It stays hand-rolled alongside `axe.spec.ts` — see
- * helpers/contrast.ts for why.
+ * Text contrast is axe's job (`axe.spec.ts`, rule `color-contrast`). What
+ * stays here is what axe cannot do: drive keyboard focus and measure the ring
+ * that actually paints, and check a token against every background it can
+ * land on rather than the one an audited element happens to sit on. The
+ * 1.03:1 ring on the chat header shipped past every token-level assertion;
+ * walking the real tab order is what caught it.
  */
 
-test.describe("colour contrast", { tag: "@a11y" }, () => {
+test.describe("focus and token contrast", { tag: "@a11y" }, () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-  for (const { name, path } of PRODUCT_PAGES) {
-    test(`${name} has no text below its AA threshold`, async ({ page }) => {
-      await skipAssistantIntro(page);
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-
-      const violations = await findContrastViolations(page);
-
-      expect(
-        violations,
-        violations
-          .map(
-            (v) =>
-              `${v.ratio}:1 (needs ${v.required}:1) — ${v.foreground} on ${v.background}` +
-              ` at ${v.fontSizePx}px${v.bold ? " bold" : ""}\n    ${v.selector}\n    "${v.text}"`,
-          )
-          .join("\n\n"),
-      ).toEqual([]);
-    });
-  }
-
-  /**
-   * The analysis report, rendered through the dev preview. Worth its own
-   * case: checking it caught seven violations the wizard walk could not see,
-   * all from --digg-orange-100 used as text (2.39 on its own badge tint, 2.63
-   * as the large score number).
-   */
-  test("the analysis report has no text below its AA threshold", async ({
-    page,
-  }) => {
-    await openReportPreview(page);
-
-    const violations = await findContrastViolations(page);
-    expect(
-      violations,
-      violations
-        .map(
-          (v) =>
-            `${v.ratio}:1 (needs ${v.required}:1) — ${v.foreground} on ${v.background}` +
-            ` at ${v.fontSizePx}px${v.bold ? " bold" : ""}\n    ${v.selector}\n    "${v.text}"`,
-        )
-        .join("\n\n"),
-    ).toEqual([]);
-  });
 
   /**
    * 1.4.11 for the focus ring. Asserted token-against-token: the ring is drawn

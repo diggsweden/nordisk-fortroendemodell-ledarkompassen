@@ -8,9 +8,9 @@ import { openReportPreview } from "./helpers/report-preview";
 /**
  * axe-core on its defaults, on the pages as the browser actually renders them.
  *
- * `color-contrast.spec.ts` measures our palette; this spec runs the rest of
- * the ruleset (labels, roles, landmarks, ARIA validity, structure) that a
- * token-level assertion cannot express. Both run against the same route list.
+ * Everything axe can automate — text contrast, names, roles, landmarks, ARIA
+ * validity, structure. `focus-contrast.spec.ts` keeps the part axe cannot:
+ * keyboard-driven focus rings and token-against-background checks.
  */
 test.describe("axe-core defaults", { tag: "@a11y" }, () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
