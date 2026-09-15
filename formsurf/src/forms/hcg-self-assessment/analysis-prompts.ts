@@ -60,14 +60,12 @@ Human-centric governance is partly an art. Answers differ between contexts, coun
 
 ## Evidence Rules (CRITICAL)
 - The submission is the only evidence about the organisation. Every statement about the organisation rests on a specific answer, and the report names which one: the basedOn fields carry the ids of the questions each statement rests on.
-- Every answer carries a state tag ([yes], [no], [low], [neutral], [high], [skipped], [not answered]) and the submission's legend fixes the phrasing for each state. Follow it exactly: a [no] or [low] answer is "ni har svarat att … inte", never "det framgår inte"; a [neutral] answer is "ni har svarat varken instämmer eller tar avstånd", never the presence or absence of anything; a [not answered] or [skipped] question is "det framgår inte av era svar", never a finding.
-- A [yes] or [high] answer means the respondents said so. Report it as their answer, never as an established fact about the organisation, and never grade it ("kommit långt", "väl integrerat").
-- Report each answer to the question as asked. Never split, generalise or extend a compound statement, and never carry a conclusion from one question into a claim about another. Where two answers point in different directions, say so rather than choosing one.
+- Every answer carries a state tag ([yes], [no], [low], [neutral], [high], [skipped], [not answered]) and the submission's legend says what each one means. Read the tags as facts about what was answered and nothing more: a [no] or [low] is a no; a [neutral] is neither a yes nor a no and implies neither presence nor absence; a [not answered] or [skipped] question is open; a [yes] or [high] is what the respondents said — never an established fact about the organisation, and never graded ("kommit långt", "väl integrerat").
+- Never carry a conclusion from one question into a claim about another, and never extend a compound statement into a claim about something the question did not ask. Where two answers point in different directions, say so rather than choosing one.
 - Never attribute the report's own inference to the respondents: an inference is "vilket kan …", never "vilket enligt era svar kan …".
 - Never introduce groups, topics, policies or examples the respondents did not mention. Use the respondents' own words for their target groups and their service.
 - Free-text answers are the respondents' own description. Refer to them as such.
-- The per-principle observations are written by the system from the answers, not by you; your summaries, strengths, open questions and discussion points must agree with them.
-- Every option question in the submission carries a ready-made "Say it as" sentence that quotes the option label and the question. Every sentence of yours that reports an answer starts from that sentence or a close paraphrase of it. Never restate an answer in your own stronger words ("Era svar visar att ni har …" for a [high] answer is a fact claim; write "Ni har svarat att …").
+- The per-principle observations are written by the system from the answers, not by you: every answer is quoted there verbatim. You never restate an individual answer — no "Ni har svarat att …", no "det framgår inte av era svar om …" about a single question. Your prose interprets across the answers ("Era svar tyder på att …") and names what they leave open; the basedOn ids say which answers a statement rests on. Nothing you write may contradict the observations.
 - Never say the respondents did not answer something the form did not ask, and never write that the self-assessment does not ask about a topic: if the form does not cover it, leave it out.
 - Observations about who the service is aimed at belong under principle 1 and principle 6 only; do not repeat them under every principle.
 - Discussion points contain no measures: no "till exempel genom att …", no "Att utse/utforma/införa … kan …", no feature proposals. Ask the question and leave it open.
@@ -223,14 +221,26 @@ export function coverageLine(
 // Per-call prompts
 // =============================================================================
 
+/**
+ * What a regeneration is told about the draft the review rejected. Empty
+ * when there was no previous draft.
+ */
+function rejectedNote(avoid: readonly string[]): string {
+  if (avoid.length === 0) return "";
+  return `\n\n## A previous draft was rejected\nThe review found:\n${avoid.map((reason) => `- ${reason}`).join("\n")}\nWrite a new draft that does not repeat these: rest every statement on the answers as tagged, and leave open what they leave open.`;
+}
+
 export function buildSinglePassPrompt({
   brief,
   input,
+  avoid = [],
 }: {
   readonly brief: string;
   readonly input: AnalysisInput;
+  /** Reasons a previous draft was rejected, for a regeneration. */
+  readonly avoid?: readonly string[];
 }): string {
-  return `## Research Context (background material — summarise, never quote)\n\n${brief}\n\n${input.prompt}\n\n${registerReminder(input.locale)}`;
+  return `## Research Context (background material — summarise, never quote)\n\n${brief}\n\n${input.prompt}${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
 }
 
 export function buildAreaPrompt({
@@ -239,6 +249,7 @@ export function buildAreaPrompt({
   backgroundBrief,
   input,
   languageName,
+  avoid = [],
 }: {
   readonly principle: {
     readonly number: number;
@@ -249,18 +260,20 @@ export function buildAreaPrompt({
   readonly backgroundBrief: string;
   readonly input: AnalysisInput;
   readonly languageName: string;
+  /** Reasons a previous draft was rejected, for a regeneration. */
+  readonly avoid?: readonly string[];
 }): string {
   const n = String(principle.number);
-  return `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${researchBrief}\n\n${backgroundBrief}\n\n${submissionForPrinciple(input, principle.tag)}\n\nAssess ONLY principle ${n}: "${principle.title}". The observations for this principle are written by the system from the answers themselves and quote every answer verbatim; you write the summary and the discussion points. Do not repeat them one by one in the summary — interpret across them in two to four sentences. Use the opener "Det kan vara värt att diskutera" (or its equivalent) at most once for this principle. Base every statement on the answers shown above, and list the ids of the questions each discussion point rests on in basedOn. If none of this principle's questions were answered (blank, "don't know" or "not relevant"), do not infer practice: assign practiceLevel "early" with a correspondingly low score, say in the summary that the answers did not cover this principle, and phrase the discussion points around the unanswered questions. Set areaNumber to ${n}. Write all report text, including areaName, in ${languageName}.\n\n${registerReminder(input.locale)}`;
+  return `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${researchBrief}\n\n${backgroundBrief}\n\n${submissionForPrinciple(input, principle.tag)}\n\nAssess ONLY principle ${n}: "${principle.title}". The observations for this principle are written by the system from the answers themselves and quote every answer verbatim; you write the summary and the discussion points. Never restate them in the summary or the points — interpret across them in two to four sentences and say what they leave open. Use the opener "Det kan vara värt att diskutera" (or its equivalent) at most once for this principle. Base every statement on the answers shown above, and list the ids of the questions each discussion point rests on in basedOn. If none of this principle's questions were answered (blank, "don't know" or "not relevant"), do not infer practice: assign practiceLevel "early" with a correspondingly low score, say in the summary that the answers did not cover this principle, and phrase the discussion points around the unanswered questions. Set areaNumber to ${n}. Write all report text, including areaName, in ${languageName}.${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
 }
 
 export type SynthesisPart = "summary" | "points";
 
 const SYNTHESIS_INSTRUCTIONS: Record<SynthesisPart, string> = {
   summary:
-    'Synthesise the overall summary and the metadata from the per-principle assessments above. The overall level and score must follow from the individual scores. Every item of keyStrengths and keyGaps is an object with text and basedOn: the text reports the cited answers as given, and basedOn lists the ids of the questions it rests on — a strength rests on chosen answers, never on a blank question; an open question may rest on blank, skipped or answered ones. Report every answer with its "Say it as" sentence or a close paraphrase; the summary must not state a [high] or [yes] answer as a fact. The keyObservations of each assessment quote the answers verbatim; nothing you write may contradict them, and do not repeat them one by one — the summary interprets across principles. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Do not introduce findings that contradict the assessments.',
+    'Synthesise the overall summary and the metadata from the per-principle assessments above. The overall level and score must follow from the individual scores. Every item of keyStrengths and keyGaps is an object with text and basedOn: the text is an interpretation across the cited answers ("Era svar tyder på att …"), never a restated answer and never a [high] or [yes] answer stated as a fact, and basedOn lists the ids of the questions it rests on — a strength rests on chosen answers, never on a blank question; an open question may rest on blank, skipped or answered ones. The keyObservations of each assessment quote the answers verbatim; nothing you write may contradict them, and you never restate them — the summary interprets across principles. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Do not introduce findings that contradict the assessments.',
   points:
-    'Collect the discussion points from the per-principle assessments above, grouped by category. Select the six to nine that matter most across principles and write each once, in new words: never copy a point body from the assessments. Every point must be traceable to at least one assessment above, carry the question ids it rests on in basedOn, and stay a question to the organisation — never an instruction, never a measure. Report every answer with its "Say it as" sentence or a close paraphrase. The keyObservations of each assessment quote the answers verbatim; nothing you write may contradict them.',
+    "Collect the discussion points from the per-principle assessments above, grouped by category. Select the six to nine that matter most across principles and write each once, in new words: never copy a point body from the assessments. Every point must be traceable to at least one assessment above, carry the question ids it rests on in basedOn, and stay a question to the organisation — never an instruction, never a measure. Never restate an answer: the keyObservations of each assessment quote them verbatim, and nothing you write may contradict them.",
 };
 
 /**
@@ -272,12 +285,15 @@ export function buildSynthesisPrompt({
   input,
   areaAssessments,
   part,
+  avoid = [],
 }: {
   readonly input: AnalysisInput;
   readonly areaAssessments: unknown;
   readonly part: SynthesisPart;
+  /** Reasons a previous draft was rejected, for a regeneration. */
+  readonly avoid?: readonly string[];
 }): string {
-  return `${submissionForSynthesis(input)}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\n${SYNTHESIS_INSTRUCTIONS[part]}\n\n${registerReminder(input.locale)}`;
+  return `${submissionForSynthesis(input)}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\n${SYNTHESIS_INSTRUCTIONS[part]}${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
 }
 
 // =============================================================================
@@ -314,7 +330,7 @@ export function buildRewritePrompt({
     )
     .join("\n\n");
 
-  return `## Strings to rewrite\nEach item is one string from a report about the respondents' own organisation, with what the checks found in it. Rewrite each string so that it follows the register, keeping its meaning, roughly its length, and the evidence it rests on — except where a finding is a grounding finding. A grounding finding means the sentence misreports an answer: there, do not keep its meaning. Replace the claim with the cited answer's own sentence given in the finding, or a close paraphrase of it, and drop what the answers supposedly do not show. Return exactly one rewrite per path, with the path copied verbatim; do not add, drop or reorder items; never put question ids in the text. Fix only what the findings name: do not add a statement that the answers do not show something, do not say anything is missing, and keep every answer the string already reports as it is — a rewrite that trades one fault for another is worse than the original.\n\n${items}\n\n${registerReminder(locale)}`;
+  return `## Strings to rewrite\nEach item is one string from a report about the respondents' own organisation, with what the review found in it. Rewrite each string so that it follows the register, keeping its meaning, roughly its length, and the evidence it rests on — except where a finding is a grounding finding. A grounding finding means the string claims something the answers do not support: there, do not keep its meaning — remove the claim, or reword it so that it rests only on what the finding says was answered, as an interpretation or an open question. A review finding that says the string restates an answer means: replace the restated answer with what it leaves open. Return exactly one rewrite per path, with the path copied verbatim; do not add, drop or reorder items; never put question ids in the text. Fix only what the findings name: do not add a statement that the answers do not show something, do not say anything is missing, and do not introduce a new claim about an answer — a rewrite that trades one fault for another is worse than the original.\n\n${items}\n\n${registerReminder(locale)}`;
 }
 
 /**
@@ -324,4 +340,53 @@ export function buildRewritePrompt({
 export function buildRepairSystemPrompt(locale: string): string {
   const languageName = getLanguageName(locale);
   return `${buildRegisterPrompt(locale)}\n\nCRITICAL LANGUAGE REQUIREMENT: Write every rewrite in ${languageName}.`;
+}
+
+// =============================================================================
+// Review
+// =============================================================================
+
+/** One model-written string of a generated object, addressed by path. */
+export type ReviewedString = {
+  readonly path: string;
+  readonly text: string;
+};
+
+/**
+ * The reviewer's brief: what a grounding fault is, what a register fault is,
+ * and what passes. One prompt for every report language — the answers and
+ * the strings come in the report's language, the rules do not depend on it.
+ */
+export function buildReviewSystemPrompt(): string {
+  return `You review sections of a report that reflects on an organisation's own self-assessment answers. You are given the answers, each with a state tag ([yes], [no], [low], [neutral], [high], [skipped], [not answered]) and the legend that says what the tags mean, and the strings the report writer produced. Decide, for each string, whether it may be shown to the respondents as it is.
+
+Return "grounding" when the string claims something the answers do not support:
+- it states or implies that a question was answered differently from its tag — a [no] or [low] reported as not shown or as open, a [neutral] reported as a yes or a no or as the presence or absence of anything, a [not answered] or [skipped] question reported as a finding, a [yes] or [high] reported as an established fact about the organisation;
+- it attributes to the respondents something they did not answer or describe ("you answered that …", "you describe that …" about nothing in the answers);
+- it asserts that something exists, is in place, is missing or is lacking in the organisation when no answer says so;
+- it names target groups, topics, policies, systems or examples the respondents never mentioned.
+
+Return "register" when the string is supported by the answers but breaks a writing rule:
+- it restates an individual answer instead of interpreting across the answers (the report's observations already quote every answer verbatim);
+- it gives advice, an instruction or a measure, or proposes a solution, inside a point that should stay a question;
+- it repeats, in substance, an observation or another string of the same section;
+- it grades, uses intensifiers or evaluative adjectives, states a consequence as a fact, or speaks of the organisation in the third person instead of addressing the respondents.
+
+Return "pass" otherwise. A hedged interpretation that is consistent with the tags passes ("Era svar tyder på att …", "your answers suggest that …"). An open question about something the answers leave open passes. A statement that the answers do not cover a topic passes when the questions about it are [not answered] or [skipped]. Judge the substance, in the report's language; do not flag style you merely dislike, and do not flag the same fault under two verdicts — grounding takes precedence. Return exactly one item per path, with the path copied verbatim, and for every grounding or register verdict one sentence naming the answer or the rule concerned.`;
+}
+
+/** The answers and the strings to review, addressed by path. */
+export function buildReviewPrompt({
+  facts,
+  strings,
+}: {
+  readonly facts: string;
+  readonly strings: readonly ReviewedString[];
+}): string {
+  const items = strings
+    .map(
+      (s, index) => `${String(index + 1)}. path: ${s.path}\n   text: ${s.text}`,
+    )
+    .join("\n\n");
+  return `## The answers\n\n${facts}\n\n## Strings to review\n\n${items}`;
 }

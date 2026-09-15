@@ -1,0 +1,101 @@
+# HCG analysis: generate → review → fix
+
+**Date:** 2026-09-15
+**Status:** implemented on `feat/hcg-analysis-tone` (PR #21), replacing the
+lexical grounding matcher that branch carried until this commit
+**Ticket:** HCG-047 (FEEDBACK.md §A5)
+
+This document is both the design and the decision record. It answers the
+review question on PR #21: why a rule-based matcher was reading the model's
+prose, and why it no longer does.
+
+## Decision
+
+The analysis pipeline is a two-part pipeline with a feedback agent:
+
+1. **Generate.** Per principle and per synthesis part, the model writes
+   interpretation and open questions. It never restates an individual
+   answer: the answers are quoted verbatim in each principle's observations
+   by code, and the prose refers to them through `basedOn` ids.
+2. **Review.** One model call per stage reads the generated strings against
+   the answers the stage rests on and returns, per string, `pass`,
+   `grounding` (claims something the answers do not support) or `register`
+   (supported, but breaks a writing rule). The deterministic word-list lint
+   runs beside it.
+3. **Fix.** Findings go to the existing string-level repair (the model
+   rewrites the flagged strings by path). The draft is reviewed again. A
+   grounding finding that survives triggers one regeneration of the stage
+   with the reasons appended, reviewed and repaired the same way. What still
+   fails is dropped item by item (a discussion point, a strength, an open
+   question); a principle's summary or the closing paragraph cannot be
+   dropped and is kept and logged. Register leftovers are kept and logged.
+
+Code never edits prose. The only code actions on model text are the
+whole-string rewrite splice the repair already did, and dropping an item.
+
+## Why the matcher is gone
+
+Until this commit the review half was `analysis-grounding.ts`: 1,383 lines
+that guessed which question a sentence was about by six-letter stem overlap,
+guessed which answer state it claimed by regex markers, compared, and spliced
+the answer's own sentence in. It grew one reader round at a time (the tests
+were named after the sixth, seventh and eighth reviews), was Swedish-only in
+most of its rules, gave Icelandic and Finnish no check at all, and about a
+fifth of it repaired damage its own splicing caused. A miss was silent and the
+next miss was always one phrasing away.
+
+The root cause was upstream: the prompt told the model to report every answer
+in a fixed per-state phrasing, then code had to reverse-engineer those claims
+out of prose to check them. Forbidding the restating removes the surface; a
+model call does the semantic reading that regex cannot; the truth of every
+statement of fact about an answer is carried by the code-written observations.
+
+The deterministic parts that state facts stay: observations, the `answered`
+flag and "Inte besvarat", the total computed from answered principles, the
+word lists and the literal substitutions.
+
+## What the reviewer is asked
+
+Grounding: a string states or implies an answer state that differs from its
+tag; attributes to the respondents something they did not answer; asserts a
+presence or absence in the organisation no answer establishes; names groups,
+topics or examples the respondents never mentioned.
+
+Register: restates an individual answer; gives advice or a measure inside a
+point; repeats an observation or another string; grades, intensifies, states
+a consequence as fact, or addresses the organisation in the third person.
+
+One English prompt for all six locales; the answers and the text are in the
+report language. Temperature 0. Budget 20 s per call; a timeout or failure
+passes the draft with a warning, since blocking a report on a slow reviewer is
+worse than shipping it unreviewed once.
+
+## Budget
+
+Typical stage: one generation and one review, in parallel across stages.
+Worst case per stage: two generations, two repairs, four reviews, each call
+bounded. The eval measures the distribution against the two-minute target.
+
+## Known limits, recorded
+
+- The reviewer is the same vendor as the writer (Mistral only, by policy).
+  The independent reader round on the sample reports remains the check on
+  the checker; the runtime review is not evidence of quality on its own.
+- Icelandic and Finnish now get the grounding review but still have no word
+  lists.
+- A hedged interpretation that is wrong in substance is what the reviewer is
+  for; whether it catches enough is an empirical question the reader round
+  answers, and it is rerun after any change to the prompts.
+
+## Verification
+
+- Unit: prompt text, verdict handling, item dropping, the stage policy with
+  a fake generation service.
+- `tests/evals/hcg-tone.eval.integration.test.ts` on the two fixtures and
+  `hcg-tone-samples` on the three scenarios: lint 0, post-hoc review 0, no
+  empty bodies, no repeated sentences, the client's rejected sentences
+  absent, under 120 s.
+- `hcg-guards-ab`: the same prompts with the gate off, to show what the gate
+  buys.
+- An independent reader round on the five reports from the previous branch
+  head and from this one, counting clear misreports against the answers.

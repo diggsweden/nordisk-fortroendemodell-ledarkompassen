@@ -11,12 +11,14 @@
  * companies with data-driven decisions rated high — which produced the two
  * sentences the client quoted. Each report must:
  *   (a) pass the register lint (no banned words, imperative openers or
- *       third-person subjects) — hard;
+ *       third-person subjects) and a post-hoc review against the answers
+ *       (nothing unsupported, nothing restated) — hard;
  *   (b) not reproduce the client's quoted sentences — hard;
  *   (c) cite only question ids that exist in the form — hard;
  *   (d) cite, per principle, only questions that were not left blank — soft.
- * Prose quality beyond these checks is judged by an independent reader, not
- * by a model from the same vendor as the writer.
+ * The post-hoc review is a model from the same vendor as the writer, so it
+ * is a measurement, not evidence of quality: that comes from an independent
+ * reader going through the sample reports against the answers behind them.
  *
  * Run:
  *   docker compose up -d chroma
@@ -29,12 +31,12 @@ import { Effect, Layer } from "effect";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { getFormById } from "@/forms";
-import { checkGrounding } from "@/forms/hcg-self-assessment/analysis-grounding";
 import {
   CLIENT_EXAMPLES,
   type LintFinding,
   lintReport,
 } from "@/forms/hcg-self-assessment/analysis-register";
+import { reviewReport } from "@/forms/hcg-self-assessment/analysis-review";
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import { getHcgSectionFields } from "@/forms/hcg-self-assessment/query-planner";
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
@@ -226,7 +228,14 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       const latencyMs = performance.now() - t0;
 
       const findings = lintReport(result.report, LOCALE);
-      const grounding = checkGrounding(result.report, input.submission, LOCALE);
+      // A post-hoc review of the finished report against the whole
+      // submission: a measurement of what survived the pipeline's own
+      // review-and-fix cycle, by the same reviewer.
+      const grounding = await Effect.runPromise(
+        reviewReport(result.report, input).pipe(
+          Effect.provide(EvalGenerationLayer),
+        ),
+      );
       const json = JSON.stringify(result.report).toLowerCase();
       const quotesFound = CLIENT_QUOTES.filter((quote) =>
         json.includes(quote.toLowerCase()),
@@ -278,10 +287,11 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         findings.map((f) => `${f.category} "${f.term}" at ${f.path ?? "?"}`),
       ).toEqual([]);
 
-      // (a2) Grounding — hard: no "the answers do not show" where every cited
-      // question was answered, no "you answered that" resting on free text or
-      // a blank question. The same check feeds the runtime repair, so a
-      // finding here survived two rewrite attempts.
+      // (a2) Grounding — hard: a post-hoc review of the finished report finds
+      // no string that claims something the answers do not support and none
+      // that restates an answer. The same reviewer gates every stage in the
+      // pipeline, so a finding here survived the repair, the regeneration and
+      // the drop.
       expect(
         grounding.map(
           (f) =>

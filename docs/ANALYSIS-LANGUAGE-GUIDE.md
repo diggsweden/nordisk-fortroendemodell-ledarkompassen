@@ -193,74 +193,38 @@ all.
   so the rules, openers, word lists and examples above reach the model
   verbatim, and the "write this, not that" pairs close every generation
   prompt.
-- Every generated section is checked against the word lists before it is
-  kept. On a hit, only the flagged sentences are sent back to the model, one
-  small call per principle as soon as that principle's text lands, and one
-  each for the summary and the collected points, and the rewrites are spliced
-  into the report by position; nothing else can change. The call has a
-  20-second budget, so a slow model never costs the analysis its time target.
-  A phrase that survives the attempt is logged, never silently shipped.
-- Every generated sentence is also checked against the answers. A sentence
-  that claims an answer state — *det framgår inte av era svar om …* (blank),
-  *varken instämmer eller tar avstånd* (neutral), *inte / saknar* (no or
-  disagree), *Ni har svarat att …* (a chosen answer) — is matched to the
-  question it is about by the words it shares with that answer's own
-  sentence, option text included; a consequence hung on the claim (*…, vilket
-  kan göra det svårare …*) is ignored for the matching, and *om X eller Y*
-  is read as two claims. When the claimed state disagrees with the
-  actual answer, code replaces the sentence with the answer's own sentence
-  (*Ni har svarat ”Nej” på frågan ”…”*, *Ni har inte tagit ställning till
-  påståendet ”…”*). An open question about an aspect the form does not ask
-  about matches no question and passes. *Ni har svarat att …* that matches no
-  question is the report's own synthesis and becomes *Era svar tyder på att
-  …*; resting only on free text it becomes *Ni beskriver att …*.
-  *Självskattningen frågar inte om X* is replaced by the answer when the form
-  does ask X, and otherwise reworded as *det framgår inte av era svar*. A
-  quoted answer is inserted at most once per paragraph and only where that
-  answer belongs (the principle's or the point's own questions); a misreport
-  that cannot be corrected in place is deleted, since the observations already
-  quote every answer, and never where the text already reports that answer
-  correctly; the consequence sentence that hung on a corrected misreport
-  (*Detta kan göra det svårt …*) goes with it. Whole sentences of advice
-  inside a point (*Att göra X kan …*, *En sådan X skulle kunna …*, *Utan en
-  sådan X kan …*, *Organisationen skulle kunna …*) are removed.
-  Discussion-point titles are never rewritten by code; a title that
-  misreports, or that re-asks an answered question in its own words rather
-  than opening with *vad, hur, vem …*, goes to the repair as a question to
-  rewrite. A named
-  group the respondents never mentioned (*personer med funktionsnedsättning*,
-  *äldre*, *nyanlända*, …) is flagged for the repair. What code cannot settle
-  goes through the same repair as the word lists.
-- A sentence that asserts an absence — *ännu inte*, *verkar inte*, *inte
-  finns*, *är osäkert*, *Utan …*, *Om X inte …* — is checked the same way. When
-  it is about no question at all, no answer establishes it: it goes to the
-  repair as a sentence to turn into what the answers leave open, and if it
-  survives the repair it is removed, unless it is all its text has. Statements
-  about the evidence itself (*självskattningen kan inte visa …*, *det framgår
-  inte av era svar …*) and open questions (*det kan vara värt att diskutera
-  …*, *… är en öppen fråga*) are the sanctioned register and are never
-  touched. A consequence hung on a blank (*det framgår inte …, vilket kan göra
-  det svårare att …*) loses the consequence: a question nobody answered cannot
-  make anything harder.
-- No sentence is shipped that cannot stand on its own: one cut off mid-clause
-  (*"…, eller om det är."*) and one that opens by pointing back (*"Det kan
-  också göra det svårare …"*) to a sentence code removed are both dropped.
-  A neutral answer must be the respondents' own — *"Ni har svarat att ägaren
-  av användarresan varken instämmer …"* puts it in someone else's mouth and
-  goes to the repair. An uncertainty that rests only on answers the
-  respondents agreed to, and says nothing about what those answers leave
-  open, is a strength in the wrong list and is flagged as one.
-- Nothing is printed twice. A quoted answer that the prose has already shown
-  is dropped from the later text, and a collected discussion point that
-  repeats a per-principle point is dropped with it — the observations quote
-  every answer once, by construction. A discussion point whose body is only a
-  requoted answer is flagged for the repair, and a body that code's own
-  removals would empty falls back to the answers it rests on instead.
+- Every statement of fact about an answer is written by code, not by the
+  model: each principle's observations quote every answer verbatim, with the
+  question, or say that it was left blank. The model writes only the
+  interpretation around them — what the answers, taken together, suggest and
+  what they leave open — and is told never to restate an individual answer.
+- Every generated section then passes a review before it is kept. A model
+  call reads the section against the answers and returns, per string, whether
+  it may be shown. A string that claims something the answers do not support
+  — an answer reported differently from what was given, a presence or an
+  absence no answer establishes, a group or a topic the respondents never
+  mentioned — is a grounding finding. A string that is supported but restates
+  an answer, gives advice inside a point, repeats another string, grades, or
+  states a consequence as a fact is a register finding. The word lists above
+  are checked by code alongside.
+- Findings go back to the model as a rewrite of the flagged strings only, and
+  the section is reviewed again. A grounding finding that survives triggers
+  one new draft of the section, reviewed the same way. What still fails is
+  removed — a discussion point, a strength, an open question — and a summary
+  that cannot be removed is kept and logged. Nothing flagged ships silently.
+  Every review and rewrite has a time budget, so a slow model never costs the
+  analysis its time target.
+- A principle nobody answered is shown as *Inte besvarat* instead of a level,
+  a risk and a score, and the total score is computed by code from the
+  answered principles only, with a line under it saying so.
 - `formsurf/tests/evals/hcg-tone.eval.integration.test.ts` runs a real
   analysis on two fixtures (one of them the client's fictitious case) and
   fails on any banned word, imperative opener or third-person subject, on the
-  two sentences the client quoted, on any statement that cites a question
-  id which does not exist in the form, and on any sentence the grounding
-  check above still flags after repair.
+  two sentences the client quoted, on any statement that cites a question id
+  which does not exist in the form, on an empty discussion point, on a
+  sentence printed twice, and on anything a review of the finished report
+  still flags. Independent readers check the sample reports against the
+  answers behind them; that reading, not the runtime review, is the evidence
+  of quality.
 - A unit test lints the report labels in all six locales against the same
   lists.

@@ -12,6 +12,8 @@ import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types"
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 
 export type RecordedGeneration = {
+  /** `<stage>` for a generation, `<stage>.review` / `<stage>.repair` for the gate's calls. */
+  functionId: string | undefined;
   system: string;
   prompt: string;
   temperature: number | undefined;
@@ -51,6 +53,11 @@ const DUMMY_HCG_REPORT = {
   keyObservations: ["recording stub"],
   recommendations: [],
   basedOn: [],
+
+  // The review and the repair go through the same boundary: nothing flagged,
+  // nothing rewritten, so a recorded run measures the generation prompts.
+  items: [],
+  rewrites: [],
 };
 
 /**
@@ -60,6 +67,7 @@ const DUMMY_HCG_REPORT = {
 export const RecordingGenerationLayer = Layer.succeed(GenerationService, {
   generateObject: <T>(params: GenerateObjectParams<T>) => {
     recordedGenerations.push({
+      functionId: params.functionId,
       system: params.system ?? "",
       prompt: params.prompt,
       temperature: params.temperature,

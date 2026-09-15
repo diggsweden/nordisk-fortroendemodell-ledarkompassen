@@ -12,8 +12,18 @@
  *     (summary, collected points) over the eight area results.
  *   - `single-pass`: one pass producing the whole report from the fused brief.
  *
+ * Every generation is one stage of generate → review → fix (`runStage`). The
+ * draft is reviewed by the word-list lint and by one model call against the
+ * answers (analysis-review.ts); findings go to the string-level repair
+ * (analysis-repair.ts) and the draft is reviewed again; a grounding finding
+ * that survives triggers one regeneration, reviewed and repaired the same
+ * way; what still fails is dropped item by item, or kept and logged where
+ * nothing can be dropped. `HCG_ANALYSIS_GUARDS=off` skips all of that — the
+ * A/B arm that measures what the prompts achieve alone.
+ *
  * Prompts live in analysis-prompts.ts (unit-tested as text); the register the
- * report must follow lives in analysis-register.ts.
+ * report must follow in analysis-register.ts; the code-written observations
+ * in analysis-observations.ts.
  *
  * The report has no inline citations — the consumed sources are returned
  * as-is and rendered by the report's "Further Reading" section.
@@ -31,20 +41,23 @@ import type {
 } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
-import { dedupeReport } from "./analysis-dedupe";
-import {
-  checkGrounding,
-  groundDraft,
-  pruneUnfounded,
-  withObservations,
-} from "./analysis-grounding";
+import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
+import { withObservations } from "./analysis-observations";
 import {
   buildAnalysisSystemPrompt,
   buildAreaPrompt,
   buildSinglePassPrompt,
   buildSynthesisPrompt,
+  submissionForPrinciple,
 } from "./analysis-prompts";
+import { type LintFinding, lintReport } from "./analysis-register";
 import { repairRegister } from "./analysis-repair";
+import {
+  dropFailing,
+  isGrounding,
+  reasonsOf,
+  reviewDraft,
+} from "./analysis-review";
 import { BACKGROUND_TAG, HCG_PRINCIPLES, planQueries } from "./query-planner";
 import {
   areaDraftSchema,
@@ -80,7 +93,22 @@ const RESEARCH_DIVERSITY_FLOOR = 8;
  */
 const RESEARCH_RERANK = false;
 
+/**
+ * How long one generation attempt may take before it counts as a stall and is
+ * retried. A per-principle call normally lands in 10-20 s and the synthesis in
+ * 20-30 s; without a bound, a provider that accepts the request and goes quiet
+ * holds the whole analysis open (one such stall took a report from 48 s to
+ * 638 s), which the two-minute target cannot absorb.
+ */
+const ATTEMPT_TIMEOUT = {
+  area: "40 seconds",
+  synthesis: "60 seconds",
+} as const;
+
+const GENERATION_TEMPERATURE = 0.15;
+
 type Strategy = "per-area" | "single-pass";
+type Guards = "on" | "off";
 
 /** Schemas for the per-area strategy's two synthesis passes. */
 const summaryDraftSchema = z.object({
@@ -92,7 +120,7 @@ const pointsDraftSchema = z.object({
 });
 
 // =============================================================================
-// Pipeline
+// Configuration
 // =============================================================================
 
 /**
@@ -106,15 +134,121 @@ const strategyConfig = Config.literal(
 )("HCG_ANALYSIS_STRATEGY").pipe(Config.withDefault("per-area" as const));
 
 /**
- * Whether the checks, the repair and the code-written corrections run at all.
- * "off" leaves the model's own draft as it came, with only the code-written
+ * Whether the review, the repair and the recomputed total run at all. "off"
+ * leaves the model's own draft as it came, with only the code-written
  * observations and the assembly — the arm of the A/B that measures what the
- * prompt achieves on its own. Never "off" in production.
+ * prompts achieve on their own. Never "off" in production.
  */
 const guardsConfig = Config.literal(
   "on",
   "off",
 )("HCG_ANALYSIS_GUARDS").pipe(Config.withDefault("on" as const));
+
+// =============================================================================
+// generate → review → fix
+// =============================================================================
+
+/** One generation and the review-and-fix cycle around it. */
+type Stage<T> = {
+  /** Trace name of the generation; the review and the repair derive theirs from it. */
+  readonly functionId: string;
+  readonly telemetryContext?: TelemetryContext;
+  /** The answers the stage rests on, as the generator saw them. */
+  readonly facts: string;
+  /** The generation; `avoid` carries the reasons a previous draft was rejected. */
+  readonly generate: (
+    avoid: readonly string[],
+  ) => Effect.Effect<T, AnalysisError, GenerationService>;
+};
+
+const describeFindings = (findings: readonly LintFinding[]) =>
+  findings.map((f) => ({
+    category: f.category,
+    term: f.term,
+    path: f.path,
+    note: f.note,
+  }));
+
+/**
+ * generate → review → fix for one stage. The review is the word-list lint
+ * plus one model call against the answers; the fix is the string-level
+ * repair, then one regeneration if a grounding finding survives it, then
+ * dropping what still fails. Register leftovers are kept and logged.
+ */
+const runStage = <T>(
+  stage: Stage<T>,
+  locale: string,
+  guards: Guards,
+): Effect.Effect<T, AnalysisError, GenerationService> =>
+  Effect.gen(function* () {
+    const first = yield* stage.generate([]);
+    if (guards === "off") return first;
+
+    const review = (draft: T) =>
+      reviewDraft({
+        draft,
+        facts: stage.facts,
+        functionId: stage.functionId,
+        telemetryContext: stage.telemetryContext,
+      }).pipe(
+        Effect.map((found): LintFinding[] => [
+          ...lintReport(draft, locale),
+          ...found,
+        ]),
+      );
+
+    /** Review; repair once if anything was found; review again. */
+    const reviewAndRepair = (draft: T) =>
+      Effect.gen(function* () {
+        const findings = yield* review(draft);
+        if (findings.length === 0) return { draft, findings };
+        const repaired = yield* repairRegister({
+          draft,
+          findings,
+          locale,
+          functionId: stage.functionId,
+          telemetryContext: stage.telemetryContext,
+        });
+        return { draft: repaired, findings: yield* review(repaired) };
+      });
+
+    let outcome = yield* reviewAndRepair(first);
+    if (outcome.findings.some(isGrounding)) {
+      yield* Effect.log(
+        `[hcg-analyze] ${stage.functionId}: regenerating — ${String(outcome.findings.filter(isGrounding).length)} grounding finding(s) survived the repair`,
+      );
+      const again = yield* stage.generate(reasonsOf(outcome.findings));
+      outcome = yield* reviewAndRepair(again);
+    }
+    if (outcome.findings.length === 0) return outcome.draft;
+
+    const grounding = outcome.findings.filter(isGrounding);
+    const register = outcome.findings.filter((f) => !isGrounding(f));
+    const { draft, dropped, kept } = dropFailing(outcome.draft, grounding);
+    if (dropped.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: dropped ${String(dropped.length)} item(s) the review still failed`,
+        { dropped, findings: describeFindings(grounding) },
+      );
+    }
+    if (kept.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: ${String(kept.length)} grounding finding(s) kept — not inside a droppable item`,
+        { kept, findings: describeFindings(grounding) },
+      );
+    }
+    if (register.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: ${String(register.length)} register finding(s) left after the repair`,
+        { findings: describeFindings(register) },
+      );
+    }
+    return draft;
+  });
+
+// =============================================================================
+// Pipeline
+// =============================================================================
 
 /** Everything Phase 0 produces that both strategies read. */
 type StrategyContext = {
@@ -122,6 +256,7 @@ type StrategyContext = {
   readonly system: string;
   readonly languageName: string;
   readonly research: ResearchOutput;
+  readonly guards: Guards;
 };
 
 /**
@@ -141,6 +276,7 @@ type StrategyProgram = (
 /** Phase 0 (both strategies): submission-driven research over the HCG KB. */
 const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
   input: AnalysisInput,
+  guards: Guards,
 ) {
   const retrieval = yield* RetrievalService;
 
@@ -165,192 +301,181 @@ const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
     system,
     languageName,
     research,
+    guards,
   } satisfies StrategyContext;
 });
+
+/** The whole submission, as the synthesis and the single pass see it. */
+const wholeSubmission = (input: AnalysisInput): string =>
+  input.submission?.prompt ?? input.prompt;
 
 /** One pass producing the whole report from the fused brief. */
 const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
   function* (ctx: StrategyContext) {
     const generation = yield* GenerationService;
+    const { input, guards } = ctx;
 
-    const draft = yield* generation.generateObject({
-      functionId: "hcgSelfAssessment.singlePass",
-      timeout: ATTEMPT_TIMEOUT.synthesis,
-      schema: hcgReportDraftSchema,
-      system: ctx.system,
-      prompt: buildSinglePassPrompt({
-        brief: ctx.research.brief,
-        input: ctx.input,
-      }),
-      temperature: 0.15,
-    });
-
-    const repaired = pruneUnfounded(
-      groundDraft(
-        yield* repairRegister({
-          draft: groundDraft(draft, ctx.input.submission, ctx.input.locale),
-          locale: ctx.input.locale,
-          functionId: "hcgSelfAssessment.singlePass",
-          check: (current) =>
-            checkGrounding(current, ctx.input.submission, ctx.input.locale),
-        }),
-        ctx.input.submission,
-        ctx.input.locale,
-      ),
-      ctx.input.submission,
-      ctx.input.locale,
+    const draft = yield* runStage(
+      {
+        functionId: "hcgSelfAssessment.singlePass",
+        facts: wholeSubmission(input),
+        generate: (avoid) =>
+          generation.generateObject({
+            functionId: "hcgSelfAssessment.singlePass",
+            timeout: ATTEMPT_TIMEOUT.synthesis,
+            schema: hcgReportDraftSchema,
+            system: ctx.system,
+            prompt: buildSinglePassPrompt({
+              brief: ctx.research.brief,
+              input,
+              avoid,
+            }),
+            temperature: GENERATION_TEMPERATURE,
+          }),
+      },
+      input.locale,
+      guards,
     );
+
     const report: HCGAnalysisReport = {
-      assessmentSummary: finalizeSummary(repaired.assessmentSummary),
+      assessmentSummary: finalizeSummary(draft.assessmentSummary),
       areaAssessments: withObservations(
-        repaired.areaAssessments,
-        ctx.input.submission,
+        draft.areaAssessments,
+        input.submission,
       ),
       implementationRecommendations: mergeImplementationCategories(
-        repaired.implementationRecommendations,
+        draft.implementationRecommendations,
       ),
-      metadata: repaired.metadata,
+      metadata: draft.metadata,
     };
 
     return {
-      report: overallFromAnswered(dedupeReport(report)),
+      report: guards === "off" ? report : overallFromAnswered(report),
       sources: ctx.research.sources,
     };
   },
 );
 
 /**
- * One pass per principle against that principle's own sub-brief and its own
- * answers, then a synthesis pass over the eight area results.
+ * One stage per principle against that principle's own sub-brief and its own
+ * answers, then two synthesis stages over the eight area results.
  */
 const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
   function* (ctx: StrategyContext) {
     const generation = yield* GenerationService;
+    const { input, guards } = ctx;
+    const { locale } = input;
 
-    const { submission, locale } = ctx.input;
-    const check = (draft: unknown) => checkGrounding(draft, submission, locale);
-    const guards = yield* Effect.orDie(guardsConfig);
-    /** Code's own corrections, or the model's draft as it came (A/B arm B). */
-    const settle = <T>(draft: T): T =>
-      guards === "off" ? draft : groundDraft(draft, submission, locale);
-    const finish = <T>(draft: T): T =>
-      guards === "off"
-        ? draft
-        : pruneUnfounded(
-            groundDraft(draft, submission, locale),
-            submission,
-            locale,
-          );
-
-    // --- Phase 1: One pass per principle, each repaired as soon as it lands ---
-    // The repair of one principle overlaps with the generation of the others,
-    // and each call carries only that principle's flagged strings.
-    const repairedAreas = yield* Effect.all(
-      HCG_PRINCIPLES.map((principle) =>
-        Effect.gen(function* () {
-          const draft = yield* generation.generateObject({
+    // --- Phase 1: one stage per principle, in parallel. The review and
+    // repair of one principle overlap with the generation of the others. ---
+    const areas = yield* Effect.all(
+      HCG_PRINCIPLES.map((principle) => {
+        const telemetryContext: TelemetryContext = {
+          principle: principle.number,
+          area: principle.title,
+        };
+        return runStage(
+          {
             functionId: "hcgSelfAssessment.perArea",
-            timeout: ATTEMPT_TIMEOUT.area,
-            telemetryContext: {
-              principle: principle.number,
-              area: principle.title,
-            },
-            schema: areaDraftSchema,
-            system: ctx.system,
-            prompt: buildAreaPrompt({
-              principle,
-              researchBrief: ctx.research.briefByTag[principle.tag] ?? "",
-              backgroundBrief: ctx.research.briefByTag[BACKGROUND_TAG] ?? "",
-              input: ctx.input,
-              languageName: ctx.languageName,
-            }),
-            temperature: 0.15,
-          });
-
-          // areaNumber comes from the request, not from the model: trusting
-          // the model's own numbering silently accepts duplicates.
-          const numbered = settle({
-            ...draft,
-            areaNumber: principle.number,
-          });
-          if (guards === "off") return numbered;
-          const repaired = yield* repairRegister({
-            draft: numbered,
-            locale,
-            functionId: "hcgSelfAssessment.perArea",
-            telemetryContext: {
-              principle: principle.number,
-              area: principle.title,
-            },
-            check,
-          });
-          // A rewrite may reintroduce a phrase code can settle; ground it again.
-          return finish(repaired);
-        }),
-      ),
+            telemetryContext,
+            facts: submissionForPrinciple(input, principle.tag),
+            generate: (avoid) =>
+              generation
+                .generateObject({
+                  functionId: "hcgSelfAssessment.perArea",
+                  timeout: ATTEMPT_TIMEOUT.area,
+                  telemetryContext,
+                  schema: areaDraftSchema,
+                  system: ctx.system,
+                  prompt: buildAreaPrompt({
+                    principle,
+                    researchBrief: ctx.research.briefByTag[principle.tag] ?? "",
+                    backgroundBrief:
+                      ctx.research.briefByTag[BACKGROUND_TAG] ?? "",
+                    input,
+                    languageName: ctx.languageName,
+                    avoid,
+                  }),
+                  temperature: GENERATION_TEMPERATURE,
+                })
+                .pipe(
+                  // areaNumber comes from the request, not from the model:
+                  // trusting the model's own numbering silently accepts
+                  // duplicates.
+                  Effect.map((draft) => ({
+                    ...draft,
+                    areaNumber: principle.number,
+                  })),
+                ),
+          },
+          locale,
+          guards,
+        );
+      }),
       { concurrency: 8 },
     );
 
     // The observations are written from the answers, never by the model.
-    const areaAssessments = withObservations(repairedAreas, submission);
+    const areaAssessments = withObservations(areas, input.submission);
 
     yield* Effect.log(
       `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments`,
     );
 
-    // --- Phase 2: Summary and collected points, in parallel, over the area
-    // results (not the raw sources); each repaired as soon as it lands. ---
+    // --- Phase 2: summary and collected points, in parallel, over the area
+    // results (not the raw sources). ---
+    const facts = wholeSubmission(input);
     const [summaryPart, pointsPart] = yield* Effect.all(
       [
-        Effect.gen(function* () {
-          const draft = yield* generation.generateObject({
+        runStage(
+          {
             functionId: "hcgSelfAssessment.synthesis.summary",
-            timeout: ATTEMPT_TIMEOUT.synthesis,
-            schema: summaryDraftSchema,
-            system: ctx.system,
-            prompt: buildSynthesisPrompt({
-              input: ctx.input,
-              areaAssessments,
-              part: "summary",
-            }),
-            temperature: 0.15,
-          });
-          if (guards === "off") return draft;
-          const repaired = yield* repairRegister({
-            draft: settle(draft),
-            locale,
-            functionId: "hcgSelfAssessment.synthesis.summary",
-            check,
-          });
-          return finish(repaired);
-        }),
-        Effect.gen(function* () {
-          const draft = yield* generation.generateObject({
+            facts,
+            generate: (avoid) =>
+              generation.generateObject({
+                functionId: "hcgSelfAssessment.synthesis.summary",
+                timeout: ATTEMPT_TIMEOUT.synthesis,
+                schema: summaryDraftSchema,
+                system: ctx.system,
+                prompt: buildSynthesisPrompt({
+                  input,
+                  areaAssessments,
+                  part: "summary",
+                  avoid,
+                }),
+                temperature: GENERATION_TEMPERATURE,
+              }),
+          },
+          locale,
+          guards,
+        ),
+        runStage(
+          {
             functionId: "hcgSelfAssessment.synthesis.points",
-            timeout: ATTEMPT_TIMEOUT.synthesis,
-            schema: pointsDraftSchema,
-            system: ctx.system,
-            prompt: buildSynthesisPrompt({
-              input: ctx.input,
-              areaAssessments,
-              part: "points",
-            }),
-            temperature: 0.15,
-          });
-          if (guards === "off") return draft;
-          const repaired = yield* repairRegister({
-            draft: settle(draft),
-            locale,
-            functionId: "hcgSelfAssessment.synthesis.points",
-            check,
-          });
-          return finish(repaired);
-        }),
+            facts,
+            generate: (avoid) =>
+              generation.generateObject({
+                functionId: "hcgSelfAssessment.synthesis.points",
+                timeout: ATTEMPT_TIMEOUT.synthesis,
+                schema: pointsDraftSchema,
+                system: ctx.system,
+                prompt: buildSynthesisPrompt({
+                  input,
+                  areaAssessments,
+                  part: "points",
+                  avoid,
+                }),
+                temperature: GENERATION_TEMPERATURE,
+              }),
+          },
+          locale,
+          guards,
+        ),
       ],
       { concurrency: 2 },
     );
 
-    const assembled = {
+    const report: HCGAnalysisReport = {
       assessmentSummary: finalizeSummary(summaryPart.assessmentSummary),
       areaAssessments,
       implementationRecommendations: mergeImplementationCategories(
@@ -359,26 +484,11 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
       metadata: summaryPart.metadata,
     };
     return {
-      report:
-        guards === "off"
-          ? assembled
-          : overallFromAnswered(dedupeReport(assembled)),
+      report: guards === "off" ? report : overallFromAnswered(report),
       sources: ctx.research.sources,
     };
   },
 );
-
-/**
- * How long one generation attempt may take before it counts as a stall and is
- * retried. A per-principle call normally lands in 10-20 s and the synthesis in
- * 20-30 s; without a bound, a provider that accepts the request and goes quiet
- * holds the whole analysis open (one such stall took a report from 48 s to
- * 638 s), which the two-minute target cannot absorb.
- */
-const ATTEMPT_TIMEOUT = {
-  area: "40 seconds",
-  synthesis: "60 seconds",
-} as const;
 
 const STRATEGIES: Record<Strategy, StrategyProgram> = {
   "per-area": perArea,
@@ -400,8 +510,9 @@ export const analyze: (
   // orDie keeps ConfigError out of the AnalysisError channel: a bad env value
   // is a defect, not an analysis failure the caller could handle.
   const strategy = yield* Effect.orDie(strategyConfig);
+  const guards = yield* Effect.orDie(guardsConfig);
   yield* Effect.annotateCurrentSpan("strategy", strategy);
 
-  const ctx = yield* researchPhase(input);
+  const ctx = yield* researchPhase(input, guards);
   return yield* STRATEGIES[strategy](ctx);
 });

@@ -294,7 +294,7 @@ describe("formatSubmission — answer states", () => {
   });
 });
 
-describe("formatSubmission — ready-made evidence sentences", () => {
+describe("formatSubmission — the model gets the answers, never a sentence to restate", () => {
   const yesNoQ: ResolvedFieldConfig = {
     id: "q12-human-checks",
     label: "Har ni byggt in mänskliga kontroller?",
@@ -309,57 +309,36 @@ describe("formatSubmission — ready-made evidence sentences", () => {
     ],
   };
 
-  it("quotes the option label and the statement for a scale answer (sv)", () => {
+  it("puts the option label and the state tag in the prompt, and no evidence sentence", () => {
     const { prompt } = formatSubmission({
-      fieldConfigs: [likert],
-      data: { "q17-data-driven-decisions": "3" },
+      fieldConfigs: [yesNoQ, likert],
+      data: { "q12-human-checks": "no", "q17-data-driven-decisions": "3" },
       locale: "sv",
     });
+    expect(prompt).toContain("Answer: Nej [no]");
     expect(prompt).toContain(
-      "Say it as: Ni har svarat ”Varken instämmer eller tar avstånd” på påståendet ”Vi är datadrivna genom att använda relevant information.”",
+      "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
     );
+    expect(prompt).not.toContain("Say it as");
+    expect(prompt).not.toContain("Ni har svarat");
   });
 
-  it("uses 'frågan' for a question and 'påståendet' for a statement (sv)", () => {
-    const { prompt } = formatSubmission({
-      fieldConfigs: [yesNoQ],
-      data: { "q12-human-checks": "no" },
-      locale: "sv",
-    });
-    expect(prompt).toContain(
-      "Say it as: Ni har svarat ”Nej” på frågan ”Har ni byggt in mänskliga kontroller?”",
-    );
+  it("tells the model the answers are quoted by the system and never to restate them", () => {
+    const { legend } = formatSubmission({ fieldConfigs: [yesNoQ], data: {} });
+    expect(legend).toMatch(/quoted verbatim in the report's observations/);
+    expect(legend).toMatch(/never restate/i);
+    expect(legend).not.toMatch(/Ni har svarat/);
   });
 
-  it("has a sentence for blank questions and none for free text", () => {
-    const { prompt } = formatSubmission({
-      fieldConfigs: [yesNoQ, description],
-      data: { "project-description": "En pilot." },
-      locale: "sv",
-    });
-    expect(prompt).toContain(
-      "Say it as: Ni har inte besvarat frågan ”Har ni byggt in mänskliga kontroller?”",
-    );
-    expect(prompt.split("Say it as:")).toHaveLength(2);
-  });
-
-  it("falls back to English sentences for locales without templates", () => {
-    const { prompt } = formatSubmission({
+  it("falls back to English evidence sentences for locales without templates", () => {
+    const { sections } = formatSubmission({
       fieldConfigs: [yesNoQ],
       data: { "q12-human-checks": "yes" },
       locale: "fi",
     });
-    expect(prompt).toContain(
-      "Say it as (translate into the report language): You answered “Ja” to the question “Har ni byggt in mänskliga kontroller?”",
+    expect(sections[0].answers[0].evidence).toBe(
+      "You answered “Ja” to the question “Har ni byggt in mänskliga kontroller?”",
     );
-  });
-
-  it("writes no evidence sentence when no locale is given", () => {
-    const { prompt } = formatSubmission({
-      fieldConfigs: [yesNoQ],
-      data: { "q12-human-checks": "yes" },
-    });
-    expect(prompt).not.toContain("Say it as");
   });
 });
 

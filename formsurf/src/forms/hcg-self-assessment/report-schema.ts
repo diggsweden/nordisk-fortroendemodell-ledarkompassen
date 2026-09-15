@@ -52,7 +52,7 @@ export const recommendationSchema = z.object({
   description: z
     .string()
     .describe(
-      "Two or three sentences on why the answers raise this question: which answers it rests on and what remains open. Second person plural, reflective, no instructions, no question ids in the text.",
+      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; no instructions, no restated answers (the observations quote them), no question ids in the text.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -85,7 +85,7 @@ export const areaAssessmentSchema = z.object({
   summary: z
     .string()
     .describe(
-      "Two to four sentences on what the answers for this principle suggest, opening from the answers (e.g. 'Era svar tyder på …'). Describes what was answered and what remains open; never states how things are in the organisation.",
+      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open, opening from the answers (e.g. 'Era svar tyder på …'). Interprets across the answers; never restates an individual answer (the observations quote them) and never states how things are in the organisation.",
     ),
   keyObservations: z
     .array(z.string())
@@ -193,7 +193,7 @@ export const assessmentSummarySchema = z.object({
   keyStrengths: z
     .array(z.string())
     .describe(
-      "3-5 things the answers suggest are working, each opening from the answers (e.g. 'Era svar tyder på …') and naming what was answered",
+      "3-5 things the answers suggest are working, each opening from the answers (e.g. 'Era svar tyder på …')",
     ),
   keyGaps: z
     .array(z.string())
@@ -209,11 +209,11 @@ export type AssessmentSummary = z.infer<typeof assessmentSummarySchema>;
 
 /**
  * What the model is asked for, as opposed to what the report stores.
- * Observations are written by code from the answers (analysis-grounding.ts),
- * so the model's area draft has none. The summary's strengths and open
- * questions carry the ids of the questions they rest on while the grounding
- * check runs, and are stored as plain strings afterwards (`finalizeSummary`),
- * so the stored report shape does not change.
+ * Observations are written by code from the answers
+ * (analysis-observations.ts), so the model's area draft has none. The
+ * summary's strengths and open questions carry the ids of the questions they
+ * rest on while the review runs, and are stored as plain strings afterwards
+ * (`finalizeSummary`), so the stored report shape does not change.
  */
 export const areaDraftSchema = areaAssessmentSchema.omit({
   keyObservations: true,
@@ -225,7 +225,7 @@ const groundedStrengthSchema = z.object({
   text: z
     .string()
     .describe(
-      "One thing the answers suggest is working, opening from the answers (e.g. 'Ni har svarat att …') and reporting the cited answers as given: a [yes] or [high] answer is what they answered, never a fact about the organisation.",
+      "One thing the answers, taken together, suggest is working, opening from the answers (e.g. 'Era svar tyder på att …'). An interpretation of [yes] or [high] answers — never a restated answer, never a fact about the organisation.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -238,7 +238,7 @@ const groundedGapSchema = z.object({
   text: z
     .string()
     .describe(
-      "One open question the answers leave: what a blank or skipped question does not show, or what a 'no' or neutral answer leaves open — reported as their answer, never as a deficit.",
+      "One open question the answers leave: what blank, skipped, neutral or 'no' answers leave open — as an open question, never as a deficit and never as a restated answer.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -334,6 +334,8 @@ export function overallFromAnswered(
  * checked against the states of the answers they cite.
  * 1.3 (2026-09): `answered` per principle, so a principle nobody answered is
  * shown as having no basis rather than as a level, a risk and a score.
+ * 1.3 (2026-09-15, shape unchanged): the review gate (analysis-review.ts)
+ * replaces the lexical grounding check; the model no longer restates answers.
  */
 export const HCG_REPORT_VERSION = "1.3";
 

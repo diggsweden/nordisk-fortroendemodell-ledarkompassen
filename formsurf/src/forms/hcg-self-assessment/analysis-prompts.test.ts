@@ -5,7 +5,10 @@ import {
   buildAnalysisSystemPrompt,
   buildAreaPrompt,
   buildRepairSystemPrompt,
+  buildReviewPrompt,
+  buildReviewSystemPrompt,
   buildRewritePrompt,
+  buildSinglePassPrompt,
   buildSynthesisPrompt,
 } from "./analysis-prompts";
 import { CLIENT_EXAMPLES } from "./analysis-register";
@@ -434,7 +437,7 @@ describe("buildRewritePrompt — grounding findings change the claim, not just t
       ],
     });
     expect(prompt).toMatch(/grounding finding/i);
-    expect(prompt).toMatch(/replace .*with the cited answer/i);
+    expect(prompt).toMatch(/remove the claim, or reword it/i);
     expect(prompt).toMatch(
       /not .*keep.* its meaning|meaning .*must change|change its meaning/i,
     );
@@ -450,7 +453,7 @@ describe("prompts — less repetition", () => {
       input: withSubmission,
       languageName: "Swedish",
     });
-    expect(prompt).toMatch(/do not repeat them one by one/i);
+    expect(prompt).toMatch(/never restate them/i);
     expect(prompt).toMatch(/at most once/i);
   });
 
@@ -460,7 +463,94 @@ describe("prompts — less repetition", () => {
       areaAssessments: [],
       part: "summary",
     });
-    expect(prompt).toMatch(/do not repeat them one by one/i);
+    expect(prompt).toMatch(/never restate them/i);
+  });
+});
+
+describe("prompts — the model never reports individual answers", () => {
+  it("forbids restating an answer in the system prompt and no longer hands out a phrasing per state", () => {
+    const system = buildAnalysisSystemPrompt("sv");
+    expect(system).toMatch(/never restate an individual answer/i);
+    expect(system).not.toMatch(/Say it as/);
+    expect(system).not.toMatch(/is "ni har svarat att … inte"/);
+  });
+
+  it("tells the points pass never to restate an answer", () => {
+    const prompt = buildSynthesisPrompt({
+      input: withSubmission,
+      areaAssessments: [],
+      part: "points",
+    });
+    expect(prompt).toMatch(/never restate an answer/i);
+    expect(prompt).not.toMatch(/Say it as/);
+  });
+});
+
+describe("prompts — a regeneration is told why the previous draft was rejected", () => {
+  const reasons = [
+    "recommendations[1].description: q3 is [low]; nothing is missing",
+    "summary: restates the answer",
+  ];
+
+  it("appends the reasons to the per-principle prompt only when there are any", () => {
+    const base = {
+      principle: principle7,
+      researchBrief: "",
+      backgroundBrief: "",
+      input: withSubmission,
+      languageName: "Swedish",
+    };
+    expect(buildAreaPrompt(base)).not.toMatch(/previous draft was rejected/i);
+    const again = buildAreaPrompt({ ...base, avoid: reasons });
+    expect(again).toMatch(/previous draft was rejected/i);
+    expect(again).toContain("- recommendations[1].description: q3 is [low]");
+    expect(again).toContain("- summary: restates the answer");
+    // The register reminder still closes the prompt.
+    expect(again.trimEnd()).toMatch(/det framgår inte av era svar/);
+  });
+
+  it("does the same for the synthesis and the single pass", () => {
+    expect(
+      buildSynthesisPrompt({
+        input: withSubmission,
+        areaAssessments: [],
+        part: "points",
+        avoid: reasons,
+      }),
+    ).toMatch(/previous draft was rejected/i);
+    expect(
+      buildSinglePassPrompt({ brief: "B", input: legacy, avoid: reasons }),
+    ).toMatch(/previous draft was rejected/i);
+    expect(buildSinglePassPrompt({ brief: "B", input: legacy })).not.toMatch(
+      /previous draft was rejected/i,
+    );
+  });
+});
+
+describe("review prompts", () => {
+  it("briefs the reviewer on the three verdicts and what each one means", () => {
+    const system = buildReviewSystemPrompt();
+    expect(system).toMatch(/Return "grounding" when/);
+    expect(system).toMatch(/Return "register" when/);
+    expect(system).toMatch(/Return "pass" otherwise/);
+    expect(system).toMatch(/restates an individual answer/);
+    expect(system).toMatch(/never mentioned/);
+    expect(system).toMatch(/one item per path/);
+  });
+
+  it("lists the answers and every string with its path, and nothing else", () => {
+    const prompt = buildReviewPrompt({
+      facts: "## Form Submission Data\n\nLEGEND",
+      strings: [
+        { path: "summary", text: "Era svar tyder på …" },
+        { path: "recommendations[0].title", text: "Vem …?" },
+      ],
+    });
+    expect(prompt).toContain("## The answers");
+    expect(prompt).toContain("LEGEND");
+    expect(prompt).toContain("1. path: summary\n   text: Era svar tyder på …");
+    expect(prompt).toContain("2. path: recommendations[0].title");
+    expect(prompt).not.toMatch(/Register|CRITICAL/);
   });
 });
 

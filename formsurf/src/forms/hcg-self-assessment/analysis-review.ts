@@ -1,0 +1,305 @@
+/**
+ * Review gate for generated HCG report sections.
+ *
+ * The pipeline is generate → review → fix. This module is the review: one
+ * model call per stage reads the model-written strings of a draft against
+ * the answers the stage rests on, and returns a verdict per string —
+ * `grounding` when the string claims something the answers do not support,
+ * `register` when it is supported but breaks the writing rules, `pass`
+ * otherwise. The deterministic word-list lint (analysis-register.ts) runs
+ * beside it; both produce `LintFinding`, so one repair call covers both.
+ *
+ * Code never edits prose here. A finding goes to the string-level repair
+ * (analysis-repair.ts); what survives that goes to a regeneration of the
+ * stage; what survives that is dropped item by item (`dropFailing`), and a
+ * string that cannot be dropped — a principle's summary, the closing
+ * paragraph — is kept and logged.
+ *
+ * A review that does not answer within its budget, or fails, passes the
+ * draft with a warning: blocking a report on a slow reviewer is worse than
+ * shipping it unreviewed once, and the eval measures how often that happens.
+ */
+import "server-only";
+
+import { type Duration, Effect, Option } from "effect";
+import { z } from "zod";
+import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
+import { GenerationService } from "@/lib/effect/services/GenerationService";
+import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
+import {
+  buildReviewPrompt,
+  buildReviewSystemPrompt,
+  type ReviewedString,
+} from "./analysis-prompts";
+import type { LintFinding } from "./analysis-register";
+import { parsePath } from "./analysis-repair";
+
+const REVIEW_TEMPERATURE = 0;
+/** A review reads a few hundred words; one that takes longer than this is queueing, not reading. */
+const DEFAULT_REVIEW_TIMEOUT: Duration.DurationInput = "20 seconds";
+
+export const reviewVerdictSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        path: z.string().describe("The path exactly as given"),
+        verdict: z
+          .enum(["pass", "grounding", "register"])
+          .describe(
+            '"grounding": the string claims something the answers do not support; "register": supported, but it breaks a writing rule; "pass": may be shown as it is',
+          ),
+        reason: z
+          .string()
+          .describe(
+            "For grounding and register: one sentence naming the answer or the rule concerned. Empty for pass.",
+          ),
+      }),
+    )
+    .describe("Exactly one item per listed path"),
+});
+
+// =============================================================================
+// Which strings the model wrote
+// =============================================================================
+
+/**
+ * Report keys whose strings are not the model's prose: code-written
+ * observations, principle titles, the id arrays, the category enum and the
+ * report's title.
+ */
+const NOT_PROSE = new Set([
+  "keyObservations",
+  "areaName",
+  "basedOn",
+  "relatedAreas",
+  "category",
+  "projectName",
+  "practiceLevel",
+  "riskLevel",
+  "overallLevel",
+]);
+
+/** Every model-written string of a draft, with its dotted path. */
+export function modelStrings(draft: unknown): ReviewedString[] {
+  const out: ReviewedString[] = [];
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === "string") {
+      if (value.trim().length > 0) out.push({ path, text: value });
+    } else if (Array.isArray(value)) {
+      value.forEach((item, index) => {
+        walk(item, `${path}[${String(index)}]`);
+      });
+    } else if (value !== null && typeof value === "object") {
+      for (const [key, nested] of Object.entries(value)) {
+        if (NOT_PROSE.has(key)) continue;
+        walk(nested, path ? `${path}.${key}` : key);
+      }
+    }
+  };
+  walk(draft, "");
+  return out;
+}
+
+// =============================================================================
+// The review call
+// =============================================================================
+
+type ReviewArgs = {
+  /** The generated section, array of sections, or whole report. */
+  readonly draft: unknown;
+  /** The answers this draft rests on, as the generator saw them. */
+  readonly facts: string;
+  /** Trace name of the original generation; the review is `<functionId>.review`. */
+  readonly functionId: string;
+  readonly telemetryContext?: TelemetryContext;
+  /** Time budget for the model call; the draft passes with a warning when it runs out. */
+  readonly timeout?: Duration.DurationInput;
+};
+
+/**
+ * The review's findings for a draft: one per string the reviewer did not
+ * pass, in the shape the repair takes. Never fails; see the module comment.
+ */
+export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
+  function* ({
+    draft,
+    facts,
+    functionId,
+    telemetryContext,
+    timeout = DEFAULT_REVIEW_TIMEOUT,
+  }: ReviewArgs) {
+    const strings = modelStrings(draft);
+    if (strings.length === 0) return [] as LintFinding[];
+
+    const generation = yield* GenerationService;
+    const answer = yield* generation
+      .generateObject({
+        functionId: `${functionId}.review`,
+        telemetryContext,
+        schema: reviewVerdictSchema,
+        system: buildReviewSystemPrompt(),
+        prompt: buildReviewPrompt({ facts, strings }),
+        temperature: REVIEW_TEMPERATURE,
+        timeout,
+      })
+      .pipe(
+        Effect.timeoutOption(timeout),
+        Effect.catchAll((error) =>
+          Effect.logWarning(
+            `[hcg-analyze] review of ${functionId} failed; draft passes unreviewed`,
+            { error: String(error) },
+          ).pipe(Effect.as(Option.none())),
+        ),
+      );
+
+    if (Option.isNone(answer)) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] review of ${functionId} did not answer within the budget; draft passes unreviewed`,
+      );
+      return [] as LintFinding[];
+    }
+
+    const textAt = new Map(strings.map((s) => [s.path, s.text]));
+    const findings: LintFinding[] = [];
+    for (const item of answer.value.items) {
+      const text = textAt.get(item.path);
+      if (text === undefined || item.verdict === "pass") continue;
+      findings.push(
+        item.verdict === "grounding"
+          ? {
+              category: "grounding",
+              term: "unsupported claim",
+              excerpt: text,
+              path: item.path,
+              note: item.reason,
+            }
+          : {
+              category: "review",
+              term: "register",
+              excerpt: text,
+              path: item.path,
+              note: item.reason,
+            },
+      );
+    }
+    return findings;
+  },
+);
+
+/**
+ * The whole report reviewed against the whole submission, for the evals: a
+ * measurement of what survived the pipeline, not a gate.
+ */
+export const reviewReport = (report: unknown, input: AnalysisInput) =>
+  reviewDraft({
+    draft: report,
+    facts: input.submission?.prompt ?? input.prompt,
+    functionId: "hcgSelfAssessment.report",
+    timeout: "90 seconds",
+  });
+
+export const isGrounding = (finding: LintFinding): boolean =>
+  finding.category === "grounding";
+
+/** The reasons of the findings, one line each, for a regeneration prompt. */
+export function reasonsOf(findings: readonly LintFinding[]): string[] {
+  return [
+    ...new Set(
+      findings.map((f) => `${f.path ?? "?"}: ${f.note ?? f.term}`.trim()),
+    ),
+  ];
+}
+
+// =============================================================================
+// Fail closed
+// =============================================================================
+
+/** Arrays whose items may be dropped: a point, a strength, an open question. */
+const DROPPABLE = new Set([
+  "recommendations",
+  "keyStrengths",
+  "keyGaps",
+  "actions",
+]);
+
+const formatPath = (keys: ReadonlyArray<string | number>): string =>
+  keys.reduce<string>(
+    (out, key) =>
+      typeof key === "number"
+        ? `${out}[${String(key)}]`
+        : out
+          ? `${out}.${key}`
+          : key,
+    "",
+  );
+
+export type Dropped<T> = {
+  readonly draft: T;
+  /** Item paths removed from the draft. */
+  readonly dropped: readonly string[];
+  /** Finding paths that belong to no droppable item and were left as they are. */
+  readonly kept: readonly string[];
+};
+
+/**
+ * The draft without the items the findings point into. A finding inside a
+ * discussion point, a strength or an open question drops that whole item;
+ * a finding in a string that is not part of such an item — a principle's
+ * summary, the closing paragraph — cannot be dropped and is reported in
+ * `kept`. The input is never mutated.
+ */
+export function dropFailing<T>(
+  draft: T,
+  findings: readonly LintFinding[],
+): Dropped<T> {
+  const targets = new Map<string, Array<string | number>>();
+  const kept: string[] = [];
+  for (const finding of findings) {
+    if (!finding.path) continue;
+    const keys = parsePath(finding.path);
+    let cut = -1;
+    for (let i = keys.length - 1; i >= 1; i--) {
+      const parent = keys[i - 1];
+      if (
+        typeof keys[i] === "number" &&
+        typeof parent === "string" &&
+        DROPPABLE.has(parent)
+      ) {
+        cut = i;
+        break;
+      }
+    }
+    if (cut < 0) {
+      kept.push(finding.path);
+      continue;
+    }
+    const item = keys.slice(0, cut + 1);
+    targets.set(formatPath(item), item);
+  }
+  if (targets.size === 0) return { draft, dropped: [], kept };
+
+  const clone = structuredClone(draft);
+  // Deepest first, and within one array the highest index first, so an
+  // earlier splice never shifts a later target.
+  const items = [...targets.values()].sort(
+    (a, b) =>
+      b.length - a.length ||
+      (b[b.length - 1] as number) - (a[a.length - 1] as number),
+  );
+  const dropped: string[] = [];
+  for (const item of items) {
+    let parent: unknown = clone;
+    for (const key of item.slice(0, -1)) {
+      parent =
+        parent !== null && typeof parent === "object"
+          ? (parent as Record<string | number, unknown>)[key]
+          : undefined;
+    }
+    const index = item[item.length - 1] as number;
+    if (Array.isArray(parent) && index < parent.length) {
+      parent.splice(index, 1);
+      dropped.push(formatPath(item));
+    }
+  }
+  return { draft: clone, dropped, kept };
+}

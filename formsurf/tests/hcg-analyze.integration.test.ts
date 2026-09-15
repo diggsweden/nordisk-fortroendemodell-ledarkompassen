@@ -15,9 +15,18 @@ import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 import { DiagRetrievalLayer } from "./diagnostics/diag-layer";
 import {
+  type RecordedGeneration,
   RecordingGenerationLayer,
   recordedGenerations,
 } from "./helpers/recording-generation";
+
+/** The generation calls, as opposed to the review and repair calls around them. */
+const generationsOf = (calls: readonly RecordedGeneration[]) =>
+  calls.filter((call) => !/\.(?:review|repair)$/.test(call.functionId ?? ""));
+const reviewsOf = (calls: readonly RecordedGeneration[]) =>
+  calls.filter((call) => call.functionId?.endsWith(".review"));
+const repairsOf = (calls: readonly RecordedGeneration[]) =>
+  calls.filter((call) => call.functionId?.endsWith(".repair"));
 
 const COLLECTION = "diag-hcg-self-assessment-docs";
 
@@ -77,7 +86,11 @@ describe("hcg-self-assessment analyze", () => {
 
     const result = await runAnalyze();
 
-    expect(recordedGenerations).toHaveLength(10); // 8 areas + summary + collected points
+    const generations = generationsOf(recordedGenerations);
+    expect(generations).toHaveLength(10); // 8 areas + summary + collected points
+    // Every stage is reviewed once; a draft the review passes is never repaired.
+    expect(reviewsOf(recordedGenerations)).toHaveLength(10);
+    expect(repairsOf(recordedGenerations)).toHaveLength(0);
 
     // The packer's diversity floor (8) is best-effort — "when the corpus
     // allows". With the single-query planner the union of the tags' top-20
@@ -95,7 +108,7 @@ describe("hcg-self-assessment analyze", () => {
     // `?? ""` in the per-area prompt would surface here.
     for (const source of result.sources) {
       expect(
-        recordedGenerations
+        generations
           .slice(0, 8)
           .some((call) => call.prompt.includes(source.content)),
       ).toBe(true);
@@ -108,16 +121,23 @@ describe("hcg-self-assessment analyze", () => {
     ]);
 
     // Each area call targets exactly one principle, in principle order.
-    for (const [i, call] of recordedGenerations.slice(0, 8).entries()) {
+    for (const [i, call] of generations.slice(0, 8).entries()) {
       expect(call.prompt).toContain(`Assess ONLY principle ${i + 1}:`);
       expect(call.prompt).toContain("including areaName, in English");
     }
     // Both synthesis passes see the area results, not raw sources.
-    for (const call of recordedGenerations.slice(8)) {
+    for (const call of generations.slice(8)) {
       expect(call.prompt).not.toContain("Assess ONLY principle");
       expect(call.prompt).toContain(
         "Per-Principle Assessments Already Produced",
       );
+    }
+    // The review sees the answers and the strings, never the research brief.
+    for (const call of reviewsOf(recordedGenerations)) {
+      expect(call.prompt).toContain("## The answers");
+      expect(call.prompt).toContain("## Strings to review");
+      expect(call.prompt).not.toContain("Research Context");
+      expect(call.temperature).toBe(0);
     }
   }, 600_000);
 
@@ -127,11 +147,13 @@ describe("hcg-self-assessment analyze", () => {
 
     const result = await runAnalyze();
 
-    expect(recordedGenerations).toHaveLength(1);
-    expect(recordedGenerations[0].prompt.length).toBeGreaterThan(8_000); // old cap is gone
+    const generations = generationsOf(recordedGenerations);
+    expect(generations).toHaveLength(1);
+    expect(reviewsOf(recordedGenerations)).toHaveLength(1);
+    expect(generations[0].prompt.length).toBeGreaterThan(8_000); // old cap is gone
     // The brief the model saw contains exactly the reported sources.
     for (const source of result.sources) {
-      expect(recordedGenerations[0].prompt).toContain(source.content);
+      expect(generations[0].prompt).toContain(source.content);
     }
   }, 600_000);
 });

@@ -2,9 +2,11 @@
 import { Effect, Layer } from "effect";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { AIError } from "@/lib/effect/errors";
 import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
-import { applyRewrites, repairRegister } from "./analysis-repair";
+import { type LintFinding, lintReport } from "./analysis-register";
+import { applyRewrites, parsePath, repairRegister } from "./analysis-repair";
 import type { AreaAssessment } from "./report-schema";
 
 const clean: AreaAssessment = {
@@ -43,28 +45,33 @@ const generationAnswering = (results: unknown[]) =>
     },
   } as unknown as GenerationService);
 
-const run = <T>(draft: T, ...modelAnswers: unknown[]) =>
+const run = <T>(
+  draft: T,
+  findings: readonly LintFinding[],
+  ...modelAnswers: unknown[]
+) =>
   Effect.runPromise(
     repairRegister({
       draft,
+      findings,
       locale: "sv",
       functionId: "hcgSelfAssessment.perArea",
     }).pipe(Effect.provide(generationAnswering(modelAnswers))),
   );
 
-describe("repairRegister — string-level incisions", () => {
+describe("repairRegister — string-level rewrites", () => {
   beforeEach(() => {
     calls.length = 0;
   });
 
-  it("returns a clean draft untouched without calling the model", async () => {
-    const result = await run(clean, { unexpected: true });
+  it("returns the draft untouched without calling the model when nothing was found", async () => {
+    const result = await run(clean, [], { unexpected: true });
     expect(result).toBe(clean);
     expect(calls).toHaveLength(0);
   });
 
   it("sends only the flagged strings and splices the rewrites back by path", async () => {
-    const result = await run(violating, {
+    const result = await run(violating, lintReport(violating, "sv"), {
       rewrites: [{ path: "summary", text: fixedText }],
     });
 
@@ -87,7 +94,7 @@ describe("repairRegister — string-level incisions", () => {
 
   it("repairs a whole array of sections in one call, addressing strings by index", async () => {
     const sections = [clean, violating];
-    const result = await run(sections, {
+    const result = await run(sections, lintReport(sections, "sv"), {
       rewrites: [{ path: "[1].summary", text: fixedText }],
     });
     expect(calls).toHaveLength(1);
@@ -96,29 +103,20 @@ describe("repairRegister — string-level incisions", () => {
     expect(result[1].summary).toBe(fixedText);
   });
 
-  it("tries a second time, and keeps and logs what still fails", async () => {
+  it("makes one attempt and leaves what still fails to the caller's next review", async () => {
     const stillBad = "Det saknas fortfarande information om ansvaret.";
     const result = await run(
       violating,
+      lintReport(violating, "sv"),
       { rewrites: [{ path: "summary", text: stillBad }] },
-      { rewrites: [{ path: "summary", text: stillBad }] },
+      { unexpected: true },
     );
-    expect(calls).toHaveLength(2);
-    // The second call is asked about the same string, and only that string.
-    expect(calls[1].prompt).toContain("path: summary");
+    expect(calls).toHaveLength(1);
     expect(result.summary).toBe(stillBad);
   });
 
-  it("stops after the first attempt when it worked", async () => {
-    const result = await run(violating, {
-      rewrites: [{ path: "summary", text: fixedText }],
-    });
-    expect(calls).toHaveLength(1);
-    expect(result.summary).toBe(fixedText);
-  });
-
   it("ignores rewrites for paths it did not ask about", async () => {
-    const result = await run(violating, {
+    const result = await run(violating, lintReport(violating, "sv"), {
       rewrites: [
         { path: "summary", text: fixedText },
         {
@@ -133,7 +131,7 @@ describe("repairRegister — string-level incisions", () => {
   });
 });
 
-describe("applyRewrites", () => {
+describe("applyRewrites and parsePath", () => {
   it("sets nested strings addressed by dotted and indexed paths", () => {
     const draft = {
       areaAssessments: [
@@ -150,60 +148,50 @@ describe("applyRewrites", () => {
     // The input is not mutated.
     expect(draft.areaAssessments[0].summary).toBe("s");
   });
+
+  it("splits a path into keys and indices", () => {
+    expect(parsePath("areaAssessments[0].recommendations[1].title")).toEqual([
+      "areaAssessments",
+      0,
+      "recommendations",
+      1,
+      "title",
+    ]);
+    expect(parsePath("[1].summary")).toEqual([1, "summary"]);
+  });
 });
 
-describe("repairRegister — grounding findings from the caller", () => {
+describe("repairRegister — findings from the review", () => {
   beforeEach(() => {
     calls.length = 0;
   });
 
-  it("merges the caller's check with the register lint and sends its note along", async () => {
+  it("sends a review finding's note along and splices the rewrite", async () => {
     const draft = {
       ...clean,
       summary: "Det framgår inte av era svar om kontroller finns.",
     };
-    const result = await Effect.runPromise(
-      repairRegister({
-        draft,
-        locale: "sv",
-        functionId: "hcgSelfAssessment.perArea",
-        check: (current) =>
-          current.summary.includes("framgår inte")
-            ? [
-                {
-                  category: "grounding",
-                  term: "framgår inte av era svar",
-                  excerpt: current.summary,
-                  path: "summary",
-                  note: "every question this rests on was answered (q12-human-checks: no)",
-                },
-              ]
-            : [],
-      }).pipe(
-        Effect.provide(
-          generationAnswering([
-            {
-              rewrites: [
-                {
-                  path: "summary",
-                  text: "Ni har svarat att ni inte har byggt in mänskliga kontroller.",
-                },
-              ],
-            },
-          ]),
-        ),
-      ),
-    );
+    const findings: LintFinding[] = [
+      {
+        category: "grounding",
+        term: "unsupported claim",
+        excerpt: draft.summary,
+        path: "summary",
+        note: "q12-human-checks is [no]: the answers do show it",
+      },
+    ];
+    const rewritten = "Era svar lämnar öppet hur kontrollerna följs upp.";
+    const result = await run(draft, findings, {
+      rewrites: [{ path: "summary", text: rewritten }],
+    });
     expect(calls).toHaveLength(1);
-    expect(calls[0].prompt).toContain('grounding "framgår inte av era svar"');
-    expect(calls[0].prompt).toContain("q12-human-checks: no");
-    expect(result.summary).toBe(
-      "Ni har svarat att ni inte har byggt in mänskliga kontroller.",
-    );
+    expect(calls[0].prompt).toContain('grounding "unsupported claim"');
+    expect(calls[0].prompt).toContain("q12-human-checks is [no]");
+    expect(result.summary).toBe(rewritten);
   });
 });
 
-describe("repairRegister — a slow repair never costs the analysis its time budget", () => {
+describe("repairRegister — a slow or failing repair never costs the analysis", () => {
   beforeEach(() => {
     calls.length = 0;
   });
@@ -215,10 +203,34 @@ describe("repairRegister — a slow repair never costs the analysis its time bud
     const result = await Effect.runPromise(
       repairRegister({
         draft: violating,
+        findings: lintReport(violating, "sv"),
         locale: "sv",
         functionId: "hcgSelfAssessment.perArea",
         timeout: "50 millis",
       }).pipe(Effect.provide(neverAnswers)),
+    );
+    expect(result).toEqual(violating);
+  });
+
+  it("keeps the unrepaired draft when the model call fails", async () => {
+    const failing = Layer.succeed(GenerationService, {
+      generateObject: () =>
+        Effect.fail(
+          new AIError({
+            cause: null,
+            message: "provider down",
+            provider: "test",
+            retryable: false,
+          }),
+        ),
+    } as unknown as GenerationService);
+    const result = await Effect.runPromise(
+      repairRegister({
+        draft: violating,
+        findings: lintReport(violating, "sv"),
+        locale: "sv",
+        functionId: "hcgSelfAssessment.perArea",
+      }).pipe(Effect.provide(failing)),
     );
     expect(result).toEqual(violating);
   });
@@ -230,26 +242,26 @@ describe("repairRegister — what code can settle without a model", () => {
   });
 
   it("applies a literal fix and never calls the model when nothing else is flagged", async () => {
-    const result = await run(
-      {
-        ...clean,
-        summary: "En fast budget skulle kunna ge utrymme för test.",
-      },
-      { unexpected: true },
-    );
+    const draft = {
+      ...clean,
+      summary: "En fast budget skulle kunna ge utrymme för test.",
+    };
+    const result = await run(draft, lintReport(draft, "sv"), {
+      unexpected: true,
+    });
     expect(result.summary).toBe("En fast budget kan ge utrymme för test.");
     expect(calls).toHaveLength(0);
   });
 
   it("asks the model only about what the literal fix did not settle", async () => {
-    const result = await run(
-      {
-        ...clean,
-        summary:
-          "En fast budget skulle kunna ge utrymme för test, vilket är avgörande.",
-      },
-      { rewrites: [{ path: "summary", text: fixedText }] },
-    );
+    const draft = {
+      ...clean,
+      summary:
+        "En fast budget skulle kunna ge utrymme för test, vilket är avgörande.",
+    };
+    const result = await run(draft, lintReport(draft, "sv"), {
+      rewrites: [{ path: "summary", text: fixedText }],
+    });
     expect(calls).toHaveLength(1);
     expect(calls[0].prompt).toContain("kan ge utrymme");
     expect(calls[0].prompt).not.toContain("skulle kunna ge");

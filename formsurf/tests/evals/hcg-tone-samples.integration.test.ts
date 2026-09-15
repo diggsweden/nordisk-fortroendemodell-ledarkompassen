@@ -18,8 +18,8 @@ import { Effect, Layer } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { getFormById } from "@/forms";
-import { checkGrounding } from "@/forms/hcg-self-assessment/analysis-grounding";
 import { lintReport } from "@/forms/hcg-self-assessment/analysis-register";
+import { reviewReport } from "@/forms/hcg-self-assessment/analysis-review";
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import sv from "@/forms/hcg-self-assessment/messages/sv.json" with {
   type: "json",
@@ -228,7 +228,11 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("SAMPLES: HCC reports", () => {
       );
       const latencyS = ((performance.now() - t0) / 1000).toFixed(1);
       const lint = lintReport(result.report, LOCALE);
-      const grounding = checkGrounding(result.report, input.submission, LOCALE);
+      const grounding = await Effect.runPromise(
+        reviewReport(result.report, input).pipe(
+          Effect.provide(EvalGenerationLayer),
+        ),
+      );
       const checks = [
         `writer ${EVAL_GENERATOR_LABEL}`,
         `latency ${latencyS}s`,

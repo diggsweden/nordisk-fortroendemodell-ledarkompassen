@@ -23,8 +23,10 @@ export type LintCategory =
   | "subject"
   | "jargon"
   | "id-leak"
-  /** Set by analysis-grounding.ts: the phrasing contradicts the cited answers' states. */
-  | "grounding";
+  /** Set by analysis-review.ts: the string claims something the answers do not support. */
+  | "grounding"
+  /** Set by analysis-review.ts: supported, but it breaks a writing rule the word lists cannot see. */
+  | "review";
 
 export type LintFinding = {
   readonly category: LintCategory;
@@ -36,8 +38,6 @@ export type LintFinding = {
   readonly path?: string;
   /** What the rewrite has to respect, when the term alone does not say it. */
   readonly note?: string;
-  /** The sentence code puts in place of the flagged one (grounding), when it can. */
-  readonly fix?: string;
 };
 
 /**

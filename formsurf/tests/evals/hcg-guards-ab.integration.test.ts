@@ -2,10 +2,11 @@
  * A/B — what do the checks, the repair and the code corrections actually buy?
  *
  * Arm A is the pipeline as it ships. Arm B runs the same prompts with
- * `HCG_ANALYSIS_GUARDS=off`: no register lint, no grounding check, no repair
- * call, no code corrections, no dedupe, no recomputed total — the model's own
- * draft, assembled. Both arms are then measured with the same checks, as
- * measurements rather than gates, and both are written out for a reader.
+ * `HCG_ANALYSIS_GUARDS=off`: no review, no repair, no regeneration, no drop,
+ * no recomputed total — the model's own draft, assembled. Both arms are then
+ * measured with the same checks (the word-list lint and a post-hoc review of
+ * the whole report), as measurements rather than gates, and both are written
+ * out for a reader.
  *
  * What this does NOT test: the code-written observations (they are a schema
  * decision — the model is never asked for them in either arm) and the
@@ -25,8 +26,8 @@ import { Effect, Layer } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { getFormById } from "@/forms";
-import { checkGrounding } from "@/forms/hcg-self-assessment/analysis-grounding";
 import { lintReport } from "@/forms/hcg-self-assessment/analysis-register";
+import { reviewReport } from "@/forms/hcg-self-assessment/analysis-review";
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
 import type { FieldValue } from "@/forms/types";
@@ -124,9 +125,14 @@ function prose(report: HCGAnalysisReport): { path: string; text: string }[] {
   return out;
 }
 
-function measure(report: HCGAnalysisReport, input: AnalysisInput): Measures {
+async function measure(
+  report: HCGAnalysisReport,
+  input: AnalysisInput,
+): Promise<Measures> {
   const lint = lintReport(report, LOCALE);
-  const grounding = checkGrounding(report, input.submission, LOCALE);
+  const grounding = await Effect.runPromise(
+    reviewReport(report, input).pipe(Effect.provide(EvalGenerationLayer)),
+  );
   const texts = prose(report);
 
   const emptyBodies = texts.filter(
@@ -188,7 +194,7 @@ async function runArm(arm: Run["arm"]): Promise<void> {
           ),
         );
         const latencyMs = performance.now() - started;
-        const measures = measure(result.report, input);
+        const measures = await measure(result.report, input);
         runs.push({ arm, name, latencyMs, measures });
         fs.writeFileSync(
           path.join(OUTPUT_DIR, `${arm}-${name}.json`),

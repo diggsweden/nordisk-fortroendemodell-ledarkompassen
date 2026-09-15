@@ -1,24 +1,21 @@
 /**
- * Register repair for generated HCG report sections — string-level incisions.
+ * Register repair for generated HCG report sections — string-level rewrites.
  *
- * The register (analysis-register.ts) is enforced twice: the prompt asks for
- * it, and this pass checks the result. The generated object is linted; the
- * flagged strings, and only those, are sent to the model with their findings,
- * and the rewrites are spliced back by path. Nothing that was not flagged
- * leaves this process or can change. One call covers every flagged string in
- * the object, so the eight principle assessments are repaired together after
- * they are generated, and the synthesis once after that.
+ * The fix half of generate → review → fix. The caller hands over the findings
+ * of the word-list lint and of the review (analysis-review.ts); only the
+ * flagged strings travel to the model, each with what was found in it, and
+ * the rewrites are spliced back by path. Nothing that was not flagged leaves
+ * this process or can change. One call covers every flagged string of a
+ * stage.
  *
- * The caller may add its own findings through `check` — the grounding check
- * in analysis-grounding.ts, which knows the answers' states — and they travel
- * with the register findings, note included.
- *
- * One attempt, within a time budget (20 s by default). A violation that
- * survives it, or a model that does not answer in time, is logged and the
- * draft kept as it is, so a stubborn phrase costs one small call, never a
- * failed analysis and never the analysis's latency target. (Two runs of the tone
- * eval showed a second attempt fixing none of nine leftovers while adding ten
- * to thirty seconds per stage; the rewrite prompt does the work instead.)
+ * Phrases with one safe replacement are substituted by code first, so the
+ * model's rewrite is spent on the sentences that need judgement. One attempt,
+ * within a time budget (20 s by default): the caller reviews the result again
+ * and decides what happens next — a regeneration, or dropping the item — so a
+ * second attempt here would only add latency (two eval runs had shown it
+ * fixing none of nine leftovers). A call that fails or does not answer in
+ * time returns the draft as it is, with a warning; a stubborn phrase never
+ * fails an analysis.
  */
 import "server-only";
 
@@ -34,18 +31,11 @@ import {
 import {
   applyLiteralFixes,
   type LintFinding,
-  lintReport,
+  lintText,
 } from "./analysis-register";
 
 const REPAIR_TEMPERATURE = 0.1;
-/**
- * Two attempts. The second is only ever asked about the strings the first
- * left flagged, so it costs one small call and only when something failed —
- * and an eval run showed the writer leaving a single banned word behind in one
- * report of four, which one more attempt can settle.
- */
-const MAX_REPAIR_ATTEMPTS = 2;
-/** A repair call is one or two sentences; one that takes longer than this is queueing, not working. */
+/** A repair call rewrites a handful of strings; one that takes longer than this is queueing, not working. */
 const DEFAULT_REPAIR_TIMEOUT: Duration.DurationInput = "20 seconds";
 
 export type Rewrite = { readonly path: string; readonly text: string };
@@ -66,7 +56,7 @@ const rewritesSchema = z.object({
 // =============================================================================
 
 /** "areaAssessments[0].recommendations[1].title" → ["areaAssessments", 0, "recommendations", 1, "title"] */
-function parsePath(path: string): Array<string | number> {
+export function parsePath(path: string): Array<string | number> {
   const keys: Array<string | number> = [];
   for (const match of path.matchAll(/([^.[\]]+)|\[(\d+)\]/g)) {
     keys.push(match[2] !== undefined ? Number(match[2]) : match[1]);
@@ -114,21 +104,44 @@ export function applyRewrites<T>(draft: T, rewrites: readonly Rewrite[]): T {
   return clone;
 }
 
-/** Group the lint findings by path into the strings to rewrite. */
-function flaggedStrings(
+// =============================================================================
+// What still needs the model
+// =============================================================================
+
+/** The review's findings stand as given; the lint's are recomputed on the fixed text. */
+const fromReview = (finding: LintFinding): boolean =>
+  finding.category === "grounding" || finding.category === "review";
+
+/**
+ * The literal fixes for the flagged strings, and the strings that still need
+ * a rewrite after them, each with the findings that remain.
+ */
+function settle(
   draft: unknown,
   findings: readonly LintFinding[],
-): FlaggedString[] {
+  locale: string,
+): { literal: Rewrite[]; strings: FlaggedString[] } {
   const byPath = new Map<string, LintFinding[]>();
   for (const finding of findings) {
     if (!finding.path) continue;
     byPath.set(finding.path, [...(byPath.get(finding.path) ?? []), finding]);
   }
-  return [...byPath.entries()].map(([path, found]) => ({
-    path,
-    text: getAtPath(draft, path) ?? "",
-    findings: found,
-  }));
+  const literal: Rewrite[] = [];
+  const strings: FlaggedString[] = [];
+  for (const [path, found] of byPath) {
+    const original = getAtPath(draft, path);
+    if (original === undefined) continue;
+    const text = applyLiteralFixes(original, locale);
+    if (text !== original) literal.push({ path, text });
+    const remaining: LintFinding[] = [
+      ...found.filter(fromReview),
+      ...(found.some((f) => !fromReview(f))
+        ? lintText(text, locale).map((f) => ({ ...f, path }))
+        : []),
+    ];
+    if (remaining.length > 0) strings.push({ path, text, findings: remaining });
+  }
+  return { literal, strings };
 }
 
 // =============================================================================
@@ -138,13 +151,13 @@ function flaggedStrings(
 type RepairArgs<T> = {
   /** The generated section, array of sections, or whole report. */
   readonly draft: T;
+  /** What the lint and the review found in `draft`; nothing else is touched. */
+  readonly findings: readonly LintFinding[];
   /** Report language; selects the register word lists and templates. */
   readonly locale: string;
   /** Trace name of the original generation; the repair is `<functionId>.repair`. */
   readonly functionId: string;
   readonly telemetryContext?: TelemetryContext;
-  /** Extra findings computed from the current draft, merged with the register lint. */
-  readonly check?: (draft: T) => readonly LintFinding[];
   /** Time budget for the model call; the draft is kept unrepaired when it runs out. */
   readonly timeout?: Duration.DurationInput;
 };
@@ -152,87 +165,57 @@ type RepairArgs<T> = {
 export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
   function* <T>({
     draft,
+    findings,
     locale,
     functionId,
     telemetryContext,
-    check,
     timeout = DEFAULT_REPAIR_TIMEOUT,
   }: RepairArgs<T>) {
-    const findingsIn = (value: T): LintFinding[] => [
-      ...lintReport(value, locale),
-      ...(check?.(value) ?? []),
-    ];
+    if (findings.length === 0) return draft;
 
-    let current = draft;
-    let findings = findingsIn(current);
-    if (findings.length === 0) return current;
+    const { literal, strings } = settle(draft, findings, locale);
+    const current = literal.length > 0 ? applyRewrites(draft, literal) : draft;
+    if (strings.length === 0) return current;
 
-    // What code can settle without a model: a banned phrase with one safe
-    // replacement. Doing it here keeps the model's one rewrite for the
-    // sentences that need judgement, and stops it from trading one finding
-    // for another across attempts.
-    const literal = flaggedStrings(current, findings)
-      .map(({ path, text }) => ({
-        path,
-        text: applyLiteralFixes(text, locale),
-      }))
-      .filter((rewrite) => rewrite.text !== getAtPath(current, rewrite.path));
-    if (literal.length > 0) {
-      current = applyRewrites(current, literal);
-      findings = findingsIn(current);
-      if (findings.length === 0) return current;
-    }
-
-    const generation = yield* GenerationService;
-    const system = buildRepairSystemPrompt(locale);
-
-    for (let attempt = 1; attempt <= MAX_REPAIR_ATTEMPTS; attempt++) {
-      const strings = flaggedStrings(current, findings);
-      yield* Effect.log(
-        `[hcg-analyze] register repair ${String(attempt)}/${String(MAX_REPAIR_ATTEMPTS)}: ${String(strings.length)} string(s) in ${functionId} — ${findings
-          .map((f) => `${f.category} "${f.term}"`)
-          .join(", ")}`,
-      );
-
-      const answer = yield* generation
-        .generateObject({
-          functionId: `${functionId}.repair`,
-          telemetryContext,
-          schema: rewritesSchema,
-          system,
-          prompt: buildRewritePrompt({ strings, locale }),
-          temperature: REPAIR_TEMPERATURE,
-        })
-        .pipe(Effect.timeoutOption(timeout));
-
-      if (Option.isNone(answer)) {
-        yield* Effect.logWarning(
-          `[hcg-analyze] register repair in ${functionId} did not answer within the budget; draft kept as generated`,
-        );
-        return current;
-      }
-
-      const asked = new Set(strings.map((s) => s.path));
-      current = applyRewrites(
-        current,
-        answer.value.rewrites.filter((rewrite) => asked.has(rewrite.path)),
-      );
-
-      findings = findingsIn(current);
-      if (findings.length === 0) return current;
-    }
-
-    yield* Effect.logWarning(
-      `[hcg-analyze] register repair left ${String(findings.length)} finding(s) in ${functionId} after ${String(MAX_REPAIR_ATTEMPTS)} attempts`,
-      {
-        findings: findings.map((f) => ({
-          category: f.category,
-          term: f.term,
-          path: f.path,
-        })),
-      },
+    yield* Effect.log(
+      `[hcg-analyze] register repair: ${String(strings.length)} string(s) in ${functionId} — ${strings
+        .flatMap((s) => s.findings)
+        .map((f) => `${f.category} "${f.term}"`)
+        .join(", ")}`,
     );
 
-    return current;
+    const generation = yield* GenerationService;
+    const answer = yield* generation
+      .generateObject({
+        functionId: `${functionId}.repair`,
+        telemetryContext,
+        schema: rewritesSchema,
+        system: buildRepairSystemPrompt(locale),
+        prompt: buildRewritePrompt({ strings, locale }),
+        temperature: REPAIR_TEMPERATURE,
+        timeout,
+      })
+      .pipe(
+        Effect.timeoutOption(timeout),
+        Effect.catchAll((error) =>
+          Effect.logWarning(
+            `[hcg-analyze] register repair in ${functionId} failed; draft kept as generated`,
+            { error: String(error) },
+          ).pipe(Effect.as(Option.none())),
+        ),
+      );
+
+    if (Option.isNone(answer)) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] register repair in ${functionId} did not answer within the budget; draft kept as generated`,
+      );
+      return current;
+    }
+
+    const asked = new Set(strings.map((s) => s.path));
+    return applyRewrites(
+      current,
+      answer.value.rewrites.filter((rewrite) => asked.has(rewrite.path)),
+    );
   },
 );
