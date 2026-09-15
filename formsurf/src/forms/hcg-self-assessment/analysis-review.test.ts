@@ -8,6 +8,7 @@ import { GenerationService } from "@/lib/effect/services/GenerationService";
 import type { LintFinding } from "./analysis-register";
 import {
   dropFailing,
+  dropRepeats,
   modelStrings,
   reasonsOf,
   reviewDraft,
@@ -271,6 +272,117 @@ describe("reviewDraft", () => {
       ),
     );
     expect(findings).toEqual([]);
+  });
+});
+
+describe("dropRepeats", () => {
+  const long = (n: number) =>
+    `Det framgår inte av era svar hur ni följer upp att budskapen förstås som avsett av användarna, del ${String(n)}.`;
+  const point = (title: string, description: string) => ({
+    title,
+    description,
+    basedOn: ["q3"],
+  });
+  const areaWith = (
+    areaNumber: number,
+    summary: string,
+    points: ReturnType<typeof point>[],
+  ) => ({
+    areaName: "x",
+    areaNumber,
+    practiceLevel: "partial" as const,
+    riskLevel: "medium" as const,
+    score: 40,
+    summary,
+    keyObservations: [],
+    recommendations: points,
+    basedOn: ["q3"],
+  });
+  const report = {
+    assessmentSummary: {
+      overallLevel: "partial" as const,
+      overallScore: 40,
+      overallRecommendation: long(1),
+      keyStrengths: [long(2), long(1)],
+      keyGaps: [long(3), long(3)],
+    },
+    areaAssessments: [
+      areaWith(1, long(4), [
+        point("Vem hos er …?", long(5)),
+        point("Hur …?", `${long(4)} Och en till mening om samma sak.`),
+      ]),
+    ],
+    implementationRecommendations: [
+      {
+        category: "implementation" as const,
+        actions: [
+          {
+            title: "Vem hos er …?",
+            description: long(5),
+            relatedAreas: [],
+            basedOn: ["q3"],
+          },
+          {
+            title: "Ny fråga?",
+            description: long(6),
+            relatedAreas: [],
+            basedOn: ["q3"],
+          },
+        ],
+      },
+    ],
+    metadata: { projectName: "p" },
+  };
+
+  it("drops each item that repeats a sentence already printed, keeping the first occurrence and the texts that cannot be dropped", () => {
+    const { report: out, dropped } = dropRepeats(report);
+    // The closing paragraph wins over the strength that copies it; the second
+    // open question copies the first; the point copies its principle's
+    // summary; the collected point copies the per-principle point.
+    expect(out.assessmentSummary.keyStrengths).toEqual([long(2)]);
+    expect(out.assessmentSummary.keyGaps).toEqual([long(3)]);
+    expect(out.areaAssessments[0].recommendations.map((p) => p.title)).toEqual([
+      "Vem hos er …?",
+    ]);
+    expect(
+      out.implementationRecommendations[0].actions.map((a) => a.title),
+    ).toEqual(["Ny fråga?"]);
+    expect(dropped).toEqual([
+      "assessmentSummary.keyStrengths[1]",
+      "assessmentSummary.keyGaps[1]",
+      "areaAssessments[0].recommendations[1]",
+      "implementationRecommendations[0].actions[0]",
+    ]);
+    // Never mutated.
+    expect(report.assessmentSummary.keyStrengths).toHaveLength(2);
+  });
+
+  it("ignores short sentences and leaves a report without repeats alone", () => {
+    const clean = {
+      ...report,
+      assessmentSummary: {
+        ...report.assessmentSummary,
+        keyStrengths: ["Kort.", "Kort."],
+        keyGaps: [long(7)],
+      },
+      areaAssessments: [areaWith(1, long(8), [point("Vem?", long(9))])],
+      implementationRecommendations: [
+        {
+          category: "implementation" as const,
+          actions: [
+            {
+              title: "Ny?",
+              description: long(10),
+              relatedAreas: [],
+              basedOn: ["q3"],
+            },
+          ],
+        },
+      ],
+    };
+    const { report: out, dropped } = dropRepeats(clean);
+    expect(dropped).toEqual([]);
+    expect(out).toEqual(clean);
   });
 });
 

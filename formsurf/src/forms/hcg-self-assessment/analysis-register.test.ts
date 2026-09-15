@@ -124,7 +124,7 @@ describe("lintReport", () => {
       },
       areaAssessments: [
         {
-          summary: "Ni har svarat att en innovationsfunktion finns.",
+          summary: "Era svar tyder på att en innovationsfunktion finns.",
           recommendations: [
             {
               title: "Säkerställ ägarskap",
@@ -179,7 +179,7 @@ describe("lintText — deficit framing vs. legitimate absence (sv)", () => {
   it("does not flag 'väsentliga', which the questions themselves use", () => {
     expect(
       lintText(
-        "Ni har svarat att användarna kan se de väsentliga stegen i förväg.",
+        "Era svar tyder på att användarna kan se de väsentliga stegen i förväg.",
         "sv",
       ),
     ).toEqual([]);
@@ -226,7 +226,7 @@ describe("registerReminder", () => {
 describe("lintText — question ids leaking into prose", () => {
   it("flags a question id written into a sentence, in any locale", () => {
     const findings = lintText(
-      "Ni har svarat att en innovationsfunktion finns (baserat på q16-innovation-function, project-description).",
+      "Era svar tyder på att en innovationsfunktion finns (baserat på q16-innovation-function, project-description).",
       "sv",
     );
     expect(findings.map((f) => f.category)).toEqual(["id-leak", "id-leak"]);
@@ -240,7 +240,7 @@ describe("lintText — question ids leaking into prose", () => {
     const report = {
       areaAssessments: [
         {
-          summary: "Ni har svarat att en innovationsfunktion finns.",
+          summary: "Era svar tyder på att en innovationsfunktion finns.",
           basedOn: ["q16-innovation-function", "project-description"],
           recommendations: [
             {
@@ -385,7 +385,30 @@ describe("register — fourth round (residue of the grounding review)", () => {
       expect(lintText(after, "sv")).toEqual([]);
     }
     expect(
-      lintText("Er självskattning visar att ni har svarat ja på frågan.", "sv"),
+      lintText("Er självskattning visar att ni har en avsatt budget.", "sv"),
+    ).toEqual([]);
+  });
+});
+
+describe("lintText — the prose never reports the act of answering", () => {
+  it("flags 'ni har svarat' and its equivalents; the observations quote answers in that form, the prose interprets", () => {
+    expect(
+      lintText("Ni har svarat att ni inte har en utpekad ägare.", "sv").map(
+        (f) => `${f.category}:${f.term}`,
+      ),
+    ).toEqual(["jargon:ni har svarat"]);
+    expect(
+      lintText("You answered that you have no owner.", "en").map((f) => f.term),
+    ).toEqual(["you answered"]);
+    expect(lintText("Dere har svart at …", "no").map((f) => f.term)).toEqual([
+      "dere har svart",
+    ]);
+    expect(lintText("I har svaret, at …", "da").map((f) => f.term)).toEqual([
+      "i har svaret",
+    ]);
+    // The sanctioned interpretation passes.
+    expect(
+      lintText("Era svar tyder på att ägarskapet är öppet.", "sv"),
     ).toEqual([]);
   });
 });
@@ -457,10 +480,7 @@ describe("register — sixth round (residue of the sixth review)", () => {
       ),
     ).toContain("subject");
     expect(
-      lintText(
-        "Att ni har svarat ja på frågan framgår av observationerna.",
-        "sv",
-      ),
+      lintText("Att ni har en avsatt budget framgår av observationerna.", "sv"),
     ).toEqual([]);
   });
 });

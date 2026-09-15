@@ -180,7 +180,7 @@
       "overallLevel": "Overall Practice Level",
       "keyStrengths": "Key Strengths",
       "keyGaps": "Key Uncertainties",
-      "coverage": "The total score rests on the {answered} of {total} areas you answered."
+      "coverage": "The total score rests on the {answered} of {total} areas that were answered."
     },
     "practiceLevelLabels": {
       "early": "Early",

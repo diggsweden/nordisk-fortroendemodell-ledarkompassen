@@ -15,11 +15,11 @@
  * Every generation is one stage of generate → review → fix (`runStage`). The
  * draft is reviewed by the word-list lint and by one model call against the
  * answers (analysis-review.ts); findings go to the string-level repair
- * (analysis-repair.ts) and the draft is reviewed again; a grounding finding
- * that survives triggers one regeneration, reviewed and repaired the same
- * way; what still fails is dropped item by item, or kept and logged where
- * nothing can be dropped. `HCG_ANALYSIS_GUARDS=off` skips all of that — the
- * A/B arm that measures what the prompts achieve alone.
+ * (analysis-repair.ts) and the draft is reviewed again; an item that still
+ * carries an unsupported claim is dropped; a claim that survives in a
+ * summary, which cannot be dropped, earns one regeneration, reviewed once.
+ * Nothing is printed twice. `HCG_ANALYSIS_GUARDS=off` skips all of that —
+ * the A/B arm that measures what the prompts achieve alone.
  *
  * Prompts live in analysis-prompts.ts (unit-tested as text); the register the
  * report must follow in analysis-register.ts; the code-written observations
@@ -54,6 +54,7 @@ import { type LintFinding, lintReport } from "./analysis-register";
 import { repairRegister } from "./analysis-repair";
 import {
   dropFailing,
+  dropRepeats,
   isGrounding,
   reasonsOf,
   reviewDraft,
@@ -172,8 +173,10 @@ const describeFindings = (findings: readonly LintFinding[]) =>
 /**
  * generate → review → fix for one stage. The review is the word-list lint
  * plus one model call against the answers; the fix is the string-level
- * repair, then one regeneration if a grounding finding survives it, then
- * dropping what still fails. Register leftovers are kept and logged.
+ * repair and a second review, then dropping the items that still carry an
+ * unsupported claim; a claim that survives in text that cannot be dropped
+ * earns one regeneration, reviewed once. Register leftovers are kept and
+ * logged.
  */
 const runStage = <T>(
   stage: Stage<T>,
@@ -212,19 +215,43 @@ const runStage = <T>(
         return { draft: repaired, findings: yield* review(repaired) };
       });
 
-    let outcome = yield* reviewAndRepair(first);
-    if (outcome.findings.some(isGrounding)) {
-      yield* Effect.log(
-        `[hcg-analyze] ${stage.functionId}: regenerating — ${String(outcome.findings.filter(isGrounding).length)} grounding finding(s) survived the repair`,
-      );
-      const again = yield* stage.generate(reasonsOf(outcome.findings));
-      outcome = yield* reviewAndRepair(again);
-    }
+    const outcome = yield* reviewAndRepair(first);
     if (outcome.findings.length === 0) return outcome.draft;
 
-    const grounding = outcome.findings.filter(isGrounding);
-    const register = outcome.findings.filter((f) => !isGrounding(f));
-    const { draft, dropped, kept } = dropFailing(outcome.draft, grounding);
+    // What the repair could not settle: an item with an unsupported claim is
+    // dropped. A summary or the closing paragraph cannot be dropped, so a
+    // claim that survives there earns the stage one regeneration, told what
+    // was wrong, reviewed once; its register leftovers get one repair with
+    // no review after it. (Regenerating on every grounding leftover was
+    // measured at 20–40 s per stage and resolved 5 of 21 findings; the item
+    // was dropped anyway.)
+    let grounding = outcome.findings.filter(isGrounding);
+    let register = outcome.findings.filter((f) => !isGrounding(f));
+    let { draft, dropped, kept } = dropFailing(outcome.draft, grounding);
+    if (kept.length > 0) {
+      const undroppable = grounding.filter((f) => kept.includes(f.path ?? ""));
+      yield* Effect.log(
+        `[hcg-analyze] ${stage.functionId}: regenerating — ${String(undroppable.length)} grounding finding(s) survived the repair in text that cannot be dropped`,
+        { findings: describeFindings(undroppable) },
+      );
+      const again = yield* stage.generate(reasonsOf(undroppable));
+      const findings = yield* review(again);
+      grounding = findings.filter(isGrounding);
+      register = findings.filter((f) => !isGrounding(f));
+      ({ draft, dropped, kept } = dropFailing(again, grounding));
+      if (register.length > 0) {
+        draft = yield* repairRegister({
+          draft,
+          findings: register.filter(
+            (f) => !dropped.some((item) => f.path?.startsWith(item)),
+          ),
+          locale,
+          functionId: stage.functionId,
+          telemetryContext: stage.telemetryContext,
+        });
+        register = lintReport(draft, locale);
+      }
+    }
     if (dropped.length > 0) {
       yield* Effect.logWarning(
         `[hcg-analyze] ${stage.functionId}: dropped ${String(dropped.length)} item(s) the review still failed`,
@@ -309,6 +336,26 @@ const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
 const wholeSubmission = (input: AnalysisInput): string =>
   input.submission?.prompt ?? input.prompt;
 
+/**
+ * The assembled report as it ships: nothing printed twice, and the total
+ * taken from the answered principles. Skipped with the guards off.
+ */
+const finish = (
+  report: HCGAnalysisReport,
+  guards: Guards,
+): Effect.Effect<HCGAnalysisReport> =>
+  Effect.gen(function* () {
+    if (guards === "off") return report;
+    const { report: once, dropped } = dropRepeats(report);
+    if (dropped.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] dropped ${String(dropped.length)} item(s) that repeated a sentence already printed`,
+        { dropped },
+      );
+    }
+    return overallFromAnswered(once);
+  });
+
 /** One pass producing the whole report from the fused brief. */
 const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
   function* (ctx: StrategyContext) {
@@ -350,7 +397,7 @@ const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
     };
 
     return {
-      report: guards === "off" ? report : overallFromAnswered(report),
+      report: yield* finish(report, guards),
       sources: ctx.research.sources,
     };
   },
@@ -425,6 +472,18 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     // --- Phase 2: summary and collected points, in parallel, over the area
     // results (not the raw sources). ---
     const facts = wholeSubmission(input);
+    // The collected points digest the per-principle points; their reviewer
+    // sees those points too, so a copy can be sent back to be said in new
+    // words.
+    const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. Each must carry the substance in new words, never a sentence copied from here.\n\n${JSON.stringify(
+      areaAssessments.map((area) => ({
+        areaNumber: area.areaNumber,
+        points: area.recommendations.map((point) => ({
+          title: point.title,
+          description: point.description,
+        })),
+      })),
+    )}`;
     const [summaryPart, pointsPart] = yield* Effect.all(
       [
         runStage(
@@ -452,7 +511,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
         runStage(
           {
             functionId: "hcgSelfAssessment.synthesis.points",
-            facts,
+            facts: pointsFacts,
             generate: (avoid) =>
               generation.generateObject({
                 functionId: "hcgSelfAssessment.synthesis.points",
@@ -484,7 +543,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
       metadata: summaryPart.metadata,
     };
     return {
-      report: guards === "off" ? report : overallFromAnswered(report),
+      report: yield* finish(report, guards),
       sources: ctx.research.sources,
     };
   },

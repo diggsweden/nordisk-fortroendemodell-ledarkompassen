@@ -533,7 +533,7 @@ describe("review prompts", () => {
     expect(system).toMatch(/Return "grounding" when/);
     expect(system).toMatch(/Return "register" when/);
     expect(system).toMatch(/Return "pass" otherwise/);
-    expect(system).toMatch(/restates an individual answer/);
+    expect(system).toMatch(/reports the act of answering/);
     expect(system).toMatch(/never mentioned/);
     expect(system).toMatch(/one item per path/);
   });

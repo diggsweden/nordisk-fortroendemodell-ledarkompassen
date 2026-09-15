@@ -108,11 +108,11 @@ const EN: WordList = {
   subjects: [
     "The (?:organisation|organization|assessment|analysis|report) (?:shows|demonstrates|has|is|exhibits|indicates)",
   ],
-  jargon: [],
+  // The observations quote every answer in this form; the prose interprets.
+  jargon: ["you answered", "you have answered", "you stated"],
   openers: [
     "Your answers suggest that",
     "Your self-assessment indicates that",
-    "You have answered that",
     "Your answers do not show whether",
     "It may be worth discussing",
   ],
@@ -217,6 +217,9 @@ const SV: WordList = {
     "(?:Organisationen|Myndigheten|Verksamheten) (?:skulle kunna|kan|bör|behöver)(?!\\p{L})",
   ],
   jargon: [
+    // The observations quote every answer in this form; the prose interprets.
+    "ni har svarat",
+    "ni svarade",
     "approach",
     "ansats*",
     "institutionaliser*",
@@ -256,8 +259,6 @@ const SV: WordList = {
   openers: [
     "Era svar tyder på att",
     "Er självskattning visar att",
-    "Ni har svarat att",
-    "Ni har svarat varken instämmer eller tar avstånd på",
     "Det framgår inte av era svar om",
     "Det kan vara värt att diskutera",
   ],
@@ -265,6 +266,10 @@ const SV: WordList = {
     {
       avoid: "det saknas / saknas information",
       use: "det framgår inte av era svar",
+    },
+    {
+      avoid: "ni har svarat att …",
+      use: 'vad svaret tyder på ("Era svar tyder på att …") eller vad det lämnar öppet — observationerna citerar redan svaret',
     },
     {
       avoid: "kritisk / centralt / särskilt viktigt",
@@ -352,11 +357,17 @@ const NO: WordList = {
   subjects: [
     "(?:Organisasjonen|Vurderingen|Analysen|Rapporten) (?:viser|har|er|demonstrerer)",
   ],
-  jargon: ["approach", "institusjonaliser*", "skaler* opp", "best practice"],
+  jargon: [
+    "dere har svart",
+    "dere svarte",
+    "approach",
+    "institusjonaliser*",
+    "skaler* opp",
+    "best practice",
+  ],
   openers: [
     "Svarene deres tyder på at",
     "Selvevalueringen deres viser at",
-    "Dere har svart at",
     "Det går ikke fram av svarene deres om",
     "Det kan være verdt å diskutere",
   ],
@@ -407,11 +418,17 @@ const DA: WordList = {
   subjects: [
     "(?:Organisationen|Vurderingen|Analysen|Rapporten) (?:viser|har|er|demonstrerer)",
   ],
-  jargon: ["approach", "institutionaliser*", "skaler* op", "best practice"],
+  jargon: [
+    "i har svaret",
+    "i svarede",
+    "approach",
+    "institutionaliser*",
+    "skaler* op",
+    "best practice",
+  ],
   openers: [
     "Jeres svar tyder på, at",
     "Jeres selvevaluering viser, at",
-    "I har svaret, at",
     "Det fremgår ikke af jeres svar, om",
     "Det kan være værd at drøfte",
   ],
@@ -661,7 +678,7 @@ export function lintReport(report: unknown, locale: string): LintFinding[] {
 
 const RULES = [
   'Address the reader in the second person plural (Swedish ni/er, Norwegian dere, Danish I/jeres, English you). The subject of every claim is the answers or the self-assessment, never "the organisation" in the third person.',
-  "Open every statement about the organisation with its evidence, using the openers below or close variants. Refer to free-text answers as the respondents' own description.",
+  "Open every statement about the organisation from the answers, using the openers below or close variants — as an interpretation across the answers, never by restating one answer (the observations already quote every answer verbatim). Refer to free-text answers as the respondents' own description.",
   'Consequences are possibilities, never facts: "can give", "may in turn", "could make it harder to". Never "creates", "leads to", "means that".',
   "Absence is not deficit. Say what the answers do not show, or which questions were not answered. Never say something is lacking, missing or insufficient.",
   'Discussion points are questions to the organisation, modelled on the compass\'s own challenge prompts ("Who in your organisation looks after …?", "How would you …?"), or "You may want to discuss …". Never open a sentence with an imperative verb, and never give instructions.',

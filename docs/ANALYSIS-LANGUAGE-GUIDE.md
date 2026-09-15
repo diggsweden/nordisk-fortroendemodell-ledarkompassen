@@ -156,10 +156,12 @@ word check. Native review of the two lists is welcome.
 |---|---|---|---|
 | Era svar tyder på att | Svarene deres tyder på at | Jeres svar tyder på, at | Your answers suggest that |
 | Er självskattning visar att | Selvevalueringen deres viser at | Jeres selvevaluering viser, at | Your self-assessment indicates that |
-| Ni har svarat att | Dere har svart at | I har svaret, at | You have answered that |
 | Det framgår inte av era svar om | Det går ikke fram av svarene deres om | Det fremgår ikke af jeres svar, om | Your answers do not show whether |
-| Ni har svarat att ni varken instämmer eller tar avstånd på | — | — | — |
 | Det kan vara värt att diskutera | Det kan være verdt å diskutere | Det kan være værd at drøfte | It may be worth discussing |
+
+*Ni har svarat att …* is not an opener for the model's prose: every answer is
+quoted in that form, verbatim, in the principle's observations, which code
+writes. The prose interprets across the answers and says what they leave open.
 
 ## What stays as it is
 

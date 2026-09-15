@@ -33,6 +33,7 @@ import {
 } from "./analysis-prompts";
 import type { LintFinding } from "./analysis-register";
 import { parsePath } from "./analysis-repair";
+import type { HCGAnalysisReport } from "./report-schema";
 
 const REVIEW_TEMPERATURE = 0;
 /** A review reads a few hundred words; one that takes longer than this is queueing, not reading. */
@@ -302,4 +303,93 @@ export function dropFailing<T>(
     }
   }
   return { draft: clone, dropped, kept };
+}
+
+// =============================================================================
+// Nothing printed twice
+// =============================================================================
+
+/** A sentence long enough that printing it twice is a copy, not a coincidence. */
+const COPY_MIN_CHARS = 60;
+
+/** The sentences of `text` that count as copies when printed twice, normalised. */
+const sentenceKeys = (text: string): string[] =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) =>
+      sentence
+        .toLowerCase()
+        .replace(/[\s.,;:!?”“"]+/g, " ")
+        .trim(),
+    )
+    .filter((key) => key.length >= COPY_MIN_CHARS);
+
+/**
+ * The report without items that repeat a sentence already printed. The
+ * strengths, the open questions, the per-principle points and the collected
+ * points are asked for in new words each; the model copies anyway, and
+ * readers notice. Texts that cannot be dropped — the closing paragraph, the
+ * principle summaries — are what the rest is checked against, then each
+ * droppable item in reading order keeps its first occurrence. Code never
+ * rewrites a sentence here: an item goes whole or stays whole.
+ */
+export function dropRepeats(report: HCGAnalysisReport): {
+  readonly report: HCGAnalysisReport;
+  readonly dropped: readonly string[];
+} {
+  const printed = new Set<string>();
+  const remember = (text: string) => {
+    for (const key of sentenceKeys(text)) printed.add(key);
+  };
+  const keep = (path: string, ...texts: string[]): boolean => {
+    const keys = texts.flatMap(sentenceKeys);
+    if (keys.some((key) => printed.has(key))) {
+      dropped.push(path);
+      return false;
+    }
+    for (const key of keys) printed.add(key);
+    return true;
+  };
+  const dropped: string[] = [];
+
+  remember(report.assessmentSummary.overallRecommendation);
+  for (const area of report.areaAssessments) remember(area.summary);
+
+  const keyStrengths = report.assessmentSummary.keyStrengths.filter((text, i) =>
+    keep(`assessmentSummary.keyStrengths[${String(i)}]`, text),
+  );
+  const keyGaps = report.assessmentSummary.keyGaps.filter((text, i) =>
+    keep(`assessmentSummary.keyGaps[${String(i)}]`, text),
+  );
+  const areaAssessments = report.areaAssessments.map((area, a) => ({
+    ...area,
+    recommendations: area.recommendations.filter((point, p) =>
+      keep(
+        `areaAssessments[${String(a)}].recommendations[${String(p)}]`,
+        point.title,
+        point.description,
+      ),
+    ),
+  }));
+  const implementationRecommendations =
+    report.implementationRecommendations.map((category, c) => ({
+      ...category,
+      actions: category.actions.filter((action, i) =>
+        keep(
+          `implementationRecommendations[${String(c)}].actions[${String(i)}]`,
+          action.title,
+          action.description,
+        ),
+      ),
+    }));
+
+  return {
+    report: {
+      ...report,
+      assessmentSummary: { ...report.assessmentSummary, keyStrengths, keyGaps },
+      areaAssessments,
+      implementationRecommendations,
+    },
+    dropped,
+  };
 }
