@@ -1,46 +1,22 @@
-import { copyFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
 import { findContrastViolations, resolveRatio } from "./helpers/contrast";
+import { PRODUCT_PAGES } from "./helpers/product-pages";
+import { openReportPreview } from "./helpers/report-preview";
 
 /**
  * WCAG 2.2 AA colour contrast (HCG-39, HCG-50).
  *
  * These failures shipped because nothing measured them: ACCESSIBILITY.md
  * claimed CI ran axe assertions, and no such dependency or spec existed. This
- * is that missing guard — see helpers/contrast.ts for why it is hand-rolled
- * rather than axe-core.
+ * is that missing guard. It stays hand-rolled alongside `axe.spec.ts` — see
+ * helpers/contrast.ts for why.
  */
 
-/**
- * Every route that paints product UI.
- *
- * `defaultLocale` is "en" with `localePrefix: "as-needed"`, so English paths
- * carry no prefix, and `/about` is pathname-mapped to `/privacy-policy` in
- * English (see i18n/routing.ts).
- */
-const PAGES = [
-  {
-    name: "form info (hcg-self-assessment)",
-    path: "/form/hcg-self-assessment",
-  },
-  { name: "form info (ai-risk-assessment)", path: "/form/ai-risk-assessment" },
-  {
-    name: "wizard (hcg-self-assessment)",
-    path: "/form/hcg-self-assessment/form",
-  },
-  {
-    name: "wizard (ai-risk-assessment)",
-    path: "/form/ai-risk-assessment/form",
-  },
-  { name: "privacy policy", path: "/privacy-policy" },
-];
-
-test.describe("colour contrast", () => {
+test.describe("colour contrast", { tag: "@a11y" }, () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
-  for (const { name, path } of PAGES) {
+  for (const { name, path } of PRODUCT_PAGES) {
     test(`${name} has no text below its AA threshold`, async ({ page }) => {
       await skipAssistantIntro(page);
       await page.goto(path);
@@ -62,37 +38,15 @@ test.describe("colour contrast", () => {
   }
 
   /**
-   * The analysis report, rendered through the dev preview.
-   *
-   * Worth its own case: the report components carry most of the status
-   * colours, and they are the one surface a normal run never reaches — a live
-   * /results/<uuid> needs credentials, a wizard submission and an unexpired
-   * Valkey entry. Checking it caught seven violations the page walk on the
-   * wizard could not see, all from --digg-orange-100 used as text (2.39 on
-   * its own badge tint, 2.63 as the large score number).
-   *
-   * The fixture is copied into `dev-reports/`, which is gitignored, so the
-   * committed copy under `fixtures/` is the source of truth.
+   * The analysis report, rendered through the dev preview. Worth its own
+   * case: checking it caught seven violations the wizard walk could not see,
+   * all from --digg-orange-100 used as text (2.39 on its own badge tint, 2.63
+   * as the large score number).
    */
   test("the analysis report has no text below its AA threshold", async ({
     page,
   }) => {
-    const fixture = "report-contrast.json";
-    const dir = path.join(process.cwd(), "dev-reports");
-    await mkdir(dir, { recursive: true });
-    await copyFile(
-      path.join(import.meta.dirname, "fixtures", fixture),
-      path.join(dir, fixture),
-    );
-
-    const response = await page.goto(`/dev/report?file=${fixture}`);
-    // The preview route is development-only; against a production-like server
-    // (PLAYWRIGHT_BASE_URL) it 404s and there is nothing to measure here.
-    test.skip(response?.status() === 404, "/dev/report is development-only");
-    await page.waitForLoadState("networkidle");
-
-    // Guard against measuring an error page and calling it clean.
-    await expect(page.locator("h1").first()).not.toHaveText(/couldn.t load/i);
+    await openReportPreview(page);
 
     const violations = await findContrastViolations(page);
     expect(

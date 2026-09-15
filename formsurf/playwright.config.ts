@@ -47,5 +47,7 @@ export default defineConfig({
     : {
         command: "pnpm dev",
         url: baseUrl,
+        // Cold Turbopack start on a CI runner is well past the 60s default.
+        timeout: 180_000,
       },
 });

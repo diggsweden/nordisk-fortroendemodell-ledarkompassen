@@ -1,12 +1,15 @@
 import type { Page } from "@playwright/test";
 
 /**
- * Colour-contrast auditing against WCAG 2.2 AA, without a third-party
- * dependency.
+ * Colour-contrast auditing against WCAG 2.2 AA.
  *
- * axe-core is the obvious tool here, but it ships under MPL-2.0, which is not
- * on the licence allowlist in CLAUDE.md. The rules we actually need are small
- * and fully specified, so they are implemented here instead:
+ * axe-core runs alongside this (see helpers/axe.ts), and its color-contrast
+ * rule is kept. This walker stays because it is stricter where our palette
+ * needs it: axe marks any element it cannot resolve a background for as
+ * "incomplete" and moves on, and it has no opinion on tokens — the focus ring
+ * is measured here against every page background it can land on, not only
+ * the one the audited control happens to sit on. The rules are small and
+ * fully specified:
  *
  * - 1.4.3 Contrast (Minimum): 4.5:1 for normal text, 3:1 for large text
  *   (>=24px, or >=18.66px when bold).
