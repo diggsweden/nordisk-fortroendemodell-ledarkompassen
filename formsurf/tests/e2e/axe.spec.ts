@@ -3,7 +3,7 @@ import { skipAssistantIntro } from "./helpers/assistant-intro";
 import { axe, formatViolations, noteIncomplete } from "./helpers/axe";
 import { gotoHydrated } from "./helpers/hydration";
 import { PRODUCT_PAGES } from "./helpers/product-pages";
-import { openReportPreview } from "./helpers/report-preview";
+import { openReportPreview, REPORT_FIXTURES } from "./helpers/report-preview";
 
 /**
  * axe-core on its defaults, on the pages as the browser actually renders them.
@@ -50,14 +50,18 @@ test.describe("axe-core defaults", { tag: "@a11y" }, () => {
     );
   });
 
-  /** The analysis report, rendered through the dev preview. */
-  test("the analysis report has no violations", async ({ page }) => {
-    await openReportPreview(page);
+  /** Each form's analysis report, rendered through the dev preview. */
+  for (const { name, fixture } of REPORT_FIXTURES) {
+    test(`the analysis report (${name}) has no violations`, async ({
+      page,
+    }) => {
+      await openReportPreview(page, fixture);
 
-    const results = await axe(page).analyze();
-    noteIncomplete(results);
-    expect(results.violations, formatViolations(results.violations)).toEqual(
-      [],
-    );
-  });
+      const results = await axe(page).analyze();
+      noteIncomplete(results);
+      expect(results.violations, formatViolations(results.violations)).toEqual(
+        [],
+      );
+    });
+  }
 });

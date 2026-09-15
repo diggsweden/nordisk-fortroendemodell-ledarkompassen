@@ -21,7 +21,7 @@
           {
             "title": "Rec 1.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "critical"
           },
           {
             "title": "Rec 1.2",
@@ -33,7 +33,7 @@
       {
         "areaName": "Principle 2",
         "areaNumber": 2,
-        "practiceLevel": "emerging",
+        "practiceLevel": "moderate",
         "riskLevel": "medium",
         "score": 45,
         "summary": "Summary for principle 2. [§1]",
@@ -54,7 +54,7 @@
       {
         "areaName": "Principle 3",
         "areaNumber": 3,
-        "practiceLevel": "absent",
+        "practiceLevel": "early",
         "riskLevel": "high",
         "score": 25,
         "summary": "Summary for principle 3. [§1]",
@@ -75,8 +75,8 @@
       {
         "areaName": "Principle 4",
         "areaNumber": 4,
-        "practiceLevel": "strong",
-        "riskLevel": "critical",
+        "practiceLevel": "advanced",
+        "riskLevel": "low",
         "score": 85,
         "summary": "Summary for principle 4. [§1]",
         "keyObservations": ["Observation 4.1", "Observation 4.2"],
@@ -117,7 +117,7 @@
       {
         "areaName": "Principle 6",
         "areaNumber": 6,
-        "practiceLevel": "emerging",
+        "practiceLevel": "moderate",
         "riskLevel": "low-medium",
         "score": 45,
         "summary": "Summary for principle 6. [§1]",
@@ -138,7 +138,7 @@
       {
         "areaName": "Principle 7",
         "areaNumber": 7,
-        "practiceLevel": "absent",
+        "practiceLevel": "early",
         "riskLevel": "medium",
         "score": 25,
         "summary": "Summary for principle 7. [§1]",
@@ -159,7 +159,7 @@
       {
         "areaName": "Principle 8",
         "areaNumber": 8,
-        "practiceLevel": "strong",
+        "practiceLevel": "advanced",
         "riskLevel": "high",
         "score": 85,
         "summary": "Summary for principle 8. [§1]",

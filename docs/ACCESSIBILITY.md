@@ -192,8 +192,13 @@ as a bug.
   - Everything axe can automate (text contrast, names, roles,
     landmarks, ARIA validity, structure) is `tests/e2e/axe.spec.ts`, which
     runs `@axe-core/playwright` on the same route list plus the wizard
-    in its validation-error state and the analysis report. Add a route
-    to `tests/e2e/helpers/product-pages.ts` and both specs pick it up.
+    in its validation-error state and each form's analysis report. Add a
+    route to `tests/e2e/helpers/product-pages.ts` and both specs pick it
+    up. Reports render through the dev preview from committed fixtures
+    in `tests/e2e/fixtures/`, one per form, listed in
+    `tests/e2e/helpers/report-preview.ts`; shape a fixture so every
+    status, risk, priority and score band appears at least once, since
+    axe only measures what is on the page.
     axe runs on its defaults (WCAG A/AA and Deque best-practice rules,
     no tag or rule allowlist); a rule that has to be disabled goes
     through `disableRules` in `helpers/axe.ts` with a comment saying
