@@ -18,17 +18,35 @@ esac
 # The commit may have run from a subdirectory; the docs live at the root.
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
+# Only docs that make claims a code diff can break: paths, services,
+# registries, spec and helper names. Requirements, licence policy and dated
+# write-ups are left out. CLAUDE.md is not listed: `claude -p` runs from the
+# project root and loads it as project instructions on its own.
+DOCS='
+docs/ARCHITECTURE.md
+docs/ACCESSIBILITY.md
+formsurf/docs/architecture.md
+formsurf/docs/ai-assistant-flow.md
+'
+
 {
   echo 'A git commit was just created. Check if any documentation needs updating.'
   echo
-  echo 'DIFF:'
+  echo 'FILES CHANGED:'
   # HEAD~1..HEAD only: a bare `git diff HEAD~1` also folds in whatever is
-  # still uncommitted in the working tree.
-  git diff HEAD~1 HEAD 2>/dev/null | head -200
+  # still uncommitted in the working tree. The stat is never truncated, so a
+  # renamed or added file cannot hide past the diff cap below.
+  git diff --stat HEAD~1 HEAD 2>/dev/null
+  echo
+  echo 'DIFF (fixtures and lockfiles omitted):'
+  git diff HEAD~1 HEAD -- . ':!**/fixtures/**' ':!pnpm-lock.yaml' 2>/dev/null | head -600
   echo
   echo 'DOCS:'
-  cat CLAUDE.md docs/*.md formsurf/docs/*.md 2>/dev/null
-  echo
+  for doc in $DOCS; do
+    echo "=== $doc"
+    cat "$doc" 2>/dev/null
+    echo
+  done
   echo 'Check if the code changes invalidate any claims the docs make (wrong file paths, removed features, renamed components, changed APIs, new services not documented). ONLY flag genuine staleness. If issues found, list them concisely. If consistent, say exactly: No documentation updates needed.'
 } | claude -p --model claude-sonnet-4-6 2>/dev/null | head -20 | jq -Rs '
   # Clean verdict: stay silent. Findings: show the user (systemMessage) and
