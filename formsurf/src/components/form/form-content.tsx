@@ -25,6 +25,7 @@ import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { FieldErrorAnnouncer } from "./field-error-announcer";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState, useFormId } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
@@ -56,6 +57,16 @@ function getGridClass(gridColumn?: GridColumn): string {
     default:
       return "md:col-span-2";
   }
+}
+
+/**
+ * The fields a rejection names. `_form` is the server's key for a pathless
+ * issue — a form-level line, not a field — and RHF has no such field to
+ * link or focus. Filtered on both the client and the server path so the two
+ * cannot drift apart.
+ */
+function rejectedFieldIds(errors: object): string[] {
+  return Object.keys(errors).filter((id) => id !== "_form");
 }
 
 /**
@@ -310,16 +321,17 @@ export function FormContent({
    * The single-page layout hides nothing, so the first rejected field is the
    * right place to land; RHF's default is re-created explicitly.
    */
+  const publishSubmitRefusal = wizard?.publishSubmitRefusal;
   const onRejected = useCallback(
     (errors: FieldErrors) => {
-      const fieldIds = Object.keys(errors);
-      if (wizard) {
-        wizard.publishSubmitRefusal(fieldIds);
+      const fieldIds = rejectedFieldIds(errors);
+      if (publishSubmitRefusal) {
+        publishSubmitRefusal(fieldIds);
         return;
       }
       if (fieldIds[0]) form.setFocus(fieldIds[0]);
     },
-    [wizard, form],
+    [publishSubmitRefusal, form],
   );
 
   // A server rejection reaches the user the same way. The action-state hook
@@ -328,15 +340,22 @@ export function FormContent({
   // its list from live errors). Form-level failures — a pathless issue or an
   // analysis error code — have no field to sit next to, so they ride along
   // as the summary's form-level line.
+  //
+  // Depends on the stable callback, NOT on `wizard`: the context value
+  // changes identity on every page move, and each run publishes a fresh
+  // refusal that the summary announces again. One server response, one
+  // announcement.
   useEffect(() => {
-    if (!wizard || state.success) return;
-    const fieldIds = Object.keys(state.errors ?? {}).filter(
-      (id) => id !== "_form",
-    );
-    const formError = state.errors?._form?.[0] ?? errorMessage;
-    if (fieldIds.length === 0 && !formError) return;
-    wizard.publishSubmitRefusal(fieldIds, formError);
-  }, [state, wizard, errorMessage]);
+    if (state.success) return;
+    const fieldIds = rejectedFieldIds(state.errors ?? {});
+    if (publishSubmitRefusal) {
+      const formError = state.errors?._form?.[0] ?? errorMessage;
+      if (fieldIds.length === 0 && !formError) return;
+      publishSubmitRefusal(fieldIds, formError);
+      return;
+    }
+    if (fieldIds[0]) form.setFocus(fieldIds[0]);
+  }, [state, publishSubmitRefusal, errorMessage, form]);
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
@@ -374,6 +393,9 @@ export function FormContent({
     return (
       <form ref={formRef} onSubmit={doSubmit} name={formName} noValidate>
         <SubmissionProgressModal pendingOpen={isPending} />
+        {/* Present from the first render: a live region announces only
+            content that changes AFTER it exists. */}
+        <FieldErrorAnnouncer fieldConfigs={fieldConfigs} />
         <WizardPageIndicator />
         {/*
          * Directly under the stepper: it explains a refusal the user just
@@ -418,6 +440,7 @@ export function FormContent({
       className="grid grid-cols-1 md:grid-cols-2 gap-6"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
+      <FieldErrorAnnouncer fieldConfigs={fieldConfigs} />
       {state.errors &&
         Object.keys(state.errors).length > 0 &&
         !state.message &&

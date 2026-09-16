@@ -342,6 +342,95 @@ describe("FormContent native validation", () => {
   });
 });
 
+describe("blur validation announcement", () => {
+  // The field's own message is not a live region (see FieldError); a
+  // required field left empty is announced through ONE polite status region
+  // at the form root instead. Both layouts carry it.
+  it("announces a required field left empty, on the wizard layout", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
+    render(
+      <FormContent
+        fieldConfigs={hcgConfigs}
+        submitLabel="Send"
+        pages={hcgPages}
+      />,
+      { wrapper: Wrapper },
+    );
+    const textarea = document.querySelector(
+      '[data-field-wrapper="project-description"] textarea',
+    ) as HTMLElement;
+
+    await user.click(textarea);
+    await user.tab();
+
+    // Passthrough translator: the composed string renders as its key.
+    await waitFor(() =>
+      expect(screen.getByTestId("field-error-announcer")).toHaveTextContent(
+        "errorAnnouncement",
+      ),
+    );
+  });
+
+  it("announces a required field left empty, on the single-page layout", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("hcg-self-assessment", null);
+    render(<FormContent fieldConfigs={hcgConfigs} submitLabel="Send" />, {
+      wrapper: Wrapper,
+    });
+    const textarea = document.querySelector(
+      '[data-field-wrapper="project-description"] textarea',
+    ) as HTMLElement;
+
+    await user.click(textarea);
+    await user.tab();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("field-error-announcer")).toHaveTextContent(
+        "errorAnnouncement",
+      ),
+    );
+  });
+});
+
+describe("single-page layout rejection", () => {
+  // No wizard, so nothing is hidden and there is no summary: the first
+  // rejected field is where the user lands, for a client and a server
+  // rejection alike.
+  it("focuses the field the server rejected", async () => {
+    const user = userEvent.setup();
+    const rejectedId = aiRiskConfigs.find((c) => c.required)?.id as string;
+    const handle: FormHandle = { current: null };
+    const { Wrapper, submitAction } = makeWrapper("ai-risk-assessment", null, {
+      success: false,
+      errors: { [rejectedId]: ["The server rejected this answer."] },
+    });
+    render(
+      <>
+        <FormContent fieldConfigs={aiRiskConfigs} submitLabel="Send" />
+        <CaptureForm handle={handle} />
+      </>,
+      { wrapper: Wrapper },
+    );
+    // Every page's fields are on this one page; answer them all so the
+    // client resolver lets the submit through to the server.
+    for (const page of aiRiskPages) {
+      await satisfyPage(handle, page, aiRiskConfigs);
+    }
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    await waitFor(() => expect(submitAction).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(
+        document.activeElement
+          ?.closest("[data-field-wrapper]")
+          ?.getAttribute("data-field-wrapper"),
+      ).toBe(rejectedId);
+    });
+  });
+});
+
 describe("wizard forward gate", () => {
   it("still blocks Next while the current page has an empty required field", async () => {
     const user = userEvent.setup();
@@ -624,5 +713,42 @@ describe("FormContent submit rejection recovery", () => {
     await waitFor(() => expect(summary()).toHaveFocus());
     expect(summary().textContent).toContain("errors.GUARDRAIL_ERROR");
     expect(within(summary()).queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("announces a server rejection once, not again on every page move", async () => {
+    // A server rejection is one event. The wizard context value changes
+    // identity on every page move, and a refusal effect that depends on it
+    // would re-publish — and re-focus the summary — each time the user
+    // navigates while the errors are still there.
+    const rejectedId = aiRiskPages[0].fieldIds.find(
+      (id) => aiRiskConfigs.find((c) => c.id === id)?.required,
+    ) as string;
+    const { user, handle } = await renderOnLastPage({
+      submitResult: {
+        success: false,
+        errors: { [rejectedId]: ["The server rejected this answer."] },
+      },
+    });
+    await satisfyPage(
+      handle,
+      aiRiskPages[aiRiskPages.length - 1],
+      aiRiskConfigs,
+    );
+    await user.click(screen.getByTestId("wizard-submit"));
+    await waitFor(() => expect(summary()).toHaveFocus());
+
+    await user.click(screen.getByTestId("wizard-previous"));
+    const landedOn = aiRiskPages.length - 1;
+    await waitFor(() => expect(currentStep()).toBe(landedOn));
+    // Let any re-publish triggered by the move settle before looking.
+    await act(async () => {});
+
+    // Landing focus belongs to the page heading; the refusal was already
+    // announced and the summary must not take focus back. (A landed move
+    // retires the refusal, so the summary is not even in the document.)
+    expect(
+      document.getElementById(`wizard-page-heading-${landedOn}`),
+    ).toHaveFocus();
+    expect(screen.queryByTestId("wizard-error-summary")).toBeNull();
   });
 });
