@@ -13,6 +13,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
 
 /** Fixture directory, at the app root. */
@@ -44,6 +45,38 @@ export async function readFixture(
   return JSON.parse(
     await fs.readFile(path.join(FIXTURE_DIR, path.basename(file)), "utf8"),
   );
+}
+
+export type FixtureValidation = { ok: true } | { ok: false; error: string };
+
+/**
+ * Check a fixture's report against its form's `reportSchema`.
+ *
+ * Fixtures are hand-edited or dumped from an older pipeline, so nothing
+ * upstream guarantees the shape. Without this, a value outside an enum only
+ * surfaces as a MISSING_MESSAGE warning from `t()` deep inside the renderer.
+ */
+export function validateFixtureReport(
+  stored: StoredAnalysisFixture,
+): FixtureValidation {
+  const schema = getFormById(stored.formId)?.analysisConfiguration
+    ?.reportSchema;
+  if (!schema) {
+    return {
+      ok: false,
+      error: `No report schema for form "${stored.formId}"`,
+    };
+  }
+
+  const result = schema.safeParse(stored.report);
+  if (result.success) {
+    return { ok: true };
+  }
+
+  const issues = result.error.issues
+    .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+    .join("; ");
+  return { ok: false, error: `Report does not match schema — ${issues}` };
 }
 
 export type FixtureListing = {

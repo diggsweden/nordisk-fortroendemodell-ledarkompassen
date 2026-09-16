@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -10,6 +9,12 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # pnpm/setup downloads the version devEngines asks for; if a fresh release
+  # has no binary published yet, fall back to whatever is installed instead
+  # of failing the job.
+  pnpm_config_pm_on_fail: ignore
 
 jobs:
   changes:
@@ -46,19 +51,12 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/setup@v2.1.0
         with:
-          package_json_file: formsurf/package.json
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: formsurf/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          working-directory: formsurf
+          runtime: node@24
+          require-lockfile: true
+          cache: true
 
       - name: Create Next.js types
         run: pnpm next typegen
@@ -78,3 +76,51 @@ jobs:
 
       - name: Unit tests
         run: pnpm test
+
+  # Accessibility gate: axe-core on its defaults plus the focus-ring contrast
+  # spec, against the rendered product routes. The audited pages never touch
+  # the AI layer, Valkey or ChromaDB, so no secrets are needed and none are
+  # passed.
+  e2e-a11y:
+    name: E2E accessibility (formsurf)
+    needs: changes
+    if: needs.changes.outputs.formsurf == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: formsurf
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2.1.0
+        with:
+          working-directory: formsurf
+          runtime: node@24
+          require-lockfile: true
+          cache: true
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      # NODE_ENV=test makes `next dev` load only the committed `.env`:
+      # `.env.development` points VALKEY_HOST, OTEL and uploads at a dev
+      # machine's docker, and with VALKEY_HOST set proxy.ts opens a Valkey
+      # rate limiter on every request, which times out here and 500s every
+      # page. The compiled app still runs as development (Turbopack inlines
+      # that), so /dev/report and the dev overlay behave as they do locally.
+      - name: Accessibility e2e
+        run: pnpm test:e2e:a11y
+        env:
+          NODE_ENV: test
+
+      - name: Upload traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-a11y
+          path: formsurf/test-results/
+          retention-days: 7

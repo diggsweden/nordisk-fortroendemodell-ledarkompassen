@@ -104,8 +104,9 @@ The form registry must stay free of JSX. CLI scripts (`pnpm ingest`) run
 the form graph under node's native type stripping, which erases types but
 cannot transform JSX — a single `.tsx` import reachable from
 `forms/index.ts` breaks ingestion with `ERR_UNKNOWN_FILE_EXTENSION`. So
-`form.ts` carries only `analysisConfiguration.analyze`, and each form's
-`renderers.ts` pairs its `ReportComponent` with its `ReportPDF`:
+`form.ts` carries only `analysisConfiguration.analyze` and its
+`reportSchema` (plain Zod, no JSX), and each form's `renderers.ts` pairs
+its `ReportComponent` with its `ReportPDF`:
 
 ```typescript
 // src/forms/<id>/renderers.ts

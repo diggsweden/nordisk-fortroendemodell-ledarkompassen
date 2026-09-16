@@ -26,6 +26,7 @@ import {
   listFixtures,
   readFixture,
   type StoredAnalysisFixture,
+  validateFixtureReport,
 } from "@/lib/dev/report-fixtures";
 
 // Bypass instant navigation validation - this is a dev only route.
@@ -119,6 +120,13 @@ export default async function DevReportPage({
         notice={`No HTML report renderer for form "${stored.formId}" in locale "${locale}"`}
       />
     );
+  }
+
+  // Fail loud on a hand-edited or outdated fixture instead of letting bad
+  // enum values reach the renderer as MISSING_MESSAGE warnings.
+  const validation = validateFixtureReport(stored);
+  if (!validation.ok) {
+    return <FixtureIndex notice={`dev-reports/${file}: ${validation.error}`} />;
   }
 
   const { ReportComponent } = renderers;

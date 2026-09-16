@@ -24,7 +24,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  reporter: process.env.CI ? "github" : "list",
+  // `github` alone prints one dot per test; `list` names each test in the job
+  // log, next to the `axe-incomplete` lines the tests print themselves.
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
   timeout: 60_000,
 
   use: {
@@ -47,5 +49,7 @@ export default defineConfig({
     : {
         command: "pnpm dev",
         url: baseUrl,
+        // Cold Turbopack start on a CI runner is well past the 60s default.
+        timeout: 180_000,
       },
 });

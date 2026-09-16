@@ -1,111 +1,20 @@
-import { copyFile, mkdir } from "node:fs/promises";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { skipAssistantIntro } from "./helpers/assistant-intro";
-import { findContrastViolations, resolveRatio } from "./helpers/contrast";
+import { resolveRatio } from "./helpers/contrast";
 
 /**
- * WCAG 2.2 AA colour contrast (HCG-39, HCG-50).
+ * Non-text contrast (WCAG 1.4.11) and token-level guards (HCG-39, HCG-50).
  *
- * These failures shipped because nothing measured them: ACCESSIBILITY.md
- * claimed CI ran axe assertions, and no such dependency or spec existed. This
- * is that missing guard — see helpers/contrast.ts for why it is hand-rolled
- * rather than axe-core.
+ * Text contrast is axe's job (`axe.spec.ts`, rule `color-contrast`). What
+ * stays here is what axe cannot do: drive keyboard focus and measure the ring
+ * that actually paints, and check a token against every background it can
+ * land on rather than the one an audited element happens to sit on. The
+ * 1.03:1 ring on the chat header shipped past every token-level assertion;
+ * walking the real tab order is what caught it.
  */
 
-/**
- * Every route that paints product UI.
- *
- * `defaultLocale` is "en" with `localePrefix: "as-needed"`, so English paths
- * carry no prefix, and `/about` is pathname-mapped to `/privacy-policy` in
- * English (see i18n/routing.ts).
- */
-const PAGES = [
-  {
-    name: "form info (hcg-self-assessment)",
-    path: "/form/hcg-self-assessment",
-  },
-  { name: "form info (ai-risk-assessment)", path: "/form/ai-risk-assessment" },
-  {
-    name: "wizard (hcg-self-assessment)",
-    path: "/form/hcg-self-assessment/form",
-  },
-  {
-    name: "wizard (ai-risk-assessment)",
-    path: "/form/ai-risk-assessment/form",
-  },
-  { name: "privacy policy", path: "/privacy-policy" },
-];
-
-test.describe("colour contrast", () => {
+test.describe("focus and token contrast", { tag: "@a11y" }, () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
-
-  for (const { name, path } of PAGES) {
-    test(`${name} has no text below its AA threshold`, async ({ page }) => {
-      await skipAssistantIntro(page);
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-
-      const violations = await findContrastViolations(page);
-
-      expect(
-        violations,
-        violations
-          .map(
-            (v) =>
-              `${v.ratio}:1 (needs ${v.required}:1) — ${v.foreground} on ${v.background}` +
-              ` at ${v.fontSizePx}px${v.bold ? " bold" : ""}\n    ${v.selector}\n    "${v.text}"`,
-          )
-          .join("\n\n"),
-      ).toEqual([]);
-    });
-  }
-
-  /**
-   * The analysis report, rendered through the dev preview.
-   *
-   * Worth its own case: the report components carry most of the status
-   * colours, and they are the one surface a normal run never reaches — a live
-   * /results/<uuid> needs credentials, a wizard submission and an unexpired
-   * Valkey entry. Checking it caught seven violations the page walk on the
-   * wizard could not see, all from --digg-orange-100 used as text (2.39 on
-   * its own badge tint, 2.63 as the large score number).
-   *
-   * The fixture is copied into `dev-reports/`, which is gitignored, so the
-   * committed copy under `fixtures/` is the source of truth.
-   */
-  test("the analysis report has no text below its AA threshold", async ({
-    page,
-  }) => {
-    const fixture = "report-contrast.json";
-    const dir = path.join(process.cwd(), "dev-reports");
-    await mkdir(dir, { recursive: true });
-    await copyFile(
-      path.join(import.meta.dirname, "fixtures", fixture),
-      path.join(dir, fixture),
-    );
-
-    const response = await page.goto(`/dev/report?file=${fixture}`);
-    // The preview route is development-only; against a production-like server
-    // (PLAYWRIGHT_BASE_URL) it 404s and there is nothing to measure here.
-    test.skip(response?.status() === 404, "/dev/report is development-only");
-    await page.waitForLoadState("networkidle");
-
-    // Guard against measuring an error page and calling it clean.
-    await expect(page.locator("h1").first()).not.toHaveText(/couldn.t load/i);
-
-    const violations = await findContrastViolations(page);
-    expect(
-      violations,
-      violations
-        .map(
-          (v) =>
-            `${v.ratio}:1 (needs ${v.required}:1) — ${v.foreground} on ${v.background}` +
-            ` at ${v.fontSizePx}px${v.bold ? " bold" : ""}\n    ${v.selector}\n    "${v.text}"`,
-        )
-        .join("\n\n"),
-    ).toEqual([]);
-  });
 
   /**
    * 1.4.11 for the focus ring. Asserted token-against-token: the ring is drawn
