@@ -1,12 +1,11 @@
 /**
  * Encode a value as a JS literal safe to embed in an inline script body.
  * JSON escapes quotes and backslashes; `<` is escaped too so a value can
- * never close the surrounding `<script>` element.
+ * never close the surrounding `<script>` element. Values JSON has no
+ * representation for (undefined, functions, symbols) become `undefined`.
  */
 export function toScriptLiteral(value: unknown): string {
-  return value === undefined
-    ? "undefined"
-    : JSON.stringify(value).replace(/</g, "\\u003c");
+  return (JSON.stringify(value) ?? "undefined").replace(/</g, "\\u003c");
 }
 
 /**
@@ -26,7 +25,7 @@ export function InlineScript({ html }: { html: string }) {
     <script
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: the body is built from JSON-encoded literals by the caller (see local-date.tsx, local-date-time.tsx)
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: the body is built from JSON-encoded literals by the caller (see local-date.tsx)
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

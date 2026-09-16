@@ -1,4 +1,4 @@
-import { LocalDateTime } from "@/components/local-date-time";
+import { LocalDate } from "@/components/local-date";
 
 type ResultsDatesProps = {
   generatedLabel: string;
@@ -24,11 +24,11 @@ export function ResultsDates({
     <>
       <p>
         {generatedLabel}{" "}
-        <LocalDateTime date={createdAt} locale={locale} options={options} />
+        <LocalDate date={createdAt} locale={locale} options={options} />
       </p>
       <p className="text-digg-orange-100">
         {expiresLabel}{" "}
-        <LocalDateTime date={expiresAt} locale={locale} options={options} />
+        <LocalDate date={expiresAt} locale={locale} options={options} />
       </p>
     </>
   );
