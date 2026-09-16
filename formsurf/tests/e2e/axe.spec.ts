@@ -18,7 +18,13 @@ test.describe("axe-core defaults", { tag: "@a11y" }, () => {
   for (const { name, path } of PRODUCT_PAGES) {
     test(`${name} has no violations`, async ({ page }) => {
       await skipAssistantIntro(page);
-      await page.goto(path);
+      const response = await page.goto(path);
+      // A 500 renders the dev error page and a redirect lands on /login;
+      // axe finds nothing wrong with either, so the status is the gate.
+      expect(
+        response?.status(),
+        `${path} must load; axe on an error page proves nothing`,
+      ).toBe(200);
       await page.waitForLoadState("networkidle");
 
       const results = await axe(page).analyze();
@@ -50,18 +56,26 @@ test.describe("axe-core defaults", { tag: "@a11y" }, () => {
     );
   });
 
-  /** Each form's analysis report, rendered through the dev preview. */
-  for (const { name, fixture } of REPORT_FIXTURES) {
-    test(`the analysis report (${name}) has no violations`, async ({
-      page,
-    }) => {
-      await openReportPreview(page, fixture);
+  /**
+   * Each form's analysis report, rendered through the dev preview: the
+   * committed fixture as-is, then once per variant so every single-valued
+   * enum the component colours is rendered at least once.
+   */
+  for (const { name, fixture, variants } of REPORT_FIXTURES) {
+    for (const variant of [undefined, ...variants]) {
+      const label = variant ? `${name}, ${variant.name}` : name;
+      test(`the analysis report (${label}) has no violations`, async ({
+        page,
+      }) => {
+        await openReportPreview(page, fixture, variant);
 
-      const results = await axe(page).analyze();
-      noteIncomplete(results);
-      expect(results.violations, formatViolations(results.violations)).toEqual(
-        [],
-      );
-    });
+        const results = await axe(page).analyze();
+        noteIncomplete(results);
+        expect(
+          results.violations,
+          formatViolations(results.violations),
+        ).toEqual([]);
+      });
+    }
   }
 });
