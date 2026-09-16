@@ -9,8 +9,8 @@
  */
 
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { LocalDate } from "@/components/local-date";
 import {
   Accordion,
   AccordionContent,
@@ -325,28 +325,6 @@ function SectionFootnotes({
   );
 }
 
-function DateDisplay({ date, locale }: { date: Date; locale: string }) {
-  return (
-    <time dateTime={date.toISOString()} className="whitespace-nowrap">
-      {date.toLocaleDateString(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })}
-    </time>
-  );
-}
-
-const DynamicDateDisplay = dynamic(
-  () => Promise.resolve({ default: DateDisplay }),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-5 w-32 bg-digg-brown-25 rounded animate-pulse mb-2" />
-    ),
-  },
-);
-
 // =============================================================================
 // Report Header
 // =============================================================================
@@ -361,8 +339,6 @@ function ReportHeader({
   createdAt: string;
 }) {
   const t = useTranslations("report");
-
-  const date = new Date(createdAt);
   return (
     <header className="mb-10">
       <div className="flex items-start justify-between">
@@ -378,7 +354,12 @@ function ReportHeader({
           </div>
         </div>
         <div className="text-right text-sm text-digg-brown-100">
-          <DynamicDateDisplay date={date} locale={locale} />
+          <LocalDate
+            date={createdAt}
+            locale={locale}
+            options={{ year: "numeric", month: "long", day: "numeric" }}
+            className="whitespace-nowrap"
+          />
           <div className="text-xs mt-1">v{AI_RISK_REPORT_VERSION}</div>
         </div>
       </div>

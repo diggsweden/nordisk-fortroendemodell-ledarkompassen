@@ -1,6 +1,4 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import { LocalDate } from "@/components/local-date";
 
 type ResultsDatesProps = {
   generatedLabel: string;
@@ -10,7 +8,12 @@ type ResultsDatesProps = {
   locale: string;
 };
 
-function ResultsDatesContent({
+const options: Intl.DateTimeFormatOptions = {
+  dateStyle: "long",
+  timeStyle: "short",
+};
+
+export function ResultsDates({
   generatedLabel,
   expiresLabel,
   createdAt,
@@ -21,35 +24,12 @@ function ResultsDatesContent({
     <>
       <p>
         {generatedLabel}{" "}
-        <time dateTime={createdAt}>
-          {new Date(createdAt).toLocaleString(locale, {
-            dateStyle: "long",
-            timeStyle: "short",
-          })}
-        </time>
+        <LocalDate date={createdAt} locale={locale} options={options} />
       </p>
       <p className="text-digg-warning-text">
         {expiresLabel}{" "}
-        <time dateTime={expiresAt}>
-          {new Date(expiresAt).toLocaleString(locale, {
-            dateStyle: "long",
-            timeStyle: "short",
-          })}
-        </time>
+        <LocalDate date={expiresAt} locale={locale} options={options} />
       </p>
     </>
   );
 }
-
-export const ResultsDates = dynamic(
-  () => Promise.resolve({ default: ResultsDatesContent }),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="space-y-4">
-        <div className="h-4 w-64 bg-digg-brown-25 rounded animate-pulse" />
-        <div className="h-4 w-56 bg-digg-brown-25 rounded animate-pulse" />
-      </div>
-    ),
-  },
-);

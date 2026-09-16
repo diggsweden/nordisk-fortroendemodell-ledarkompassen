@@ -12,6 +12,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { disableReactActEnvironment } from "@/test-utils/react-act-environment";
 // Font registration side effect — the templates use the Roboto families.
 import "@/lib/pdf/fonts";
 
@@ -139,6 +140,9 @@ const sources: SourceDocument[] = [
     url: longUrl,
   },
 ];
+
+// react-pdf renders through its own reconciler; see the helper for why.
+disableReactActEnvironment();
 
 const t = (key: string) => key;
 
