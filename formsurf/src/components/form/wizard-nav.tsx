@@ -121,7 +121,7 @@ function WizardStep({
           {body}
         </button>
       ) : (
-        <span data-step={page} title={label} className={layout}>
+        <span data-step={page} className={layout}>
           {body}
         </span>
       )}

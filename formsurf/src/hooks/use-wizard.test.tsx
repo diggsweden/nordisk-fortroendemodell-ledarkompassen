@@ -471,7 +471,15 @@ describe("useBlockedNavigation", () => {
   });
 
   it("clears once a navigation lands", async () => {
-    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+    // Page 1 valid, page 2 not: reach page 2, get refused going forward,
+    // then land back on page 1.
+    const { result } = renderHook(useWizardAndBlock, {
+      wrapper: Q1InvalidWrapper,
+    });
+    await act(async () => {
+      await result.current.wizard.next();
+    });
+    expect(result.current.wizard.currentPage).toBe(2);
 
     await act(async () => {
       await result.current.wizard.next();
@@ -480,16 +488,38 @@ describe("useBlockedNavigation", () => {
 
     // A refused move leaves it standing…
     await act(async () => {
-      await result.current.wizard.goToPage(2, { focusOnError: false });
+      await result.current.wizard.goToPage(3, { focusOnError: false });
     });
     expect(result.current.blocked).not.toBeNull();
-    // …and any move that lands retires it. Backward and same-page moves are
-    // never gated; page 1 is the only landing available off a broken page 1.
+    // …and a move that lands somewhere else retires it. Backward moves are
+    // never gated.
     await act(async () => {
       await result.current.wizard.goToPage(1);
     });
 
     expect(result.current.blocked).toBeNull();
+  });
+
+  it("keeps the refusal when the target is the page already shown", async () => {
+    const { result } = renderHook(useWizardAndBlock, { wrapper: Wrapper });
+
+    await act(async () => {
+      await result.current.wizard.next();
+    });
+    const refusal = result.current.blocked;
+    expect(refusal).not.toBeNull();
+
+    // Clicking the current step is a move to where the user already is:
+    // nothing changes, so the "what is still missing" list must not vanish.
+    let nav:
+      | Awaited<ReturnType<typeof result.current.wizard.goToPage>>
+      | undefined;
+    await act(async () => {
+      nav = await result.current.wizard.goToPage(1);
+    });
+
+    expect(nav).toEqual({ ok: true, page: 1 });
+    expect(result.current.blocked).toBe(refusal);
   });
 
   it("publishes a rejected submit with fields from any page", async () => {

@@ -16,12 +16,12 @@ import type { InputType, ResolvedFieldConfig } from "@/lib/schemas/types";
  *
  * React Hook Form focuses a field by invoking `focus()` on the ref it holds
  * for it — `setFocus` ("This API will invoke focus method from the ref, so
- * it's important to provide ref during register"), `shouldFocusError` on
- * submit, and `trigger(names, { shouldFocus })` on the wizard's forward gate
- * all take that one path. A field whose ref was never attached is silently
- * unfocusable, and RHF's walk stops there regardless, so no other field gets
- * a turn either: a rejected submit or a blocked Next leaves focus on the
- * button the user just pressed.
+ * it's important to provide ref during register") is the one path. The
+ * wizard's error-summary links, the single-page layout's rejected-field
+ * focus and the AI tools all go through it (`shouldFocusError` and the
+ * gate's `trigger` run with focus OFF on purpose: the summary owns that
+ * focus). A field whose ref was never attached is silently unfocusable:
+ * following its link in the summary would leave focus where it was.
  *
  * `register` attaches the ref for the native inputs. The controlled wrappers
  * have to forward `field.ref` from useController themselves, which is easy to

@@ -197,9 +197,13 @@ function WizardProviderInner({
   // commits the navigation.
   const [pendingFocus, setPendingFocus] = useState<string | null>(null);
   // Mirror of `blocked` for focusField, which needs the value at call time
-  // without re-creating itself on every refusal.
+  // without re-creating itself on every refusal. Written after commit, not
+  // during render; focusField only runs from event handlers, so it always
+  // sees the committed value.
   const blockedRef = useRef<BlockedNavigation | null>(null);
-  blockedRef.current = blocked;
+  useEffect(() => {
+    blockedRef.current = blocked;
+  }, [blocked]);
 
   const fieldPageMap = useMemo(() => buildFieldPageMap(pages), [pages]);
 
@@ -223,6 +227,12 @@ function WizardProviderInner({
       }
 
       const current = currentPageRef.current;
+      // Already there: nothing to validate, nothing to land, and a standing
+      // refusal is about THIS page, so it stays (clicking the current step
+      // must not make the "what is still missing" list vanish).
+      if (target === current) {
+        return { ok: true, page: current };
+      }
       if (target > current) {
         // A page is opened by advancing onto it. Jumping past the highest
         // page reached would skip pages that have never been validated.
