@@ -86,8 +86,13 @@ applications:
         # the deploy (only a failing build hook does), it marks the activity
         # as failed. Swallowing the exit code would hide e.g. a module missing
         # after the prune behind a green deploy.
+        # No pnpm at runtime: the app container mounts /app read-only, and pnpm
+        # would first materialize the version pinned by devEngines into a
+        # temp dir under its home -> "create the temporary package manager
+        # install directory: Read-only file system". `node --run` reads the
+        # package.json script directly and puts node_modules/.bin on PATH.
         echo "Ingesting knowledge files into ChromaDB..."
-        pnpm ingest
+        node --run ingest
 
     web:
       commands:
@@ -106,7 +111,8 @@ applications:
           rm -rf .next/static
           cp -a .next-compile/. .next/
           echo "pre_start: .next sync complete"
-        start: pnpm start -p $PORT
+        # node --run, not pnpm: see the deploy hook above (read-only /app).
+        start: node --run start -- -p $PORT
       locations:
         "/_next/static":
           root: ".next/static"
