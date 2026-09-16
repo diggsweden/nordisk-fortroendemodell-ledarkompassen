@@ -5,12 +5,17 @@
  * exact option label chosen (with its position on a scale), which questions
  * were left blank, and which section each question belongs to. Every answer
  * also carries a state tag — [yes], [no], [low], [neutral], [high], [skipped],
- * [not answered] — and the legend says what each one means. Every option
- * question also carries an evidence sentence in the report language, which
- * code quotes verbatim in the report's observations, so the model is not
- * asked to walk through the answers one by one. Pure function over resolved
- * field configs — no `server-only` import, so it is unit-tested directly and
- * reusable by the evals.
+ * [not answered] — and the notation legend says what each one means.
+ *
+ * This module describes the submission and nothing else. What a report may
+ * then say about an answer is the form's business, not the framework's: a
+ * form that wants writing rules in the prompt, or a ready-made sentence to
+ * quote, supplies them through `SubmissionPolicy` from its own directory. A
+ * form that supplies none gets the answers and the notation, which is what a
+ * general analysis pipeline needs.
+ *
+ * Pure function over resolved field configs — no `server-only` import, so it
+ * is unit-tested directly and reusable by the evals.
  */
 import type { FormSectionDef } from "@/forms/types";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
@@ -52,16 +57,44 @@ export type SubmissionAnswer = {
   readonly label: string;
   readonly state: AnswerState;
   /**
-   * The evidence sentence for an option question, in the report language:
-   * what the respondents chose, quoted with the question — or that they left
-   * it blank. Quoted by code in the report's observations. Null for free
-   * text, and for submissions formatted without a locale.
+   * What the form's policy offers a report to quote for this answer, in the
+   * report language. Null when the form declares no policy, when the policy
+   * declines this answer, or when the submission was formatted without a
+   * locale. The framework never writes one.
    */
   readonly evidence: string | null;
 };
 
+/**
+ * What a form adds to the submission beyond the answers themselves. Both parts
+ * are optional and live in the form's own directory.
+ */
+export type SubmissionPolicy = {
+  /**
+   * Appended to the notation legend: the form's instructions to whatever
+   * writes its report. The framework neither reads nor validates these.
+   */
+  readonly instructions?: string;
+  /**
+   * Builds the sentence a report may quote for one answer, or null to offer
+   * none. Called once per field, only when a locale is given.
+   */
+  readonly evidence?: (answer: EvidenceInput, locale: string) => string | null;
+};
+
+/** What a policy's `evidence` builder is told about one answer. */
+export type EvidenceInput = {
+  readonly id: string;
+  /** The question text as the respondent saw it, trimmed. */
+  readonly label: string;
+  readonly state: AnswerState;
+  readonly hasOptions: boolean;
+  /** The chosen option label(s), or null when blank or free text. */
+  readonly chosenLabel: string | null;
+};
+
 export type AnalysisSubmission = {
-  /** Explains the answer notation and the phrasing each state allows. */
+  /** The answer notation, plus the form's own instructions when it has any. */
   readonly legend: string;
   /** One block per section with at least one field, in form order. */
   readonly sections: readonly SubmissionSection[];
@@ -73,66 +106,18 @@ export type AnalysisSubmission = {
 // Formatting
 // =============================================================================
 
-export const SUBMISSION_LEGEND = `Each question is listed with its id in brackets, the question text as the respondent saw it, the exact option label they chose, and a state tag. The tags say what was answered:
-- [not answered]: the question was left blank. The answers do not show it; never treat it as the absence or the presence of anything.
-- [skipped]: the respondents chose "don't know" or "not relevant". Treat it as not answered.
+/**
+ * What the notation means, and nothing about how to write. Every form gets
+ * this; a form's own writing rules arrive through `SubmissionPolicy`.
+ */
+export const NOTATION_LEGEND = `Each question is listed with its id in brackets, the question text as the respondent saw it, the exact option label they chose, and a state tag. The tags say what was answered:
+- [not answered]: the question was left blank.
+- [skipped]: the respondents chose "don't know" or "not relevant".
 - [no] and [low]: the respondents said no, or disagreed.
-- [neutral]: the respondents neither agreed nor disagreed. Never infer the presence or the absence of anything from it.
-- [yes] and [high]: the respondents said yes, or agreed — what they said, never an established fact about the organisation.
-Every answer is quoted verbatim in the report's observations by the system, so do not walk through them one by one — interpret across them. Every statement about the organisation still names the answer it rests on ("Ni har svarat att …") or reads across several ("Era svar tyder på att …"); never state one flatly as a fact. Never split, generalise or extend a compound statement into a claim about something the question did not ask, and never infer practice from a blank or skipped question.`;
+- [neutral]: the respondents neither agreed nor disagreed.
+- [yes] and [high]: the respondents said yes, or agreed.`;
 
 const NOT_ANSWERED = "(not answered)";
-
-// =============================================================================
-// Ready-made evidence sentences
-// =============================================================================
-
-/**
- * One sentence per option question, in the report language, that quotes the
- * option label and the question verbatim — or says the question was left
- * blank. Code quotes these in the report's observations, so every statement
- * of fact about an answer is true by construction. Locales without templates
- * get the English sentence.
- */
-type EvidenceTemplates = {
-  readonly statement: (label: string, question: string) => string;
-  readonly question: (label: string, question: string) => string;
-  /** A blank question ("Har ni …?"). */
-  readonly blank: (question: string) => string;
-  /** A blank statement ("Vi har …"), where "did not answer the question" misnames it. */
-  readonly blankStatement: (statement: string) => string;
-};
-
-const EVIDENCE_TEMPLATES: Readonly<Record<string, EvidenceTemplates>> = {
-  sv: {
-    statement: (label, q) => `Ni har svarat ”${label}” på påståendet ”${q}”`,
-    question: (label, q) => `Ni har svarat ”${label}” på frågan ”${q}”`,
-    blank: (q) => `Ni har inte besvarat frågan ”${q}”`,
-    blankStatement: (q) => `Ni har inte tagit ställning till påståendet ”${q}”`,
-  },
-  en: {
-    statement: (label, q) => `You answered “${label}” to the statement “${q}”`,
-    question: (label, q) => `You answered “${label}” to the question “${q}”`,
-    blank: (q) => `You did not answer the question “${q}”`,
-    blankStatement: (q) =>
-      `You did not take a position on the statement “${q}”`,
-  },
-  no: {
-    statement: (label, q) => `Dere har svart «${label}» på utsagnet «${q}»`,
-    question: (label, q) => `Dere har svart «${label}» på spørsmålet «${q}»`,
-    blank: (q) => `Dere har ikke besvart spørsmålet «${q}»`,
-    blankStatement: (q) => `Dere har ikke tatt stilling til utsagnet «${q}»`,
-  },
-  da: {
-    statement: (label, q) => `I har svaret ”${label}” på udsagnet ”${q}”`,
-    question: (label, q) => `I har svaret ”${label}” på spørgsmålet ”${q}”`,
-    blank: (q) => `I har ikke besvaret spørgsmålet ”${q}”`,
-    blankStatement: (q) => `I har ikke taget stilling til udsagnet ”${q}”`,
-  },
-};
-
-const evidenceTemplates = (locale: string): EvidenceTemplates =>
-  EVIDENCE_TEMPLATES[locale] ?? EVIDENCE_TEMPLATES.en;
 
 /** Option values that mean "no information", across forms. */
 const SKIP_VALUES = new Set(["dont-know", "not-relevant", "not-applicable"]);
@@ -242,23 +227,19 @@ function chosenLabel(config: OptionField, value: unknown): string {
   return optionLabel(config, String(value));
 }
 
-/** The evidence sentence itself, or null for free text. */
-function evidenceSentence(
+/** What a policy's evidence builder is told about one field. */
+function evidenceInput(
   config: ResolvedFieldConfig,
   value: unknown,
-  locale: string,
-): string | null {
-  if (!hasOptions(config)) return null;
-  const t = evidenceTemplates(locale);
-  const question = config.label.trim();
-  const isQuestion = question.endsWith("?");
-  if (isBlank(value)) {
-    return isQuestion ? t.blank(question) : t.blankStatement(question);
-  }
-  const label = chosenLabel(config, value);
-  return isQuestion
-    ? t.question(label, question)
-    : t.statement(label, question);
+): EvidenceInput {
+  const options = hasOptions(config);
+  return {
+    id: config.id,
+    label: config.label.trim(),
+    state: answerState(config, value),
+    hasOptions: options,
+    chosenLabel: options && !isBlank(value) ? chosenLabel(config, value) : null,
+  };
 }
 
 function formatField(
@@ -277,13 +258,18 @@ function answersOf(
   fields: readonly ResolvedFieldConfig[],
   data: Record<string, unknown>,
   locale: string | undefined,
+  policy: SubmissionPolicy | undefined,
 ): SubmissionSection["answers"] {
-  return fields.map((f) => ({
-    id: f.id,
-    label: f.label.trim(),
-    state: answerState(f, data[f.id]),
-    evidence: locale ? evidenceSentence(f, data[f.id], locale) : null,
-  }));
+  return fields.map((f) => {
+    const input = evidenceInput(f, data[f.id]);
+    return {
+      id: input.id,
+      label: input.label,
+      state: input.state,
+      evidence:
+        locale && policy?.evidence ? policy.evidence(input, locale) : null,
+    };
+  });
 }
 
 // =============================================================================
@@ -295,6 +281,7 @@ export function formatSubmission({
   data,
   sections,
   locale,
+  policy,
 }: {
   /** Resolved field configs in schema order (labels already translated). */
   readonly fieldConfigs: readonly ResolvedFieldConfig[];
@@ -303,10 +290,15 @@ export function formatSubmission({
   /** The form's ordered section definitions; omit for single-page forms. */
   readonly sections?: readonly FormSectionDef[];
   /**
-   * Report language. When given, every option question carries a ready-made
-   * evidence sentence in that language; omit to leave them out.
+   * Report language. Only a form policy's evidence builder uses it; omit it
+   * and no answer carries an evidence sentence.
    */
   readonly locale?: string;
+  /**
+   * The form's own instructions and evidence sentences. Omit for the plain
+   * rendering: answers, notation, nothing else.
+   */
+  readonly policy?: SubmissionPolicy;
 }): AnalysisSubmission {
   const blocks: SubmissionSection[] = [];
 
@@ -341,7 +333,7 @@ export function formatSubmission({
         sectionKey: section.key,
         title,
         text: [heading, ...fields.map((f) => formatField(f, data))].join("\n"),
-        answers: answersOf(fields, data, locale),
+        answers: answersOf(fields, data, locale, policy),
       });
     }
 
@@ -350,7 +342,7 @@ export function formatSubmission({
         sectionKey: null,
         title: null,
         text: leftovers.map((f) => formatField(f, data)).join("\n"),
-        answers: answersOf(leftovers, data, locale),
+        answers: answersOf(leftovers, data, locale, policy),
       });
     }
   } else {
@@ -358,15 +350,19 @@ export function formatSubmission({
       sectionKey: null,
       title: null,
       text: fieldConfigs.map((f) => formatField(f, data)).join("\n"),
-      answers: answersOf(fieldConfigs, data, locale),
+      answers: answersOf(fieldConfigs, data, locale, policy),
     });
   }
 
+  const legend = policy?.instructions
+    ? `${NOTATION_LEGEND}\n${policy.instructions}`
+    : NOTATION_LEGEND;
+
   const prompt = [
     "## Form Submission Data",
-    SUBMISSION_LEGEND,
+    legend,
     ...blocks.map((b) => b.text),
   ].join("\n\n");
 
-  return { legend: SUBMISSION_LEGEND, sections: blocks, prompt };
+  return { legend, sections: blocks, prompt };
 }

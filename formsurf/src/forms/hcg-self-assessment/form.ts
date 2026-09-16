@@ -8,6 +8,7 @@
  */
 
 import { defineForm } from "../types";
+import { hcgSubmissionPolicy } from "./analysis-submission-policy";
 import { analyze } from "./analyze";
 import { hcgSelfAssessmentSchema } from "./schema";
 
@@ -106,6 +107,7 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
   },
   analysisConfiguration: {
     analyze,
+    submissionPolicy: hcgSubmissionPolicy,
   },
   messages: {
     en: () => import("./messages/en.json", { with: { type: "json" } }),

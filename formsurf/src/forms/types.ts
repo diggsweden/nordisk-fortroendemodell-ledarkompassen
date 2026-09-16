@@ -97,6 +97,13 @@ export type ReportPDFProps<TReport> = {
  */
 export type AnalysisConfigurationBase = {
   /**
+   * What this form adds to the shared submission format: its own instructions
+   * in the prompt, and the sentence its report may quote per answer. Omit it
+   * and the submission carries the answers and the notation, nothing else.
+   * Never put one form's writing rules in the shared formatter.
+   */
+  submissionPolicy?: import("@/lib/effect/services/analysis-submission").SubmissionPolicy;
+  /**
    * The form's analysis pipeline as an Effect program.
    */
   analyze: (
@@ -117,6 +124,13 @@ export type AnalysisConfigurationBase = {
  * @template TReport - The type of the analysis report
  */
 export type AnalysisConfiguration<TReport> = {
+  /**
+   * What this form adds to the shared submission format: its own instructions
+   * in the prompt, and the sentence its report may quote per answer. Omit it
+   * and the submission carries the answers and the notation, nothing else.
+   * Never put one form's writing rules in the shared formatter.
+   */
+  submissionPolicy?: import("@/lib/effect/services/analysis-submission").SubmissionPolicy;
   analyze: (
     input: import("@/lib/effect/services/analysis-types").AnalysisInput,
   ) => import("effect").Effect.Effect<

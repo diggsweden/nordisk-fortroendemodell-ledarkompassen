@@ -186,7 +186,7 @@ describe("formatSubmission — structure", () => {
     });
     expect(result.prompt.startsWith("## Form Submission Data\n\n")).toBe(true);
     expect(result.legend).toMatch(/not answered/);
-    expect(result.legend).toMatch(/never infer/i);
+    expect(result.legend).toMatch(/\[skipped\]/);
     expect(result.prompt).toContain(result.legend);
     expect(result.prompt.indexOf(result.legend)).toBeLessThan(
       result.prompt.indexOf("### 3."),
@@ -290,134 +290,26 @@ describe("formatSubmission — answer states", () => {
     ]) {
       expect(legend).toContain(state);
     }
-    expect(legend).toMatch(/never split, generalise or extend/i);
-  });
-});
-
-describe("formatSubmission — the model gets the answers, not a ready-made sentence per question", () => {
-  const yesNoQ: ResolvedFieldConfig = {
-    id: "q12-human-checks",
-    label: "Har ni byggt in mänskliga kontroller?",
-    required: false,
-    inputType: "radio",
-    sectionKey: "sections.prompt-5",
-    section: "Var effektiv och förutsägbar",
-    options: [
-      { value: "yes", label: "Ja" },
-      { value: "no", label: "Nej" },
-      { value: "not-relevant", label: "Inte relevant" },
-    ],
-  };
-
-  it("puts the option label and the state tag in the prompt, and no evidence sentence", () => {
-    const { prompt } = formatSubmission({
-      fieldConfigs: [yesNoQ, likert],
-      data: { "q12-human-checks": "no", "q17-data-driven-decisions": "3" },
-      locale: "sv",
-    });
-    expect(prompt).toContain("Answer: Nej [no]");
-    expect(prompt).toContain(
-      "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
-    );
-    expect(prompt).not.toContain("Say it as");
-    // No per-question quoted sentence for the model to copy; the legend's own
-    // guidance names the attribution form, which is not one.
-    expect(prompt).not.toContain("Ni har svarat ”");
   });
 
-  it("tells the model the answers are quoted by the system, not to enumerate them, and to name the answer every statement rests on", () => {
-    const { legend } = formatSubmission({ fieldConfigs: [yesNoQ], data: {} });
-    expect(legend).toMatch(/quoted verbatim in the report's observations/);
-    expect(legend).toMatch(/do not walk through them one by one/i);
-    expect(legend).toMatch(/Ni har svarat att/);
-    expect(legend).toMatch(/never state one flatly as a fact/i);
-  });
-
-  it("falls back to English evidence sentences for locales without templates", () => {
-    const { sections } = formatSubmission({
-      fieldConfigs: [yesNoQ],
-      data: { "q12-human-checks": "yes" },
-      locale: "fi",
-    });
-    expect(sections[0].answers[0].evidence).toBe(
-      "You answered “Ja” to the question “Har ni byggt in mänskliga kontroller?”",
-    );
-  });
-});
-
-describe("formatSubmission — evidence on each answer", () => {
-  it("carries the plain evidence sentence with each option answer, so code can quote it", () => {
-    const { sections } = formatSubmission({
-      fieldConfigs: [likert, description],
-      data: {
-        "q17-data-driven-decisions": "2",
-        "project-description": "En pilot.",
-      },
-      locale: "sv",
-    });
-    const answers = sections.flatMap((s) => s.answers);
-    expect(answers).toEqual([
-      {
-        id: "q17-data-driven-decisions",
-        state: "low",
-        evidence:
-          "Ni har svarat ”Tar avstånd” på påståendet ”Vi är datadrivna genom att använda relevant information.”",
-        label: "Vi är datadrivna genom att använda relevant information.",
-      },
-      {
-        id: "project-description",
-        state: "text",
-        evidence: null,
-        label: "Vad handlar ditt initiativ om?",
-      },
-    ]);
-  });
-
-  it("carries the blank sentence for an unanswered option question", () => {
-    const { sections } = formatSubmission({
+  it("keeps writing rules out of the legend — those belong to a form's policy", () => {
+    const { legend, prompt } = formatSubmission({
       fieldConfigs: [likert],
       data: {},
       locale: "sv",
     });
-    expect(sections[0].answers[0].evidence).toBe(
-      "Ni har inte tagit ställning till påståendet ”Vi är datadrivna genom att använda relevant information.”",
-    );
+    expect(legend).not.toMatch(/Ni har svarat att/);
+    expect(legend).not.toMatch(/never state one flatly as a fact/i);
+    expect(legend).not.toMatch(/report's observations/);
+    expect(prompt).not.toMatch(/Ni har svarat att/);
   });
 
-  it("carries no evidence when no locale is given", () => {
+  it("carries no evidence sentence when the form declares no policy", () => {
     const { sections } = formatSubmission({
       fieldConfigs: [likert],
       data: { "q17-data-driven-decisions": "2" },
+      locale: "sv",
     });
     expect(sections[0].answers[0].evidence).toBeNull();
-  });
-});
-
-describe("formatSubmission — blank statements versus blank questions", () => {
-  it("says the respondents did not take a position on a blank statement", () => {
-    const { sections } = formatSubmission({
-      fieldConfigs: [likert],
-      data: {},
-      locale: "sv",
-    });
-    expect(sections[0].answers[0].evidence).toBe(
-      "Ni har inte tagit ställning till påståendet ”Vi är datadrivna genom att använda relevant information.”",
-    );
-  });
-
-  it("keeps 'inte besvarat frågan' for a blank question", () => {
-    const question: ResolvedFieldConfig = {
-      ...likert,
-      id: "q12-human-checks",
-      label: "Har ni byggt in mänskliga kontroller?",
-    };
-    const { sections } = formatSubmission({
-      fieldConfigs: [question],
-      data: {},
-      locale: "sv",
-    });
-    expect(sections[0].answers[0].evidence).toBe(
-      "Ni har inte besvarat frågan ”Har ni byggt in mänskliga kontroller?”",
-    );
   });
 });

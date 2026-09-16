@@ -276,6 +276,7 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
           data,
           sections: form.sections,
           locale,
+          policy: form.analysisConfiguration.submissionPolicy,
         });
       });
 
