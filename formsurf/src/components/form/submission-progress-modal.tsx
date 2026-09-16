@@ -98,6 +98,14 @@ export function SubmissionProgressModal({
         onPointerDownOutside={(e) => {
           e.preventDefault();
         }}
+        // The modal closes when the server answers, and that answer is always
+        // a failure (success redirects). The form has by then moved focus to
+        // what explains it — the wizard's error summary, or the rejected
+        // field. Radix would otherwise hand focus BACK to the submit button
+        // on a deferred timeout, after that move, and undo it.
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+        }}
       >
         <DialogHeader>
           <DialogTitle className="text-xl text-center font-semibold mb-2">
