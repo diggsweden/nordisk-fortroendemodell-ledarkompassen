@@ -28,11 +28,13 @@ These licenses are approved for use without exception:
 
 ## Prohibited Licenses
 
-These licenses are NOT allowed in runtime code. The first two are allowed
-as unmodified devDependencies (see below). The rest are prohibited in any
-role: they are not copyleft, their terms restrict *use* (production use,
-selling, offering as a service, network interaction), and each would need
-its own clause-by-clause review, so we do not take them on at all:
+These licenses are NOT allowed in runtime code. The GPL rows
+are allowed as unmodified devDependencies (see below). AGPL is copyleft
+too, but its §13 triggers on network use rather than distribution, so it
+has no dev-only carve-out. The rest are prohibited in any role: they are
+not copyleft, their terms restrict *use* (production use, selling,
+offering as a service), and each would need its own clause-by-clause
+review, so we do not take them on at all:
 
 | License | Status | Reason |
 |---------|--------|--------|
@@ -88,6 +90,22 @@ accessibility audit in `tests/e2e/axe.spec.ts`.
 - Dynamic linking only (no static bundling)
 - Used as a separate library/service
 - Not bundled into the application output
+
+### MPL-2.0 at runtime
+
+**Status**: Exception required
+
+MPL-2.0 is file-level copyleft: its obligations attach to the MPL-licensed
+files themselves, not to the application that uses them, so an unmodified
+MPL dependency in the runtime bundle does not pull our code under MPL.
+It still needs an Approved Exception row, because distribution of the
+bundle (Docker image, standalone output) carries MPL §3 obligations for
+those files: keep licence headers, make the MPL source available, and
+publish any modification to an MPL file under MPL-2.0.
+
+**Allowed when**:
+- Unmodified (no `pnpm patch`, no vendored copy)
+- Approved Exception row below, naming the package and where it is used
 
 ---
 

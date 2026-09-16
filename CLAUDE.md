@@ -127,8 +127,8 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 | ---------- | ----------------------------------------------------------- |
 | Allowed    | MIT, Apache 2.0, BSD-3-Clause, ISC, Unlicense               |
 | Dev-only   | GPL, LGPL, MPL-2.0 as *unmodified* devDependencies          |
-| Exceptions | LGPL at runtime (dynamic linking only)                      |
-| Prohibited | GPL/MPL (runtime), AGPL, SSPL, Commons Clause, BSL          |
+| Exceptions | LGPL at runtime (dynamic linking only), MPL-2.0 at runtime  |
+| Prohibited | GPL (runtime), AGPL, SSPL, Commons Clause, BSL              |
 
 > Run `pnpm licenses list` before adding dependencies.
 
