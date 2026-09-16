@@ -46,15 +46,23 @@ export function formatViolations(violations: Violation[]): string {
  *
  * Incomplete means the rule ran but could not decide — text over a gradient
  * or image, an id reference axe cannot resolve, content in an inaccessible
- * frame. Not a violation, not a pass. They land as test annotations (visible
- * in the HTML report and `--reporter=list` output) so a growing list gets
- * noticed, while a CI run stays green on things nobody can assert.
+ * frame. Not a violation, not a pass. Each one is recorded as a test
+ * annotation (HTML report) and printed to stdout, which every terminal
+ * reporter echoes; neither the `list` nor the `github` reporter prints
+ * annotations. On GitHub Actions the line is a `::notice` workflow command,
+ * so it lands in the job's annotations where a growing list gets noticed
+ * while the run stays green on things nobody can assert.
  */
 export function noteIncomplete(results: Results) {
   for (const entry of results.incomplete) {
-    test.info().annotations.push({
-      type: "axe-incomplete",
-      description: `${entry.id}: ${entry.help} (${entry.nodes.length} node${entry.nodes.length === 1 ? "" : "s"}) ${entry.helpUrl}`,
-    });
+    const nodes = `${entry.nodes.length} node${entry.nodes.length === 1 ? "" : "s"}`;
+    const description = `${entry.id}: ${entry.help} (${nodes}) ${entry.helpUrl}`;
+    test.info().annotations.push({ type: "axe-incomplete", description });
+    const title = `axe-incomplete · ${test.info().title}`;
+    console.log(
+      process.env.GITHUB_ACTIONS
+        ? `::notice title=${title}::${description}`
+        : `[${title}] ${description}`,
+    );
   }
 }

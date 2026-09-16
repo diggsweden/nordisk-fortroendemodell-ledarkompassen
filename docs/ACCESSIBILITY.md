@@ -207,7 +207,9 @@ as a bug.
     no tag or rule allowlist); a rule that has to be disabled goes
     through `disableRules` in `helpers/axe.ts` with a comment saying
     why, and fixing the page is preferred. axe "incomplete" results
-    are attached as `axe-incomplete` test annotations, not failures.
+    are not failures: each is an `axe-incomplete` test annotation and a
+    line on stdout, which on GitHub Actions is a `::notice` job
+    annotation.
   - Use the axe DevTools browser extension for states the specs do not
     drive (open chat, later wizard pages, mobile viewport).
 

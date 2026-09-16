@@ -24,8 +24,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 1,
-  // `github` alone only surfaces errors as annotations; `list` is what prints
-  // the `axe-incomplete` test annotations into the job log.
+  // `github` alone prints one dot per test; `list` names each test in the job
+  // log, next to the `axe-incomplete` lines the tests print themselves.
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   timeout: 60_000,
 
