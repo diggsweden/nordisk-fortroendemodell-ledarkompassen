@@ -51,7 +51,7 @@ function RadioGroup({ label, name, options }: RadioGroupProps) {
               "flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-sm transition-colors",
               "has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
               "has-checked:border-brown-600 has-checked:bg-brown-600 has-checked:text-white",
-              "border-gray-200 text-gray-600 hover:border-gray-400",
+              "border-digg-brown-100 text-digg-brown-100 hover:border-digg-black-100",
             )}
           >
             <input
@@ -68,7 +68,7 @@ function RadioGroup({ label, name, options }: RadioGroupProps) {
         errors={errors}
         name={name}
         render={({ message }) => (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-digg-error-text" role="alert">
             {message}
           </p>
         )}
@@ -102,9 +102,12 @@ function StarRating() {
             key={value}
             data-active={isActive}
             className={cn(
-              "cursor-pointer rounded-md p-1 group transition-colors has-focus-visible:outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
-              "text-gray-300",
-              "data-[active=true]:text-amber-500",
+              "cursor-pointer rounded-md p-1 group transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2",
+              // Selected stars are distinguished by fill, not hue (see the
+              // `fill-currentColor` below), so one colour serves both states
+              // and both clear 3:1. The previous amber/grey pair measured
+              // 2.13 and 1.49 and leaned on colour alone.
+              "text-digg-brown-100",
             )}
             onMouseEnter={() => setHoveredRating(value)}
           >
@@ -135,7 +138,7 @@ function StarRating() {
         errors={errors}
         name="rating"
         render={({ message }) => (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-digg-error-text" role="alert">
             {message}
           </p>
         )}
@@ -219,13 +222,13 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
   if (isSubmitSuccessful) {
     return (
       <div
-        className="rounded-lg border border-green-200 bg-green-50 p-6 text-center"
+        className="rounded-lg border border-digg-green-25 bg-digg-green-10 p-6 text-center"
         aria-live="polite"
       >
-        <p className="text-xl font-semibold text-green-800">
+        <p className="text-xl font-semibold text-digg-green-100">
           {t("success.title")}
         </p>
-        <p className="mt-2 text-green-700">{t("success.body")}</p>
+        <p className="mt-2 text-digg-green-100">{t("success.body")}</p>
       </div>
     );
   }
@@ -282,7 +285,7 @@ export function FeedbackForm({ onSubmitSuccessAction }: FeedbackFormProps) {
 
           {/* Error message */}
           {errors.root?.mtmError && (
-            <p className="text-sm text-red-600" role="alert">
+            <p className="text-sm text-digg-error-text" role="alert">
               {t("error")}
             </p>
           )}

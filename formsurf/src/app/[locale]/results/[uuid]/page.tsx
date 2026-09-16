@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { BetaBadge } from "@/components/brand/beta-badge";
 import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
@@ -101,15 +102,18 @@ async function ResultsContent({
         <div className="mb-8 pb-4 border-b border-digg-brown-25">
           <div className="flex items-start justify-between">
             <div>
-              <h1
-                id="results-heading"
-                tabIndex={-1}
-                className="text-2xl font-bold text-digg-black-100 mb-2"
-              >
-                {t("title")}
-              </h1>
+              <div className="flex flex-wrap items-center gap-3 mb-2">
+                <h1
+                  id="results-heading"
+                  tabIndex={-1}
+                  className="text-2xl font-bold text-digg-black-100"
+                >
+                  {t("title")}
+                </h1>
+                <BetaBadge />
+              </div>
               <FocusReportHeading targetId="results-heading" />
-              <div className="text-sm text-digg-brown-50">
+              <div className="text-sm text-digg-brown-100">
                 <ResultsDates
                   generatedLabel={t("generated")}
                   expiresLabel={t("expires")}

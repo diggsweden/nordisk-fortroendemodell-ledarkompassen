@@ -35,7 +35,7 @@ export function AssistantIntro({ onAccept, onDismiss }: AssistantIntroProps) {
         variant="ghost"
         size="icon"
         onClick={onDismiss}
-        className="absolute top-3 right-3 size-8 text-digg-brown-50 hover:text-brown-800"
+        className="absolute top-3 right-3 size-8 text-digg-brown-100 hover:text-brown-800"
         aria-label={t("closeLabel")}
         data-testid="assistant-intro-close"
       >
@@ -49,13 +49,13 @@ export function AssistantIntro({ onAccept, onDismiss }: AssistantIntroProps) {
         {t("title")}
       </h2>
       <div id={ASSISTANT_INTRO_DESC_ID} className="mt-3 max-w-sm">
-        <p className="text-sm leading-relaxed text-digg-brown-50">
+        <p className="text-sm leading-relaxed text-digg-brown-100">
           {t("body")}
         </p>
         <p className="mt-5 text-sm font-medium text-brown-800">
           {t("capabilitiesLabel")}
         </p>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-left text-sm leading-relaxed text-digg-brown-50">
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-left text-sm leading-relaxed text-digg-brown-100">
           {CAPABILITY_KEYS.map((key) => (
             <li key={key}>{t(`capabilities.${key}`)}</li>
           ))}

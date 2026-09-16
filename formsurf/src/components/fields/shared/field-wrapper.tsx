@@ -112,7 +112,7 @@ const highlightClasses = "outline-2 outline-digg-green p-4 rounded-md";
 function RequiredMark({ required }: { required: boolean }) {
   if (!required) return null;
   return (
-    <span className="text-red-500 ml-1" aria-hidden="true">
+    <span className="text-digg-error-text ml-1" aria-hidden="true">
       *
     </span>
   );
@@ -230,7 +230,7 @@ export function FieldWrapper({
         <FieldCaption config={config} as="legend" captionId={captionId} />
 
         {hasDescription && (
-          <p id={ids.descriptionId} className="text-sm text-zinc-500">
+          <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
             {config.description}
           </p>
         )}
@@ -275,7 +275,7 @@ export function FieldWrapper({
             </div>
 
             {hasDescription && (
-              <p id={ids.descriptionId} className="text-sm text-zinc-500">
+              <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
                 {config.description}
               </p>
             )}
@@ -312,7 +312,7 @@ export function FieldWrapper({
       </div>
 
       {hasDescription && (
-        <p id={ids.descriptionId} className="text-sm text-zinc-500">
+        <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
           {config.description}
         </p>
       )}

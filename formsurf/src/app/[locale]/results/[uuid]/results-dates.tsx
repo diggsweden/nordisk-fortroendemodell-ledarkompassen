@@ -28,7 +28,7 @@ function ResultsDatesContent({
           })}
         </time>
       </p>
-      <p className="text-digg-orange-100">
+      <p className="text-digg-warning-text">
         {expiresLabel}{" "}
         <time dateTime={expiresAt}>
           {new Date(expiresAt).toLocaleString(locale, {

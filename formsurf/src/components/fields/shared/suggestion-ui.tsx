@@ -138,7 +138,7 @@ export function SuggestionUI({
               <span className="font-semibold">{suggestedDisplay}</span>
             </p>
             {suggestion.reasoning && (
-              <p className="text-sm text-brown-700 pb-1">
+              <p className="text-sm text-brown-600 pb-1">
                 {suggestion.reasoning}
               </p>
             )}
@@ -165,7 +165,7 @@ export function SuggestionUI({
           <button
             type="button"
             onClick={onReject}
-            className="flex-1 rounded-md border border-brown-300 bg-white px-3 py-1.5 text-xs font-medium text-brown-700 transition-colors hover:bg-brown-100 focus:outline-none focus:ring-2 focus:ring-brown-500 focus:ring-offset-2"
+            className="flex-1 rounded-md border border-digg-brown-100 bg-white px-3 py-1.5 text-xs font-medium text-brown-600 transition-colors hover:bg-brown-100 focus:ring-2 focus:ring-ring focus:ring-offset-2"
             aria-label={t("rejectAriaLabel")}
           >
             {t("reject")}

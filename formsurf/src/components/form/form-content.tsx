@@ -81,7 +81,7 @@ function SectionInfoPopover({ description }: { description: string }) {
     <Popover>
       <PopoverTrigger
         aria-label={tForms("sectionInfo.label")}
-        className="inline-flex cursor-pointer items-center justify-center rounded-full text-digg-brown-50 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex cursor-pointer items-center justify-center rounded-full text-digg-brown-100 hover:text-brown-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         type="button"
       >
         <InfoIcon className="size-4" />
@@ -180,10 +180,14 @@ function WizardPages({
           <h2
             id={`wizard-page-heading-${page.page}`}
             tabIndex={-1}
-            className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400 focus-visible:outline-none"
+            // The ring is deliberately kept. This heading takes focus
+            // programmatically on page change, so :focus-visible matches only
+            // when the move came from the keyboard — exactly the case where a
+            // keyboard user needs to see where focus landed.
+            className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400"
           >
             {page.numberedIndex !== null && (
-              <span className="text-sm font-normal text-digg-brown-50 block mb-1">
+              <span className="text-sm font-normal text-digg-brown-100 block mb-1">
                 {tForms("numbering.stepOf", {
                   index: page.numberedIndex,
                   total: page.numberedTotal,
@@ -213,7 +217,7 @@ function WizardPages({
                     className={getGridClass(config.gridColumn)}
                   >
                     {section.numbered && (
-                      <span className="text-sm text-digg-brown-50">
+                      <span className="text-sm text-digg-brown-100">
                         {tForms("numbering.questionOf", {
                           index: qIdx + 1,
                           total: section.fieldIds.length,
@@ -405,7 +409,7 @@ export function FormContent({
           !state.analysisError && (
             <div
               role="alert"
-              className="mb-6 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error"
+              className="mb-6 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error-text"
             >
               {tCommon("errors.VALIDATION_ERROR")}
             </div>
@@ -416,8 +420,8 @@ export function FormContent({
             role="alert"
             className={`mt-6 rounded-md p-4 text-sm ${
               state.success
-                ? "bg-green-50 text-green-800"
-                : "bg-red-50 text-red-800"
+                ? "bg-digg-green-10 text-digg-green-100"
+                : "bg-digg-pink-10 text-digg-error-text"
             }`}
           >
             {errorMessage}
@@ -453,7 +457,7 @@ export function FormContent({
         !state.analysisError && (
           <div
             role="alert"
-            className="md:col-span-2 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error"
+            className="md:col-span-2 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error-text"
           >
             {tCommon("errors.VALIDATION_ERROR")}
           </div>
@@ -465,7 +469,7 @@ export function FormContent({
             {config.section && (
               <h2 className="md:col-span-2 text-xl font-medium text-brown-800 mt-4 pb-2 border-b border-brown-400">
                 {numbering && (
-                  <span className="text-sm font-normal text-digg-brown-50 block mb-1">
+                  <span className="text-sm font-normal text-digg-brown-100 block mb-1">
                     {tForms("numbering.categoryOf", {
                       index: numbering.categoryIndex,
                       total: numbering.categoryTotal,
@@ -484,7 +488,7 @@ export function FormContent({
             )}
             <div className={getGridClass(config.gridColumn)}>
               {numbering && (
-                <span className="text-sm text-digg-brown-50">
+                <span className="text-sm text-digg-brown-100">
                   {tForms("numbering.questionOf", {
                     index: numbering.questionIndex,
                     total: numbering.questionTotal,
@@ -502,8 +506,8 @@ export function FormContent({
           role="alert"
           className={`md:col-span-2 rounded-md p-4 text-sm ${
             state.success
-              ? "bg-green-50 text-green-800"
-              : "bg-red-50 text-red-800"
+              ? "bg-digg-green-10 text-digg-green-100"
+              : "bg-digg-pink-10 text-digg-error-text"
           }`}
         >
           {errorMessage}

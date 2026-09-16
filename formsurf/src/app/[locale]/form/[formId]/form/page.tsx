@@ -11,6 +11,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BetaBadge } from "@/components/brand/beta-badge";
 import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
@@ -111,11 +112,14 @@ export default async function FormPage({
             <div className="mx-auto max-w-4xl">
               {/* Header */}
               <header className="mb-8">
-                <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-                  {formTitle}
-                </h1>
+                <div className="flex flex-wrap items-center gap-3 mb-lg md:mb-xl">
+                  <h1 className="text-wrap text-xl md:text-2xl text-brown-800">
+                    {formTitle}
+                  </h1>
+                  <BetaBadge />
+                </div>
                 {formDescription && (
-                  <p className="mt-2 text-lg text-brown-700">
+                  <p className="mt-2 text-lg text-brown-600">
                     {formDescription}
                   </p>
                 )}

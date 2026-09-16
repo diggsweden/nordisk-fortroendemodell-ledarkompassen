@@ -157,7 +157,7 @@ const PromptInputAttachmentsDisplay = ({
         const errorInfo = failedUploads.get(attachment.id);
         const content = (
           <Attachment
-            className={errorInfo ? "ring-1 ring-destructive/50" : undefined}
+            className={errorInfo ? "ring-1 ring-destructive" : undefined}
             data={attachment}
             key={attachment.id}
             onRemove={() => {
@@ -409,7 +409,7 @@ const ChatInputWithUpload = ({
             value={input}
             // max-h caps the field-sizing:content growth; without a smaller cap
             // here a long question grows the composer over the whole sheet.
-            className="min-h-12 max-h-20 text-sm placeholder:text-digg-brown-25 lg:min-h-24 lg:max-h-48"
+            className="min-h-12 max-h-20 text-sm placeholder:text-digg-brown-100 lg:min-h-24 lg:max-h-48"
           />
         </PromptInputBody>
         <PromptInputFooter>
@@ -417,7 +417,7 @@ const ChatInputWithUpload = ({
             <PromptInputButton
               onClick={() => attachments.openFileDialog()}
               title={t("addAttachment")}
-              className="text-digg-brown-50 hover:text-brown-800"
+              className="text-digg-brown-100 hover:text-brown-800"
             >
               <PaperclipIcon size={16} />
               <span className="sr-only">{t("addAttachment")}</span>
@@ -431,10 +431,10 @@ const ChatInputWithUpload = ({
           />
         </PromptInputFooter>
       </PromptInput>
-      <p className="mt-2 text-center text-xs text-digg-brown-50 lg:mt-3">
+      <p className="mt-2 text-center text-xs text-digg-brown-100 lg:mt-3">
         {t("aiDisclaimerText")}
       </p>
-      <p className="mt-1 text-center text-[12px] leading-4 text-digg-brown-25">
+      <p className="mt-1 text-center text-[12px] leading-4 text-digg-brown-100">
         {t("aiModelAttribution")}
       </p>
     </>
@@ -544,7 +544,7 @@ const ChatWidget = () => {
               <h3 className="mb-3 text-base font-semibold text-brown-900">
                 {t("conversation.noMessagesTitle")}
               </h3>
-              <p className="max-w-xs text-sm leading-relaxed text-digg-brown-50">
+              <p className="max-w-xs text-sm leading-relaxed text-digg-brown-100">
                 {t("conversation.noMessagesDescription")}
               </p>
 
@@ -563,7 +563,7 @@ const ChatWidget = () => {
                         void sendMessage({ text: suggestion });
                       }}
                       suggestion={suggestion}
-                      className="h-auto min-h-12 w-full max-w-full border-brown-200 bg-white px-5 py-3 font-normal text-digg-green-100 hover:border-brown-400 hover:bg-white hover:text-digg-green-100"
+                      className="h-auto min-h-12 w-full max-w-full border-digg-brown-100 bg-white px-5 py-3 font-normal text-digg-green-100 hover:border-digg-black-100 hover:bg-white hover:text-digg-green-100"
                     />
                   ))}
                   {suggestions.length > VISIBLE_SUGGESTIONS &&
