@@ -123,6 +123,51 @@ bounded. The eval measures the distribution against the two-minute target.
   for; whether it catches enough is an empirical question the reader round
   answers, and it is rerun after any change to the prompts.
 
+## Measured outcome (2026-09-16) — the branch is not ready
+
+An independent reader round on five reports from each branch head, same rubric,
+same reader model, counting against the answers:
+
+| | clear misreports | restated answers | advice | repeated |
+|---|---|---|---|---|
+| previous head (04.09) | 21 | 216 | 35 | 68 |
+| this head (15.09) | **69** | 25 | 19 | 19 |
+
+Misreports rose on all five submissions (6→14, 2→3, 5→18, 3→10, 5→24). Two
+patterns carry almost all of it, and both follow from this branch's own prompt
+changes rather than from the pipeline:
+
+1. **A [yes]/[high] answer asserted as a fact about the organisation.**
+   "Ni har en särskild budget för datakvalitet, vilket kan ge förutsättningar
+   …" where q10 = Ja. Banning *Ni har svarat att …* removed the hedge the
+   register itself had required for exactly this case, and the model reached
+   for the flat assertion instead.
+2. **A [no]/[low] answer reported as not shown.** "Det framgår inte av era
+   svar om det finns en tydlig roll …" where q2 = Tar avstånd. That opener
+   stayed sanctioned while the attribution was banned, leaving it the only
+   stock phrase for anything negative — the exact fault the deleted matcher
+   existed to catch.
+
+The runtime review is blind to both: the pipeline's own post-hoc check
+reported 0 unsupported claims on the company-permits report the reader found
+14 in. A same-vendor reviewer measures register and repetition well and
+cannot be the evidence of truthfulness. The known limit recorded above is now
+a measurement, not a caveat.
+
+**What this does not overturn:** the deletion of the lexical matcher, the
+code-written observations, and generate → review → fix. The defect is in
+three prompt decisions, and the fix is:
+
+- require attribution again wherever a sentence rests on a chosen answer, and
+  unban the phrase in the word lists (keeping the observations exempt);
+- aim the anti-restating rule at enumerating answers one by one, which is
+  what the client objected to, not at the attribution phrasing;
+- reserve *framgår inte av era svar* for questions that are actually blank,
+  and say so in the reviewer brief as a grounding fault when they are not.
+
+Re-run the tone eval, the A/B and a reader round after that change before
+this is offered for merge again.
+
 ## Verification
 
 - Unit: prompt text, verdict handling, item dropping, the stage policy with
