@@ -44,25 +44,37 @@ export function formatViolations(violations: Violation[]): string {
 /**
  * Surface axe's "incomplete" results without failing on them.
  *
- * Incomplete means the rule ran but could not decide — text over a gradient
- * or image, an id reference axe cannot resolve, content in an inaccessible
- * frame. Not a violation, not a pass. Each one is recorded as a test
- * annotation (HTML report) and printed to stdout, which every terminal
- * reporter echoes; neither the `list` nor the `github` reporter prints
- * annotations. On GitHub Actions the line is a `::notice` workflow command,
- * so it lands in the job's annotations where a growing list gets noticed
- * while the run stays green on things nobody can assert.
+ * Incomplete means the rule ran but could not decide — symbol-only content it
+ * will not judge as text, text over a gradient or image, an id reference axe
+ * cannot resolve, content in an inaccessible frame. Not a violation, not a
+ * pass. Each rule with incomplete nodes is recorded as a test annotation (HTML
+ * report) and printed to stdout with every node's selector, markup and axe's
+ * reason, so the CI log alone says which element and why. Every terminal
+ * reporter echoes stdout; neither `list` nor `github` prints annotations. On
+ * GitHub Actions the block is a `::notice` workflow command and lands in the
+ * job's annotations, where a growing list gets noticed while the run stays
+ * green on things nobody can assert.
  */
 export function noteIncomplete(results: Results) {
   for (const entry of results.incomplete) {
-    const nodes = `${entry.nodes.length} node${entry.nodes.length === 1 ? "" : "s"}`;
-    const description = `${entry.id}: ${entry.help} (${nodes}) ${entry.helpUrl}`;
+    const count = `${entry.nodes.length} node${entry.nodes.length === 1 ? "" : "s"}`;
+    const summary = `${entry.id}: ${entry.help} (${count}) ${entry.helpUrl}`;
+    const nodes = entry.nodes.map((n) => {
+      const check = n.any[0] ?? n.all[0] ?? n.none[0];
+      const reason = check
+        ? ` — ${String(check.data?.messageKey ?? check.id)}: ${check.message}`
+        : "";
+      return `  ${n.target.join(" ")}  ${n.html.replace(/\s+/g, " ").slice(0, 160)}${reason}`;
+    });
+    const description = [summary, ...nodes].join("\n");
     test.info().annotations.push({ type: "axe-incomplete", description });
+
     const title = `axe-incomplete · ${test.info().title}`;
     console.log(
       process.env.GITHUB_ACTIONS
-        ? `::notice title=${title}::${description}`
-        : `[${title}] ${description}`,
+        ? // Workflow commands are single-line; %0A is the escaped newline.
+          `::notice title=${title}::${description.replace(/\n/g, "%0A")}`
+        : `[${title}]\n${description}`,
     );
   }
 }
