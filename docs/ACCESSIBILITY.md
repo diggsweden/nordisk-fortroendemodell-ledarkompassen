@@ -204,7 +204,10 @@ as a bug.
     `variants` entry there instead, one patched rendering per remaining
     enum member.
     axe runs on its defaults (WCAG A/AA and Deque best-practice rules,
-    no tag or rule allowlist); a rule that has to be disabled goes
+    no tag or rule allowlist), with one tightening: symbol-only text such
+    as a ✓ bullet is measured as text instead of being filed as
+    incomplete (`COLOR_CONTRAST_OPTIONS` in `helpers/axe.ts`). A rule that
+    has to be disabled goes
     through `disableRules` in `helpers/axe.ts` with a comment saying
     why, and fixing the page is preferred. axe "incomplete" results
     are not failures: each is an `axe-incomplete` test annotation and a

@@ -7,23 +7,69 @@ type Results = Awaited<ReturnType<AxeBuilder["analyze"]>>;
 type Violation = Results["violations"][number];
 
 /**
+ * `color-contrast` check options: axe-core 4.13.0 defaults with one change,
+ * `ignoreUnicode: false`.
+ *
+ * By default axe declines to judge an element whose visible text is only
+ * symbols, emoji or other non-BMP characters (`messageKey: nonBmp`) and files
+ * it as "incomplete". The reports use a text glyph (✓) as a list bullet, so
+ * every run carried five undecided nodes that nobody could act on. With the
+ * flag off axe measures such glyphs as text at 4.5:1, stricter than the 3:1
+ * a graphic would get, so this only ever tightens.
+ *
+ * Run options replace the check's whole options object rather than merging,
+ * so every default is repeated here. Copied from the `color-contrast` rule
+ * definition in axe-core 4.13.0; compare on upgrade.
+ */
+const COLOR_CONTRAST_OPTIONS = {
+  rules: {
+    "color-contrast": {
+      checks: {
+        "color-contrast": {
+          options: {
+            ignoreUnicode: false,
+            ignoreLength: false,
+            ignorePseudo: false,
+            boldValue: 700,
+            boldTextPt: 14,
+            largeTextPt: 18,
+            contrastRatio: {
+              normal: { expected: 4.5 },
+              large: { expected: 3 },
+            },
+            pseudoSizeThreshold: 0.25,
+            shadowOutlineEmMax: 0.2,
+            textStrokeEmMin: 0.03,
+          },
+        },
+      },
+    },
+  },
+};
+
+/**
  * axe-core against the rendered page, on its defaults.
  *
- * Deliberately unconfigured: no `withTags`, no `withRules`, no `exclude`.
- * Each of those is an allowlist, and an allowlist here would silently narrow
- * the audit. Defaults mean every rule axe ships enabled — WCAG 2.x A/AA plus
- * Deque's best-practice rules — minus `experimental` and AAA, which ship
- * disabled. Measured on every audited state, the defaults report zero
- * violations and the Next.js dev overlay adds no noise, so there is nothing
- * to carve out. If a rule ever has to be disabled, do it with a comment
- * saying why, and prefer fixing the page.
+ * No `withTags`, no `withRules`, no `exclude`. Each of those is an allowlist,
+ * and an allowlist here would silently narrow the audit. Defaults mean every
+ * rule axe ships enabled — WCAG 2.x A/AA plus Deque's best-practice rules —
+ * minus `experimental` and AAA, which ship disabled. The one configured
+ * value, `COLOR_CONTRAST_OPTIONS`, makes a rule stricter, never looser.
+ * Measured on every audited state, this reports zero violations and the
+ * Next.js dev overlay adds no noise, so there is nothing to carve out. If a
+ * rule ever has to be disabled, do it with a comment saying why, and prefer
+ * fixing the page.
  *
  * Complements `helpers/contrast.ts`, which keeps what axe cannot do: drive
  * keyboard focus and measure the painted ring (1.4.11), and check a token
  * against every background it can land on.
  */
 export function axe(page: Page) {
-  return new AxeBuilder({ page });
+  // The per-check shape is read by axe.run (getCheckOption) but is not in the
+  // published RunOptions type, which only knows `enabled`.
+  return new AxeBuilder({ page }).options(
+    COLOR_CONTRAST_OPTIONS as unknown as Parameters<AxeBuilder["options"]>[0],
+  );
 }
 
 /** One readable block per violation, so a failure names the element to fix. */
@@ -44,9 +90,9 @@ export function formatViolations(violations: Violation[]): string {
 /**
  * Surface axe's "incomplete" results without failing on them.
  *
- * Incomplete means the rule ran but could not decide — symbol-only content it
- * will not judge as text, text over a gradient or image, an id reference axe
- * cannot resolve, content in an inaccessible frame. Not a violation, not a
+ * Incomplete means the rule ran but could not decide — text over a gradient
+ * or image, an id reference axe cannot resolve, content in an inaccessible
+ * frame. Not a violation, not a
  * pass. Each rule with incomplete nodes is recorded as a test annotation (HTML
  * report) and printed to stdout with every node's selector, markup and axe's
  * reason, so the CI log alone says which element and why. Every terminal
