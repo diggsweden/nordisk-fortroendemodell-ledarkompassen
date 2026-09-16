@@ -19,14 +19,17 @@ esac
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
 # Only docs that make claims a code diff can break: paths, services,
-# registries, spec and helper names. Requirements, licence policy and dated
+# registries, spec and helper names, dependency roles. Requirements and dated
 # write-ups are left out. CLAUDE.md is listed even though `claude -p` loads it
 # as project instructions: a model audits what the prompt calls DOCS, not its
-# own instructions.
+# own instructions. LICENSE-EXCEPTIONS.md names current uses by package and
+# spec path and leans on how the Docker and Upsun builds install, so it can
+# go stale like any other.
 DOCS='
 CLAUDE.md
 docs/ARCHITECTURE.md
 docs/ACCESSIBILITY.md
+docs/LICENSE-EXCEPTIONS.md
 formsurf/docs/architecture.md
 formsurf/docs/ai-assistant-flow.md
 '
