@@ -7,9 +7,9 @@
  * also carries a state tag — [yes], [no], [low], [neutral], [high], [skipped],
  * [not answered] — and the legend says what each one means. Every option
  * question also carries an evidence sentence in the report language, which
- * code quotes verbatim in the report's observations; the model never sees it
- * and never restates answers itself. Pure function over resolved field
- * configs — no `server-only` import, so it is unit-tested directly and
+ * code quotes verbatim in the report's observations, so the model is not
+ * asked to walk through the answers one by one. Pure function over resolved
+ * field configs — no `server-only` import, so it is unit-tested directly and
  * reusable by the evals.
  */
 import type { FormSectionDef } from "@/forms/types";
@@ -79,7 +79,7 @@ export const SUBMISSION_LEGEND = `Each question is listed with its id in bracket
 - [no] and [low]: the respondents said no, or disagreed.
 - [neutral]: the respondents neither agreed nor disagreed. Never infer the presence or the absence of anything from it.
 - [yes] and [high]: the respondents said yes, or agreed — what they said, never an established fact about the organisation.
-Every answer is quoted verbatim in the report's observations by the system. Never restate answers one by one; interpret across them, and never split, generalise or extend a compound statement into a claim about something the question did not ask. Never infer practice from a blank or skipped question.`;
+Every answer is quoted verbatim in the report's observations by the system, so do not walk through them one by one — interpret across them. Every statement about the organisation still names the answer it rests on ("Ni har svarat att …") or reads across several ("Era svar tyder på att …"); never state one flatly as a fact. Never split, generalise or extend a compound statement into a claim about something the question did not ask, and never infer practice from a blank or skipped question.`;
 
 const NOT_ANSWERED = "(not answered)";
 

@@ -390,26 +390,31 @@ describe("register — fourth round (residue of the grounding review)", () => {
   });
 });
 
-describe("lintText — the prose never reports the act of answering", () => {
-  it("flags 'ni har svarat' and its equivalents; the observations quote answers in that form, the prose interprets", () => {
+describe("lintText — attribution is the sanctioned form, not a fault", () => {
+  // A reader round on 2026-09-16 measured what banning the attribution did:
+  // clear misreports across five reports went 21 -> 69, because a [yes]
+  // answer lost its hedge ("Ni har en avsatt budget") and a [no] was filed
+  // under "det framgår inte av era svar". The phrase is required again.
+  it("accepts the attribution openers in every locale", () => {
     expect(
-      lintText("Ni har svarat att ni inte har en utpekad ägare.", "sv").map(
-        (f) => `${f.category}:${f.term}`,
-      ),
-    ).toEqual(["jargon:ni har svarat"]);
-    expect(
-      lintText("You answered that you have no owner.", "en").map((f) => f.term),
-    ).toEqual(["you answered"]);
-    expect(lintText("Dere har svart at …", "no").map((f) => f.term)).toEqual([
-      "dere har svart",
-    ]);
-    expect(lintText("I har svaret, at …", "da").map((f) => f.term)).toEqual([
-      "i har svaret",
-    ]);
-    // The sanctioned interpretation passes.
+      lintText("Ni har svarat att ni inte har en utpekad ägare.", "sv"),
+    ).toEqual([]);
+    expect(lintText("You have answered that you have no owner.", "en")).toEqual(
+      [],
+    );
+    expect(lintText("Dere har svart at dere ikke har en eier.", "no")).toEqual(
+      [],
+    );
+    expect(lintText("I har svaret, at I ikke har en ejer.", "da")).toEqual([]);
     expect(
       lintText("Era svar tyder på att ägarskapet är öppet.", "sv"),
     ).toEqual([]);
+  });
+
+  it("offers both openers in the prompt: one for a single answer, one for a reading across several", () => {
+    const prompt = buildRegisterPrompt("sv");
+    expect(prompt).toContain("Ni har svarat att");
+    expect(prompt).toContain("Era svar tyder på att");
   });
 });
 

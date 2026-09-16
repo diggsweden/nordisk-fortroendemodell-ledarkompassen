@@ -294,7 +294,7 @@ describe("formatSubmission — answer states", () => {
   });
 });
 
-describe("formatSubmission — the model gets the answers, never a sentence to restate", () => {
+describe("formatSubmission — the model gets the answers, not a ready-made sentence per question", () => {
   const yesNoQ: ResolvedFieldConfig = {
     id: "q12-human-checks",
     label: "Har ni byggt in mänskliga kontroller?",
@@ -320,14 +320,17 @@ describe("formatSubmission — the model gets the answers, never a sentence to r
       "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
     );
     expect(prompt).not.toContain("Say it as");
-    expect(prompt).not.toContain("Ni har svarat");
+    // No per-question quoted sentence for the model to copy; the legend's own
+    // guidance names the attribution form, which is not one.
+    expect(prompt).not.toContain("Ni har svarat ”");
   });
 
-  it("tells the model the answers are quoted by the system and never to restate them", () => {
+  it("tells the model the answers are quoted by the system, not to enumerate them, and to name the answer every statement rests on", () => {
     const { legend } = formatSubmission({ fieldConfigs: [yesNoQ], data: {} });
     expect(legend).toMatch(/quoted verbatim in the report's observations/);
-    expect(legend).toMatch(/never restate/i);
-    expect(legend).not.toMatch(/Ni har svarat/);
+    expect(legend).toMatch(/do not walk through them one by one/i);
+    expect(legend).toMatch(/Ni har svarat att/);
+    expect(legend).toMatch(/never state one flatly as a fact/i);
   });
 
   it("falls back to English evidence sentences for locales without templates", () => {

@@ -165,8 +165,55 @@ three prompt decisions, and the fix is:
 - reserve *framgår inte av era svar* for questions that are actually blank,
   and say so in the reviewer brief as a grounding fault when they are not.
 
-Re-run the tone eval, the A/B and a reader round after that change before
-this is offered for merge again.
+## Round 2 (2026-09-16): the prompt fix, measured
+
+All three changes above were made and a third reader round run on five fresh
+reports, same rubric and reader:
+
+| | misreports | restated | advice | repeated |
+|---|---|---|---|---|
+| previous head (04.09) | 21 | 216 | 35 | 68 |
+| round 1, attribution banned | 69 | 25 | 19 | 19 |
+| round 2, attribution required | **49** | 118 | 25 | 16 |
+
+The fix works in the direction intended and does not go far enough. Twenty
+misreports recovered, and restating comes back to about half the old level.
+Truthfulness is still more than twice the baseline, and the trade between the
+two metrics is what moved, not the total.
+
+Three measurements now say the same thing: **prompting alone does not get
+this below the baseline.** The reader names one dominant pattern in every
+report — a question answered [no] or [low], or answered at all, written up as
+*"det framgår inte av era svar om …"* — plus a second, a [neutral] read as
+presence, absence or "medvetenhet om vikten av …". The runtime reviewer does
+not catch either: it passed reports the reader found eleven and seventeen
+misreports in.
+
+## What the measurement points at instead
+
+The dominant pattern is checkable without any of the machinery that was
+deleted, because **the model already declares which questions each statement
+rests on** in `basedOn`. The deleted matcher was 1,383 lines because it tried
+to *infer* which question a sentence was about, by stem overlap. That
+inference is unnecessary: a string that carries a "not shown" phrase while
+every id in its own `basedOn` has a chosen answer is wrong whatever it is
+about, and no clause cutting, synonym table or compound handling is needed to
+know it.
+
+Measured on the round-2 sample reports: of 60 sentences carrying a "not
+shown" phrase, **30 cite only questions that were answered.** Half the
+occurrences of the dominant failure, caught by one rule over data the model
+hands us, in roughly twenty lines and in every locale the phrase table
+covers. It would feed the existing repair-and-drop pipeline; code would still
+never edit a sentence.
+
+The same shape covers the second pattern: a string whose `basedOn` is all
+[neutral] while the text asserts presence or absence.
+
+This is not the lexical matcher coming back. It is the one deterministic
+check that does not need to guess, and the evidence says the gate needs it:
+a same-vendor reviewer measures register and repetition well and cannot see
+this class at all.
 
 ## Verification
 

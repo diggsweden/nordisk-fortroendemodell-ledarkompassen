@@ -481,7 +481,7 @@ describe("prompts — less repetition", () => {
       input: withSubmission,
       languageName: "Swedish",
     });
-    expect(prompt).toMatch(/never restate them/i);
+    expect(prompt).toMatch(/do not walk through them one by one/i);
     expect(prompt).toMatch(/at most once/i);
   });
 
@@ -491,25 +491,42 @@ describe("prompts — less repetition", () => {
       areaAssessments: [],
       part: "summary",
     });
-    expect(prompt).toMatch(/never restate them/i);
+    expect(prompt).toMatch(/do not walk through them one by one/i);
   });
 });
 
-describe("prompts — the model never reports individual answers", () => {
-  it("forbids restating an answer in the system prompt and no longer hands out a phrasing per state", () => {
+describe("prompts — every claim names the answer it rests on", () => {
+  // The 2026-09-16 reader round: banning the attribution phrase took clear
+  // misreports from 21 to 69 across five reports, because a [yes] answer lost
+  // its hedge and a [no] was filed under "det framgår inte av era svar".
+  it("gives the model both forms and forbids the flat assertion", () => {
     const system = buildAnalysisSystemPrompt("sv");
-    expect(system).toMatch(/never restate an individual answer/i);
+    expect(system).toMatch(/"Ni har svarat att …"/);
+    expect(system).toMatch(/"Era svar tyder på att …"/);
+    expect(system).toMatch(/claim about the world/i);
+    // The per-state phrasing table from round 1 stays gone.
     expect(system).not.toMatch(/Say it as/);
     expect(system).not.toMatch(/is "ni har svarat att … inte"/);
   });
 
-  it("tells the points pass never to restate an answer", () => {
+  it("reserves 'framgår inte av era svar' for questions that are actually blank", () => {
+    const system = buildAnalysisSystemPrompt("sv");
+    expect(system).toMatch(
+      /belongs only where the questions about X are \[not answered\] or \[skipped\]/i,
+    );
+    expect(system).toMatch(
+      /never file a no under what the answers do not show/i,
+    );
+  });
+
+  it("tells the points pass to open every statement from the answers", () => {
     const prompt = buildSynthesisPrompt({
       input: withSubmission,
       areaAssessments: [],
       part: "points",
     });
-    expect(prompt).toMatch(/never restate an answer/i);
+    expect(prompt).toMatch(/opens from the answers/i);
+    expect(prompt).toMatch(/do not walk through the answers one by one/i);
     expect(prompt).not.toMatch(/Say it as/);
   });
 });
@@ -561,9 +578,16 @@ describe("review prompts", () => {
     expect(system).toMatch(/Return "grounding" when/);
     expect(system).toMatch(/Return "register" when/);
     expect(system).toMatch(/Return "pass" otherwise/);
-    expect(system).toMatch(/reports the act of answering/);
+    expect(system).toMatch(/walks through the answers one by one/);
     expect(system).toMatch(/never mentioned/);
     expect(system).toMatch(/one item per path/);
+    // The two patterns the reader round found: a flat assertion, and a no
+    // reported as not shown.
+    expect(system).toMatch(/states something about the organisation flatly/i);
+    expect(system).toMatch(
+      /says the answers do not show something they do show/i,
+    );
+    expect(system).toMatch(/Attribution itself .* is the required form/i);
   });
 
   it("lists the answers and every string with its path, and nothing else", () => {

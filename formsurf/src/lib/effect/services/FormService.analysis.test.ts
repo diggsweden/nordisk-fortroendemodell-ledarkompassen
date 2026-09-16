@@ -56,14 +56,9 @@ describe("FormService.buildAnalysisSubmission", () => {
 
 describe("FormService.buildAnalysisSubmission — evidence sentences of the real form", () => {
   it("builds a sentence for every option question that passes the register lint, whatever was chosen", async () => {
-    const { lintText: lintProse } = await import(
+    const { lintText } = await import(
       "@/forms/hcg-self-assessment/analysis-register"
     );
-    // The observations are the one place in the report that reports the act
-    // of answering, verbatim; the ban on "ni har svarat" is for the model's
-    // prose. Everything else in the word lists applies to them too.
-    const lintText = (text: string, locale: string) =>
-      lintProse(text, locale).filter((f) => f.term !== "ni har svarat");
     const form = getFormById("hcg-self-assessment", "sv");
     if (!form) throw new Error("form not found");
 

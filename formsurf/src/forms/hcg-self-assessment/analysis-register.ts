@@ -108,11 +108,11 @@ const EN: WordList = {
   subjects: [
     "The (?:organisation|organization|assessment|analysis|report) (?:shows|demonstrates|has|is|exhibits|indicates)",
   ],
-  // The observations quote every answer in this form; the prose interprets.
-  jargon: ["you answered", "you have answered", "you stated"],
+  jargon: [],
   openers: [
     "Your answers suggest that",
     "Your self-assessment indicates that",
+    "You have answered that",
     "Your answers do not show whether",
     "It may be worth discussing",
   ],
@@ -217,9 +217,6 @@ const SV: WordList = {
     "(?:Organisationen|Myndigheten|Verksamheten) (?:skulle kunna|kan|bör|behöver)(?!\\p{L})",
   ],
   jargon: [
-    // The observations quote every answer in this form; the prose interprets.
-    "ni har svarat",
-    "ni svarade",
     "approach",
     "ansats*",
     "institutionaliser*",
@@ -259,6 +256,7 @@ const SV: WordList = {
   openers: [
     "Era svar tyder på att",
     "Er självskattning visar att",
+    "Ni har svarat att",
     "Det framgår inte av era svar om",
     "Det kan vara värt att diskutera",
   ],
@@ -286,8 +284,12 @@ const SV: WordList = {
     },
     { avoid: "funktionsnedsatta", use: "personer med funktionsnedsättning" },
     {
-      avoid: "Era svar visar att ni har …",
-      use: "Era svar tyder på att … — eller vad svaret lämnar öppet",
+      avoid: "Ni har en avsatt budget … (ett påstående om organisationen)",
+      use: "Ni har svarat att ni har en avsatt budget … — rapportera svaret, påstå inte världen",
+    },
+    {
+      avoid: "det framgår inte av era svar om X (när X är besvarat med nej)",
+      use: "Ni har svarat att ni inte … — ett nej är ett svar, inte en lucka",
     },
     {
       avoid:
@@ -361,17 +363,11 @@ const NO: WordList = {
   subjects: [
     "(?:Organisasjonen|Vurderingen|Analysen|Rapporten) (?:viser|har|er|demonstrerer)",
   ],
-  jargon: [
-    "dere har svart",
-    "dere svarte",
-    "approach",
-    "institusjonaliser*",
-    "skaler* opp",
-    "best practice",
-  ],
+  jargon: ["approach", "institusjonaliser*", "skaler* opp", "best practice"],
   openers: [
     "Svarene deres tyder på at",
     "Selvevalueringen deres viser at",
+    "Dere har svart at",
     "Det går ikke fram av svarene deres om",
     "Det kan være verdt å diskutere",
   ],
@@ -422,17 +418,11 @@ const DA: WordList = {
   subjects: [
     "(?:Organisationen|Vurderingen|Analysen|Rapporten) (?:viser|har|er|demonstrerer)",
   ],
-  jargon: [
-    "i har svaret",
-    "i svarede",
-    "approach",
-    "institutionaliser*",
-    "skaler* op",
-    "best practice",
-  ],
+  jargon: ["approach", "institutionaliser*", "skaler* op", "best practice"],
   openers: [
     "Jeres svar tyder på, at",
     "Jeres selvevaluering viser, at",
+    "I har svaret, at",
     "Det fremgår ikke af jeres svar, om",
     "Det kan være værd at drøfte",
   ],

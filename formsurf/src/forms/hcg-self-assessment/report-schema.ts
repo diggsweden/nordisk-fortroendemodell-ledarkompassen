@@ -52,7 +52,7 @@ export const recommendationSchema = z.object({
   description: z
     .string()
     .describe(
-      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; no instructions, no restated answers (the observations quote them), no question ids in the text.",
+      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers ('Ni har svarat att …' or 'Era svar tyder på att …'), never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -85,7 +85,7 @@ export const areaAssessmentSchema = z.object({
   summary: z
     .string()
     .describe(
-      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open, opening from the answers (e.g. 'Era svar tyder på …'). Interprets across the answers; never restates an individual answer (the observations quote them) and never states how things are in the organisation.",
+      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open. Every statement about the organisation opens from the answers ('Ni har svarat att …' for one answer, 'Era svar tyder på …' for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
     ),
   keyObservations: z
     .array(z.string())
@@ -225,7 +225,7 @@ const groundedStrengthSchema = z.object({
   text: z
     .string()
     .describe(
-      "One thing the answers, taken together, suggest is working, opening from the answers (e.g. 'Era svar tyder på att …'). An interpretation of [yes] or [high] answers — never a restated answer, never a fact about the organisation.",
+      "One thing the answers suggest is working, opening from the answers: 'Ni har svarat att …' where it rests on one [yes] or [high] answer, 'Era svar tyder på att …' where it reads across several. Never a flat fact about the organisation ('Ni har en avsatt budget …').",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -238,7 +238,7 @@ const groundedGapSchema = z.object({
   text: z
     .string()
     .describe(
-      "One open question the answers leave: what blank, skipped, neutral or 'no' answers leave open — as an open question, never as a deficit and never as a restated answer.",
+      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question is 'det framgår inte av era svar om …'; a 'no' or neutral answer is reported as what was answered ('Ni har svarat att ni inte …') and then what it leaves open — never as something the answers do not show.",
     ),
   basedOn: basedOnSchema
     .min(1)
