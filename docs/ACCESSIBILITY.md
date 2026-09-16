@@ -75,12 +75,14 @@ appropriate for your reader if needed.
    the form page announces its `<h1>`, then the section heading, then the
    first field. Each field is announced as
    `<label>, <input type>, <required?>, <aiHint description>`.
-4. **Filling a field.** Type your value. A field's error message is
-   linked through `aria-describedby`, so it is read when the field has
-   focus — not announced live on blur. Refused Next and submit moves
-   focus to the error summary, which lists every missing answer.
-   Suggestions from the AI are announced through `role="status"`
-   (polite) so they don't interrupt typing.
+4. **Filling a field.** Type your value. Leaving a field that fails
+   validation is announced politely as `<question text>: <message>`
+   from one status region at the form root; the message is also
+   linked through `aria-describedby`, so it is read again whenever the
+   field has focus. A refused Next or submit moves focus to the error
+   summary, which lists every missing answer. Suggestions from the AI
+   are announced through `role="status"` (polite) so they don't
+   interrupt typing.
 5. **Chat drawer.** Open with `VO+Space` on the chat toggle. Focus
    moves into the drawer; the drawer is a focus trap until you press
    `Esc`. Streaming AI responses are announced incrementally via an
@@ -98,9 +100,10 @@ appropriate for your reader if needed.
    between form fields. Each field announces label, type, required
    state, and the `aiHint`.
 4. **Filling a field.** Switch to focus mode (`NVDA+Space`) and type.
-   Error messages are read with the field (`aria-describedby`); a
-   refused Next or submit focuses the error summary. AI suggestions
-   announce via the polite live region.
+   Leaving an invalid field announces `<question text>: <message>`
+   politely; error messages are also read with the field
+   (`aria-describedby`); a refused Next or submit focuses the error
+   summary. AI suggestions announce via the polite live region.
 5. **Chat drawer.** Activate the chat toggle. NVDA enters focus mode
    inside the drawer. `Esc` closes the drawer and restores focus.
 
@@ -127,8 +130,21 @@ as a bug.
   read with the field. The message is deliberately NOT a live region:
   one `role="alert"` per rejected field fired in the same millisecond,
   none naming its field, and competed with the error summary's focus
-  announcement. The summary is the single announcer for a rejection;
-  a blur-time error is read when the user returns to the field.
+  announcement. The summary is the single announcer for a rejection.
+- **Blur-time validation (WCAG 4.1.3).** Validation runs when the user
+  leaves a field (`mode: "onTouched"`), so a message appears under a
+  field they have already left — a status message in WCAG's sense: a
+  content change that takes no focus, which must still reach assistive
+  tech. One polite `role="status"` region at the form root
+  (`FieldErrorAnnouncer`) speaks for all fields: `<question text>:
+  <message>`, written after the field's validation settles and emptied
+  on every leave, so the same error is announced again the next time
+  the field is left. It stays quiet when focus moves within the same
+  field (arrowing through a radio group), when focus leaves the form (a
+  select's portaled list, a popover, the chat drawer), and when a
+  refusal was published — the summary takes focus and names the field,
+  and one announcer per event is the point. Sufficient technique:
+  ARIA19.
 - **Refused navigation and rejected submits.** When the wizard's forward
   gate refuses to open a step, or a submit is rejected (by the client
   resolver or by the server), focus moves to the error summary above the
@@ -136,7 +152,10 @@ as a bug.
   described by its count line. It names the step that would not open (or
   says the form could not be submitted), says how many answers are
   missing, and links each one by its question text — prefixed with its
-  step when the list spans pages. Following a link opens that field's
+  step when the list spans pages. A form-level failure with no rejected
+  field (the analysis or the store failing after the answers were
+  accepted) gets no count line: the failure's own message describes the
+  region, so nobody is sent hunting for a bad answer. Following a link opens that field's
   page if it is hidden and focuses the control. The list is derived from
   live errors, so an answer given after the refusal drops off at once.
   It is deliberately NOT a live region — a live region announces
