@@ -226,7 +226,7 @@ describe("formatSubmission — answer states", () => {
     );
   });
 
-  it("tags yes, no, skipped and blank answers", () => {
+  it("tags yes, no and blank answers", () => {
     const tag = (data: Record<string, unknown>) =>
       formatSubmission({ fieldConfigs: [yesNo], data }).prompt;
     expect(tag({ "q16-innovation-function": "yes" })).toContain(
@@ -235,10 +235,23 @@ describe("formatSubmission — answer states", () => {
     expect(tag({ "q16-innovation-function": "no" })).toContain(
       "Answer: Nej [no]",
     );
-    expect(tag({ "q16-innovation-function": "not-relevant" })).toContain(
-      "Answer: Inte relevant [skipped]",
-    );
     expect(tag({})).toContain("Answer: (not answered) [not answered]");
+  });
+
+  it("reads a chosen option as an answer unless the form says it means nothing", () => {
+    const data = { "q16-innovation-function": "not-relevant" };
+    // No policy: the framework has no opinion about what an option value means.
+    const plain = formatSubmission({ fieldConfigs: [yesNo], data });
+    expect(plain.prompt).toContain("Answer: Inte relevant");
+    expect(plain.sections[0].answers[0].state).toBe("choice");
+    // The form declares it: only then is it "no information".
+    expect(
+      formatSubmission({
+        fieldConfigs: [yesNo],
+        data,
+        policy: { skipValues: ["not-relevant"] },
+      }).prompt,
+    ).toContain("Answer: Inte relevant [skipped]");
   });
 
   it("does not tag free text or lettered choices", () => {

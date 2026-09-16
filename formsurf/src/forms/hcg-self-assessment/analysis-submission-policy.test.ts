@@ -145,11 +145,27 @@ describe("hcgSubmissionPolicy — evidence on each answer", () => {
     );
   });
 
-  it("falls back to English for locales without templates", () => {
+  it("covers every locale this form ships", () => {
+    for (const locale of ["sv", "en", "no", "da", "fi", "is"]) {
+      const { sections } = withPolicy(
+        [yesNoQ],
+        { "q12-human-checks": "yes" },
+        locale,
+      );
+      const evidence = sections[0].answers[0].evidence ?? "";
+      expect(evidence, locale).toContain("Ja");
+      // Only en may be in English; the rest must be localised.
+      if (locale !== "en") {
+        expect(evidence, locale).not.toContain("You answered");
+      }
+    }
+  });
+
+  it("falls back to English for a locale it has no template for", () => {
     const { sections } = withPolicy(
       [yesNoQ],
       { "q12-human-checks": "yes" },
-      "fi",
+      "lv",
     );
     expect(sections[0].answers[0].evidence).toBe(
       "You answered “Ja” to the question “Har ni byggt in mänskliga kontroller?”",

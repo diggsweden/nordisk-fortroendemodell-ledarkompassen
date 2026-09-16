@@ -82,8 +82,8 @@ export type ReportPDFProps<TReport> = {
   sources: SourceDocument[];
   createdAt: string;
   /**
-   * Translations function scoped to the "report" namespace. Values fill an
-   * ICU message ("… {answered} av {total} områden …").
+   * Translations function scoped to the "report" namespace. Values fill the
+   * placeholders of an ICU message.
    */
   t: (key: string, values?: Record<string, string | number>) => string;
 };

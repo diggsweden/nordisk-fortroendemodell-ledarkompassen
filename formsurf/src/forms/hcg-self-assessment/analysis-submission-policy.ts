@@ -31,7 +31,8 @@ Every answer is quoted verbatim in the report's observations by the system, so d
 /**
  * One sentence per option question, in the report language, quoting the option
  * label and the question verbatim — or saying the question was left blank.
- * Locales without templates get the English sentence.
+ * All six locales this form ships are covered; anything else falls back to
+ * English. The fi and is sentences have not been through a native reviewer.
  */
 type EvidenceTemplates = {
   readonly statement: (label: string, question: string) => string;
@@ -68,6 +69,20 @@ const EVIDENCE_TEMPLATES: Readonly<Record<string, EvidenceTemplates>> = {
     blank: (q) => `I har ikke besvaret spørgsmålet ”${q}”`,
     blankStatement: (q) => `I har ikke taget stilling til udsagnet ”${q}”`,
   },
+  fi: {
+    statement: (label, q) => `Vastasitte ”${label}” väittämään ”${q}”`,
+    question: (label, q) => `Vastasitte ”${label}” kysymykseen ”${q}”`,
+    blank: (q) => `Ette vastanneet kysymykseen ”${q}”`,
+    blankStatement: (q) => `Ette ottaneet kantaa väittämään ”${q}”`,
+  },
+  is: {
+    statement: (label, q) =>
+      `Þið svöruðuð „${label}“ við fullyrðingunni „${q}“`,
+    question: (label, q) => `Þið svöruðuð „${label}“ við spurningunni „${q}“`,
+    blank: (q) => `Þið svöruðuð ekki spurningunni „${q}“`,
+    blankStatement: (q) =>
+      `Þið tókuð ekki afstöðu til fullyrðingarinnar „${q}“`,
+  },
 };
 
 const templatesFor = (locale: string): EvidenceTemplates =>
@@ -90,8 +105,17 @@ export function hcgEvidence(
     : t.statement(answer.chosenLabel, question);
 }
 
+/**
+ * This form's "no information" options. `not-applicable` is deliberately not
+ * here: this form does not use it, and it is a substantive answer in
+ * Förtroendemodellen ("Does not generate decisions"). It sat in the shared
+ * formatter's skip set until the review caught it.
+ */
+const HCG_SKIP_VALUES = ["dont-know", "not-relevant"] as const;
+
 /** Handed to the framework by the form definition. */
 export const hcgSubmissionPolicy: SubmissionPolicy = {
   instructions: HCG_SUBMISSION_INSTRUCTIONS,
   evidence: hcgEvidence,
+  skipValues: HCG_SKIP_VALUES,
 };

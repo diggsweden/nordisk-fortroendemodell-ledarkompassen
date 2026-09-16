@@ -80,6 +80,14 @@ export type SubmissionPolicy = {
    * none. Called once per field, only when a locale is given.
    */
   readonly evidence?: (answer: EvidenceInput, locale: string) => string | null;
+  /**
+   * Option values this form uses to mean "no information", tagged [skipped].
+   * There is no shared default: the same value means different things in
+   * different forms — Förtroendemodellen's `not-applicable` is a substantive
+   * answer ("Does not generate decisions"), not a shrug. A form that declares
+   * none has every chosen option read as an answer.
+   */
+  readonly skipValues?: readonly string[];
 };
 
 /** What a policy's `evidence` builder is told about one answer. */
@@ -112,15 +120,12 @@ export type AnalysisSubmission = {
  */
 export const NOTATION_LEGEND = `Each question is listed with its id in brackets, the question text as the respondent saw it, the exact option label they chose, and a state tag. The tags say what was answered:
 - [not answered]: the question was left blank.
-- [skipped]: the respondents chose "don't know" or "not relevant".
-- [no] and [low]: the respondents said no, or disagreed.
-- [neutral]: the respondents neither agreed nor disagreed.
-- [yes] and [high]: the respondents said yes, or agreed.`;
+- [skipped]: the respondents chose an option this form counts as no information.
+- [no] and [low]: the respondents said no, or chose a point below the middle of the scale.
+- [neutral]: the respondents chose the middle of the scale.
+- [yes] and [high]: the respondents said yes, or chose a point above the middle of the scale.`;
 
 const NOT_ANSWERED = "(not answered)";
-
-/** Option values that mean "no information", across forms. */
-const SKIP_VALUES = new Set(["dont-know", "not-relevant", "not-applicable"]);
 
 const STATE_TAGS: Partial<Record<AnswerState, string>> = {
   "not-answered": "[not answered]",
@@ -175,13 +180,14 @@ const isBlank = (value: unknown) =>
 export function answerState(
   config: ResolvedFieldConfig,
   value: unknown,
+  skipValues: ReadonlySet<string> = new Set(),
 ): AnswerState {
   if (isBlank(value)) return "not-answered";
   if (typeof value === "boolean") return value ? "yes" : "no";
   if (Array.isArray(value)) return "choice";
   if (typeof value !== "string" || !hasOptions(config)) return "text";
 
-  if (SKIP_VALUES.has(value)) return "skipped";
+  if (skipValues.has(value)) return "skipped";
   if (value === "yes") return "yes";
   if (value === "no") return "no";
   if (isDigit(value)) {
@@ -195,8 +201,12 @@ export function answerState(
   return "choice";
 }
 
-function formatAnswer(config: ResolvedFieldConfig, value: unknown): string {
-  const state = answerState(config, value);
+function formatAnswer(
+  config: ResolvedFieldConfig,
+  value: unknown,
+  skipValues: ReadonlySet<string>,
+): string {
+  const state = answerState(config, value, skipValues);
   const tag = STATE_TAGS[state];
 
   let shown: string;
@@ -231,12 +241,13 @@ function chosenLabel(config: OptionField, value: unknown): string {
 function evidenceInput(
   config: ResolvedFieldConfig,
   value: unknown,
+  skipValues: ReadonlySet<string>,
 ): EvidenceInput {
   const options = hasOptions(config);
   return {
     id: config.id,
     label: config.label.trim(),
-    state: answerState(config, value),
+    state: answerState(config, value, skipValues),
     hasOptions: options,
     chosenLabel: options && !isBlank(value) ? chosenLabel(config, value) : null,
   };
@@ -245,12 +256,13 @@ function evidenceInput(
 function formatField(
   config: ResolvedFieldConfig,
   data: Record<string, unknown>,
+  skipValues: ReadonlySet<string>,
 ): string {
   const lines = [`- [${config.id}] ${config.label}`];
   if (config.description) {
     lines.push(`  Help text: ${config.description}`);
   }
-  lines.push(`  Answer: ${formatAnswer(config, data[config.id])}`);
+  lines.push(`  Answer: ${formatAnswer(config, data[config.id], skipValues)}`);
   return lines.join("\n");
 }
 
@@ -259,9 +271,10 @@ function answersOf(
   data: Record<string, unknown>,
   locale: string | undefined,
   policy: SubmissionPolicy | undefined,
+  skipValues: ReadonlySet<string>,
 ): SubmissionSection["answers"] {
   return fields.map((f) => {
-    const input = evidenceInput(f, data[f.id]);
+    const input = evidenceInput(f, data[f.id], skipValues);
     return {
       id: input.id,
       label: input.label,
@@ -300,6 +313,7 @@ export function formatSubmission({
    */
   readonly policy?: SubmissionPolicy;
 }): AnalysisSubmission {
+  const skipValues = new Set(policy?.skipValues ?? []);
   const blocks: SubmissionSection[] = [];
 
   if (sections && sections.length > 0) {
@@ -332,8 +346,11 @@ export function formatSubmission({
       blocks.push({
         sectionKey: section.key,
         title,
-        text: [heading, ...fields.map((f) => formatField(f, data))].join("\n"),
-        answers: answersOf(fields, data, locale, policy),
+        text: [
+          heading,
+          ...fields.map((f) => formatField(f, data, skipValues)),
+        ].join("\n"),
+        answers: answersOf(fields, data, locale, policy, skipValues),
       });
     }
 
@@ -341,16 +358,18 @@ export function formatSubmission({
       blocks.push({
         sectionKey: null,
         title: null,
-        text: leftovers.map((f) => formatField(f, data)).join("\n"),
-        answers: answersOf(leftovers, data, locale, policy),
+        text: leftovers.map((f) => formatField(f, data, skipValues)).join("\n"),
+        answers: answersOf(leftovers, data, locale, policy, skipValues),
       });
     }
   } else {
     blocks.push({
       sectionKey: null,
       title: null,
-      text: fieldConfigs.map((f) => formatField(f, data)).join("\n"),
-      answers: answersOf(fieldConfigs, data, locale, policy),
+      text: fieldConfigs
+        .map((f) => formatField(f, data, skipValues))
+        .join("\n"),
+      answers: answersOf(fieldConfigs, data, locale, policy, skipValues),
     });
   }
 

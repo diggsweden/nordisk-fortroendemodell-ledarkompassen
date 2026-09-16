@@ -9,7 +9,7 @@
 import "server-only";
 
 import { generateText, Output } from "ai";
-import { Effect, Schedule } from "effect";
+import { Effect, identity, Schedule } from "effect";
 
 import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
@@ -100,18 +100,24 @@ export class GenerationService extends Effect.Service<GenerationService>()(
 
           return output as T;
         }).pipe(
-          // Bound one attempt: a provider that never answers is a transient
-          // failure, not a reason to hold the analysis open.
-          Effect.timeoutFail({
-            duration: params.timeout ?? "90 seconds",
-            onTimeout: () =>
-              new AIError({
-                cause: null,
-                message: `Generation timed out after ${String(params.timeout ?? "90 seconds")}`,
-                provider: config.providerName,
-                retryable: true,
+          // Bound one attempt, when the caller asks for it: a provider that
+          // never answers is a transient failure, not a reason to hold the
+          // analysis open. Opt-in, not a default — the 90 s figure that used
+          // to be the default came from one form's stall, and applying it to
+          // a pipeline whose own latency nobody has measured turns a slow
+          // success into a hard failure. Each form sets its own budget.
+          params.timeout === undefined
+            ? identity
+            : Effect.timeoutFail({
+                duration: params.timeout,
+                onTimeout: () =>
+                  new AIError({
+                    cause: null,
+                    message: `Generation timed out after ${String(params.timeout)}`,
+                    provider: config.providerName,
+                    retryable: true,
+                  }),
               }),
-          }),
           Effect.retry({
             times: 2,
             schedule: Schedule.exponential("1 second"),
