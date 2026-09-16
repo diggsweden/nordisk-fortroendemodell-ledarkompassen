@@ -218,6 +218,49 @@ above, and the known limits in the pull request.
 The analysis below is kept because it is the evidence behind the decision and
 because it is what a future round would start from — not as work queued.
 
+## Cleanup after the stop (2026-09-16): a same-day regression, and what it exposed
+
+The direction/strength rule added in `653bb05` over-fired. The final tone run
+flagged three sentences of one shape — *"det framgår inte av era svar **hur** X
+är förankrat i hela verksamheten"* — because a question about X itself was
+answered [high]. The question wordings say otherwise: `q8-data-reuse-extent`
+asks to what extent data is reused, `q4-plain-language` whether messages are in
+plain language. Neither asks about anchoring across the organisation or about
+follow-up over time, so the sentences were legitimate open questions and the
+verdicts were wrong.
+
+The fix is not a new rule. The brief already drew the om/hur line; it drew it
+as three examples, and the reviewer did not generalise from them. It is now
+stated as a principle — find the question the sentence is actually about, read
+its wording, and if no question asks that dimension the sentence passes however
+close its subject sounds — and the direction rule is explicitly scoped to
+sentences that characterise what a question asked about. The recall probe still
+scores 9 of 9 with 0 of 3 false positives, and the *hur* control in it passes.
+
+The rerun is where this gets interesting. proactive-pilot went green. The om/hur
+findings are gone. company-permits came back red with four findings of a
+different class, and reading them one by one:
+
+| finding | verdict |
+|---|---|
+| "Den rättsliga grunden och samtyckehanteringen är på plats" | **genuine** — a flat assertion that survived the repair loop |
+| "Ni har svarat att ni återanvänder data för att underlätta för företag" | false positive — the sentence is attributed, and the reviewer calls it a flat assertion |
+| "Ni beskriver att handläggningen följs upp med nyckeltal …" | false positive — flagged for resting on free-text |
+| "Ni har svarat att ni hämtar uppgifter från externa register" | false positive — same |
+
+The last two contradict a clause already in the brief, which says in as many
+words that the free-text context answers are answers and that *"ni beskriver
+att …"* resting on them is supported. The reviewer had the rule in front of it
+and ignored it.
+
+That is the finding worth carrying into the client conversation, and it is
+sharper than the round-2 tables: **the reviewer runs at roughly one genuine
+catch to three false positives per report, and it misses rules it was given.**
+The eval asserts an empty array from that check on a freshly generated,
+nondeterministic draft. A gate built that way cannot be reliably green, and its
+colour on any single run says less than the four findings read individually do.
+The stop decision holds, and this is now measured rather than suspected.
+
 ## What a future round would start from
 
 The dominant pattern is checkable without any of the machinery that was
