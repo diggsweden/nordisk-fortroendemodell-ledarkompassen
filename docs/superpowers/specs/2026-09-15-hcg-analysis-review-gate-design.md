@@ -189,7 +189,36 @@ presence, absence or "medvetenhet om vikten av …". The runtime reviewer does
 not catch either: it passed reports the reader found eleven and seventeen
 misreports in.
 
-## What the measurement points at instead
+## Decision (2026-09-16): stop here and put it in front of the client
+
+Taken by the Delivery Responsible after the round-2 measurement. The pipeline
+stays as it is: **one review call per section with the client's criteria in
+the prompt, plus the deterministic word lists.** No further tiers, no
+re-extraction check, no deterministic grounding rule. If that is not enough,
+the answer is not more engineering.
+
+The reasoning, which is stronger than "we are out of budget":
+
+- Every measurement in this document was produced by a language model. The
+  runtime review is a model, the eval's post-hoc check is a model, and the
+  "independent reader" rounds are a model reading with a rubric. Four rounds
+  of tuning against that chain moved numbers we cannot fully trust.
+- The criteria being optimised against are the client's. They are the only
+  party who can say whether a report is fit to hand to an organisation, and
+  their reading is worth more than another proxy round.
+- The register asks — openers, softening, no value-laden words, discussion
+  points as questions, no priority badges — have been signed off repeatedly
+  across the reader rounds. What remains contested is a judgement about
+  degree, which is a conversation, not a defect list.
+
+What ships for review is therefore the current behaviour, with its measured
+residue disclosed rather than hidden: see the round-1 and round-2 tables
+above, and the known limits in the pull request.
+
+The analysis below is kept because it is the evidence behind the decision and
+because it is what a future round would start from — not as work queued.
+
+## What a future round would start from
 
 The dominant pattern is checkable without any of the machinery that was
 deleted, because **the model already declares which questions each statement
