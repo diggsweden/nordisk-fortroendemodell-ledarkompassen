@@ -110,16 +110,29 @@ export function SubmissionProgressModal({
 
         <div className="flex flex-col items-center gap-4" aria-busy="true">
           <DiggSpinner size={100} />
+          {/*
+            The live region stays mounted for the whole wait; only the text
+            inside it is replaced. A region inserted into the DOM together
+            with its content is never announced — assistive tech has to have
+            registered it beforehand — and this analysis runs for over a
+            minute, so a remounted region meant the entire wait passed in
+            silence. The `key` (which restarts the fade) therefore belongs on
+            the inner element, not on the <output> itself.
+          */}
           <output
-            key={`${statusLinesKey}:${currentIndex.toString()}`}
             aria-live="polite"
             aria-atomic="true"
-            className={cn(
-              "text-sm text-muted-foreground animate-in fade-in duration-300",
-              "motion-reduce:animate-none motion-reduce:transition-none",
-            )}
+            className="text-sm text-muted-foreground"
           >
-            {currentLine ?? t("description")}
+            <span
+              key={`${statusLinesKey}:${currentIndex.toString()}`}
+              className={cn(
+                "inline-block animate-in fade-in duration-300",
+                "motion-reduce:animate-none motion-reduce:transition-none",
+              )}
+            >
+              {currentLine ?? t("description")}
+            </span>
           </output>
         </div>
       </DialogContent>
