@@ -1,4 +1,6 @@
-import { beforeAll } from "vitest";
+import { afterAll, beforeAll } from "vitest";
+
+type ActGlobal = { IS_REACT_ACT_ENVIRONMENT?: boolean };
 
 /**
  * Opt a test file out of React Testing Library's act environment.
@@ -10,12 +12,17 @@ import { beforeAll } from "vitest";
  * wrapped in act(...)" although no DOM and no `act` are involved.
  *
  * Call at the top level of a test file that renders through a non-DOM
- * reconciler. RTL's own `afterAll` restores the previous value.
+ * reconciler. The previous value is restored in `afterAll`.
  */
 export function disableReactActEnvironment(): void {
+  let previous: boolean | undefined;
+
   beforeAll(() => {
-    (
-      globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-    ).IS_REACT_ACT_ENVIRONMENT = false;
+    previous = (globalThis as ActGlobal).IS_REACT_ACT_ENVIRONMENT;
+    (globalThis as ActGlobal).IS_REACT_ACT_ENVIRONMENT = false;
+  });
+
+  afterAll(() => {
+    (globalThis as ActGlobal).IS_REACT_ACT_ENVIRONMENT = previous;
   });
 }
