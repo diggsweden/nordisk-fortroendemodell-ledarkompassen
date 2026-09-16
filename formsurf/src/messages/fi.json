@@ -147,6 +147,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analysoidaan itsearviointiasi",
       "description": "Tämä voi kestää hetken. Sinut ohjataan eteenpäin, kun analyysi on valmis.",
@@ -214,10 +215,10 @@
     "hasSuggestions": "sisältää odottavia tekoälyehdotuksia",
     "pageChanged": "Nyt sivulla {index}/{total}: {title}",
     "errorSummary": {
-      "heading": "{step} ei voitu avata",
+      "heading": "Siirtyminen kohtaan {step} ei onnistunut",
       "description": "{count, plural, one {Yhteen kysymykseen sivulla ”{page}” on vastattava ensin.} other {# kysymykseen sivulla ”{page}” on vastattava ensin.}}",
       "submitHeading": "Lomaketta ei voitu lähettää",
-      "submitDescription": "{count, plural, =0 {Lomake hylättiin.} one {Yksi vastaus puuttuu.} other {# vastausta puuttuu.}}",
+      "submitDescription": "{count, plural, one {Yksi vastaus puuttuu.} other {# vastausta puuttuu.}}",
       "fieldOnStep": "{step}: {label}"
     },
     "notReached": "ei vielä saavutettu"

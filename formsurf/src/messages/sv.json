@@ -147,6 +147,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserar din självskattning",
       "description": "Detta kan ta en minut. Du omdirigeras när analysen är klar.",
@@ -217,7 +218,7 @@
       "heading": "{step} kunde inte öppnas",
       "description": "{count, plural, =1 {En fråga på ”{page}” måste besvaras först.} other {# frågor på ”{page}” måste besvaras först.}}",
       "submitHeading": "Formuläret kunde inte skickas",
-      "submitDescription": "{count, plural, =0 {Formuläret avvisades.} =1 {Ett svar saknas.} other {# svar saknas.}}",
+      "submitDescription": "{count, plural, =1 {Ett svar saknas.} other {# svar saknas.}}",
       "fieldOnStep": "{step}: {label}"
     },
     "notReached": "inte nådd ännu"

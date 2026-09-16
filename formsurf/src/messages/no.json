@@ -147,6 +147,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserer egenevalueringen",
       "description": "Dette kan ta et minutt. Du blir sendt videre når analysen er klar.",
@@ -217,10 +218,10 @@
       "heading": "{step} kunne ikke åpnes",
       "description": "{count, plural, =1 {Ett spørsmål på «{page}» må besvares først.} other {# spørsmål på «{page}» må besvares først.}}",
       "submitHeading": "Skjemaet kunne ikke sendes",
-      "submitDescription": "{count, plural, =0 {Skjemaet ble avvist.} =1 {Ett svar mangler.} other {# svar mangler.}}",
+      "submitDescription": "{count, plural, =1 {Ett svar mangler.} other {# svar mangler.}}",
       "fieldOnStep": "{step}: {label}"
     },
-    "notReached": "ikke nådd enda"
+    "notReached": "ikke nådd ennå"
   },
   "localeSwitcher": {
     "label": "Bytt språk",

@@ -147,6 +147,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserer din selvevaluering",
       "description": "Dette kan tage et minut. Du bliver omdirigeret, når analysen er klar.",
@@ -217,7 +218,7 @@
       "heading": "{step} kunne ikke åbnes",
       "description": "{count, plural, =1 {Et spørgsmål på ”{page}” skal besvares først.} other {# spørgsmål på ”{page}” skal besvares først.}}",
       "submitHeading": "Formularen kunne ikke sendes",
-      "submitDescription": "{count, plural, =0 {Formularen blev afvist.} =1 {Ét svar mangler.} other {# svar mangler.}}",
+      "submitDescription": "{count, plural, =1 {Ét svar mangler.} other {# svar mangler.}}",
       "fieldOnStep": "{step}: {label}"
     },
     "notReached": "ikke nået endnu"

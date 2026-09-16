@@ -62,6 +62,7 @@ export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
   const summaryRef = useRef<HTMLElement>(null);
   const headingId = useId();
   const descriptionId = useId();
+  const formErrorId = useId();
 
   const missing: MissingField[] = blocked
     ? blocked.fieldIds
@@ -98,7 +99,7 @@ export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
   const stepLabel = (page: WizardPage) => getStepLabel(page, t, tForms);
 
   let heading: string;
-  let description: string;
+  let description: string | undefined;
   if (blocked.kind === "navigation") {
     const targetPage = pages[blocked.targetPage - 1];
     const sourcePage = pages[blocked.sourcePage - 1];
@@ -110,10 +111,22 @@ export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
     });
   } else {
     heading = t("errorSummary.submitHeading");
-    description = t("errorSummary.submitDescription", {
-      count: missing.length,
-    });
+    // No count line when nothing is missing. A form-level failure with no
+    // rejected field mostly happens AFTER the answers were accepted (the
+    // analysis, the store); "N answers are missing" or "the form was
+    // rejected" would send the user hunting for a bad answer that does not
+    // exist. The failure's own message describes the region instead.
+    description =
+      missing.length > 0
+        ? t("errorSummary.submitDescription", { count: missing.length })
+        : undefined;
   }
+  const describedBy = [
+    description ? descriptionId : null,
+    formError ? formErrorId : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   // Name the step on each item only when the list spans more than one page;
   // on a single page (the common case) the prefix would be noise.
@@ -125,17 +138,23 @@ export function WizardErrorSummary({ fieldConfigs }: WizardErrorSummaryProps) {
       ref={summaryRef}
       tabIndex={-1}
       aria-labelledby={headingId}
-      aria-describedby={descriptionId}
+      aria-describedby={describedBy}
       data-testid="wizard-error-summary"
       className="mb-6 rounded-md border border-digg-error bg-digg-pink-10 p-4 text-digg-error-text"
     >
       <h2 id={headingId} className="text-base font-semibold">
         {heading}
       </h2>
-      <p id={descriptionId} className="mt-1 text-sm">
-        {description}
-      </p>
-      {formError && <p className="mt-1 text-sm">{formError}</p>}
+      {description && (
+        <p id={descriptionId} className="mt-1 text-sm">
+          {description}
+        </p>
+      )}
+      {formError && (
+        <p id={formErrorId} className="mt-1 text-sm">
+          {formError}
+        </p>
+      )}
       {missing.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {missing.map((field) => (

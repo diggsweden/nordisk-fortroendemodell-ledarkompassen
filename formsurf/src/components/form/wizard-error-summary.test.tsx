@@ -366,14 +366,21 @@ describe("WizardErrorSummary", () => {
       ]);
     });
 
-    it("carries a form-level error that belongs to no field", async () => {
+    it("carries a form-level error that belongs to no field, with no count line", async () => {
       render(<Harness />, { wrapper: Wrapper });
 
       await userEvent.click(screen.getByRole("button", { name: "Server" }));
 
       expect(summary()).toHaveFocus();
-      expect(screen.getByText("The form was rejected.")).toBeInTheDocument();
+      // Most form-level failures happen AFTER the answers were accepted (the
+      // analysis, the store). Calling that a rejection, or counting missing
+      // answers, sends the user hunting for a bad answer that does not exist
+      // — so the failure's own message is the description.
+      expect(
+        screen.queryByText("The form was rejected."),
+      ).not.toBeInTheDocument();
       expect(screen.getByText("The server said no.")).toBeInTheDocument();
+      expect(summary()).toHaveAccessibleDescription("The server said no.");
       expect(screen.queryAllByRole("link")).toHaveLength(0);
     });
   });

@@ -147,6 +147,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyzing your self-assessment",
       "description": "This may take a minute. You'll be redirected when the analysis is ready.",
@@ -217,7 +218,7 @@
       "heading": "{step} could not be opened",
       "description": "{count, plural, =1 {One question on “{page}” needs an answer first.} other {# questions on “{page}” need answers first.}}",
       "submitHeading": "The form could not be submitted",
-      "submitDescription": "{count, plural, =0 {The form was rejected.} =1 {One answer is missing.} other {# answers are missing.}}",
+      "submitDescription": "{count, plural, =1 {One answer is missing.} other {# answers are missing.}}",
       "fieldOnStep": "{step}: {label}"
     },
     "notReached": "not yet reached"
