@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AIError } from "@/lib/effect/errors";
 import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
-import type { LintFinding } from "./analysis-register";
 import {
   dropFailing,
   dropRepeats,
+  type LintFinding,
   modelStrings,
   reasonsOf,
   reviewDraft,

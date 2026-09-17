@@ -5,7 +5,34 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { AIError } from "@/lib/effect/errors";
 import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
-import { type LintFinding, lintReport } from "./analysis-register";
+import type { LintFinding } from "./analysis-review";
+
+/** Marks the fixtures' deliberate faults, standing in for the reviewer. */
+const FAULTS = ["det saknas", "skulle kunna ge", "avgörande"];
+
+/**
+ * One finding per prose string that carries a fixture fault, standing in for
+ * whatever the reviewer would have flagged. The repair does not care which
+ * rule was broken, only which paths to rewrite — that is what these exercise.
+ */
+const flagAll = (value: unknown, path = ""): LintFinding[] => {
+  if (typeof value === "string") {
+    const hit = FAULTS.find((f) => value.toLowerCase().includes(f));
+    return hit
+      ? [{ category: "review", term: hit, excerpt: value.slice(0, 80), path }]
+      : [];
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((item, i) => flagAll(item, `${path}[${String(i)}]`));
+  }
+  if (value !== null && typeof value === "object") {
+    return Object.entries(value).flatMap(([k, v]) =>
+      k === "basedOn" ? [] : flagAll(v, path ? `${path}.${k}` : k),
+    );
+  }
+  return [];
+};
+
 import { applyRewrites, parsePath, repairRegister } from "./analysis-repair";
 import type { AreaAssessment } from "./report-schema";
 
@@ -71,7 +98,7 @@ describe("repairRegister — string-level rewrites", () => {
   });
 
   it("sends only the flagged strings and splices the rewrites back by path", async () => {
-    const result = await run(violating, lintReport(violating, "sv"), {
+    const result = await run(violating, flagAll(violating), {
       rewrites: [{ path: "summary", text: fixedText }],
     });
 
@@ -94,7 +121,7 @@ describe("repairRegister — string-level rewrites", () => {
 
   it("repairs a whole array of sections in one call, addressing strings by index", async () => {
     const sections = [clean, violating];
-    const result = await run(sections, lintReport(sections, "sv"), {
+    const result = await run(sections, flagAll(sections), {
       rewrites: [{ path: "[1].summary", text: fixedText }],
     });
     expect(calls).toHaveLength(1);
@@ -107,7 +134,7 @@ describe("repairRegister — string-level rewrites", () => {
     const stillBad = "Det saknas fortfarande information om ansvaret.";
     const result = await run(
       violating,
-      lintReport(violating, "sv"),
+      flagAll(violating),
       { rewrites: [{ path: "summary", text: stillBad }] },
       { unexpected: true },
     );
@@ -116,7 +143,7 @@ describe("repairRegister — string-level rewrites", () => {
   });
 
   it("ignores rewrites for paths it did not ask about", async () => {
-    const result = await run(violating, lintReport(violating, "sv"), {
+    const result = await run(violating, flagAll(violating), {
       rewrites: [
         { path: "summary", text: fixedText },
         {
@@ -220,7 +247,7 @@ describe("repairRegister — a slow or failing repair never costs the analysis",
     const result = await Effect.runPromise(
       repairRegister({
         draft: violating,
-        findings: lintReport(violating, "sv"),
+        findings: flagAll(violating),
         locale: "sv",
         functionId: "hcgSelfAssessment.perArea",
         timeout: "50 millis",
@@ -244,44 +271,11 @@ describe("repairRegister — a slow or failing repair never costs the analysis",
     const result = await Effect.runPromise(
       repairRegister({
         draft: violating,
-        findings: lintReport(violating, "sv"),
+        findings: flagAll(violating),
         locale: "sv",
         functionId: "hcgSelfAssessment.perArea",
       }).pipe(Effect.provide(failing)),
     );
     expect(result).toEqual(violating);
-  });
-});
-
-describe("repairRegister — what code can settle without a model", () => {
-  beforeEach(() => {
-    calls.length = 0;
-  });
-
-  it("applies a literal fix and never calls the model when nothing else is flagged", async () => {
-    const draft = {
-      ...clean,
-      summary: "En fast budget skulle kunna ge utrymme för test.",
-    };
-    const result = await run(draft, lintReport(draft, "sv"), {
-      unexpected: true,
-    });
-    expect(result.summary).toBe("En fast budget kan ge utrymme för test.");
-    expect(calls).toHaveLength(0);
-  });
-
-  it("asks the model only about what the literal fix did not settle", async () => {
-    const draft = {
-      ...clean,
-      summary:
-        "En fast budget skulle kunna ge utrymme för test, vilket är avgörande.",
-    };
-    const result = await run(draft, lintReport(draft, "sv"), {
-      rewrites: [{ path: "summary", text: fixedText }],
-    });
-    expect(calls).toHaveLength(1);
-    expect(calls[0].prompt).toContain("kan ge utrymme");
-    expect(calls[0].prompt).not.toContain("skulle kunna ge");
-    expect(result.summary).toBe(fixedText);
   });
 });

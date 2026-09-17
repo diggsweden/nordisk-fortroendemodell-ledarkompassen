@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { lintReport } from "./analysis-register";
+import { displayTerm, WORD_LISTS } from "./analysis-register";
 import da from "./messages/da.json" with { type: "json" };
 import en from "./messages/en.json" with { type: "json" };
 import fi from "./messages/fi.json" with { type: "json" };
@@ -25,8 +25,26 @@ describe("HCG report labels follow the register", () => {
           ([key]) => !KEPT_BY_CLIENT_DECISION.has(key),
         ),
       );
-      const findings = lintReport(report, locale);
-      expect(findings.map((f) => `${f.path ?? ""}: ${f.term}`)).toEqual([]);
+      // A scan over checked-in UI copy, not over generated prose: these
+      // strings are fixed, so a word match here is a fact, not a guess.
+      const list = WORD_LISTS[locale] ?? WORD_LISTS.en;
+      const banned = [...list.evaluative, ...list.jargon].map(displayTerm);
+      const hits: string[] = [];
+      const walk = (value: unknown, path: string) => {
+        if (typeof value === "string") {
+          for (const term of banned) {
+            if (value.toLowerCase().includes(term.toLowerCase())) {
+              hits.push(`${path}: ${term}`);
+            }
+          }
+        } else if (value !== null && typeof value === "object") {
+          for (const [key, nested] of Object.entries(value)) {
+            walk(nested, path ? `${path}.${key}` : key);
+          }
+        }
+      };
+      walk(report, "");
+      expect(hits).toEqual([]);
     });
   }
 

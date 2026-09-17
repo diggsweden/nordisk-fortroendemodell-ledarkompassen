@@ -31,8 +31,31 @@ import {
   buildReviewSystemPrompt,
   type ReviewedString,
 } from "./analysis-prompts";
-import type { LintFinding } from "./analysis-register";
 import { parsePath } from "./analysis-repair";
+
+/**
+ * What the review gate reports. These used to live in analysis-register.ts
+ * alongside a word-list lint that also produced them; the lint is gone, so the
+ * reviewer is the only source and the types live with it.
+ */
+export type LintCategory =
+  /** The string claims something the answers do not support. */
+  | "grounding"
+  /** Supported, but it breaks one of the client's writing rules. */
+  | "review";
+
+export type LintFinding = {
+  readonly category: LintCategory;
+  /** A short label for the fault. */
+  readonly term: string;
+  /** Up to ~80 characters around the hit. */
+  readonly excerpt: string;
+  /** Dotted path within the report. */
+  readonly path?: string;
+  /** What the rewrite has to respect, when the term alone does not say it. */
+  readonly note?: string;
+};
+
 import type { HCGAnalysisReport } from "./report-schema";
 
 const REVIEW_TEMPERATURE = 0;

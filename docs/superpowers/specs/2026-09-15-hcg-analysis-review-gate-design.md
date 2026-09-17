@@ -20,8 +20,7 @@ The analysis pipeline is a two-part pipeline with a feedback agent:
 2. **Review.** One model call per stage reads the generated strings against
    the answers the stage rests on and returns, per string, `pass`,
    `grounding` (claims something the answers do not support) or `register`
-   (supported, but breaks a writing rule). The deterministic word-list lint
-   runs beside it.
+   (supported, but breaks a writing rule).
 3. **Fix.** Findings go to the existing string-level repair (the model
    rewrites the flagged strings by path). The draft is reviewed again. An
    item that still carries an unsupported claim (a discussion point, a
@@ -32,8 +31,10 @@ The analysis pipeline is a two-part pipeline with a feedback agent:
    logged. Nothing is printed twice: an item that repeats a sentence already
    printed is dropped whole.
 
-Code never edits prose. The only code actions on model text are the
-whole-string rewrite splice the repair already did, and dropping an item.
+Code never edits prose. The only code actions on model text are splicing in a
+whole string the model rewrote, and dropping an item. This was not true until
+2026-09-17: three Swedish literal substitutions ran over flagged strings. They
+are gone — see the section on removing the lint.
 
 Decisions taken from the eval runs (2026-09-15, seven runs of the two tone
 fixtures):
@@ -88,7 +89,7 @@ statement of fact about an answer is carried by the code-written observations.
 
 The deterministic parts that state facts stay: observations, the `answered`
 flag and "Inte besvarat", the total computed from answered principles, the
-word lists and the literal substitutions.
+word lists, which are prompt text.
 
 ## What the reviewer is asked
 
@@ -193,7 +194,7 @@ misreports in.
 
 Taken by the Delivery Responsible after the round-2 measurement. The pipeline
 stays as it is: **one review call per section with the client's criteria in
-the prompt, plus the deterministic word lists.** No further tiers, no
+the prompt.** No further tiers, no
 re-extraction check, no deterministic grounding rule. If that is not enough,
 the answer is not more engineering.
 
@@ -292,10 +293,59 @@ this class at all.
 - Unit: prompt text, verdict handling, item dropping, the stage policy with
   a fake generation service.
 - `tests/evals/hcg-tone.eval.integration.test.ts` on the two fixtures and
-  `hcg-tone-samples` on the three scenarios: lint 0, post-hoc review 0, no
+  `hcg-tone-samples` on the three scenarios: post-hoc review 0, no
   empty bodies, no repeated sentences, the client's rejected sentences
   absent, under 120 s.
 - `hcg-guards-ab`: the same prompts with the gate off, to show what the gate
   buys.
 - An independent reader round on the five reports from the previous branch
   head and from this one, counting clear misreports against the answers.
+
+## Removing the word-list lint and the literal fixes (2026-09-17)
+
+Taken by the Delivery Responsible on the principle that this branch is an
+architecture and prompt change, and that nothing rule-based should police the
+model's prose.
+
+What went: `lintText`, `lintReport`, the five lint categories (`evaluative`,
+`imperative`, `subject`, `jargon`, `id-leak`), and `applyLiteralFixes` with its
+three Swedish substitutions. `analysis-register.ts` drops from 759 lines to
+569 and its test file from 551 to 36; the suite drops 42 tests to 616.
+
+What stayed: the word lists themselves, the rules, the required openers, the
+substitution table and the client's before/after examples — because
+`buildRegisterPrompt` renders all of them into the prompt the writer reads and
+the rubric the reviewer judges against. The criteria did not move; only the
+regex matching did.
+
+The measurement behind it, over five finished reports:
+
+| category | findings | |
+|---|---|---|
+| jargon | 5 | soft, logged only |
+| subject | 2 | genuine, soft |
+| evaluative | 1 | **false positive**, and the only one hard-gated |
+| imperative | 0 | |
+| id-leak | 0 | |
+
+The hard gate was `{evaluative, imperative, id-leak}`. Two never fired; the
+third fired once, on *"otillräcklig"* inside *"varken tillräckliga eller
+otillräckliga resurser"* — a negated pair that evaluates nothing. So the only
+thing the word lists ever gated on was a false positive, of exactly the kind
+the deleted lexical matcher produced.
+
+The literal substitutions were worse: their flagship rule rewrites
+*"skulle kunna ge"* to *"kan ge"*, and that exact phrase appears four times in
+the finished reports. Deterministic string replacement that never reached its
+own case.
+
+Two checks were kept where a word list is the right tool, because the text is
+static rather than generated: `messages.test.ts` scans the checked-in locale
+labels, and `FormService.analysis.test.ts` now asserts that every evidence
+sentence is in the attributed form rather than linting the client's own
+question wording.
+
+What this costs: nothing is now checked deterministically, so a banned word
+that the reviewer misses reaches the report. That is the trade — the reviewer
+reads the same rules, and a model reading a rubric was already the only check
+in Icelandic and Finnish, which the word lists never covered.

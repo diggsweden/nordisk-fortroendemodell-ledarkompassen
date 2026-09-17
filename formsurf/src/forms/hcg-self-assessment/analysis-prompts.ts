@@ -3,16 +3,14 @@
  *
  * Pure functions with no `server-only` import, so the prompts the model
  * receives are unit-tested as text. The register block comes from
- * analysis-register.ts, which the tone eval also lints against.
+ * analysis-register.ts — the client's criteria, rendered into both the
+ * writer's prompt and the reviewer's rubric.
  */
 import { getLanguageName } from "@/i18n/routing";
 import type { AnalysisSubmission } from "@/lib/effect/services/analysis-submission";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
-import {
-  buildRegisterPrompt,
-  type LintFinding,
-  registerReminder,
-} from "./analysis-register";
+import { buildRegisterPrompt, registerReminder } from "./analysis-register";
+import type { LintFinding } from "./analysis-review";
 import { CONTEXT_TAG } from "./query-planner";
 
 // =============================================================================

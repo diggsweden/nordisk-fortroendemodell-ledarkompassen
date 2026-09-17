@@ -371,7 +371,7 @@ describe("string-level repair prompts", () => {
           text: "Det saknas information om vem som ansvarar.",
           findings: [
             {
-              category: "evaluative",
+              category: "review",
               term: "det saknas",
               excerpt: "Det saknas information om vem som ansvarar.",
               path: "[1].keyObservations[0]",
@@ -383,7 +383,7 @@ describe("string-level repair prompts", () => {
     });
     expect(prompt).toContain("[1].keyObservations[0]");
     expect(prompt).toContain("Det saknas information om vem som ansvarar.");
-    expect(prompt).toContain('evaluative "det saknas"');
+    expect(prompt).toContain('review "det saknas"');
     expect(prompt).toMatch(/one rewrite per path/i);
     expect(prompt).toContain("det framgår inte av era svar");
   });

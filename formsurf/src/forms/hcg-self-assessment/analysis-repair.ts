@@ -28,11 +28,7 @@ import {
   buildRewritePrompt,
   type FlaggedString,
 } from "./analysis-prompts";
-import {
-  applyLiteralFixes,
-  type LintFinding,
-  lintText,
-} from "./analysis-register";
+import type { LintFinding } from "./analysis-review";
 
 const REPAIR_TEMPERATURE = 0.1;
 /** A repair call rewrites a handful of strings; one that takes longer than this is queueing, not working. */
@@ -121,40 +117,27 @@ export function applyRewrites<T>(draft: T, rewrites: readonly Rewrite[]): T {
 // What still needs the model
 // =============================================================================
 
-/** The review's findings stand as given; the lint's are recomputed on the fixed text. */
-const fromReview = (finding: LintFinding): boolean =>
-  finding.category === "grounding" || finding.category === "review";
-
 /**
- * The literal fixes for the flagged strings, and the strings that still need
- * a rewrite after them, each with the findings that remain.
+ * The flagged strings, each with the findings against it. Code decides which
+ * strings go back to the model and where the answer is spliced; it never
+ * changes a word of one.
  */
-function settle(
+function flagged(
   draft: unknown,
   findings: readonly LintFinding[],
-  locale: string,
-): { literal: Rewrite[]; strings: FlaggedString[] } {
+): FlaggedString[] {
   const byPath = new Map<string, LintFinding[]>();
   for (const finding of findings) {
     if (!finding.path) continue;
     byPath.set(finding.path, [...(byPath.get(finding.path) ?? []), finding]);
   }
-  const literal: Rewrite[] = [];
   const strings: FlaggedString[] = [];
   for (const [path, found] of byPath) {
-    const original = getAtPath(draft, path);
-    if (original === undefined) continue;
-    const text = applyLiteralFixes(original, locale);
-    if (text !== original) literal.push({ path, text });
-    const remaining: LintFinding[] = [
-      ...found.filter(fromReview),
-      ...(found.some((f) => !fromReview(f))
-        ? lintText(text, locale).map((f) => ({ ...f, path }))
-        : []),
-    ];
-    if (remaining.length > 0) strings.push({ path, text, findings: remaining });
+    const text = getAtPath(draft, path);
+    if (text === undefined) continue;
+    strings.push({ path, text, findings: found });
   }
-  return { literal, strings };
+  return strings;
 }
 
 // =============================================================================
@@ -186,9 +169,8 @@ export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
   }: RepairArgs<T>) {
     if (findings.length === 0) return draft;
 
-    const { literal, strings } = settle(draft, findings, locale);
-    const current = literal.length > 0 ? applyRewrites(draft, literal) : draft;
-    if (strings.length === 0) return current;
+    const strings = flagged(draft, findings);
+    if (strings.length === 0) return draft;
 
     yield* Effect.log(
       `[hcg-analyze] register repair: ${String(strings.length)} string(s) in ${functionId} — ${strings
@@ -223,12 +205,12 @@ export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
       yield* Effect.logWarning(
         `[hcg-analyze] register repair in ${functionId} did not answer within the budget or failed; draft kept as generated`,
       );
-      return current;
+      return draft;
     }
 
     const asked = new Set(strings.map((s) => s.path));
     return applyRewrites(
-      current,
+      draft,
       answer.value.rewrites.filter((rewrite) => asked.has(rewrite.path)),
     );
   },

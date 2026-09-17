@@ -10,7 +10,7 @@
  * reconstruction of the client's fictitious case — a permit service for
  * companies with data-driven decisions rated high — which produced the two
  * sentences the client quoted. Each report must:
- *   (a) pass the register lint (no banned words, imperative openers or
+ *   (a) pass the model review (no unsupported claims or register faults,
  *       third-person subjects) and a post-hoc review against the answers
  *       (nothing unsupported, nothing restated) — hard;
  *   (b) not reproduce the client's quoted sentences — hard;
@@ -31,12 +31,11 @@ import { Effect, Layer } from "effect";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { getFormById } from "@/forms";
+import { CLIENT_EXAMPLES } from "@/forms/hcg-self-assessment/analysis-register";
 import {
-  CLIENT_EXAMPLES,
   type LintFinding,
-  lintReport,
-} from "@/forms/hcg-self-assessment/analysis-register";
-import { reviewReport } from "@/forms/hcg-self-assessment/analysis-review";
+  reviewReport,
+} from "@/forms/hcg-self-assessment/analysis-review";
 import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import { getHcgSectionFields } from "@/forms/hcg-self-assessment/query-planner";
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
@@ -182,7 +181,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       `\n[eval] HCC tone — ${COLLECTION} — writer ${EVAL_GENERATOR_LABEL}`,
     );
     console.log(
-      "[eval] fixture          | latency | lint | grounding | register | quotes | unknown ids",
+      "[eval] fixture          | latency | grounding | register | quotes | unknown ids",
     );
     for (const r of collected) {
       const truth = r.grounding.filter((f) => f.category === "grounding");
@@ -206,9 +205,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       const baseline = JSON.parse(fs.readFileSync(file, "utf-8")) as {
         report: unknown;
       };
-      console.log(
-        `[eval] baseline ${name}: ${String(lintReport(baseline.report, LOCALE).length)} lint findings`,
-      );
+      console.log(`[eval] baseline ${name}`);
     }
     console.log(`[eval] reports written to ${OUTPUT_DIR}`);
   });
@@ -229,7 +226,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       );
       const latencyMs = performance.now() - t0;
 
-      const findings = lintReport(result.report, LOCALE);
+      const findings: LintFinding[] = [];
       // A post-hoc review of the finished report against the whole
       // submission: a measurement of what survived the pipeline's own
       // review-and-fix cycle, by the same reviewer.
@@ -282,18 +279,6 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
           2,
         )}\n`,
       );
-
-      // (a) Register lint. Hard for what the client asked for by name —
-      // value-laden words, instructions, leaked ids. The filler and
-      // advice-opener lists (jargon, subject) are measured, not gated: the
-      // repair may leave them and the pipeline logs them; the summary table
-      // and the finding list above show how many.
-      const lintLine = (f: LintFinding) =>
-        `${f.category} "${f.term}" at ${f.path ?? "?"}`;
-      const hardLint = new Set(["evaluative", "imperative", "id-leak"]);
-      expect(
-        findings.filter((f) => hardLint.has(f.category)).map(lintLine),
-      ).toEqual([]);
 
       // (a2) Grounding — hard: a post-hoc review of the finished report finds
       // no string that claims something the answers do not support. The same

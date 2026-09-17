@@ -2,43 +2,29 @@
  * Register rules for the HCG analysis report — the single source of truth for
  * how the report is allowed to speak.
  *
- * The analysis system prompt is built from this module and the tone eval
- * lints generated reports against it, so a change here moves both at once.
- * The prose rules and word lists mirror docs/ANALYSIS-LANGUAGE-GUIDE.md,
- * which is the version shared with the client.
+ * The analysis system prompt is built from this module: the rules, the banned
+ * words, the required openers and the client's own before/after examples are
+ * rendered into the prompt the writer reads and the rubric the reviewer judges
+ * against. The prose rules and word lists mirror
+ * docs/ANALYSIS-LANGUAGE-GUIDE.md, the version shared with the client.
+ *
+ * Nothing here matches against generated prose. A word-list lint and three
+ * literal substitutions used to, and were removed: across five finished
+ * reports they produced eight findings, of which the only hard-gating one was
+ * a false positive ("otillräcklig" inside "varken tillräckliga eller
+ * otillräckliga"), and the substitutions never reached their own flagship
+ * case. Register faults are judged by the model reviewer, which reads these
+ * same rules.
  *
  * Origin: Digg/Digdir ticket "Ton och språk i analysdelen" (2026-09-02) and
  * the earlier language feedback logged in FEEDBACK.md (E16, E17, N1, HCG-038).
  *
- * No `server-only` import: the lint runs in unit tests and evals.
+ * No `server-only` import: the prompt builders run in unit tests and evals.
  */
 
 // =============================================================================
 // Types
 // =============================================================================
-
-export type LintCategory =
-  | "evaluative"
-  | "imperative"
-  | "subject"
-  | "jargon"
-  | "id-leak"
-  /** Set by analysis-review.ts: the string claims something the answers do not support. */
-  | "grounding"
-  /** Set by analysis-review.ts: supported, but it breaks a writing rule the word lists cannot see. */
-  | "review";
-
-export type LintFinding = {
-  readonly category: LintCategory;
-  /** The banned term as listed (inflection stripped), or the matched opener. */
-  readonly term: string;
-  /** Up to ~80 characters around the hit. */
-  readonly excerpt: string;
-  /** Dotted path within the report, set by `lintReport`. */
-  readonly path?: string;
-  /** What the rewrite has to respect, when the term alone does not say it. */
-  readonly note?: string;
-};
 
 /**
  * Word lists for one language. Terms in `evaluative` and `jargon` are matched
@@ -441,7 +427,7 @@ const DA: WordList = {
   ],
 };
 
-const WORD_LISTS: Readonly<Record<string, WordList>> = {
+export const WORD_LISTS: Readonly<Record<string, WordList>> = {
   en: EN,
   sv: SV,
   no: NO,
@@ -487,184 +473,8 @@ export const CLIENT_EXAMPLES: ReadonlyArray<{
   },
 ];
 
-// =============================================================================
-// Lint
-// =============================================================================
-
-const LETTER = "\\p{L}";
-
-function escapeRegex(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/** "etablerad* praxis" → /(?<!\p{L})etablerad\p{L}*\s+praxis(?!\p{L})/giu */
-export function termRegex(pattern: string): RegExp {
-  const body = pattern
-    .split(" ")
-    .map((word) =>
-      word.endsWith("*")
-        ? `${escapeRegex(word.slice(0, -1))}${LETTER}*`
-        : escapeRegex(word),
-    )
-    .join("\\s+");
-  return new RegExp(`(?<!${LETTER})${body}(?!${LETTER})`, "giu");
-}
-
+/** "kritisk*" is listed with its inflection marker; the prompt shows "kritisk". */
 export const displayTerm = (pattern: string) => pattern.replaceAll("*", "");
-
-const SENTENCE_START = "(?:^|[.!?:]\\s+|\\n\\s*)";
-
-function imperativeRegex(verbs: readonly string[]): RegExp {
-  const alternatives = verbs.map((verb) => escapeRegex(verb)).join("|");
-  return new RegExp(`${SENTENCE_START}(${alternatives})(?!${LETTER})`, "gu");
-}
-
-function subjectRegex(source: string): RegExp {
-  return new RegExp(`${SENTENCE_START}(${source})`, "gu");
-}
-
-/**
- * Question ids as they appear in the submission (`q16-innovation-function`,
- * `project-description`). They belong in the `basedOn` arrays and nowhere in
- * the prose — a reader must never see "(baserat på q16-innovation-function)".
- */
-const QUESTION_ID = new RegExp(
-  `(?<![${LETTER}\\d-])(?:q\\d{1,2}(?:-[a-z]+)+|project-description|target-audience|role-in-organization)(?![${LETTER}\\d-])`,
-  "gu",
-);
-
-/**
- * Report keys whose strings are not the model's prose: principle titles (which
- * include the compass's own "Säkerställ inkludering"), the question-id arrays,
- * and the observations, which quote the form's own labels verbatim.
- */
-const NON_PROSE_KEYS = new Set([
-  "areaName",
-  "relatedAreas",
-  "basedOn",
-  // Written by code from the form's own option labels and question texts.
-  "keyObservations",
-]);
-
-export function excerptAround(
-  text: string,
-  index: number,
-  length: number,
-): string {
-  const start = Math.max(0, index - 40);
-  const end = Math.min(text.length, index + length + 40);
-  return `${start > 0 ? "…" : ""}${text.slice(start, end)}${end < text.length ? "…" : ""}`;
-}
-
-/**
- * Banned phrases with one safe replacement each, applied by code before the
- * repair asks the model anything. Only phrases whose substitution cannot
- * change what a sentence says belong here — the double conditional, and the
- * opener the register already replaces one-for-one. Eval runs showed the
- * model fixing one of these and introducing a grounding fault in the same
- * rewrite, then swapping them back on the next attempt; code ends that.
- */
-const LITERAL_FIXES: Readonly<Record<string, ReadonlyArray<[RegExp, string]>>> =
-  {
-    sv: [
-      [/skulle kunna ge(?!\p{L})/giu, "kan ge"],
-      [/Ni kan vilja diskutera/gu, "Det kan vara värt att diskutera"],
-      [/ni kan vilja diskutera/gu, "det kan vara värt att diskutera"],
-    ],
-  };
-
-/** `text` with every literal fix of the locale applied. */
-export function applyLiteralFixes(text: string, locale: string): string {
-  const rules = LITERAL_FIXES[locale] ?? [];
-  return rules.reduce((out, [from, to]) => out.replace(from, to), text);
-}
-
-/**
- * Lint one string against the register: banned evaluative words and jargon
- * (any inflection), sentence-initial imperatives and third-person subject
- * openers, plus question ids leaked into prose. The English list always
- * applies, the locale's own list when one exists. Returns an empty array for
- * compliant text.
- */
-export function lintText(text: string, locale: string): LintFinding[] {
-  const findings: LintFinding[] = [];
-
-  for (const match of text.matchAll(QUESTION_ID)) {
-    findings.push({
-      category: "id-leak",
-      term: match[0],
-      excerpt: excerptAround(text, match.index, match[0].length),
-    });
-  }
-
-  for (const list of listsFor(locale)) {
-    for (const [category, patterns] of [
-      ["evaluative", list.evaluative],
-      ["jargon", list.jargon],
-    ] as const) {
-      for (const pattern of patterns) {
-        for (const match of text.matchAll(termRegex(pattern))) {
-          findings.push({
-            category,
-            term: displayTerm(pattern),
-            excerpt: excerptAround(text, match.index, match[0].length),
-          });
-        }
-      }
-    }
-
-    if (list.imperatives.length > 0) {
-      for (const match of text.matchAll(imperativeRegex(list.imperatives))) {
-        findings.push({
-          category: "imperative",
-          term: match[1],
-          excerpt: excerptAround(text, match.index, match[0].length),
-        });
-      }
-    }
-
-    for (const source of list.subjects) {
-      for (const match of text.matchAll(subjectRegex(source))) {
-        findings.push({
-          category: "subject",
-          term: match[1],
-          excerpt: excerptAround(text, match.index, match[0].length),
-        });
-      }
-    }
-  }
-
-  return findings;
-}
-
-/**
- * Lint every prose field of a report (or any nested value), tagging each
- * finding with the dotted path of the field it came from. Principle titles
- * and the `basedOn` id arrays are skipped: they are not prose.
- */
-export function lintReport(report: unknown, locale: string): LintFinding[] {
-  const findings: LintFinding[] = [];
-
-  const walk = (value: unknown, path: string) => {
-    if (typeof value === "string") {
-      for (const finding of lintText(value, locale)) {
-        findings.push({ ...finding, path });
-      }
-    } else if (Array.isArray(value)) {
-      value.forEach((item, index) => {
-        walk(item, `${path}[${String(index)}]`);
-      });
-    } else if (value !== null && typeof value === "object") {
-      for (const [key, nested] of Object.entries(value)) {
-        if (NON_PROSE_KEYS.has(key)) continue;
-        walk(nested, path ? `${path}.${key}` : key);
-      }
-    }
-  };
-
-  walk(report, "");
-  return findings;
-}
 
 // =============================================================================
 // Prompt

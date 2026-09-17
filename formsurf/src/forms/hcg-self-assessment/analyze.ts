@@ -50,12 +50,12 @@ import {
   buildSynthesisPrompt,
   submissionForPrinciple,
 } from "./analysis-prompts";
-import { type LintFinding, lintReport } from "./analysis-register";
 import { repairRegister } from "./analysis-repair";
 import {
   dropFailing,
   dropRepeats,
   isGrounding,
+  type LintFinding,
   reasonsOf,
   reviewDraft,
 } from "./analysis-review";
@@ -194,12 +194,7 @@ const runStage = <T>(
         facts: stage.facts,
         functionId: stage.functionId,
         telemetryContext: stage.telemetryContext,
-      }).pipe(
-        Effect.map((found): LintFinding[] => [
-          ...lintReport(draft, locale),
-          ...found,
-        ]),
-      );
+      });
 
     /** Review; repair once if anything was found; review again. */
     const reviewAndRepair = (draft: T) =>
@@ -250,7 +245,6 @@ const runStage = <T>(
           functionId: stage.functionId,
           telemetryContext: stage.telemetryContext,
         });
-        register = lintReport(draft, locale);
       }
     }
     if (dropped.length > 0) {
