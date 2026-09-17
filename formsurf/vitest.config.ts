@@ -2,6 +2,8 @@ import path from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const dirname = import.meta.dirname;
+
 export default defineConfig({
   plugins: [react()],
   test: {
@@ -29,28 +31,28 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(dirname, "./src"),
       "next-intl/navigation": path.resolve(
-        __dirname,
+        dirname,
         "./tests/stubs/next-intl-navigation.ts",
       ),
       "next-intl/routing": path.resolve(
-        __dirname,
+        dirname,
         "./tests/stubs/next-intl-routing.ts",
       ),
       "next-intl/middleware": path.resolve(
-        __dirname,
+        dirname,
         "./tests/stubs/next-intl-middleware.ts",
       ),
       "next-intl/server": path.resolve(
-        __dirname,
+        dirname,
         "./tests/stubs/next-intl-server.ts",
       ),
       // NOTE: no bare "next-intl" alias — the module is mocked in
       // vitest.setup.ts via vi.mock, whose importOriginal must resolve to
       // the real package to pass through createTranslator.
       "next/navigation": path.resolve(
-        __dirname,
+        dirname,
         "./tests/stubs/next-navigation.ts",
       ),
     },

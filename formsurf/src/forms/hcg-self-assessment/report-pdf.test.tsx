@@ -2,6 +2,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { disableReactActEnvironment } from "@/test-utils/react-act-environment";
 // Font registration side effect - the template uses the Roboto family,
 // including the italic face for the intro line.
 import "@/lib/pdf/fonts";
@@ -41,6 +42,9 @@ const report: HCGAnalysisReport = {
     projectName: "Project",
   },
 };
+
+// react-pdf renders through its own reconciler; see the helper for why.
+disableReactActEnvironment();
 
 const t = (key: string) => key;
 

@@ -118,9 +118,36 @@ describe.each([
     await renderGrouped(renderField(config), fieldId);
 
     // A <legend> only names the <fieldset> it is inside; rendered loose it
-    // names nothing.
-    const legend = screen.getByText(config.label, { selector: "legend" });
-    expect(legend.closest("fieldset")).toBe(groupElement());
+    // names nothing. The question text sits in its own element inside the
+    // legend so the fieldset can point aria-labelledby at it, hence the
+    // closest() rather than a direct `selector: "legend"` match.
+    const legend = screen.getByText(config.label).closest("legend");
+    expect(legend).not.toBeNull();
+    expect(legend?.closest("fieldset")).toBe(groupElement());
+  });
+
+  it("names the group with the question only once", async () => {
+    const config = configFor(fieldId);
+    await renderGrouped(renderField(config), fieldId);
+
+    // Browsers compute a group's name from the whole legend subtree, and a
+    // <button> in there contributes its own name. The explain button's is
+    // "Ask the AI about <question>", so without an explicit label the group
+    // announced the question and then announced it again as part of the
+    // button — measured in Chrome, on every group in the form.
+    //
+    // Asserted structurally rather than with toHaveAccessibleName:
+    // dom-accessibility-api does not model that embedded-control
+    // contribution, so it reports a clean name whether the fix is present or
+    // not, and the assertion would guard nothing (verified by reverting).
+    const labelledBy = groupElement().getAttribute("aria-labelledby");
+    expect(labelledBy).toBeTruthy();
+
+    const caption = document.getElementById(labelledBy as string);
+    expect(caption?.textContent).toBe(config.label);
+    // The point of the indirection: whatever names the group must not
+    // contain the button.
+    expect(caption?.querySelector("button")).toBeNull();
   });
 
   it("describes the group with its error", async () => {

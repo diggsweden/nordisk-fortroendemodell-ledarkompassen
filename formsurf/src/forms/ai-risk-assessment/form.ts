@@ -5,6 +5,7 @@
 
 import { defineForm } from "../types";
 import { analyze } from "./analyze";
+import { analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
 
 export const aiRiskAssessmentForm = defineForm({
@@ -48,6 +49,7 @@ Be particularly careful with:
     temperature: 0.1, // Low temperature recommended for reliable tool calling
   },
   analysisConfiguration: {
+    reportSchema: analysisReportSchema,
     analyze,
   },
   messages: {

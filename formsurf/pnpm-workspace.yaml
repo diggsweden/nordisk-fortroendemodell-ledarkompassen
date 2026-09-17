@@ -16,15 +16,14 @@ allowBuilds:
   msgpackr-extract: true
   onnxruntime-node: false
   protobufjs: true
-  sharp: true
+  # sharp's install script only decides whether to compile against a system
+  # libvips; on a machine that has one (pkg-config vips-cpp) it exits 1 and
+  # demands node-gyp. The prebuilt @img/sharp-<platform> binary is what loads
+  # either way, so the script is skipped. Only the 0.34.x reached via
+  # @huggingface/transformers has an install script; the 0.35.x that next
+  # depends on has none, so this is the dev path only.
+  sharp: false
   tesseract.js: true
-
-onlyBuiltDependencies:
-  - "@parcel/watcher"
-  - "@swc/core"
-  - esbuild
-  - msgpackr-extract
-  - protobufjs
 
 # Disabled because of https://github.com/pnpm/pnpm/issues/12337
 enableGlobalVirtualStore: false
@@ -33,8 +32,11 @@ enableGlobalVirtualStore: false
 # the @chroma-core/default-embed devDependency (local ONNX embedder for Tier-1
 # integration tests) -> @huggingface/transformers, which pins sharp ^0.34.1 so
 # the patched 0.35.x is out of range. Never shipped: production uses the sharp
-# 0.35.3 that next@16 depends on. The vulnerable code is image preprocessing,
+# 0.35.4 that next@16 depends on. The vulnerable code is image preprocessing,
 # which text embedding never invokes. Revisit when transformers widens the range.
 auditConfig:
   ignoreGhsas:
+    # @chroma-core/default-embed - devDependency for testing pulls an unsafe version of sharp.
+    # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
+    - GHSA-rgj7-g3m4-5g8c

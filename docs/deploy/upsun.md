@@ -25,14 +25,27 @@ mounts, build hooks, cron jobs, relationships, and routes.
 - **Type:** `nodejs:24`, `BALANCED` container profile.
 - **Build hook:** restores `.next/cache` from `$PLATFORM_CACHE_DIR`,
   runs `pnpm install --frozen-lockfile`, `pnpm biome check`,
-  `pnpm build`, then persists the cache for the next build. Prerendered
-  pages and the runtime cache are moved to backup directories so they
-  can be overlaid back into the writable mounts on deploy.
+  `pnpm build`, persists the cache for the next build, then runs
+  `pnpm prune --prod --ignore-scripts` so the runtime container only
+  ships production dependencies. Anything the deploy hook or
+  `next start` imports must therefore be in `dependencies`, not
+  `devDependencies` (e.g. `@next/env`, used by the ingest script).
+  Prerendered pages and the runtime cache are moved to backup
+  directories so they can be overlaid back into the writable mounts on
+  deploy.
 - **Deploy hook:** restores prerendered pages and cache into the
-  mounted directories, then runs `pnpm ingest` to load the knowledge
-  base into ChromaDB. (Ingestion is best-effort; warnings do not fail
-  the deploy.)
-- **Web command:** `pnpm start -p $PORT`.
+  mounted directories, then runs `node --run ingest` to load the knowledge
+  base into ChromaDB. An ingest failure marks the deploy activity as
+  failed but does not block the deploy: on Upsun only a failing build
+  hook aborts a deployment.
+- **Web command:** `node --run start -- -p $PORT`.
+- **No pnpm at runtime.** `/app` is read-only in the app container, so
+  pnpm cannot materialize the version pinned by `devEngines` and dies
+  with `create the temporary package manager install directory:
+  Read-only file system`. The deploy hook and web command therefore go
+  through `node --run`, which reads the `package.json` script directly
+  and puts `node_modules/.bin` on `PATH`. pnpm stays in the build hook,
+  where the filesystem is writable and the pin is worth having.
 - **Static routes:** `/_next/static` is served with a 1-year immutable
   Cache-Control header; `/uploads` is served directly from the
   persistent mount with a 1-day cache.
@@ -391,9 +404,11 @@ preview environments and whether the subdomain label is preserved. -->
   lockfile is out of sync with `package.json`. Run `pnpm install`
   locally, commit the updated lockfile, and push again.
 - **`ANALYSIS_ERROR` on first request after deploy.** The deploy hook
-  runs `pnpm ingest` but it's best-effort. Check the deploy log for
-  ingestion warnings and re-run manually:
-  `upsun ssh -A frontend "corepack pnpm ingest"`.
+  runs `node --run ingest`; a failure shows as a failed activity but the app
+  still goes live. Check the deploy log for the ingest error (a
+  `Cannot find package` error means a runtime import lives in
+  `devDependencies` and was pruned) and re-run manually:
+  `upsun ssh -A frontend "node --run ingest"`.
 - **Frontend OOMs during build.** Bump the `frontend` container profile
   in `.upsun/config.yaml` (`HIGH_MEMORY` or `BALANCED+`). The default
   is `BALANCED`.

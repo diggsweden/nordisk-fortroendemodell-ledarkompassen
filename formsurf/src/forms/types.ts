@@ -97,6 +97,11 @@ export type ReportPDFProps<TReport> = {
  */
 export type AnalysisConfigurationBase = {
   /**
+   * Zod schema for the report `analyze` produces. Used to validate stored
+   * or fixture reports before they reach a renderer.
+   */
+  reportSchema: z.ZodType;
+  /**
    * What this form adds to the shared submission format: its own instructions
    * in the prompt, and the sentence its report may quote per answer. Omit it
    * and the submission carries the answers and the notation, nothing else.
@@ -124,6 +129,8 @@ export type AnalysisConfigurationBase = {
  * @template TReport - The type of the analysis report
  */
 export type AnalysisConfiguration<TReport> = {
+  /** Zod schema for the report `analyze` produces. */
+  reportSchema: z.ZodType<TReport>;
   /**
    * What this form adds to the shared submission format: its own instructions
    * in the prompt, and the sentence its report may quote per answer. Omit it

@@ -9,8 +9,8 @@
  */
 
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { LocalDate } from "@/components/local-date";
 import {
   Accordion,
   AccordionContent,
@@ -56,31 +56,31 @@ type Props = {
 
 const statusColors: Record<ComplianceStatus, string> = {
   compliant: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
-  partial: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
-  "non-compliant": "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+  partial: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
+  "non-compliant": "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   "requires-review":
     "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
 };
 
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
-  medium: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
-  high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
-  critical: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+  medium: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
+  high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
+  critical: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
 };
 
 const scoreColor = (score: number): string => {
   if (score >= 80) return "text-digg-green-100";
-  if (score >= 60) return "text-digg-orange-100";
+  if (score >= 60) return "text-digg-warning-text";
   if (score >= 40) return "text-digg-pink-100";
-  return "text-digg-error";
+  return "text-digg-error-text";
 };
 
 const progressColor = (score: number): string => {
   if (score >= 80) return "[&>div]:bg-digg-green-100";
-  if (score >= 60) return "[&>div]:bg-digg-orange-100";
+  if (score >= 60) return "[&>div]:bg-digg-warning-text";
   if (score >= 40) return "[&>div]:bg-digg-pink-100";
-  return "[&>div]:bg-digg-error";
+  return "[&>div]:bg-digg-error-text";
 };
 
 // =============================================================================
@@ -166,7 +166,7 @@ function AccordionRow({
                 {metric}
               </div>
               {metricLabel && (
-                <div className="text-xs text-digg-brown-50">{metricLabel}</div>
+                <div className="text-xs text-digg-brown-100">{metricLabel}</div>
               )}
             </div>
           )}
@@ -177,7 +177,12 @@ function AccordionRow({
         </span>
       </AccordionTrigger>
       {progressValue !== undefined && (
+        // The score is rendered as text right above; the bar only reinforces
+        // it. Radix gives this role="progressbar" but supplies neither an
+        // accessible name nor aria-valuenow, so exposing it announces a
+        // nameless, valueless progress bar (WCAG 4.1.2). Hidden instead.
         <Progress
+          aria-hidden="true"
           value={progressValue}
           className={`h-2 mt-4 ${progressClassName ?? ""}`}
         />
@@ -202,7 +207,7 @@ function BulletList({ items }: { items: string[] }) {
     <ul className="space-y-2 mb-4">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2 text-digg-brown-100">
-          <span className="text-digg-brown-25 mt-1">•</span>
+          <span className="text-digg-brown-100 mt-1">•</span>
           <span>{item}</span>
         </li>
       ))}
@@ -258,7 +263,7 @@ function SectionFootnotes({
 
   return (
     <div className="mt-6 pt-4 border-t border-digg-black-10">
-      <div className="text-xs text-digg-brown-50 uppercase tracking-wide mb-3">
+      <div className="text-xs text-digg-brown-100 uppercase tracking-wide mb-3">
         {t("citations.references")}
       </div>
       <div className="space-y-3">
@@ -284,7 +289,7 @@ function SectionFootnotes({
             // biome-ignore lint/suspicious/noArrayIndexKey: this is static, who cares.
             <div key={i} className="text-sm">
               <div className="flex items-start gap-2">
-                <div className="shrink-0 text-digg-brown-25">
+                <div className="shrink-0 text-digg-brown-100">
                   {citation.sources.map((s) => (
                     <span key={s.index} className="mr-1">
                       [{s.index + 1}]
@@ -295,7 +300,7 @@ function SectionFootnotes({
                   <div className="text-digg-brown-100 font-medium">
                     {uniqueTitles.join(", ")}
                   </div>
-                  <div className="text-digg-brown-50 italic mt-1">
+                  <div className="text-digg-brown-100 italic mt-1">
                     "{citation.reasoning}"
                   </div>
                   {[...uniqueUrls.values()].map((s) => (
@@ -320,28 +325,6 @@ function SectionFootnotes({
   );
 }
 
-function DateDisplay({ date, locale }: { date: Date; locale: string }) {
-  return (
-    <time dateTime={date.toISOString()} className="whitespace-nowrap">
-      {date.toLocaleDateString(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })}
-    </time>
-  );
-}
-
-const DynamicDateDisplay = dynamic(
-  () => Promise.resolve({ default: DateDisplay }),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-5 w-32 bg-digg-brown-25 rounded animate-pulse mb-2" />
-    ),
-  },
-);
-
 // =============================================================================
 // Report Header
 // =============================================================================
@@ -356,13 +339,11 @@ function ReportHeader({
   createdAt: string;
 }) {
   const t = useTranslations("report");
-
-  const date = new Date(createdAt);
   return (
     <header className="mb-10">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-sm text-digg-brown-50 uppercase tracking-wide mb-1">
+          <div className="text-sm text-digg-brown-100 uppercase tracking-wide mb-1">
             {t("reportTitle")}
           </div>
           <h1 className="text-2xl font-bold text-digg-black-100 mb-2">
@@ -372,8 +353,13 @@ function ReportHeader({
             {metadata.organizationName || ""}
           </div>
         </div>
-        <div className="text-right text-sm text-digg-brown-50">
-          <DynamicDateDisplay date={date} locale={locale} />
+        <div className="text-right text-sm text-digg-brown-100">
+          <LocalDate
+            date={createdAt}
+            locale={locale}
+            options={{ year: "numeric", month: "long", day: "numeric" }}
+            className="whitespace-nowrap"
+          />
           <div className="text-xs mt-1">v{AI_RISK_REPORT_VERSION}</div>
         </div>
       </div>
@@ -410,7 +396,9 @@ function ExecutiveSummary({
             <div className="text-sm text-digg-black-100 mt-2">
               {t("executiveSummary.overallScore")}
             </div>
+            {/* Decorative — see the note on the other Progress above. */}
             <Progress
+              aria-hidden="true"
               value={data.overallScore}
               className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
             />
@@ -448,7 +436,7 @@ function ExecutiveSummary({
         )}
 
         {data.criticalGaps.length > 0 && (
-          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+          <div className="border border-digg-error-text border-l-4 bg-digg-white p-4">
             <div className="text-sm font-medium text-digg-black-100 mb-2">
               {t("executiveSummary.criticalGaps")}
             </div>
@@ -489,8 +477,8 @@ function RegulatorySection({
   const aiActRiskColors: Record<string, string> = {
     minimal: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
     limited: "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
-    high: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
-    unacceptable: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+    high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
+    unacceptable: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
   };
 
   const values = ["euAiAct", "gdpr"];
@@ -539,14 +527,14 @@ function RegulatorySection({
             )}
             {euAiAct.prohibitions.length > 0 && (
               <>
-                <div className="text-sm font-medium text-digg-error mb-2">
+                <div className="text-sm font-medium text-digg-error-text mb-2">
                   {t("regulatory.potentialProhibitions")}
                 </div>
                 <ul className="space-y-1">
                   {euAiAct.prohibitions.map((p) => (
                     <li
                       key={p}
-                      className="text-sm text-digg-error flex items-start gap-2"
+                      className="text-sm text-digg-error-text flex items-start gap-2"
                     >
                       <span>⊘</span>
                       <span>{p}</span>
@@ -637,7 +625,7 @@ function AreaSources({
         {t("compliance.sourcesTitle")}
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-digg-brown-50 italic">
+        <p className="text-sm text-digg-brown-100 italic">
           {t("compliance.sourcesEmpty")}
         </p>
       ) : (
@@ -723,7 +711,7 @@ function ComplianceAreaCard({
         )}
 
         {area.regulatoryReferences.length > 0 && (
-          <div className="text-xs text-digg-brown-50 mt-4">
+          <div className="text-xs text-digg-brown-100 mt-4">
             <span className="font-medium">
               {t("compliance.regulatoryReferences")}:{" "}
             </span>
@@ -805,26 +793,26 @@ function RiskSection({
           <SubsectionTitle>{t("risk.riskDistribution")}</SubsectionTitle>
           <div className="grid grid-cols-4 gap-4 text-center">
             <div className="p-3 bg-digg-pink-10">
-              <div className="text-2xl font-bold text-digg-error">
+              <div className="text-2xl font-bold text-digg-error-text">
                 {data.riskMatrix.critical}
               </div>
-              <div className="text-xs text-digg-error">
+              <div className="text-xs text-digg-error-text">
                 {t("risk.matrixLabels.critical")}
               </div>
             </div>
             <div className="p-3 bg-digg-pink-10">
-              <div className="text-2xl font-bold text-digg-pink-100">
+              <div className="text-2xl font-bold text-digg-error-text">
                 {data.riskMatrix.high}
               </div>
-              <div className="text-xs text-digg-pink-100">
+              <div className="text-xs text-digg-error-text">
                 {t("risk.matrixLabels.high")}
               </div>
             </div>
             <div className="p-3 bg-digg-orange-10">
-              <div className="text-2xl font-bold text-digg-orange-100">
+              <div className="text-2xl font-bold text-digg-warning-text">
                 {data.riskMatrix.medium}
               </div>
-              <div className="text-xs text-digg-orange-100">
+              <div className="text-xs text-digg-warning-text">
                 {t("risk.matrixLabels.medium")}
               </div>
             </div>
@@ -896,18 +884,18 @@ function IdentifiedRisks({
               </Paragraph>
               <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                 <div>
-                  <span className="text-digg-brown-50">
+                  <span className="text-digg-brown-100">
                     {t("risk.likelihood")}:{" "}
                   </span>
-                  <span className="text-brown-700">
+                  <span className="text-brown-600">
                     {t(`risk.likelihoodLabels.${risk.likelihood}`)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-digg-brown-50">
+                  <span className="text-digg-brown-100">
                     {t("risk.impact")}:{" "}
                   </span>
-                  <span className="text-brown-700">
+                  <span className="text-brown-600">
                     {t(`risk.impactLabels.${risk.impact}`)}
                   </span>
                 </div>
@@ -937,9 +925,9 @@ function RoadmapItemCard({ item }: { item: RoadmapItem }) {
   const t = useTranslations("report");
 
   const priorityColors: Record<string, string> = {
-    critical: "border-l-digg-error bg-digg-pink-10",
+    critical: "border-l-digg-error-text bg-digg-pink-10",
     high: "border-l-digg-pink-100 bg-digg-pink-10",
-    medium: "border-l-digg-orange-100 bg-digg-orange-10",
+    medium: "border-l-digg-warning-text bg-digg-orange-10",
     low: "border-l-digg-green-100 bg-digg-green-10",
   };
 
@@ -1124,19 +1112,19 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
                         {formatted.type === "url" && formatted.link && (
-                          <span className="text-xs text-digg-brown-25">
+                          <span className="text-xs text-digg-brown-100">
                             {new URL(formatted.link).hostname}
                           </span>
                         )}
                         {formatted.type === "file" && (
-                          <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
+                          <span className="inline-flex items-center gap-1 text-xs text-digg-brown-100">
                             <FileText className="w-3 h-3" />
                             {t("citations.document")}
                           </span>
                         )}
                       </div>
                       {source.content && (
-                        <p className="text-xs text-digg-brown-25 mt-1.5 line-clamp-2">
+                        <p className="text-xs text-digg-brown-100 mt-1.5 line-clamp-2">
                           {source.content}
                         </p>
                       )}
@@ -1146,7 +1134,7 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                 <AccordionContent className="px-4 pb-3">
                   <div className="pl-9">
                     {source.content && (
-                      <p className="text-sm text-digg-brown-50 whitespace-pre-wrap">
+                      <p className="text-sm text-digg-brown-100 whitespace-pre-wrap">
                         {source.content}
                       </p>
                     )}
