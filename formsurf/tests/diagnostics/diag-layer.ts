@@ -18,11 +18,17 @@
  * The provider name doubles as the reindex trigger: adding the key later
  * makes ingestFormKnowledge detect a provider change and cleanly re-embed.
  */
+import { createOpenAI } from "@ai-sdk/openai";
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
+import { type LanguageModelMiddleware, wrapLanguageModel } from "ai";
 import { ChromaClient } from "chromadb";
 import { Layer } from "effect";
 
-import { AIProviderConfigLayer } from "@/lib/effect/services/AIProviderConfig";
+import { AIProvider } from "@/lib/effect/services/AIProvider";
+import {
+  AIProviderConfig,
+  AIProviderConfigLayer,
+} from "@/lib/effect/services/AIProviderConfig";
 import { ChromaProvider } from "@/lib/effect/services/ChromaProvider";
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
@@ -65,3 +71,98 @@ export const DiagRetrievalLayer = RetrievalService.Default.pipe(
 export const RealGenerationLayer = GenerationService.Default.pipe(
   Layer.provide(AIProviderConfigLayer),
 );
+
+// =============================================================================
+// Candidate generator for bake-offs
+// =============================================================================
+
+/**
+ * `EVAL_GENERATION_PROVIDER=evroc` swaps the analysis writer for an
+ * OpenAI-compatible chat model served at EVROC_BASE_URL (EVROC_API_KEY,
+ * EVROC_MODEL_NAME); anything else keeps the production Mistral provider.
+ * Retrieval (embeddings) and the rubric judge stay on Mistral either way, so
+ * a run compares writers only.
+ */
+const EVAL_PROVIDER = process.env.EVAL_GENERATION_PROVIDER ?? "mistral";
+
+export const EVAL_GENERATOR_LABEL =
+  EVAL_PROVIDER === "evroc"
+    ? `evroc/${process.env.EVROC_MODEL_NAME ?? "?"}`
+    : `mistral/${process.env.MISTRAL_MODEL_NAME ?? "mistral-large-latest"}`;
+
+/**
+ * Some evroc models are served with few concurrent slots: under our eight
+ * parallel principle calls, requests queue past the gateway's ~130 s limit and
+ * come back as "Gateway Time-out". `EVROC_MAX_CONCURRENCY` caps in-flight
+ * calls to the candidate so quality can still be measured (latency then is
+ * not comparable).
+ */
+function limitConcurrency(max: number): LanguageModelMiddleware {
+  let active = 0;
+  const waiting: Array<() => void> = [];
+  const acquire = () =>
+    new Promise<void>((resolve) => {
+      if (active < max) {
+        active++;
+        resolve();
+      } else {
+        waiting.push(() => {
+          active++;
+          resolve();
+        });
+      }
+    });
+  const release = () => {
+    active--;
+    waiting.shift()?.();
+  };
+  return {
+    specificationVersion: "v3",
+    wrapGenerate: async ({ doGenerate }) => {
+      await acquire();
+      try {
+        return await doGenerate();
+      } finally {
+        release();
+      }
+    },
+  };
+}
+
+const EvrocGenerationLayer = Layer.suspend(() => {
+  const modelId = process.env.EVROC_MODEL_NAME;
+  const apiKey = process.env.EVROC_API_KEY;
+  if (!modelId || !apiKey) {
+    throw new Error(
+      "EVAL_GENERATION_PROVIDER=evroc needs EVROC_MODEL_NAME and EVROC_API_KEY",
+    );
+  }
+  const evroc = createOpenAI({
+    apiKey,
+    baseURL: process.env.EVROC_BASE_URL ?? "https://models.think.evroc.com/v1",
+  });
+  const maxConcurrency = Number(process.env.EVROC_MAX_CONCURRENCY ?? "0");
+  const model = evroc.chat(modelId);
+  const languageModel =
+    maxConcurrency > 0
+      ? wrapLanguageModel({
+          model,
+          middleware: limitConcurrency(maxConcurrency),
+        })
+      : model;
+  return GenerationService.DefaultWithoutDependencies.pipe(
+    Layer.provide(
+      Layer.succeed(AIProvider, {
+        languageModel,
+        modelId,
+      }),
+    ),
+    Layer.provide(
+      Layer.succeed(AIProviderConfig, { providerName: "openai" as const }),
+    ),
+  );
+});
+
+/** The writer under evaluation: the candidate when one is configured, else production Mistral. */
+export const EvalGenerationLayer =
+  EVAL_PROVIDER === "evroc" ? EvrocGenerationLayer : RealGenerationLayer;

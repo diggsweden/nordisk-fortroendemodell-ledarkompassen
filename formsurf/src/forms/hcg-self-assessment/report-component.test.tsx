@@ -17,8 +17,13 @@ const makeArea = (n: number): AreaAssessment => ({
   summary: `Summary for area ${n}`,
   keyObservations: [`Observation ${n}.1`],
   recommendations: [
-    { title: `Rec ${n}.1`, description: "Do the thing", priority: "high" },
+    {
+      title: `Rec ${n}.1`,
+      description: "Do the thing",
+      basedOn: [`q${n}-example`],
+    },
   ],
+  basedOn: [`q${n}-example`],
 });
 
 const report: HCGAnalysisReport = {
@@ -184,6 +189,75 @@ describe("area accordions", () => {
   });
 });
 
+describe("a principle nobody answered", () => {
+  const unanswered: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [{ ...makeArea(1), answered: false }, makeArea(2)],
+  };
+
+  const renderUnanswered = () =>
+    render(
+      <HCGSelfAssessmentReport
+        report={unanswered}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+
+  it("shows no level, risk or score for it, but says why", () => {
+    renderUnanswered();
+    const trigger = areaTrigger(1);
+    expect(trigger).toHaveTextContent("areas.notAssessed");
+    expect(trigger).not.toHaveTextContent("practiceLevelLabels.partial");
+    expect(trigger).not.toHaveTextContent("riskLabels.medium");
+    expect(trigger).not.toHaveTextContent("45%");
+  });
+
+  it("keeps them for a principle that was answered", () => {
+    renderUnanswered();
+    const trigger = areaTrigger(2);
+    expect(trigger).toHaveTextContent("practiceLevelLabels.partial");
+    expect(trigger).toHaveTextContent("45%");
+  });
+
+  it("says how many areas the total score rests on", () => {
+    renderUnanswered();
+    expect(screen.getByText(/summary.coverage/)).toBeInTheDocument();
+  });
+
+  it("says nothing about coverage when every area was answered", () => {
+    renderReport();
+    expect(screen.queryByText(/summary.coverage/)).not.toBeInTheDocument();
+  });
+});
+
+describe("a self-assessment where no principle was answered", () => {
+  const none: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [
+      { ...makeArea(1), answered: false },
+      { ...makeArea(2), answered: false },
+    ],
+  };
+
+  it("shows no total score or level, only that nothing was answered", () => {
+    render(
+      <HCGSelfAssessmentReport
+        report={none}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+    expect(screen.queryByText("45%")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("practiceLevelLabels.partial"),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText("areas.notAssessed").length).toBeGreaterThan(0);
+  });
+});
+
 describe("per-area sources", () => {
   it("lists the documents that fed the area, grouped per document", async () => {
     const user = userEvent.setup();
@@ -232,5 +306,16 @@ describe("per-area sources", () => {
 
     expect(screen.queryByText("areas.sourcesTitle")).not.toBeInTheDocument();
     expect(screen.queryByText("areas.sourcesEmpty")).not.toBeInTheDocument();
+  });
+});
+
+describe("discussion points", () => {
+  it("renders each point without a priority badge", async () => {
+    renderReport();
+    const user = userEvent.setup();
+    await user.click(areaTrigger(1));
+
+    expect(screen.getByText("Rec 1.1")).toBeInTheDocument();
+    expect(screen.queryByText(/priorityLabels\./)).not.toBeInTheDocument();
   });
 });

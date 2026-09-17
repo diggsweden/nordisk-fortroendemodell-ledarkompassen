@@ -19,8 +19,13 @@ const makeArea = (n: number): AreaAssessment => ({
   summary: `Summary for area ${n}`,
   keyObservations: [`Observation ${n}.1`],
   recommendations: [
-    { title: `Rec ${n}.1`, description: "Do the thing", priority: "high" },
+    {
+      title: `Rec ${n}.1`,
+      description: "Do the thing",
+      basedOn: [`q${n}-example`],
+    },
   ],
+  basedOn: [`q${n}-example`],
 });
 
 const report: HCGAnalysisReport = {
@@ -60,6 +65,22 @@ describe("HCG report PDF", () => {
       <AnalysisReportPDF
         report={report}
         sources={sources}
+        createdAt="2026-08-18T00:00:00.000Z"
+        t={t}
+      />,
+    );
+
+    expect(buffer.length).toBeGreaterThan(0);
+  });
+
+  it("renders a principle nobody answered, without its level, risk or score", async () => {
+    const buffer = await renderToBuffer(
+      <AnalysisReportPDF
+        report={{
+          ...report,
+          areaAssessments: [{ ...makeArea(1), answered: false }, makeArea(2)],
+        }}
+        sources={[]}
         createdAt="2026-08-18T00:00:00.000Z"
         t={t}
       />,

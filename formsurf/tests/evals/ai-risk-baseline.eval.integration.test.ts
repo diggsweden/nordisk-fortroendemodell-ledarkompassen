@@ -19,13 +19,15 @@ import path from "node:path";
 
 import { Effect, Layer } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";
-
+import { getFormById } from "@/forms";
 import { analyze } from "@/forms/ai-risk-assessment/analyze";
 import { getKnowledgeCollection } from "@/forms/types";
+import { formatSubmission } from "@/lib/effect/services/analysis-submission";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 import { CitationService } from "@/lib/effect/services/CitationService";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
+import { prepareFieldConfigs } from "@/lib/form-utils";
 import {
   DiagRetrievalLayer,
   RealGenerationLayer,
@@ -41,16 +43,30 @@ const docKey = (source: SourceDocument) =>
 
 const FIELD_STATE = createMinimalFieldState();
 
-const INPUT: AnalysisInput = {
-  formData: FIELD_STATE as unknown as Record<string, string | string[]>,
-  prompt: `## Form Submission Data\n\n${Object.entries(FIELD_STATE)
-    .map(
-      ([key, value]) =>
-        `- **${key}**: ${Array.isArray(value) ? value.join(", ") : String(value)}`,
-    )
-    .join("\n")}`,
-  locale: "en",
-  knowledgeCollection: COLLECTION,
+/**
+ * Built the way the server action builds it — `formatSubmission` with this
+ * form's declared policy — not by hand. A hand-rolled prompt here is why a
+ * change to the shared formatter reached this form's nine generation calls
+ * without this eval noticing.
+ */
+const buildInput = async (): Promise<AnalysisInput> => {
+  const form = getFormById(FORM_ID);
+  if (!form) throw new Error(`no such form: ${FORM_ID}`);
+  const fieldConfigs = await prepareFieldConfigs(FORM_ID, "en");
+  const submission = formatSubmission({
+    fieldConfigs,
+    data: FIELD_STATE as unknown as Record<string, unknown>,
+    sections: form.sections,
+    locale: "en",
+    policy: form.analysisConfiguration?.submissionPolicy,
+  });
+  return {
+    formData: FIELD_STATE as unknown as Record<string, string | string[]>,
+    prompt: submission.prompt,
+    submission,
+    locale: "en",
+    knowledgeCollection: COLLECTION,
+  };
 };
 
 describe.skipIf(!process.env.MISTRAL_API_KEY)(
@@ -84,8 +100,17 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
 
     it("produces a cited multi-source report through the shared retrieval path", async () => {
       const t0 = performance.now();
+      const input = await buildInput();
+      // The shared formatter must not hand this form another form's register.
+      for (const phrase of [
+        "Ni har svarat att",
+        "report's observations",
+        "never state one flatly as a fact",
+      ]) {
+        expect(input.prompt).not.toContain(phrase);
+      }
       const result = await Effect.runPromise(
-        analyze(INPUT).pipe(
+        analyze(input).pipe(
           Effect.provide(
             Layer.mergeAll(
               DiagRetrievalLayer,

@@ -21,14 +21,17 @@
           {
             "title": "Rec 1.1",
             "description": "Do the thing",
-            "priority": "critical"
+            "priority": "critical",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 1.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 2",
@@ -42,14 +45,17 @@
           {
             "title": "Rec 2.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 2.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 3",
@@ -63,14 +69,17 @@
           {
             "title": "Rec 3.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 3.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 4",
@@ -84,14 +93,17 @@
           {
             "title": "Rec 4.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 4.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 5",
@@ -105,14 +117,17 @@
           {
             "title": "Rec 5.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 5.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 6",
@@ -126,14 +141,17 @@
           {
             "title": "Rec 6.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 6.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 7",
@@ -147,14 +165,17 @@
           {
             "title": "Rec 7.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 7.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       },
       {
         "areaName": "Principle 8",
@@ -168,14 +189,17 @@
           {
             "title": "Rec 8.1",
             "description": "Do the thing",
-            "priority": "high"
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "Rec 8.2",
             "description": "Do the other thing",
-            "priority": "low"
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
           }
-        ]
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
       }
     ],
     "implementationRecommendations": [
@@ -186,13 +210,15 @@
             "title": "implementation action A",
             "description": "Something to do",
             "priority": "high",
-            "relatedAreas": ["1", "2"]
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "implementation action B",
             "description": "Something else to do",
             "priority": "low",
-            "relatedAreas": ["3"]
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
           }
         ]
       },
@@ -203,13 +229,15 @@
             "title": "governance-and-management action A",
             "description": "Something to do",
             "priority": "medium",
-            "relatedAreas": ["1", "2"]
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "governance-and-management action B",
             "description": "Something else to do",
             "priority": "high",
-            "relatedAreas": ["3"]
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
           }
         ]
       },
@@ -220,13 +248,15 @@
             "title": "regulatory-adaptation action A",
             "description": "Something to do",
             "priority": "low",
-            "relatedAreas": ["1", "2"]
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
           },
           {
             "title": "regulatory-adaptation action B",
             "description": "Something else to do",
             "priority": "medium",
-            "relatedAreas": ["3"]
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
           }
         ]
       }

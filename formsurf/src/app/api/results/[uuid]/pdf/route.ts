@@ -70,7 +70,8 @@ function requestHandler(uuid: string, locale: string) {
     const translator = yield* Effect.promise(() =>
       createFormTranslator(parseResult.data.locale, result.formId),
     );
-    const t = (key: string) => translator(`report.${key}`);
+    const t = (key: string, values?: Record<string, string | number>) =>
+      translator(`report.${key}`, values);
 
     // Build sanitized filename
     const resultsT = (key: string) => translator(`results.${key}`);

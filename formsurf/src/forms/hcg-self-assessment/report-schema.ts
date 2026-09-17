@@ -3,6 +3,10 @@
  *
  * Defines the structured output format for AI-generated Human Centric Governance
  * analysis reports. Modeled after the analysis template from the Canva infographic.
+ *
+ * The `describe()` strings are instructions the model weighs at least as much
+ * as the system prompt, so they follow the register in analysis-register.ts:
+ * the report reflects on what was answered, it never grades or instructs.
  */
 
 import { z } from "zod";
@@ -22,21 +26,39 @@ export type PracticeLevel = z.infer<typeof practiceLevelSchema>;
 export const riskLevelSchema = z.enum(["low", "low-medium", "medium", "high"]);
 export type RiskLevel = z.infer<typeof riskLevelSchema>;
 
-export const prioritySchema = z.enum(["critical", "high", "medium", "low"]);
-export type Priority = z.infer<typeof prioritySchema>;
-
 export const scoreSchema = z.number().min(0).max(100);
 
+/** Question ids from the submission that a statement rests on. */
+const basedOnSchema = z.array(z.string());
+
 // =============================================================================
-// Recommendation Schema
+// Discussion Point Schema
 // =============================================================================
 
+/**
+ * A point for the organisation to discuss.
+ *
+ * Kept under the JSON key `recommendations` so reports stored before this
+ * change still render within their TTL; the descriptions and the register
+ * define what the field holds. Rename the key at the next breaking change to
+ * the report shape.
+ */
 export const recommendationSchema = z.object({
-  title: z.string().describe("Title of the recommendation"),
+  title: z
+    .string()
+    .describe(
+      "The point to discuss, phrased as a question to the organisation (e.g. 'Who in your organisation owns the whole user journey?'). Never an instruction.",
+    ),
   description: z
     .string()
-    .describe("Detailed description of the recommendation"),
-  priority: prioritySchema,
+    .describe(
+      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers ('Ni har svarat att …' or 'Era svar tyder på att …'), never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
+    ),
+  basedOn: basedOnSchema
+    .min(1)
+    .describe(
+      "Ids of the questions this point rests on, answered or left blank (e.g. 'q2-end-to-end-ownership', 'project-description'). At least one.",
+    ),
 });
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
@@ -52,24 +74,43 @@ export const areaAssessmentSchema = z.object({
     ),
   areaNumber: z.number().min(1).max(8).describe("HCG principle number (1-8)"),
   practiceLevel: practiceLevelSchema.describe(
-    "Level of human-centric practice in this area",
+    "Estimated level of human-centric practice this principle's answers point to. An estimate from self-rated answers, not a measurement.",
   ),
-  riskLevel: riskLevelSchema.describe("Risk level for this area"),
-  score: scoreSchema.describe("Percentage score for this area (0-100)"),
+  riskLevel: riskLevelSchema.describe(
+    "Estimated risk level for this principle, following from the answers",
+  ),
+  score: scoreSchema.describe(
+    "Estimated position (0-100) the answers place this principle at. An estimate, not a measurement; never comment on it in the prose.",
+  ),
   summary: z
     .string()
-    .describe("Brief narrative summary of the assessment for this area"),
+    .describe(
+      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open. Every statement about the organisation opens from the answers ('Ni har svarat att …' for one answer, 'Era svar tyder på …' for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
+    ),
   keyObservations: z
     .array(z.string())
-    .describe("Key observations for this area (3-5 bullet points)"),
+    .describe(
+      "Written by code, never by the model: the evidence sentence of every option question of this principle — what was chosen, quoted with the question, or that it was left blank.",
+    ),
+  answered: z
+    .boolean()
+    .optional()
+    .describe(
+      "Written by code, never by the model: whether any question of this principle has a chosen answer. False means the renderers show no level, risk or score — there is nothing to estimate from. Absent in reports stored before 1.3.",
+    ),
   recommendations: z
     .array(recommendationSchema)
-    .describe("Top recommendations for this area, ordered by priority"),
+    .describe(
+      "2-4 points to discuss for this principle, phrased as questions, ordered by how much weight the answers give them",
+    ),
+  basedOn: basedOnSchema.describe(
+    "Ids of the questions in this principle (and any context question) the respondents gave an answer to — including 'don't know' or 'not relevant' — and that the assessment rests on. Never a question left blank. Empty when every question was left blank.",
+  ),
 });
 export type AreaAssessment = z.infer<typeof areaAssessmentSchema>;
 
 // =============================================================================
-// Implementation Recommendation Schema
+// Collected Discussion Points Schema
 // =============================================================================
 
 export const implementationCategorySchema = z.object({
@@ -79,25 +120,57 @@ export const implementationCategorySchema = z.object({
       "governance-and-management",
       "regulatory-adaptation",
     ])
-    .describe("Implementation category"),
+    .describe("Category the discussion points belong to"),
   actions: z
     .array(
       z.object({
-        title: z.string().describe("Title of the action"),
+        title: z
+          .string()
+          .describe(
+            "The point to discuss, phrased as a question to the organisation. Never an instruction.",
+          ),
         description: z
           .string()
-          .describe("Description of what needs to be done"),
-        priority: prioritySchema,
+          .describe(
+            "Two or three sentences on why the answers raise this question. Second person plural, no instructions.",
+          ),
         relatedAreas: z
           .array(z.string())
-          .describe("Which HCG areas this action addresses"),
+          .describe("Which HCG areas this point relates to"),
+        basedOn: basedOnSchema
+          .min(1)
+          .describe("Ids of the questions this point rests on. At least one."),
       }),
     )
-    .describe("Actions within this category"),
+    .describe("Discussion points within this category"),
 });
 export type ImplementationCategory = z.infer<
   typeof implementationCategorySchema
 >;
+
+/**
+ * The model sometimes emits the same category twice; the renderers key on the
+ * category, so a duplicate shows as two headings (and two React keys). Merge
+ * repeats into one entry, in order of first appearance.
+ */
+export function mergeImplementationCategories(
+  categories: readonly ImplementationCategory[],
+): ImplementationCategory[] {
+  const merged = new Map<
+    ImplementationCategory["category"],
+    ImplementationCategory
+  >();
+  for (const entry of categories) {
+    const existing = merged.get(entry.category);
+    merged.set(
+      entry.category,
+      existing
+        ? { ...existing, actions: [...existing.actions, ...entry.actions] }
+        : { ...entry, actions: [...entry.actions] },
+    );
+  }
+  return [...merged.values()];
+}
 
 // =============================================================================
 // Report Sub-Schemas
@@ -107,28 +180,164 @@ export type ImplementationCategory = z.infer<
 // non-area part of the report on its own; composed unchanged below.
 export const assessmentSummarySchema = z.object({
   overallLevel: practiceLevelSchema.describe(
-    "Overall level of Human Centric practice",
+    "Estimated overall level of human-centric practice, following from the per-principle estimates",
   ),
-  overallScore: scoreSchema.describe("Overall percentage score (0-100)"),
+  overallScore: scoreSchema.describe(
+    "Estimated overall position (0-100), following from the per-principle scores",
+  ),
   overallRecommendation: z
     .string()
     .describe(
-      "High-level overall recommendation for improving human-centric governance",
+      "Closing paragraph (3-5 sentences): what the answers, taken together, suggest is worth discussing first. Second person plural, reflective, no instructions, no grades.",
     ),
   keyStrengths: z
     .array(z.string())
-    .describe("Top 3-5 key strengths identified across all areas"),
+    .describe(
+      "3-5 things the answers suggest are working, each opening from the answers (e.g. 'Era svar tyder på …')",
+    ),
   keyGaps: z
     .array(z.string())
-    .describe("Top 3-5 key uncertainties to reflect on"),
+    .describe(
+      "3-5 open questions the answers leave: what they do not show, or which questions were left blank. Uncertainties, not deficits.",
+    ),
 });
+export type AssessmentSummary = z.infer<typeof assessmentSummarySchema>;
+
+// =============================================================================
+// Model-facing drafts
+// =============================================================================
+
+/**
+ * What the model is asked for, as opposed to what the report stores.
+ * Observations are written by code from the answers
+ * (analysis-observations.ts), so the model's area draft has none. The
+ * summary's strengths and open questions carry the ids of the questions they
+ * rest on while the review runs, and are stored as plain strings afterwards
+ * (`finalizeSummary`), so the stored report shape does not change.
+ */
+export const areaDraftSchema = areaAssessmentSchema.omit({
+  keyObservations: true,
+  answered: true,
+});
+export type AreaDraft = z.infer<typeof areaDraftSchema>;
+
+const groundedStrengthSchema = z.object({
+  text: z
+    .string()
+    .describe(
+      "One thing the answers suggest is working, opening from the answers: 'Ni har svarat att …' where it rests on one [yes] or [high] answer, 'Era svar tyder på att …' where it reads across several. Never a flat fact about the organisation ('Ni har en avsatt budget …').",
+    ),
+  basedOn: basedOnSchema
+    .min(1)
+    .describe(
+      "Ids of the questions this rests on: questions with a chosen answer, never blank ones. At least one.",
+    ),
+});
+
+const groundedGapSchema = z.object({
+  text: z
+    .string()
+    .describe(
+      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question is 'det framgår inte av era svar om …'; a 'no' or neutral answer is reported as what was answered ('Ni har svarat att ni inte …') and then what it leaves open — never as something the answers do not show.",
+    ),
+  basedOn: basedOnSchema
+    .min(1)
+    .describe(
+      "Ids of the questions this rests on, blank, skipped or answered. At least one.",
+    ),
+});
+
+export const assessmentSummaryDraftSchema = assessmentSummarySchema.extend({
+  keyStrengths: z
+    .array(groundedStrengthSchema)
+    .describe("3-5 things the answers suggest are working"),
+  keyGaps: z
+    .array(groundedGapSchema)
+    .describe(
+      "3-5 open questions the answers leave. Uncertainties, not deficits.",
+    ),
+});
+export type AssessmentSummaryDraft = z.infer<
+  typeof assessmentSummaryDraftSchema
+>;
+
+/** The stored summary: the drafted items reduced to their text. */
+export function finalizeSummary(
+  draft: AssessmentSummaryDraft,
+): AssessmentSummary {
+  return {
+    ...draft,
+    keyStrengths: draft.keyStrengths.map((item) => item.text),
+    keyGaps: draft.keyGaps.map((item) => item.text),
+  };
+}
+
+/**
+ * The bands the model is given for the per-principle estimates, so the
+ * overall level code derives from a recomputed score means the same thing.
+ */
+const LEVEL_BANDS: ReadonlyArray<readonly [max: number, level: PracticeLevel]> =
+  [
+    [25, "early"],
+    [50, "partial"],
+    [75, "moderate"],
+    [100, "advanced"],
+  ];
+
+const levelForScore = (score: number): PracticeLevel =>
+  LEVEL_BANDS.find(([max]) => score <= max)?.[1] ?? "advanced";
+
+/**
+ * The total taken from the principles the respondents actually answered.
+ *
+ * A principle nobody answered is scored low by the model (it is told to), and
+ * averaging those into the total makes the headline figure a claim about
+ * questions no one answered — the opposite of what the report says two lines
+ * below it. Code recomputes the total and the level over the answered
+ * principles only, so the coverage line under the score is true. With nothing
+ * answered there is nothing to recompute; the renderers show no total at all.
+ * Reports stored before the coverage flag existed have no `answered` and are
+ * treated as fully answered, which is what they were.
+ */
+export function overallFromAnswered(
+  report: HCGAnalysisReport,
+): HCGAnalysisReport {
+  const answered = report.areaAssessments.filter(
+    (area) => area.answered !== false,
+  );
+  if (
+    answered.length === 0 ||
+    answered.length === report.areaAssessments.length
+  )
+    return report;
+  const score = Math.round(
+    answered.reduce((sum, area) => sum + area.score, 0) / answered.length,
+  );
+  return {
+    ...report,
+    assessmentSummary: {
+      ...report.assessmentSummary,
+      overallScore: score,
+      overallLevel: levelForScore(score),
+    },
+  };
+}
 
 /**
  * Version of this form's analysis pipeline. Owned by code, never by the model:
  * it describes how the report was produced, not what the submission said.
  * Bump when the pipeline or report shape changes.
+ *
+ * 1.1 (2026-09): register rewrite — discussion points instead of prioritised
+ * recommendations, `basedOn` question ids, submission shown with option labels.
+ * 1.2 (2026-09): observations written by code from the answers; summary items
+ * checked against the states of the answers they cite.
+ * 1.3 (2026-09): `answered` per principle, so a principle nobody answered is
+ * shown as having no basis rather than as a level, a risk and a score.
+ * 1.3 (2026-09-15, shape unchanged): the review gate (analysis-review.ts)
+ * replaces the lexical grounding check; the model no longer restates answers.
  */
-export const HCG_REPORT_VERSION = "1.0";
+export const HCG_REPORT_VERSION = "1.3";
 
 export const reportMetadataSchema = z.object({
   projectName: z
@@ -154,10 +363,21 @@ export const hcgAnalysisReportSchema = z.object({
   implementationRecommendations: z
     .array(implementationCategorySchema)
     .describe(
-      "Implementation recommendations grouped by category: implementation, governance-and-management, regulatory-adaptation",
+      "Discussion points collected across principles, grouped by category: implementation, governance-and-management, regulatory-adaptation",
     ),
 
   metadata: reportMetadataSchema,
 });
 
 export type HCGAnalysisReport = z.infer<typeof hcgAnalysisReportSchema>;
+
+/** The single-pass strategy's model-facing report: drafts in place of the stored shapes. */
+export const hcgReportDraftSchema = hcgAnalysisReportSchema.extend({
+  assessmentSummary: assessmentSummaryDraftSchema,
+  areaAssessments: z
+    .array(areaDraftSchema)
+    .describe(
+      "Assessments for each of the 8 HCG principles, ordered by area number",
+    ),
+});
+export type HCGReportDraft = z.infer<typeof hcgReportDraftSchema>;

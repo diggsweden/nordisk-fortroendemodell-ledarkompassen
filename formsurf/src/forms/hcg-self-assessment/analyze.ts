@@ -8,8 +8,22 @@
  *
  * Then one of two generation strategies (`HCG_ANALYSIS_STRATEGY`):
  *   - `per-area` (default): one pass per principle against that principle's
- *     own sub-brief, then a synthesis pass over the eight area results.
+ *     own sub-brief and its own answers, then two parallel synthesis passes
+ *     (summary, collected points) over the eight area results.
  *   - `single-pass`: one pass producing the whole report from the fused brief.
+ *
+ * Every generation is one stage of generate → review → fix (`runStage`). The
+ * draft is reviewed by the word-list lint and by one model call against the
+ * answers (analysis-review.ts); findings go to the string-level repair
+ * (analysis-repair.ts) and the draft is reviewed again; an item that still
+ * carries an unsupported claim is dropped; a claim that survives in a
+ * summary, which cannot be dropped, earns one regeneration, reviewed once.
+ * Nothing is printed twice. `HCG_ANALYSIS_GUARDS=off` skips all of that —
+ * the A/B arm that measures what the prompts achieve alone.
+ *
+ * Prompts live in analysis-prompts.ts (unit-tested as text); the register the
+ * report must follow in analysis-register.ts; the code-written observations
+ * in analysis-observations.ts.
  *
  * The report has no inline citations — the consumed sources are returned
  * as-is and rendered by the report's "Further Reading" section.
@@ -27,13 +41,34 @@ import type {
 } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
+import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
+import { withObservations } from "./analysis-observations";
+import {
+  buildAnalysisSystemPrompt,
+  buildAreaPrompt,
+  buildSinglePassPrompt,
+  buildSynthesisPrompt,
+  submissionForPrinciple,
+} from "./analysis-prompts";
+import { repairRegister } from "./analysis-repair";
+import {
+  dropFailing,
+  dropRepeats,
+  isGrounding,
+  type LintFinding,
+  reasonsOf,
+  reviewDraft,
+} from "./analysis-review";
 import { BACKGROUND_TAG, HCG_PRINCIPLES, planQueries } from "./query-planner";
 import {
-  areaAssessmentSchema,
-  assessmentSummarySchema,
+  areaDraftSchema,
+  assessmentSummaryDraftSchema,
+  finalizeSummary,
   type HCGAnalysisReport,
-  hcgAnalysisReportSchema,
+  hcgReportDraftSchema,
   implementationCategorySchema,
+  mergeImplementationCategories,
+  overallFromAnswered,
   reportMetadataSchema,
 } from "./report-schema";
 
@@ -59,101 +94,34 @@ const RESEARCH_DIVERSITY_FLOOR = 8;
  */
 const RESEARCH_RERANK = false;
 
-type Strategy = "per-area" | "single-pass";
+/**
+ * How long one generation attempt may take before it counts as a stall and is
+ * retried. A per-principle call normally lands in 10-20 s and the synthesis in
+ * 20-30 s; without a bound, a provider that accepts the request and goes quiet
+ * holds the whole analysis open (one such stall took a report from 48 s to
+ * 638 s), which the two-minute target cannot absorb.
+ */
+const ATTEMPT_TIMEOUT = {
+  area: "40 seconds",
+  synthesis: "60 seconds",
+} as const;
 
-/** Schema for the per-area strategy's synthesis pass (everything but areas). */
-const synthesisSchema = z.object({
-  assessmentSummary: assessmentSummarySchema,
-  implementationRecommendations: z.array(implementationCategorySchema),
+const GENERATION_TEMPERATURE = 0.15;
+
+type Strategy = "per-area" | "single-pass";
+type Guards = "on" | "off";
+
+/** Schemas for the per-area strategy's two synthesis passes. */
+const summaryDraftSchema = z.object({
+  assessmentSummary: assessmentSummaryDraftSchema,
   metadata: reportMetadataSchema,
 });
-
-const ANALYSIS_SYSTEM_PROMPT = `You are analysing a self-assessment submission from the Human-Centric Compass.
-
-Your goal is to reflect on the organisation's human-centric practices across 8 principles and produce a report that guides further thinking — not to deliver a final audit or verdict.
-
-## What the Compass Is
-The Human-Centric Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
-
-The 8 principles are a practical synthesis drawing on multiple sources. They are NOT a formal framework defined in any single document:
-- The OECD Recommendation on Human-Centred Public Administrative Services provides principles around user-centredness, inclusion, and transparency
-- The publication "A small step for digitalisation, a giant leap for humanity?" (Digg Reflekterar series) is a reflective essay exploring human-centredness across three broader dimensions: governance, public services, and innovation/reform
-- The EU European Declaration on Digital Rights and Principles informs the values foundation
-- Fieldwork from the Nordic DigiGov Lab project provides practical grounding
-
-There is NO 1:1 mapping between source material and the 8 principles. Some map closely to OECD principles; others are interpretive conclusions drawn from broader reasoning about what human-centric governance implies. When the research context includes source content, it is background material that inspired the compass, not a specification that defines it.
-
-## Attribution Rules (CRITICAL)
-The publication "A small step for digitalisation, a giant leap for humanity?" was funded by the Nordic Council of Ministers. However, the content does not necessarily reflect the Nordic Council of Ministers' views, opinions, attitudes or recommendations. The compass is NOT the Nordic Council of Ministers' model. Do NOT attribute it to them.
-
-## Analysis Principles
-Reflect on the submission across the 8 principles:
-1. Put human needs and everyday life at the centre
-2. Communicate clearly
-3. Give people a seamless experience
-4. Ask once and re-use
-5. Be efficient and predictable
-6. Ensure inclusiveness — leave no one behind
-7. Think ahead and work proactively
-8. Safeguard privacy and transparency
-
-## Citation and Source Usage Rules (CRITICAL)
-- NEVER quote directly from source documents — no text in quotation marks presented as being from a specific source
-- NEVER fabricate or reconstruct quotes — if you cannot find exact text, do not invent it
-- Always SUMMARIZE and PARAPHRASE source material in your own words
-- When referencing sources, use guiding language: "Inspiration for this can be found in…", "Research in this area suggests…", "For further reading, see…"
-- Present findings as reflections and guidance for the reader, not as authoritative verdicts
-
-## Epistemological Stance
-Human-centric governance is partly an art. Answers differ between contexts, countries, cultures, and administrative structures. The compass helps users orient and reflect — it does not prescribe. Your report should:
-- Frame observations as perspectives to consider, not definitive judgments
-- Acknowledge that the user's specific context shapes what "good practice" looks like
-- Invite further reflection rather than close the conversation
-- Recognise that strong practice in one context may look different in another
-
-## Tone: Avoid Verdict Phrasing (CRITICAL)
-The report is a reflection tool for public-sector colleagues, not a performance review or marketing copy. Do NOT use complimentary, management-consultancy, or "showbusiness" language. The reader is a civil servant who should feel invited to think, not graded from above.
-
-Banned register — do NOT use these or close variants, in any language:
-- "excels in / is strong in / is advanced in / leads in / stands out in…"
-- "demonstrates a strong commitment / demonstrates commendable practice / demonstrates excellence…"
-- "solid", "excellent", "robust", "impressive", "extraordinary", "exemplary" as standalone evaluative adjectives about the organisation
-- Any phrasing that reads like a graded compliment rather than a description
-
-Required register — describe what the submission shows, then invite reflection:
-- Not: "The organisation excels in clear communication."
-  Rather: "Responses indicate consistent plain-language practice. Worth reflecting on whether this holds across less visible channels."
-- Not: "The organisation demonstrates a strong commitment to privacy."
-  Rather: "Privacy safeguards appear embedded in current practice. Consider how this is maintained as services evolve."
-- Not: "Practice is advanced across the board."
-  Rather: "Responses suggest mature practice in several areas. The open question is how to sustain it under pressure."
-
-This applies to every string field in the report — summary, per-area observations, recommendations, and references. Describe, contextualise, invite reflection. Never praise.
-
-## Report Requirements
-The final report must include:
-- Overall practice level (early/partial/moderate/advanced) with percentage score
-- Key strengths and areas of uncertainty
-- Per-area assessments for all 8 principles with practice level, risk, score, observations, and recommendations
-- Implementation recommendations grouped by: implementation, governance and management, regulatory adaptation
-
-## Scoring Guidelines
-- "Early" (0-25%): The area is discussed but not systematically addressed
-- "Partial" (26-50%): Some practices exist but are inconsistent or informal
-- "Moderate" (51-75%): Practices are established but uncertainties remain in governance or follow-through
-- "Advanced" (76-100%): Mature practices with clear ownership, budgets, and continuous improvement
-
-Be thorough but practical. Focus on actionable recommendations that help the organisation move from principle-level commitment to operational governance. Frame recommendations as invitations to reflect rather than prescriptive instructions.
-
-## Output Formatting
-All text content in the report must be plain text only. Do NOT use markdown formatting such as:
-- Bold (**text**), italic (*text*), or other emphasis markers
-- Headings (#, ##, etc.)
-- Bullet points or numbered lists within string fields (use the structured array fields instead)
-The report structure is defined by the schema — the UI handles all visual formatting.`;
+const pointsDraftSchema = z.object({
+  implementationRecommendations: z.array(implementationCategorySchema),
+});
 
 // =============================================================================
-// Pipeline
+// Configuration
 // =============================================================================
 
 /**
@@ -166,12 +134,151 @@ const strategyConfig = Config.literal(
   "single-pass",
 )("HCG_ANALYSIS_STRATEGY").pipe(Config.withDefault("per-area" as const));
 
+/**
+ * Whether the review, the repair and the recomputed total run at all. "off"
+ * leaves the model's own draft as it came, with only the code-written
+ * observations and the assembly — the arm of the A/B that measures what the
+ * prompts achieve on their own. Never "off" in production.
+ */
+const guardsConfig = Config.literal(
+  "on",
+  "off",
+)("HCG_ANALYSIS_GUARDS").pipe(Config.withDefault("on" as const));
+
+// =============================================================================
+// generate → review → fix
+// =============================================================================
+
+/** One generation and the review-and-fix cycle around it. */
+type Stage<T> = {
+  /** Trace name of the generation; the review and the repair derive theirs from it. */
+  readonly functionId: string;
+  readonly telemetryContext?: TelemetryContext;
+  /** The answers the stage rests on, as the generator saw them. */
+  readonly facts: string;
+  /** The generation; `avoid` carries the reasons a previous draft was rejected. */
+  readonly generate: (
+    avoid: readonly string[],
+  ) => Effect.Effect<T, AnalysisError, GenerationService>;
+};
+
+/** A finding as it is logged: what and where, and the reviewer's reason cut short. */
+const describeFindings = (findings: readonly LintFinding[]) =>
+  findings.map((f) => ({
+    category: f.category,
+    term: f.term,
+    path: f.path,
+    note: f.note?.slice(0, 160),
+  }));
+
+/**
+ * generate → review → fix for one stage. The review is the word-list lint
+ * plus one model call against the answers; the fix is the string-level
+ * repair and a second review, then dropping the items that still carry an
+ * unsupported claim; a claim that survives in text that cannot be dropped
+ * earns one regeneration, reviewed once. Register leftovers are kept and
+ * logged.
+ */
+const runStage = <T>(
+  stage: Stage<T>,
+  locale: string,
+  guards: Guards,
+): Effect.Effect<T, AnalysisError, GenerationService> =>
+  Effect.gen(function* () {
+    const first = yield* stage.generate([]);
+    if (guards === "off") return first;
+
+    const review = (draft: T) =>
+      reviewDraft({
+        draft,
+        facts: stage.facts,
+        functionId: stage.functionId,
+        telemetryContext: stage.telemetryContext,
+      });
+
+    /** Review; repair once if anything was found; review again. */
+    const reviewAndRepair = (draft: T) =>
+      Effect.gen(function* () {
+        const findings = yield* review(draft);
+        if (findings.length === 0) return { draft, findings };
+        const repaired = yield* repairRegister({
+          draft,
+          findings,
+          locale,
+          functionId: stage.functionId,
+          telemetryContext: stage.telemetryContext,
+        });
+        return { draft: repaired, findings: yield* review(repaired) };
+      });
+
+    const outcome = yield* reviewAndRepair(first);
+    if (outcome.findings.length === 0) return outcome.draft;
+
+    // What the repair could not settle: an item with an unsupported claim is
+    // dropped. A summary or the closing paragraph cannot be dropped, so a
+    // claim that survives there earns the stage one regeneration, told what
+    // was wrong, reviewed once; its register leftovers get one repair with
+    // no review after it. (Regenerating on every grounding leftover was
+    // measured at 20–40 s per stage and resolved 5 of 21 findings; the item
+    // was dropped anyway.)
+    let grounding = outcome.findings.filter(isGrounding);
+    let register = outcome.findings.filter((f) => !isGrounding(f));
+    let { draft, dropped, kept } = dropFailing(outcome.draft, grounding);
+    if (kept.length > 0) {
+      const undroppable = grounding.filter((f) => kept.includes(f.path ?? ""));
+      yield* Effect.log(
+        `[hcg-analyze] ${stage.functionId}: regenerating — ${String(undroppable.length)} grounding finding(s) survived the repair in text that cannot be dropped`,
+        { findings: describeFindings(undroppable) },
+      );
+      const again = yield* stage.generate(reasonsOf(undroppable));
+      const findings = yield* review(again);
+      grounding = findings.filter(isGrounding);
+      register = findings.filter((f) => !isGrounding(f));
+      ({ draft, dropped, kept } = dropFailing(again, grounding));
+      if (register.length > 0) {
+        draft = yield* repairRegister({
+          draft,
+          findings: register.filter(
+            (f) => !dropped.some((item) => f.path?.startsWith(item)),
+          ),
+          locale,
+          functionId: stage.functionId,
+          telemetryContext: stage.telemetryContext,
+        });
+      }
+    }
+    if (dropped.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: dropped ${String(dropped.length)} item(s) the review still failed`,
+        { dropped, findings: describeFindings(grounding) },
+      );
+    }
+    if (kept.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: ${String(kept.length)} grounding finding(s) kept — not inside a droppable item`,
+        { kept, findings: describeFindings(grounding) },
+      );
+    }
+    if (register.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] ${stage.functionId}: ${String(register.length)} register finding(s) left after the repair`,
+        { findings: describeFindings(register) },
+      );
+    }
+    return draft;
+  });
+
+// =============================================================================
+// Pipeline
+// =============================================================================
+
 /** Everything Phase 0 produces that both strategies read. */
 type StrategyContext = {
   readonly input: AnalysisInput;
   readonly system: string;
   readonly languageName: string;
   readonly research: ResearchOutput;
+  readonly guards: Guards;
 };
 
 /**
@@ -191,11 +298,12 @@ type StrategyProgram = (
 /** Phase 0 (both strategies): submission-driven research over the HCG KB. */
 const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
   input: AnalysisInput,
+  guards: Guards,
 ) {
   const retrieval = yield* RetrievalService;
 
   const languageName = getLanguageName(input.locale);
-  const system = `${ANALYSIS_SYSTEM_PROMPT}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
+  const system = buildAnalysisSystemPrompt(input.locale);
 
   const research = yield* retrieval.research({
     collection: input.knowledgeCollection,
@@ -215,80 +323,222 @@ const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
     system,
     languageName,
     research,
+    guards,
   } satisfies StrategyContext;
 });
+
+/** The whole submission, as the synthesis and the single pass see it. */
+const wholeSubmission = (input: AnalysisInput): string =>
+  input.submission?.prompt ?? input.prompt;
+
+/**
+ * The assembled report as it ships: nothing printed twice, and the total
+ * taken from the answered principles. Skipped with the guards off.
+ */
+const finish = (
+  report: HCGAnalysisReport,
+  guards: Guards,
+): Effect.Effect<HCGAnalysisReport> =>
+  Effect.gen(function* () {
+    if (guards === "off") return report;
+    const { report: once, dropped } = dropRepeats(report);
+    if (dropped.length > 0) {
+      yield* Effect.logWarning(
+        `[hcg-analyze] dropped ${String(dropped.length)} item(s) that repeated a sentence already printed`,
+        { dropped },
+      );
+    }
+    return overallFromAnswered(once);
+  });
 
 /** One pass producing the whole report from the fused brief. */
 const singlePass: StrategyProgram = Effect.fn("hcgSelfAssessment.singlePass")(
   function* (ctx: StrategyContext) {
     const generation = yield* GenerationService;
+    const { input, guards } = ctx;
 
-    const report = yield* generation.generateObject({
-      functionId: "hcgSelfAssessment.singlePass",
-      schema: hcgAnalysisReportSchema,
-      system: ctx.system,
-      prompt: `## Research Context (background material — summarise, never quote)\n\n${ctx.research.brief}\n\n${ctx.input.prompt}`,
-      temperature: 0.15,
-    });
+    const draft = yield* runStage(
+      {
+        functionId: "hcgSelfAssessment.singlePass",
+        facts: wholeSubmission(input),
+        generate: (avoid) =>
+          generation.generateObject({
+            functionId: "hcgSelfAssessment.singlePass",
+            timeout: ATTEMPT_TIMEOUT.synthesis,
+            schema: hcgReportDraftSchema,
+            system: ctx.system,
+            prompt: buildSinglePassPrompt({
+              brief: ctx.research.brief,
+              input,
+              avoid,
+            }),
+            temperature: GENERATION_TEMPERATURE,
+          }),
+      },
+      input.locale,
+      guards,
+    );
 
-    return { report, sources: ctx.research.sources };
+    const report: HCGAnalysisReport = {
+      assessmentSummary: finalizeSummary(draft.assessmentSummary),
+      areaAssessments: withObservations(
+        draft.areaAssessments,
+        input.submission,
+      ),
+      implementationRecommendations: mergeImplementationCategories(
+        draft.implementationRecommendations,
+      ),
+      metadata: draft.metadata,
+    };
+
+    return {
+      report: yield* finish(report, guards),
+      sources: ctx.research.sources,
+    };
   },
 );
 
 /**
- * One pass per principle against that principle's own sub-brief, then a
- * synthesis pass over the eight area results.
+ * One stage per principle against that principle's own sub-brief and its own
+ * answers, then two synthesis stages over the eight area results.
  */
 const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
   function* (ctx: StrategyContext) {
     const generation = yield* GenerationService;
+    const { input, guards } = ctx;
+    const { locale } = input;
 
-    // --- Phase 1: One pass per principle ---
-    const areaResults = yield* Effect.all(
-      HCG_PRINCIPLES.map((principle) =>
-        generation.generateObject({
-          functionId: "hcgSelfAssessment.perArea",
-          telemetryContext: {
-            principle: principle.number,
-            area: principle.title,
+    // --- Phase 1: one stage per principle, in parallel. The review and
+    // repair of one principle overlap with the generation of the others. ---
+    const areas = yield* Effect.all(
+      HCG_PRINCIPLES.map((principle) => {
+        const telemetryContext: TelemetryContext = {
+          principle: principle.number,
+          area: principle.title,
+        };
+        return runStage(
+          {
+            functionId: "hcgSelfAssessment.perArea",
+            telemetryContext,
+            facts: submissionForPrinciple(input, principle.tag),
+            generate: (avoid) =>
+              generation
+                .generateObject({
+                  functionId: "hcgSelfAssessment.perArea",
+                  timeout: ATTEMPT_TIMEOUT.area,
+                  telemetryContext,
+                  schema: areaDraftSchema,
+                  system: ctx.system,
+                  prompt: buildAreaPrompt({
+                    principle,
+                    researchBrief: ctx.research.briefByTag[principle.tag] ?? "",
+                    backgroundBrief:
+                      ctx.research.briefByTag[BACKGROUND_TAG] ?? "",
+                    input,
+                    languageName: ctx.languageName,
+                    avoid,
+                  }),
+                  temperature: GENERATION_TEMPERATURE,
+                })
+                .pipe(
+                  // areaNumber comes from the request, not from the model:
+                  // trusting the model's own numbering silently accepts
+                  // duplicates.
+                  Effect.map((draft) => ({
+                    ...draft,
+                    areaNumber: principle.number,
+                  })),
+                ),
           },
-          schema: areaAssessmentSchema,
-          system: ctx.system,
-          prompt: `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${ctx.research.briefByTag[principle.tag] ?? ""}\n\n${ctx.research.briefByTag[BACKGROUND_TAG] ?? ""}\n\n${ctx.input.prompt}\n\nAssess ONLY principle ${String(principle.number)}: "${principle.title}". If the submission contains no answers relevant to this principle, do not infer practice: assign practiceLevel "early" with a correspondingly low score and state in the summary that the submission did not address this area. Set areaNumber to ${String(principle.number)}. Write all report text, including areaName, in ${ctx.languageName}.`,
-          temperature: 0.15,
-        }),
-      ),
+          locale,
+          guards,
+        );
+      }),
       { concurrency: 8 },
     );
 
-    // areaNumber comes from the request position, not from the model: Effect.all
-    // preserves input order, so result i is the assessment of HCG_PRINCIPLES[i].
-    // Trusting the model's own numbering silently accepts duplicates.
-    const areaAssessments = areaResults.map((result, i) => ({
-      ...result,
-      areaNumber: HCG_PRINCIPLES[i].number,
-    }));
+    // The observations are written from the answers, never by the model.
+    const areaAssessments = withObservations(areas, input.submission);
 
     yield* Effect.log(
       `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments`,
     );
 
-    // --- Phase 2: Synthesis over the area results (not the raw sources) ---
-    const synthesis = yield* generation.generateObject({
-      functionId: "hcgSelfAssessment.synthesis",
-      schema: synthesisSchema,
-      system: ctx.system,
-      prompt: `${ctx.input.prompt}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(areaAssessments)}\n\nSynthesise the overall summary, the implementation recommendations and the metadata from the per-principle assessments above. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Stay consistent with them: the overall level and score must follow from the individual scores, and every strength, uncertainty and action must be traceable to at least one assessment above. Do not introduce findings that contradict them.`,
-      temperature: 0.15,
-    });
+    // --- Phase 2: summary and collected points, in parallel, over the area
+    // results (not the raw sources). ---
+    const facts = wholeSubmission(input);
+    // The collected points digest the per-principle points; their reviewer
+    // sees those points too, so a copy can be sent back to be said in new
+    // words.
+    const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
+      areaAssessments.map((area) => ({
+        areaNumber: area.areaNumber,
+        points: area.recommendations.map((point) => ({
+          title: point.title,
+          description: point.description,
+        })),
+      })),
+    )}`;
+    const [summaryPart, pointsPart] = yield* Effect.all(
+      [
+        runStage(
+          {
+            functionId: "hcgSelfAssessment.synthesis.summary",
+            facts,
+            generate: (avoid) =>
+              generation.generateObject({
+                functionId: "hcgSelfAssessment.synthesis.summary",
+                timeout: ATTEMPT_TIMEOUT.synthesis,
+                schema: summaryDraftSchema,
+                system: ctx.system,
+                prompt: buildSynthesisPrompt({
+                  input,
+                  areaAssessments,
+                  part: "summary",
+                  avoid,
+                }),
+                temperature: GENERATION_TEMPERATURE,
+              }),
+          },
+          locale,
+          guards,
+        ),
+        runStage(
+          {
+            functionId: "hcgSelfAssessment.synthesis.points",
+            facts: pointsFacts,
+            generate: (avoid) =>
+              generation.generateObject({
+                functionId: "hcgSelfAssessment.synthesis.points",
+                timeout: ATTEMPT_TIMEOUT.synthesis,
+                schema: pointsDraftSchema,
+                system: ctx.system,
+                prompt: buildSynthesisPrompt({
+                  input,
+                  areaAssessments,
+                  part: "points",
+                  avoid,
+                }),
+                temperature: GENERATION_TEMPERATURE,
+              }),
+          },
+          locale,
+          guards,
+        ),
+      ],
+      { concurrency: 2 },
+    );
 
+    const report: HCGAnalysisReport = {
+      assessmentSummary: finalizeSummary(summaryPart.assessmentSummary),
+      areaAssessments,
+      implementationRecommendations: mergeImplementationCategories(
+        pointsPart.implementationRecommendations,
+      ),
+      metadata: summaryPart.metadata,
+    };
     return {
-      report: {
-        assessmentSummary: synthesis.assessmentSummary,
-        areaAssessments,
-        implementationRecommendations: synthesis.implementationRecommendations,
-        metadata: synthesis.metadata,
-      },
+      report: yield* finish(report, guards),
       sources: ctx.research.sources,
     };
   },
@@ -314,8 +564,15 @@ export const analyze: (
   // orDie keeps ConfigError out of the AnalysisError channel: a bad env value
   // is a defect, not an analysis failure the caller could handle.
   const strategy = yield* Effect.orDie(strategyConfig);
+  const guards = yield* Effect.orDie(guardsConfig);
   yield* Effect.annotateCurrentSpan("strategy", strategy);
+  yield* Effect.annotateCurrentSpan("guards", guards);
+  if (guards === "off") {
+    yield* Effect.logWarning(
+      "[hcg-analyze] HCG_ANALYSIS_GUARDS=off: no review, no repair, no recomputed total — the model's draft ships as generated. Never in production.",
+    );
+  }
 
-  const ctx = yield* researchPhase(input);
+  const ctx = yield* researchPhase(input, guards);
   return yield* STRATEGIES[strategy](ctx);
 });
