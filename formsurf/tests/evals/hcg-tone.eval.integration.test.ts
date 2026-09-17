@@ -187,7 +187,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       const truth = r.grounding.filter((f) => f.category === "grounding");
       const register = r.grounding.filter((f) => f.category === "review");
       console.log(
-        `[eval] ${r.fixture.padEnd(16)} | ${`${(r.latencyMs / 1000).toFixed(1)}s`.padStart(7)} | ${String(r.findings.length).padStart(4)} | ${String(truth.length).padStart(9)} | ${String(register.length).padStart(8)} | ${String(r.quotesFound.length).padStart(6)} | ${String(r.unknownIds.length).padStart(11)}`,
+        `[eval] ${r.fixture.padEnd(16)} | ${`${(r.latencyMs / 1000).toFixed(1)}s`.padStart(7)} | ${String(truth.length).padStart(9)} | ${String(register.length).padStart(8)} | ${String(r.quotesFound.length).padStart(6)} | ${String(r.unknownIds.length).padStart(11)}`,
       );
     }
     for (const r of collected) {
