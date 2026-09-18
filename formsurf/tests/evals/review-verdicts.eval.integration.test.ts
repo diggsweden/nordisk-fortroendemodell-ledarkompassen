@@ -306,6 +306,7 @@ type Answer = {
   readonly verdict: Verdict;
   readonly reason: string;
   readonly judgedAgainst?: { readonly id: string; readonly state: string };
+  readonly rules?: readonly string[];
 };
 
 type Arm = {
@@ -393,6 +394,7 @@ type Row = LabelledItem & {
   readonly checked: string;
   readonly claimed: string;
   readonly actual: string;
+  readonly rules: string;
 };
 
 const rowOf = (
@@ -419,6 +421,7 @@ const rowOf = (
     checked,
     claimed: normalise(answer?.judgedAgainst?.state ?? ""),
     actual: truth.get(checked) ?? "",
+    rules: (answer?.rules ?? []).filter((r) => r !== "none").join(","),
   };
 };
 
@@ -619,7 +622,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
           (r) => r.family === "real" && !r.failOpen && !isRight(r),
         )) {
           lines.push(
-            `[review-verdicts]   ${r.arm} run ${String(r.run)} ${r.id} expected ${r.expected} got ${r.verdict ?? "nothing"}${r.checked ? ` (checked ${r.checked}=${r.claimed}, actual ${r.actual})` : ""} — ${r.reason.slice(0, 140)}`,
+            `[review-verdicts]   ${r.arm} run ${String(r.run)} ${r.id} expected ${r.expected} got ${r.verdict ?? "nothing"}${r.rules ? ` [${r.rules}]` : ""}${r.checked ? ` (checked ${r.checked}=${r.claimed}, actual ${r.actual})` : ""} — ${r.reason.slice(0, 140)}`,
           );
         }
 

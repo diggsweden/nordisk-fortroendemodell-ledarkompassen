@@ -312,6 +312,7 @@ describe("verdict schema", () => {
     expect(Object.keys(reviewVerdictSchema.shape.items.element.shape)).toEqual([
       "path",
       "judgedAgainst",
+      "rules",
       "reason",
       "verdict",
     ]);

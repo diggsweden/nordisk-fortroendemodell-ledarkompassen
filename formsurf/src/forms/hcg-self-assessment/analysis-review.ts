@@ -55,7 +55,31 @@ export type LintFinding = {
   readonly path?: string;
   /** What the rewrite has to respect, when the term alone does not say it. */
   readonly note?: string;
+  /**
+   * Every rule of the reviewer's brief the string fails — G1–G6, R1–R4 — as
+   * the reviewer named them. The rewrite prompt keys its fixes on these; the
+   * note is prose for the rewriter to read, the rules are the branches it
+   * takes. A string can fail several at once, and one repair has to fix
+   * them all: the second review is the last.
+   */
+  readonly rules?: readonly ReviewRule[];
 };
+
+/** The rules of the reviewer's brief; a finding names every one the string fails. */
+export const REVIEW_RULES = [
+  "G1",
+  "G2",
+  "G3",
+  "G4",
+  "G5",
+  "G6",
+  "R1",
+  "R2",
+  "R3",
+  "R4",
+  "none",
+] as const;
+export type ReviewRule = (typeof REVIEW_RULES)[number];
 
 import type { HCGAnalysisReport } from "./report-schema";
 
@@ -126,6 +150,15 @@ const verdictItemSchema = z.object({
         ),
     })
     .describe("The answer checked, before deciding anything"),
+  // The rules as data, so the repair takes every branch the reviewer chose
+  // instead of matching the reason's prose against a list of phrasings.
+  rules: z
+    .array(z.enum(REVIEW_RULES))
+    .min(1)
+    .max(4)
+    .describe(
+      'Every rule of the brief the string fails — "G1" to "G6", "R1" to "R4" — or ["none"] for a pass.',
+    ),
   reason: z
     .string()
     .max(300)
@@ -149,6 +182,7 @@ export const reviewVerdictSchema = z.object({
 export type ReviewedVerdict = {
   readonly path: string;
   readonly judgedAgainst: { readonly id: string; readonly state: string };
+  readonly rules: readonly ReviewRule[];
   readonly reason: string;
   readonly verdict: "pass" | "grounding" | "register";
 };
@@ -354,6 +388,10 @@ export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
         excerpt: text,
         path: item.path,
         note: asNote(item.reason),
+        ...(() => {
+          const rules = (item.rules ?? []).filter((r) => r !== "none");
+          return rules.length > 0 ? { rules } : {};
+        })(),
       });
     }
     return findings;

@@ -135,7 +135,55 @@ describe("buildAreaPrompt", () => {
       /turn it into a question to the organisation about that dimension/,
     );
     expect(rewrite).toMatch(
-      /never keep "det framgår inte" about something no question covered/,
+      /[Nn]ever keep "det framgår inte" about something no question covered/,
+    );
+  });
+
+  it("keys the rewriter's fixes on the rules the reviewer named, and shows every rule beside a finding", () => {
+    const rewrite = buildRewritePrompt({
+      locale: "sv",
+      strings: [
+        {
+          path: "summary",
+          text: "x",
+          findings: [
+            {
+              category: "grounding",
+              term: "unsupported claim",
+              excerpt: "…",
+              path: "summary",
+              rules: ["G4", "R2"],
+              note: "n",
+            },
+            {
+              category: "review",
+              term: "register",
+              excerpt: "…",
+              path: "summary",
+            },
+          ],
+        },
+      ],
+    });
+    expect(rewrite).toMatch(
+      /tagged with every rule it failed; apply the fix for each of them/,
+    );
+    for (const rule of [
+      "G1, G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+    ])
+      expect(rewrite).toContain(`\n- ${rule} (`);
+    expect(rewrite).toContain('[G4, R2] grounding "unsupported claim" — n');
+    expect(rewrite).toContain('review "register"');
+    expect(buildReviewSystemPrompt()).toMatch(
+      /every rule the string fails — G1 to G6, R1 to R4 — or "none" for a pass/,
     );
   });
 
