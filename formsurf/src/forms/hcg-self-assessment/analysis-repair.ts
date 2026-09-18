@@ -34,6 +34,15 @@ const REPAIR_TEMPERATURE = 0.1;
 /** A repair call rewrites a handful of strings; one that takes longer than this is queueing, not working. */
 const DEFAULT_REPAIR_TIMEOUT: Duration.DurationInput = "20 seconds";
 
+/**
+ * Log every rewrite's before and after with the rules it was told to clear.
+ * Development only: the strings are the client's report text and never belong
+ * in a production log. Set HCG_LOG_REWRITES=true to turn it on.
+ */
+const logRewrites = () =>
+  process.env.NODE_ENV !== "production" &&
+  process.env.HCG_LOG_REWRITES === "true";
+
 export type Rewrite = { readonly path: string; readonly text: string };
 
 const rewritesSchema = z.object({
@@ -208,10 +217,41 @@ export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
       return draft;
     }
 
-    const asked = new Set(strings.map((s) => s.path));
-    return applyRewrites(
-      draft,
-      answer.value.rewrites.filter((rewrite) => asked.has(rewrite.path)),
+    const asked = new Map(strings.map((s) => [s.path, s]));
+    const rewrites = answer.value.rewrites.filter((rewrite) =>
+      asked.has(rewrite.path),
     );
+    const answered = new Set(rewrites.map((rewrite) => rewrite.path));
+
+    // The rewriter's in and out, per string, with the rules it was told to
+    // clear — the only way to see why a string still fails the next review.
+    if (logRewrites())
+      yield* Effect.log(
+        `[hcg-analyze] register repair in ${functionId}: ${String(rewrites.length)} of ${String(strings.length)} string(s) rewritten`,
+        {
+          rewrites: rewrites.map((rewrite) => {
+            const flaggedString = asked.get(rewrite.path);
+            return {
+              path: rewrite.path,
+              rules: [
+                ...new Set(
+                  (flaggedString?.findings ?? []).flatMap((f) => f.rules ?? []),
+                ),
+              ].join(", "),
+              before: flaggedString?.text,
+              after: rewrite.text,
+            };
+          }),
+          ...(answered.size < strings.length
+            ? {
+                unanswered: strings
+                  .filter((s) => !answered.has(s.path))
+                  .map((s) => s.path),
+              }
+            : {}),
+        },
+      );
+
+    return applyRewrites(draft, rewrites);
   },
 );
