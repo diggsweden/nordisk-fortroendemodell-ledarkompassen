@@ -245,7 +245,7 @@ const groundedGapSchema = z.object({
   text: z
     .string()
     .describe(
-      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question is 'det framgår inte av era svar om …'; a 'no' or neutral answer is reported as what was answered ('Ni har svarat att ni inte …') and then what it leaves open — never as something the answers do not show.",
+      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question is 'det framgår inte av era svar om …'; a 'no' or neutral answer is reported as what was answered ('Ni har svarat att ni inte …') and then what it leaves open — never as something the answers do not show. A gap is always about a question the form asked or left blank; a dimension no question covers — how something is done, by whom, how it is followed up — is not the organisation's gap and is not written, or is put to them as a question.",
     ),
   basedOn: basedOnSchema
     .min(1)

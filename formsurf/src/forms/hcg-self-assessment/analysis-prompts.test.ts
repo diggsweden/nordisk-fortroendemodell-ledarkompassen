@@ -116,10 +116,10 @@ describe("buildAreaPrompt", () => {
     );
     const repair = buildRepairSystemPrompt("sv");
     expect(repair).toMatch(
-      /turn it into a question to the organisation about that dimension/,
+      /ask it as a question to the organisation about that dimension/,
     );
     expect(repair).toMatch(
-      /[Nn]ever keep "det framgår inte" about something no question covered/,
+      /a rewrite that swaps one for another fails the same rule again/,
     );
   });
 
@@ -243,7 +243,7 @@ describe("register reminder at the tail of each generation prompt", () => {
       input: withSubmission,
       languageName: "Swedish",
     });
-    expect(prompt.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(prompt.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 
   it("closes the synthesis prompt with the substitutions", () => {
@@ -252,7 +252,7 @@ describe("register reminder at the tail of each generation prompt", () => {
       areaAssessments: [],
       part: "points",
     });
-    expect(prompt.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(prompt.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 });
 
@@ -551,10 +551,10 @@ describe("buildRewritePrompt — grounding findings change the claim, not just t
     // is a rule, and lives with the rules in the system prompt.
     expect(prompt).toMatch(/grounding "framgår det inte av era svar"/);
     const system = buildRepairSystemPrompt("sv");
-    expect(system).toMatch(/grounding finding/i);
-    expect(system).toMatch(/remove the claim, or reword it/i);
+    expect(system).toMatch(/Work sentence by sentence/);
+    expect(system).toMatch(/This is not a paraphrase/);
     expect(system).toMatch(
-      /not .*keep.* its meaning|meaning .*must change|change its meaning/i,
+      /change what the faulty part claims, not how it is worded/,
     );
   });
 });
@@ -638,7 +638,7 @@ describe("prompts — a regeneration is told why the previous draft was rejected
     expect(again).toContain("- recommendations[1].description: q3 is [low]");
     expect(again).toContain("- summary: restates the answer");
     // The register reminder still closes the prompt.
-    expect(again.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(again.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 
   it("does the same for the synthesis and the single pass", () => {

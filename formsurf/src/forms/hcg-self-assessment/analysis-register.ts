@@ -99,13 +99,12 @@ const EN: WordList = {
     "Your answers suggest that",
     "Your self-assessment indicates that",
     "You have answered that",
-    "Your answers do not show whether",
     "It may be worth discussing",
   ],
   substitutions: [
     {
       avoid: "lacks / is missing / insufficient",
-      use: "your answers do not show (a blank or skipped question) — otherwise, what you answered",
+      use: "what you answered; only a blank or skipped question is something your answers do not show",
     },
     { avoid: "critical / significant / strong", use: "drop the intensifier" },
     {
@@ -243,13 +242,12 @@ const SV: WordList = {
     "Era svar tyder på att",
     "Er självskattning visar att",
     "Ni har svarat att",
-    "Det framgår inte av era svar om",
     "Det kan vara värt att diskutera",
   ],
   substitutions: [
     {
       avoid: "det saknas / saknas information",
-      use: "det framgår inte av era svar (obesvarad eller överhoppad fråga) — annars vad ni svarat",
+      use: "vad ni svarat; bara en obesvarad eller överhoppad fråga är något era svar inte visar",
     },
     {
       avoid:
@@ -410,7 +408,6 @@ const DA: WordList = {
     "Jeres svar tyder på, at",
     "Jeres selvevaluering viser, at",
     "I har svaret, at",
-    "Det fremgår ikke af jeres svar, om",
     "Det kan være værd at drøfte",
   ],
   substitutions: [
