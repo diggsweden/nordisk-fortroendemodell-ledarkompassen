@@ -98,6 +98,12 @@ export const areaAssessmentSchema = z.object({
     .describe(
       "Written by code, never by the model: whether any question of this principle has a chosen answer. False means the renderers show no level, risk or score — there is nothing to estimate from. Absent in reports stored before 1.3.",
     ),
+  notRelevant: z
+    .boolean()
+    .optional()
+    .describe(
+      "Written by code, never by the model: every question of this principle was answered 'not relevant'. The principle was not sent to the model; the renderers say it does not apply instead of showing a summary, level or score. Absent in reports stored before it existed.",
+    ),
   recommendations: z
     .array(recommendationSchema)
     .describe(
@@ -218,6 +224,7 @@ export type AssessmentSummary = z.infer<typeof assessmentSummarySchema>;
 export const areaDraftSchema = areaAssessmentSchema.omit({
   keyObservations: true,
   answered: true,
+  notRelevant: true,
 });
 export type AreaDraft = z.infer<typeof areaDraftSchema>;
 

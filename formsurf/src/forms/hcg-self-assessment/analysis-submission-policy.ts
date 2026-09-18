@@ -107,12 +107,22 @@ export function hcgEvidence(
 }
 
 /**
- * This form's "no information" options. `not-applicable` is deliberately not
- * here: this form does not use it, and it is a substantive answer in
- * Förtroendemodellen ("Does not generate decisions"). It sat in the shared
- * formatter's skip set until the review caught it.
+ * This form's one "no information" option. "Vet inte" says nothing about
+ * practice. "Inte relevant" does: the respondents say the question does not
+ * apply to them, which is an answer, the same way `not-applicable` is a
+ * substantive answer in Förtroendemodellen ("Does not generate decisions").
+ * It was in this set until 18.09, so the report wrote "obesvarade" about
+ * questions the respondents had answered; now it renders untagged, and the
+ * legend's rule for an untagged answer applies — the label is the answer.
  */
-const HCG_SKIP_VALUES = ["dont-know", "not-relevant"] as const;
+const HCG_SKIP_VALUES = ["dont-know"] as const;
+
+/**
+ * The option value that says a question does not apply. A principle whose
+ * every question is answered this way is not assessed at all — no model
+ * call, no level, no score; see `analysis-observations.ts`.
+ */
+export const HCG_NOT_RELEVANT_VALUE = "not-relevant";
 
 /** Handed to the framework by the form definition. */
 export const hcgSubmissionPolicy: SubmissionPolicy = {

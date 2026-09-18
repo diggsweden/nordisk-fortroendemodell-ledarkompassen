@@ -202,7 +202,9 @@
       "collapseAll": "Loka öllu",
       "sourcesTitle": "Heimildir fyrir þetta svið",
       "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati.",
-      "notAssessed": "Ósvarað"
+      "notAssessed": "Ósvarað",
+      "notApplicable": "Á ekki við",
+      "notApplicableText": "Þið svöruðuð að spurningar þessa sviðs eigi ekki við um verkefnið ykkar. Sviðið var því ekki metið."
     },
     "implementationCategories": {
       "implementation": "Innleiðing",

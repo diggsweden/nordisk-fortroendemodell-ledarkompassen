@@ -89,6 +89,31 @@ describe("HCG report PDF", () => {
     expect(buffer.length).toBeGreaterThan(0);
   });
 
+  it("renders a principle answered not relevant throughout, saying so instead of a summary", async () => {
+    const buffer = await renderToBuffer(
+      <AnalysisReportPDF
+        report={{
+          ...report,
+          areaAssessments: [
+            {
+              ...makeArea(1),
+              answered: false,
+              notRelevant: true,
+              summary: "",
+              recommendations: [],
+            },
+            makeArea(2),
+          ],
+        }}
+        sources={[]}
+        createdAt="2026-08-18T00:00:00.000Z"
+        t={t}
+      />,
+    );
+
+    expect(buffer.length).toBeGreaterThan(0);
+  });
+
   it("renders legacy reports whose sources have no tags", async () => {
     const sources: SourceDocument[] = [
       {

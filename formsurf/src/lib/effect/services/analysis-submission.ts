@@ -63,6 +63,12 @@ export type SubmissionAnswer = {
    * locale. The framework never writes one.
    */
   readonly evidence: string | null;
+  /**
+   * The chosen option's value for an option question, as stored — `"3"`,
+   * `"no"`, `"not-relevant"`. Null for free text and for a blank. Lets a
+   * form recognise one of its own options without parsing the label.
+   */
+  readonly value?: string | null;
 };
 
 /**
@@ -258,12 +264,14 @@ function answersOf(
 ): SubmissionSection["answers"] {
   return fields.map((f) => {
     const input = evidenceInput(f, data[f.id], skipValues);
+    const raw = data[f.id];
     return {
       id: input.id,
       label: input.label,
       state: input.state,
       evidence:
         locale && policy?.evidence ? policy.evidence(input, locale) : null,
+      value: input.hasOptions && typeof raw === "string" ? raw : null,
     };
   });
 }

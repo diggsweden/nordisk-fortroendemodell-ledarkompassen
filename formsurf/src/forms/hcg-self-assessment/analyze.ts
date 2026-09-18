@@ -42,7 +42,10 @@ import type {
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
 import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
-import { withObservations } from "./analysis-observations";
+import {
+  notRelevantPrinciples,
+  withObservations,
+} from "./analysis-observations";
 import {
   buildAnalysisSystemPrompt,
   buildAreaPrompt,
@@ -61,6 +64,7 @@ import {
 } from "./analysis-review";
 import { BACKGROUND_TAG, HCG_PRINCIPLES, planQueries } from "./query-planner";
 import {
+  type AreaDraft,
   areaDraftSchema,
   assessmentSummaryDraftSchema,
   finalizeSummary,
@@ -408,10 +412,34 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     const { input, guards } = ctx;
     const { locale } = input;
 
+    // A principle the respondents answered "not relevant" throughout is not
+    // assessed: no generation, no review. Asking the model anyway produced a
+    // low score and gaps inferred from an answer that was not a gap. The area
+    // is written here, empty, and the renderers say it does not apply.
+    const notRelevant = notRelevantPrinciples(input.submission);
+    const notAssessedArea = (principle: (typeof HCG_PRINCIPLES)[number]) =>
+      Effect.succeed<AreaDraft>({
+        areaName:
+          input.submission?.sections.find((s) => s.sectionKey === principle.tag)
+            ?.title ?? principle.title,
+        areaNumber: principle.number,
+        practiceLevel: "early",
+        riskLevel: "low",
+        score: 0,
+        summary: "",
+        recommendations: [],
+        basedOn: [],
+      });
+    if (notRelevant.size > 0)
+      yield* Effect.log(
+        `[hcg-analyze] ${String(notRelevant.size)} principle(s) answered "not relevant" throughout — not assessed: ${[...notRelevant].join(", ")}`,
+      );
+
     // --- Phase 1: one stage per principle, in parallel. The review and
     // repair of one principle overlap with the generation of the others. ---
     const areas = yield* Effect.all(
       HCG_PRINCIPLES.map((principle) => {
+        if (notRelevant.has(principle.tag)) return notAssessedArea(principle);
         const telemetryContext: TelemetryContext = {
           principle: principle.number,
           area: principle.title,
@@ -459,9 +487,12 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
 
     // The observations are written from the answers, never by the model.
     const areaAssessments = withObservations(areas, input.submission);
+    // The synthesis reads across the principles that were assessed; one that
+    // does not apply has nothing to read.
+    const assessed = areaAssessments.filter((area) => !area.notRelevant);
 
     yield* Effect.log(
-      `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments`,
+      `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments, ${String(assessed.length)} assessed`,
     );
 
     // --- Phase 2: summary and collected points, in parallel, over the area
@@ -471,7 +502,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     // sees those points too, so a copy can be sent back to be said in new
     // words.
     const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
-      areaAssessments.map((area) => ({
+      assessed.map((area) => ({
         areaNumber: area.areaNumber,
         points: area.recommendations.map((point) => ({
           title: point.title,
@@ -493,7 +524,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
                 system: ctx.system,
                 prompt: buildSynthesisPrompt({
                   input,
-                  areaAssessments,
+                  areaAssessments: assessed,
                   part: "summary",
                   avoid,
                 }),
@@ -515,7 +546,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
                 system: ctx.system,
                 prompt: buildSynthesisPrompt({
                   input,
-                  areaAssessments,
+                  areaAssessments: assessed,
                   part: "points",
                   avoid,
                 }),

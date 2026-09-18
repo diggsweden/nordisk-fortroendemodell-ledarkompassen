@@ -124,12 +124,14 @@ describe("hcgSubmissionPolicy — evidence on each answer", () => {
         evidence:
           "Ni har svarat ”Tar avstånd” på påståendet ”Vi är datadrivna genom att använda relevant information.”",
         label: "Vi är datadrivna genom att använda relevant information.",
+        value: "2",
       },
       {
         id: "project-description",
         state: "text",
         evidence: null,
         label: "Vad handlar ditt initiativ om?",
+        value: null,
       },
     ]);
   });
@@ -189,5 +191,19 @@ describe("HCG_SUBMISSION_INSTRUCTIONS", () => {
       /No tag: a named option or the respondents' own words/,
     );
     expect(HCG_SUBMISSION_INSTRUCTIONS).not.toMatch(/\[choice\]|\[text\]/);
+  });
+});
+
+describe("not relevant is an answer", () => {
+  it("renders untagged, so the label is the answer, while 'don't know' stays skipped", () => {
+    const { prompt, sections } = withPolicy([yesNoQ], {
+      "q12-human-checks": "not-relevant",
+    });
+    expect(prompt).toMatch(/Answer: Inte relevant(\n|$)/);
+    expect(prompt).not.toContain("Inte relevant [skipped]");
+    expect(sections[0].answers[0].state).toBe("choice");
+    expect(HCG_SUBMISSION_INSTRUCTIONS).toMatch(
+      /not relevant to the respondents is such an answer: report it as what they said, never as a gap/,
+    );
   });
 });

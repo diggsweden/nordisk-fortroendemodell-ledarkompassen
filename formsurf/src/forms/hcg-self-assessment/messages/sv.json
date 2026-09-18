@@ -93,7 +93,7 @@
       "description": "Bedöm vilka former av bevis och insikt du använder för att bedöma enhetligheten och kvaliteten på användarresan över tid."
     },
     "q8-data-reuse-extent": {
-      "label": "I vilken utsträckning återanvänder din organisation befintliga data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?",
+      "label": "I vilken utsträckning återanvänder din organisation befintlig data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?",
       "description": "Bedöm hela spektrumet från ingen dataåteranvändning till fullständig proaktiv tjänsteleverans baserat på kända händelser och rättigheter."
     },
     "q9-legal-competence": {
@@ -202,7 +202,9 @@
       "collapseAll": "Fäll ihop alla",
       "sourcesTitle": "Källor för detta område",
       "sourcesEmpty": "Inga källor från kunskapsbasen låg till grund för denna bedömning.",
-      "notAssessed": "Inte besvarat"
+      "notAssessed": "Inte besvarat",
+      "notApplicable": "Inte tillämpligt",
+      "notApplicableText": "Ni har svarat att frågorna i detta område inte är relevanta för ert initiativ. Området har därför inte bedömts."
     },
     "implementationCategories": {
       "implementation": "Implementering",

@@ -202,7 +202,9 @@
       "collapseAll": "Collapse all",
       "sourcesTitle": "Sources for this area",
       "sourcesEmpty": "No knowledge-base sources informed this assessment.",
-      "notAssessed": "Not answered"
+      "notAssessed": "Not answered",
+      "notApplicable": "Not applicable",
+      "notApplicableText": "You answered that the questions in this area are not relevant to your initiative. The area has therefore not been assessed."
     },
     "implementationCategories": {
       "implementation": "Implementation",

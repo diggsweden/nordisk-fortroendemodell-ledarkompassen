@@ -15,11 +15,13 @@ import type {
   AnalysisSubmission,
   AnswerState,
 } from "@/lib/effect/services/analysis-submission";
+import { HCG_NOT_RELEVANT_VALUE } from "./analysis-submission-policy";
 import { HCG_PRINCIPLES } from "./query-planner";
 
 /**
- * Answer states that are an answer the respondents gave — "don't know" and
- * "not relevant" included, since those are answers too.
+ * Answer states that are an answer the respondents gave — "don't know"
+ * (skipped) and "not relevant" (an untagged named option) included, since
+ * those are answers too.
  */
 const CHOSEN = new Set<AnswerState>([
   "yes",
@@ -61,19 +63,55 @@ function answeredIn(
 }
 
 /**
+ * True when the principle has option questions and every one of them was
+ * answered "not relevant". The respondents have said the principle does not
+ * apply to their initiative; there is nothing to assess, and asking the
+ * model to assess it anyway produced a low score and gaps inferred from an
+ * answer that was not a gap.
+ */
+export function notRelevantIn(
+  submission: AnalysisSubmission | undefined,
+  sectionKey: string,
+): boolean {
+  const section = submission?.sections.find((s) => s.sectionKey === sectionKey);
+  if (!section) return false;
+  const options = section.answers.filter((a) => a.state !== "text");
+  return (
+    options.length > 0 &&
+    options.every((a) => a.value === HCG_NOT_RELEVANT_VALUE)
+  );
+}
+
+/** The tags of the principles the respondents answered "not relevant" throughout. */
+export const notRelevantPrinciples = (
+  submission: AnalysisSubmission | undefined,
+): ReadonlySet<string> =>
+  new Set(
+    HCG_PRINCIPLES.filter((p) => notRelevantIn(submission, p.tag)).map(
+      (p) => p.tag,
+    ),
+  );
+
+/**
  * Each area with its `keyObservations` written from its principle's answers,
- * and whether that principle was answered at all.
+ * and whether that principle was answered at all. A principle answered "not
+ * relevant" throughout is marked so and counts as not answered: no level,
+ * risk or score is shown, and the total leaves it out.
  */
 export function withObservations<T extends { readonly areaNumber: number }>(
   areas: readonly T[],
   submission: AnalysisSubmission | undefined,
-): Array<T & { keyObservations: string[]; answered: boolean }> {
+): Array<
+  T & { keyObservations: string[]; answered: boolean; notRelevant: boolean }
+> {
   return areas.map((area) => {
     const sectionKey = sectionKeyFor(area.areaNumber) ?? "";
+    const notRelevant = notRelevantIn(submission, sectionKey);
     return {
       ...area,
       keyObservations: observationsFor(submission, sectionKey),
-      answered: answeredIn(submission, sectionKey),
+      answered: !notRelevant && answeredIn(submission, sectionKey),
+      notRelevant,
     };
   });
 }

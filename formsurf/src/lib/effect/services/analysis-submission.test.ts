@@ -278,12 +278,14 @@ describe("formatSubmission — answer states", () => {
         state: "neutral",
         evidence: null,
         label: "Vi är datadrivna genom att använda relevant information.",
+        value: "3",
       },
       {
         id: "q16-innovation-function",
         state: "not-answered",
         evidence: null,
         label: yesNo.label,
+        value: null,
       },
     ]);
   });
@@ -322,5 +324,24 @@ describe("formatSubmission — answer states", () => {
       locale: "sv",
     });
     expect(sections[0].answers[0].evidence).toBeNull();
+  });
+});
+
+describe("formatSubmission — the chosen value", () => {
+  it("carries the stored option value beside the state, and null for free text or a blank", () => {
+    const { sections } = formatSubmission({
+      fieldConfigs: [likert, description],
+      data: {
+        "q17-data-driven-decisions": "3",
+        "project-description": "En pilot.",
+      },
+    });
+    const byId = new Map(
+      sections.flatMap((s) => s.answers).map((a) => [a.id, a.value] as const),
+    );
+    expect(byId.get("q17-data-driven-decisions")).toBe("3");
+    expect(byId.get("project-description")).toBeNull();
+    const blank = formatSubmission({ fieldConfigs: [likert], data: {} });
+    expect(blank.sections[0].answers[0].value).toBeNull();
   });
 });
