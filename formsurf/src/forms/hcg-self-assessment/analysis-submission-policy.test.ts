@@ -6,7 +6,10 @@
 import { describe, expect, it } from "vitest";
 import { formatSubmission } from "@/lib/effect/services/analysis-submission";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
-import { hcgSubmissionPolicy } from "./analysis-submission-policy";
+import {
+  HCG_SUBMISSION_INSTRUCTIONS,
+  hcgSubmissionPolicy,
+} from "./analysis-submission-policy";
 
 const likert: ResolvedFieldConfig = {
   id: "q17-data-driven-decisions",
@@ -177,5 +180,14 @@ describe("hcgSubmissionPolicy — evidence on each answer", () => {
       "q17-data-driven-decisions": "2",
     });
     expect(sections[0].answers[0].evidence).toBeNull();
+  });
+});
+
+describe("HCG_SUBMISSION_INSTRUCTIONS", () => {
+  it("says what an untagged answer is instead of naming tags the formatter never emits", () => {
+    expect(HCG_SUBMISSION_INSTRUCTIONS).toMatch(
+      /No tag: a named option or the respondents' own words/,
+    );
+    expect(HCG_SUBMISSION_INSTRUCTIONS).not.toMatch(/\[choice\]|\[text\]/);
   });
 });

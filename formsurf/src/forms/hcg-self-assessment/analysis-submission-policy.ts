@@ -26,6 +26,7 @@ export const HCG_SUBMISSION_INSTRUCTIONS = `How to read the tags for this report
 - [skipped]: treat it as not answered.
 - [neutral]: never infer the presence or the absence of anything from it.
 - [yes] and [high]: what the respondents said, never an established fact about the organisation.
+- No tag: a named option or the respondents' own words. The label is the whole answer; read no direction or degree into it. An answer that the question is not relevant to the respondents is such an answer: report it as what they said, never as a gap or as unanswered, and infer no practice from it.
 Every answer is quoted verbatim in the report's observations by the system, so do not walk through them one by one — interpret across them. Every statement about the organisation still names the answer it rests on ("Ni har svarat att …") or reads across several ("Era svar tyder på att …"); never state one flatly as a fact. Never split, generalise or extend a compound statement into a claim about something the question did not ask, and never infer practice from a blank or skipped question.`;
 
 /**

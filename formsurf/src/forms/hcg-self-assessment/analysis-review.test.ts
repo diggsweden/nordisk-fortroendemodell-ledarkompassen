@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Effect, Layer } from "effect";
+import { Duration, Effect, Layer } from "effect";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AIError } from "@/lib/effect/errors";
@@ -11,7 +11,11 @@ import {
   type LintFinding,
   modelStrings,
   reasonsOf,
+  reviewBudget,
   reviewDraft,
+  reviewVerdictSchema,
+  reviewVerdictSchemaWithAbout,
+  reviewVerdicts,
 } from "./analysis-review";
 
 const area = {
@@ -66,6 +70,35 @@ describe("modelStrings", () => {
     expect(paths).toContain("[0].summary");
     expect(paths).not.toContain("[1].summary");
     expect(paths).toContain("[1].recommendations[0].title");
+  });
+
+  it("anchors each point to its own ids, leaves the summary unanchored, and drops ids that are not questions", () => {
+    const drafted = {
+      ...area,
+      basedOn: ["q3-message-testing", "q4-plain-language"],
+      recommendations: [
+        {
+          title: "Vem …?",
+          description: "Era svar …",
+          basedOn: ["q3-message-testing", "Instämmer helt", "not-a-question"],
+        },
+        { title: "Hur …?", description: "Det …", basedOn: ["nope"] },
+      ],
+    };
+    const byPath = new Map(
+      modelStrings(drafted).map((s) => [s.path, s.basedOn] as const),
+    );
+    // The principle's list is the answered questions; the summary is asked
+    // to say what the others leave open, so it rests on the whole principle.
+    expect(byPath.get("summary")).toBeUndefined();
+    expect(byPath.get("recommendations[0].description")).toEqual([
+      "q3-message-testing",
+    ]);
+    // Nothing valid declared: inherit the principle's, not an empty list.
+    expect(byPath.get("recommendations[1].description")).toEqual([
+      "q3-message-testing",
+      "q4-plain-language",
+    ]);
   });
 });
 
@@ -272,6 +305,93 @@ describe("reviewDraft", () => {
       ),
     );
     expect(findings).toEqual([]);
+  });
+});
+
+describe("verdict schema", () => {
+  it("puts the answer checked and the reason before the verdict, so a constrained decoder reasons before it commits", () => {
+    expect(Object.keys(reviewVerdictSchema.shape.items.element.shape)).toEqual([
+      "path",
+      "judgedAgainst",
+      "reason",
+      "verdict",
+    ]);
+    expect(
+      Object.keys(reviewVerdictSchemaWithAbout.shape.items.element.shape),
+    ).toEqual(["path", "about", "judgedAgainst", "reason", "verdict"]);
+  });
+});
+
+describe("reviewBudget", () => {
+  it("grows with the strings to review and stops at the whole-report budget", () => {
+    const seconds = (n: number) => Duration.toSeconds(reviewBudget(n));
+    expect(seconds(0)).toBe(20);
+    expect(seconds(5)).toBe(27.5);
+    // The collected-points stage: two dozen strings, which the flat 20 s
+    // never fitted once each verdict carried a reason.
+    expect(seconds(24)).toBe(56);
+    expect(seconds(100)).toBe(90);
+  });
+});
+
+describe("reviewVerdicts", () => {
+  const calls: GenerateObjectParams<unknown>[] = [];
+  const answering = (result: unknown) =>
+    Layer.succeed(GenerationService, {
+      generateObject: <T>(params: GenerateObjectParams<T>) => {
+        calls.push(params as GenerateObjectParams<unknown>);
+        return Effect.succeed(result as T);
+      },
+    } as unknown as GenerationService);
+
+  beforeEach(() => {
+    calls.length = 0;
+  });
+
+  const answer = {
+    items: [
+      {
+        path: "summary",
+        judgedAgainst: { id: "q3-message-testing", state: "high" },
+        reason: "",
+        verdict: "pass",
+      },
+      {
+        path: "nope",
+        judgedAgainst: { id: "", state: "" },
+        reason: "unknown path",
+        verdict: "grounding",
+      },
+    ],
+  };
+
+  it("returns every verdict for a known path, passes included, and shows the reviewer the ids each string rests on", async () => {
+    const verdicts = await Effect.runPromise(
+      reviewVerdicts({
+        draft: area,
+        facts: "THE ANSWERS",
+        functionId: "hcgSelfAssessment.perArea",
+      }).pipe(Effect.provide(answering(answer))),
+    );
+
+    expect(verdicts).toEqual([answer.items[0]]);
+    expect(calls[0].schema).toBe(reviewVerdictSchema);
+    expect(calls[0].prompt).toContain("rests on: q3-message-testing");
+  });
+
+  it("withholds the ids and asks what each string is about when anchors are off", async () => {
+    await Effect.runPromise(
+      reviewVerdicts({
+        draft: area,
+        facts: "THE ANSWERS",
+        functionId: "hcgSelfAssessment.perArea",
+        anchors: false,
+      }).pipe(Effect.provide(answering(answer))),
+    );
+
+    expect(calls[0].schema).toBe(reviewVerdictSchemaWithAbout);
+    // The brief still explains what "rests on" means; no string carries one.
+    expect(calls[0].prompt).not.toMatch(/\n\s+rests on: /);
   });
 });
 

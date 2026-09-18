@@ -21,7 +21,7 @@
  */
 import "server-only";
 
-import { type Duration, Effect, Option } from "effect";
+import { Duration, Effect, Option } from "effect";
 import { z } from "zod";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
@@ -32,6 +32,7 @@ import {
   type ReviewedString,
 } from "./analysis-prompts";
 import { parsePath } from "./analysis-repair";
+import { getHcgSectionFields } from "./query-planner";
 
 /**
  * What the review gate reports. These used to live in analysis-register.ts
@@ -59,29 +60,120 @@ export type LintFinding = {
 import type { HCGAnalysisReport } from "./report-schema";
 
 const REVIEW_TEMPERATURE = 0;
-/** A review reads a few hundred words; one that takes longer than this is queueing, not reading. */
-const DEFAULT_REVIEW_TIMEOUT: Duration.DurationInput = "20 seconds";
+
+/**
+ * The time a review may take, by how much it has to write. Each verdict now
+ * carries the answer checked and a reason before the verdict, so the output
+ * grows with the number of strings: a principle (four or five strings) is
+ * done in seconds, the collected points (two dozen) took longer than the
+ * flat 20 s this used to be and failed open on every run — that stage
+ * shipped unreviewed. Twenty seconds to start reading, a second and a half
+ * per string to write, never more than the eval's whole-report budget. A
+ * ceiling, not a cost: a fast answer returns when it returns.
+ */
+export const reviewBudget = (strings: number): Duration.Duration =>
+  Duration.min(Duration.millis(20_000 + 1_500 * strings), Duration.seconds(90));
+
+/**
+ * The verdict for one string.
+ *
+ * Field order is the point, not decoration. Mistral is called with
+ * `structuredOutputs` and `strictJsonSchema`, so the object is emitted in
+ * schema order under constrained decoding: whatever comes before `verdict` is
+ * the only thinking the model gets to do before it commits — whatever the
+ * model does internally, none of it reaches a constrained output ahead of the
+ * field that carries it. `verdict` used to come first, which asked it to decide and
+ * then justify — while the brief asks it, per string, to find the question the
+ * sentence is about, read its wording and compare the direction.
+ *
+ * So the work the brief describes is now emitted as fields, in the order it
+ * has to happen:
+ *
+ * - `about` (only when the writer's ids are withheld) — which question the
+ *   reviewer believes the sentence is about. With the ids shown this would
+ *   only echo them back, so it is left out of that schema.
+ * - `judgedAgainst` — the answer it actually checked, and that answer's state
+ *   as it read it out of the submission. Not an echo even when the id came
+ *   from `basedOn`: the state has to be resolved from the answers, and we know
+ *   every true state, so a misread is countable without a grader.
+ * - `reason`, then `verdict` last.
+ */
+const verdictItemSchema = (withAbout: boolean) =>
+  z.object({
+    path: z.string().describe("The path exactly as given"),
+    ...(withAbout
+      ? {
+          about: z
+            .string()
+            .max(120)
+            .describe(
+              "The id of the question this string is about, judged from the text alone. Empty if no question covers it.",
+            ),
+        }
+      : {}),
+    judgedAgainst: z
+      .object({
+        id: z
+          .string()
+          .max(120)
+          .describe(
+            "The id of the answer this verdict turns on. Empty if the verdict turns on no single answer.",
+          ),
+        // A closed set, not free text: an untagged answer's label runs to
+        // 150 characters, and a string cap the model overran rejected the
+        // whole verdict object and failed the stage open.
+        state: z
+          .enum([
+            "yes",
+            "no",
+            "low",
+            "neutral",
+            "high",
+            "skipped",
+            "not answered",
+            "option",
+            "text",
+            "none",
+          ])
+          .describe(
+            'That answer\'s state tag as given in the submission. "option" for a named option shown without a tag, "text" for the respondents\' own words, "none" when there is no id.',
+          ),
+      })
+      .describe("The answer checked, before deciding anything"),
+    reason: z
+      .string()
+      .max(300)
+      .describe(
+        "One sentence naming the answer or the rule concerned, and why it does or does not fit the string. Written before the verdict.",
+      ),
+    verdict: z
+      .enum(["pass", "grounding", "register"])
+      .describe(
+        '"grounding": the string claims something the answers do not support; "register": supported, but it breaks a writing rule; "pass": may be shown as it is',
+      ),
+  });
 
 export const reviewVerdictSchema = z.object({
   items: z
-    .array(
-      z.object({
-        path: z.string().describe("The path exactly as given"),
-        verdict: z
-          .enum(["pass", "grounding", "register"])
-          .describe(
-            '"grounding": the string claims something the answers do not support; "register": supported, but it breaks a writing rule; "pass": may be shown as it is',
-          ),
-        reason: z
-          .string()
-          .max(300)
-          .describe(
-            "For grounding and register: one sentence naming the answer or the rule concerned. Empty for pass.",
-          ),
-      }),
-    )
+    .array(verdictItemSchema(false))
     .describe("Exactly one item per listed path"),
 });
+
+/** The same, with the mislocation probe, for reviews that withhold the ids. */
+export const reviewVerdictSchemaWithAbout = z.object({
+  items: z
+    .array(verdictItemSchema(true))
+    .describe("Exactly one item per listed path"),
+});
+
+/** One reviewed string as the model answered, passes included. */
+export type ReviewedVerdict = {
+  readonly path: string;
+  readonly about?: string;
+  readonly judgedAgainst: { readonly id: string; readonly state: string };
+  readonly reason: string;
+  readonly verdict: "pass" | "grounding" | "register";
+};
 
 // =============================================================================
 // Which strings the model wrote
@@ -90,9 +182,9 @@ export const reviewVerdictSchema = z.object({
 /**
  * Report keys whose strings are not the model's prose: code-written
  * observations, principle titles, the id arrays, the category enum and the
- * report's title.
+ * report's title. Not graded — nobody reviews the register of an id array.
  */
-const NOT_PROSE = new Set([
+const NOT_GRADED = new Set([
   "keyObservations",
   "areaName",
   "basedOn",
@@ -104,24 +196,74 @@ const NOT_PROSE = new Set([
   "overallLevel",
 ]);
 
-/** Every model-written string of a draft, with its dotted path. */
+/**
+ * Keys that are not graded but are still evidence about the strings beside
+ * them. `basedOn` is the writer's own declaration of which questions a
+ * statement rests on: without it the reviewer has to infer, from the prose,
+ * which of two dozen questions a sentence is about before it can check
+ * anything against the answers — the same inference the deleted lexical
+ * matcher did by stem overlap. Not graded, but shown.
+ */
+const ANCHOR_KEY = "basedOn";
+
+/** The form's question ids: the only thing an anchor may name. */
+const KNOWN_IDS: ReadonlySet<string> = new Set(
+  Object.values(getHcgSectionFields()).flat(),
+);
+
+/**
+ * The ids an object declares its strings rest on, if it declares any. The
+ * ids are model-written and go into the review prompt outside the string
+ * markers, so only the form's own question ids pass; a label, a stray
+ * comment or anything else the writer put there is dropped, and an object
+ * left with nothing declares nothing.
+ */
+const anchorOf = (value: object): readonly string[] | undefined => {
+  const declared = (value as Record<string, unknown>)[ANCHOR_KEY];
+  if (!Array.isArray(declared)) return undefined;
+  const ids = declared.filter(
+    (id): id is string => typeof id === "string" && KNOWN_IDS.has(id),
+  );
+  return ids.length > 0 ? ids : undefined;
+};
+
+/**
+ * Every model-written string of a draft, with its dotted path and the
+ * questions its nearest enclosing item says it rests on.
+ */
 export function modelStrings(draft: unknown): ReviewedString[] {
   const out: ReviewedString[] = [];
-  const walk = (value: unknown, path: string) => {
+  const walk = (
+    value: unknown,
+    path: string,
+    basedOn: readonly string[] | undefined,
+  ) => {
     if (typeof value === "string") {
-      if (value.trim().length > 0) out.push({ path, text: value });
+      if (value.trim().length > 0) out.push({ path, text: value, basedOn });
     } else if (Array.isArray(value)) {
       value.forEach((item, index) => {
-        walk(item, `${path}[${String(index)}]`);
+        walk(item, `${path}[${String(index)}]`, basedOn);
       });
     } else if (value !== null && typeof value === "object") {
+      // The nearest enclosing declaration wins: a discussion point's own ids
+      // describe it better than its principle's do.
+      const inherited = anchorOf(value) ?? basedOn;
       for (const [key, nested] of Object.entries(value)) {
-        if (NOT_PROSE.has(key)) continue;
-        walk(nested, path ? `${path}.${key}` : key);
+        if (NOT_GRADED.has(key)) continue;
+        // A principle's `basedOn` lists the questions that were answered,
+        // and its summary is asked to say what the others leave open. Anchor
+        // the summary to that list and a correct "framgår inte om X" about a
+        // blank X reads as a sentence about an undeclared question. The
+        // summary rests on the whole principle; it carries no anchor.
+        walk(
+          nested,
+          path ? `${path}.${key}` : key,
+          key === "summary" ? undefined : inherited,
+        );
       }
     }
   };
-  walk(draft, "");
+  walk(draft, "", undefined);
   return out;
 }
 
@@ -139,6 +281,12 @@ type ReviewArgs = {
   readonly telemetryContext?: TelemetryContext;
   /** Time budget for the model call; the draft passes with a warning when it runs out. */
   readonly timeout?: Duration.DurationInput;
+  /**
+   * Whether each string carries the `basedOn` ids its item declared. Default
+   * on; `false` is the measurement arm (`HCG_REVIEW_ANCHORS=off`), where the
+   * reviewer must infer which question every sentence is about.
+   */
+  readonly anchors?: boolean;
 };
 
 /**
@@ -158,26 +306,37 @@ const errorLine = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
 /**
- * The review's findings for a draft: one per string the reviewer did not
- * pass, in the shape the repair takes. Never fails; see the module comment.
+ * Every verdict the reviewer returned, passes included, with the answer it
+ * says it checked. The gate only needs the failures, but a pass is where a
+ * miss lives — so measurement reads this and `reviewDraft` narrows it.
+ * Never fails: an empty array is "nothing to say", same as a fail-open.
  */
-export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
+export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
   function* ({
     draft,
     facts,
     functionId,
     telemetryContext,
-    timeout = DEFAULT_REVIEW_TIMEOUT,
+    timeout: givenTimeout,
+    anchors = true,
   }: ReviewArgs) {
-    const strings = modelStrings(draft);
-    if (strings.length === 0) return [] as LintFinding[];
+    const found = modelStrings(draft);
+    // The measurement arm: the same strings with the writer's declarations
+    // withheld, so the reviewer has to infer what each sentence is about.
+    const strings = anchors
+      ? found
+      : found.map(({ path, text }) => ({ path, text }));
+    if (strings.length === 0) return [] as ReviewedVerdict[];
+    const timeout = givenTimeout ?? reviewBudget(strings.length);
 
     const generation = yield* GenerationService;
     const answer = yield* generation
       .generateObject({
         functionId: `${functionId}.review`,
         telemetryContext,
-        schema: reviewVerdictSchema,
+        // With the ids withheld the reviewer is also asked what it thinks each
+        // string is about, which is the measurement of how often it mislocates.
+        schema: anchors ? reviewVerdictSchema : reviewVerdictSchemaWithAbout,
         system: buildReviewSystemPrompt(),
         prompt: buildReviewPrompt({ facts, strings }),
         temperature: REVIEW_TEMPERATURE,
@@ -199,32 +358,39 @@ export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
       yield* Effect.logWarning(
         `[hcg-analyze] review of ${functionId} did not answer within the budget or failed; draft passes unreviewed`,
       );
-      return [] as LintFinding[];
+      return [] as ReviewedVerdict[];
     }
 
-    const textAt = new Map(strings.map((s) => [s.path, s.text]));
+    const known = new Set(strings.map((s) => s.path));
+    return answer.value.items.filter((item) =>
+      known.has(item.path),
+    ) as ReviewedVerdict[];
+  },
+);
+
+/**
+ * The review's findings for a draft: one per string the reviewer did not
+ * pass, in the shape the repair takes. Never fails; see the module comment.
+ */
+export const reviewDraft = Effect.fn("hcgSelfAssessment.reviewDraft")(
+  function* (args: ReviewArgs) {
+    const verdicts = yield* reviewVerdicts(args);
+    if (verdicts.length === 0) return [] as LintFinding[];
+
+    const textAt = new Map(
+      modelStrings(args.draft).map((s) => [s.path, s.text]),
+    );
     const findings: LintFinding[] = [];
-    for (const item of answer.value.items) {
+    for (const item of verdicts) {
       const text = textAt.get(item.path);
       if (text === undefined || item.verdict === "pass") continue;
-      const note = asNote(item.reason);
-      findings.push(
-        item.verdict === "grounding"
-          ? {
-              category: "grounding",
-              term: "unsupported claim",
-              excerpt: text,
-              path: item.path,
-              note,
-            }
-          : {
-              category: "review",
-              term: "register",
-              excerpt: text,
-              path: item.path,
-              note,
-            },
-      );
+      findings.push({
+        category: item.verdict === "grounding" ? "grounding" : "review",
+        term: item.verdict === "grounding" ? "unsupported claim" : "register",
+        excerpt: text,
+        path: item.path,
+        note: asNote(item.reason),
+      });
     }
     return findings;
   },
