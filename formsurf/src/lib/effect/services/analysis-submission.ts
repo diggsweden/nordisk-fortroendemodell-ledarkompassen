@@ -147,25 +147,8 @@ function hasOptions(config: ResolvedFieldConfig): config is OptionField {
 }
 
 const isDigit = (value: string) => /^\d+$/.test(value);
-const isLetter = (value: string) => /^[a-z]$/i.test(value);
-
 const scaleSteps = (config: OptionField) =>
   config.options.filter((o) => isDigit(o.value)).length;
-
-/** " (4 of 5 on the scale)" for digit-keyed options, " (option C of 5)" for lettered ones. */
-function scalePosition(config: OptionField, value: string): string {
-  if (isDigit(value)) {
-    const steps = scaleSteps(config);
-    return steps >= 2 ? ` (${value} of ${String(steps)} on the scale)` : "";
-  }
-  if (isLetter(value)) {
-    const steps = config.options.filter((o) => isLetter(o.value)).length;
-    return steps >= 2
-      ? ` (option ${value.toUpperCase()} of ${String(steps)})`
-      : "";
-  }
-  return "";
-}
 
 function optionLabel(config: OptionField, value: string): string {
   return config.options.find((o) => o.value === value)?.label ?? value;
@@ -221,7 +204,7 @@ function formatAnswer(
   } else if (typeof value === "boolean") {
     shown = value ? "Yes" : "No";
   } else if (typeof value === "string" && hasOptions(config)) {
-    shown = `${optionLabel(config, value)}${scalePosition(config, value)}`;
+    shown = optionLabel(config, value);
   } else {
     shown = String(value).trim();
   }

@@ -100,7 +100,7 @@ describe("hcgSubmissionPolicy — instructions in the legend", () => {
     );
     expect(prompt).toContain("Answer: Nej [no]");
     expect(prompt).toContain(
-      "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
+      "Answer: Varken instämmer eller tar avstånd [neutral]",
     );
     expect(prompt).not.toContain("Say it as");
     expect(prompt).not.toContain("Ni har svarat ”");

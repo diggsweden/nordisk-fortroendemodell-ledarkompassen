@@ -46,9 +46,7 @@ describe("FormService.buildAnalysisSubmission", () => {
     expect(submission.prompt).toContain(
       "[q17-data-driven-decisions] Vi är datadrivna",
     );
-    expect(submission.prompt).toContain(
-      "Answer: Instämmer (4 of 5 on the scale)",
-    );
+    expect(submission.prompt).toContain("Answer: Instämmer [high]");
     expect(submission.prompt).toContain("Answer: Vet inte");
     expect(submission.prompt).toContain("Answer: (not answered)");
   });
