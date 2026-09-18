@@ -105,7 +105,7 @@ const EN: WordList = {
   substitutions: [
     {
       avoid: "lacks / is missing / insufficient",
-      use: "your answers do not show",
+      use: "your answers do not show (a blank or skipped question) — otherwise, what you answered",
     },
     { avoid: "critical / significant / strong", use: "drop the intensifier" },
     {
@@ -249,11 +249,12 @@ const SV: WordList = {
   substitutions: [
     {
       avoid: "det saknas / saknas information",
-      use: "det framgår inte av era svar",
+      use: "det framgår inte av era svar (obesvarad eller överhoppad fråga) — annars vad ni svarat",
     },
     {
-      avoid: "ni har svarat att …",
-      use: 'vad svaret tyder på ("Era svar tyder på att …") eller vad det lämnar öppet — observationerna citerar redan svaret',
+      avoid:
+        "ni har svarat att X, ni har svarat att Y, ni har svarat att Z (en uppräkning)",
+      use: 'läs över svaren ("Era svar tyder på att …") och säg vad de lämnar öppet — observationerna citerar redan varje svar; ett enskilt "Ni har svarat att …" är rätt form',
     },
     {
       avoid: "kritisk / centralt / särskilt viktigt",
@@ -482,9 +483,9 @@ export const displayTerm = (pattern: string) => pattern.replaceAll("*", "");
 
 const RULES = [
   'Address the reader in the second person plural (Swedish ni/er, Norwegian dere, Danish I/jeres, English you). The subject of every claim is the answers or the self-assessment, never "the organisation" in the third person.',
-  "Open every statement about the organisation from the answers, using the openers below or close variants — as an interpretation across the answers, never by restating one answer (the observations already quote every answer verbatim). Refer to free-text answers as the respondents' own description.",
+  'Open every statement about the organisation from the answers, using the openers below or close variants. "Ni har svarat att …" for what one answer said and "Era svar tyder på att …" for a reading across several are both the required form; the fault is walking through the answers one by one, which the observations already do verbatim. Refer to free-text answers as the respondents\' own description.',
   'Consequences are possibilities, never facts: "can give", "may in turn", "could make it harder to". Never "creates", "leads to", "means that".',
-  "Absence is not deficit. Say what the answers do not show, or which questions were not answered. Never say something is lacking, missing or insufficient.",
+  "Absence is not deficit. Where a question was left blank or skipped, say that the answers do not show it; never say something is lacking, missing or insufficient. Where a question was answered, say what was answered — a no is a no, not a gap. Where the form never asked, write nothing about it as a gap: what the answers leave open is a question to the organisation, never a claim that the answers fail to show it.",
   'Discussion points are questions to the organisation, modelled on the compass\'s own challenge prompts ("Who in your organisation looks after …?", "How would you …?"), or "You may want to discuss …". Never open a sentence with an imperative verb, and never give instructions.',
   "No intensifiers, grades or evaluative adjectives, and no management or English loan vocabulary in Nordic text. Be precise about the answers and humble about the world: name the concrete answer and the concrete topic, and hedge only the step from answer to reality. Cautious must not mean vague.",
 ];
@@ -494,7 +495,11 @@ const RULES = [
  * The English word list is always included; the locale's own list, openers
  * and subject patterns are added when they exist.
  */
-export function buildRegisterPrompt(locale: string): string {
+export function buildRegisterPrompt(
+  locale: string,
+  options: { readonly examples?: boolean } = {},
+): string {
+  const withExamples = options.examples ?? true;
   const lists = listsFor(locale);
   const own = lists.length > 1 ? lists[1] : undefined;
 
@@ -535,7 +540,7 @@ The report is material for a discussion inside the organisation, written to coll
 Rules:
 ${RULES.map((rule, index) => `${String(index + 1)}. ${rule}`).join("\n")}
 
-Required openers for claims about the organisation: ${openers}.
+Required openers for claims about the organisation: ${openers}. The not-shown opener belongs only to a question left blank or skipped; an answered question is reported as what was answered, and a dimension the form never asked is a question to the organisation.
 
 Do not use these words in any inflection:
 ${banned}
@@ -548,11 +553,15 @@ Do not open a claim with a third-person subject such as: ${subjects}.
 Write this, not that:
 ${substitutions}
 
-Question ids such as q16-innovation-function or project-description belong only in the basedOn fields. Never write them in any prose field.
+Question ids such as q16-innovation-function or project-description belong only in the basedOn fields. Never write them in any prose field.${
+    withExamples
+      ? `
 
 Examples from the client, in Swedish, taken from another organisation's report. Apply the same pattern in the report language, but never reuse or copy their content or subjects: write about this submission only.
 
-${examples}`;
+${examples}`
+      : ""
+  }`;
 }
 
 /**

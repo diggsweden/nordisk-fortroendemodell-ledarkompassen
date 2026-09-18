@@ -114,27 +114,11 @@ describe("buildAreaPrompt", () => {
     expect(buildAnalysisSystemPrompt("sv")).toMatch(
       /as a question, never as a claim that the answers do not show something the form never asked/,
     );
-    const rewrite = buildRewritePrompt({
-      locale: "sv",
-      strings: [
-        {
-          path: "summary",
-          text: "x",
-          findings: [
-            {
-              category: "grounding",
-              term: "unsupported claim",
-              excerpt: "…",
-              path: "summary",
-            },
-          ],
-        },
-      ],
-    });
-    expect(rewrite).toMatch(
+    const repair = buildRepairSystemPrompt("sv");
+    expect(repair).toMatch(
       /turn it into a question to the organisation about that dimension/,
     );
-    expect(rewrite).toMatch(
+    expect(repair).toMatch(
       /[Nn]ever keep "det framgår inte" about something no question covered/,
     );
   });
@@ -165,9 +149,12 @@ describe("buildAreaPrompt", () => {
         },
       ],
     });
-    expect(rewrite).toMatch(
+    const repair = buildRepairSystemPrompt("sv");
+    expect(repair).toMatch(
       /tagged with every rule it failed; apply the fix for each of them/,
     );
+    // Rules live in the system prompt; the user prompt is strings only.
+    expect(rewrite).not.toMatch(/G4 \(|Register reminder/);
     for (const rule of [
       "G1, G2",
       "G3",
@@ -179,7 +166,7 @@ describe("buildAreaPrompt", () => {
       "R3",
       "R4",
     ])
-      expect(rewrite).toContain(`\n- ${rule} (`);
+      expect(repair).toContain(`\n- ${rule} (`);
     expect(rewrite).toContain('[G4, R2] grounding "unsupported claim" — n');
     expect(rewrite).toContain('review "register"');
     expect(buildReviewSystemPrompt()).toMatch(
@@ -476,15 +463,19 @@ describe("string-level repair prompts", () => {
     expect(prompt).toContain("[1].keyObservations[0]");
     expect(prompt).toContain("Det saknas information om vem som ansvarar.");
     expect(prompt).toContain('review "det saknas"');
-    expect(prompt).toMatch(/one rewrite per path/i);
-    expect(prompt).toContain("det framgår inte av era svar");
+    expect(buildRepairSystemPrompt("sv")).toMatch(/one rewrite per path/i);
   });
 
   it("builds a register-only system prompt for the repair, with the language requirement", () => {
     const system = buildRepairSystemPrompt("sv");
     expect(system).toMatch(/## Register/);
+    expect(system).toMatch(/## Rewriting/);
     expect(system).toMatch(/Swedish/);
     expect(system).not.toMatch(/What the Compass Is|Research Context/);
+    // The client examples teach the writer a voice; a rewrite of two
+    // sentences does not need them, and the register is not repeated at the tail.
+    expect(system).not.toMatch(/Examples from the client/);
+    expect(buildAnalysisSystemPrompt("sv")).toMatch(/Examples from the client/);
   });
 });
 
@@ -556,9 +547,13 @@ describe("buildRewritePrompt — grounding findings change the claim, not just t
         },
       ],
     });
-    expect(prompt).toMatch(/grounding finding/i);
-    expect(prompt).toMatch(/remove the claim, or reword it/i);
-    expect(prompt).toMatch(
+    // The strings go in the user prompt; what to do with a grounding finding
+    // is a rule, and lives with the rules in the system prompt.
+    expect(prompt).toMatch(/grounding "framgår det inte av era svar"/);
+    const system = buildRepairSystemPrompt("sv");
+    expect(system).toMatch(/grounding finding/i);
+    expect(system).toMatch(/remove the claim, or reword it/i);
+    expect(system).toMatch(
       /not .*keep.* its meaning|meaning .*must change|change its meaning/i,
     );
   });
