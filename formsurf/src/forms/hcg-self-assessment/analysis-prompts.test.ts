@@ -95,6 +95,50 @@ describe("buildAreaPrompt", () => {
     expect(prompt).toContain("basedOn");
   });
 
+  it("says what the answers leave open is a question, never a not-shown claim about an unasked dimension", () => {
+    // A live report had ten discussion points dropped: the writer said
+    // "det framgår inte hur X" for dimensions the form never asked, the
+    // reviewer flagged them (as it is told to), and the repair could not fix
+    // them. The writer and the rewriter now know the form that passes.
+    const prompt = buildAreaPrompt({
+      principle: principle7,
+      researchBrief: "",
+      backgroundBrief: "",
+      input: withSubmission,
+      languageName: "Swedish",
+    });
+    expect(prompt).toMatch(/What they leave open is said as a question/);
+    expect(prompt).toMatch(
+      /never as "det framgår inte av era svar hur\/vilket\/varför …" about something the form did not ask/,
+    );
+    expect(buildAnalysisSystemPrompt("sv")).toMatch(
+      /as a question, never as a claim that the answers do not show something the form never asked/,
+    );
+    const rewrite = buildRewritePrompt({
+      locale: "sv",
+      strings: [
+        {
+          path: "summary",
+          text: "x",
+          findings: [
+            {
+              category: "grounding",
+              term: "unsupported claim",
+              excerpt: "…",
+              path: "summary",
+            },
+          ],
+        },
+      ],
+    });
+    expect(rewrite).toMatch(
+      /turn it into a question to the organisation about that dimension/,
+    );
+    expect(rewrite).toMatch(
+      /never keep "det framgår inte" about something no question covered/,
+    );
+  });
+
   it("falls back to the flat prompt for inputs without a structured submission", () => {
     const prompt = buildAreaPrompt({
       principle: principle7,
