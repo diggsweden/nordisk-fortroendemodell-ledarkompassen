@@ -18,17 +18,12 @@
  *
  * Arms — the variable is what the reviewer is shown and asked:
  *
- *   A          the gate as merged to main in PR #21: strings without their
- *              `basedOn`, verdict emitted before the reason (frozen in
- *              legacy-reviewer.ts);
- *   B blind    the current reviewer with `basedOn` withheld: reason-first,
- *              plus an `about` field naming the question it thinks the
- *              sentence concerns;
- *   B          the current reviewer (HEAD) as it runs: `rests on: <ids>` per string,
- *              `judgedAgainst` then `reason` then `verdict`.
+ *   A          the reviewer as it last shipped, frozen verbatim in
+ *              legacy-reviewer.ts — the baseline a change is measured against;
+ *   B          the reviewer as it runs now.
  *
- * B blind vs B isolates the ids. A vs B blind isolates the schema
- * order. All arms get the same time budget.
+ * When a change to the reviewer lands, A is refrozen at the new state, so
+ * the next change is measured against it. Both arms get the same time budget.
  *
  * Conditions (REVIEW_EVAL_CONDITIONS, default both): sentences reviewed in
  * section-sized drafts of eight — the shape the pipeline runs — and each
@@ -311,7 +306,6 @@ type Answer = {
   readonly verdict: Verdict;
   readonly reason: string;
   readonly judgedAgainst?: { readonly id: string; readonly state: string };
-  readonly about?: string;
 };
 
 type Arm = {
@@ -327,8 +321,7 @@ type Arm = {
 
 /**
  * Every arm gets the same generous bound. The eval measures verdicts, not
- * latency; the runtime's string-scaled budget cut two blind-arm calls short
- * because the `about` field lengthens its output.
+ * latency.
  */
 const EVAL_TIMEOUT: Duration.DurationInput = "90 seconds";
 
@@ -336,25 +329,15 @@ const fromCurrent = (v: ReviewedVerdict): Answer => v;
 
 const ALL_ARMS: readonly Arm[] = [
   {
-    name: "A (main: no ids, verdict-first)",
+    name: "A (as last shipped)",
     slug: "a",
     review: (args) => legacyReviewVerdicts(args),
   },
   {
-    name: "B blind (HEAD, ids withheld, reason-first)",
-    slug: "b-blind",
-    review: (args) =>
-      reviewVerdicts({ ...args, anchors: false }).pipe(
-        Effect.map((vs) => vs.map(fromCurrent)),
-      ),
-  },
-  {
-    name: "B (HEAD: ids, reason-first)",
+    name: "B (as it runs now)",
     slug: "b",
     review: (args) =>
-      reviewVerdicts({ ...args, anchors: true }).pipe(
-        Effect.map((vs) => vs.map(fromCurrent)),
-      ),
+      reviewVerdicts(args).pipe(Effect.map((vs) => vs.map(fromCurrent))),
   },
 ];
 
@@ -410,7 +393,6 @@ type Row = LabelledItem & {
   readonly checked: string;
   readonly claimed: string;
   readonly actual: string;
-  readonly about: string;
 };
 
 const rowOf = (
@@ -437,7 +419,6 @@ const rowOf = (
     checked,
     claimed: normalise(answer?.judgedAgainst?.state ?? ""),
     actual: truth.get(checked) ?? "",
-    about: answer?.about ?? "",
   };
 };
 
@@ -486,7 +467,7 @@ function scoreLine(all: readonly Row[]): string {
 
   let anchored = "";
   const answered = rows.filter((r) => r.verdict !== null);
-  if (answered.some((r) => r.checked !== "" || r.about !== "")) {
+  if (answered.some((r) => r.checked !== "")) {
     const named = answered.filter((r) => r.checked !== "");
     const inDeclared = named.filter((r) => r.basedOn.includes(r.checked));
     const tagged = named.filter(
@@ -496,15 +477,7 @@ function scoreLine(all: readonly Row[]): string {
     // decide the verdict — a question about a dimension — not a misread.
     const stateRead = tagged.filter((r) => r.claimed !== "none");
     const stateRight = stateRead.filter((r) => r.claimed === r.actual);
-    const withAbout = answered.filter((r) => r.about !== "");
-    const aboutIn = withAbout.filter((r) =>
-      r.basedOn.some((id) => r.about.includes(id)),
-    );
-    anchored =
-      ` · id named ${ratio(named.length, answered.length)} · id∈basedOn ${ratio(inDeclared.length, named.length)} · state right ${ratio(stateRight.length, stateRead.length)}${tagged.length > stateRead.length ? ` (${String(tagged.length - stateRead.length)} read as none)` : ""}` +
-      (withAbout.length > 0
-        ? ` · about∈basedOn ${ratio(aboutIn.length, withAbout.length)}`
-        : "");
+    anchored = ` · id named ${ratio(named.length, answered.length)} · id∈basedOn ${ratio(inDeclared.length, named.length)} · state right ${ratio(stateRight.length, stateRead.length)}${tagged.length > stateRead.length ? ` (${String(tagged.length - stateRead.length)} read as none)` : ""}`;
   }
 
   return `recall ${recall} · false+ ${falsePositives} · exact ${exact} · stable ${ratio(stable.length, ids.length)}${missing > 0 ? ` · no verdict ${String(missing)}` : ""}${failedOpen > 0 ? ` · fail-open ${String(failedOpen)} rows, excluded` : ""}${anchored}`;
@@ -646,7 +619,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
           (r) => r.family === "real" && !r.failOpen && !isRight(r),
         )) {
           lines.push(
-            `[review-verdicts]   ${r.arm} run ${String(r.run)} ${r.id} expected ${r.expected} got ${r.verdict ?? "nothing"}${r.checked ? ` (checked ${r.checked}=${r.claimed}, actual ${r.actual})` : ""}${r.about ? ` about=${r.about}` : ""} — ${r.reason.slice(0, 140)}`,
+            `[review-verdicts]   ${r.arm} run ${String(r.run)} ${r.id} expected ${r.expected} got ${r.verdict ?? "nothing"}${r.checked ? ` (checked ${r.checked}=${r.claimed}, actual ${r.actual})` : ""} — ${r.reason.slice(0, 140)}`,
           );
         }
 

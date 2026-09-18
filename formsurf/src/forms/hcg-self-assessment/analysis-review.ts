@@ -89,87 +89,65 @@ export const reviewBudget = (strings: number): Duration.Duration =>
  * So the work the brief describes is now emitted as fields, in the order it
  * has to happen:
  *
- * - `about` (only when the writer's ids are withheld) — which question the
- *   reviewer believes the sentence is about. With the ids shown this would
- *   only echo them back, so it is left out of that schema.
  * - `judgedAgainst` — the answer it actually checked, and that answer's state
  *   as it read it out of the submission. Not an echo even when the id came
  *   from `basedOn`: the state has to be resolved from the answers, and we know
  *   every true state, so a misread is countable without a grader.
  * - `reason`, then `verdict` last.
  */
-const verdictItemSchema = (withAbout: boolean) =>
-  z.object({
-    path: z.string().describe("The path exactly as given"),
-    ...(withAbout
-      ? {
-          about: z
-            .string()
-            .max(120)
-            .describe(
-              "The id of the question this string is about, judged from the text alone. Empty if no question covers it.",
-            ),
-        }
-      : {}),
-    judgedAgainst: z
-      .object({
-        id: z
-          .string()
-          .max(120)
-          .describe(
-            "The id of the answer this verdict turns on. Empty if the verdict turns on no single answer.",
-          ),
-        // A closed set, not free text: an untagged answer's label runs to
-        // 150 characters, and a string cap the model overran rejected the
-        // whole verdict object and failed the stage open.
-        state: z
-          .enum([
-            "yes",
-            "no",
-            "low",
-            "neutral",
-            "high",
-            "skipped",
-            "not answered",
-            "option",
-            "text",
-            "none",
-          ])
-          .describe(
-            'That answer\'s state tag as given in the submission. "option" for a named option shown without a tag, "text" for the respondents\' own words, "none" when there is no id.',
-          ),
-      })
-      .describe("The answer checked, before deciding anything"),
-    reason: z
-      .string()
-      .max(300)
-      .describe(
-        "One sentence naming the answer or the rule concerned, and why it does or does not fit the string. Written before the verdict.",
-      ),
-    verdict: z
-      .enum(["pass", "grounding", "register"])
-      .describe(
-        '"grounding": the string claims something the answers do not support; "register": supported, but it breaks a writing rule; "pass": may be shown as it is',
-      ),
-  });
+const verdictItemSchema = z.object({
+  path: z.string().describe("The path exactly as given"),
+  judgedAgainst: z
+    .object({
+      id: z
+        .string()
+        .max(120)
+        .describe(
+          "The id of the answer this verdict turns on. Empty if the verdict turns on no single answer.",
+        ),
+      // A closed set, not free text: an untagged answer's label runs to
+      // 150 characters, and a string cap the model overran rejected the
+      // whole verdict object and failed the stage open.
+      state: z
+        .enum([
+          "yes",
+          "no",
+          "low",
+          "neutral",
+          "high",
+          "skipped",
+          "not answered",
+          "option",
+          "text",
+          "none",
+        ])
+        .describe(
+          'That answer\'s state tag as given in the submission. "option" for a named option shown without a tag, "text" for the respondents\' own words, "none" when there is no id.',
+        ),
+    })
+    .describe("The answer checked, before deciding anything"),
+  reason: z
+    .string()
+    .max(300)
+    .describe(
+      "One sentence naming the answer or the rule concerned, and why it does or does not fit the string. Written before the verdict.",
+    ),
+  verdict: z
+    .enum(["pass", "grounding", "register"])
+    .describe(
+      '"grounding": the string claims something the answers do not support; "register": supported, but it breaks a writing rule; "pass": may be shown as it is',
+    ),
+});
 
 export const reviewVerdictSchema = z.object({
   items: z
-    .array(verdictItemSchema(false))
-    .describe("Exactly one item per listed path"),
-});
-
-/** The same, with the mislocation probe, for reviews that withhold the ids. */
-export const reviewVerdictSchemaWithAbout = z.object({
-  items: z
-    .array(verdictItemSchema(true))
+    .array(verdictItemSchema)
     .describe("Exactly one item per listed path"),
 });
 
 /** One reviewed string as the model answered, passes included. */
 export type ReviewedVerdict = {
   readonly path: string;
-  readonly about?: string;
   readonly judgedAgainst: { readonly id: string; readonly state: string };
   readonly reason: string;
   readonly verdict: "pass" | "grounding" | "register";
@@ -281,12 +259,6 @@ type ReviewArgs = {
   readonly telemetryContext?: TelemetryContext;
   /** Time budget for the model call; the draft passes with a warning when it runs out. */
   readonly timeout?: Duration.DurationInput;
-  /**
-   * Whether each string carries the `basedOn` ids its item declared. Default
-   * on; `false` is the measurement arm (`HCG_REVIEW_ANCHORS=off`), where the
-   * reviewer must infer which question every sentence is about.
-   */
-  readonly anchors?: boolean;
 };
 
 /**
@@ -318,14 +290,8 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     functionId,
     telemetryContext,
     timeout: givenTimeout,
-    anchors = true,
   }: ReviewArgs) {
-    const found = modelStrings(draft);
-    // The measurement arm: the same strings with the writer's declarations
-    // withheld, so the reviewer has to infer what each sentence is about.
-    const strings = anchors
-      ? found
-      : found.map(({ path, text }) => ({ path, text }));
+    const strings = modelStrings(draft);
     if (strings.length === 0) return [] as ReviewedVerdict[];
     const timeout = givenTimeout ?? reviewBudget(strings.length);
 
@@ -334,9 +300,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
       .generateObject({
         functionId: `${functionId}.review`,
         telemetryContext,
-        // With the ids withheld the reviewer is also asked what it thinks each
-        // string is about, which is the measurement of how often it mislocates.
-        schema: anchors ? reviewVerdictSchema : reviewVerdictSchemaWithAbout,
+        schema: reviewVerdictSchema,
         system: buildReviewSystemPrompt(),
         prompt: buildReviewPrompt({ facts, strings }),
         temperature: REVIEW_TEMPERATURE,

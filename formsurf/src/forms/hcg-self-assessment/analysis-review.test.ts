@@ -14,7 +14,6 @@ import {
   reviewBudget,
   reviewDraft,
   reviewVerdictSchema,
-  reviewVerdictSchemaWithAbout,
   reviewVerdicts,
 } from "./analysis-review";
 
@@ -316,9 +315,6 @@ describe("verdict schema", () => {
       "reason",
       "verdict",
     ]);
-    expect(
-      Object.keys(reviewVerdictSchemaWithAbout.shape.items.element.shape),
-    ).toEqual(["path", "about", "judgedAgainst", "reason", "verdict"]);
   });
 });
 
@@ -377,21 +373,6 @@ describe("reviewVerdicts", () => {
     expect(verdicts).toEqual([answer.items[0]]);
     expect(calls[0].schema).toBe(reviewVerdictSchema);
     expect(calls[0].prompt).toContain("rests on: q3-message-testing");
-  });
-
-  it("withholds the ids and asks what each string is about when anchors are off", async () => {
-    await Effect.runPromise(
-      reviewVerdicts({
-        draft: area,
-        facts: "THE ANSWERS",
-        functionId: "hcgSelfAssessment.perArea",
-        anchors: false,
-      }).pipe(Effect.provide(answering(answer))),
-    );
-
-    expect(calls[0].schema).toBe(reviewVerdictSchemaWithAbout);
-    // The brief still explains what "rests on" means; no string carries one.
-    expect(calls[0].prompt).not.toMatch(/\n\s+rests on: /);
   });
 });
 
