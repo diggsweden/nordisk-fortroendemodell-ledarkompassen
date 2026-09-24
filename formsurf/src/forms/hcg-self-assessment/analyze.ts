@@ -17,7 +17,9 @@
  * answers (analysis-review.ts); findings go to the string-level repair
  * (analysis-repair.ts) and the draft is reviewed again; an item that still
  * carries an unsupported claim is dropped; a claim that survives in a
- * summary, which cannot be dropped, earns one regeneration, reviewed once.
+ * summary, which cannot be dropped, earns one regeneration, reviewed and
+ * repaired like the first draft. Only a string the rewriter was asked to fix
+ * can fail its second review.
  * Nothing is printed twice. `HCG_ANALYSIS_GUARDS=off` skips all of that —
  * the A/B arm that measures what the prompts achieve alone.
  *
@@ -42,7 +44,10 @@ import type {
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 import { RetrievalService } from "@/lib/effect/services/RetrievalService";
 import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
-import { withObservations } from "./analysis-observations";
+import {
+  notRelevantPrinciples,
+  withObservations,
+} from "./analysis-observations";
 import {
   buildAnalysisSystemPrompt,
   buildAreaPrompt,
@@ -61,6 +66,7 @@ import {
 } from "./analysis-review";
 import { BACKGROUND_TAG, HCG_PRINCIPLES, planQueries } from "./query-planner";
 import {
+  type AreaDraft,
   areaDraftSchema,
   assessmentSummaryDraftSchema,
   finalizeSummary,
@@ -168,7 +174,8 @@ const describeFindings = (findings: readonly LintFinding[]) =>
     category: f.category,
     term: f.term,
     path: f.path,
-    note: f.note?.slice(0, 160),
+    rules: f.rules?.join(", "),
+    note: f.note,
   }));
 
 /**
@@ -176,8 +183,9 @@ const describeFindings = (findings: readonly LintFinding[]) =>
  * plus one model call against the answers; the fix is the string-level
  * repair and a second review, then dropping the items that still carry an
  * unsupported claim; a claim that survives in text that cannot be dropped
- * earns one regeneration, reviewed once. Register leftovers are kept and
- * logged.
+ * earns one regeneration, which is reviewed and repaired like the first
+ * draft. Only a string the rewriter was asked to fix can fail the second
+ * review; register leftovers are kept and logged.
  */
 const runStage = <T>(
   stage: Stage<T>,
@@ -208,7 +216,27 @@ const runStage = <T>(
           functionId: stage.functionId,
           telemetryContext: stage.telemetryContext,
         });
-        return { draft: repaired, findings: yield* review(repaired) };
+        // A string is judged once; a rewritten string is judged again. The
+        // second review still reads the whole section for context, but a
+        // finding on a string the first review passed is variance, not a
+        // fault the rewriter was given a chance at, so it does not drop anything.
+        const asked = new Set(findings.map((f) => f.path));
+        const second = yield* review(repaired);
+        const remaining = second.filter((f) => asked.has(f.path));
+        const fresh = second.filter((f) => !asked.has(f.path));
+        if (fresh.length > 0) {
+          yield* Effect.log(
+            `[hcg-analyze] ${stage.functionId}: ${String(fresh.length)} finding(s) on strings the first review passed — judged once, ignored`,
+            { findings: describeFindings(fresh) },
+          );
+        }
+        if (remaining.length > 0) {
+          yield* Effect.log(
+            `[hcg-analyze] ${stage.functionId}: ${String(remaining.length)} finding(s) remain after the rewrite`,
+            { findings: describeFindings(remaining) },
+          );
+        }
+        return { draft: repaired, findings: remaining };
       });
 
     const outcome = yield* reviewAndRepair(first);
@@ -217,9 +245,8 @@ const runStage = <T>(
     // What the repair could not settle: an item with an unsupported claim is
     // dropped. A summary or the closing paragraph cannot be dropped, so a
     // claim that survives there earns the stage one regeneration, told what
-    // was wrong, reviewed once; its register leftovers get one repair with
-    // no review after it. (Regenerating on every grounding leftover was
-    // measured at 20–40 s per stage and resolved 5 of 21 findings; the item
+    // was wrong, then reviewed and repaired like the first draft.
+    // (Regenerating on every grounding leftover was measured at 20–40 s per stage and resolved 5 of 21 findings; the item
     // was dropped anyway.)
     let grounding = outcome.findings.filter(isGrounding);
     let register = outcome.findings.filter((f) => !isGrounding(f));
@@ -230,22 +257,14 @@ const runStage = <T>(
         `[hcg-analyze] ${stage.functionId}: regenerating — ${String(undroppable.length)} grounding finding(s) survived the repair in text that cannot be dropped`,
         { findings: describeFindings(undroppable) },
       );
-      const again = yield* stage.generate(reasonsOf(undroppable));
-      const findings = yield* review(again);
-      grounding = findings.filter(isGrounding);
-      register = findings.filter((f) => !isGrounding(f));
-      ({ draft, dropped, kept } = dropFailing(again, grounding));
-      if (register.length > 0) {
-        draft = yield* repairRegister({
-          draft,
-          findings: register.filter(
-            (f) => !dropped.some((item) => f.path?.startsWith(item)),
-          ),
-          locale,
-          functionId: stage.functionId,
-          telemetryContext: stage.telemetryContext,
-        });
-      }
+      // The regenerated text is new text: it gets the same review → repair →
+      // review as the first draft, so nothing is dropped without a rewrite.
+      const regenerated = yield* reviewAndRepair(
+        yield* stage.generate(reasonsOf(undroppable)),
+      );
+      grounding = regenerated.findings.filter(isGrounding);
+      register = regenerated.findings.filter((f) => !isGrounding(f));
+      ({ draft, dropped, kept } = dropFailing(regenerated.draft, grounding));
     }
     if (dropped.length > 0) {
       yield* Effect.logWarning(
@@ -408,10 +427,34 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     const { input, guards } = ctx;
     const { locale } = input;
 
+    // A principle the respondents answered "not relevant" throughout is not
+    // assessed: no generation, no review. Asking the model anyway produced a
+    // low score and gaps inferred from an answer that was not a gap. The area
+    // is written here, empty, and the renderers say it does not apply.
+    const notRelevant = notRelevantPrinciples(input.submission);
+    const notAssessedArea = (principle: (typeof HCG_PRINCIPLES)[number]) =>
+      Effect.succeed<AreaDraft>({
+        areaName:
+          input.submission?.sections.find((s) => s.sectionKey === principle.tag)
+            ?.title ?? principle.title,
+        areaNumber: principle.number,
+        practiceLevel: "early",
+        riskLevel: "low",
+        score: 0,
+        summary: "",
+        recommendations: [],
+        basedOn: [],
+      });
+    if (notRelevant.size > 0)
+      yield* Effect.log(
+        `[hcg-analyze] ${String(notRelevant.size)} principle(s) answered "not relevant" throughout — not assessed: ${[...notRelevant].join(", ")}`,
+      );
+
     // --- Phase 1: one stage per principle, in parallel. The review and
     // repair of one principle overlap with the generation of the others. ---
     const areas = yield* Effect.all(
       HCG_PRINCIPLES.map((principle) => {
+        if (notRelevant.has(principle.tag)) return notAssessedArea(principle);
         const telemetryContext: TelemetryContext = {
           principle: principle.number,
           area: principle.title,
@@ -459,9 +502,12 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
 
     // The observations are written from the answers, never by the model.
     const areaAssessments = withObservations(areas, input.submission);
+    // The synthesis reads across the principles that were assessed; one that
+    // does not apply has nothing to read.
+    const assessed = areaAssessments.filter((area) => !area.notRelevant);
 
     yield* Effect.log(
-      `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments`,
+      `[hcg-analyze] Phase 1: ${String(areaAssessments.length)} area assessments, ${String(assessed.length)} assessed`,
     );
 
     // --- Phase 2: summary and collected points, in parallel, over the area
@@ -471,7 +517,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     // sees those points too, so a copy can be sent back to be said in new
     // words.
     const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
-      areaAssessments.map((area) => ({
+      assessed.map((area) => ({
         areaNumber: area.areaNumber,
         points: area.recommendations.map((point) => ({
           title: point.title,
@@ -493,7 +539,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
                 system: ctx.system,
                 prompt: buildSynthesisPrompt({
                   input,
-                  areaAssessments,
+                  areaAssessments: assessed,
                   part: "summary",
                   avoid,
                 }),
@@ -515,7 +561,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
                 system: ctx.system,
                 prompt: buildSynthesisPrompt({
                   input,
-                  areaAssessments,
+                  areaAssessments: assessed,
                   part: "points",
                   avoid,
                 }),

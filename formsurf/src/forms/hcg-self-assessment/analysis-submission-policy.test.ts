@@ -6,7 +6,10 @@
 import { describe, expect, it } from "vitest";
 import { formatSubmission } from "@/lib/effect/services/analysis-submission";
 import type { ResolvedFieldConfig } from "@/lib/schemas/types";
-import { hcgSubmissionPolicy } from "./analysis-submission-policy";
+import {
+  HCG_SUBMISSION_INSTRUCTIONS,
+  hcgSubmissionPolicy,
+} from "./analysis-submission-policy";
 
 const likert: ResolvedFieldConfig = {
   id: "q17-data-driven-decisions",
@@ -97,7 +100,7 @@ describe("hcgSubmissionPolicy — instructions in the legend", () => {
     );
     expect(prompt).toContain("Answer: Nej [no]");
     expect(prompt).toContain(
-      "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
+      "Answer: Varken instämmer eller tar avstånd [neutral]",
     );
     expect(prompt).not.toContain("Say it as");
     expect(prompt).not.toContain("Ni har svarat ”");
@@ -121,12 +124,14 @@ describe("hcgSubmissionPolicy — evidence on each answer", () => {
         evidence:
           "Ni har svarat ”Tar avstånd” på påståendet ”Vi är datadrivna genom att använda relevant information.”",
         label: "Vi är datadrivna genom att använda relevant information.",
+        value: "2",
       },
       {
         id: "project-description",
         state: "text",
         evidence: null,
         label: "Vad handlar ditt initiativ om?",
+        value: null,
       },
     ]);
   });
@@ -177,5 +182,28 @@ describe("hcgSubmissionPolicy — evidence on each answer", () => {
       "q17-data-driven-decisions": "2",
     });
     expect(sections[0].answers[0].evidence).toBeNull();
+  });
+});
+
+describe("HCG_SUBMISSION_INSTRUCTIONS", () => {
+  it("says what an untagged answer is instead of naming tags the formatter never emits", () => {
+    expect(HCG_SUBMISSION_INSTRUCTIONS).toMatch(
+      /No tag: a named option or the respondents' own words/,
+    );
+    expect(HCG_SUBMISSION_INSTRUCTIONS).not.toMatch(/\[choice\]|\[text\]/);
+  });
+});
+
+describe("not relevant is an answer", () => {
+  it("renders untagged, so the label is the answer, while 'don't know' stays skipped", () => {
+    const { prompt, sections } = withPolicy([yesNoQ], {
+      "q12-human-checks": "not-relevant",
+    });
+    expect(prompt).toMatch(/Answer: Inte relevant(\n|$)/);
+    expect(prompt).not.toContain("Inte relevant [skipped]");
+    expect(sections[0].answers[0].state).toBe("choice");
+    expect(HCG_SUBMISSION_INSTRUCTIONS).toMatch(
+      /not relevant to the respondents is such an answer: report it as what they said, never as a gap/,
+    );
   });
 });

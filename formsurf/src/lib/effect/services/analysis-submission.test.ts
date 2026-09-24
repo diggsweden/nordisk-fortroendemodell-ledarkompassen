@@ -71,21 +71,21 @@ const sections: FormSectionDef[] = [
 ];
 
 describe("formatSubmission — answers", () => {
-  it("shows the chosen option label and the position on a numeric scale", () => {
+  it("shows the chosen option label and its tag, not its position on the scale", () => {
     const { prompt } = formatSubmission({
       fieldConfigs: [likert],
       data: { "q17-data-driven-decisions": "4" },
     });
-    expect(prompt).toContain("Answer: Instämmer (4 of 5 on the scale)");
+    expect(prompt).toContain("Answer: Instämmer [high]");
   });
 
-  it("shows the chosen option label and position for lettered options", () => {
+  it("shows the chosen option label for lettered options, and nothing else", () => {
     const { prompt } = formatSubmission({
       fieldConfigs: [lettered],
       data: { "q9-legal-competence": "c" },
     });
-    expect(prompt).toContain(
-      "Answer: Vi håller på att utveckla samtyckehantering. (option C of 5)",
+    expect(prompt).toMatch(
+      /Answer: Vi håller på att utveckla samtyckehantering\.(\n|$)/,
     );
   });
 
@@ -215,15 +215,11 @@ describe("formatSubmission — answer states", () => {
         fieldConfigs: [likert],
         data: { "q17-data-driven-decisions": value },
       }).prompt;
-    expect(tag("2")).toContain(
-      "Answer: Tar avstånd (2 of 5 on the scale) [low]",
-    );
+    expect(tag("2")).toContain("Answer: Tar avstånd [low]");
     expect(tag("3")).toContain(
-      "Answer: Varken instämmer eller tar avstånd (3 of 5 on the scale) [neutral]",
+      "Answer: Varken instämmer eller tar avstånd [neutral]",
     );
-    expect(tag("5")).toContain(
-      "Answer: Instämmer helt (5 of 5 on the scale) [high]",
-    );
+    expect(tag("5")).toContain("Answer: Instämmer helt [high]");
   });
 
   it("tags yes, no and blank answers", () => {
@@ -263,8 +259,10 @@ describe("formatSubmission — answer states", () => {
       },
     });
     expect(prompt).toContain("Answer: En pilot.\n");
-    expect(prompt).toContain("(option C of 5)");
-    expect(prompt).not.toMatch(/option C of 5\) \[/);
+    expect(prompt).toMatch(
+      /Answer: Vi håller på att utveckla samtyckehantering\.(\n|$)/,
+    );
+    expect(prompt).not.toMatch(/samtyckehantering\. \[/);
     expect(prompt).not.toMatch(/En pilot\. \[/);
   });
 
@@ -280,12 +278,14 @@ describe("formatSubmission — answer states", () => {
         state: "neutral",
         evidence: null,
         label: "Vi är datadrivna genom att använda relevant information.",
+        value: "3",
       },
       {
         id: "q16-innovation-function",
         state: "not-answered",
         evidence: null,
         label: yesNo.label,
+        value: null,
       },
     ]);
   });
@@ -324,5 +324,24 @@ describe("formatSubmission — answer states", () => {
       locale: "sv",
     });
     expect(sections[0].answers[0].evidence).toBeNull();
+  });
+});
+
+describe("formatSubmission — the chosen value", () => {
+  it("carries the stored option value beside the state, and null for free text or a blank", () => {
+    const { sections } = formatSubmission({
+      fieldConfigs: [likert, description],
+      data: {
+        "q17-data-driven-decisions": "3",
+        "project-description": "En pilot.",
+      },
+    });
+    const byId = new Map(
+      sections.flatMap((s) => s.answers).map((a) => [a.id, a.value] as const),
+    );
+    expect(byId.get("q17-data-driven-decisions")).toBe("3");
+    expect(byId.get("project-description")).toBeNull();
+    const blank = formatSubmission({ fieldConfigs: [likert], data: {} });
+    expect(blank.sections[0].answers[0].value).toBeNull();
   });
 });

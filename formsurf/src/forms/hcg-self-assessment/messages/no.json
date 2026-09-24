@@ -202,7 +202,9 @@
       "collapseAll": "Fold sammen alle",
       "sourcesTitle": "Kilder for dette området",
       "sourcesEmpty": "Ingen kilder fra kunnskapsbasen lå til grunn for denne vurderingen.",
-      "notAssessed": "Ikke besvart"
+      "notAssessed": "Ikke besvart",
+      "notApplicable": "Ikke relevant",
+      "notApplicableText": "Dere har svart at spørsmålene i dette området ikke er relevante for deres initiativ. Området er derfor ikke vurdert."
     },
     "implementationCategories": {
       "implementation": "Implementering",

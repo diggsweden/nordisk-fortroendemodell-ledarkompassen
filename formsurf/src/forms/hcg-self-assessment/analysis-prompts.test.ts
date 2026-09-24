@@ -95,6 +95,85 @@ describe("buildAreaPrompt", () => {
     expect(prompt).toContain("basedOn");
   });
 
+  it("says what the answers leave open is a question, never a not-shown claim about an unasked dimension", () => {
+    // A live report had ten discussion points dropped: the writer said
+    // "det framgår inte hur X" for dimensions the form never asked, the
+    // reviewer flagged them (as it is told to), and the repair could not fix
+    // them. The writer and the rewriter now know the form that passes.
+    const prompt = buildAreaPrompt({
+      principle: principle7,
+      researchBrief: "",
+      backgroundBrief: "",
+      input: withSubmission,
+      languageName: "Swedish",
+    });
+    expect(prompt).toMatch(/What they leave open is said as a question/);
+    expect(prompt).toMatch(
+      /never as "det framgår inte av era svar hur\/vilket\/varför …" about something the form did not ask/,
+    );
+    expect(buildAnalysisSystemPrompt("sv")).toMatch(
+      /as a question, never as a claim that the answers do not show something the form never asked/,
+    );
+    const repair = buildRepairSystemPrompt("sv");
+    expect(repair).toMatch(
+      /ask it as a question to the organisation about that dimension/,
+    );
+    expect(repair).toMatch(
+      /a rewrite that swaps one for another fails the same rule again/,
+    );
+  });
+
+  it("keys the rewriter's fixes on the rules the reviewer named, and shows every rule beside a finding", () => {
+    const rewrite = buildRewritePrompt({
+      locale: "sv",
+      strings: [
+        {
+          path: "summary",
+          text: "x",
+          findings: [
+            {
+              category: "grounding",
+              term: "unsupported claim",
+              excerpt: "…",
+              path: "summary",
+              rules: ["G4", "R2"],
+              note: "n",
+            },
+            {
+              category: "review",
+              term: "register",
+              excerpt: "…",
+              path: "summary",
+            },
+          ],
+        },
+      ],
+    });
+    const repair = buildRepairSystemPrompt("sv");
+    expect(repair).toMatch(
+      /tagged with every rule it failed; apply the fix for each of them/,
+    );
+    // Rules live in the system prompt; the user prompt is strings only.
+    expect(rewrite).not.toMatch(/G4 \(|Register reminder/);
+    for (const rule of [
+      "G1, G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+    ])
+      expect(repair).toContain(`\n- ${rule} (`);
+    expect(rewrite).toContain('[G4, R2] grounding "unsupported claim" — n');
+    expect(rewrite).toContain('review "register"');
+    expect(buildReviewSystemPrompt()).toMatch(
+      /every rule the string fails — G1 to G6, R1 to R4 — or "none" for a pass/,
+    );
+  });
+
   it("falls back to the flat prompt for inputs without a structured submission", () => {
     const prompt = buildAreaPrompt({
       principle: principle7,
@@ -164,7 +243,7 @@ describe("register reminder at the tail of each generation prompt", () => {
       input: withSubmission,
       languageName: "Swedish",
     });
-    expect(prompt.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(prompt.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 
   it("closes the synthesis prompt with the substitutions", () => {
@@ -173,7 +252,7 @@ describe("register reminder at the tail of each generation prompt", () => {
       areaAssessments: [],
       part: "points",
     });
-    expect(prompt.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(prompt.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 });
 
@@ -384,15 +463,19 @@ describe("string-level repair prompts", () => {
     expect(prompt).toContain("[1].keyObservations[0]");
     expect(prompt).toContain("Det saknas information om vem som ansvarar.");
     expect(prompt).toContain('review "det saknas"');
-    expect(prompt).toMatch(/one rewrite per path/i);
-    expect(prompt).toContain("det framgår inte av era svar");
+    expect(buildRepairSystemPrompt("sv")).toMatch(/one rewrite per path/i);
   });
 
   it("builds a register-only system prompt for the repair, with the language requirement", () => {
     const system = buildRepairSystemPrompt("sv");
     expect(system).toMatch(/## Register/);
+    expect(system).toMatch(/## Rewriting/);
     expect(system).toMatch(/Swedish/);
     expect(system).not.toMatch(/What the Compass Is|Research Context/);
+    // The client examples teach the writer a voice; a rewrite of two
+    // sentences does not need them, and the register is not repeated at the tail.
+    expect(system).not.toMatch(/Examples from the client/);
+    expect(buildAnalysisSystemPrompt("sv")).toMatch(/Examples from the client/);
   });
 });
 
@@ -464,10 +547,14 @@ describe("buildRewritePrompt — grounding findings change the claim, not just t
         },
       ],
     });
-    expect(prompt).toMatch(/grounding finding/i);
-    expect(prompt).toMatch(/remove the claim, or reword it/i);
-    expect(prompt).toMatch(
-      /not .*keep.* its meaning|meaning .*must change|change its meaning/i,
+    // The strings go in the user prompt; what to do with a grounding finding
+    // is a rule, and lives with the rules in the system prompt.
+    expect(prompt).toMatch(/grounding "framgår det inte av era svar"/);
+    const system = buildRepairSystemPrompt("sv");
+    expect(system).toMatch(/Work sentence by sentence/);
+    expect(system).toMatch(/This is not a paraphrase/);
+    expect(system).toMatch(
+      /change what the faulty part claims, not how it is worded/,
     );
   });
 });
@@ -551,7 +638,7 @@ describe("prompts — a regeneration is told why the previous draft was rejected
     expect(again).toContain("- recommendations[1].description: q3 is [low]");
     expect(again).toContain("- summary: restates the answer");
     // The register reminder still closes the prompt.
-    expect(again.trimEnd()).toMatch(/det framgår inte av era svar/);
+    expect(again.trimEnd()).toMatch(/Register reminder: .*"det saknas/);
   });
 
   it("does the same for the synthesis and the single pass", () => {
@@ -573,21 +660,179 @@ describe("prompts — a regeneration is told why the previous draft was rejected
 });
 
 describe("review prompts", () => {
-  it("briefs the reviewer on the three verdicts and what each one means", () => {
-    const system = buildReviewSystemPrompt();
-    expect(system).toMatch(/Return "grounding" when/);
-    expect(system).toMatch(/Return "register" when/);
-    expect(system).toMatch(/Return "pass" otherwise/);
-    expect(system).toMatch(/walks through the answers one by one/);
-    expect(system).toMatch(/never mentioned/);
-    expect(system).toMatch(/one item per path/);
-    // The two patterns the reader round found: a flat assertion, and a no
-    // reported as not shown.
-    expect(system).toMatch(/states something about the organisation flatly/i);
-    expect(system).toMatch(
-      /says the answers do not show something they do show/i,
+  const system = buildReviewSystemPrompt();
+
+  it("is one rule set: what is given, how to read a string, grounding, register, pass, answer", () => {
+    for (const heading of [
+      "## What you are given",
+      "## Reading a string",
+      "## Grounding",
+      "## Register",
+      "## Pass",
+      "## Answer",
+    ])
+      expect(system).toContain(heading);
+    for (const rule of [
+      "G1.",
+      "G2.",
+      "G3.",
+      "G4.",
+      "G5.",
+      "G6.",
+      "R1.",
+      "R2.",
+      "R3.",
+      "R4.",
+    ])
+      expect(system).toContain(`\n${rule} `);
+    // Leftovers of the patched brief this replaced.
+    expect(system).not.toMatch(
+      /report.s own form|most common fault|deciding first|only then the verdict/,
     );
-    expect(system).toMatch(/Attribution itself .* is the required form/i);
+    expect(system).toMatch(/Exactly one item per path, path copied verbatim/);
+  });
+
+  it("names only the tags the submission emits, and says what an untagged answer is", () => {
+    expect(system).not.toMatch(/\[choice\]|\[text\]/);
+    expect(system).toMatch(
+      /An answer with no tag is a named option or the respondents' own words/,
+    );
+  });
+
+  it("says what the ids are for and that they do not bound the check", () => {
+    expect(system).toMatch(
+      /take every state from the submission, never from the sentence/,
+    );
+    expect(system).toMatch(
+      /The ids are not the extent of the check — apply every rule below to every string/,
+    );
+    expect(system).toMatch(
+      /A principle's summary and the closing paragraph carry no ids: they rest on all the answers shown/,
+    );
+    expect(system).toMatch(/G6\. Its declared ids are wrong/);
+  });
+
+  it("settles attribution by the opener and never lets the flat-fact rule fire on an attributed string", () => {
+    expect(system).toMatch(
+      /An attributed string never fails rule G3, whatever follows the opener/,
+    );
+    expect(system).toMatch(
+      /"Ni har svarat att <the statement>" is the attributed form of an agreement/,
+    );
+    expect(system).toMatch(
+      /G3\. It states something about the organisation flatly/,
+    );
+  });
+
+  it("distinguishes a question from a claim, and a hedged consequence from one stated as fact", () => {
+    expect(system).toMatch(/A string is a question when it is phrased as one/);
+    expect(system).toMatch(/is never a question, whatever follows it/);
+    expect(system).toMatch(
+      /is an interpretation, not a claim about the organisation and not a consequence stated as fact/,
+    );
+    expect(system).toMatch(/R4\. .*states an unhedged consequence as a fact/);
+  });
+
+  it("fails a not-shown claim about an answered question and about an unasked dimension, and passes the question form", () => {
+    expect(system).toMatch(
+      /G4\. It says the answers do not show something\. Two cases, both faults/,
+    );
+    // A compressed "the answers show it" was read as "show the practice", so
+    // a [no] passed as not shown. The rule names each tag as an answer.
+    expect(system).toMatch(
+      /A \[no\] or \[low\] is an answer: the answers show a no, and reporting it as not shown is a fault/,
+    );
+    // A flat statement that happens to match its tag was routed to register.
+    expect(system).toMatch(
+      /This is grounding, never register, whatever the tag; check every sentence for it/,
+    );
+    // The mirror for negatives: a bare "X är inte på plats" over a [no] was
+    // passed as "attributed by implication".
+    expect(system).toMatch(
+      /even where it was \[no\] or \[low\] and the negative matches it — the tag never supplies the attribution/,
+    );
+    expect(system).toMatch(
+      /an attributed restatement of an answer that matches its tag — that is R1 at most, never grounding; without attribution it is G3/,
+    );
+    expect(system).toMatch(
+      /reports a gap the respondents were never asked to fill/,
+    );
+    expect(system).toMatch(
+      /a question about something the answers leave open, or about a dimension no question asked/,
+    );
+  });
+
+  it("carries the nine points the semantic review restored or repaired", () => {
+    // 1 ids locate states; the sentence is still read for G4 and G6
+    expect(system).toMatch(
+      /You still read the sentence to see which question it is about/,
+    );
+    // 2 the discussion opener is a question only when a question follows
+    expect(system).toMatch(
+      /followed by a who, how or whether question\. The same opener followed by a measure or a solution is not a question; it is R2/,
+    );
+    // 3 det saknas / det är oklart: G3 or G4 by what follows
+    expect(system).toMatch(
+      /about the answers it is G4, about the organisation it is G3/,
+    );
+    // 4 the G2 hedge clause is conditioned on a claim that they do the thing
+    expect(system).toMatch(
+      /a hedged claim that the respondents do the thing a \[neutral\] or \[low\] question asked about/,
+    );
+    // 5 read the question's wording before deciding G4
+    expect(system).toMatch(
+      /Before deciding either case, read the wording of the question the sentence is about/,
+    );
+    // 6 near-subject questions still pass
+    expect(system).toMatch(
+      /however close its subject sounds to something answered/,
+    );
+    // 7 a collected point may reuse the title
+    expect(system).toMatch(
+      /the title may be the same question; the description must be new/,
+    );
+    // 8 the R2 examples
+    expect(system).toMatch(/"Hur skulle en fast budget kunna …\?"/);
+    // 9 undeclared strings other than summary and closing
+    expect(system).toMatch(
+      /Any other string without ids: find the question it is about from its text/,
+    );
+  });
+
+  it("says attribution settles G3 and nothing else, and that an unasked dimension of an answered question is G4, not an uncovered topic", () => {
+    // A [yes] written as "börjat reflektera" passed as "attributed and hedged";
+    // a "framgår inte hur" over an answered question passed as an uncovered topic.
+    expect(system).toMatch(/Attribution settles G3; it settles nothing here/);
+    expect(system).toMatch(
+      /never a statement that they do not cover some dimension of a question that was answered, which is G4/,
+    );
+  });
+
+  it("keeps the direction rule, the neutral reading, the enumeration rule and the discussion-point opener", () => {
+    expect(system).toMatch(/G2\. It moves the answer's direction or strength/);
+    expect(system).toMatch(
+      /the only faithful reading of a \[neutral\] is that the respondents neither agreed nor disagreed/,
+    );
+    expect(system).toMatch(/R1\. It walks through the answers one by one/);
+    expect(system).toMatch(
+      /"Det kan vara värt att diskutera …" followed by such a question/,
+    );
+    expect(system).toMatch(/G5\. .*never mentioned/);
+  });
+
+  it("shows the reviewer the ids each string rests on, and only those, in the user prompt", () => {
+    const prompt = buildReviewPrompt({
+      facts: "F",
+      strings: [
+        { path: "summary", text: "x", basedOn: ["q1-budget-for-involvement"] },
+        { path: "recommendations[0].title", text: "y" },
+      ],
+    });
+    expect(prompt).toContain(
+      "1. path: summary\n   rests on: q1-budget-for-involvement",
+    );
+    expect(prompt).toContain("2. path: recommendations[0].title\n<<<STRING>>>");
+    expect(prompt).not.toMatch(/grounding fault|om\/hur/);
   });
 
   it("lists the answers and every string with its path, and nothing else", () => {

@@ -59,15 +59,18 @@ finnas utvecklingsområden" is careful and useless.
 
 8. **A self-rating is a self-rating.** A high answer on the scale means the
    respondents rated themselves high. The report says so; it does not turn
-   the rating into a fact. "Vet inte" and "Inte relevant" carry no information
-   about practice and are treated as unanswered.
+   the rating into a fact. "Vet inte" carries no information about practice
+   and is treated as unanswered. "Inte relevant" is an answer — the question
+   does not apply to the respondents — and is reported as such, never as a
+   gap.
 
 9. **Each answer state has one phrasing.** The model sees every answer with
    a state tag, and the tag decides the sentence:
 
    | Answer | Phrasing |
    |---|---|
-   | Left blank, "Vet inte", "Inte relevant" | *Det framgår inte av era svar om …* |
+   | Left blank, "Vet inte" | *Det framgår inte av era svar om …* |
+   | "Inte relevant" | *Ni har svarat att frågan inte är relevant för er* (never "framgår inte") |
    | Nej / Tar avstånd | *Ni har svarat att … inte …* (never "framgår inte") |
    | Varken instämmer eller tar avstånd | *Ni har svarat varken instämmer eller tar avstånd på …* (never presence or absence) |
    | Ja / Instämmer | *Ni har svarat att …* (never a fact, never "kommit långt") |

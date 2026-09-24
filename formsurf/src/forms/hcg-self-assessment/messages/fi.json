@@ -202,7 +202,9 @@
       "collapseAll": "Supista kaikki",
       "sourcesTitle": "Tämän osa-alueen lähteet",
       "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä.",
-      "notAssessed": "Ei vastattu"
+      "notAssessed": "Ei vastattu",
+      "notApplicable": "Ei sovellettavissa",
+      "notApplicableText": "Vastasitte, että tämän alueen kysymykset eivät ole olennaisia hankkeellenne. Aluetta ei siksi ole arvioitu."
     },
     "implementationCategories": {
       "implementation": "Toteutus",

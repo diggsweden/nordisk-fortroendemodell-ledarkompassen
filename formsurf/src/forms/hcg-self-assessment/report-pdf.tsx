@@ -480,6 +480,8 @@ function AreaAssessmentCard({
   // estimate a level, a risk or a score from. Reports stored before the flag
   // existed carry no flag and keep what they were generated with.
   const unanswered = area.answered === false;
+  // Every question answered "not relevant": never sent to the model; says so.
+  const notRelevant = area.notRelevant === true;
 
   return (
     <View style={styles.areaCard}>
@@ -497,7 +499,12 @@ function AreaAssessmentCard({
 
         <View style={styles.badgeRow}>
           {unanswered ? (
-            <Badge label={t("areas.notAssessed")} color="#6b6b6b" />
+            <Badge
+              label={t(
+                notRelevant ? "areas.notApplicable" : "areas.notAssessed",
+              )}
+              color="#6b6b6b"
+            />
           ) : (
             <>
               <Badge
@@ -513,7 +520,9 @@ function AreaAssessmentCard({
         </View>
       </View>
 
-      <Text style={styles.paragraph}>{area.summary}</Text>
+      <Text style={styles.paragraph}>
+        {notRelevant ? t("areas.notApplicableText") : area.summary}
+      </Text>
 
       {area.keyObservations.length > 0 && (
         <Subsection

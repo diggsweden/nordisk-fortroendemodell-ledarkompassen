@@ -26,6 +26,7 @@ export const HCG_SUBMISSION_INSTRUCTIONS = `How to read the tags for this report
 - [skipped]: treat it as not answered.
 - [neutral]: never infer the presence or the absence of anything from it.
 - [yes] and [high]: what the respondents said, never an established fact about the organisation.
+- No tag: a named option or the respondents' own words. The label is the whole answer; read no direction or degree into it. An answer that the question is not relevant to the respondents is such an answer: report it as what they said, never as a gap or as unanswered, and infer no practice from it.
 Every answer is quoted verbatim in the report's observations by the system, so do not walk through them one by one — interpret across them. Every statement about the organisation still names the answer it rests on ("Ni har svarat att …") or reads across several ("Era svar tyder på att …"); never state one flatly as a fact. Never split, generalise or extend a compound statement into a claim about something the question did not ask, and never infer practice from a blank or skipped question.`;
 
 /**
@@ -106,12 +107,22 @@ export function hcgEvidence(
 }
 
 /**
- * This form's "no information" options. `not-applicable` is deliberately not
- * here: this form does not use it, and it is a substantive answer in
- * Förtroendemodellen ("Does not generate decisions"). It sat in the shared
- * formatter's skip set until the review caught it.
+ * This form's one "no information" option. "Vet inte" says nothing about
+ * practice. "Inte relevant" does: the respondents say the question does not
+ * apply to them, which is an answer, the same way `not-applicable` is a
+ * substantive answer in Förtroendemodellen ("Does not generate decisions").
+ * It was in this set until 18.09, so the report wrote "obesvarade" about
+ * questions the respondents had answered; now it renders untagged, and the
+ * legend's rule for an untagged answer applies — the label is the answer.
  */
-const HCG_SKIP_VALUES = ["dont-know", "not-relevant"] as const;
+const HCG_SKIP_VALUES = ["dont-know"] as const;
+
+/**
+ * The option value that says a question does not apply. A principle whose
+ * every question is answered this way is not assessed at all — no model
+ * call, no level, no score; see `analysis-observations.ts`.
+ */
+export const HCG_NOT_RELEVANT_VALUE = "not-relevant";
 
 /** Handed to the framework by the form definition. */
 export const hcgSubmissionPolicy: SubmissionPolicy = {

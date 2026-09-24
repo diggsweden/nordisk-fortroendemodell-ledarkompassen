@@ -331,6 +331,9 @@ function AreaAssessmentCard({
   // existed carry no flag, and keep the level, risk and score they were
   // generated with.
   const unanswered = area.answered === false;
+  // Every question answered "not relevant": the principle was never sent to
+  // the model. It is unanswered for the level and the score, and says so.
+  const notRelevant = area.notRelevant === true;
 
   return (
     <AccordionItem
@@ -346,7 +349,7 @@ function AreaAssessmentCard({
             <div className="flex items-center gap-3 mt-2">
               {unanswered ? (
                 <Badge variant="outline" className="text-xs">
-                  {t("areas.notAssessed")}
+                  {t(notRelevant ? "areas.notApplicable" : "areas.notAssessed")}
                 </Badge>
               ) : (
                 <>
@@ -393,7 +396,9 @@ function AreaAssessmentCard({
       )}
 
       <AccordionContent className="pt-4 pb-0 text-base">
-        <Paragraph>{area.summary}</Paragraph>
+        <Paragraph>
+          {notRelevant ? t("areas.notApplicableText") : area.summary}
+        </Paragraph>
 
         {area.keyObservations.length > 0 && (
           <>

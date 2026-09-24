@@ -319,3 +319,38 @@ describe("discussion points", () => {
     expect(screen.queryByText(/priorityLabels\./)).not.toBeInTheDocument();
   });
 });
+
+describe("a principle answered not relevant throughout", () => {
+  const notRelevant: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [
+      {
+        ...makeArea(1),
+        answered: false,
+        notRelevant: true,
+        summary: "",
+        recommendations: [],
+      },
+      makeArea(2),
+    ],
+  };
+
+  it("says it does not apply, shows no level or score, and explains instead of a summary", async () => {
+    render(
+      <HCGSelfAssessmentReport
+        report={notRelevant}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+    const trigger = areaTrigger(1);
+    expect(trigger).toHaveTextContent("areas.notApplicable");
+    expect(trigger).not.toHaveTextContent("areas.notAssessed");
+    expect(trigger).not.toHaveTextContent("45%");
+
+    const user = userEvent.setup();
+    await user.click(trigger);
+    expect(screen.getByText("areas.notApplicableText")).toBeInTheDocument();
+  });
+});

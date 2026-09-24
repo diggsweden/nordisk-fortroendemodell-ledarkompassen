@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { AnalysisSubmission } from "@/lib/effect/services/analysis-submission";
-import { observationsFor, withObservations } from "./analysis-observations";
+import {
+  notRelevantIn,
+  notRelevantPrinciples,
+  observationsFor,
+  withObservations,
+} from "./analysis-observations";
 
 // A submission as FormService.buildAnalysisSubmission builds it, reduced to
 // what the observations read: the answer states and evidence sentences.
@@ -91,6 +96,29 @@ const submission: AnalysisSubmission = {
       ],
     },
     {
+      sectionKey: "sections.prompt-4",
+      title: "Fråga en gång och återanvänd",
+      text: "",
+      answers: [
+        {
+          id: "q8-data-reuse-extent",
+          label: "I vilken utsträckning återanvänder ni data?",
+          state: "choice",
+          evidence:
+            "Ni har svarat ”Inte relevant” på frågan ”I vilken utsträckning …?”",
+          value: "not-relevant",
+        },
+        {
+          id: "q9-legal-competence",
+          label: "Vi har tillgång till juridisk kompetens.",
+          state: "choice",
+          evidence:
+            "Ni har svarat ”Inte relevant” på påståendet ”Vi har tillgång …”",
+          value: "not-relevant",
+        },
+      ],
+    },
+    {
       sectionKey: "sections.prompt-8",
       title: "Värna integritet och transparens",
       text: "",
@@ -167,5 +195,21 @@ describe("withObservations", () => {
 
   it("says nothing about coverage without a submission", () => {
     expect(withObservations([area(7, "…")], undefined)[0].answered).toBe(false);
+  });
+});
+
+describe("a principle answered not relevant throughout", () => {
+  it("is marked notRelevant and not answered, while a mixed principle is neither", () => {
+    const areas = withObservations([area(4, "…"), area(7, "…")], submission);
+    // Principle 4: every option question "Inte relevant".
+    expect(areas[0].notRelevant).toBe(true);
+    expect(areas[0].answered).toBe(false);
+    // Principle 7 has rated answers.
+    expect(areas[1].notRelevant).toBe(false);
+    expect(areas[1].answered).toBe(true);
+    expect(notRelevantPrinciples(submission)).toEqual(
+      new Set(["sections.prompt-4"]),
+    );
+    expect(notRelevantIn(undefined, "sections.prompt-4")).toBe(false);
   });
 });
