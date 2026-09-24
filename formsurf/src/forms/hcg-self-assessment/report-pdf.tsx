@@ -15,7 +15,6 @@ import type {
   AreaAssessment,
   HCGAnalysisReport,
   PracticeLevel,
-  Priority,
   RiskLevel,
 } from "./report-schema";
 import { HCG_REPORT_VERSION } from "./report-schema";
@@ -28,7 +27,8 @@ type Props = {
   report: HCGAnalysisReport;
   sources: SourceDocument[];
   createdAt: string;
-  t: (key: string) => string;
+  /** Values fill an ICU message ("… {answered} av {total} områden …"). */
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 // =============================================================================
@@ -62,12 +62,8 @@ const riskLevelColors: Record<RiskLevel, string> = {
   high: colors.red,
 };
 
-const priorityColors: Record<Priority, string> = {
-  critical: colors.red,
-  high: colors.pink,
-  medium: colors.orange,
-  low: colors.green,
-};
+/** Discussion points carry no priority, so every point gets the same neutral rail. */
+const discussionPointColor = colors.midGrey;
 
 function scoreColor(score: number): string {
   if (score >= 80) return colors.green;
@@ -394,33 +390,54 @@ function ReportHeader({
 
 function AssessmentSummary({
   data,
+  coverage,
   t,
 }: {
   data: HCGAnalysisReport["assessmentSummary"];
+  /** How many principles the respondents answered, of how many in the form. */
+  coverage: { answered: number; total: number };
   t: Props["t"];
 }) {
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t("sections.assessmentSummary")}</Text>
 
-      <View style={styles.summaryRow}>
-        <View style={styles.summaryCard}>
-          <Text
-            style={[styles.scoreText, { color: scoreColor(data.overallScore) }]}
-          >
-            {data.overallScore}%
-          </Text>
-          <Text style={styles.scoreLabel}>{t("summary.totalScore")}</Text>
+      {coverage.answered === 0 ? (
+        // Nothing was answered: there is no total to estimate from.
+        <View style={styles.summaryRow}>
+          <View style={styles.summaryCard}>
+            <Badge label={t("areas.notAssessed")} color="#6b6b6b" />
+            <Text style={styles.scoreLabel}>{t("summary.totalScore")}</Text>
+          </View>
         </View>
+      ) : (
+        <View style={styles.summaryRow}>
+          <View style={styles.summaryCard}>
+            <Text
+              style={[
+                styles.scoreText,
+                { color: scoreColor(data.overallScore) },
+              ]}
+            >
+              {data.overallScore}%
+            </Text>
+            <Text style={styles.scoreLabel}>{t("summary.totalScore")}</Text>
+            {coverage.answered < coverage.total && (
+              <Text style={styles.scoreLabel}>
+                {t("summary.coverage", coverage)}
+              </Text>
+            )}
+          </View>
 
-        <View style={styles.summaryCard}>
-          <Badge
-            label={t(`practiceLevelLabels.${data.overallLevel}`)}
-            color={practiceLevelColors[data.overallLevel]}
-          />
-          <Text style={styles.scoreLabel}>{t("summary.overallLevel")}</Text>
+          <View style={styles.summaryCard}>
+            <Badge
+              label={t(`practiceLevelLabels.${data.overallLevel}`)}
+              color={practiceLevelColors[data.overallLevel]}
+            />
+            <Text style={styles.scoreLabel}>{t("summary.overallLevel")}</Text>
+          </View>
         </View>
-      </View>
+      )}
 
       {data.keyStrengths.length > 0 && (
         <Subsection
@@ -459,6 +476,12 @@ function AreaAssessmentCard({
   t: Props["t"];
 }) {
   const sourceEntries = getAreaSourceEntries(sources, area.areaNumber);
+  // Written by code from the answers; a principle with none has nothing to
+  // estimate a level, a risk or a score from. Reports stored before the flag
+  // existed carry no flag and keep what they were generated with.
+  const unanswered = area.answered === false;
+  // Every question answered "not relevant": never sent to the model; says so.
+  const notRelevant = area.notRelevant === true;
 
   return (
     <View style={styles.areaCard}>
@@ -467,24 +490,39 @@ function AreaAssessmentCard({
       <View wrap={false} minPresenceAhead={60}>
         <View style={styles.areaHeader}>
           <Text style={styles.areaName}>{area.areaName}</Text>
-          <Text style={[styles.areaScore, { color: scoreColor(area.score) }]}>
-            {area.score}%
-          </Text>
+          {!unanswered && (
+            <Text style={[styles.areaScore, { color: scoreColor(area.score) }]}>
+              {area.score}%
+            </Text>
+          )}
         </View>
 
         <View style={styles.badgeRow}>
-          <Badge
-            label={t(`practiceLevelLabels.${area.practiceLevel}`)}
-            color={practiceLevelColors[area.practiceLevel]}
-          />
-          <Badge
-            label={t(`riskLabels.${area.riskLevel}`)}
-            color={riskLevelColors[area.riskLevel]}
-          />
+          {unanswered ? (
+            <Badge
+              label={t(
+                notRelevant ? "areas.notApplicable" : "areas.notAssessed",
+              )}
+              color="#6b6b6b"
+            />
+          ) : (
+            <>
+              <Badge
+                label={t(`practiceLevelLabels.${area.practiceLevel}`)}
+                color={practiceLevelColors[area.practiceLevel]}
+              />
+              <Badge
+                label={t(`riskLabels.${area.riskLevel}`)}
+                color={riskLevelColors[area.riskLevel]}
+              />
+            </>
+          )}
         </View>
       </View>
 
-      <Text style={styles.paragraph}>{area.summary}</Text>
+      <Text style={styles.paragraph}>
+        {notRelevant ? t("areas.notApplicableText") : area.summary}
+      </Text>
 
       {area.keyObservations.length > 0 && (
         <Subsection
@@ -508,13 +546,11 @@ function AreaAssessmentCard({
               key={rec.title}
               style={[
                 styles.recommendation,
-                { borderLeftColor: priorityColors[rec.priority] },
+                { borderLeftColor: discussionPointColor },
               ]}
               wrap={false}
             >
-              <Text style={styles.recTitle}>
-                {rec.title} ({t(`priorityLabels.${rec.priority}`)})
-              </Text>
+              <Text style={styles.recTitle}>{rec.title}</Text>
               <Text style={styles.recDesc}>{rec.description}</Text>
             </View>
           ))}
@@ -566,13 +602,11 @@ function ImplementationSection({
               key={action.title}
               style={[
                 styles.recommendation,
-                { borderLeftColor: priorityColors[action.priority] },
+                { borderLeftColor: discussionPointColor },
               ]}
               wrap={false}
             >
-              <Text style={styles.recTitle}>
-                {action.title} ({t(`priorityLabels.${action.priority}`)})
-              </Text>
+              <Text style={styles.recTitle}>{action.title}</Text>
               <Text style={styles.recDesc}>{action.description}</Text>
               {action.relatedAreas.length > 0 && (
                 <Text style={styles.recRelatedAreas}>
@@ -624,7 +658,16 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
       <Page size="A4" style={styles.page}>
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
         <Text style={styles.intro}>{t("implementationIntro")}</Text>
-        <AssessmentSummary data={report.assessmentSummary} t={t} />
+        <AssessmentSummary
+          data={report.assessmentSummary}
+          coverage={{
+            answered: report.areaAssessments.filter(
+              (area) => area.answered !== false,
+            ).length,
+            total: report.areaAssessments.length,
+          }}
+          t={t}
+        />
 
         <Text style={styles.sectionTitle}>
           {t("sections.detailedOverview")}

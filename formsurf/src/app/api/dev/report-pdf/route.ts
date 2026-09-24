@@ -29,6 +29,7 @@ import {
   listFixtures,
   readFixture,
   type StoredAnalysisFixture,
+  validateFixtureReport,
 } from "@/lib/dev/report-fixtures";
 // Registers Unicode-capable PDF fonts (module side effect).
 import "@/lib/pdf/fonts";
@@ -80,12 +81,21 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const validation = validateFixtureReport(stored);
+  if (!validation.ok) {
+    return Response.json(
+      { error: `dev-reports/${requestedFile}: ${validation.error}` },
+      { status: 422 },
+    );
+  }
+
   const translator = await createFormTranslator(locale, stored.formId);
   const document = ReportPDF({
     report: stored.report as never,
     sources: stored.sources as never,
     createdAt: stored.createdAt,
-    t: (key: string) => translator(`report.${key}`),
+    t: (key: string, values?: Record<string, string | number>) =>
+      translator(`report.${key}`, values),
   });
 
   const nodeStream = await renderToStream(document);

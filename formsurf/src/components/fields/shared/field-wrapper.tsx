@@ -113,7 +113,7 @@ const highlightClasses = "outline-2 outline-digg-green p-4 rounded-md";
 function RequiredMark({ required }: { required: boolean }) {
   if (!required) return null;
   return (
-    <span className="text-red-500 ml-1" aria-hidden="true">
+    <span className="text-digg-error-text ml-1" aria-hidden="true">
       *
     </span>
   );
@@ -122,17 +122,31 @@ function RequiredMark({ required }: { required: boolean }) {
 /**
  * Question text with the explain button in the same inline flow, so the
  * icon sits at the end of the last line of the label or legend.
+ *
+ * In the legend, the question text is wrapped in its own element so the
+ * fieldset can point `aria-labelledby` at it. A group's name is computed
+ * from the whole legend subtree, and a <button> inside contributes its own
+ * name — the explain button's is "Ask the AI about <question>", so the
+ * group was announcing the question twice, once per group, all 22 of them.
+ * The button cannot simply move out: a <legend> does not share a line with
+ * a following sibling, and the icon is meant to sit at the end of the
+ * question's last line. `aria-labelledby` wins over the native legend in
+ * the name computation, so the markup and the layout stay exactly as they
+ * are and only the announced name changes.
  */
 function FieldCaption({
   config,
   htmlFor,
   as = "label",
   className,
+  captionId,
 }: {
   config: ResolvedFieldConfig;
   htmlFor?: string;
   as?: "label" | "legend";
   className?: string;
+  /** Id given to the question text itself, for the fieldset to point at. */
+  captionId?: string;
 }) {
   const button = (
     <ExplainFieldButton fieldId={config.id} label={config.label} />
@@ -141,7 +155,7 @@ function FieldCaption({
   if (as === "legend") {
     return (
       <legend className={cn("text-md font-medium text-brown-800", className)}>
-        {config.label}
+        <span id={captionId}>{config.label}</span>
         <RequiredMark required={config.required} />
         {button}
       </legend>
@@ -180,6 +194,7 @@ export function FieldWrapper({
   const hasPendingSuggestion =
     editSuggestion && editSuggestion.status === "pending";
   const suggestionId = `${ids.inputId}-suggestion`;
+  const captionId = `${ids.inputId}-caption`;
 
   const describedBy = buildDescribedBy(
     ids.descriptionId,
@@ -208,15 +223,16 @@ export function FieldWrapper({
           "scroll-my-4 space-y-3 rounded-md",
           isHighlighted && highlightClasses,
         )}
+        aria-labelledby={captionId}
         aria-describedby={describedBy}
         aria-invalid={hasError}
         data-field-wrapper={config.id}
         id={fieldAnchorId(config.id)}
       >
-        <FieldCaption config={config} as="legend" />
+        <FieldCaption config={config} as="legend" captionId={captionId} />
 
         {hasDescription && (
-          <p id={ids.descriptionId} className="text-sm text-zinc-500">
+          <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
             {config.description}
           </p>
         )}
@@ -262,7 +278,7 @@ export function FieldWrapper({
             </div>
 
             {hasDescription && (
-              <p id={ids.descriptionId} className="text-sm text-zinc-500">
+              <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
                 {config.description}
               </p>
             )}
@@ -300,7 +316,7 @@ export function FieldWrapper({
       </div>
 
       {hasDescription && (
-        <p id={ids.descriptionId} className="text-sm text-zinc-500">
+        <p id={ids.descriptionId} className="text-sm text-digg-brown-100">
           {config.description}
         </p>
       )}

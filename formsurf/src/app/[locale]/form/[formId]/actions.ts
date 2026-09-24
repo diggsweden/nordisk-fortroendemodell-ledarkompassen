@@ -88,15 +88,20 @@ const analyzeFormProgram = (
       });
     }
 
-    const prompt = yield* FormService.buildAnalysisPrompt(form, data, locale);
+    const submission = yield* FormService.buildAnalysisSubmission(
+      form,
+      data,
+      locale,
+    );
     yield* Effect.log(
-      `[submitAndAnalyze] prompt built chars=${String(prompt.length)}`,
+      `[submitAndAnalyze] prompt built chars=${String(submission.prompt.length)} sections=${String(submission.sections.length)}`,
     );
 
     yield* Effect.log("[submitAndAnalyze] entering analyze pipeline");
     const { report, sources } = yield* form.analysisConfiguration.analyze({
       formData: data as Record<string, import("@/forms/types").FieldValue>,
-      prompt,
+      prompt: submission.prompt,
+      submission,
       locale,
       knowledgeCollection: getKnowledgeCollection(formId),
     });

@@ -1,0 +1,280 @@
+{
+  "formId": "hcg-self-assessment",
+  "report": {
+    "assessmentSummary": {
+      "overallLevel": "partial",
+      "overallScore": 45,
+      "overallRecommendation": "Keep going. [§1]",
+      "keyStrengths": ["A strength"],
+      "keyGaps": ["A gap"]
+    },
+    "areaAssessments": [
+      {
+        "areaName": "Principle 1",
+        "areaNumber": 1,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 65,
+        "summary": "Summary for principle 1. [§1]",
+        "keyObservations": ["Observation 1.1", "Observation 1.2"],
+        "recommendations": [
+          {
+            "title": "Rec 1.1",
+            "description": "Do the thing",
+            "priority": "critical",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 1.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 2",
+        "areaNumber": 2,
+        "practiceLevel": "moderate",
+        "riskLevel": "medium",
+        "score": 45,
+        "summary": "Summary for principle 2. [§1]",
+        "keyObservations": ["Observation 2.1", "Observation 2.2"],
+        "recommendations": [
+          {
+            "title": "Rec 2.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 2.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 3",
+        "areaNumber": 3,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 25,
+        "summary": "Summary for principle 3. [§1]",
+        "keyObservations": ["Observation 3.1", "Observation 3.2"],
+        "recommendations": [
+          {
+            "title": "Rec 3.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 3.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 4",
+        "areaNumber": 4,
+        "practiceLevel": "advanced",
+        "riskLevel": "low",
+        "score": 85,
+        "summary": "Summary for principle 4. [§1]",
+        "keyObservations": ["Observation 4.1", "Observation 4.2"],
+        "recommendations": [
+          {
+            "title": "Rec 4.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 4.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 5",
+        "areaNumber": 5,
+        "practiceLevel": "partial",
+        "riskLevel": "low",
+        "score": 65,
+        "summary": "Summary for principle 5. [§1]",
+        "keyObservations": ["Observation 5.1", "Observation 5.2"],
+        "recommendations": [
+          {
+            "title": "Rec 5.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 5.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 6",
+        "areaNumber": 6,
+        "practiceLevel": "moderate",
+        "riskLevel": "low-medium",
+        "score": 45,
+        "summary": "Summary for principle 6. [§1]",
+        "keyObservations": ["Observation 6.1", "Observation 6.2"],
+        "recommendations": [
+          {
+            "title": "Rec 6.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 6.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 7",
+        "areaNumber": 7,
+        "practiceLevel": "early",
+        "riskLevel": "medium",
+        "score": 25,
+        "summary": "Summary for principle 7. [§1]",
+        "keyObservations": ["Observation 7.1", "Observation 7.2"],
+        "recommendations": [
+          {
+            "title": "Rec 7.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 7.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      },
+      {
+        "areaName": "Principle 8",
+        "areaNumber": 8,
+        "practiceLevel": "advanced",
+        "riskLevel": "high",
+        "score": 85,
+        "summary": "Summary for principle 8. [§1]",
+        "keyObservations": ["Observation 8.1", "Observation 8.2"],
+        "recommendations": [
+          {
+            "title": "Rec 8.1",
+            "description": "Do the thing",
+            "priority": "high",
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "Rec 8.2",
+            "description": "Do the other thing",
+            "priority": "low",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": ["q17-data-driven-decisions"]
+      }
+    ],
+    "implementationRecommendations": [
+      {
+        "category": "implementation",
+        "actions": [
+          {
+            "title": "implementation action A",
+            "description": "Something to do",
+            "priority": "high",
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "implementation action B",
+            "description": "Something else to do",
+            "priority": "low",
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ]
+      },
+      {
+        "category": "governance-and-management",
+        "actions": [
+          {
+            "title": "governance-and-management action A",
+            "description": "Something to do",
+            "priority": "medium",
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "governance-and-management action B",
+            "description": "Something else to do",
+            "priority": "high",
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ]
+      },
+      {
+        "category": "regulatory-adaptation",
+        "actions": [
+          {
+            "title": "regulatory-adaptation action A",
+            "description": "Something to do",
+            "priority": "low",
+            "relatedAreas": ["1", "2"],
+            "basedOn": ["q17-data-driven-decisions"]
+          },
+          {
+            "title": "regulatory-adaptation action B",
+            "description": "Something else to do",
+            "priority": "medium",
+            "relatedAreas": ["3"],
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "projectName": "Contrast fixture"
+    }
+  },
+  "sources": [
+    {
+      "index": 1,
+      "content": "chunk 1",
+      "title": "Doc 1",
+      "mediaType": "url",
+      "url": "https://example.gov/doc-1",
+      "tags": ["policy"]
+    }
+  ],
+  "createdAt": "2026-09-11T10:41:27.893Z",
+  "expiresAt": "2026-09-12T10:41:27.893Z"
+}

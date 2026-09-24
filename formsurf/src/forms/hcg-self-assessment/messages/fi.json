@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Ihmiskeskeinen hallinto — Analyysiraportti",
-    "implementationIntro": "Tämän analyysin lopussa löydät lisää toteutussuosituksia hankkeellesi.",
+    "implementationIntro": "Analyysin lopussa on koottu keskustelunaiheita organisaatiollenne.",
     "sections": {
       "assessmentSummary": "Arvioinnin yhteenveto",
       "detailedOverview": "Yksityiskohtainen osa-aluekohtainen katsaus",
-      "implementationRecommendations": "Toteutussuositukset",
+      "implementationRecommendations": "Kootut keskustelunaiheet",
       "references": "Lähteet"
     },
     "summary": {
       "totalScore": "Kokonaispisteet",
       "overallLevel": "Yleinen käytäntötaso",
       "keyStrengths": "Keskeiset vahvuudet",
-      "keyGaps": "Keskeiset epävarmuudet"
+      "keyGaps": "Keskeiset epävarmuudet",
+      "coverage": "Kokonaispisteet perustuvat {answered}/{total} osa-alueeseen, joihin vastasitte."
     },
     "practiceLevelLabels": {
       "early": "Alkuvaihe",
@@ -193,20 +194,17 @@
       "medium": "Kohtalainen riski",
       "high": "Korkea riski"
     },
-    "priorityLabels": {
-      "critical": "Kriittinen",
-      "high": "Korkea",
-      "medium": "Kohtalainen",
-      "low": "Matala"
-    },
     "areas": {
       "score": "Pisteet",
       "keyObservations": "Keskeiset havainnot",
-      "topRecommendations": "Tärkeimmät suositukset",
+      "topRecommendations": "Keskustelunaiheita organisaatiollenne",
       "expandAll": "Laajenna kaikki",
       "collapseAll": "Supista kaikki",
       "sourcesTitle": "Tämän osa-alueen lähteet",
-      "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä."
+      "sourcesEmpty": "Arvion pohjana ei käytetty tietopohjan lähteitä.",
+      "notAssessed": "Ei vastattu",
+      "notApplicable": "Ei sovellettavissa",
+      "notApplicableText": "Vastasitte, että tämän alueen kysymykset eivät ole olennaisia hankkeellenne. Aluetta ei siksi ole arvioitu."
     },
     "implementationCategories": {
       "implementation": "Toteutus",

@@ -32,7 +32,7 @@ export function FeedbackModal() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={t("stickyTab")}
-        className="fixed right-0 top-1/2 z-40 -translate-y-1/2 rounded-l-md bg-brown-600 px-2 py-3 text-white shadow-lg transition-colors hover:bg-brown-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="fixed right-0 top-1/2 z-40 -translate-y-1/2 rounded-l-md bg-brown-600 px-2 py-3 text-white shadow-lg transition-colors hover:bg-brown-800 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <span className="flex items-center gap-1.5 [writing-mode:vertical-lr] rotate-180 text-sm font-medium">
           <MessageSquareIcon className="size-4" aria-hidden="true" />

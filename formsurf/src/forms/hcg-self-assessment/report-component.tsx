@@ -9,8 +9,8 @@
  */
 
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
-import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
+import { LocalDate } from "@/components/local-date";
 import {
   Accordion,
   AccordionContent,
@@ -27,7 +27,6 @@ import type {
   AreaAssessment,
   HCGAnalysisReport,
   PracticeLevel,
-  Priority,
   RiskLevel,
 } from "./report-schema";
 import { HCG_REPORT_VERSION } from "./report-schema";
@@ -48,8 +47,8 @@ type Props = {
 // =============================================================================
 
 const practiceLevelColors: Record<PracticeLevel, string> = {
-  early: "bg-digg-pink-10 text-digg-pink-100 border-digg-pink-25",
-  partial: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
+  early: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
+  partial: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
   moderate: "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
   advanced: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
 };
@@ -57,29 +56,30 @@ const practiceLevelColors: Record<PracticeLevel, string> = {
 const riskColors: Record<RiskLevel, string> = {
   low: "bg-digg-green-10 text-digg-green-100 border-digg-green-25",
   "low-medium": "bg-digg-brown-10 text-digg-brown-100 border-digg-brown-25",
-  medium: "bg-digg-orange-10 text-digg-orange-100 border-digg-orange-25",
-  high: "bg-digg-pink-10 text-digg-error border-digg-pink-25",
+  medium: "bg-digg-orange-10 text-digg-warning-text border-digg-orange-25",
+  high: "bg-digg-pink-10 text-digg-error-text border-digg-pink-25",
 };
 
-const priorityColors: Record<Priority, string> = {
-  critical: "border-l-digg-error bg-digg-pink-10",
-  high: "border-l-digg-pink-100 bg-digg-pink-10",
-  medium: "border-l-digg-orange-100 bg-digg-orange-10",
-  low: "border-l-digg-green-100 bg-digg-green-10",
-};
+/**
+ * Discussion points carry no priority: a point to discuss with a "critical"
+ * badge would contradict itself, and the client asked for the graded register
+ * to go. One neutral treatment for every point.
+ */
+const discussionPointClasses =
+  "border border-digg-black-10 border-l-4 border-l-digg-brown-25 bg-digg-bg";
 
 const scoreColor = (score: number): string => {
   if (score >= 80) return "text-digg-green-100";
-  if (score >= 60) return "text-digg-orange-100";
+  if (score >= 60) return "text-digg-warning-text";
   if (score >= 40) return "text-digg-pink-100";
-  return "text-digg-error";
+  return "text-digg-error-text";
 };
 
 const progressColor = (score: number): string => {
   if (score >= 80) return "[&>div]:bg-digg-green-100";
-  if (score >= 60) return "[&>div]:bg-digg-orange-100";
+  if (score >= 60) return "[&>div]:bg-digg-warning-text";
   if (score >= 40) return "[&>div]:bg-digg-pink-100";
-  return "[&>div]:bg-digg-error";
+  return "[&>div]:bg-digg-error-text";
 };
 
 // =============================================================================
@@ -110,35 +110,13 @@ function BulletList({ items }: { items: string[] }) {
     <ul className="space-y-2 mb-4">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2 text-digg-brown-100">
-          <span className="text-digg-brown-25 mt-1">•</span>
+          <span className="text-digg-brown-100 mt-1">•</span>
           <span>{item}</span>
         </li>
       ))}
     </ul>
   );
 }
-
-function DateDisplay({ date, locale }: { date: Date; locale: string }) {
-  return (
-    <time dateTime={date.toISOString()} className="whitespace-nowrap">
-      {date.toLocaleDateString(locale, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })}
-    </time>
-  );
-}
-
-const DynamicDateDisplay = dynamic(
-  () => Promise.resolve({ default: DateDisplay }),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-5 w-32 bg-digg-brown-25 rounded animate-pulse mb-2" />
-    ),
-  },
-);
 
 // =============================================================================
 // Report Header
@@ -154,21 +132,25 @@ function ReportHeader({
   createdAt: string;
 }) {
   const t = useTranslations("report");
-  const date = new Date(createdAt);
 
   return (
     <header className="mb-10">
       <div className="flex items-start justify-between">
         <div>
-          <div className="text-sm text-digg-brown-50 uppercase tracking-wide mb-1">
+          <div className="text-sm text-digg-brown-100 uppercase tracking-wide mb-1">
             {t("reportTitle")}
           </div>
           <h1 className="text-2xl font-bold text-digg-black-100">
             {metadata.projectName}
           </h1>
         </div>
-        <div className="text-right text-sm text-digg-brown-50">
-          <DynamicDateDisplay date={date} locale={locale} />
+        <div className="text-right text-sm text-digg-brown-100">
+          <LocalDate
+            date={createdAt}
+            locale={locale}
+            options={{ year: "numeric", month: "long", day: "numeric" }}
+            className="whitespace-nowrap"
+          />
           <div className="text-xs mt-1">v{HCG_REPORT_VERSION}</div>
         </div>
       </div>
@@ -183,8 +165,11 @@ function ReportHeader({
 
 function AssessmentSummary({
   data,
+  coverage,
 }: {
   data: HCGAnalysisReport["assessmentSummary"];
+  /** How many principles the respondents answered, of how many in the form. */
+  coverage: { answered: number; total: number };
 }) {
   const t = useTranslations("report");
 
@@ -193,34 +178,56 @@ function AssessmentSummary({
       <SectionTitle>{t("sections.assessmentSummary")}</SectionTitle>
 
       <div className="bg-digg-bg p-6 border border-digg-black-10 rounded-lg space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {coverage.answered === 0 ? (
+          // Nothing was answered: there is no total to estimate from.
           <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
-            <div
-              className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
-            >
-              {data.overallScore}%
-            </div>
-            <div className="text-sm text-digg-black-100 mt-2">
-              {t("summary.totalScore")}
-            </div>
-            <Progress
-              value={data.overallScore}
-              className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
-            />
-          </div>
-
-          <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
-            <Badge
-              variant="outline"
-              className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
-            >
-              {t(`practiceLevelLabels.${data.overallLevel}`)}
+            <Badge variant="outline" className="text-sm px-4 py-2">
+              {t("areas.notAssessed")}
             </Badge>
             <div className="text-sm text-digg-black-100 mt-3">
-              {t("summary.overallLevel")}
+              {t("summary.totalScore")}
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+              <div
+                className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
+              >
+                {data.overallScore}%
+              </div>
+              <div className="text-sm text-digg-black-100 mt-2">
+                {t("summary.totalScore")}
+              </div>
+              {/* The score is rendered as text right above; the bar only
+                  reinforces it. Radix gives this role="progressbar" but supplies
+                  neither an accessible name nor aria-valuenow, so exposing it
+                  announces a nameless, valueless progress bar (WCAG 4.1.2). */}
+              <Progress
+                aria-hidden="true"
+                value={data.overallScore}
+                className={`mt-3 h-2 ${progressColor(data.overallScore)}`}
+              />
+              {coverage.answered < coverage.total && (
+                <p className="text-xs text-digg-brown-100 mt-3">
+                  {t("summary.coverage", coverage)}
+                </p>
+              )}
+            </div>
+
+            <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
+              <Badge
+                variant="outline"
+                className={`text-sm px-4 py-2 ${practiceLevelColors[data.overallLevel]}`}
+              >
+                {t(`practiceLevelLabels.${data.overallLevel}`)}
+              </Badge>
+              <div className="text-sm text-digg-black-100 mt-3">
+                {t("summary.overallLevel")}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="border border-digg-black-10 bg-digg-white p-6">
           <div className="text-sm font-medium text-digg-black-100 mb-2">
@@ -237,7 +244,7 @@ function AssessmentSummary({
         </div>
 
         {data.keyGaps.length > 0 && (
-          <div className="border border-digg-error border-l-4 bg-digg-white p-4">
+          <div className="border border-digg-error-text border-l-4 bg-digg-white p-4">
             <div className="text-sm font-medium text-digg-black-100 mb-2">
               {t("summary.keyGaps")}
             </div>
@@ -281,7 +288,7 @@ function AreaSources({
         {t("areas.sourcesTitle")}
       </div>
       {entries.length === 0 ? (
-        <p className="text-sm text-digg-brown-50 italic">
+        <p className="text-sm text-digg-brown-100 italic">
           {t("areas.sourcesEmpty")}
         </p>
       ) : (
@@ -320,6 +327,13 @@ function AreaAssessmentCard({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
+  // `answered` is written by code from the answers; reports stored before it
+  // existed carry no flag, and keep the level, risk and score they were
+  // generated with.
+  const unanswered = area.answered === false;
+  // Every question answered "not relevant": the principle was never sent to
+  // the model. It is unanswered for the level and the score, and says so.
+  const notRelevant = area.notRelevant === true;
 
   return (
     <AccordionItem
@@ -333,26 +347,38 @@ function AreaAssessmentCard({
               {area.areaName}
             </span>
             <div className="flex items-center gap-3 mt-2">
-              <Badge
-                variant="outline"
-                className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
-              >
-                {t(`practiceLevelLabels.${area.practiceLevel}`)}
-              </Badge>
-              <Badge
-                variant="outline"
-                className={`text-xs ${riskColors[area.riskLevel]}`}
-              >
-                {t(`riskLabels.${area.riskLevel}`)}
-              </Badge>
+              {unanswered ? (
+                <Badge variant="outline" className="text-xs">
+                  {t(notRelevant ? "areas.notApplicable" : "areas.notAssessed")}
+                </Badge>
+              ) : (
+                <>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
+                  >
+                    {t(`practiceLevelLabels.${area.practiceLevel}`)}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className={`text-xs ${riskColors[area.riskLevel]}`}
+                  >
+                    {t(`riskLabels.${area.riskLevel}`)}
+                  </Badge>
+                </>
+              )}
             </div>
           </div>
-          <div className="text-right">
-            <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-              {area.score}%
+          {!unanswered && (
+            <div className="text-right">
+              <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
+                {area.score}%
+              </div>
+              <div className="text-xs text-digg-brown-100">
+                {t("areas.score")}
+              </div>
             </div>
-            <div className="text-xs text-digg-brown-50">{t("areas.score")}</div>
-          </div>
+          )}
         </div>
         <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
           <Plus className="size-5 group-data-[state=open]:hidden" />
@@ -360,13 +386,19 @@ function AreaAssessmentCard({
         </span>
       </AccordionTrigger>
 
-      <Progress
-        value={area.score}
-        className={`h-2 mt-4 ${progressColor(area.score)}`}
-      />
+      {/* Decorative — see the note on the other Progress above. */}
+      {!unanswered && (
+        <Progress
+          aria-hidden="true"
+          value={area.score}
+          className={`h-2 mt-4 ${progressColor(area.score)}`}
+        />
+      )}
 
       <AccordionContent className="pt-4 pb-0 text-base">
-        <Paragraph>{area.summary}</Paragraph>
+        <Paragraph>
+          {notRelevant ? t("areas.notApplicableText") : area.summary}
+        </Paragraph>
 
         {area.keyObservations.length > 0 && (
           <>
@@ -386,15 +418,10 @@ function AreaAssessmentCard({
               {area.recommendations.map((rec) => (
                 <div
                   key={rec.title}
-                  className={`border border-digg-black-10 border-l-4 p-3 ${priorityColors[rec.priority]}`}
+                  className={`${discussionPointClasses} p-3`}
                 >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-sm text-digg-black-100">
-                      {rec.title}
-                    </span>
-                    <Badge variant="outline" className="text-xs">
-                      {t(`priorityLabels.${rec.priority}`)}
-                    </Badge>
+                  <div className="font-medium text-sm text-digg-black-100 mb-1">
+                    {rec.title}
                   </div>
                   <p className="text-sm text-digg-brown-100">
                     {rec.description}
@@ -477,16 +504,11 @@ function ImplementationSection({
               {category.actions.map((action) => (
                 <div
                   key={action.title}
-                  className={`border border-digg-black-10 border-l-4 p-4 ${priorityColors[action.priority]}`}
+                  className={`${discussionPointClasses} p-4`}
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <h4 className="font-medium text-digg-black-100">
-                      {action.title}
-                    </h4>
-                    <Badge variant="outline" className="text-xs bg-digg-white">
-                      {t(`priorityLabels.${action.priority}`)}
-                    </Badge>
-                  </div>
+                  <h4 className="font-medium text-digg-black-100 mb-2">
+                    {action.title}
+                  </h4>
                   <p className="text-sm text-digg-brown-100 mb-3">
                     {action.description}
                   </p>
@@ -545,17 +567,17 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       {entry.link ? (
-                        <span className="text-xs text-digg-brown-25">
+                        <span className="text-xs text-digg-brown-100">
                           {new URL(entry.link).hostname}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-digg-brown-25">
+                        <span className="inline-flex items-center gap-1 text-xs text-digg-brown-100">
                           <FileText className="w-3 h-3" />
                           {t("citations.document")}
                         </span>
                       )}
                       {entry.chunkCount > 1 && (
-                        <span className="text-xs text-digg-brown-25">
+                        <span className="text-xs text-digg-brown-100">
                           ×{entry.chunkCount}
                         </span>
                       )}
@@ -605,10 +627,18 @@ export function HCGSelfAssessmentReport({
         locale={locale}
         createdAt={createdAt}
       />
-      <p className="text-sm text-digg-brown-50 italic mb-8">
+      <p className="text-sm text-digg-brown-100 italic mb-8">
         {t("implementationIntro")}
       </p>
-      <AssessmentSummary data={report.assessmentSummary} />
+      <AssessmentSummary
+        data={report.assessmentSummary}
+        coverage={{
+          answered: report.areaAssessments.filter(
+            (area) => area.answered !== false,
+          ).length,
+          total: report.areaAssessments.length,
+        }}
+      />
       <AreaAssessmentsSection
         areas={report.areaAssessments}
         sources={sources}

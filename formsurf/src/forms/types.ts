@@ -81,8 +81,11 @@ export type ReportPDFProps<TReport> = {
   report: TReport;
   sources: SourceDocument[];
   createdAt: string;
-  /** Translations function scoped to the "report" namespace */
-  t: (key: string) => string;
+  /**
+   * Translations function scoped to the "report" namespace. Values fill the
+   * placeholders of an ICU message.
+   */
+  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 /**
@@ -93,6 +96,18 @@ export type ReportPDFProps<TReport> = {
  * the input/output contract.
  */
 export type AnalysisConfigurationBase = {
+  /**
+   * Zod schema for the report `analyze` produces. Used to validate stored
+   * or fixture reports before they reach a renderer.
+   */
+  reportSchema: z.ZodType;
+  /**
+   * What this form adds to the shared submission format: its own instructions
+   * in the prompt, and the sentence its report may quote per answer. Omit it
+   * and the submission carries the answers and the notation, nothing else.
+   * Never put one form's writing rules in the shared formatter.
+   */
+  submissionPolicy?: import("@/lib/effect/services/analysis-submission").SubmissionPolicy;
   /**
    * The form's analysis pipeline as an Effect program.
    */
@@ -114,6 +129,15 @@ export type AnalysisConfigurationBase = {
  * @template TReport - The type of the analysis report
  */
 export type AnalysisConfiguration<TReport> = {
+  /** Zod schema for the report `analyze` produces. */
+  reportSchema: z.ZodType<TReport>;
+  /**
+   * What this form adds to the shared submission format: its own instructions
+   * in the prompt, and the sentence its report may quote per answer. Omit it
+   * and the submission carries the answers and the notation, nothing else.
+   * Never put one form's writing rules in the shared formatter.
+   */
+  submissionPolicy?: import("@/lib/effect/services/analysis-submission").SubmissionPolicy;
   analyze: (
     input: import("@/lib/effect/services/analysis-types").AnalysisInput,
   ) => import("effect").Effect.Effect<

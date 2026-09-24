@@ -158,8 +158,11 @@ describe("compliance area accordions", () => {
     const item = areaTrigger(1).closest("[data-slot='accordion-item']");
     expect(item).not.toBeNull();
     expect(within(item as HTMLElement).getAllByText("45")).not.toHaveLength(0);
+    // Queried by element, not by role: the bar is aria-hidden (the score is
+    // already text beside it), so it is deliberately absent from the
+    // accessibility tree. What this test cares about is that it still renders.
     expect(
-      within(item as HTMLElement).getByRole("progressbar"),
+      (item as HTMLElement).querySelector("[data-slot='progress']"),
     ).toBeInTheDocument();
   });
 
@@ -511,11 +514,14 @@ describe("row spacing", () => {
     const risk = screen
       .getByRole("button", { name: /Bias/ })
       .closest("[data-slot='accordion-item']") as HTMLElement;
-    expect(within(risk).queryByRole("progressbar")).not.toBeInTheDocument();
+    // By element, not by role — the bar is aria-hidden. See the note above.
+    expect(
+      risk.querySelector("[data-slot='progress']"),
+    ).not.toBeInTheDocument();
 
     const area = areaTrigger(1).closest(
       "[data-slot='accordion-item']",
     ) as HTMLElement;
-    expect(within(area).getByRole("progressbar")).toBeInTheDocument();
+    expect(area.querySelector("[data-slot='progress']")).toBeInTheDocument();
   });
 });

@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Menneskecentreret styring — Analyserapport",
-    "implementationIntro": "I slutningen af denne analyse finder du yderligere implementeringsanbefalinger til dit initiativ.",
+    "implementationIntro": "I slutningen af analysen finder I samlede punkter at drøfte i jeres organisation.",
     "sections": {
       "assessmentSummary": "Vurderingsoversigt",
       "detailedOverview": "Detaljeret oversigt pr. område",
-      "implementationRecommendations": "Implementeringsanbefalinger",
+      "implementationRecommendations": "Samlede punkter at drøfte",
       "references": "Referencer"
     },
     "summary": {
       "totalScore": "Samlet score",
       "overallLevel": "Overordnet praksisniveau",
       "keyStrengths": "Vigtige styrker",
-      "keyGaps": "Vigtige usikkerheder"
+      "keyGaps": "Vigtige usikkerheder",
+      "coverage": "Totalpointene bygger på de {answered} af {total} områder, I har besvaret."
     },
     "practiceLevelLabels": {
       "early": "Tidlig",
@@ -193,20 +194,17 @@
       "medium": "Middel risiko",
       "high": "Høj risiko"
     },
-    "priorityLabels": {
-      "critical": "Kritisk",
-      "high": "Høj",
-      "medium": "Middel",
-      "low": "Lav"
-    },
     "areas": {
       "score": "Score",
       "keyObservations": "Vigtige observationer",
-      "topRecommendations": "Topanbefalinger",
+      "topRecommendations": "Punkter at drøfte i jeres organisation",
       "expandAll": "Udvid alle",
       "collapseAll": "Fold alle sammen",
       "sourcesTitle": "Kilder til dette område",
-      "sourcesEmpty": "Ingen kilder fra vidensbasen lå til grund for denne vurdering."
+      "sourcesEmpty": "Ingen kilder fra vidensbasen lå til grund for denne vurdering.",
+      "notAssessed": "Ikke besvaret",
+      "notApplicable": "Ikke relevant",
+      "notApplicableText": "I har svaret, at spørgsmålene i dette område ikke er relevante for jeres initiativ. Området er derfor ikke vurderet."
     },
     "implementationCategories": {
       "implementation": "Implementering",

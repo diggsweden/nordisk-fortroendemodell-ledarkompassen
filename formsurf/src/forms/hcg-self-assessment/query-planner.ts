@@ -16,7 +16,8 @@ import { hcgSelfAssessmentSchema } from "./schema";
 
 const MAX_QUERY_CHARS = 600;
 const SKIPPED_VALUES = new Set(["dont-know", "not-relevant"]);
-const CONTEXT_TAG = "sections.context";
+/** Section key of the unnumbered context questions (initiative, audience, role). */
+export const CONTEXT_TAG = "sections.context";
 
 export const BACKGROUND_TAG = "background";
 

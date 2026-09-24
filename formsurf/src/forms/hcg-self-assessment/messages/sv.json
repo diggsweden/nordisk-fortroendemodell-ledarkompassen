@@ -93,7 +93,7 @@
       "description": "Bedöm vilka former av bevis och insikt du använder för att bedöma enhetligheten och kvaliteten på användarresan över tid."
     },
     "q8-data-reuse-extent": {
-      "label": "I vilken utsträckning återanvänder din organisation befintliga data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?",
+      "label": "I vilken utsträckning återanvänder din organisation befintlig data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?",
       "description": "Bedöm hela spektrumet från ingen dataåteranvändning till fullständig proaktiv tjänsteleverans baserat på kända händelser och rättigheter."
     },
     "q9-legal-competence": {
@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Människocentrerad styrning — Analysrapport",
-    "implementationIntro": "I slutet av denna analys hittar du ytterligare implementeringsrekommendationer för ditt initiativ.",
+    "implementationIntro": "I slutet av analysen finns samlade punkter att diskutera i er organisation.",
     "sections": {
       "assessmentSummary": "Sammanfattning av bedömningen",
       "detailedOverview": "Detaljerad översikt per område",
-      "implementationRecommendations": "Implementeringsrekommendationer",
+      "implementationRecommendations": "Samlade punkter att diskutera",
       "references": "Referenser"
     },
     "summary": {
       "totalScore": "Totalpoäng",
       "overallLevel": "Övergripande praktiknivå",
       "keyStrengths": "Viktiga styrkor",
-      "keyGaps": "Viktiga osäkerheter"
+      "keyGaps": "Viktiga osäkerheter",
+      "coverage": "Totalpoängen bygger på de {answered} av {total} områden ni har besvarat."
     },
     "practiceLevelLabels": {
       "early": "Tidig",
@@ -193,20 +194,17 @@
       "medium": "Medelhög risk",
       "high": "Hög risk"
     },
-    "priorityLabels": {
-      "critical": "Kritisk",
-      "high": "Hög",
-      "medium": "Medel",
-      "low": "Låg"
-    },
     "areas": {
       "score": "Poäng",
       "keyObservations": "Viktiga observationer",
-      "topRecommendations": "Främsta rekommendationer",
+      "topRecommendations": "Punkter att diskutera i er organisation",
       "expandAll": "Expandera alla",
       "collapseAll": "Fäll ihop alla",
       "sourcesTitle": "Källor för detta område",
-      "sourcesEmpty": "Inga källor från kunskapsbasen låg till grund för denna bedömning."
+      "sourcesEmpty": "Inga källor från kunskapsbasen låg till grund för denna bedömning.",
+      "notAssessed": "Inte besvarat",
+      "notApplicable": "Inte tillämpligt",
+      "notApplicableText": "Ni har svarat att frågorna i detta område inte är relevanta för ert initiativ. Området har därför inte bedömts."
     },
     "implementationCategories": {
       "implementation": "Implementering",

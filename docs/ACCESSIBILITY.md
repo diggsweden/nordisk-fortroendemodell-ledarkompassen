@@ -188,11 +188,27 @@ as a bug.
 
 - **Target.** WCAG 2.1 AA: 4.5:1 for normal text, 3:1 for large text
   (≥18 pt or ≥14 pt bold) and UI components / focus indicators.
-- **Verification.** Run axe DevTools (browser extension) on every page.
-  In CI, run Playwright tests with axe assertions (see "Testing"
-  below). For one-off checks, the
+- **Verification.** Text contrast is axe's `color-contrast` rule in
+  `tests/e2e/axe.spec.ts`, on every product route and state. Focus
+  rings and control borders (1.4.11) are `tests/e2e/focus-contrast.spec.ts`:
+  axe has no automated rule for them, so that spec drives keyboard
+  focus, reads the ring that actually paints, and checks each token
+  against every page background it can land on. For one-off checks, the
   [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
   is the canonical reference.
+- **Three backgrounds, not one.** The app paints `--white`,
+  `--digg-bg` (`#FBF4F3`, the form) and `--digg-background`
+  (`#F3F3F3`, the info pages). A colour must clear its threshold on
+  every background it can land on — the tinted ones cost about 0.05
+  against white, which is enough to move a borderline value under.
+- **Opacity before hue.** A translucent focus ring cannot be rescued by
+  picking a darker colour: at `ring-ring/50` even pure black composites
+  to 3.00 / 2.95 / 2.92 and fails two of the three backgrounds. Keep
+  focus indicators and error indicators fully opaque.
+- **Two usable steps.** On our light grounds, AA leaves roughly two
+  usable brown steps (`--digg-brown-100` and darker). Build hierarchy
+  from size and weight rather than lightness; a third, lighter "muted"
+  tone will not pass.
 - **No dark mode.** We do not ship a dark theme yet; do not add
   `dark:` Tailwind classes. Adding one without an audited dark-mode
   token palette will fail contrast targets.
@@ -216,11 +232,37 @@ as a bug.
         chrome must remain identifiable.
 - **Automated.**
   - Tier 1 (`pnpm -C formsurf test`) and Tier 3 (`pnpm -C formsurf test:e2e`)
-    are the right home for accessibility assertions. Today the suite
-    is light on dedicated a11y tests — adding axe-core via
-    `@axe-core/playwright` is on the backlog (see "Known gaps" below).
-  - Use the axe DevTools browser extension on each page during
-    development; commit any rule exceptions you have to make.
+    are the right home for accessibility assertions.
+  - Focus-ring and control-border contrast (1.4.11) is
+    `tests/e2e/focus-contrast.spec.ts`: keyboard-driven ring
+    measurement plus token-level assertions for the ring, the border
+    and error text on every background.
+  - Everything axe can automate (text contrast, names, roles,
+    landmarks, ARIA validity, structure) is `tests/e2e/axe.spec.ts`, which
+    runs `@axe-core/playwright` on the same route list plus the wizard
+    in its validation-error state and each form's analysis report. Add a
+    route to `tests/e2e/helpers/product-pages.ts` and the axe spec picks
+    it up; `focus-contrast.spec.ts` drives one wizard page, since the ring
+    and border tokens are the same on every route. Reports render through
+    the dev preview from committed fixtures in `tests/e2e/fixtures/`, one
+    per form, listed in `tests/e2e/helpers/report-preview.ts`. Shape a
+    fixture so every status, risk, priority and score band appears at
+    least once, since axe only measures what is on the page; a field that
+    holds one value per report (an overall level, a risk category) gets a
+    `variants` entry there instead, one patched rendering per remaining
+    enum member.
+    axe runs on its defaults (WCAG A/AA and Deque best-practice rules,
+    no tag or rule allowlist), with one tightening: symbol-only text such
+    as a ✓ bullet is measured as text instead of being filed as
+    incomplete (`COLOR_CONTRAST_OPTIONS` in `helpers/axe.ts`). A rule that
+    has to be disabled goes
+    through `disableRules` in `helpers/axe.ts` with a comment saying
+    why, and fixing the page is preferred. axe "incomplete" results
+    are not failures: each is an `axe-incomplete` test annotation and a
+    line on stdout, which on GitHub Actions is a `::notice` job
+    annotation.
+  - Use the axe DevTools browser extension for states the specs do not
+    drive (open chat, later wizard pages, mobile viewport).
 
 ---
 
@@ -228,9 +270,11 @@ as a bug.
 
 These are tracked here so contributors don't rediscover them.
 
-- **No automated a11y CI gate.** We don't yet run `@axe-core/playwright`
-  or equivalent in Tier 3. A regression that introduces a missing label
-  will only be caught by manual review or screen-reader testing.
+- **The automated gate only sees the states it drives.** The `@a11y`
+  suite (`axe.spec.ts`, `focus-contrast.spec.ts`) covers the first
+  wizard page, its validation errors, the info pages and the report,
+  and runs in CI on every pull request. Later wizard pages, the open
+  chat drawer and the mobile viewport are still manual.
 - **Dark mode is intentionally absent.** Until the design system ships
   audited dark tokens, we will not match common OS-level "dark mode"
   preferences. The light theme is contrast-validated; switching half

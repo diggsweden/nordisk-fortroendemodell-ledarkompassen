@@ -2,6 +2,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { describe, expect, it } from "vitest";
 
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import { disableReactActEnvironment } from "@/test-utils/react-act-environment";
 // Font registration side effect - the template uses the Roboto family,
 // including the italic face for the intro line.
 import "@/lib/pdf/fonts";
@@ -18,8 +19,13 @@ const makeArea = (n: number): AreaAssessment => ({
   summary: `Summary for area ${n}`,
   keyObservations: [`Observation ${n}.1`],
   recommendations: [
-    { title: `Rec ${n}.1`, description: "Do the thing", priority: "high" },
+    {
+      title: `Rec ${n}.1`,
+      description: "Do the thing",
+      basedOn: [`q${n}-example`],
+    },
   ],
+  basedOn: [`q${n}-example`],
 });
 
 const report: HCGAnalysisReport = {
@@ -36,6 +42,9 @@ const report: HCGAnalysisReport = {
     projectName: "Project",
   },
 };
+
+// react-pdf renders through its own reconciler; see the helper for why.
+disableReactActEnvironment();
 
 const t = (key: string) => key;
 
@@ -56,6 +65,47 @@ describe("HCG report PDF", () => {
       <AnalysisReportPDF
         report={report}
         sources={sources}
+        createdAt="2026-08-18T00:00:00.000Z"
+        t={t}
+      />,
+    );
+
+    expect(buffer.length).toBeGreaterThan(0);
+  });
+
+  it("renders a principle nobody answered, without its level, risk or score", async () => {
+    const buffer = await renderToBuffer(
+      <AnalysisReportPDF
+        report={{
+          ...report,
+          areaAssessments: [{ ...makeArea(1), answered: false }, makeArea(2)],
+        }}
+        sources={[]}
+        createdAt="2026-08-18T00:00:00.000Z"
+        t={t}
+      />,
+    );
+
+    expect(buffer.length).toBeGreaterThan(0);
+  });
+
+  it("renders a principle answered not relevant throughout, saying so instead of a summary", async () => {
+    const buffer = await renderToBuffer(
+      <AnalysisReportPDF
+        report={{
+          ...report,
+          areaAssessments: [
+            {
+              ...makeArea(1),
+              answered: false,
+              notRelevant: true,
+              summary: "",
+              recommendations: [],
+            },
+            makeArea(2),
+          ],
+        }}
+        sources={[]}
         createdAt="2026-08-18T00:00:00.000Z"
         t={t}
       />,

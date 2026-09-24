@@ -9,6 +9,7 @@ import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { BetaBadge } from "@/components/brand/beta-badge";
 import { FormInfoActions } from "@/components/form/form-info-actions";
 import { Button } from "@/components/ui/button";
 import { getFormById, getFormLocales, getForms } from "@/forms";
@@ -80,11 +81,14 @@ export default async function FormInfoPage({
     <main className="px-4 py-12 lg:px-8 bg-digg-background grow">
       <div className="mx-auto max-w-4xl flex flex-col gap-8">
         <header>
-          <h1 className="text-wrap text-xl md:text-2xl mb-lg md:mb-xl text-brown-800">
-            {formTitle}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3 mb-lg md:mb-xl">
+            <h1 className="text-wrap text-xl md:text-2xl text-brown-800">
+              {formTitle}
+            </h1>
+            <BetaBadge />
+          </div>
           {formDescription && (
-            <p className="mt-2 text-lg text-brown-700">{formDescription}</p>
+            <p className="mt-2 text-lg text-brown-600">{formDescription}</p>
           )}
         </header>
 

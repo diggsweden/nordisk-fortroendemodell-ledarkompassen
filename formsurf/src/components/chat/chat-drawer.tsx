@@ -223,7 +223,10 @@ export function ChatDrawer({
                 variant="ghost"
                 size="icon"
                 onClick={close}
-                className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white"
+                // A light ring, not the default --ring: this button sits on
+                // the dark --digg-green-100 header, where --digg-brown-100
+                // measures 1.03 and disappears. White measures 6.01 there.
+                className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-digg-white"
                 aria-label={closeLabel}
                 data-testid="chat-close"
               >

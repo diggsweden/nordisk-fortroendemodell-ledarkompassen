@@ -8,7 +8,9 @@
  */
 
 import { defineForm } from "../types";
+import { hcgSubmissionPolicy } from "./analysis-submission-policy";
 import { analyze } from "./analyze";
+import { hcgAnalysisReportSchema } from "./report-schema";
 import { hcgSelfAssessmentSchema } from "./schema";
 
 export const hcgSelfAssessmentForm = defineForm({
@@ -105,7 +107,9 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
     temperature: 0.1,
   },
   analysisConfiguration: {
+    reportSchema: hcgAnalysisReportSchema,
     analyze,
+    submissionPolicy: hcgSubmissionPolicy,
   },
   messages: {
     en: () => import("./messages/en.json", { with: { type: "json" } }),

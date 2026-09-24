@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Menneskesentrert styring — Analyserapport",
-    "implementationIntro": "På slutten av denne analysen finner du ytterligere anbefalinger for implementering av ditt initiativ.",
+    "implementationIntro": "På slutten av analysen finner dere samlede punkter å diskutere i organisasjonen deres.",
     "sections": {
       "assessmentSummary": "Sammendrag av vurderingen",
       "detailedOverview": "Detaljert oversikt per område",
-      "implementationRecommendations": "Anbefalinger for implementering",
+      "implementationRecommendations": "Samlede punkter å diskutere",
       "references": "Referanser"
     },
     "summary": {
       "totalScore": "Total poengsum",
       "overallLevel": "Overordnet praksisnivå",
       "keyStrengths": "Viktige styrker",
-      "keyGaps": "Viktige usikkerheter"
+      "keyGaps": "Viktige usikkerheter",
+      "coverage": "Totalpoengene bygger på de {answered} av {total} områdene dere har besvart."
     },
     "practiceLevelLabels": {
       "early": "Tidlig",
@@ -193,20 +194,17 @@
       "medium": "Middels risiko",
       "high": "Høy risiko"
     },
-    "priorityLabels": {
-      "critical": "Kritisk",
-      "high": "Høy",
-      "medium": "Middels",
-      "low": "Lav"
-    },
     "areas": {
       "score": "Poengsum",
       "keyObservations": "Viktige observasjoner",
-      "topRecommendations": "Topanbefalinger",
+      "topRecommendations": "Punkter å diskutere i organisasjonen deres",
       "expandAll": "Utvid alle",
       "collapseAll": "Fold sammen alle",
       "sourcesTitle": "Kilder for dette området",
-      "sourcesEmpty": "Ingen kilder fra kunnskapsbasen lå til grunn for denne vurderingen."
+      "sourcesEmpty": "Ingen kilder fra kunnskapsbasen lå til grunn for denne vurderingen.",
+      "notAssessed": "Ikke besvart",
+      "notApplicable": "Ikke relevant",
+      "notApplicableText": "Dere har svart at spørsmålene i dette området ikke er relevante for deres initiativ. Området er derfor ikke vurdert."
     },
     "implementationCategories": {
       "implementation": "Implementering",

@@ -18,7 +18,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1 — base
 # -----------------------------------------------------------------------------
-FROM ghcr.io/pnpm/pnpm:11 AS base
+FROM ghcr.io/pnpm/pnpm:12 AS base
 RUN pnpm runtime set node 24 -g
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app

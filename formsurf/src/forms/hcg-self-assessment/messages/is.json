@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Mannmiðuð stjórnun — Greiningarskýrsla",
-    "implementationIntro": "Í lok þessarar greiningar finnur þú frekari ráðleggingar um innleiðingu fyrir framtakið þitt.",
+    "implementationIntro": "Í lok greiningarinnar eru samantekin umræðuefni fyrir ykkar stofnun.",
     "sections": {
       "assessmentSummary": "Samantekt mats",
       "detailedOverview": "Ítarleg yfirlit eftir sviðum",
-      "implementationRecommendations": "Ráðleggingar um innleiðingu",
+      "implementationRecommendations": "Samantekin umræðuefni",
       "references": "Heimildir"
     },
     "summary": {
       "totalScore": "Heildarstig",
       "overallLevel": "Heildarstarfsháttur",
       "keyStrengths": "Helstu styrkleikar",
-      "keyGaps": "Helstu óvissur"
+      "keyGaps": "Helstu óvissur",
+      "coverage": "Heildarstigin byggja á þeim {answered} af {total} sviðum sem þið svöruðuð."
     },
     "practiceLevelLabels": {
       "early": "Snemmt",
@@ -193,20 +194,17 @@
       "medium": "Miðlungs áhætta",
       "high": "Mikil áhætta"
     },
-    "priorityLabels": {
-      "critical": "Mikilvægt",
-      "high": "Hátt",
-      "medium": "Miðlungs",
-      "low": "Lágt"
-    },
     "areas": {
       "score": "Stig",
       "keyObservations": "Helstu athuganir",
-      "topRecommendations": "Helstu ráðleggingar",
+      "topRecommendations": "Umræðuefni fyrir ykkar stofnun",
       "expandAll": "Opna allt",
       "collapseAll": "Loka öllu",
       "sourcesTitle": "Heimildir fyrir þetta svið",
-      "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati."
+      "sourcesEmpty": "Engar heimildir úr þekkingargrunninum lágu til grundvallar þessu mati.",
+      "notAssessed": "Ósvarað",
+      "notApplicable": "Á ekki við",
+      "notApplicableText": "Þið svöruðuð að spurningar þessa sviðs eigi ekki við um verkefnið ykkar. Sviðið var því ekki metið."
     },
     "implementationCategories": {
       "implementation": "Innleiðing",

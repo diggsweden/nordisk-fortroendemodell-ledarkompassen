@@ -168,18 +168,19 @@
   },
   "report": {
     "reportTitle": "Human Centric Governance — Analysis Report",
-    "implementationIntro": "At the end of this analysis you will find further implementation recommendations for your initiative.",
+    "implementationIntro": "At the end of this analysis you will find the collected points to discuss in your organisation.",
     "sections": {
       "assessmentSummary": "Assessment Summary",
       "detailedOverview": "Detailed Overview by Area",
-      "implementationRecommendations": "Implementation Recommendations",
+      "implementationRecommendations": "Points to discuss, collected",
       "references": "References"
     },
     "summary": {
       "totalScore": "Total Score",
       "overallLevel": "Overall Practice Level",
       "keyStrengths": "Key Strengths",
-      "keyGaps": "Key Uncertainties"
+      "keyGaps": "Key Uncertainties",
+      "coverage": "The total score rests on the {answered} of {total} areas that were answered."
     },
     "practiceLevelLabels": {
       "early": "Early",
@@ -193,20 +194,17 @@
       "medium": "Medium Risk",
       "high": "High Risk"
     },
-    "priorityLabels": {
-      "critical": "Critical",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
-    },
     "areas": {
       "score": "Score",
       "keyObservations": "Key Observations",
-      "topRecommendations": "Top Recommendations",
+      "topRecommendations": "Points to discuss in your organisation",
       "expandAll": "Expand all",
       "collapseAll": "Collapse all",
       "sourcesTitle": "Sources for this area",
-      "sourcesEmpty": "No knowledge-base sources informed this assessment."
+      "sourcesEmpty": "No knowledge-base sources informed this assessment.",
+      "notAssessed": "Not answered",
+      "notApplicable": "Not applicable",
+      "notApplicableText": "You answered that the questions in this area are not relevant to your initiative. The area has therefore not been assessed."
     },
     "implementationCategories": {
       "implementation": "Implementation",

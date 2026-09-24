@@ -62,7 +62,7 @@ function WizardStep({
           aria-hidden="true"
           className={cn(
             "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
-            isCurrent ? "border-digg-black-100" : "border-brown-400",
+            isCurrent ? "border-digg-black-100" : "border-digg-brown-100",
             !isReachable && "border-dashed",
             // A second ring rather than only a different hue: the 1px
             // border colour on its own was the sole visual cue, which
@@ -71,7 +71,7 @@ function WizardStep({
             // outside it — see the nav's vertical padding, which is what
             // gives the 1px that still bleeds somewhere to land.
             hasErrors &&
-              "border-digg-error outline-2 -outline-offset-1 outline-digg-error",
+              "border-digg-error-text outline-2 -outline-offset-1 outline-digg-error-text",
           )}
         >
           {isCurrent && (
@@ -92,7 +92,7 @@ function WizardStep({
           "mt-2.5 max-w-full px-0.5 text-center text-sm leading-tight",
           isCurrent
             ? "font-semibold text-digg-black-100"
-            : "font-normal text-digg-brown-50",
+            : "font-normal text-digg-brown-100",
         )}
       >
         {label}

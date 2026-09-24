@@ -17,8 +17,13 @@ const makeArea = (n: number): AreaAssessment => ({
   summary: `Summary for area ${n}`,
   keyObservations: [`Observation ${n}.1`],
   recommendations: [
-    { title: `Rec ${n}.1`, description: "Do the thing", priority: "high" },
+    {
+      title: `Rec ${n}.1`,
+      description: "Do the thing",
+      basedOn: [`q${n}-example`],
+    },
   ],
+  basedOn: [`q${n}-example`],
 });
 
 const report: HCGAnalysisReport = {
@@ -95,8 +100,11 @@ describe("area accordions", () => {
     const item = areaTrigger(1).closest("[data-slot='accordion-item']");
     expect(item).not.toBeNull();
     expect(within(item as HTMLElement).getAllByText("45%")).not.toHaveLength(0);
+    // Queried by element, not by role: the bar is aria-hidden (the score is
+    // already text beside it), so it is deliberately absent from the
+    // accessibility tree. What this test cares about is that it still renders.
     expect(
-      within(item as HTMLElement).getByRole("progressbar"),
+      (item as HTMLElement).querySelector("[data-slot='progress']"),
     ).toBeInTheDocument();
   });
 
@@ -181,6 +189,75 @@ describe("area accordions", () => {
   });
 });
 
+describe("a principle nobody answered", () => {
+  const unanswered: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [{ ...makeArea(1), answered: false }, makeArea(2)],
+  };
+
+  const renderUnanswered = () =>
+    render(
+      <HCGSelfAssessmentReport
+        report={unanswered}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+
+  it("shows no level, risk or score for it, but says why", () => {
+    renderUnanswered();
+    const trigger = areaTrigger(1);
+    expect(trigger).toHaveTextContent("areas.notAssessed");
+    expect(trigger).not.toHaveTextContent("practiceLevelLabels.partial");
+    expect(trigger).not.toHaveTextContent("riskLabels.medium");
+    expect(trigger).not.toHaveTextContent("45%");
+  });
+
+  it("keeps them for a principle that was answered", () => {
+    renderUnanswered();
+    const trigger = areaTrigger(2);
+    expect(trigger).toHaveTextContent("practiceLevelLabels.partial");
+    expect(trigger).toHaveTextContent("45%");
+  });
+
+  it("says how many areas the total score rests on", () => {
+    renderUnanswered();
+    expect(screen.getByText(/summary.coverage/)).toBeInTheDocument();
+  });
+
+  it("says nothing about coverage when every area was answered", () => {
+    renderReport();
+    expect(screen.queryByText(/summary.coverage/)).not.toBeInTheDocument();
+  });
+});
+
+describe("a self-assessment where no principle was answered", () => {
+  const none: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [
+      { ...makeArea(1), answered: false },
+      { ...makeArea(2), answered: false },
+    ],
+  };
+
+  it("shows no total score or level, only that nothing was answered", () => {
+    render(
+      <HCGSelfAssessmentReport
+        report={none}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+    expect(screen.queryByText("45%")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("practiceLevelLabels.partial"),
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByText("areas.notAssessed").length).toBeGreaterThan(0);
+  });
+});
+
 describe("per-area sources", () => {
   it("lists the documents that fed the area, grouped per document", async () => {
     const user = userEvent.setup();
@@ -229,5 +306,51 @@ describe("per-area sources", () => {
 
     expect(screen.queryByText("areas.sourcesTitle")).not.toBeInTheDocument();
     expect(screen.queryByText("areas.sourcesEmpty")).not.toBeInTheDocument();
+  });
+});
+
+describe("discussion points", () => {
+  it("renders each point without a priority badge", async () => {
+    renderReport();
+    const user = userEvent.setup();
+    await user.click(areaTrigger(1));
+
+    expect(screen.getByText("Rec 1.1")).toBeInTheDocument();
+    expect(screen.queryByText(/priorityLabels\./)).not.toBeInTheDocument();
+  });
+});
+
+describe("a principle answered not relevant throughout", () => {
+  const notRelevant: HCGAnalysisReport = {
+    ...report,
+    areaAssessments: [
+      {
+        ...makeArea(1),
+        answered: false,
+        notRelevant: true,
+        summary: "",
+        recommendations: [],
+      },
+      makeArea(2),
+    ],
+  };
+
+  it("says it does not apply, shows no level or score, and explains instead of a summary", async () => {
+    render(
+      <HCGSelfAssessmentReport
+        report={notRelevant}
+        sources={[]}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+      />,
+    );
+    const trigger = areaTrigger(1);
+    expect(trigger).toHaveTextContent("areas.notApplicable");
+    expect(trigger).not.toHaveTextContent("areas.notAssessed");
+    expect(trigger).not.toHaveTextContent("45%");
+
+    const user = userEvent.setup();
+    await user.click(trigger);
+    expect(screen.getByText("areas.notApplicableText")).toBeInTheDocument();
   });
 });
