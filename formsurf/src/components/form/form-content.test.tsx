@@ -492,3 +492,91 @@ describe("FormContent submit rejection recovery", () => {
     expect(submitAction).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * HCG-48: each numbered step pushes a `formStep` event to the Matomo data
+ * layer. Unnumbered pages (HCG's context page) are not steps and push nothing.
+ */
+describe("wizard step analytics", () => {
+  beforeEach(() => {
+    delete window._mtm;
+  });
+
+  afterEach(() => {
+    delete window._mtm;
+  });
+
+  const formSteps = () =>
+    (window._mtm ?? []).filter(
+      (entry) => (entry as { event?: string }).event === "formStep",
+    ) as { eventCategory: string; eventAction: string }[];
+
+  function renderWizard(formId: string) {
+    const [configs, pages] =
+      formId === "hcg-self-assessment"
+        ? [hcgConfigs, hcgPages]
+        : [aiRiskConfigs, aiRiskPages];
+    const { Wrapper } = makeWrapper(formId, pages);
+    const view = render(
+      <FormContent fieldConfigs={configs} submitLabel="Send" pages={pages} />,
+      { wrapper: Wrapper },
+    );
+    return { ...view, pages, user: userEvent.setup() };
+  }
+
+  it("pushes the first step on load when it is numbered", () => {
+    renderWizard("ai-risk-assessment");
+
+    expect(formSteps()).toEqual([
+      expect.objectContaining({
+        eventCategory: "Step 1",
+        eventAction: aiRiskPages[0].title,
+      }),
+    ]);
+  });
+
+  it("pushes nothing for an unnumbered page", () => {
+    renderWizard("hcg-self-assessment");
+
+    expect(hcgPages[0].numberedIndex).toBeNull();
+    expect(formSteps()).toEqual([]);
+  });
+
+  it("numbers steps as the user sees them, not by wizard page", async () => {
+    const { user } = renderWizard("hcg-self-assessment");
+
+    await user.click(step(2));
+
+    await waitFor(() => {
+      expect(formSteps()).toEqual([
+        expect.objectContaining({
+          eventCategory: "Step 1",
+          eventAction: hcgPages[1].title,
+        }),
+      ]);
+    });
+  });
+
+  it("pushes once per landing, again on returning to a step", async () => {
+    const { user, rerender, pages } = renderWizard("ai-risk-assessment");
+
+    await user.click(step(2));
+    await waitFor(() => expect(formSteps()).toHaveLength(2));
+    rerender(
+      <FormContent
+        fieldConfigs={aiRiskConfigs}
+        submitLabel="Send"
+        pages={pages}
+      />,
+    );
+    await user.click(step(1));
+
+    await waitFor(() => {
+      expect(formSteps().map((e) => e.eventCategory)).toEqual([
+        "Step 1",
+        "Step 2",
+        "Step 1",
+      ]);
+    });
+  });
+});
