@@ -195,11 +195,8 @@ applications:
   #
   # Requires, out of band (flexible resources are not in git):
   #   upsun resources:set --size jaeger:1 --disk jaeger:5120
-  #   upsun variable:create --level project --name env:JAEGER_UI_PASSWORD --sensitive true --value '<any plain string>'
-  #   upsun variable:create --level project --name env:JAEGER_UI_USER --value ops   # optional, defaults to ops
-  # The password is a plain string; the start command below hashes it with the
-  # Caddy binary in this container, so no local tooling is needed. Set
-  # JAEGER_UI_BCRYPT instead if you would rather not store it in plaintext.
+  # No route and no credentials — the UI is reached over an SSH tunnel:
+  #   upsun tunnel:single --app frontend --relationship jaeger
   jaeger:
     type: "composable:25.11"
     # The HIGH_CPU default at 0.25 CPU is 128MB; Badger memory-maps its value log.
@@ -246,25 +243,6 @@ applications:
           # read-only root FS — point it at the writable mount.
           export XDG_CONFIG_HOME=/app/data/caddy XDG_DATA_HOME=/app/data/caddy
           mkdir -p /app/data/badger/keys /app/data/badger/values
-          # Caddy's basic_auth only accepts bcrypt, so hash the plaintext
-          # JAEGER_UI_PASSWORD here with the Caddy binary that is already in this
-          # container. Nobody needs htpasswd or a local Caddy to deploy this app.
-          # A pre-computed JAEGER_UI_BCRYPT still wins if it is set.
-          export JAEGER_UI_USER="${JAEGER_UI_USER:-ops}"
-          if [ -z "$JAEGER_UI_BCRYPT" ]; then
-            if [ -n "$JAEGER_UI_PASSWORD" ]; then
-              export JAEGER_UI_BCRYPT="$(caddy hash-password --plaintext "$JAEGER_UI_PASSWORD")"
-            else
-              # No credentials configured. An empty hash is NOT a soft failure:
-              # `basic_auth` refuses to adapt ("username and password cannot be
-              # empty or missing"), Caddy never starts, and the container
-              # crash-loops — taking trace ingest down with the UI. Hash an
-              # unguessable random string instead, so the config is valid and
-              # only the UI is unreachable (401 on every request).
-              echo "[jaeger] JAEGER_UI_PASSWORD unset — UI locked shut, ingest still up"
-              export JAEGER_UI_BCRYPT="$(caddy hash-password --plaintext "$(head -c 32 /dev/urandom | base64)")"
-            fi
-          fi
           ./bin/jaeger --config jaeger.yaml &
           JAEGER_PID=$!
           # If Jaeger dies, take the container down so Upsun restarts it.

@@ -85,7 +85,7 @@ live in `observability/jaeger/`.
 - **Storage:** Badger on the `/data` storage mount. Retention is the
   span TTL in `jaeger.yaml` (7 days) — there is no separate compaction
   or purge job.
-- **Route:** `https://jaeger.{default}/`.
+- **Route:** none — reached over an SSH tunnel (see **Access** below).
 
 Three things about this app are load-bearing and easy to break:
 
@@ -116,36 +116,29 @@ Three things about this app are load-bearing and easy to break:
    `upsun ssh -A jaeger -- pkill -f bin/jaeger`, then check
    `upsun log --app jaeger app` shows a restart.
 
-**Auth.** Jaeger has none of its own. What needs protecting is only the
-part that is public, so Caddy splits the two paths:
+**Access.** Jaeger has no auth of its own, and the app has no public
+route. Upsun issues one Let's Encrypt certificate per environment
+covering every route hostname, all-or-nothing, so a jaeger hostname
+without DNS would block HTTPS for both sites. Only two things reach
+`$PORT`, and both are inside the project boundary, so neither carries
+credentials:
 
-- **Ingest is internal-only and unauthenticated.** `frontend` posts to
-  `http://jaeger.internal/v1/traces`, which is container-to-container on
-  the project network and never passes through Upsun's router. That
-  network is the boundary; a shared secret on top would add a rotation
-  chore and a value to leak, and buy nothing. Caddy recognises this path
-  by the `.internal` host plus the absence of `X-Forwarded-For`, and
-  refuses `/v1/traces` with a 403 on the public hostname — an open
-  receiver on a public route is a free way to pollute the store and fill
-  the disk.
-- **The UI carries `basic_auth`,** because that is what is deliberately
-  exposed. Per-app rather than Upsun's HTTP access control, which is
-  environment-wide and would also gate `frontend` (that is what
-  `FORCE_DOWNLOAD_FILES` in `formsurf/.environment` exists to work
-  around).
+- **Ingest.** `frontend` posts to `http://jaeger.internal/v1/traces`,
+  container-to-container on the project network.
+- **UI.** Operators open an SSH tunnel over frontend's relationship:
 
-The host-based split is the one assumption here not confirmed from
-Upsun's docs: it holds unless the router forwards a request whose `Host`
-was forged to `jaeger.internal` *and* strips `X-Forwarded-For`. Verify
-on the first branch deploy:
+  ```bash
+  upsun tunnel:single --app frontend --relationship jaeger
+  # → http://127.0.0.1:30000
+  ```
 
-```bash
-# expect 403, not 200
-curl -i -X POST -H 'Host: jaeger.internal' \
-  "https://jaeger.<branch>.<project>.upsun.app/v1/traces"
-```
+  Anyone who can open that tunnel can already SSH into the container,
+  so a password on top would defend against nothing.
 
-If that ever returns anything but 403, put the bearer token back.
+Caddy refuses every request carrying `X-Forwarded-For` with a 403.
+Only traffic through Upsun's router has that header, so re-adding a
+route by mistake exposes a 403 — not an unauthenticated trace store and
+an open receiver that fills the disk.
 
 **Required out-of-band setup.** This project uses flexible resources
 and has no `resources.yaml`, so sizing is invisible to git and a new
@@ -153,47 +146,7 @@ app gets nothing until you say so:
 
 ```bash
 upsun resources:set --size jaeger:1 --disk jaeger:5120
-
-# UI password — the only secret this app needs. Any plain string.
-upsun variable:create --level project --name env:JAEGER_UI_PASSWORD \
-  --sensitive true --value 'choose-something-long'
-
-# Optional; defaults to "ops" if unset.
-upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
 ```
-
-No local tooling is involved. Caddy's `basic_auth` only accepts bcrypt,
-so the app's start command hashes `JAEGER_UI_PASSWORD` on boot using the
-Caddy binary that is already in the container — you never generate or
-handle a hash. Any characters are fine, including spaces and `$`
-(verified with a password containing both).
-
-Setting a plaintext variable rather than a hash is a deliberate call:
-anything that can read the app's environment already has the container,
-so a hash at rest there defends against nothing. If you would rather not
-store it in plaintext anyway, set `JAEGER_UI_BCRYPT` to a bcrypt hash
-instead and it takes precedence — `htpasswd -nbB -C 12 ops 'pw'` or
-`docker run --rm caddy:2-alpine caddy hash-password --plaintext 'pw'`
-both produce a usable value (`$2a$`, `$2b$` and `$2y$` all work). Note
-that `openssl passwd` cannot: it only offers MD5 and SHA. Single-quote
-the hash — inside double quotes the shell eats every `$` segment and
-`"$2y$12$Kv7..."` collapses to `y2`.
-
-Set the password *before* the route goes live. With neither variable
-set, the start command hashes a random string instead, so `basic_auth`
-401s every request: you are locked out of the UI, but the app stays
-healthy and trace ingest is unaffected. Look for `JAEGER_UI_PASSWORD
-unset` in `upsun log --app jaeger app`. That substitution is load-bearing
-— an empty hash does not fall through to a 401, it makes `basic_auth`
-refuse to adapt ("username and password cannot be empty or missing"), so
-Caddy never starts and the container crash-loops with ingest down.
-
-A malformed `JAEGER_UI_BCRYPT` (a plaintext password, a `y2` from bad
-quoting, a SHA hash) fails the same hard way, and is the one to
-recognise: it adapts fine but Caddy dies at startup, so the whole app
-sits in a restart loop rather than returning an auth error. Look for
-`base64-decoding password` in the same log. No failure mode exposes
-anything; the difference is whether traces keep flowing.
 
 ### Logs
 
