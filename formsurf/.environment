@@ -56,9 +56,8 @@ export NEXT_CPUS=1
 # ---------------------------------------------------------------------------
 if [ -n "$PLATFORM_RELATIONSHIPS" ]; then
   # Container-to-container on the project network: it never passes through
-  # Upsun's router, so no credentials are needed and none are sent. Caddy
-  # recognises this path by the .internal host and lets it through
-  # unauthenticated; the same path from the public route is refused.
+  # Upsun's router, so no credentials are needed and none are sent. jaeger has
+  # no public route, and Caddy refuses anything that arrived via the router.
   export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="http://jaeger.internal/v1/traces"
   export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
 

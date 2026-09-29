@@ -177,8 +177,10 @@ Jaeger for OTLP traces.
     the Jaeger container from `docker-compose.yml`
     (UI: <http://localhost:16686>).
   - On Upsun: `http://jaeger.internal/v1/traces` → the self-hosted
-    `jaeger` app (Jaeger v2, Apache-2.0), UI at `https://jaeger.<domain>`
-    behind Caddy basic auth. Traces never leave the project network.
+    `jaeger` app (Jaeger v2, Apache-2.0). It has no public route; the
+    UI is reached with
+    `upsun tunnel:single --app frontend --relationship jaeger`.
+    Traces never leave the project network.
     Retention is Badger's 7-day span TTL.
 - **AI SDK telemetry.** `instrumentation.node.ts` registers
   `@ai-sdk/otel`, so every model call becomes a GenAI span in the same
