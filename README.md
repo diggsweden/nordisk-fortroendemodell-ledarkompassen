@@ -93,6 +93,7 @@ troubleshooting, model selection), see
 - `http://<your-lan-ip>:3000` — the same, over your network (e.g. from a
   phone on the same wifi). `next dev` prints the exact address on startup.
 - <http://localhost:4983> —  AI SDK DevTools.
+- <http://localhost:16686> — Jaeger UI (traces, see [Tracing](#tracing)).
 
 Individual forms:
 
@@ -104,6 +105,33 @@ The app also supports per-form subdomains in dev (see
 
 - <http://ai.localhost:3000>
 - <http://hcg.localhost:3000>
+
+## Tracing
+
+The app exports OpenTelemetry traces (spans only — no metrics, and logs
+go to stdout) to Jaeger. Every AI SDK model call is a span in the same
+trace as the Effect spans around it, and each JSON log line carries its
+`trace_id`, so the workflow is: find the request in Jaeger, copy the
+trace ID, grep the app log.
+
+- **Locally:** `docker compose up -d` starts Jaeger; the UI is at
+  <http://localhost:16686>.
+- **On Upsun:** the `jaeger` app has no public route. Open the UI over
+  an SSH tunnel on frontend's relationship:
+
+  ```bash
+  upsun tunnel:single -e <environment> --app frontend --relationship jaeger
+  # → http://127.0.0.1:30000
+  ```
+
+  No credentials — anyone who can open the tunnel already has SSH
+  access to the project. Retention is 7 days.
+
+Self-hosting Jaeger in the project is a stopgap until there is an
+external OTel sink to send to. Exporters are configured only through
+the standard `OTEL_*` variables in `formsurf/.environment`, so moving
+is a config change. See [`docs/deploy/upsun.md`](./docs/deploy/upsun.md)
+for the container details.
 
 ## Common scripts
 

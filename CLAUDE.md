@@ -96,6 +96,13 @@ z.string().register(formRegistry, {
 
 Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1 | 2 | 3`), `sectionKey` (groups fields under section headers).
 
+### Debugging with traces
+
+The app exports OpenTelemetry traces (no metrics) to Jaeger. AI SDK model calls and Effect spans share one trace, and JSON log lines carry `trace_id`.
+
+- **Local:** Jaeger UI at http://localhost:16686 (`docker compose up -d`)
+- **Production / preview:** no public route. Tunnel in with `upsun tunnel:single -e <environment> --app frontend --relationship jaeger`, then open http://127.0.0.1:30000. Logs: `upsun log --app frontend app`, grep for the trace ID.
+
 ---
 
 ## Do NOT
