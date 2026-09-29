@@ -1,8 +1,10 @@
 # Caddy exists in this container for two reasons:
 #   1. Upsun exposes one port per app; Jaeger has two listeners (OTLP + UI).
-#   2. Jaeger has no authentication of its own, and this app has a public route.
+#   2. Jaeger has no authentication of its own. The app has no public route —
+#      the UI is reached through an SSH tunnel on frontend's relationship — so
+#      basic_auth is defence in depth, and keeps the UI safe if a route returns.
 #
-# Upsun's router terminates TLS and forwards plain HTTP to $PORT, so automatic
+# Traffic arrives as plain HTTP on $PORT (relationship or tunnel), so automatic
 # HTTPS must be off. A port-only site address already disables it, but say so
 # explicitly rather than depend on that behaviour.
 {
