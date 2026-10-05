@@ -57,7 +57,15 @@ All server-side logic uses Effect for typed errors, dependency injection, and co
 | `AnalysisStorageService` | Report persistence in Valkey with TTL |
 | `FormService` | Form registry, prompt building |
 
-Services compose via `AppLayer` in `lib/effect/services/index.ts`. See `.claude/skills/effect-ts/` for patterns.
+Services compose via `AppLayer` in `lib/effect/services/index.ts`. Run programs only through `runEffect` (request entry points, `lib/effect/runtime.ts`) or `runWithServices` (plain callbacks such as AI SDK tools, `lib/effect/request-span.ts`); both parent the work on the active OTel span. `appRuntime` is deliberately not exported.
+
+### Learning more about Effect
+
+This repository uses the Effect Typescript library (v4).
+
+Before writing any Effect code, first read `formsurf/node_modules/effect/AGENTS.md` **completely**, and follow the links in the file when required.
+
+If you need to learn more about particular Effect apis and concepts that the guide doesn't cover, search through the source code in `formsurf/node_modules/effect/src`.
 
 ### AI Chat Tools
 
@@ -147,7 +155,6 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 | Skill          | When to Use                                          |
 | -------------- | ---------------------------------------------------- |
-| `effect-ts`    | Server-side error handling, services, Effect library |
 | `deployment`   | Docker, Upsun, caching, infrastructure               |
 | `next-dev-loop`| Verify Next.js runtime behavior after editing app code (pairs with the `next-devtools` MCP) |
 
