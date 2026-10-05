@@ -53,7 +53,8 @@ function requestHandler(uuid: string, locale: string) {
     }
 
     // Fetch stored analysis from Valkey
-    const result = yield* AnalysisStorageService.get(parseResult.data.uuid);
+    const analysisStorage = yield* AnalysisStorageService;
+    const result = yield* analysisStorage.get(parseResult.data.uuid);
 
     // Resolve the PDF template owned by the form that produced the report.
     // An unknown formId (stale data from a removed form, corruption) is a
@@ -113,7 +114,7 @@ function requestHandler(uuid: string, locale: string) {
           Response.json({ error: "Service unavailable" }, { status: 503 }),
         ),
     }),
-    Effect.catchAllDefect((defect) =>
+    Effect.catchDefect((defect) =>
       Effect.logError("Unexpected error in PDF generation", {
         defect: String(defect),
       }).pipe(

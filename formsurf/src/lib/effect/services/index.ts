@@ -29,12 +29,13 @@ import { StorageBackendLayer } from "./StorageBackend";
 /**
  * Composed application layer for all Effect services.
  *
- * Each service declares its own `dependencies` in its Effect.Service()
- * definition, so most wiring is automatic. Layers provided via
+ * Each service provides its own dependencies in its static `layer`, so most
+ * wiring is automatic. Layers provided via
  * `provideMerge`/`provide` below are either:
  *
  * - **Infrastructure layers** (`StorageBackendLayer`, `AIProviderConfigLayer`)
- *   that are Context.Tag-based selection layers, not Effect.Service classes.
+ *   that select an implementation at runtime, not service classes with a
+ *   static `layer`.
  *   These stay at the composition root so tests can override them.
  * - **Cross-dependency layers** (`FormKnowledgeService`, `FileStorageService`)
  *   consumed by services within the mergeAll that can't resolve each other.
@@ -47,19 +48,19 @@ import { StorageBackendLayer } from "./StorageBackend";
  * ```
  */
 export const AppLayer = Layer.mergeAll(
-  FormService.Default,
-  AIService.Default,
-  AnalysisStorageService.Default,
-  ConversationService.Default,
-  ContextBudgetService.Default,
-  GuardrailsService.Default,
-  FileStorageService.Default,
-  RetrievalService.Default,
-  GenerationService.Default,
-  CitationService.Default,
+  FormService.layer,
+  AIService.layer,
+  AnalysisStorageService.layer,
+  ConversationService.layer,
+  ContextBudgetService.layer,
+  GuardrailsService.layer,
+  FileStorageService.layer,
+  RetrievalService.layer,
+  GenerationService.layer,
+  CitationService.layer,
 ).pipe(
-  Layer.provideMerge(FormKnowledgeService.Default),
-  Layer.provideMerge(ChromaProvider.Default),
+  Layer.provideMerge(FormKnowledgeService.layer),
+  Layer.provideMerge(ChromaProvider.layer),
   Layer.provideMerge(StorageBackendLayer),
   Layer.provideMerge(AIProviderLayer),
   Layer.provide(AIProviderConfigLayer),

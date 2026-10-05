@@ -18,7 +18,7 @@
 import "server-only";
 
 import { safeValidateUIMessages } from "ai";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 import {
   type MergeResult,
   mergeToolOutputs,
@@ -250,25 +250,24 @@ function parseAndValidateConversation(
  *
  * @example
  * ```typescript
- * const { id, conversation, validatedMessages } = yield* ConversationService.loadOrCreate(
+ * const conversations = yield* ConversationService;
+ * const { id, conversation, validatedMessages } = yield* conversations.loadOrCreate(
  *   body.id,
  *   body.formId
  * );
  * // validatedMessages.messages are hydrated — ready for merge/budget/streamText
  *
  * // Hydrate incoming client message
- * const hydratedMsg = yield* ConversationService.hydrateMessage(body.message, id);
+ * const hydratedMsg = yield* conversations.hydrateMessage(body.message, id);
  *
  * // Persist — dehydration is automatic
- * yield* ConversationService.replaceMessages(id, messages);
+ * yield* conversations.replaceMessages(id, messages);
  * ```
  */
-export class ConversationService extends Effect.Service<ConversationService>()(
+export class ConversationService extends Context.Service<ConversationService>()(
   "ConversationService",
   {
-    dependencies: [AttachmentHydrationService.Default],
-    accessors: true,
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const storage = yield* StorageBackend;
       const hydration = yield* AttachmentHydrationService;
 
@@ -831,4 +830,8 @@ export class ConversationService extends Effect.Service<ConversationService>()(
       return service;
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make).pipe(
+    Layer.provide(AttachmentHydrationService.layer),
+  );
+}

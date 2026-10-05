@@ -9,7 +9,7 @@
 import "server-only";
 
 import { generateText, Output } from "ai";
-import { Effect, identity, Schedule } from "effect";
+import { Context, Effect, identity, Layer, Schedule } from "effect";
 
 import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
@@ -21,11 +21,10 @@ import type { GenerateObjectParams } from "./analysis-types";
 // GenerationService
 // =============================================================================
 
-export class GenerationService extends Effect.Service<GenerationService>()(
+export class GenerationService extends Context.Service<GenerationService>()(
   "GenerationService",
   {
-    dependencies: [AIProviderLayer],
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const provider = yield* AIProvider;
       const config = yield* AIProviderConfig;
 
@@ -108,15 +107,17 @@ export class GenerationService extends Effect.Service<GenerationService>()(
           // success into a hard failure. Each form sets its own budget.
           params.timeout === undefined
             ? identity
-            : Effect.timeoutFail({
+            : Effect.timeoutOrElse({
                 duration: params.timeout,
-                onTimeout: () =>
-                  new AIError({
-                    cause: null,
-                    message: `Generation timed out after ${String(params.timeout)}`,
-                    provider: config.providerName,
-                    retryable: true,
-                  }),
+                orElse: () =>
+                  Effect.fail(
+                    new AIError({
+                      cause: null,
+                      message: `Generation timed out after ${String(params.timeout)}`,
+                      provider: config.providerName,
+                      retryable: true,
+                    }),
+                  ),
               }),
           Effect.retry({
             times: 2,
@@ -143,4 +144,9 @@ export class GenerationService extends Effect.Service<GenerationService>()(
       };
     }),
   },
-) {}
+) {
+  static readonly layerWithoutDependencies = Layer.effect(this, this.make);
+  static readonly layer = this.layerWithoutDependencies.pipe(
+    Layer.provide(AIProviderLayer),
+  );
+}

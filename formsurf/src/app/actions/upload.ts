@@ -205,7 +205,7 @@ const uploadProgram = Effect.fn("upload.action")(
             },
       ),
   }),
-  Effect.catchAllDefect((defect) =>
+  Effect.catchDefect((defect) =>
     Effect.logError("Unexpected upload error", {
       defect: String(defect),
     }).pipe(
@@ -240,7 +240,7 @@ const deleteProgram = Effect.fn("delete.action")(
         error: e.message,
       }),
   }),
-  Effect.catchAllDefect((defect) =>
+  Effect.catchDefect((defect) =>
     Effect.logError("Unexpected delete error", {
       defect: String(defect),
     }).pipe(

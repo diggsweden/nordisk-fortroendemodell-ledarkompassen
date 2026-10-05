@@ -26,7 +26,7 @@ import {
   stepCountIs,
   streamText,
 } from "ai";
-import { Effect, Runtime } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
@@ -70,13 +70,8 @@ const FORCE_DOWNLOAD_FILES = process.env.FORCE_DOWNLOAD_FILES === "true";
  * return stream.toDataStreamResponse();
  * ```
  */
-export class AIService extends Effect.Service<AIService>()("AIService", {
-  dependencies: [
-    AIProviderLayer,
-    ToolRegistryLayer,
-    FileStorageService.Default,
-  ],
-  effect: Effect.gen(function* () {
+export class AIService extends Context.Service<AIService>()("AIService", {
+  make: Effect.gen(function* () {
     // Get dependencies from context
     const provider = yield* AIProvider;
     const config = yield* AIProviderConfig;
@@ -84,10 +79,10 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
 
     const fileStorage = yield* FileStorageService;
 
-    // Capture runtime for bridging Effect programs into AI SDK callbacks.
-    // AI SDK expects plain JS functions; Runtime.run*(rt) bridges back into
-    // Effect so logging, spans, and error handling flow through OTel.
-    const rt = yield* Effect.runtime();
+    // Capture services for bridging Effect programs into AI SDK callbacks.
+    // AI SDK expects plain JS functions; Effect.run*With(services) bridges back
+    // into Effect so logging, spans, and error handling flow through OTel.
+    const services = yield* Effect.context();
 
     /**
      * Create a download handler bound to a specific conversation.
@@ -98,7 +93,7 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
       conversationId?: string,
     ): Experimental_DownloadFunction => {
       return (options) =>
-        Runtime.runPromise(rt)(
+        Effect.runPromiseWith(services)(
           Effect.all(
             options.map(({ url, isUrlSupportedByModel }) => {
               // Internal upload URLs (e.g. http://localhost/uploads/…) are
@@ -196,4 +191,13 @@ export class AIService extends Effect.Service<AIService>()("AIService", {
       ),
     };
   }),
-}) {}
+}) {
+  static readonly layerWithoutDependencies = Layer.effect(this, this.make);
+  static readonly layer = this.layerWithoutDependencies.pipe(
+    Layer.provide([
+      AIProviderLayer,
+      ToolRegistryLayer,
+      FileStorageService.layer,
+    ]),
+  );
+}

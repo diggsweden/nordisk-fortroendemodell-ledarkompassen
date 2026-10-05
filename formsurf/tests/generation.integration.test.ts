@@ -15,7 +15,7 @@ const HAS_API_KEY =
   !!process.env.MISTRAL_API_KEY || !!process.env.OPENAI_API_KEY;
 
 describe.skipIf(!HAS_API_KEY)("GenerationService integration", () => {
-  const testLayer = GenerationService.Default.pipe(
+  const testLayer = GenerationService.layer.pipe(
     Layer.provide(AIProviderConfigLayer),
   );
 

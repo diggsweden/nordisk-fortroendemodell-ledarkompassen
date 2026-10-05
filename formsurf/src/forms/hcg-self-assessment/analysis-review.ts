@@ -292,7 +292,7 @@ type ReviewArgs = {
   readonly functionId: string;
   readonly telemetryContext?: TelemetryContext;
   /** Time budget for the model call; the draft passes with a warning when it runs out. */
-  readonly timeout?: Duration.DurationInput;
+  readonly timeout?: Duration.Input;
 };
 
 /**
@@ -342,7 +342,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
       })
       .pipe(
         Effect.timeoutOption(timeout),
-        Effect.catchAll((error) =>
+        Effect.catch((error) =>
           Effect.logWarning(
             `[hcg-analyze] review of ${functionId} failed; draft passes unreviewed`,
             { error: errorLine(error) },

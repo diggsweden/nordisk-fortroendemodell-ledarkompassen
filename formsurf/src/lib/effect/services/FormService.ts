@@ -4,7 +4,7 @@
 import "server-only";
 
 import type { SystemModelMessage } from "ai";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { getFormById } from "@/forms";
 import type { Form } from "@/forms/types";
@@ -40,9 +40,8 @@ import {
  *
  * Provides typed access to form schemas, field metadata, and prompt building.
  */
-export class FormService extends Effect.Service<FormService>()("FormService", {
-  accessors: true,
-  effect: Effect.gen(function* () {
+export class FormService extends Context.Service<FormService>()("FormService", {
+  make: Effect.gen(function* () {
     /**
      * Build schema context from resolved field configs.
      * Uses translated labels and option labels for AI context.
@@ -468,4 +467,6 @@ export class FormService extends Effect.Service<FormService>()("FormService", {
         ),
     };
   }),
-}) {}
+}) {
+  static readonly layer = Layer.effect(this, this.make);
+}

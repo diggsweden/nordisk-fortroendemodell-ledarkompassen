@@ -17,7 +17,7 @@
  */
 
 import { createOpenAI } from "@ai-sdk/openai";
-import { Config, Effect, Option, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Option, Redacted } from "effect";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -48,23 +48,23 @@ import type { AIProviderService } from "./AIProvider";
  * ConfigError is surfaced at this layer boundary if required config is missing.
  * This keeps configuration concerns separate from AI streaming logic.
  */
-export class OpenAIAIProvider extends Effect.Service<OpenAIAIProvider>()(
+export class OpenAIAIProvider extends Context.Service<OpenAIAIProvider>()(
   "OpenAIAIProvider",
   {
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       // Read required API key (redacted in logs for security)
-      const apiKey = yield* Config.redacted("OPENAI_API_KEY");
+      const apiKey = yield* Config.Redacted("OPENAI_API_KEY");
 
       // Read required model name
-      const modelId = yield* Config.string("OPENAI_MODEL_NAME");
+      const modelId = yield* Config.String("OPENAI_MODEL_NAME");
 
       // Read optional base URL with default
-      const baseURL = yield* Config.string("OPENAI_BASE_URL").pipe(
+      const baseURL = yield* Config.String("OPENAI_BASE_URL").pipe(
         Config.withDefault("https://api.openai.com/v1"),
       );
 
       // Read optional organization ID
-      const organization = yield* Config.string("OPENAI_ORGANIZATION").pipe(
+      const organization = yield* Config.String("OPENAI_ORGANIZATION").pipe(
         Config.option,
       );
 
@@ -85,4 +85,6 @@ export class OpenAIAIProvider extends Effect.Service<OpenAIAIProvider>()(
       } satisfies AIProviderService;
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

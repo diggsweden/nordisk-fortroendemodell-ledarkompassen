@@ -16,7 +16,6 @@
  */
 
 import "./setup-env";
-import { NodeRuntime } from "@effect/platform-node";
 import { Console, Effect, Layer } from "effect";
 
 import {
@@ -57,9 +56,11 @@ const main = Effect.gen(function* () {
 // Entry Point
 // =============================================================================
 
-const IngestLayer = FormKnowledgeService.Default.pipe(
-  Layer.provide(ChromaProvider.Default),
+const IngestLayer = FormKnowledgeService.layer.pipe(
+  Layer.provide(ChromaProvider.layer),
   Layer.provide(AIProviderConfigLayer),
 );
 
-main.pipe(Effect.provide(IngestLayer), NodeRuntime.runMain);
+// Effect 4 keeps the process alive until the fiber settles; a failure rejects
+// and exits non-zero.
+await Effect.runPromise(main.pipe(Effect.provide(IngestLayer)));
