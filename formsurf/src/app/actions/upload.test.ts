@@ -59,10 +59,8 @@ vi.mock("@/lib/effect/runtime", async () => {
   );
 
   return {
-    appRuntime: {
-      runPromise: <A>(effect: EffectType.Effect<A>) =>
-        Effect.runPromise(effect.pipe(Effect.provide(testLayer))),
-    },
+    runEffect: <A>(effect: EffectType.Effect<A>) =>
+      Effect.runPromise(effect.pipe(Effect.provide(testLayer))),
   };
 });
 

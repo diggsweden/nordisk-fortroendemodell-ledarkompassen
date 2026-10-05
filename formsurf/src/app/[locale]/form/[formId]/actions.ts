@@ -11,7 +11,7 @@ import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/navigation";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { NotFoundError, type SchemaError } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
@@ -275,7 +275,7 @@ export async function submitAndAnalyze(
     }),
   );
 
-  const outcome = await appRuntime.runPromise(program);
+  const outcome = await runEffect(program);
 
   if ("analysisError" in outcome || "errors" in outcome) {
     return outcome;
