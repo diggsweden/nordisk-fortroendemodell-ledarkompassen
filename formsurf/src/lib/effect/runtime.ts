@@ -16,8 +16,11 @@ import { AppLayer } from "./services";
 import { AITelemetryLayer } from "./telemetry";
 import { TracingLayer } from "./tracing";
 
-const AppLayerWithTracing = TracingLayer.pipe(
-  Layer.provideMerge(AppLayer),
+// AppLayer is built with the tracer provided, not alongside it: services captured
+// at construction (ToolRegistry hands them to tools) must carry the OTel tracer,
+// or the spans they open go to the default tracer and are never exported.
+const AppLayerWithTracing = AppLayer.pipe(
+  Layer.provideMerge(TracingLayer),
   Layer.provideMerge(StructuredLogLayer),
   Layer.merge(AITelemetryLayer),
 );

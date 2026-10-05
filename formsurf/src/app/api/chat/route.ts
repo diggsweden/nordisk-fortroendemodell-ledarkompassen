@@ -22,6 +22,7 @@ import {
   type NotFoundError,
   SchemaError,
 } from "@/lib/effect/errors";
+import { runWithServices } from "@/lib/effect/request-span";
 import { runEffect } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
@@ -232,7 +233,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
 
     // Capture the current services for the onFinish callback.
     // onFinish runs as a plain async function after the stream ends,
-    // outside the Effect context — Effect.runPromiseWith(services) bridges back in.
+    // outside the Effect context — runWithServices(services) bridges back in.
     const services = yield* Effect.context();
 
     const uiStream = toUIMessageStream({
@@ -241,7 +242,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       generateMessageId: generateId,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
         // persistStreamResult dehydrates internally — no format conversion here
-        await Effect.runPromiseWith(services)(
+        await runWithServices(services)(
           conversationService
             .persistStreamResult(
               conversationId,

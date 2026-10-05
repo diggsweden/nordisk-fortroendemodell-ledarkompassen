@@ -14,6 +14,7 @@ import "server-only";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { tool } from "ai";
 import { Effect } from "effect";
+import { runWithServices } from "@/lib/effect/request-span";
 
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 
@@ -151,7 +152,7 @@ function getNextStartIndex(messages: ModelMessage[]): number {
  *
  * Receives a ToolContext with the fiber services (carrying FormKnowledgeService)
  * captured at ToolRegistry layer construction time. The execute callback uses
- * Effect.runPromiseWith to bridge back into Effect for error handling and tracing.
+ * runWithServices to bridge back into Effect for error handling and tracing.
  */
 export const create = (ctx: ToolContext) =>
   tool({
@@ -163,7 +164,7 @@ export const create = (ctx: ToolContext) =>
     // delivered as options.context (replaces experimental_context).
     contextSchema,
     execute: (input, { context: parsedCtx, messages }) =>
-      Effect.runPromiseWith(ctx.services)(
+      runWithServices(ctx.services)(
         Effect.gen(function* () {
           // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
           // Fall back to scanning messages if not provided (backward compatible)
