@@ -37,10 +37,10 @@ export type AIProviderConfigValues = {
  * Provides the selected provider name to consumers that need to know
  * which provider is active (e.g., for error messages, logging).
  */
-export class AIProviderConfig extends Context.Tag("AIProviderConfig")<
+export class AIProviderConfig extends Context.Service<
   AIProviderConfig,
   AIProviderConfigValues
->() {}
+>()("AIProviderConfig") {}
 
 // =============================================================================
 // Configuration Layer
@@ -56,7 +56,7 @@ export const AIProviderConfigLayer = Layer.effect(
   AIProviderConfig,
   Effect.gen(function* () {
     // Read provider name (required)
-    const providerRaw = yield* Config.string("AI_PROVIDER");
+    const providerRaw = yield* Config.String("AI_PROVIDER");
 
     // Validate provider name
     const providerName: AIProviderName =

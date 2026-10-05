@@ -13,7 +13,7 @@ import "server-only";
 
 import type { ModelMessage, ToolResultPart } from "ai";
 import { tool } from "ai";
-import { Effect, Runtime } from "effect";
+import { Effect } from "effect";
 
 import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
 
@@ -149,9 +149,9 @@ function getNextStartIndex(messages: ModelMessage[]): number {
 /**
  * Factory for the searchKnowledge tool.
  *
- * Receives a ToolContext with the fiber runtime (carrying FormKnowledgeService)
+ * Receives a ToolContext with the fiber services (carrying FormKnowledgeService)
  * captured at ToolRegistry layer construction time. The execute callback uses
- * Runtime.runPromise to bridge back into Effect for error handling and tracing.
+ * Effect.runPromiseWith to bridge back into Effect for error handling and tracing.
  */
 export const create = (ctx: ToolContext) =>
   tool({
@@ -163,7 +163,7 @@ export const create = (ctx: ToolContext) =>
     // delivered as options.context (replaces experimental_context).
     contextSchema,
     execute: (input, { context: parsedCtx, messages }) =>
-      Runtime.runPromise(ctx.runtime)(
+      Effect.runPromiseWith(ctx.services)(
         Effect.gen(function* () {
           // Use server-stored lastCitationIndex if available (O(1) vs O(n) message scan)
           // Fall back to scanning messages if not provided (backward compatible)
@@ -225,7 +225,7 @@ export const create = (ctx: ToolContext) =>
           return { documents: filteredDocuments };
         }).pipe(
           // Graceful fallback on any error
-          Effect.catchAll((error) =>
+          Effect.catch((error) =>
             Effect.logError("searchKnowledge error", { error }).pipe(
               Effect.as({
                 action: "knowledgeResult" as const,

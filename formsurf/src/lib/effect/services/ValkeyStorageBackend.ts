@@ -18,7 +18,7 @@
 import "server-only";
 
 import { GlideClient, TimeUnit } from "@valkey/valkey-glide";
-import { Config, Effect } from "effect";
+import { Config, Context, Effect, Layer } from "effect";
 
 import { StorageError } from "../errors";
 import type { SetOptions, StorageBackendService } from "./StorageBackend";
@@ -34,15 +34,11 @@ import type { SetOptions, StorageBackendService } from "./StorageBackend";
  * Fails with ConfigError if required config is missing.
  */
 const makeValkeyClient = Effect.gen(function* () {
-  const host = yield* Config.string("VALKEY_HOST");
-  const port = yield* Config.integer("VALKEY_PORT").pipe(
-    Config.withDefault(6379),
-  );
-  const databaseId = yield* Config.integer("VALKEY_DB").pipe(
-    Config.withDefault(0),
-  );
-  const username = yield* Config.string("VALKEY_USERNAME").pipe(Config.option);
-  const password = yield* Config.string("VALKEY_PASSWORD").pipe(Config.option);
+  const host = yield* Config.String("VALKEY_HOST");
+  const port = yield* Config.Int("VALKEY_PORT").pipe(Config.withDefault(6379));
+  const databaseId = yield* Config.Int("VALKEY_DB").pipe(Config.withDefault(0));
+  const username = yield* Config.String("VALKEY_USERNAME").pipe(Config.option);
+  const password = yield* Config.String("VALKEY_PASSWORD").pipe(Config.option);
 
   const credentials =
     username._tag === "Some" && password._tag === "Some"
@@ -147,9 +143,11 @@ const makeService = (client: GlideClient): StorageBackendService => ({
  * const backend = yield* ValkeyStorageBackend;
  * ```
  */
-export class ValkeyStorageBackend extends Effect.Service<ValkeyStorageBackend>()(
+export class ValkeyStorageBackend extends Context.Service<ValkeyStorageBackend>()(
   "ValkeyStorageBackend",
   {
-    effect: Effect.map(makeValkeyClient, makeService),
+    make: Effect.map(makeValkeyClient, makeService),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

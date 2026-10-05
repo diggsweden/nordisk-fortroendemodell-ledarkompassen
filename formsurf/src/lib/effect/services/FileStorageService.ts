@@ -20,7 +20,7 @@ import "server-only";
 
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 import mime from "mime";
 
 import { TEXT_EXTRACTABLE_MIME_TYPES } from "@/lib/uploads/config";
@@ -150,8 +150,10 @@ type SaveFileOptions = {
  *
  * @example
  * ```typescript
+ * const fileStorage = yield* FileStorageService;
+ *
  * // Save a file with pre-validated data
- * const result = yield* FileStorageService.save(
+ * const result = yield* fileStorage.save(
  *   conversationId,
  *   { name: file.name, size: file.size },
  *   { buffer, verifiedMimeType: "image/png", extension: ".png" }
@@ -159,17 +161,16 @@ type SaveFileOptions = {
  * // result.url = "https://example.com/uploads/conv-123/file-456.png"
  *
  * // Read a file for AI model
- * const { data, mediaType } = yield* FileStorageService.read("conv-123/file-456.png");
+ * const { data, mediaType } = yield* fileStorage.read("conv-123/file-456.png");
  *
  * // Read by URL (returns null on failure — for AI SDK download callback)
- * const result = yield* FileStorageService.readByUrl(url, conversationId);
+ * const result = yield* fileStorage.readByUrl(url, conversationId);
  * ```
  */
-export class FileStorageService extends Effect.Service<FileStorageService>()(
+export class FileStorageService extends Context.Service<FileStorageService>()(
   "FileStorageService",
   {
-    accessors: true,
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       /**
        * Read a file from the filesystem with path containment.
        *
@@ -349,7 +350,7 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
 
             return yield* read(parsed.relativePath);
           }).pipe(
-            Effect.catchAll((error) =>
+            Effect.catch((error) =>
               Effect.logError("Failed to read file by URL", { error }).pipe(
                 Effect.as(null),
               ),
@@ -544,4 +545,6 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

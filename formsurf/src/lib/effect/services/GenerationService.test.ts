@@ -26,7 +26,7 @@ const stalling: LanguageModel = {
     }),
 } as unknown as LanguageModel;
 
-const testLayer = GenerationService.DefaultWithoutDependencies.pipe(
+const testLayer = GenerationService.layerWithoutDependencies.pipe(
   Layer.provide(
     Layer.mergeAll(
       Layer.succeed(AIProvider, {
@@ -47,13 +47,13 @@ describe("GenerationService.generateObject", () => {
         prompt: "x",
         timeout: "30 millis",
       });
-    }).pipe(Effect.provide(testLayer), Effect.either);
+    }).pipe(Effect.provide(testLayer), Effect.result);
 
     const result = await Effect.runPromise(program);
-    expect(result._tag).toBe("Left");
-    if (result._tag === "Left") {
-      expect(result.left._tag).toBe("AIError");
-      expect(result.left.message).toMatch(/timed out|timeout/i);
+    expect(result._tag).toBe("Failure");
+    if (result._tag === "Failure") {
+      expect(result.failure._tag).toBe("AIError");
+      expect(result.failure.message).toMatch(/timed out|timeout/i);
     }
   }, 20_000);
 });
@@ -75,7 +75,7 @@ const babbling: LanguageModel = {
 } as unknown as LanguageModel;
 
 const layerFor = (model: LanguageModel) =>
-  GenerationService.DefaultWithoutDependencies.pipe(
+  GenerationService.layerWithoutDependencies.pipe(
     Layer.provide(
       Layer.mergeAll(
         Layer.succeed(AIProvider, { languageModel: model, modelId: "test" }),
@@ -92,13 +92,13 @@ describe("GenerationService.generateObject — an unparseable answer", () => {
         schema: z.object({ ok: z.boolean() }),
         prompt: "x",
       });
-    }).pipe(Effect.provide(layerFor(babbling)), Effect.either);
+    }).pipe(Effect.provide(layerFor(babbling)), Effect.result);
 
     const result = await Effect.runPromise(program);
-    expect(result._tag).toBe("Left");
-    if (result._tag === "Left") {
-      expect(result.left._tag).toBe("AIError");
-      expect(result.left.retryable).toBe(true);
+    expect(result._tag).toBe("Failure");
+    if (result._tag === "Failure") {
+      expect(result.failure._tag).toBe("AIError");
+      expect(result.failure.retryable).toBe(true);
     }
   }, 30_000);
 });

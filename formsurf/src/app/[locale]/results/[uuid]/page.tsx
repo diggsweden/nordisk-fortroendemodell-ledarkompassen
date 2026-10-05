@@ -32,7 +32,7 @@ async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
   cacheTag(`analysis-${uuid}`);
 
   return appRuntime.runPromise(
-    AnalysisStorageService.get(uuid).pipe(
+    AnalysisStorageService.use((storage) => storage.get(uuid)).pipe(
       Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
       Effect.catchTag("StorageError", () => Effect.succeed(null)),
     ),

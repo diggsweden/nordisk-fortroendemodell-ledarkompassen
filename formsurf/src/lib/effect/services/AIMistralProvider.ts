@@ -15,7 +15,7 @@
  */
 
 import { createMistral } from "@ai-sdk/mistral";
-import { Config, Effect, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Redacted } from "effect";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -44,15 +44,15 @@ import type { AIProviderService } from "./AIProvider";
  * ConfigError is surfaced at this layer boundary if required config is missing.
  * This keeps configuration concerns separate from AI streaming logic.
  */
-export class MistralAIProvider extends Effect.Service<MistralAIProvider>()(
+export class MistralAIProvider extends Context.Service<MistralAIProvider>()(
   "MistralAIProvider",
   {
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       // Read required API key (redacted in logs for security)
-      const apiKey = yield* Config.redacted("MISTRAL_API_KEY");
+      const apiKey = yield* Config.Redacted("MISTRAL_API_KEY");
 
       // Read required model name
-      const modelId = yield* Config.string("MISTRAL_MODEL_NAME");
+      const modelId = yield* Config.String("MISTRAL_MODEL_NAME");
 
       // Create the configured provider instance
       const provider = createMistral({
@@ -67,4 +67,6 @@ export class MistralAIProvider extends Effect.Service<MistralAIProvider>()(
       } satisfies AIProviderService;
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

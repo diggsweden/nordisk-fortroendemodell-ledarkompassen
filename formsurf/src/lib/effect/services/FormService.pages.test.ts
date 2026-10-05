@@ -6,7 +6,7 @@ import { getFormById } from "@/forms";
 import { FormService } from "./FormService";
 
 const run = <A>(effect: Effect.Effect<A, unknown, FormService>) =>
-  Effect.runPromise(effect.pipe(Effect.provide(FormService.Default)));
+  Effect.runPromise(effect.pipe(Effect.provide(FormService.layer)));
 
 describe("FormService.buildPromptContext — multi-page forms", () => {
   it("includes a Form Pages block, per-field page lines, and guidance", async () => {

@@ -8,7 +8,7 @@
  * RetrievalService) against a real local ChromaDB. No project logic is
  * mocked. The only substitutable boundary is the embedding vendor:
  *
- * - MISTRAL_API_KEY present → ChromaProvider.Default, i.e. production-identical
+ * - MISTRAL_API_KEY present → ChromaProvider.layer, i.e. production-identical
  *   Mistral embeddings (providerName "mistral").
  * - MISTRAL_API_KEY absent  → local ONNX embedder (DefaultEmbeddingFunction,
  *   the same one the existing Tier-1 integration tests use). All code paths
@@ -22,7 +22,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { type LanguageModelMiddleware, wrapLanguageModel } from "ai";
 import { ChromaClient } from "chromadb";
-import { Layer } from "effect";
+import { type Context, Layer } from "effect";
 
 import { AIProvider } from "@/lib/effect/services/AIProvider";
 import {
@@ -52,23 +52,23 @@ const LocalChromaLayer = Layer.succeed(ChromaProvider, {
   }),
   embeddingFunction: new DefaultEmbeddingFunction(),
   providerName: "diag-local",
-} as unknown as ChromaProvider);
+} as unknown as Context.Service.Shape<typeof ChromaProvider>);
 
 const DiagChromaLayer = HAS_MISTRAL_KEY
-  ? ChromaProvider.Default.pipe(Layer.provide(AIProviderConfigLayer))
+  ? ChromaProvider.layer.pipe(Layer.provide(AIProviderConfigLayer))
   : LocalChromaLayer;
 
 /**
  * Real retrieval stack. provideMerge keeps FormKnowledgeService and
  * ChromaProvider visible to the tests (for ingestion and raw-distance probes).
  */
-export const DiagRetrievalLayer = RetrievalService.Default.pipe(
-  Layer.provideMerge(FormKnowledgeService.Default),
+export const DiagRetrievalLayer = RetrievalService.layer.pipe(
+  Layer.provideMerge(FormKnowledgeService.layer),
   Layer.provideMerge(DiagChromaLayer),
 );
 
 /** Real GenerationService (requires MISTRAL_API_KEY) for end-to-end runs. */
-export const RealGenerationLayer = GenerationService.Default.pipe(
+export const RealGenerationLayer = GenerationService.layer.pipe(
   Layer.provide(AIProviderConfigLayer),
 );
 
@@ -150,7 +150,7 @@ const EvrocGenerationLayer = Layer.suspend(() => {
           middleware: limitConcurrency(maxConcurrency),
         })
       : model;
-  return GenerationService.DefaultWithoutDependencies.pipe(
+  return GenerationService.layerWithoutDependencies.pipe(
     Layer.provide(
       Layer.succeed(AIProvider, {
         languageModel,

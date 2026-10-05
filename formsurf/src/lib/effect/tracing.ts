@@ -8,10 +8,10 @@
  * signal-agnostic OTEL_EXPORTER_OTLP_ENDPOINT in local dev).
  */
 
-import { Resource, Tracer } from "@effect/opentelemetry";
+import { OtelTracer, Resource } from "@effect/opentelemetry";
 import { Layer } from "effect";
 import { SERVICE_NAME } from "@/lib/observability/service-name";
 
-export const TracingLayer = Tracer.layerGlobal.pipe(
+export const TracingLayer = OtelTracer.layerGlobal.pipe(
   Layer.provide(Resource.layer({ serviceName: SERVICE_NAME })),
 );

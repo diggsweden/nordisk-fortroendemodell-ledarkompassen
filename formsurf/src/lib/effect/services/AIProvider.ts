@@ -51,10 +51,10 @@ export type AIProviderService = {
  * - languageModel: The configured LanguageModel instance
  * - modelId: The model ID being used
  */
-export class AIProvider extends Context.Tag("AIProvider")<
+export class AIProvider extends Context.Service<
   AIProvider,
   AIProviderService
->() {}
+>()("AIProvider") {}
 
 // =============================================================================
 // Provider Selection Layer
@@ -72,25 +72,25 @@ export class AIProvider extends Context.Tag("AIProvider")<
  * @example Usage in layer composition
  * ```typescript
  * const AppLayer = Layer.mergeAll(
- *   FormService.Default,
- *   AIService.Default.pipe(Layer.provide(AIProviderLayer))
+ *   FormService.layer,
+ *   AIService.layer.pipe(Layer.provide(AIProviderLayer))
  * );
  * ```
  */
-export const AIProviderLayer = Layer.unwrapEffect(
+export const AIProviderLayer = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* AIProviderConfig;
 
     if (config.providerName === "openai") {
       // Use OpenAI provider - map it to AIProvider tag
       return Layer.effect(AIProvider, OpenAIAIProvider).pipe(
-        Layer.provide(OpenAIAIProvider.Default),
+        Layer.provide(OpenAIAIProvider.layer),
       );
     }
 
     // Default to Mistral provider - map it to AIProvider tag
     return Layer.effect(AIProvider, MistralAIProvider).pipe(
-      Layer.provide(MistralAIProvider.Default),
+      Layer.provide(MistralAIProvider.layer),
     );
   }),
 );

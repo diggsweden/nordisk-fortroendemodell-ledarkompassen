@@ -59,8 +59,8 @@ description):
 | `FileStorageService`     | Local / Upsun-backed upload storage                       |
 | `AttachmentHydrationService` | Loads attachment bytes for AI calls                   |
 
-Each service uses `Effect.Service()` with declared `dependencies`, so
-most wiring is automatic. `AppLayer` only stitches together the
+Each service is a `Context.Service` class whose static `layer` provides its own
+dependencies, so most wiring is automatic. `AppLayer` only stitches together the
 infrastructure layers (`StorageBackendLayer`, `AIProviderLayer`,
 `AIProviderConfigLayer`, `ChromaProvider`) at the composition root —
 this is the seam tests use to swap in fakes.

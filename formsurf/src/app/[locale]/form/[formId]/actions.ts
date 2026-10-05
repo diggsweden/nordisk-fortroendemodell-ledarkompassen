@@ -67,7 +67,8 @@ const analyzeFormProgram = (
       `[submitAndAnalyze] start formId=${formId} locale=${locale} fields=${String(Array.from(formData.keys()).length)}`,
     );
 
-    const form = yield* FormService.getById(formId, locale);
+    const formService = yield* FormService;
+    const form = yield* formService.getById(formId, locale);
     yield* Effect.log("[submitAndAnalyze] form loaded");
 
     const errorMap = yield* localeErrorMap(locale, formId);
@@ -88,7 +89,7 @@ const analyzeFormProgram = (
       });
     }
 
-    const submission = yield* FormService.buildAnalysisSubmission(
+    const submission = yield* formService.buildAnalysisSubmission(
       form,
       data,
       locale,
@@ -109,7 +110,8 @@ const analyzeFormProgram = (
       `[submitAndAnalyze] analyze complete sources=${String(sources.length)}`,
     );
 
-    const uuid = yield* AnalysisStorageService.store({
+    const analysisStorage = yield* AnalysisStorageService;
+    const uuid = yield* analysisStorage.store({
       formId,
       report,
       sources: [...sources],
@@ -119,7 +121,7 @@ const analyzeFormProgram = (
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
     return { uuid, locale };
   }).pipe(
-    Effect.tapErrorCause((cause) =>
+    Effect.tapCause((cause) =>
       Effect.logError("[submitAndAnalyze] pipeline failed", {
         formId,
         locale,

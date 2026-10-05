@@ -177,7 +177,7 @@ export const legacyReviewVerdicts = ({
   readonly draft: unknown;
   readonly facts: string;
   readonly functionId: string;
-  readonly timeout?: Duration.DurationInput;
+  readonly timeout?: Duration.Input;
 }) =>
   Effect.gen(function* () {
     const strings = modelStrings(draft);
@@ -196,7 +196,7 @@ export const legacyReviewVerdicts = ({
       })
       .pipe(
         Effect.timeoutOption(budget),
-        Effect.catchAll(() => Effect.succeed(Option.none())),
+        Effect.catch(() => Effect.succeed(Option.none())),
       );
     if (Option.isNone(answer)) return [] as LegacyVerdict[];
 

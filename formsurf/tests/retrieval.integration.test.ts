@@ -6,7 +6,7 @@
  */
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { ChromaClient } from "chromadb";
-import { Effect, Layer } from "effect";
+import { type Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { AIProviderConfig } from "@/lib/effect/services/AIProviderConfig";
@@ -41,16 +41,16 @@ describe.skipIf(!chromaAvailable)("RetrievalService integration", () => {
     }),
     embeddingFunction: new DefaultEmbeddingFunction(),
     providerName: "mistral",
-  } as unknown as ChromaProvider);
+  } as unknown as Context.Service.Shape<typeof ChromaProvider>);
 
   const TestConfigLayer = Layer.succeed(AIProviderConfig, {
     providerName: "mistral" as const,
   });
 
-  // FormKnowledgeService.Default now requires ChromaProvider (no baked-in dep).
+  // FormKnowledgeService.layer now requires ChromaProvider (no baked-in dep).
   // Provide our test ChromaProvider to satisfy it.
-  const testLayer = RetrievalService.Default.pipe(
-    Layer.provide(FormKnowledgeService.Default),
+  const testLayer = RetrievalService.layer.pipe(
+    Layer.provide(FormKnowledgeService.layer),
     Layer.provide(TestChromaLayer),
     Layer.provide(TestConfigLayer),
   );

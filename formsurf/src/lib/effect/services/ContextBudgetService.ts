@@ -10,7 +10,7 @@
 import "server-only";
 
 import type { SystemModelMessage, UIMessage } from "ai";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { estimateMessageTokens, estimateTokens } from "@/lib/ai/token-counter";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
@@ -358,7 +358,8 @@ const makeService = () => ({
  *
  * @example
  * ```typescript
- * const budgetResult = yield* ContextBudgetService.applyBudget({
+ * const contextBudget = yield* ContextBudgetService;
+ * const budgetResult = yield* contextBudget.applyBudget({
  *   messages: conversation.messages,
  *   systemPrompt,
  *   newMessage: body.messages.at(-1),
@@ -369,10 +370,11 @@ const makeService = () => ({
  * const messages = budgetResult.messages;
  * ```
  */
-export class ContextBudgetService extends Effect.Service<ContextBudgetService>()(
+export class ContextBudgetService extends Context.Service<ContextBudgetService>()(
   "ContextBudgetService",
   {
-    accessors: true,
-    effect: Effect.succeed(makeService()),
+    make: Effect.succeed(makeService()),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

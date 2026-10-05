@@ -5,7 +5,6 @@
  * Usage: node --import ./scripts/cli-hooks.mjs scripts/smoke-rag.ts
  */
 import "./setup-env";
-import { NodeRuntime } from "@effect/platform-node";
 import { Console, Effect, Layer } from "effect";
 
 import { AIProviderConfigLayer } from "../src/lib/effect/services/AIProviderConfig";
@@ -44,9 +43,11 @@ const main = Effect.gen(function* () {
   }
 });
 
-const Layer_ = FormKnowledgeService.Default.pipe(
-  Layer.provideMerge(ChromaProvider.Default),
+const Layer_ = FormKnowledgeService.layer.pipe(
+  Layer.provideMerge(ChromaProvider.layer),
   Layer.provide(AIProviderConfigLayer),
 );
 
-main.pipe(Effect.provide(Layer_), NodeRuntime.runMain);
+// Effect 4 keeps the process alive until the fiber settles; a failure rejects
+// and exits non-zero.
+await Effect.runPromise(main.pipe(Effect.provide(Layer_)));

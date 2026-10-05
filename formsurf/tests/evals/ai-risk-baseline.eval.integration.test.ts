@@ -86,8 +86,10 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
           const fk = yield* FormKnowledgeService;
           const healthy = yield* fk.checkHealth();
           if (!healthy) {
-            return yield* Effect.dieMessage(
-              "ChromaDB unreachable — run: docker compose up -d chroma",
+            return yield* Effect.die(
+              new Error(
+                "ChromaDB unreachable — run: docker compose up -d chroma",
+              ),
             );
           }
           const ingest = yield* fk.ingestFormKnowledge(FORM_ID);
@@ -115,7 +117,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
             Layer.mergeAll(
               DiagRetrievalLayer,
               RealGenerationLayer,
-              CitationService.Default,
+              CitationService.layer,
             ),
           ),
         ),

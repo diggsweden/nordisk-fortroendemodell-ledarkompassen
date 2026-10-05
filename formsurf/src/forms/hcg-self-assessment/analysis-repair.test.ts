@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { Effect, Layer } from "effect";
+import { type Context, Effect, Layer } from "effect";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { AIError } from "@/lib/effect/errors";
@@ -70,7 +70,7 @@ const generationAnswering = (results: unknown[]) =>
       calls.push(params as GenerateObjectParams<unknown>);
       return Effect.succeed(results[calls.length - 1] as T);
     },
-  } as unknown as GenerationService);
+  } as unknown as Context.Service.Shape<typeof GenerationService>);
 
 const run = <T>(
   draft: T,
@@ -243,7 +243,7 @@ describe("repairRegister — a slow or failing repair never costs the analysis",
   it("keeps the unrepaired draft when the model does not answer within the budget", async () => {
     const neverAnswers = Layer.succeed(GenerationService, {
       generateObject: () => Effect.never,
-    } as unknown as GenerationService);
+    } as unknown as Context.Service.Shape<typeof GenerationService>);
     const result = await Effect.runPromise(
       repairRegister({
         draft: violating,
@@ -267,7 +267,7 @@ describe("repairRegister — a slow or failing repair never costs the analysis",
             retryable: false,
           }),
         ),
-    } as unknown as GenerationService);
+    } as unknown as Context.Service.Shape<typeof GenerationService>);
     const result = await Effect.runPromise(
       repairRegister({
         draft: violating,

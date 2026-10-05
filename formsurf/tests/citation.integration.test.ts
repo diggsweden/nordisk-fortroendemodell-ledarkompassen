@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { CitationService } from "@/lib/effect/services/CitationService";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
 
-const testLayer = CitationService.Default;
+const testLayer = CitationService.layer;
 
 const mockSources: SourceDocument[] = [
   {
