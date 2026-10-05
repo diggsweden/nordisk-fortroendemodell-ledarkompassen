@@ -324,25 +324,45 @@ The committed config serves *only* the per-form subdomains; the apex
   `ledarkompassen`). Do **not** add an apex or `www` route: Upsun issues
   one certificate covering every route hostname, all-or-nothing, so a
   route on a hostname that resolves elsewhere blocks HTTPS for both sites.
-- DNS: a `CNAME` for each subdomain → the Upsun edge hostname (from
-  `upsun domain:list`). The apex records are untouched.
+DNS records in the `dataportal.se` zone (the apex records are untouched):
 
-Before the CNAMEs exist, test by pointing the subdomains at the edge IP in
-`/etc/hosts` (or `curl --resolve`). Routing works; expect a certificate
-warning until DNS is live and a redeploy retries Let's Encrypt.
+| Record | Type | Value |
+| ------ | ---- | ----- |
+| `fortroendemodellen.dataportal.se` | `CNAME` | `main-bvxea6i-32hkfuqvoipsm.eu-5.platformsh.site` |
+| `ledarkompassen.dataportal.se` | `CNAME` | `main-bvxea6i-32hkfuqvoipsm.eu-5.platformsh.site` |
+| `_domain-ownership.dataportal.se` | `TXT` | `"organization=01HPPEMCRPW250GAX13B04EJCN"` |
+
+The CNAME target is the production edge hostname
+(`upsun environment:info edge_hostname -e main`). The `_domain-ownership`
+record is Upsun's [DNS challenge](https://developer.upsun.com/docs/domains/steps/dns-challenge):
+it stops another Upsun organization from claiming any `*.dataportal.se`
+name that still points at Upsun, and must stay in place permanently. It
+replaces the legacy `_upsun-organization` name — add the new record before
+removing the old one, since `requires_domain_ownership` is off for this
+project and a gap leaves the names unprotected. No `_public-suffix-root`
+record is needed now that both subdomains live in one project.
+
+Let's Encrypt validates over **public** DNS, so certificates are only
+issued once both names resolve to Upsun (one certificate covers both, so
+both must resolve). `curl --resolve <host>:443:<edge-ip>` or `/etc/hosts`
+tests routing before that, but not issuance.
 
 ### Preview environments
 
-On non-production environments Upsun replaces custom production domains
-with generated URLs. The host → form map matches on the **leftmost host
-label** (`host.split(".")[0]`), so virtualization only fires on a preview
-environment if the generated hostname preserves the `fortroendemodellen.`
-/ `ledarkompassen.` prefix. If it does not, the preview serves the normal
-(non-virtualized) routes; production is unaffected. The `.environment`
-origin derivation is unaffected — it reads the live route keys regardless.
+On non-production environments Upsun rewrites each route's hostname to a
+generated URL that keeps the full custom hostname as a prefix:
 
-<!-- TODO: verify the exact hostname Upsun generates for multi-route
-preview environments and whether the subdomain label is preserved. -->
+```
+fortroendemodellen.dataportal.se.staging-5em2ouy-32hkfuqvoipsm.eu-5.platformsh.site
+```
+
+The host → form map matches on the **leftmost host label**
+(`host.split(".")[0]`), which this format preserves, so virtualization
+works on previews (verified on `staging`). Upsun issues Let's Encrypt
+certificates for the generated names. Production uses the same scheme
+(`….main-bvxea6i-…`) while it has no custom domains attached. The
+`.environment` origin derivation reads the live route keys, so it follows
+whichever hostnames are active.
 
 ## Troubleshooting
 
