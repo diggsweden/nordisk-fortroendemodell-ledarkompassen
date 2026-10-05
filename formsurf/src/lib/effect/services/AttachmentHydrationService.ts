@@ -18,7 +18,7 @@
 import "server-only";
 
 import type { FileUIPart } from "ai";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import type { FormSurfUIMessage } from "@/lib/ai/types";
 import { TEXT_EXTRACTABLE_MIME_TYPES } from "@/lib/uploads/config";
@@ -116,12 +116,10 @@ function parseAttachmentTag(text: string): ParsedAttachment | null {
  * - Dehydration: tagged TextParts → FileParts (pure, no I/O)
  * - Single-message hydration for incoming client messages
  */
-export class AttachmentHydrationService extends Effect.Service<AttachmentHydrationService>()(
+export class AttachmentHydrationService extends Context.Service<AttachmentHydrationService>()(
   "AttachmentHydrationService",
   {
-    dependencies: [FileStorageService.Default],
-    accessors: true,
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const fileStorage = yield* FileStorageService;
 
       /**
@@ -173,7 +171,7 @@ export class AttachmentHydrationService extends Effect.Service<AttachmentHydrati
               const textContent = yield* fileStorage
                 .readTextContent(filePart.url, conversationId)
                 .pipe(
-                  Effect.catchAll((error) =>
+                  Effect.catch((error) =>
                     Effect.gen(function* () {
                       yield* Effect.logWarning(
                         "Failed to read file for hydration, using fallback",
@@ -292,4 +290,8 @@ export class AttachmentHydrationService extends Effect.Service<AttachmentHydrati
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make).pipe(
+    Layer.provide(FileStorageService.layer),
+  );
+}

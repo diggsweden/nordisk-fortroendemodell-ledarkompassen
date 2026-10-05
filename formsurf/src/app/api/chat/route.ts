@@ -2,7 +2,6 @@
  * POST /api/chat - AI-assisted form interactions with streaming responses.
  */
 
-import { trace } from "@opentelemetry/api";
 import {
   consumeStream,
   createUIMessageStream,
@@ -12,7 +11,7 @@ import {
   type TextPart,
   toUIMessageStream,
 } from "ai";
-import { Effect, Runtime, Tracer } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing, type SupportedLocale } from "@/i18n/routing";
@@ -23,7 +22,8 @@ import {
   type NotFoundError,
   SchemaError,
 } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runWithServices } from "@/lib/effect/request-span";
+import { runEffect } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
@@ -119,7 +119,7 @@ function requestHandler(request: Request) {
           ),
         ),
     }),
-    Effect.catchAllDefect((defect) =>
+    Effect.catchDefect((defect) =>
       Effect.logError("Unexpected defect", {
         defect: String(defect),
       }).pipe(
@@ -171,10 +171,11 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       }
     }
 
-    const form = yield* FormService.getById(body.formId, body.locale);
+    const formService = yield* FormService;
+    const form = yield* formService.getById(body.formId, body.locale);
 
     // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
-    const systemPrompt = yield* FormService.buildPromptContext({
+    const systemPrompt = yield* formService.buildPromptContext({
       form,
       fieldState: body.fieldState,
       currentStep: body.currentStep,
@@ -192,7 +193,8 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
     );
 
     // Apply budget to hydrated messages — sees real text content for accurate counts
-    const budgetResult = yield* ContextBudgetService.applyBudget({
+    const contextBudget = yield* ContextBudgetService;
+    const budgetResult = yield* contextBudget.applyBudget({
       messages: mergeResult.messages,
       systemPrompt: systemPrompt.systemPrompt,
       ragTokens: 15000,
@@ -204,7 +206,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       yield* conversationService
         .replaceMessages(conversationId, budgetResult.messages.messages)
         .pipe(
-          Effect.catchAll((e) =>
+          Effect.catch((e) =>
             Effect.logWarning("Failed to persist prepared messages", {
               error: e,
             }),
@@ -229,10 +231,10 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       },
     });
 
-    // Capture the current runtime for the onFinish callback.
+    // Capture the current services for the onFinish callback.
     // onFinish runs as a plain async function after the stream ends,
-    // outside the Effect context — Runtime.runPromise(rt) bridges back in.
-    const rt = yield* Effect.runtime();
+    // outside the Effect context — runWithServices(services) bridges back in.
+    const services = yield* Effect.context();
 
     const uiStream = toUIMessageStream({
       stream: result.stream,
@@ -240,7 +242,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       generateMessageId: generateId,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
         // persistStreamResult dehydrates internally — no format conversion here
-        await Runtime.runPromise(rt)(
+        await runWithServices(services)(
           conversationService
             .persistStreamResult(
               conversationId,
@@ -249,7 +251,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
               { wasAborted: isAborted, isContinuation },
             )
             .pipe(
-              Effect.catchAll((e) =>
+              Effect.catch((e) =>
                 Effect.logWarning("Failed to persist stream result", {
                   error: e,
                 }),
@@ -323,20 +325,5 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const handler = requestHandler(request);
-
-  const spanContext = trace.getActiveSpan()?.spanContext();
-  const program = spanContext
-    ? handler.pipe(
-        Effect.withParentSpan(
-          Tracer.externalSpan({
-            spanId: spanContext.spanId,
-            traceId: spanContext.traceId,
-            sampled: (spanContext.traceFlags & 1) !== 0,
-          }),
-        ),
-      )
-    : handler;
-
-  return appRuntime.runPromise(program);
+  return runEffect(requestHandler(request));
 }

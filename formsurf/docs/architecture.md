@@ -59,15 +59,15 @@ description):
 | `FileStorageService`     | Local / Upsun-backed upload storage                       |
 | `AttachmentHydrationService` | Loads attachment bytes for AI calls                   |
 
-Each service uses `Effect.Service()` with declared `dependencies`, so
-most wiring is automatic. `AppLayer` only stitches together the
+Each service is a `Context.Service` class whose static `layer` provides its own
+dependencies, so most wiring is automatic. `AppLayer` only stitches together the
 infrastructure layers (`StorageBackendLayer`, `AIProviderLayer`,
 `AIProviderConfigLayer`, `ChromaProvider`) at the composition root —
 this is the seam tests use to swap in fakes.
 
-Patterns and conventions for writing new services live in
-[`.claude/skills/effect-ts/SKILL.md`](../../.claude/skills/effect-ts/SKILL.md).
-The high-level rules (typed errors, no `import "barrel"` files, server
+Effect's own guide, `node_modules/effect/AGENTS.md`, covers the patterns for
+writing services; run programs only through `runEffect` or `runWithServices`
+(see `src/lib/effect/runtime.ts` and `request-span.ts`). The high-level rules (typed errors, no `import "barrel"` files, server
 modules guarded by `import "server-only"`) are summarised in
 [`CLAUDE.md`](../../CLAUDE.md).
 

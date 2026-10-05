@@ -19,9 +19,8 @@ describe.skipIf(!valkeyAvailable)("ConversationService integration", () => {
 
   it("loadOrCreate creates a new conversation", async () => {
     const program = Effect.gen(function* () {
-      const result = yield* ConversationService.loadOrCreate(
-        undefined,
-        "test-form",
+      const result = yield* ConversationService.use((service) =>
+        service.loadOrCreate(undefined, "test-form"),
       );
 
       expect(result.isNew).toBe(true);
@@ -36,15 +35,13 @@ describe.skipIf(!valkeyAvailable)("ConversationService integration", () => {
   it("loadOrCreate returns existing conversation", async () => {
     const program = Effect.gen(function* () {
       // Create a new conversation
-      const created = yield* ConversationService.loadOrCreate(
-        undefined,
-        "test-form",
+      const created = yield* ConversationService.use((service) =>
+        service.loadOrCreate(undefined, "test-form"),
       );
 
       // Load by the returned id
-      const loaded = yield* ConversationService.loadOrCreate(
-        created.id,
-        "test-form",
+      const loaded = yield* ConversationService.use((service) =>
+        service.loadOrCreate(created.id, "test-form"),
       );
 
       expect(loaded.isNew).toBe(false);
@@ -57,9 +54,8 @@ describe.skipIf(!valkeyAvailable)("ConversationService integration", () => {
 
   it("persistStreamResult stores and retrieves messages", async () => {
     const program = Effect.gen(function* () {
-      const { id } = yield* ConversationService.loadOrCreate(
-        undefined,
-        "test-form",
+      const { id } = yield* ConversationService.use((service) =>
+        service.loadOrCreate(undefined, "test-form"),
       );
 
       const userMessage: FormSurfUIMessage = {
@@ -76,13 +72,17 @@ describe.skipIf(!valkeyAvailable)("ConversationService integration", () => {
 
       const completedMessages = [userMessage, assistantMessage];
 
-      yield* ConversationService.persistStreamResult(
-        id,
-        completedMessages,
-        0, // originalMessageCount
+      yield* ConversationService.use((service) =>
+        service.persistStreamResult(
+          id,
+          completedMessages,
+          0, // originalMessageCount
+        ),
       );
 
-      const stored = yield* ConversationService.get(id);
+      const stored = yield* ConversationService.use((service) =>
+        service.get(id),
+      );
 
       expect(stored.messages).toHaveLength(2);
       expect(stored.messages[0]?.role).toBe("user");
@@ -94,8 +94,8 @@ describe.skipIf(!valkeyAvailable)("ConversationService integration", () => {
 
   it("exists returns false for unknown ID", async () => {
     const program = Effect.gen(function* () {
-      const result = yield* ConversationService.exists(
-        "00000000-0000-0000-0000-000000000000",
+      const result = yield* ConversationService.use((service) =>
+        service.exists("00000000-0000-0000-0000-000000000000"),
       );
       expect(result).toBe(false);
     });

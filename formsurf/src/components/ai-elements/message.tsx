@@ -5,7 +5,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ComponentProps, HTMLAttributes, ReactElement } from "react";
 import { createContext, memo, useContext, useEffect, useState } from "react";
-import { Streamdown } from "streamdown";
+import { defaultComponents, Streamdown } from "streamdown";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import {
@@ -314,10 +314,10 @@ export const MessageResponse = memo(
       // Every level keeps the same size — the visual design does not
       // distinguish them, only the reading order does.
       components={{
-        h1: ({ children }) => <h4 className="text-md">{children}</h4>,
-        h2: ({ children }) => <h4 className="text-md">{children}</h4>,
-        h3: ({ children }) => <h5 className="text-md">{children}</h5>,
-        h4: ({ children }) => <h5 className="text-md">{children}</h5>,
+        h1: (props) => <defaultComponents.h4 {...props} className="text-md" />,
+        h2: (props) => <defaultComponents.h4 {...props} className="text-md" />,
+        h3: (props) => <defaultComponents.h5 {...props} className="text-md" />,
+        h4: (props) => <defaultComponents.h5 {...props} className="text-md" />,
       }}
       {...props}
     />

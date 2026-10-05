@@ -4,7 +4,7 @@
  * This module provides available tools to AIService via Effect's dependency
  * injection. Tools are filtered based on form's aiConfiguration.tools setting.
  *
- * The layer is effectful: it captures the fiber runtime at construction time
+ * The layer is effectful: it captures the fiber services at construction time
  * and passes it to tool factories via a ToolContext. This allows server-executed
  * tools (like searchKnowledge) to run Effect programs without a separate
  * ManagedRuntime.
@@ -83,10 +83,10 @@ export interface ToolRegistryService {
  * The registry provides available tools that AIService filters based on
  * form configuration.
  */
-export class ToolRegistry extends Context.Tag("ToolRegistry")<
+export class ToolRegistry extends Context.Service<
   ToolRegistry,
   ToolRegistryService
->() {}
+>()("ToolRegistry") {}
 
 // =============================================================================
 // Tool Registry Layer
@@ -95,7 +95,7 @@ export class ToolRegistry extends Context.Tag("ToolRegistry")<
 /**
  * Effectful layer that provides the default tool registry.
  *
- * Captures the fiber runtime (with FormKnowledgeService) and passes it
+ * Captures the fiber services (with FormKnowledgeService) and passes them
  * to each tool factory via a ToolContext. This eliminates the need for
  * a separate toolRuntime ManagedRuntime.
  *
@@ -110,9 +110,9 @@ export class ToolRegistry extends Context.Tag("ToolRegistry")<
 export const ToolRegistryLayer = Layer.effect(
   ToolRegistry,
   Effect.gen(function* () {
-    const runtime = yield* Effect.runtime<FormKnowledgeService>();
+    const services = yield* Effect.context<FormKnowledgeService>();
 
-    const ctx: ToolContext = { runtime };
+    const ctx: ToolContext = { services };
 
     const tools = {
       editFields: editFields.create(ctx),

@@ -197,7 +197,7 @@ describe("reviewDraft", () => {
         calls.push(params as GenerateObjectParams<unknown>);
         return Effect.succeed(result as T);
       },
-    } as unknown as GenerationService);
+    });
 
   beforeEach(() => {
     calls.length = 0;
@@ -274,7 +274,7 @@ describe("reviewDraft", () => {
   it("passes the draft with no findings when the reviewer does not answer in time", async () => {
     const neverAnswers = Layer.succeed(GenerationService, {
       generateObject: () => Effect.never,
-    } as unknown as GenerationService);
+    });
     const findings = await Effect.runPromise(
       reviewDraft({
         draft: area,
@@ -297,7 +297,7 @@ describe("reviewDraft", () => {
             retryable: false,
           }),
         ),
-    } as unknown as GenerationService);
+    });
     const findings = await Effect.runPromise(
       reviewDraft({ draft: area, facts: "F", functionId: "x" }).pipe(
         Effect.provide(failing),
@@ -339,7 +339,7 @@ describe("reviewVerdicts", () => {
         calls.push(params as GenerateObjectParams<unknown>);
         return Effect.succeed(result as T);
       },
-    } as unknown as GenerationService);
+    });
 
   beforeEach(() => {
     calls.length = 0;

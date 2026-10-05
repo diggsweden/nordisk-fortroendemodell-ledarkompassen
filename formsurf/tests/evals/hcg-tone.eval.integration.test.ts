@@ -119,9 +119,9 @@ async function buildInput(
   }
 
   const submission = await Effect.runPromise(
-    FormService.buildAnalysisSubmission(form, formData, LOCALE).pipe(
-      Effect.provide(FormService.Default),
-    ),
+    FormService.use((service) =>
+      service.buildAnalysisSubmission(form, formData, LOCALE),
+    ).pipe(Effect.provide(FormService.layer)),
   );
 
   return {
@@ -166,8 +166,10 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         const fk = yield* FormKnowledgeService;
         const healthy = yield* fk.checkHealth();
         if (!healthy) {
-          return yield* Effect.dieMessage(
-            "ChromaDB unreachable — run: docker compose up -d chroma",
+          return yield* Effect.die(
+            new Error(
+              "ChromaDB unreachable — run: docker compose up -d chroma",
+            ),
           );
         }
         yield* fk.ingestFormKnowledge(FORM_ID);

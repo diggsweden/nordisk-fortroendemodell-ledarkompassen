@@ -74,4 +74,4 @@ export const RecordingGenerationLayer = Layer.succeed(GenerationService, {
     });
     return Effect.succeed(DUMMY_HCG_REPORT as unknown as T);
   },
-} as unknown as GenerationService);
+});
