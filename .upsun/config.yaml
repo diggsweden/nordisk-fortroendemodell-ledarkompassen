@@ -281,7 +281,8 @@ routes:
   #
   # Hostnames are hardcoded, not "<label>.{default}": {default} would have to be
   # the dataportal.se apex, which Upsun refuses as a root domain. Preview
-  # environments rewrite these to generated upsun.app URLs.
+  # environments rewrite these to generated "<host>.<env>-….platformsh.site"
+  # URLs, which keep the leftmost label the form map matches on.
   "https://fortroendemodellen.dataportal.se/":
     type: upstream
     upstream: "frontend:http"
