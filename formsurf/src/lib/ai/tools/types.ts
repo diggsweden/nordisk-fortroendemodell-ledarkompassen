@@ -120,7 +120,7 @@ export type ClientToolExecutor<TInput, TOutput> = (
  * Context passed to tool factories by the ToolRegistry layer.
  *
  * Contains the fiber services with FormKnowledgeService available,
- * allowing tools to execute Effect programs via Effect.runPromiseWith.
+ * allowing tools to execute Effect programs via runWithServices.
  * Tools that don't need server-side Effect execution ignore the context.
  */
 export type ToolContext = {

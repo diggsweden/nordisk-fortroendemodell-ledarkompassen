@@ -27,6 +27,7 @@ import {
   streamText,
 } from "ai";
 import { Context, Effect, Layer } from "effect";
+import { runWithServices } from "@/lib/effect/request-span";
 
 import { aiTelemetry } from "@/lib/observability/ai-telemetry";
 import { AIError } from "../errors";
@@ -80,7 +81,7 @@ export class AIService extends Context.Service<AIService>()("AIService", {
     const fileStorage = yield* FileStorageService;
 
     // Capture services for bridging Effect programs into AI SDK callbacks.
-    // AI SDK expects plain JS functions; Effect.run*With(services) bridges back
+    // AI SDK expects plain JS functions; runWithServices(services) bridges back
     // into Effect so logging, spans, and error handling flow through OTel.
     const services = yield* Effect.context();
 
@@ -93,7 +94,7 @@ export class AIService extends Context.Service<AIService>()("AIService", {
       conversationId?: string,
     ): Experimental_DownloadFunction => {
       return (options) =>
-        Effect.runPromiseWith(services)(
+        runWithServices(services)(
           Effect.all(
             options.map(({ url, isUrlSupportedByModel }) => {
               // Internal upload URLs (e.g. http://localhost/uploads/…) are

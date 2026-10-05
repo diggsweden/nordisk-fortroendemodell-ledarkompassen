@@ -15,7 +15,7 @@
  */
 
 import { trace } from "@opentelemetry/api";
-import { Effect, Tracer } from "effect";
+import { type Context, Effect, Tracer } from "effect";
 
 /**
  * Call synchronously from the request handler: the active span is read when
@@ -38,3 +38,16 @@ export const withRequestSpan = <A, E, R>(
     ),
   );
 };
+
+/**
+ * Run an Effect program from a plain callback (an AI SDK tool `execute`, a
+ * download handler, `onFinish`) with services captured earlier via
+ * `Effect.context()`. The span active when the callback fires (the SDK's
+ * `execute_tool` span, say) becomes the program's parent; services captured at
+ * layer construction carry no parent of their own, so without this their spans
+ * would start traces of their own.
+ */
+export const runWithServices =
+  <R>(services: Context.Context<R>) =>
+  <A, E>(program: Effect.Effect<A, E, R>): Promise<A> =>
+    Effect.runPromiseWith(services)(withRequestSpan(program));

@@ -1,8 +1,8 @@
 import { type Span, trace } from "@opentelemetry/api";
-import { Effect, Option } from "effect";
+import { Context, Effect, Option } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { withRequestSpan } from "./request-span";
+import { runWithServices, withRequestSpan } from "./request-span";
 
 const TRACE_ID = "0af7651916cd43dd8448eb211c80319c";
 const SPAN_ID = "b7ad6b7169203331";
@@ -65,5 +65,19 @@ describe("withRequestSpan", () => {
     );
 
     expect(Option.isNone(parent)).toBe(true);
+  });
+});
+
+describe("runWithServices", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("parents on the span active when the callback fires", async () => {
+    vi.spyOn(trace, "getActiveSpan").mockReturnValue(activeSpan(1));
+
+    const parent = await runWithServices(Context.empty())(
+      Effect.currentParentSpan,
+    );
+
+    expect(parent.spanId).toBe(SPAN_ID);
   });
 });

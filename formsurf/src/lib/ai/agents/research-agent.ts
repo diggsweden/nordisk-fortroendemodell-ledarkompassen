@@ -14,8 +14,8 @@ import "server-only";
 import { generateText, Output, stepCountIs } from "ai";
 import { Effect } from "effect";
 import { z } from "zod";
-
 import { AIError } from "@/lib/effect/errors";
+import { runWithServices } from "@/lib/effect/request-span";
 import { AIProvider } from "@/lib/effect/services/AIProvider";
 import type {
   ResearchAgentConfig,
@@ -78,7 +78,7 @@ export function createResearchAgent(
     const services = yield* Effect.context<never>();
 
     const runEffect = <A>(effect: Effect.Effect<A, unknown>) =>
-      Effect.runPromiseWith(services)(effect as Effect.Effect<A, never>);
+      runWithServices(services)(effect as Effect.Effect<A, never>);
 
     const formId = config.collection.replace(/-docs$/, "");
 
