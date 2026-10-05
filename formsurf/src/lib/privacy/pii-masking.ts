@@ -102,10 +102,12 @@ function icelandicIdValid(match: string): boolean {
   return (r === 11 ? 0 : r) === d[8];
 }
 
-/** Latvian personas kods: DDMMYY + 5 with check digit, or the newer 32xxxx. */
+/** Latvian personas kods: DDMMYY + 5 with check digit, or the newer 32xxxx-xxxxx. */
 function latvianIdValid(match: string): boolean {
   const digits = digitsOf(match);
-  if (digits.startsWith("32")) return true;
+  // Post-2017 codes are 32 + random digits with no check digit; only the
+  // written form with a separator is distinctive enough to mask.
+  if (digits.startsWith("32")) return /\D/.test(match);
   const d = [...digits].map(Number);
   if (!plausibleDate(d[0] * 10 + d[1], d[2] * 10 + d[3])) return false;
   const weights = [1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
@@ -124,23 +126,49 @@ type Detector = {
   accept: (match: string) => string | null;
 };
 
+/**
+ * Separators between digit groups: spaces and dashes, including the no-break
+ * space, narrow no-break space, non-breaking hyphen and en dash that Word
+ * documents and typographic autocorrect produce.
+ */
+const SEP_CHARS = String.raw` \u00A0\u202F\u2010\u2011\u2013-`;
+const S = `[${SEP_CHARS}]`;
+const IS_SEPARATOR = new RegExp(S, "u");
+
+/** Not glued to a letter, digit or `+` on the left, nor inside a URL or filename. */
+const START = String.raw`(?<![\p{L}\p{N}+=/_])`;
+/** Not glued to a letter, digit or `_` on the right. */
+const END = String.raw`(?![\p{L}\p{N}_])`;
+/** Not starting part-way through a longer run of separated digit groups. */
+const NOT_AFTER_GROUP = String.raw`(?<!\p{N}${S}?)`;
+
+const re = (source: string) => new RegExp(source, "gu");
+
 const whole = (valid: (m: string) => boolean) => (m: string) =>
   valid(m) ? m : null;
 
-const withDigitCount = (min: number, max: number) => (m: string) => {
-  const count = digitsOf(m).length;
-  return count >= min && count <= max ? m : null;
+/**
+ * Patterns are greedy over separated digit groups, so a following number
+ * (an expiry date, the next table column) can be swept into the match. Keep
+ * the longest prefix, cut at a separator, that is still valid.
+ */
+const longestValidPrefix = (valid: (m: string) => boolean) => (m: string) => {
+  for (let end = m.length; end > 0; end--) {
+    if (end < m.length && !IS_SEPARATOR.test(m[end])) continue;
+    const candidate = m.slice(0, end);
+    if (valid(candidate)) return candidate;
+  }
+  return null;
 };
 
-/** Not glued to a letter, digit or `+` on the left. */
-const START = String.raw`(?<![\p{L}\p{N}+])`;
-/** Not glued to a letter or digit on the right. */
-const END = String.raw`(?![\p{L}\p{N}])`;
-/** Not part of a longer run of separated digit groups. */
-const NOT_AFTER_GROUP = String.raw`(?<!\p{N}[ -]?)`;
-const NOT_BEFORE_GROUP = String.raw`(?![ -]?\p{N})`;
+const digitCountBetween = (digits: string, min: number, max: number) =>
+  digits.length >= min && digits.length <= max;
 
-const re = (source: string) => new RegExp(source, "gu");
+/** HHMM-HHMM, e.g. opening hours "0800-1700". */
+const TIME_SPAN = new RegExp(String.raw`^\d{4}${S}\d{4}$`, "u");
+
+/** Card number prefixes: Visa, Mastercard, Amex, Discover/Maestro. */
+const CARD_PREFIX = /^(?:4|5[1-5]|2[2-7]|3[47]|6)/;
 
 // Order matters: earlier detectors claim their text first, and placeholders
 // contain no digits, so later detectors cannot re-match masked text.
@@ -148,74 +176,82 @@ const DETECTORS: Detector[] = [
   {
     kind: "email",
     pattern: re(
-      String.raw`(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}${END}`,
+      String.raw`(?<![\p{L}\p{N}._%+'-])[\p{L}\p{N}._%+'-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}${END}`,
     ),
     accept: (m) => m,
   },
   {
     kind: "iban",
-    pattern: re(String.raw`${START}[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}${END}`),
-    // Greedy over spaced groups, so a trailing word in capitals can be swept
-    // in; keep the longest space-delimited prefix whose checksum holds.
-    accept: (m) => {
-      const groups = m.split(" ");
-      for (let k = groups.length; k > 0; k--) {
-        const candidate = groups.slice(0, k).join(" ");
-        if (ibanValid(candidate.replace(/ /g, ""))) return candidate;
-      }
-      return null;
-    },
+    pattern: re(
+      String.raw`${START}[A-Z]{2}\d{2}(?:[ \u00A0]?[A-Z0-9]){11,30}${END}`,
+    ),
+    // RF creditor references use the same mod-97 check but are not accounts.
+    accept: longestValidPrefix(
+      (m) => !m.startsWith("RF") && ibanValid(m.replace(/\s/g, "")),
+    ),
   },
   {
     kind: "card",
     pattern: re(
-      String.raw`${NOT_AFTER_GROUP}${START}(?:\d{13,19}|\d{4}(?:[ -]\d{4}){2}[ -]\d{1,7}|\d{4}[ -]\d{6}[ -]\d{5})${NOT_BEFORE_GROUP}${END}`,
+      String.raw`${NOT_AFTER_GROUP}${START}(?:\d{13,19}|\d{4}(?:${S}\d{4}){2}${S}\d{1,7}|\d{4}${S}\d{6}${S}\d{5})${END}`,
     ),
-    accept: whole((m) => luhnValid(digitsOf(m))),
+    accept: whole((m) => {
+      const digits = digitsOf(m);
+      return CARD_PREFIX.test(digits) && luhnValid(digits);
+    }),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}(?:\d{2})?\d{6}[-+]?\d{4}${END}`),
+    pattern: re(String.raw`${START}(?:\d{2})?\d{6}(?:\+|${S})?\d{4}${END}`),
     accept: whole(swedishIdValid),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}\d{6}[-+A-FU-Y]\d{3}[0-9A-Y]${END}`),
+    pattern: re(
+      String.raw`${START}\d{6}[+A-FU-Y\u2010\u2011\u2013-]\d{3}[0-9A-Y]${END}`,
+    ),
     accept: whole(finnishIdValid),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}\d{6} ?\d{5}${END}`),
+    pattern: re(String.raw`${START}\d{6}[ \u00A0]?\d{5}${END}`),
     accept: whole(norwegianIdValid),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}\d{6}-?\d{5}${END}`),
+    pattern: re(String.raw`${START}\d{6}${S}?\d{5}${END}`),
     accept: whole(latvianIdValid),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}\d{6}-?\d{4}${END}`),
+    pattern: re(String.raw`${START}\d{6}${S}?\d{4}${END}`),
     accept: whole(icelandicIdValid),
   },
   {
     kind: "personalId",
-    pattern: re(String.raw`${START}\d{6}-\d{4}${END}`),
+    pattern: re(String.raw`${START}\d{6}[\u2010\u2011\u2013-]\d{4}${END}`),
     accept: whole(danishIdValid),
   },
   {
+    // International: +46 …, or 0046 … (the 00 form needs a separator after
+    // the country code, so plain numbers starting 00 are left alone).
     kind: "phone",
     pattern: re(
-      String.raw`${NOT_AFTER_GROUP}(?<![\p{L}\p{N}])\+\d{1,3}(?:[ -]?\(?\d{1,4}\)?){1,6}${END}`,
+      String.raw`${NOT_AFTER_GROUP}(?<![\p{L}\p{N}=/_])(?:\+[1-9]\d{0,2}|00[1-9]\d{0,2}(?=${S}))(?:${S}?\(?\d{1,4}\)?){1,6}${END}`,
     ),
-    accept: withDigitCount(8, 15),
+    accept: longestValidPrefix((m) =>
+      digitCountBetween(digitsOf(m).replace(/^00/, ""), 8, 15),
+    ),
   },
   {
+    // National: 0 + area code (never 00), optionally in parentheses.
     kind: "phone",
     pattern: re(
-      String.raw`${NOT_AFTER_GROUP}${START}0\d{1,3}(?:[ -]?\d{2,4}){1,4}${NOT_BEFORE_GROUP}${END}`,
+      String.raw`${NOT_AFTER_GROUP}${START}\(?0[1-9]\d{0,2}\)?(?:${S}?\d{2,4}){1,5}${END}`,
     ),
-    accept: withDigitCount(8, 11),
+    accept: longestValidPrefix(
+      (m) => digitCountBetween(digitsOf(m), 8, 11) && !TIME_SPAN.test(m),
+    ),
   },
 ];
 
@@ -223,17 +259,42 @@ const DETECTORS: Detector[] = [
 // Public API
 // =============================================================================
 
+/**
+ * Replaces each accepted match, rescanning from just after the placeholder so
+ * an identifier that directly follows a masked one is still found.
+ */
+function applyDetector(
+  text: string,
+  { kind, pattern, accept }: Detector,
+  counts: PiiCounts,
+): string {
+  let out = text;
+  let from = 0;
+  for (;;) {
+    pattern.lastIndex = from;
+    const match = pattern.exec(out);
+    if (!match) return out;
+    const hit = accept(match[0]);
+    if (hit === null) {
+      from = match.index + 1;
+      continue;
+    }
+    const placeholder = PII_PLACEHOLDERS[kind];
+    out =
+      out.slice(0, match.index) +
+      placeholder +
+      out.slice(match.index + hit.length);
+    from = match.index + placeholder.length;
+    counts[kind] = (counts[kind] ?? 0) + 1;
+  }
+}
+
 /** Masks personal identifiers in `text` and counts what was masked. */
 export function maskPii(text: string): { text: string; counts: PiiCounts } {
   const counts: PiiCounts = {};
   let masked = text;
-  for (const { kind, pattern, accept } of DETECTORS) {
-    masked = masked.replace(pattern, (match) => {
-      const hit = accept(match);
-      if (hit === null) return match;
-      counts[kind] = (counts[kind] ?? 0) + 1;
-      return PII_PLACEHOLDERS[kind] + match.slice(hit.length);
-    });
+  for (const detector of DETECTORS) {
+    masked = applyDetector(masked, detector, counts);
   }
   return { text: masked, counts };
 }

@@ -182,7 +182,8 @@ export class AttachmentHydrationService extends Effect.Service<AttachmentHydrati
               }
 
               const filePart = part as FileUIPart;
-              const label = filePart.filename ?? "document";
+              // The filename reaches the model too, e.g. "CV 811218-9876.pdf".
+              const label = mask(filePart.filename ?? "document");
 
               const textContent = yield* fileStorage
                 .readTextContent(filePart.url, conversationId)

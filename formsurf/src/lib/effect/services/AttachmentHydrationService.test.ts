@@ -30,7 +30,7 @@ describe("AttachmentHydrationService personal identifier masking", () => {
         {
           type: "file",
           url: "/uploads/conv-1/a.docx",
-          filename: "a.docx",
+          filename: "Anna 811218-9876.docx",
           mediaType:
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         },
@@ -44,6 +44,7 @@ describe("AttachmentHydrationService personal identifier masking", () => {
         "Kontaktperson: Anna, [PERSONAL_ID], [EMAIL]",
       );
       expect(part.text).toContain('url="/uploads/conv-1/a.docx"');
+      expect(part.text).toContain('name="Anna [PERSONAL_ID].docx"');
     }
   });
 

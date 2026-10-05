@@ -83,6 +83,27 @@ describe("maskPii", () => {
     },
   );
 
+  it.each([
+    // Pasted card details: number, expiry, CVC.
+    ["Kort 4111 1111 1111 1111 12/27 123", "Kort [CARD] 12/27 123"],
+    // Table columns joined by single spaces in extracted PDF/DOCX text.
+    ["070-123 45 67 08-123 456 78", "[PHONE] [PHONE]"],
+    ["Tel 0701234567 0812345678", "Tel [PHONE] [PHONE]"],
+    ["Anna 070-123 45 67 3 barn", "Anna [PHONE] 3 barn"],
+    // Separators Word documents produce.
+    ["070-123\u00a045\u00a067", "[PHONE]"],
+    ["811218\u20139876", "[PERSONAL_ID]"],
+    ["811218\u20119876", "[PERSONAL_ID]"],
+    ["811218 9876", "[PERSONAL_ID]"],
+    ["SE45\u00a05000\u00a00000\u00a00583\u00a09825\u00a07466", "[IBAN]"],
+    // Other common shapes.
+    ["(08) 123 456 78", "[PHONE]"],
+    ["0046 70 123 45 67", "[PHONE]"],
+    ["anna.o'brien@example.com", "[EMAIL]"],
+  ])("masks %j as %j", (text, expected) => {
+    expect(maskPii(text).text).toBe(expected);
+  });
+
   it("masks several identifiers and counts each kind", () => {
     const result = maskPii(
       "Anna (121212-1212, anna@example.se) och Bo (bo@example.se), tel 070-123 45 67.",
@@ -114,6 +135,17 @@ describe("maskPii", () => {
     ["a section reference", "3 kap. 12 §"],
     ["a percentage", "45 %"],
     ["an invalid 11-digit number", "12345678901"],
+    ["opening hours", "Öppet 0800-1700 vardagar"],
+    ["a time span", "kl. 0830-1630"],
+    ["an order number", "ordernr 0012345678"],
+    ["a zero-filled reference", "Ref 0000 0000 0000 0"],
+    ["digits in a URL", "https://example.se/sok?id=0701234567"],
+    ["a timestamped filename", "IMG_202403151430.jpg"],
+    ["a dated filename", "rapport_20240315-1430.pdf"],
+    ["a Norwegian case number", "Journalpost 2024/012345-12"],
+    ["an RF payment reference", "RF18 5390 0754 7034"],
+    ["a Swedish OCR reference", "OCR 1234567890128"],
+    ["an 11-digit number starting with 32", "32012345678"],
     ["a placeholder", "[EMAIL] och [PERSONAL_ID]"],
   ])("leaves %s alone", (_label, text) => {
     const result = maskPii(text);

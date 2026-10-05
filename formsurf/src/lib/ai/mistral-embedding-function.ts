@@ -2,8 +2,12 @@
  * Mistral embeddings for ChromaDB, pinned to the EU endpoint.
  *
  * Replaces `@chroma-core/mistral`, whose bundled Mistral SDK cannot be pointed
- * at a regional endpoint. It keeps that package's Chroma name ("mistral") and
- * config shape so collections created with it keep working without a reindex.
+ * at a regional endpoint. Same model, same vectors (the EU endpoint returns
+ * identical embeddings), so existing collections need no reindex.
+ *
+ * Not registered with chromadb, so Chroma cannot rebuild it from a stored
+ * collection config: every getCollection/createCollection must pass it as
+ * `embeddingFunction`, as FormKnowledgeService does.
  */
 
 import { Mistral } from "@mistralai/mistralai";

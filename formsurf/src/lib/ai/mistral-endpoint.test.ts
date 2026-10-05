@@ -126,8 +126,8 @@ describe("Mistral endpoint", () => {
   });
 
   it("keeps the Chroma identity of the embedding function it replaces", () => {
-    // Existing collections were created with @chroma-core/mistral. Matching
-    // its name and config means they keep working without a reindex.
+    // Same name and config @chroma-core/mistral reported, so anything that
+    // inspects a collection's embedding function sees what it saw before.
     const embed = new MistralEuEmbeddingFunction({
       apiKey: "test-key",
       model: "mistral-embed",
