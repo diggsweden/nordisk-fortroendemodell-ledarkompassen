@@ -6,7 +6,7 @@
  * analysis tests and the source-coverage diagnostics to assert on the exact
  * prompts the pipeline hands to the model, without spending tokens.
  */
-import { type Context, Effect, Layer } from "effect";
+import { Effect, Layer } from "effect";
 
 import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types";
 import { GenerationService } from "@/lib/effect/services/GenerationService";
@@ -74,4 +74,4 @@ export const RecordingGenerationLayer = Layer.succeed(GenerationService, {
     });
     return Effect.succeed(DUMMY_HCG_REPORT as unknown as T);
   },
-} as unknown as Context.Service.Shape<typeof GenerationService>);
+});
