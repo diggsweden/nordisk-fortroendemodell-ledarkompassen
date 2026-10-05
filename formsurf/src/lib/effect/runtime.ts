@@ -8,9 +8,10 @@
  * and tracing layers on every request.
  */
 
-import { Layer, ManagedRuntime } from "effect";
+import { type Effect, Layer, ManagedRuntime } from "effect";
 
 import { StructuredLogLayer } from "./logger";
+import { withRequestSpan } from "./request-span";
 import { AppLayer } from "./services";
 import { AITelemetryLayer } from "./telemetry";
 import { TracingLayer } from "./tracing";
@@ -21,4 +22,16 @@ const AppLayerWithTracing = TracingLayer.pipe(
   Layer.merge(AITelemetryLayer),
 );
 
-export const appRuntime = ManagedRuntime.make(AppLayerWithTracing);
+const appRuntime = ManagedRuntime.make(AppLayerWithTracing);
+
+type AppServices = ManagedRuntime.ManagedRuntime.Services<typeof appRuntime>;
+
+/**
+ * Run an Effect program for the current request. The only way in: the runtime
+ * itself is not exported, so every entry point gets the request span as its
+ * parent (see withRequestSpan) and its traces and log lines join the request's.
+ * Call it from the request handler, not from a detached callback.
+ */
+export const runEffect = <A, E>(
+  program: Effect.Effect<A, E, AppServices>,
+): Promise<A> => appRuntime.runPromise(withRequestSpan(program));

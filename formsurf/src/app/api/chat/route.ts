@@ -2,7 +2,6 @@
  * POST /api/chat - AI-assisted form interactions with streaming responses.
  */
 
-import { trace } from "@opentelemetry/api";
 import {
   consumeStream,
   createUIMessageStream,
@@ -12,7 +11,7 @@ import {
   type TextPart,
   toUIMessageStream,
 } from "ai";
-import { Effect, Tracer } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { getKnowledgeCollection } from "@/forms/types";
 import { routing, type SupportedLocale } from "@/i18n/routing";
@@ -23,7 +22,7 @@ import {
   type NotFoundError,
   SchemaError,
 } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import { AIService } from "@/lib/effect/services/AIService";
 import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService";
 import { ConversationService } from "@/lib/effect/services/ConversationService";
@@ -325,20 +324,5 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  const handler = requestHandler(request);
-
-  const spanContext = trace.getActiveSpan()?.spanContext();
-  const program = spanContext
-    ? handler.pipe(
-        Effect.withParentSpan(
-          Tracer.externalSpan({
-            spanId: spanContext.spanId,
-            traceId: spanContext.traceId,
-            sampled: (spanContext.traceFlags & 1) !== 0,
-          }),
-        ),
-      )
-    : handler;
-
-  return appRuntime.runPromise(program);
+  return runEffect(requestHandler(request));
 }

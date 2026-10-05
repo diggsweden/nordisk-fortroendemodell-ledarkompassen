@@ -10,7 +10,7 @@ import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import {
   AnalysisStorageService,
   type StoredAnalysis,
@@ -31,7 +31,7 @@ async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
   cacheLife(ANALYSIS_CACHE_PROFILE);
   cacheTag(`analysis-${uuid}`);
 
-  return appRuntime.runPromise(
+  return runEffect(
     AnalysisStorageService.use((storage) => storage.get(uuid)).pipe(
       Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
       Effect.catchTag("StorageError", () => Effect.succeed(null)),

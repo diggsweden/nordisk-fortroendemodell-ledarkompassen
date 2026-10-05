@@ -20,7 +20,7 @@ import { createFormTranslator } from "@/i18n/translator";
 // locales with Latin Extended characters (e.g. Latvian) in report PDFs.
 import "@/lib/pdf/fonts";
 import { NotFoundError, SchemaError } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 
 // =============================================================================
@@ -200,5 +200,5 @@ export async function GET(
       )
     : handler;
 
-  return appRuntime.runPromise(program);
+  return runEffect(program);
 }
