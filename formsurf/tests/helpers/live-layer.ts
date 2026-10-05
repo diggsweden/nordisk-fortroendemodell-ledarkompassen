@@ -8,7 +8,7 @@
  */
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { ChromaClient } from "chromadb";
-import { type Context, Layer } from "effect";
+import { Layer } from "effect";
 
 import { AIProviderConfigLayer } from "@/lib/effect/services/AIProviderConfig";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
@@ -43,7 +43,7 @@ export const TestChromaLayer = Layer.succeed(ChromaProvider, {
   }),
   embeddingFunction: new DefaultEmbeddingFunction(),
   providerName: "mistral",
-} as unknown as Context.Service.Shape<typeof ChromaProvider>);
+});
 
 // =============================================================================
 // Valkey test layer
