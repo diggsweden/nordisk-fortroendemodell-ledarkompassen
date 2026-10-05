@@ -40,3 +40,6 @@ auditConfig:
     # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
     - GHSA-rgj7-g3m4-5g8c
+
+patchedDependencies:
+  officeparser@8.1.0: patches/officeparser@8.1.0.patch

@@ -165,6 +165,9 @@ settings:
 overrides:
   pdfjs-dist: 6.2.108
 
+patchedDependencies:
+  officeparser@8.1.0: 601f2f02b18436d9d33e7481dafb794967e19ecea1809237562536c1f40de0b6
+
 importers:
 
   .:
@@ -338,8 +341,8 @@ importers:
         specifier: ^4.14.9
         version: 4.14.9(@swc/helpers@0.5.23)(@types/react@19.3.0)(next@16.3.8(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@26.6.4)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       officeparser:
-        specifier: ^7.8.0
-        version: 7.8.0(supports-color@7.2.0)
+        specifier: ^8.1.0
+        version: 8.1.0(patch_hash=601f2f02b18436d9d33e7481dafb794967e19ecea1809237562536c1f40de0b6)(supports-color@7.2.0)
       rate-limiter-flexible:
         specifier: ^11.2.1
         version: 11.2.1
@@ -3793,13 +3796,16 @@ packages:
     resolution: {integrity: sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q==}
     engines: {node: '>=12.20.0'}
 
-  officeparser@7.8.0:
-    resolution: {integrity: sha512-z3stbbcwTA4HsGuUz2XJEBbl6WV1X2qCvuiokc2D0593wnu8H7kaD9UY5YAHc8uMjMhH07FxXikzP0BFLSna4A==}
-    engines: {node: '>=18.0.0'}
+  officeparser@8.1.0:
+    resolution: {integrity: sha512-K48VPRUUIHqPBpmUiE3DVquWvrqubyWK+4jo3b/IGqiwejywxOTSU4Te4IRQN/7xP9QaM09AUfjQ0lEYDA2mWA==}
+    engines: {node: '>=22.13.0'}
     hasBin: true
     peerDependencies:
-      puppeteer: '*'
+      pdf-lib: ^1.17.1
+      puppeteer: '>=22'
     peerDependenciesMeta:
+      pdf-lib:
+        optional: true
       puppeteer:
         optional: true
 
@@ -7657,7 +7663,7 @@ snapshots:
 
   obug@2.2.1: {}
 
-  officeparser@7.8.0(supports-color@7.2.0):
+  officeparser@8.1.0(patch_hash=601f2f02b18436d9d33e7481dafb794967e19ecea1809237562536c1f40de0b6)(supports-color@7.2.0):
     dependencies:
       '@xmldom/xmldom': 0.9.12
       fflate: 0.8.3

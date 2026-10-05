@@ -2,17 +2,18 @@
  * Text extraction from uploaded files.
  *
  * Converts file bytes to plain text for LLM consumption.
- * Supports text/* types (decoded as UTF-8) and Office formats (.docx, .xlsx)
- * via officeparser.
+ * Supports text/* types (decoded as UTF-8) and PDF, .docx and .xlsx via
+ * officeparser.
  *
  * Security:
  * - Office parsing has a timeout to prevent DoS from malicious documents
+ * - Decompression and pdf.js memory are capped below officeparser's defaults
  * - Text output is truncated to prevent context budget overrun
  *
  * Pure function — no Effect dependency.
  */
 
-import { parseOffice } from "officeparser";
+import { type OfficeParserConfig, parseOffice } from "officeparser";
 
 /** Maximum extracted text size in bytes (~100 KB). */
 const MAX_TEXT_BYTES = 100 * 1024;
@@ -23,24 +24,51 @@ const OFFICE_PARSE_TIMEOUT_MS = 10_000;
 const TRUNCATION_NOTE = "\n\n[Document truncated — content exceeded 100 KB]";
 
 /**
+ * Uploads are capped at 10 MB and only ~100 KB of text is kept, so these sit
+ * well under officeparser's defaults (512 MB uncompressed, 1 GB per pdf.js
+ * process). pdf.js runs in child processes, capped by
+ * OFFICEPARSER_PDF_MAX_PROCESSES (patches/officeparser@*.patch, set in
+ * .environment); count x heap is what a burst of hostile PDFs can take.
+ */
+const PARSER_CONFIG = {
+  decompressionLimits: { maxUncompressedBytes: 128 * 1024 * 1024 },
+  pdfParserConfig: { processMemoryMb: 192, extractTextColor: false },
+} satisfies OfficeParserConfig;
+
+/**
+ * PDFs as flowing text, not officeparser's default page-faithful grid: the
+ * grid pads PDF pages with spaces, which spends the text budget on whitespace.
+ * DOCX and XLSX keep the default, which keeps table rows together.
+ */
+const PDF_TEXT_CONFIG = { textConfig: { preserveLayout: false } };
+
+/**
  * Parse an Office document with a timeout guard.
  *
  * Rejects if parsing takes longer than OFFICE_PARSE_TIMEOUT_MS to protect
  * against zip-bomb-like payloads or highly complex documents.
  *
- * Limitation: officeparser does not support AbortSignal, so a timed-out parse
- * may continue burning CPU in the background until it finishes. The 10MB upload
- * cap bounds the worst-case work. For stronger isolation, consider moving parsing
- * to a worker thread that can be terminated.
+ * On timeout the abort signal ends a PDF's pdf.js process. DOCX and XLSX
+ * markup is read synchronously, so a timed-out parse of those may continue
+ * burning CPU until it finishes; the decompression limits and the 10 MB
+ * upload cap bound that work.
  */
-async function parseOfficeWithTimeout(data: Buffer): Promise<string> {
+async function parseOfficeWithTimeout(
+  data: Buffer,
+  mimeType: string,
+): Promise<string> {
+  const textConfig =
+    mimeType === "application/pdf" ? PDF_TEXT_CONFIG : undefined;
+
   return new Promise<string>((resolve, reject) => {
+    const controller = new AbortController();
     const timer = setTimeout(() => {
+      controller.abort();
       reject(new Error("Office document parsing timed out"));
     }, OFFICE_PARSE_TIMEOUT_MS);
 
-    parseOffice(data)
-      .then((ast) => ast.to("text"))
+    parseOffice(data, { ...PARSER_CONFIG, abortSignal: controller.signal })
+      .then((ast) => ast.to("text", textConfig))
       .then((res) => {
         clearTimeout(timer);
         resolve(res.value);
@@ -69,7 +97,7 @@ export async function extractText(
   if (mimeType.startsWith("text/")) {
     text = new TextDecoder().decode(data);
   } else {
-    text = await parseOfficeWithTimeout(Buffer.from(data));
+    text = await parseOfficeWithTimeout(Buffer.from(data), mimeType);
   }
 
   if (text.length > MAX_TEXT_BYTES) {
