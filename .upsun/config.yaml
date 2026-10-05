@@ -274,7 +274,11 @@ routes:
   # auth-token is the only cookie responses vary on (next-intl localeCookie is
   # false); ["*"] puts the whole Cookie header in the cache key and destroys
   # edge cache hit rate for any visitor with any cookie.
-  "https://fortroendemodellen.{default}/":
+  #
+  # Hostnames are hardcoded, not "<label>.{default}": {default} would have to be
+  # the dataportal.se apex, which Upsun refuses as a root domain. Preview
+  # environments rewrite these to generated upsun.app URLs.
+  "https://fortroendemodellen.dataportal.se/":
     type: upstream
     upstream: "frontend:http"
     primary: true
@@ -282,7 +286,7 @@ routes:
       enabled: true
       cookies: ["auth-token"]
 
-  "https://ledarkompassen.{default}/":
+  "https://ledarkompassen.dataportal.se/":
     type: upstream
     upstream: "frontend:http"
     cache:
