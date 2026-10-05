@@ -14,7 +14,7 @@ with its backing services.
 - **Next.js 16** (App Router) on **React 19**, TypeScript, Tailwind CSS, shadcn/ui
 - **Effect-TS** for typed errors, dependency injection, and service composition (server-side)
 - **Vercel AI SDK v6** for streaming chat, tool calls, structured output
-- **Mistral** (default) or OpenAI for LLM, embeddings, and rerank
+- **Mistral** (default) or OpenAI for LLM and embeddings (Mistral via its EU endpoint)
 - **ChromaDB** for the RAG vector store; **Valkey** for analysis storage and rate limiting
 - **next-intl** for i18n (sv, en, da, no, is, fi)
 - **Vitest** + Testing Library for unit/integration tests; **Playwright** for e2e

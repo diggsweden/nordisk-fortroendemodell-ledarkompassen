@@ -176,7 +176,7 @@ live inline in `.upsun/config.yaml`. Everything else is provisioned with
 
 ```bash
 # === Model providers ===
-# Mistral (default LLM + embeddings + rerank for formsurf)
+# Mistral (default LLM + embeddings for formsurf; the EU endpoint is fixed in code)
 upsun variable:create --name env:AI_PROVIDER --value "mistral"
 upsun variable:create --name env:MISTRAL_API_KEY \
     --value "..." --sensitive true

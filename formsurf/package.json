@@ -52,7 +52,6 @@
     "@ai-sdk/openai": "^4.0.44",
     "@ai-sdk/otel": "^1.0.70",
     "@ai-sdk/react": "^4.0.73",
-    "@chroma-core/mistral": "^0.1.9",
     "@chroma-core/openai": "^0.1.10",
     "@effect/opentelemetry": "^0.64.0",
     "@effect/platform": "^0.97.1",

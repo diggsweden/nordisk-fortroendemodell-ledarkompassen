@@ -2,7 +2,7 @@
  * Integration tests for RetrievalService.research().
  *
  * Reuses the ingested `diag-hcg-self-assessment-docs` collection from
- * Task 2's beforeAll pattern (real ChromaDB, real Mistral embeddings/rerank).
+ * Task 2's beforeAll pattern (real ChromaDB, real Mistral embeddings).
  */
 import { Effect } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";

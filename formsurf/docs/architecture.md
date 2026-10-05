@@ -47,7 +47,7 @@ description):
 | ------------------------ | --------------------------------------------------------- |
 | `AIService`              | Chat streaming, tool execution, context assembly          |
 | `AIProvider`             | Abstraction over Mistral / OpenAI providers               |
-| `RetrievalService`       | Coverage-aware Chroma search with Mistral rerank          |
+| `RetrievalService`       | Coverage-aware Chroma search and RRF research             |
 | `GenerationService`      | Structured output generation with retry                   |
 | `CitationService`        | `[§N]` citation validation and source collection          |
 | `FormKnowledgeService`   | ChromaDB ingestion + retrieval, contextual chunking       |
@@ -167,7 +167,7 @@ sequenceDiagram
     Route->>Guard: scan for prompt injection / moderation
     Route->>AI: stream(messages, formId, fieldState, locale)
     AI->>Retrieval: searchKnowledge tool calls (server-side)
-    Retrieval->>Chroma: vector search + Mistral rerank
+    Retrieval->>Chroma: vector search
     Chroma-->>Retrieval: top-k chunks
     Retrieval-->>AI: ranked sources
     AI->>LLM: streamText with tools + system prompt

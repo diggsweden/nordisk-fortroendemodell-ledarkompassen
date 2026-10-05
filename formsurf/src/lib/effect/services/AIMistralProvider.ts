@@ -16,6 +16,8 @@
 
 import { createMistral } from "@ai-sdk/mistral";
 import { Config, Effect, Redacted } from "effect";
+
+import { MISTRAL_EU_SERVER_URL } from "@/lib/ai/mistral-endpoint";
 import type { AIProviderService } from "./AIProvider";
 
 // =============================================================================
@@ -54,9 +56,10 @@ export class MistralAIProvider extends Effect.Service<MistralAIProvider>()(
       // Read required model name
       const modelId = yield* Config.string("MISTRAL_MODEL_NAME");
 
-      // Create the configured provider instance
+      // Pinned to the EU endpoint; the SDK default is the global one.
       const provider = createMistral({
         apiKey: Redacted.value(apiKey),
+        baseURL: `${MISTRAL_EU_SERVER_URL}/v1`,
       });
 
       // DevTools telemetry is registered globally (see lib/effect/telemetry.ts)

@@ -309,12 +309,11 @@ describe("HCC source-coverage diagnostics", () => {
         collection,
         queries,
         // Mirrors analyze.ts's private RESEARCH_BUDGET_CHARS / _PER_DOC_CAP /
-        // _DIVERSITY_FLOOR / _RERANK (not exported — diagnostics stay
+        // _DIVERSITY_FLOOR (not exported — diagnostics stay
         // decoupled from the form's internals, same as Probe B's own config).
         budget: { maxChars: 32_000 },
         perDocCap: 2,
         diversityFloor: 8,
-        rerank: false,
       });
     });
 

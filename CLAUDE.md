@@ -17,7 +17,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Category            | Details                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
-| **AI**              | Vercel AI SDK v7, Mistral (LLM + embeddings + rerank), ChromaDB (RAG)                   |
+| **AI**              | Vercel AI SDK v7, Mistral EU endpoint (LLM + embeddings), ChromaDB (RAG)                |
 | **Forms**           | Zod v4 + React Hook Form                                                                |
 | **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
 | **i18n**            | next-intl (sv, en, da, no, is, fi)                                                      |
@@ -46,7 +46,7 @@ All server-side logic uses Effect for typed errors, dependency injection, and co
 
 | Service | Purpose |
 |---------|---------|
-| `RetrievalService` | Budget-packed multi-query research (RRF + rerank + diversity floor), legacy search, document browsing |
+| `RetrievalService` | Budget-packed multi-query research (RRF + diversity floor), legacy search, document browsing |
 | `GenerationService` | Structured output generation with retry |
 | `CitationService` | Inline `[§N]` citation validation and source collection |
 | `FormKnowledgeService` | ChromaDB operations, contextual chunking, ingestion |

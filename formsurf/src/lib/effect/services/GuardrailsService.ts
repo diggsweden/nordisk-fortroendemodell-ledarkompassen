@@ -20,6 +20,7 @@ import { Mistral } from "@mistralai/mistralai";
 import { Config, Effect, Redacted } from "effect";
 import { getTranslations } from "next-intl/server";
 import type { SupportedLocale } from "@/i18n/routing";
+import { MISTRAL_EU_SERVER_URL } from "@/lib/ai/mistral-endpoint";
 import { GuardrailError, MistralModerationError } from "../errors";
 
 // =============================================================================
@@ -260,7 +261,11 @@ export class GuardrailsService extends Effect.Service<GuardrailsService>()(
     effect: Effect.gen(function* () {
       // Read Mistral API key (required for Mistral guardrails)
       const apiKey = yield* Config.redacted("MISTRAL_API_KEY");
-      const client = new Mistral({ apiKey: Redacted.value(apiKey) });
+      // Pinned to the EU endpoint; the SDK default is the global one.
+      const client = new Mistral({
+        apiKey: Redacted.value(apiKey),
+        serverURL: MISTRAL_EU_SERVER_URL,
+      });
 
       // =========================================================================
       // Individual Guardrail Implementations
