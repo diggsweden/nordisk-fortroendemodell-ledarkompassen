@@ -15,6 +15,7 @@ import { appRuntime } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import { maskPiiDeep, totalMasked } from "@/lib/privacy/pii-masking";
 import { localeErrorMap, validateFormData } from "./validate-form-data";
 
 // =============================================================================
@@ -71,10 +72,19 @@ const analyzeFormProgram = (
     yield* Effect.log("[submitAndAnalyze] form loaded");
 
     const errorMap = yield* localeErrorMap(locale, formId);
-    const data = yield* validateFormData(formData, form, errorMap);
+    const validated = yield* validateFormData(formData, form, errorMap);
     yield* Effect.log(
-      `[submitAndAnalyze] schema validated keys=${String(Object.keys(data).length)}`,
+      `[submitAndAnalyze] schema validated keys=${String(Object.keys(validated).length)}`,
     );
+
+    // Everything below (prompt, retrieval queries, stored report) works on the
+    // masked answers; personal identifiers never reach Mistral or Valkey.
+    const { value: data, counts: masked } = maskPiiDeep(validated);
+    if (totalMasked(masked) > 0) {
+      yield* Effect.log("[submitAndAnalyze] masked personal identifiers", {
+        ...masked,
+      });
+    }
 
     // Validate for injection patterns before passing to AI
     const guardrails = yield* GuardrailsService;
