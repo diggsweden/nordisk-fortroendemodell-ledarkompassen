@@ -162,9 +162,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  pdfjs-dist: 6.2.108
-
 patchedDependencies:
   officeparser@8.1.0: 601f2f02b18436d9d33e7481dafb794967e19ecea1809237562536c1f40de0b6
 
