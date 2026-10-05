@@ -16,10 +16,16 @@
 
 import { MessageSquareIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef } from "react";
+import {
+  addTransitionType,
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  ViewTransition,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { runViewTransition } from "@/lib/chat/view-transition";
 import {
   ASSISTANT_INTRO_DESC_ID,
   ASSISTANT_INTRO_TITLE_ID,
@@ -38,6 +44,9 @@ export const CHAT_DRAWER_WIDTH = 400;
 
 /** Auto-accept delay for the first-visit intro (cancelled on interaction). */
 export const INTRO_AUTO_ACCEPT_MS = 3000;
+
+/** Transition type for accepting the intro: the one update that morphs the shell. */
+const INTRO_TRANSITION = "assistant-intro";
 
 type ChatDrawerProps = {
   /** Title displayed in the drawer header */
@@ -84,8 +93,14 @@ export function ChatDrawer({
 
   const isShellVisible = isIntroOpen || isDrawerOpen;
 
+  // Tagged so only this update morphs the shell (see the ViewTransition below):
+  // navigations are transitions too, and a locale switch remounts the shell,
+  // which would otherwise animate as a shared-element transition.
   const handleAcceptIntro = useCallback(() => {
-    runViewTransition(acceptIntro);
+    startTransition(() => {
+      addTransitionType(INTRO_TRANSITION);
+      acceptIntro();
+    });
   }, [acceptIntro]);
 
   useFocusTrap(shellRef, isIntroOpen, dismissIntro);
@@ -193,54 +208,61 @@ export function ChatDrawer({
         <MessageSquareIcon className="size-6" />
       </Button>
 
-      {/* Chat shell — intro card and side drawer are the same element */}
-      <aside
-        ref={shellRef}
-        id="chat-drawer"
-        tabIndex={-1}
-        aria-labelledby={isIntroOpen ? ASSISTANT_INTRO_TITLE_ID : undefined}
-        aria-describedby={isIntroOpen ? ASSISTANT_INTRO_DESC_ID : undefined}
-        aria-label={isIntroOpen ? undefined : title}
-        aria-hidden={!isShellVisible}
-        data-open={isDrawerOpen && !isIntroOpen}
-        data-phase={isIntroOpen ? "intro" : "drawer"}
-        className={isIntroOpen ? introShellClasses : drawerShellClasses}
-        inert={!isShellVisible || undefined}
-        {...(isIntroOpen
-          ? { role: "dialog" as const, "aria-modal": true as const }
-          : {})}
+      {/* Chat shell — intro card and side drawer are the same element, so
+          accepting the intro morphs one into the other. */}
+      <ViewTransition
+        name="ai-assistant-shell"
+        default="none"
+        update={{ [INTRO_TRANSITION]: "auto", default: "none" }}
       >
-        {isIntroOpen ? (
-          <AssistantIntro
-            onAccept={handleAcceptIntro}
-            onDismiss={dismissIntro}
-          />
-        ) : (
-          <>
-            <header className={CHAT_HEADER_CLASSES}>
-              <ChatDrawerHeading title={title} />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={close}
-                // A light ring, not the default --ring: this button sits on
-                // the dark --digg-green-100 header, where --digg-brown-100
-                // measures 1.03 and disappears. White measures 6.01 there.
-                className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-digg-white"
-                aria-label={closeLabel}
-                data-testid="chat-close"
-              >
-                <XIcon className="size-4" />
-              </Button>
-              <p className="sr-only">{description}</p>
-            </header>
+        <aside
+          ref={shellRef}
+          id="chat-drawer"
+          tabIndex={-1}
+          aria-labelledby={isIntroOpen ? ASSISTANT_INTRO_TITLE_ID : undefined}
+          aria-describedby={isIntroOpen ? ASSISTANT_INTRO_DESC_ID : undefined}
+          aria-label={isIntroOpen ? undefined : title}
+          aria-hidden={!isShellVisible}
+          data-open={isDrawerOpen && !isIntroOpen}
+          data-phase={isIntroOpen ? "intro" : "drawer"}
+          className={isIntroOpen ? introShellClasses : drawerShellClasses}
+          inert={!isShellVisible || undefined}
+          {...(isIntroOpen
+            ? { role: "dialog" as const, "aria-modal": true as const }
+            : {})}
+        >
+          {isIntroOpen ? (
+            <AssistantIntro
+              onAccept={handleAcceptIntro}
+              onDismiss={dismissIntro}
+            />
+          ) : (
+            <>
+              <header className={CHAT_HEADER_CLASSES}>
+                <ChatDrawerHeading title={title} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={close}
+                  // A light ring, not the default --ring: this button sits on
+                  // the dark --digg-green-100 header, where --digg-brown-100
+                  // measures 1.03 and disappears. White measures 6.01 there.
+                  className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white focus-visible:ring-digg-white"
+                  aria-label={closeLabel}
+                  data-testid="chat-close"
+                >
+                  <XIcon className="size-4" />
+                </Button>
+                <p className="sr-only">{description}</p>
+              </header>
 
-            <div className="flex-1 overflow-hidden">
-              <ChatWidget />
-            </div>
-          </>
-        )}
-      </aside>
+              <div className="flex-1 overflow-hidden">
+                <ChatWidget />
+              </div>
+            </>
+          )}
+        </aside>
+      </ViewTransition>
     </>
   );
 }
