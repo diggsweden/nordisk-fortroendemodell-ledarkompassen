@@ -197,16 +197,6 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         );
       }
     }
-
-    // Baseline for the PR: the reports generated with the previous prompt.
-    for (const name of ["per-area-report.json", "single-pass-report.json"]) {
-      const file = path.join(OUTPUT_DIR, name);
-      if (!fs.existsSync(file)) continue;
-      const baseline = JSON.parse(fs.readFileSync(file, "utf-8")) as {
-        report: unknown;
-      };
-      console.log(`[eval] baseline ${name}`);
-    }
     console.log(`[eval] reports written to ${OUTPUT_DIR}`);
   });
 
