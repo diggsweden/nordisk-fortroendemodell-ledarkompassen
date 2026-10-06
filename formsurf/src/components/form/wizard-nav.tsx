@@ -4,6 +4,9 @@
  * WizardNav - horizontal stepper indicator and prev/next controls
  * for multi-page forms.
  *
+ * Steps past the highest page reached are shown but are not controls (plain
+ * text, dashed ring): a page is opened by advancing onto it.
+ *
  * Stepper badges:
  * - error: any RHF error on a field of that page (appears after a
  *   validation attempt — Next click or final submit). The step ring
@@ -20,10 +23,13 @@ import { useOptionalSuggestionReview } from "@/hooks/use-suggestion-review";
 import { useWizard } from "@/hooks/use-wizard";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
+import { getStepLabel } from "./wizard-step-label";
 
 type WizardStepProps = {
   label: string;
   isCurrent: boolean;
+  /** Whether the page has been reached; unreached steps cannot be opened */
+  isReachable: boolean;
   hasErrors: boolean;
   hasSuggestions: boolean;
   onSelect: () => void;
@@ -35,64 +41,90 @@ type WizardStepProps = {
 function WizardStep({
   label,
   isCurrent,
+  isReachable,
   hasErrors,
   hasSuggestions,
   onSelect,
   statusText,
   page,
 }: WizardStepProps) {
-  return (
-    <li className="flex min-w-0 flex-1 flex-col items-center">
-      <button
-        type="button"
-        onClick={onSelect}
-        data-step={page}
-        aria-current={isCurrent ? "step" : undefined}
-        title={label}
-        className="group relative flex cursor-pointer flex-col items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-      >
-        <span className="relative">
-          <span
-            aria-hidden="true"
-            className={cn(
-              "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
-              isCurrent ? "border-digg-black-100" : "border-digg-brown-100",
-              // A second ring rather than only a different hue: the 1px
-              // border colour on its own was the sole visual cue, which
-              // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
-              // negative offset so it sits over the border instead of
-              // outside it — see the nav's vertical padding, which is what
-              // gives the 1px that still bleeds somewhere to land.
-              hasErrors &&
-                "border-digg-error-text outline-2 -outline-offset-1 outline-digg-error-text",
-            )}
-          >
-            {isCurrent && (
-              <span className="size-2.5 rounded-full bg-digg-black-100" />
-            )}
-          </span>
-
-          {hasSuggestions && (
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
-            />
-          )}
-        </span>
-
+  // A step you can open is a control; a step you cannot is content. Neither
+  // `disabled` nor `aria-disabled` fits an unreached step: both claim a
+  // control that is temporarily unavailable, and nothing the user does on
+  // this page makes it available — only advancing does. So it renders as
+  // plain text (no tab stop, still in reading order with its sr-only
+  // status), the way GOV.UK's task list prints "Cannot start yet" and the
+  // USWDS step indicator prints upcoming steps.
+  const body = (
+    <>
+      <span className="relative">
         <span
+          aria-hidden="true"
           className={cn(
-            "mt-2.5 max-w-full px-0.5 text-center text-sm leading-tight",
-            isCurrent
-              ? "font-semibold text-digg-black-100"
-              : "font-normal text-digg-brown-100",
+            "relative z-10 flex size-6 items-center justify-center rounded-full border bg-form-background transition-colors",
+            isCurrent ? "border-digg-black-100" : "border-digg-brown-100",
+            !isReachable && "border-dashed",
+            // A second ring rather than only a different hue: the 1px
+            // border colour on its own was the sole visual cue, which
+            // reads as no cue at all and fails WCAG 1.4.1. Drawn with a
+            // negative offset so it sits over the border instead of
+            // outside it — see the nav's vertical padding, which is what
+            // gives the 1px that still bleeds somewhere to land.
+            hasErrors &&
+              "border-digg-error-text outline-2 -outline-offset-1 outline-digg-error-text",
           )}
         >
-          {label}
+          {isCurrent && (
+            <span className="size-2.5 rounded-full bg-digg-black-100" />
+          )}
         </span>
 
-        <span className="sr-only">{statusText}</span>
-      </button>
+        {hasSuggestions && (
+          <span
+            aria-hidden="true"
+            className="absolute -top-1 -right-1 z-20 size-3 rounded-full bg-digg-green-100 ring-2 ring-form-background"
+          />
+        )}
+      </span>
+
+      <span
+        className={cn(
+          "mt-2.5 max-w-full px-0.5 text-center text-sm leading-tight",
+          isCurrent
+            ? "font-semibold text-digg-black-100"
+            : "font-normal text-digg-brown-100",
+        )}
+      >
+        {label}
+      </span>
+
+      <span className="sr-only">{statusText}</span>
+    </>
+  );
+
+  const layout = "group relative flex flex-col items-center";
+
+  return (
+    <li className="flex min-w-0 flex-1 flex-col items-center">
+      {isReachable ? (
+        <button
+          type="button"
+          onClick={onSelect}
+          data-step={page}
+          aria-current={isCurrent ? "step" : undefined}
+          title={label}
+          className={cn(
+            layout,
+            "cursor-pointer rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          )}
+        >
+          {body}
+        </button>
+      ) : (
+        <span data-step={page} className={layout}>
+          {body}
+        </span>
+      )}
     </li>
   );
 }
@@ -100,7 +132,7 @@ function WizardStep({
 export function WizardPageIndicator() {
   const t = useTranslations("wizard");
   const tForms = useTranslations("forms");
-  const { pages, currentPage, goToPage } = useWizard();
+  const { pages, currentPage, maxReached, goToPage } = useWizard();
   const { errors } = useFormState();
   const review = useOptionalSuggestionReview();
   const pendingFieldIds = review?.pendingFieldIds ?? [];
@@ -150,17 +182,13 @@ export function WizardPageIndicator() {
 
         <ol className="relative flex justify-between gap-1">
           {pages.map((page) => {
-            const isIntroStep = page.numberedIndex === null;
             const isCurrent = page.page === currentPage;
+            const isReachable = page.page <= maxReached;
             const hasErrors = page.fieldIds.some((id) => id in errors);
             const hasSuggestions = page.fieldIds.some((id) =>
               pendingFieldIds.includes(id),
             );
-            const label = isIntroStep
-              ? t("aboutStep")
-              : tForms("numbering.step", {
-                  index: page.numberedIndex as number,
-                });
+            const label = getStepLabel(page, t, tForms);
 
             return (
               <WizardStep
@@ -168,22 +196,20 @@ export function WizardPageIndicator() {
                 page={page.page}
                 label={label}
                 isCurrent={isCurrent}
+                isReachable={isReachable}
                 hasErrors={hasErrors}
                 hasSuggestions={hasSuggestions}
-                onSelect={() =>
-                  void goToPage(page.page, {
-                    scroll: false,
-                    // A navigator navigates. See the navigation rules in
-                    // use-wizard.
-                    validate: false,
-                  })
-                }
+                // Revisiting is free backward and gated forward; pages past
+                // maxReached are not offered at all. See the navigation
+                // rules in use-wizard.
+                onSelect={() => void goToPage(page.page, { scroll: false })}
                 statusText={[
                   t("pageStatus", {
                     title: page.title,
                     index: page.page,
                     total: pages.length,
                   }),
+                  isReachable ? "" : t("notReached"),
                   hasErrors ? t("hasErrors") : "",
                   hasSuggestions ? t("hasSuggestions") : "",
                 ]

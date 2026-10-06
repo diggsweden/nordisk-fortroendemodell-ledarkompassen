@@ -75,7 +75,11 @@ export type FieldHandlers = Pick<
 export type WizardToolApi = {
   getCurrentPage: () => number;
   getPageCount: () => number;
-  /** Navigate; forward moves are validation-gated */
+  /**
+   * Navigate. Forward moves validate the current page and may not pass the
+   * highest page the user has reached — a page is opened by advancing onto
+   * it, so a tool cannot jump the user over pages they have not seen.
+   */
   goToPage: (
     page: number,
   ) => Promise<{ ok: true; page: number } | { ok: false; error: string }>;

@@ -151,6 +151,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserer egenevalueringen",
       "description": "Dette kan ta et minutt. Du blir sendt videre når analysen er klar.",
@@ -216,7 +217,15 @@
     "pageStatus": "{title}, side {index} av {total}",
     "hasErrors": "har valideringsfeil",
     "hasSuggestions": "har ventende AI-forslag",
-    "pageChanged": "Nå på side {index} av {total}: {title}"
+    "pageChanged": "Nå på side {index} av {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} kunne ikke åpnes",
+      "description": "{count, plural, =1 {Ett spørsmål på «{page}» må besvares først.} other {# spørsmål på «{page}» må besvares først.}}",
+      "submitHeading": "Skjemaet kunne ikke sendes",
+      "submitDescription": "{count, plural, =1 {Ett svar mangler.} other {# svar mangler.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "ikke nådd ennå"
   },
   "localeSwitcher": {
     "label": "Bytt språk",

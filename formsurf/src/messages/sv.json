@@ -151,6 +151,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserar din självskattning",
       "description": "Detta kan ta en minut. Du omdirigeras när analysen är klar.",
@@ -216,7 +217,15 @@
     "pageStatus": "{title}, sida {index} av {total}",
     "hasErrors": "har valideringsfel",
     "hasSuggestions": "har väntande AI-förslag",
-    "pageChanged": "Nu på sida {index} av {total}: {title}"
+    "pageChanged": "Nu på sida {index} av {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} kunde inte öppnas",
+      "description": "{count, plural, =1 {En fråga på ”{page}” måste besvaras först.} other {# frågor på ”{page}” måste besvaras först.}}",
+      "submitHeading": "Formuläret kunde inte skickas",
+      "submitDescription": "{count, plural, =1 {Ett svar saknas.} other {# svar saknas.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "inte nådd ännu"
   },
   "localeSwitcher": {
     "label": "Byt språk",

@@ -136,6 +136,7 @@
     "addAttachment": "Pievienot fotoattēlus vai failus"
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Notiek jūsu pašnovērtējuma analīze",
       "description": "Tas var aizņemt aptuveni minūti. Kad analīze būs gatava, jūs tiksiet pāradresēts.",
@@ -201,7 +202,15 @@
     "pageStatus": "{title}, lapa {index} no {total}",
     "hasErrors": "ir validācijas kļūdas",
     "hasSuggestions": "ir neizskatīti MI ieteikumi",
-    "pageChanged": "Tagad lapā {index} no {total}: {title}"
+    "pageChanged": "Tagad lapā {index} no {total}: {title}",
+    "errorSummary": {
+      "heading": "Nevarēja atvērt „{step}”",
+      "description": "{count, plural, zero {Uz # jautājumiem lapā „{page}” vispirms jāatbild.} one {Uz # jautājumu lapā „{page}” vispirms jāatbild.} other {Uz # jautājumiem lapā „{page}” vispirms jāatbild.}}",
+      "submitHeading": "Veidlapu nevarēja nosūtīt",
+      "submitDescription": "{count, plural, zero {Trūkst # atbilžu.} one {Trūkst # atbildes.} other {Trūkst # atbilžu.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "vēl nav sasniegts"
   },
   "localeSwitcher": {
     "label": "Mainīt valodu",

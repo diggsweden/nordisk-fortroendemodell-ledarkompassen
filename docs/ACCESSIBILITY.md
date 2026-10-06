@@ -75,10 +75,14 @@ appropriate for your reader if needed.
    the form page announces its `<h1>`, then the section heading, then the
    first field. Each field is announced as
    `<label>, <input type>, <required?>, <aiHint description>`.
-4. **Filling a field.** Type your value. Errors are announced live
-   through `role="alert"` on the field's error region. Suggestions
-   from the AI are announced through `role="status"` (polite) so they
-   don't interrupt typing.
+4. **Filling a field.** Type your value. Leaving a field that fails
+   validation is announced politely as `<question text>: <message>`
+   from one status region at the form root; the message is also
+   linked through `aria-describedby`, so it is read again whenever the
+   field has focus. A refused Next or submit moves focus to the error
+   summary, which lists every missing answer. Suggestions from the AI
+   are announced through `role="status"` (polite) so they don't
+   interrupt typing.
 5. **Chat drawer.** Open with `VO+Space` on the chat toggle. Focus
    moves into the drawer; the drawer is a focus trap until you press
    `Esc`. Streaming AI responses are announced incrementally via an
@@ -96,8 +100,10 @@ appropriate for your reader if needed.
    between form fields. Each field announces label, type, required
    state, and the `aiHint`.
 4. **Filling a field.** Switch to focus mode (`NVDA+Space`) and type.
-   Validation errors announce via `role="alert"`; AI suggestions
-   announce via the polite live region.
+   Leaving an invalid field announces `<question text>: <message>`
+   politely; error messages are also read with the field
+   (`aria-describedby`); a refused Next or submit focuses the error
+   summary. AI suggestions announce via the polite live region.
 5. **Chat drawer.** Activate the chat toggle. NVDA enters focus mode
    inside the drawer. `Esc` closes the drawer and restores focus.
 
@@ -119,9 +125,51 @@ as a bug.
 - **Required fields.** Required inputs carry both a visible asterisk
   and `aria-required="true"`. The required indicator is announced once
   per field, not for every value.
-- **Error association.** Errors render in a `role="alert"` element
-  with an `id`, and the input's `aria-describedby` includes that id.
-  When an error appears live, screen readers interrupt to read it.
+- **Error association.** Errors render in an element with an `id`, and
+  the input's `aria-describedby` includes that id, so the message is
+  read with the field. The message is deliberately NOT a live region:
+  one `role="alert"` per rejected field fired in the same millisecond,
+  none naming its field, and competed with the error summary's focus
+  announcement. The summary is the single announcer for a rejection.
+- **Blur-time validation (WCAG 4.1.3).** Validation runs when the user
+  leaves a field (`mode: "onTouched"`), so a message appears under a
+  field they have already left — a status message in WCAG's sense: a
+  content change that takes no focus, which must still reach assistive
+  tech. One polite `role="status"` region at the form root
+  (`FieldErrorAnnouncer`) speaks for all fields: `<question text>:
+  <message>`, written after the field's validation settles and emptied
+  on every leave, so the same error is announced again the next time
+  the field is left. It stays quiet when focus moves within the same
+  field (arrowing through a radio group), when focus leaves the form (a
+  select's portaled list, a popover, the chat drawer), and when a
+  refusal was published — the summary takes focus and names the field,
+  and one announcer per event is the point. Sufficient technique:
+  ARIA19.
+- **Refused navigation and rejected submits.** When the wizard's forward
+  gate refuses to open a step, or a submit is rejected (by the client
+  resolver or by the server), focus moves to the error summary above the
+  fields (`WizardErrorSummary`): a `<section>` named by its heading and
+  described by its count line. It names the step that would not open (or
+  says the form could not be submitted), says how many answers are
+  missing, and links each one by its question text — prefixed with its
+  step when the list spans pages. A form-level failure with no rejected
+  field (the analysis or the store failing after the answers were
+  accepted) gets no count line: the failure's own message describes the
+  region, so nobody is sent hunting for a bad answer. Following a link opens that field's
+  page if it is hidden and focuses the control. The list is derived from
+  live errors, so an answer given after the refusal drops off at once.
+  It is deliberately NOT a live region — a live region announces
+  changes, and the second refusal renders exactly what the first one
+  did, so it would be silent. Focus is the announcement, and adding
+  `role="alert"` on top of it reads the panel twice in some readers.
+- **Stepper reach.** A page is opened by advancing onto it: the stepper
+  offers only pages already reached. Steps ahead are content, not
+  controls — plain text with a dashed ring and the sr-only status "not
+  yet reached", neither `disabled` nor `aria-disabled` (both would claim
+  a control that is merely unavailable), so keyboard users get no inert
+  tab stops. This is the GOV.UK task-list shape ("Cannot start yet" is
+  text, not a disabled link). Forward moves — Next, or a stepper revisit — validate the
+  page being left, so no page below the current one is ever unvalidated.
 - **Descriptions and `aiHint`.** Field hints (`description`, `aiHint`)
   are referenced through `aria-describedby`. The AI assistant uses the
   same `aiHint` text in its prompt, so what the screen reader hears is

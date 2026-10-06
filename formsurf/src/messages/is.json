@@ -151,6 +151,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Greini sjálfsmatið þitt",
       "description": "Þetta getur tekið eina mínútu. Þér verður vísað áfram þegar greiningin er tilbúin.",
@@ -216,7 +217,15 @@
     "pageStatus": "{title}, síða {index} af {total}",
     "hasErrors": "inniheldur villur",
     "hasSuggestions": "inniheldur óafgreiddar gervigreindartillögur",
-    "pageChanged": "Núna á síðu {index} af {total}: {title}"
+    "pageChanged": "Núna á síðu {index} af {total}: {title}",
+    "errorSummary": {
+      "heading": "Ekki var hægt að opna „{step}“",
+      "description": "{count, plural, =1 {Ein spurning á „{page}“ þarf svar fyrst.} one {# spurning á „{page}“ þarf svar fyrst.} other {# spurningar á „{page}“ þurfa svör fyrst.}}",
+      "submitHeading": "Ekki var hægt að senda eyðublaðið",
+      "submitDescription": "{count, plural, =1 {Eitt svar vantar.} one {# svar vantar.} other {# svör vantar.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "ekki náð enn"
   },
   "localeSwitcher": {
     "label": "Skipta um tungumál",

@@ -151,6 +151,7 @@
     }
   },
   "forms": {
+    "errorAnnouncement": "{label}: {message}",
     "submitModal": {
       "title": "Analyserer din selvevaluering",
       "description": "Dette kan tage et minut. Du bliver omdirigeret, når analysen er klar.",
@@ -216,7 +217,15 @@
     "pageStatus": "{title}, side {index} af {total}",
     "hasErrors": "har valideringsfejl",
     "hasSuggestions": "har afventende AI-forslag",
-    "pageChanged": "Nu på side {index} af {total}: {title}"
+    "pageChanged": "Nu på side {index} af {total}: {title}",
+    "errorSummary": {
+      "heading": "{step} kunne ikke åbnes",
+      "description": "{count, plural, =1 {Et spørgsmål på ”{page}” skal besvares først.} other {# spørgsmål på ”{page}” skal besvares først.}}",
+      "submitHeading": "Formularen kunne ikke sendes",
+      "submitDescription": "{count, plural, =1 {Ét svar mangler.} other {# svar mangler.}}",
+      "fieldOnStep": "{step}: {label}"
+    },
+    "notReached": "ikke nået endnu"
   },
   "localeSwitcher": {
     "label": "Skift sprog",

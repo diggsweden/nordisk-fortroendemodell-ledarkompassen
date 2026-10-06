@@ -16,7 +16,6 @@ import React, {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import type { FieldErrors } from "react-hook-form";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
@@ -26,9 +25,11 @@ import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { FieldErrorAnnouncer } from "./field-error-announcer";
 import { FieldRenderer } from "./field-renderer";
 import { useFormActionState, useFormId } from "./form-context-providers";
 import { SubmissionProgressModal } from "./submission-progress-modal";
+import { WizardErrorSummary } from "./wizard-error-summary";
 import { WizardControls, WizardPageIndicator } from "./wizard-nav";
 
 type FormContentProps = {
@@ -56,6 +57,16 @@ function getGridClass(gridColumn?: GridColumn): string {
     default:
       return "md:col-span-2";
   }
+}
+
+/**
+ * The fields a rejection names. `_form` is the server's key for a pathless
+ * issue — a form-level line, not a field — and RHF has no such field to
+ * link or focus. Filtered on both the client and the server path so the two
+ * cannot drift apart.
+ */
+function rejectedFieldIds(errors: object): string[] {
+  return Object.keys(errors).filter((id) => id !== "_form");
 }
 
 /**
@@ -301,68 +312,54 @@ export function FormContent({
     return map;
   }, [fieldConfigs]);
 
-  // Field to focus once the page holding it is on screen. Set by the submit
-  // rejection handler, consumed by the effect below — the field cannot be
-  // focused in the same turn, since the page it lives on is still `hidden`
-  // until React commits the navigation.
-  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
-
-  // Runs AFTER WizardPages' page-change effect (child effects first), so the
-  // field wins over the landing focus the heading would otherwise take.
-  useEffect(() => {
-    if (!pendingFocus) return;
-    setPendingFocus(null);
-
-    form.setFocus(pendingFocus);
-  }, [pendingFocus, form]);
-
   /**
-   * Move the user to the first page holding a rejected field.
+   * A rejected submit must land the user somewhere they can act.
    *
-   * RHF's own focus management cannot do this. `handleSubmit` walks every
-   * mounted field in register order and stops at the first one carrying an
-   * error whose ref exposes `focus` — on a wizard that is an off-page field,
-   * where focus() is a no-op inside the `hidden` subtree. The attempt is
-   * spent and no visible field gets one, which is why a rejected submit
-   * otherwise leaves focus sitting on the submit button.
+   * On a wizard that is the error summary: RHF's own focus management
+   * (`shouldFocusError`, off in useHookFormActionState) would walk every
+   * mounted field in register order and stop at the first errored one — on a
+   * wizard often an off-page field inside a `hidden` subtree, where focus()
+   * is a no-op and the attempt is spent. The summary lists every rejected
+   * field by page and links each to its control instead.
    *
-   * The stepper is deliberately left alone: its badges read
-   * `useFormState().errors`, so every page holding bad data stays flagged
-   * while the user is moved to the first of them.
+   * The single-page layout hides nothing, so the first rejected field is the
+   * right place to land; RHF's default is re-created explicitly.
    */
-  const revealFirstError = useCallback(
-    async (errors: FieldErrors) => {
-      // Single-page layout hides nothing, so RHF's own focus already works.
-      if (!wizard) return;
-
-      const firstErrorOn = (page: WizardPage) =>
-        page.fieldIds.find((id) => errors[id]);
-
-      // The current page wins. If it has rejected fields of its own the user
-      // is already standing where the work is, and its errors are on screen —
-      // moving them off it would hide what they were just shown. Earlier
-      // pages stay flagged on the stepper for them to go back to.
-      const current = wizard.pages[wizard.getCurrentPage() - 1];
-      const onCurrentPage = current && firstErrorOn(current);
-      if (onCurrentPage) {
-        setPendingFocus(onCurrentPage);
+  const publishSubmitRefusal = wizard?.publishSubmitRefusal;
+  const onRejected = useCallback(
+    (errors: FieldErrors) => {
+      const fieldIds = rejectedFieldIds(errors);
+      if (publishSubmitRefusal) {
+        publishSubmitRefusal(fieldIds);
         return;
       }
-
-      // Nothing to act on here, so go to the first page that has something.
-      for (const page of wizard.pages) {
-        const fieldId = firstErrorOn(page);
-        if (!fieldId) continue;
-        // Always a backward move (submit lives on the last page, and it is
-        // clean or we would have stayed), so the forward gate — which would
-        // re-reject the page being left — never applies.
-        await wizard.goToPage(page.page);
-        setPendingFocus(fieldId);
-        return;
-      }
+      if (fieldIds[0]) form.setFocus(fieldIds[0]);
     },
-    [wizard],
+    [publishSubmitRefusal, form],
   );
+
+  // A server rejection reaches the user the same way. The action-state hook
+  // has already mirrored `state.errors` into RHF (its effect runs in an
+  // ancestor, hence after this one — the summary tolerates that by deriving
+  // its list from live errors). Form-level failures — a pathless issue or an
+  // analysis error code — have no field to sit next to, so they ride along
+  // as the summary's form-level line.
+  //
+  // Depends on the stable callback, NOT on `wizard`: the context value
+  // changes identity on every page move, and each run publishes a fresh
+  // refusal that the summary announces again. One server response, one
+  // announcement.
+  useEffect(() => {
+    if (state.success) return;
+    const fieldIds = rejectedFieldIds(state.errors ?? {});
+    if (publishSubmitRefusal) {
+      const formError = state.errors?._form?.[0] ?? errorMessage;
+      if (fieldIds.length === 0 && !formError) return;
+      publishSubmitRefusal(fieldIds, formError);
+      return;
+    }
+    if (fieldIds[0]) form.setFocus(fieldIds[0]);
+  }, [state, publishSubmitRefusal, errorMessage, form]);
 
   const doSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (e) => {
@@ -371,11 +368,9 @@ export function FormContent({
         alert(tCommon("pendingSuggestions"));
         return;
       }
-      void form.handleSubmit(runAction, (errors) => {
-        void revealFirstError(errors);
-      })(e);
+      void form.handleSubmit(runAction, onRejected)(e);
     },
-    [form, runAction, hasPendingSuggestions, tCommon, revealFirstError],
+    [form, runAction, hasPendingSuggestions, tCommon, onRejected],
   );
 
   // noValidate on both layouts: every wizard page stays MOUNTED, inactive
@@ -402,29 +397,27 @@ export function FormContent({
     return (
       <form ref={formRef} onSubmit={doSubmit} name={formName} noValidate>
         <SubmissionProgressModal pendingOpen={isPending} />
+        {/* Present from the first render: a live region announces only
+            content that changes AFTER it exists. */}
+        <FieldErrorAnnouncer fieldConfigs={fieldConfigs} />
         <WizardPageIndicator />
-        {state.errors &&
-          Object.keys(state.errors).length > 0 &&
-          !state.message &&
-          !state.analysisError && (
-            <div
-              role="alert"
-              className="mb-6 rounded-md p-4 text-sm bg-digg-pink-10 text-digg-error-text"
-            >
-              {tCommon("errors.VALIDATION_ERROR")}
-            </div>
-          )}
+        {/*
+         * Directly under the stepper: it explains a refusal the user just
+         * provoked from there, and it takes focus, so it must sit ahead of
+         * the fields it links to in reading order.
+         */}
+        <WizardErrorSummary fieldConfigs={fieldConfigs} />
         <WizardPages pages={pages} fieldConfigs={fieldConfigs} />
-        {(state.message || state.analysisError) && (
+        {/*
+         * Failures — field-level and form-level alike — are the summary's.
+         * Only a success message is left to show here.
+         */}
+        {state.success && state.message && (
           <div
-            role="alert"
-            className={`mt-6 rounded-md p-4 text-sm ${
-              state.success
-                ? "bg-digg-green-10 text-digg-green-100"
-                : "bg-digg-pink-10 text-digg-error-text"
-            }`}
+            role="status"
+            className="mt-6 rounded-md p-4 text-sm bg-digg-green-10 text-digg-green-100"
           >
-            {errorMessage}
+            {state.message}
           </div>
         )}
         <WizardControls
@@ -451,6 +444,7 @@ export function FormContent({
       className="grid grid-cols-1 md:grid-cols-2 gap-6"
     >
       <SubmissionProgressModal pendingOpen={isPending} />
+      <FieldErrorAnnouncer fieldConfigs={fieldConfigs} />
       {state.errors &&
         Object.keys(state.errors).length > 0 &&
         !state.message &&

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import {
@@ -50,12 +50,12 @@ vi.mock("next-intl", async (importOriginal) => {
  * or move focus into a hidden subtree, so the abort is silent: React never
  * sees the click, no resolver runs, and nothing renders.
  *
- * The wizard's forward gate does not prevent this. `goToPage` validates only
- * the page being LEFT, so a stepper jump skips every page in between. On
- * ai-risk-assessment page 1 (`sections.general`) is four optional text
- * fields — nothing required — so jumping straight from it to the last page
- * is legal and lands on the submit button with ~26 empty required radio
- * groups sitting in `[hidden]` sections.
+ * The wizard's forward gate makes this rare but not impossible. Every page
+ * is opened by advancing onto it, validating the page being left, so a
+ * user cannot reach the submit button past an empty required field — but a
+ * field on a hidden page can still be emptied behind their back (an AI edit,
+ * or a server that disagrees with the client), which is what these tests
+ * simulate by clearing page 1 after the last page has been reached.
  *
  * `noValidate` on the <form> is what keeps the submit reaching React;
  * `required` stays on the fields, since the attribute carries the obligatory
@@ -94,8 +94,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function makeWrapper(formId: string, pages: WizardPage[] | null) {
-  const submitAction = vi.fn(async () => ({ success: false }));
+type SubmitResult = {
+  success: boolean;
+  errors?: Record<string, string[] | undefined>;
+  analysisError?: string;
+  message?: string;
+};
+
+function makeWrapper(
+  formId: string,
+  pages: WizardPage[] | null,
+  submitResult: SubmitResult = { success: false },
+) {
+  const submitAction = vi.fn(async () => submitResult);
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <FormContextProviders submitAction={submitAction} formId={formId}>
       <WizardProvider pages={pages}>{children}</WizardProvider>
@@ -156,24 +167,69 @@ async function satisfyPage(
   });
 }
 
+/**
+ * Empty every required field on a page — the AI-edit / server-disagreement
+ * analogue, since the user cannot do this to a hidden page themselves.
+ */
+async function breakPage(
+  handle: FormHandle,
+  page: WizardPage,
+  configs: ResolvedFieldConfig[],
+) {
+  await act(async () => {
+    for (const id of page.fieldIds) {
+      const config = configs.find((candidate) => candidate.id === id);
+      if (!config?.required) continue;
+      handle.current?.setValue(
+        id,
+        config.inputType === "checkbox-group"
+          ? []
+          : config.inputType === "checkbox"
+            ? false
+            : "",
+      );
+    }
+  });
+}
+
 const step = (page: number) =>
   document.querySelector(`[data-step="${page}"]`) as HTMLElement;
 
 /**
+ * The page renderOnLastPage breaks when asked to. Page 2, not 1: page 1's only
+ * required field is a checkbox group whose Radix options carry no native
+ * `required`, and the native-validation tests need a natively invalid control
+ * inside a hidden page. Page 2 is all required radios.
+ */
+const BROKEN_PAGE = 2;
+
+/** Ids of the required fields on a page, in schema order. */
+const requiredIds = (page: WizardPage) =>
+  page.fieldIds.filter(
+    (id) => aiRiskConfigs.find((config) => config.id === id)?.required,
+  );
+
+/**
  * Render ai-risk and land on the last page, where the submit button lives.
  *
- * Page 1 is answered first because the forward gate validates the page being
- * LEFT, so the stepper jump is only allowed once page 1 is clean. Answered
- * generically from the field configs rather than hardcoded: assuming page 1
- * had nothing required is what broke these tests when `ai-system-type` gained
- * `.min(1)`.
+ * Advances one page at a time: the forward gate validates the page being
+ * LEFT and the stepper offers only pages already reached, so this is the
+ * only way there. Every page before the last is answered generically from
+ * the field configs rather than hardcoded; the last page is left as it is.
+ *
+ * `breakPage` then empties that page's required fields again, leaving errors
+ * on a hidden page for the submit to find.
  */
-async function renderOnLastPage() {
+async function renderOnLastPage(options?: {
+  breakPage?: number;
+  submitResult?: SubmitResult;
+}) {
   const user = userEvent.setup();
   const handle: FormHandle = { current: null };
   const { Wrapper, submitAction } = makeWrapper(
     "ai-risk-assessment",
     aiRiskPages,
+    options?.submitResult,
   );
   const { container } = render(
     <>
@@ -187,16 +243,27 @@ async function renderOnLastPage() {
     { wrapper: Wrapper },
   );
 
-  await satisfyPage(handle, aiRiskPages[0], aiRiskConfigs);
-  await user.click(step(aiRiskPages.length));
+  for (let index = 0; index < aiRiskPages.length - 1; index++) {
+    await satisfyPage(handle, aiRiskPages[index], aiRiskConfigs);
+    await user.click(screen.getByTestId("wizard-next"));
+    await waitFor(() => {
+      expect(step(index + 2)).toHaveAttribute("aria-current", "step");
+    });
+  }
   await screen.findByTestId("wizard-submit");
+
+  if (options?.breakPage) {
+    await breakPage(handle, aiRiskPages[options.breakPage - 1], aiRiskConfigs);
+  }
 
   return { user, handle, container, submitAction };
 }
 
 describe("FormContent submit with invalid off-page fields", () => {
   it("reaches React's submit handler though an off-page required field is empty", async () => {
-    const { user, container } = await renderOnLastPage();
+    const { user, container } = await renderOnLastPage({
+      breakPage: BROKEN_PAGE,
+    });
     const { form, submits } = formWithSubmitSpy(container);
 
     // The precondition the bug needs. A browser reports only the FIRST
@@ -219,9 +286,11 @@ describe("FormContent submit with invalid off-page fields", () => {
   });
 
   it("shows the failure instead of staying silent", async () => {
-    const { user, submitAction } = await renderOnLastPage();
+    const { user, submitAction } = await renderOnLastPage({
+      breakPage: BROKEN_PAGE,
+    });
 
-    expect(document.querySelectorAll('[role="alert"]')).toHaveLength(0);
+    expect(document.querySelectorAll("[data-field-error]")).toHaveLength(0);
 
     await user.click(screen.getByTestId("wizard-submit"));
 
@@ -229,14 +298,14 @@ describe("FormContent submit with invalid off-page fields", () => {
     // error messages, and the server action was never reached.
     await waitFor(() => {
       expect(
-        document.querySelectorAll('[role="alert"]').length,
+        document.querySelectorAll("[data-field-error]").length,
       ).toBeGreaterThan(0);
     });
     expect(submitAction).not.toHaveBeenCalled();
   });
 
   it("keeps required on the off-page fields", async () => {
-    await renderOnLastPage();
+    await renderOnLastPage({ breakPage: BROKEN_PAGE });
 
     // Dropping the attribute would also silence the browser, but it strips
     // the obligatory status from assistive tech — not an acceptable fix.
@@ -273,6 +342,95 @@ describe("FormContent native validation", () => {
   });
 });
 
+describe("blur validation announcement", () => {
+  // The field's own message is not a live region (see FieldError); a
+  // required field left empty is announced through ONE polite status region
+  // at the form root instead. Both layouts carry it.
+  it("announces a required field left empty, on the wizard layout", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
+    render(
+      <FormContent
+        fieldConfigs={hcgConfigs}
+        submitLabel="Send"
+        pages={hcgPages}
+      />,
+      { wrapper: Wrapper },
+    );
+    const textarea = document.querySelector(
+      '[data-field-wrapper="project-description"] textarea',
+    ) as HTMLElement;
+
+    await user.click(textarea);
+    await user.tab();
+
+    // Passthrough translator: the composed string renders as its key.
+    await waitFor(() =>
+      expect(screen.getByTestId("field-error-announcer")).toHaveTextContent(
+        "errorAnnouncement",
+      ),
+    );
+  });
+
+  it("announces a required field left empty, on the single-page layout", async () => {
+    const user = userEvent.setup();
+    const { Wrapper } = makeWrapper("hcg-self-assessment", null);
+    render(<FormContent fieldConfigs={hcgConfigs} submitLabel="Send" />, {
+      wrapper: Wrapper,
+    });
+    const textarea = document.querySelector(
+      '[data-field-wrapper="project-description"] textarea',
+    ) as HTMLElement;
+
+    await user.click(textarea);
+    await user.tab();
+
+    await waitFor(() =>
+      expect(screen.getByTestId("field-error-announcer")).toHaveTextContent(
+        "errorAnnouncement",
+      ),
+    );
+  });
+});
+
+describe("single-page layout rejection", () => {
+  // No wizard, so nothing is hidden and there is no summary: the first
+  // rejected field is where the user lands, for a client and a server
+  // rejection alike.
+  it("focuses the field the server rejected", async () => {
+    const user = userEvent.setup();
+    const rejectedId = aiRiskConfigs.find((c) => c.required)?.id as string;
+    const handle: FormHandle = { current: null };
+    const { Wrapper, submitAction } = makeWrapper("ai-risk-assessment", null, {
+      success: false,
+      errors: { [rejectedId]: ["The server rejected this answer."] },
+    });
+    render(
+      <>
+        <FormContent fieldConfigs={aiRiskConfigs} submitLabel="Send" />
+        <CaptureForm handle={handle} />
+      </>,
+      { wrapper: Wrapper },
+    );
+    // Every page's fields are on this one page; answer them all so the
+    // client resolver lets the submit through to the server.
+    for (const page of aiRiskPages) {
+      await satisfyPage(handle, page, aiRiskConfigs);
+    }
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+
+    await waitFor(() => expect(submitAction).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(
+        document.activeElement
+          ?.closest("[data-field-wrapper]")
+          ?.getAttribute("data-field-wrapper"),
+      ).toBe(rejectedId);
+    });
+  });
+});
+
 describe("wizard forward gate", () => {
   it("still blocks Next while the current page has an empty required field", async () => {
     const user = userEvent.setup();
@@ -296,7 +454,7 @@ describe("wizard forward gate", () => {
     });
   });
 
-  it("focuses the rejected text field when Next is blocked", async () => {
+  it("focuses the error summary when Next is blocked", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
     render(
@@ -310,15 +468,17 @@ describe("wizard forward gate", () => {
 
     await user.click(screen.getByTestId("wizard-next"));
 
+    // The summary, not the first rejected field: it is the only thing on the
+    // page that says WHICH step would not open and how much is left to do.
     await waitFor(() => {
-      expect(document.activeElement).toHaveAttribute(
-        "name",
-        hcgPages[0].fieldIds[0],
-      );
+      expect(screen.getByTestId("wizard-error-summary")).toHaveFocus();
     });
+    expect(
+      within(screen.getByTestId("wizard-error-summary")).getAllByRole("link"),
+    ).not.toHaveLength(0);
   });
 
-  it("focuses the rejected checkbox group when Next is blocked", async () => {
+  it("lists the rejected checkbox group in the summary when Next is blocked", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("ai-risk-assessment", aiRiskPages);
     render(
@@ -331,22 +491,31 @@ describe("wizard forward gate", () => {
     );
 
     // A checkbox group registers no focusable ref, so RHF's own
-    // `trigger(..., { shouldFocus: true })` cannot reach it and leaves focus
-    // sitting on the Next button the user just pressed.
+    // `trigger(..., { shouldFocus: true })` could not reach it and left focus
+    // sitting on the Next button the user just pressed. The summary reaches
+    // it by field id, and every rejected field gets a line, not just the
+    // first one.
     await user.click(screen.getByTestId("wizard-next"));
 
+    const summary = await screen.findByTestId("wizard-error-summary");
     await waitFor(() => {
-      const active = document.activeElement as HTMLElement | null;
-      const field = active
-        ?.closest("[data-field-wrapper]")
-        ?.getAttribute("data-field-wrapper");
-
-      expect(active).not.toHaveAttribute("data-testid", "wizard-next");
-      expect(aiRiskPages[0].fieldIds).toContain(field);
+      expect(summary).toHaveFocus();
     });
+
+    const labelsOnPageOne = aiRiskPages[0].fieldIds.map(
+      (id) => aiRiskConfigs.find((config) => config.id === id)?.label,
+    );
+    const listed = within(summary)
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+
+    expect(listed).not.toHaveLength(0);
+    for (const label of listed) {
+      expect(labelsOnPageOne).toContain(label);
+    }
   });
 
-  it("lets a stepper jump leave a page with an empty required field", async () => {
+  it("does not let the stepper jump past the pages already reached", async () => {
     const user = userEvent.setup();
     const { Wrapper } = makeWrapper("hcg-self-assessment", hcgPages);
     render(
@@ -358,33 +527,35 @@ describe("wizard forward gate", () => {
       { wrapper: Wrapper },
     );
 
-    // The stepper is a navigator, and gating it guaranteed nothing: skipped
-    // pages are never validated, backward moves are always allowed, and the
-    // final submit validates everything. So a blocked jump was reachable
-    // anyway in two clicks — step 2 to step 1 to step 5 — while the badge was
-    // simultaneously advertising that step 5 had errors to go and fix.
+    // A page is opened by advancing onto it. An earlier revision let the
+    // stepper jump anywhere because a gate that only checked the page being
+    // left "guaranteed nothing" — the reach cap is what makes it hold: no
+    // page below the current one is ever unvalidated. Unreached steps are
+    // not controls at all.
+    expect(step(hcgPages.length).tagName).not.toBe("BUTTON");
     await user.click(step(hcgPages.length));
 
-    await waitFor(() => {
-      expect(step(hcgPages.length)).toHaveAttribute("aria-current", "step");
-    });
+    expect(step(1)).toHaveAttribute("aria-current", "step");
+    expect(
+      screen.queryByTestId("wizard-error-summary"),
+    ).not.toBeInTheDocument();
   });
 });
 
 /**
- * A rejected submit must land the user somewhere they can act. RHF's own
- * focus management cannot do it here: `_focusInput` stops at the first
- * errored field whose ref exposes `focus`, and `handleSubmit` scopes that
- * walk to every mounted field in register order — so on a wizard it reaches
- * an off-page field, calls focus() into a `hidden` subtree where it is a
- * no-op, and stops. The attempt is spent and no visible field receives it.
- * (`trigger(names, { shouldFocus })` takes the same path but scoped to the
- * names passed, which is why the forward gate focuses correctly.)
+ * A rejected submit must land the user somewhere they can act, and on a
+ * wizard the rejected fields may be anywhere: with the reach cap a client
+ * rejection can only involve the last page, but a server rejection or an AI
+ * edit to a hidden page can flag any of them. RHF's own focus management
+ * (`shouldFocusError`, off) would walk every mounted field in register order
+ * and stop at the first errored one — often inside a `hidden` subtree, where
+ * focus() is a no-op and the attempt is spent.
  *
- * So FormContent navigates on rejection. The stepper is deliberately NOT
- * narrowed to match: its badges read `useFormState().errors`, which is
- * page-agnostic, so every page holding bad data stays flagged while the user
- * is moved to the first one.
+ * So the error summary takes focus and lists every rejected field by step,
+ * each linked to its control; following a link opens that field's page. The
+ * user is NOT moved off the page they submitted from: its own errors are on
+ * screen, and the summary is what says where the rest are. The stepper's
+ * badges read `useFormState().errors` and keep every flagged page visible.
  */
 describe("FormContent submit rejection recovery", () => {
   /** Steps whose sr-only status reports errors, lowest page first. */
@@ -401,84 +572,85 @@ describe("FormContent submit rejection recovery", () => {
         ?.getAttribute("data-step"),
     );
 
-  it("stays put when the current page has errors of its own", async () => {
-    const { user } = await renderOnLastPage();
+  const summary = () => screen.getByTestId("wizard-error-summary");
+
+  it("focuses the error summary and stays on the page that was submitted", async () => {
+    const { user } = await renderOnLastPage({ breakPage: BROKEN_PAGE });
     const last = aiRiskPages.length;
 
     await user.click(screen.getByTestId("wizard-submit"));
-    await waitFor(() => expect(erroredSteps().length).toBeGreaterThan(0));
 
+    await waitFor(() => expect(summary()).toHaveFocus());
     // Moving someone off a page that is showing them its own errors is worse
-    // than leaving them there — earlier pages are still flagged on the
-    // stepper for them to visit.
+    // than leaving them there — the summary lists the rest.
     expect(currentStep()).toBe(last);
-    expect(erroredSteps()[0]).toBeLessThan(last);
+    expect(erroredSteps()).toContain(BROKEN_PAGE);
+    expect(erroredSteps()).toContain(last);
   });
 
-  it("focuses the first error on the current page when it stays", async () => {
-    const { user } = await renderOnLastPage();
-
+  it("lists every rejected field and names the step for fields on other pages", async () => {
+    const { user } = await renderOnLastPage({ breakPage: BROKEN_PAGE });
     await user.click(screen.getByTestId("wizard-submit"));
+    await waitFor(() => expect(summary()).toHaveFocus());
 
-    await waitFor(() => {
-      const active = document.activeElement as HTMLElement | null;
-      const field = active
-        ?.closest("[data-field-wrapper]")
-        ?.getAttribute("data-field-wrapper");
+    const links = within(summary()).getAllByRole("link");
+    // Everything required on the broken page and on the (unanswered) last
+    // page is rejected; nothing else is.
+    const rejectedIds = [
+      ...requiredIds(aiRiskPages[BROKEN_PAGE - 1]),
+      ...requiredIds(aiRiskPages[aiRiskPages.length - 1]),
+    ];
+    expect(links).toHaveLength(rejectedIds.length);
 
-      expect(active?.closest("[hidden]")).toBeFalsy();
-      expect(aiRiskPages[aiRiskPages.length - 1].fieldIds).toContain(field);
-    });
-  });
-
-  it("moves to the first page holding an error when the current page is clean", async () => {
-    const { user, handle } = await renderOnLastPage();
-    const last = aiRiskPages.length;
-
-    // Answer the last page too, leaving only earlier pages rejected — now
-    // there is nothing to act on where the user is standing.
-    await satisfyPage(handle, aiRiskPages[last - 1], aiRiskConfigs);
-    await user.click(screen.getByTestId("wizard-submit"));
-
-    await waitFor(() => expect(erroredSteps().length).toBeGreaterThan(0));
-    await waitFor(() => expect(currentStep()).toBe(erroredSteps()[0]));
-    expect(currentStep()).toBeLessThan(last);
-  });
-
-  it("focuses a field on the page it moved to", async () => {
-    const { user, handle } = await renderOnLastPage();
-
-    await satisfyPage(
-      handle,
-      aiRiskPages[aiRiskPages.length - 1],
-      aiRiskConfigs,
+    // The list spans two pages, so every item names its step. The passthrough
+    // translator renders the composed string as its key; the real copy is
+    // asserted in wizard-error-summary.test with real messages.
+    for (const link of links) {
+      expect(link.textContent).toBe("errorSummary.fieldOnStep");
+    }
+    // Each link still points at its own field.
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(
+      rejectedIds.map((id) => `#field-${id}`),
     );
-    await user.click(screen.getByTestId("wizard-submit"));
+  });
 
+  it("a link to a field on a hidden page opens that page and focuses the field", async () => {
+    const { user } = await renderOnLastPage({ breakPage: BROKEN_PAGE });
+    await user.click(screen.getByTestId("wizard-submit"));
+    await waitFor(() => expect(summary()).toHaveFocus());
+
+    // Links are rendered in the order the fields were rejected, which is
+    // register order — the broken page comes first. Its first link points at
+    // the first required field on that page.
+    const hiddenField = requiredIds(aiRiskPages[BROKEN_PAGE - 1])[0];
+    const link = within(summary()).getAllByRole("link")[0];
+    expect(link).toHaveAttribute("href", `#field-${hiddenField}`);
+
+    await user.click(link);
+
+    await waitFor(() => expect(currentStep()).toBe(BROKEN_PAGE));
     await waitFor(() => {
       const active = document.activeElement as HTMLElement | null;
-      const landed = aiRiskPages[currentStep() - 1];
-
       // Asserted through the field wrapper, not the element's `name`: a
       // checkbox group's options are Radix buttons and carry none.
-      const field = active
-        ?.closest("[data-field-wrapper]")
-        ?.getAttribute("data-field-wrapper");
-
       expect(active?.closest("[hidden]")).toBeFalsy();
-      expect(landed.fieldIds).toContain(field);
+      expect(
+        active
+          ?.closest("[data-field-wrapper]")
+          ?.getAttribute("data-field-wrapper"),
+      ).toBe(hiddenField);
     });
+    // Working through the list must not retire it.
+    expect(screen.getByTestId("wizard-error-summary")).toBeInTheDocument();
   });
 
   it("keeps every page with bad data flagged on the stepper", async () => {
-    const { user } = await renderOnLastPage();
+    const { user } = await renderOnLastPage({ breakPage: BROKEN_PAGE });
 
     await user.click(screen.getByTestId("wizard-submit"));
     await waitFor(() => expect(erroredSteps().length).toBeGreaterThan(0));
 
     const flagged = erroredSteps();
-    // More than one, or the navigation assertions above would pass for the
-    // wrong reason — a stepper narrowed to a single page.
     expect(flagged.length).toBeGreaterThan(1);
     expect(flagged).toContain(aiRiskPages.length);
   });
@@ -490,5 +662,93 @@ describe("FormContent submit rejection recovery", () => {
     await waitFor(() => expect(erroredSteps().length).toBeGreaterThan(0));
 
     expect(submitAction).not.toHaveBeenCalled();
+  });
+
+  it("shows a server rejection in the same summary, linked to its field", async () => {
+    // Same schema on both sides, so this is the tamper / divergence case —
+    // rare, and exactly where a silent teleport would be worst.
+    const rejectedId = aiRiskPages[0].fieldIds.find(
+      (id) => aiRiskConfigs.find((c) => c.id === id)?.required,
+    ) as string;
+    const { user, handle } = await renderOnLastPage({
+      submitResult: {
+        success: false,
+        errors: { [rejectedId]: ["The server rejected this answer."] },
+      },
+    });
+    await satisfyPage(
+      handle,
+      aiRiskPages[aiRiskPages.length - 1],
+      aiRiskConfigs,
+    );
+
+    await user.click(screen.getByTestId("wizard-submit"));
+
+    await waitFor(() => expect(summary()).toHaveFocus());
+    const label = aiRiskConfigs.find((c) => c.id === rejectedId)?.label;
+    expect(
+      within(summary()).getByRole("link", { name: String(label) }),
+    ).toBeInTheDocument();
+    expect(erroredSteps()).toEqual([1]);
+    // The message itself sits with the field, in its (hidden) page.
+    expect(
+      document.querySelector(
+        `[data-field-wrapper="${rejectedId}"] [data-field-error]`,
+      )?.textContent,
+    ).toBe("The server rejected this answer.");
+  });
+
+  it("shows a form-level server failure in the summary too", async () => {
+    const { user, handle } = await renderOnLastPage({
+      submitResult: { success: false, analysisError: "GUARDRAIL_ERROR" },
+    });
+    await satisfyPage(
+      handle,
+      aiRiskPages[aiRiskPages.length - 1],
+      aiRiskConfigs,
+    );
+
+    await user.click(screen.getByTestId("wizard-submit"));
+
+    await waitFor(() => expect(summary()).toHaveFocus());
+    expect(summary().textContent).toContain("errors.GUARDRAIL_ERROR");
+    expect(within(summary()).queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("announces a server rejection once, not again on every page move", async () => {
+    // A server rejection is one event. The wizard context value changes
+    // identity on every page move, and a refusal effect that depends on it
+    // would re-publish — and re-focus the summary — each time the user
+    // navigates while the errors are still there.
+    const rejectedId = aiRiskPages[0].fieldIds.find(
+      (id) => aiRiskConfigs.find((c) => c.id === id)?.required,
+    ) as string;
+    const { user, handle } = await renderOnLastPage({
+      submitResult: {
+        success: false,
+        errors: { [rejectedId]: ["The server rejected this answer."] },
+      },
+    });
+    await satisfyPage(
+      handle,
+      aiRiskPages[aiRiskPages.length - 1],
+      aiRiskConfigs,
+    );
+    await user.click(screen.getByTestId("wizard-submit"));
+    await waitFor(() => expect(summary()).toHaveFocus());
+
+    await user.click(screen.getByTestId("wizard-previous"));
+    const landedOn = aiRiskPages.length - 1;
+    await waitFor(() => expect(currentStep()).toBe(landedOn));
+    // Let any re-publish triggered by the move settle before looking.
+    await act(async () => {});
+
+    // Landing focus belongs to the page heading; the refusal was already
+    // announced and the summary must not take focus back. (A landed move
+    // retires the refusal, so the summary is not even in the document.)
+    expect(
+      document.getElementById(`wizard-page-heading-${landedOn}`),
+    ).toHaveFocus();
+    expect(screen.queryByTestId("wizard-error-summary")).toBeNull();
   });
 });
