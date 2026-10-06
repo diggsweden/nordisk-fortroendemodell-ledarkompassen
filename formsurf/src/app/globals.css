@@ -367,34 +367,3 @@
     color: var(--color-brown-800);
   }
 }
-
-/* Form inputs: typed text vs placeholder (WebKit needs -webkit-text-fill-color on ::placeholder). */
-[data-slot="input"],
-[data-slot="textarea"] {
-  color: var(--brown-900);
-  -webkit-text-fill-color: var(--brown-900);
-}
-
-/*
- * Placeholders are text and carry the same 4.5:1 duty as any other text.
- * --digg-brown-100 measures 6.21 on the white input fill, while typed text
- * (--brown-900) sits at 14.33, so the two stay clearly distinguishable.
- * The previous #b6afad measured 2.16.
- */
-[data-slot="input"]::placeholder,
-[data-slot="textarea"]::placeholder,
-[data-slot="input"]::-webkit-input-placeholder,
-[data-slot="textarea"]::-webkit-input-placeholder {
-  color: var(--digg-brown-100) !important;
-  -webkit-text-fill-color: var(--digg-brown-100) !important;
-  opacity: 1 !important;
-}
-
-@media print {
-  /* Radix accordion content must render at natural height in print —
-     the open animation starts at height 0 and print capture happens
-     right after beforeprint fires. */
-  [data-slot="accordion-content"] {
-    animation: none !important;
-  }
-}
