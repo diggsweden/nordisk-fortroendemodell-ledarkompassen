@@ -16,7 +16,7 @@ flowchart LR
     Valkey[(Valkey<br/>Redis-compat)]
     Tika[(Apache Tika<br/>text extraction)]
     Jaeger[(Jaeger<br/>traces + UI)]
-    LLM{{Mistral / OpenAI<br/>LLM + embeddings + rerank}}
+    LLM{{Mistral / OpenAI<br/>LLM + embeddings}}
 
     User -- HTTPS / WebSocket --> App
     App -- vector search --> Chroma
@@ -59,7 +59,7 @@ to any form with an `analysisConfiguration`.
    triggers the form's `analyze()` Effect program.
 4. **Analysis runs.** For the AI Risk Assessment form, the pipeline is:
    - Phase 0 — parallel `RetrievalService` queries against Chroma
-     (Mistral rerank) plus compliance area planning.
+     plus compliance area planning.
    - Phase 1 — unbounded parallel section generation
      (`GenerationService.structuredOutput`) with retry, returning
      citation-validated sections.
@@ -92,7 +92,6 @@ ChromaDB collection: `<formId>-docs`
         ▼
 RetrievalService (in /api/chat or analyze())
         │  vector search (top-N)
-        │  Mistral rerank (top-K)
         ▼
 Sources injected into the prompt and tracked for [§N] citation
 ```

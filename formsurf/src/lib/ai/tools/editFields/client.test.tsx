@@ -94,3 +94,31 @@ describe("editFields executor — page attribution", () => {
     expect((output.results[0] as { error: string }).error).toMatch(/a, b/);
   });
 });
+
+describe("editFields executor — masked values", () => {
+  it("refuses a suggestion that holds a masking placeholder", async () => {
+    const handler = makeHandler();
+    const ctx: ClientToolContext = {
+      getHandler: vi.fn(() => handler),
+      getAllFieldIds: vi.fn(() => ["contact"]),
+      wizard: null,
+    };
+
+    const output = await executor(ctx)({
+      edits: [
+        {
+          fieldName: "contact",
+          suggestedValue: "Mejla [EMAIL]",
+          reasoning: "r",
+        },
+      ],
+    });
+
+    expect(handler.suggestEdit).not.toHaveBeenCalled();
+    expect(output.results[0]).toEqual({
+      fieldName: "contact",
+      status: "error",
+      error: expect.stringContaining("[EMAIL]"),
+    });
+  });
+});
