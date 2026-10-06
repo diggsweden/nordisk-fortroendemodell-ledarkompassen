@@ -85,7 +85,7 @@ live in `observability/jaeger/`.
 - **Storage:** Badger on the `/data` storage mount. Retention is the
   span TTL in `jaeger.yaml` (7 days) — there is no separate compaction
   or purge job.
-- **Route:** `https://jaeger.{default}/`.
+- **Route:** none — reached over an SSH tunnel (see **Access** below).
 
 Three things about this app are load-bearing and easy to break:
 
@@ -116,36 +116,29 @@ Three things about this app are load-bearing and easy to break:
    `upsun ssh -A jaeger -- pkill -f bin/jaeger`, then check
    `upsun log --app jaeger app` shows a restart.
 
-**Auth.** Jaeger has none of its own. What needs protecting is only the
-part that is public, so Caddy splits the two paths:
+**Access.** Jaeger has no auth of its own, and the app has no public
+route. Upsun issues one Let's Encrypt certificate per environment
+covering every route hostname, all-or-nothing, so a jaeger hostname
+without DNS would block HTTPS for both sites. Only two things reach
+`$PORT`, and both are inside the project boundary, so neither carries
+credentials:
 
-- **Ingest is internal-only and unauthenticated.** `frontend` posts to
-  `http://jaeger.internal/v1/traces`, which is container-to-container on
-  the project network and never passes through Upsun's router. That
-  network is the boundary; a shared secret on top would add a rotation
-  chore and a value to leak, and buy nothing. Caddy recognises this path
-  by the `.internal` host plus the absence of `X-Forwarded-For`, and
-  refuses `/v1/traces` with a 403 on the public hostname — an open
-  receiver on a public route is a free way to pollute the store and fill
-  the disk.
-- **The UI carries `basic_auth`,** because that is what is deliberately
-  exposed. Per-app rather than Upsun's HTTP access control, which is
-  environment-wide and would also gate `frontend` (that is what
-  `FORCE_DOWNLOAD_FILES` in `formsurf/.environment` exists to work
-  around).
+- **Ingest.** `frontend` posts to `http://jaeger.internal/v1/traces`,
+  container-to-container on the project network.
+- **UI.** Operators open an SSH tunnel over frontend's relationship:
 
-The host-based split is the one assumption here not confirmed from
-Upsun's docs: it holds unless the router forwards a request whose `Host`
-was forged to `jaeger.internal` *and* strips `X-Forwarded-For`. Verify
-on the first branch deploy:
+  ```bash
+  upsun tunnel:single --app frontend --relationship jaeger
+  # → http://127.0.0.1:30000
+  ```
 
-```bash
-# expect 403, not 200
-curl -i -X POST -H 'Host: jaeger.internal' \
-  "https://jaeger.<branch>.<project>.upsun.app/v1/traces"
-```
+  Anyone who can open that tunnel can already SSH into the container,
+  so a password on top would defend against nothing.
 
-If that ever returns anything but 403, put the bearer token back.
+Caddy refuses every request carrying `X-Forwarded-For` with a 403.
+Only traffic through Upsun's router has that header, so re-adding a
+route by mistake exposes a 403 — not an unauthenticated trace store and
+an open receiver that fills the disk.
 
 **Required out-of-band setup.** This project uses flexible resources
 and has no `resources.yaml`, so sizing is invisible to git and a new
@@ -153,47 +146,7 @@ app gets nothing until you say so:
 
 ```bash
 upsun resources:set --size jaeger:1 --disk jaeger:5120
-
-# UI password — the only secret this app needs. Any plain string.
-upsun variable:create --level project --name env:JAEGER_UI_PASSWORD \
-  --sensitive true --value 'choose-something-long'
-
-# Optional; defaults to "ops" if unset.
-upsun variable:create --level project --name env:JAEGER_UI_USER --value ops
 ```
-
-No local tooling is involved. Caddy's `basic_auth` only accepts bcrypt,
-so the app's start command hashes `JAEGER_UI_PASSWORD` on boot using the
-Caddy binary that is already in the container — you never generate or
-handle a hash. Any characters are fine, including spaces and `$`
-(verified with a password containing both).
-
-Setting a plaintext variable rather than a hash is a deliberate call:
-anything that can read the app's environment already has the container,
-so a hash at rest there defends against nothing. If you would rather not
-store it in plaintext anyway, set `JAEGER_UI_BCRYPT` to a bcrypt hash
-instead and it takes precedence — `htpasswd -nbB -C 12 ops 'pw'` or
-`docker run --rm caddy:2-alpine caddy hash-password --plaintext 'pw'`
-both produce a usable value (`$2a$`, `$2b$` and `$2y$` all work). Note
-that `openssl passwd` cannot: it only offers MD5 and SHA. Single-quote
-the hash — inside double quotes the shell eats every `$` segment and
-`"$2y$12$Kv7..."` collapses to `y2`.
-
-Set the password *before* the route goes live. With neither variable
-set, the start command hashes a random string instead, so `basic_auth`
-401s every request: you are locked out of the UI, but the app stays
-healthy and trace ingest is unaffected. Look for `JAEGER_UI_PASSWORD
-unset` in `upsun log --app jaeger app`. That substitution is load-bearing
-— an empty hash does not fall through to a 401, it makes `basic_auth`
-refuse to adapt ("username and password cannot be empty or missing"), so
-Caddy never starts and the container crash-loops with ingest down.
-
-A malformed `JAEGER_UI_BCRYPT` (a plaintext password, a `y2` from bad
-quoting, a SHA hash) fails the same hard way, and is the one to
-recognise: it adapts fine but Caddy dies at startup, so the whole app
-sits in a restart loop rather than returning an auth error. Look for
-`base64-decoding password` in the same log. No failure mode exposes
-anything; the difference is whether traces keep flowing.
 
 ### Logs
 
@@ -279,24 +232,17 @@ upstream, each with caching enabled (only the `auth-token` cookie varies
 the cache key — `next-intl`'s `localeCookie` is disabled, so no other
 cookie affects the response):
 
-- `https://fortroendemodellen.{default}/` — the AI Risk Assessment form.
+- `https://fortroendemodellen.dataportal.se/` — the AI Risk Assessment form.
   Marked `primary: true`; `formsurf/.environment` derives `APP_URL` (and
   `UPLOADS_URL_PREFIX`) from the primary route, so this must stay explicit
   rather than left to Upsun's alphabetical fallback.
-- `https://ledarkompassen.{default}/` — the Human-Centric Governance form.
+- `https://ledarkompassen.dataportal.se/` — the Human-Centric Governance form.
 
-There is intentionally **no route on the bare apex** (`https://{default}/`)
-or `www` — the apex is expected to be hosted elsewhere (see [Serving only
-subdomains](#serving-only-subdomains-apex-hosted-elsewhere)).
-
-`{default}` is the project's default custom domain: set `example.com` as
-the default and `fortroendemodellen.{default}` resolves to
-`fortroendemodellen.example.com`. Custom domains are added through
-`upsun domain:add` (or the console) and SSL is provisioned automatically
-per routed domain.
-
-<!-- TODO: confirm exact `upsun domain:add` flags once a custom domain
-has been wired up end-to-end. -->
+The hostnames are **hardcoded** rather than written as `<label>.{default}`,
+and there is no route on the apex or `www` — the apex is hosted elsewhere
+(see [Serving only subdomains](#serving-only-subdomains-apex-hosted-elsewhere)).
+Each subdomain is added as its own custom domain with `upsun domain:add`;
+SSL is provisioned automatically once its DNS points at Upsun.
 
 ## Per-form subdomains
 
@@ -314,7 +260,7 @@ rewrite so the form stays fully prerendered — no dynamic rendering.
 
 | Layer | File | Responsibility |
 | ----- | ---- | -------------- |
-| Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.{default}` / `ledarkompassen.{default}` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
+| Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.dataportal.se` / `ledarkompassen.dataportal.se` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
 | Host → form map | [`formsurf/src/lib/form-hosts.ts`](../../formsurf/src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
 | Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<formId>/form`, and bounces any explicit `/form/*` path back to the root so the internal path never surfaces and the *other* form is unreachable. |
 | Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden path never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
@@ -342,7 +288,7 @@ map, so renaming subdomains or form ids does not require touching them.
 1. Add an upstream route in `.upsun/config.yaml`:
 
    ```yaml
-   "https://<label>.{default}/":
+   "https://<label>.dataportal.se/":
      type: upstream
      upstream: "frontend:http"
      cache: { enabled: true, cookies: ["auth-token"] }
@@ -368,22 +314,22 @@ map, so renaming subdomains or form ids does not require touching them.
 ### Serving only subdomains (apex hosted elsewhere)
 
 The committed config serves *only* the per-form subdomains; the apex
-(`example.com`) is free to point at a different site. To wire this up:
+(`dataportal.se`) points at a different site. To wire this up:
 
-- Register `example.com` as the project's **default domain** so
-  `{default}` resolves — verification is a TXT record in the zone and
-  does **not** require the apex to point at Upsun.
-- Define routes only for the subdomains
-  (`fortroendemodellen.{default}`, `ledarkompassen.{default}`). Do **not**
-  add a bare `https://{default}/` route or a `www` redirect: the
-  certificate-renewal bot checks that *every* defined route is reachable,
-  so a route on an apex that resolves elsewhere makes renewal fail.
-- DNS: TXT verification in the `example.com` zone; a `CNAME` for each
-  subdomain → the Upsun target. The apex `A`/`CNAME` is untouched.
+- Hardcode the subdomain hostnames in the routes. Registering the apex so
+  `<label>.{default}` resolves does not work: `upsun domain:add
+  dataportal.se` is refused with `Domain 'dataportal.se' is a root domain`.
+- Add each subdomain as a custom domain on production
+  (`upsun domain:add fortroendemodellen.dataportal.se`, same for
+  `ledarkompassen`). Do **not** add an apex or `www` route: Upsun issues
+  one certificate covering every route hostname, all-or-nothing, so a
+  route on a hostname that resolves elsewhere blocks HTTPS for both sites.
+- DNS: a `CNAME` for each subdomain → the Upsun edge hostname (from
+  `upsun domain:list`). The apex records are untouched.
 
-<!-- TODO: confirm you can set a default domain that has no route of its
-own (used only to resolve {default}); ~confirmed but not yet verified
-against a live project. -->
+Before the CNAMEs exist, test by pointing the subdomains at the edge IP in
+`/etc/hosts` (or `curl --resolve`). Routing works; expect a certificate
+warning until DNS is live and a redeploy retries Let's Encrypt.
 
 ### Preview environments
 

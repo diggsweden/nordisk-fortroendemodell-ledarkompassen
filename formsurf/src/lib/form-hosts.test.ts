@@ -63,7 +63,7 @@ describe("SUBDOMAIN_TO_FORM_ID <-> .upsun/config.yaml routes", () => {
   // Only routes served by the frontend app are form routes. Infrastructure apps
   // get their own subdomains too (jaeger), and those must not be expected to
   // appear in the form map — so each route block is checked for its upstream
-  // rather than matching every "https://<label>.{default}/": key in the file.
+  // rather than matching every "https://<label>.<host>/": key in the file.
   const routesSection = config.slice(config.indexOf("\nroutes:"));
   const routeLabels = routesSection
     .split("\n")
@@ -72,7 +72,7 @@ describe("SUBDOMAIN_TO_FORM_ID <-> .upsun/config.yaml routes", () => {
     // Split before each route key so a block holds one route and its properties.
     .split(/(?=\n {2}")/)
     .flatMap((block) => {
-      const label = block.match(/"https:\/\/([^."]+)\.\{default\}\/":/)?.[1];
+      const label = block.match(/"https:\/\/([^."]+)\.[^"]*\/":/)?.[1];
       if (label === undefined) return [];
       return block.includes('upstream: "frontend:http"') ? [label] : [];
     })
