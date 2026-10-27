@@ -35,7 +35,13 @@ auditConfig:
     - GHSA-rgj7-g3m4-5g8c
     - GHSA-wq5f-xc86-pv6w
 
+# chromadb auto-loads embedding functions with import(`@chroma-core/${name}`).
+# Turbopack 16.4 expands that into every file under @chroma-core/*, .d.cts and
+# READMEs included, and fails the build, bundled or as a server external
+# (vercel/next.js#99432). The patch marks the import turbopackIgnore; we pass
+# the embedding function explicitly, so the auto-load is never needed.
 patchedDependencies:
+  chromadb@3.5.0: patches/chromadb@3.5.0.patch
   officeparser@8.1.0: patches/officeparser@8.1.0.patch
 
 # effect 4.0.1 was inside the default 1-day release-age window when we moved to
