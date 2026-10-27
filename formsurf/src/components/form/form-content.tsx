@@ -8,7 +8,7 @@
  */
 
 import { InfoIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import React, {
   Fragment,
   type SubmitEventHandler,
@@ -19,8 +19,13 @@ import React, {
   useState,
 } from "react";
 import type { FieldErrors } from "react-hook-form";
+import type { FormId } from "@/forms/form-ids";
 import { useFieldHandlers } from "@/hooks/use-field-handlers";
 import { useOptionalWizard, useWizard } from "@/hooks/use-wizard";
+import {
+  buildFormStepEvent,
+  pushFormStep,
+} from "@/lib/analytics/form-step-event";
 import { getAnalyticsFormName } from "@/lib/form-hosts";
 import type { WizardPage } from "@/lib/form-wizard";
 import type { GridColumn, ResolvedFieldConfig } from "@/lib/schemas/types";
@@ -156,6 +161,26 @@ function WizardPages({
   }, [currentPage, shouldScrollOnLand]);
 
   const activePage = pages[currentPage - 1];
+
+  // Report each landing on a numbered step to Matomo, including the first
+  // page on load. The ref keeps re-renders (and Strict Mode's effect replay)
+  // from pushing the same landing twice.
+  const formId = useFormId() as FormId;
+  const locale = useLocale();
+  const reportedPageRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (reportedPageRef.current === currentPage) return;
+    reportedPageRef.current = currentPage;
+    if (activePage?.numberedIndex == null) return;
+    pushFormStep(
+      buildFormStepEvent({
+        formId,
+        locale,
+        step: activePage.numberedIndex,
+        title: activePage.title,
+      }),
+    );
+  }, [currentPage, activePage, formId, locale]);
 
   return (
     <>
