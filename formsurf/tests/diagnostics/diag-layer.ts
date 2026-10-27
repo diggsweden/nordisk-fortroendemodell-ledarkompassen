@@ -22,7 +22,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { type LanguageModelMiddleware, wrapLanguageModel } from "ai";
 import { ChromaClient } from "chromadb";
-import { type Context, Layer } from "effect";
+import { ConfigProvider, type Context, Layer } from "effect";
 
 import { AIProvider } from "@/lib/effect/services/AIProvider";
 import {
@@ -59,12 +59,24 @@ const DiagChromaLayer = HAS_MISTRAL_KEY
   : LocalChromaLayer;
 
 /**
+ * Config read from the live `process.env`. Effect 4's default provider copies
+ * the env once, on the first Config read in the process, so a later
+ * `vi.stubEnv` of HCG_ANALYSIS_STRATEGY or HCG_ANALYSIS_GUARDS never reaches
+ * `analyze` and both arms of a strategy or guards comparison run the same.
+ */
+const LiveEnvConfigLayer = ConfigProvider.layer(
+  ConfigProvider.fromEnvRecord(process.env),
+);
+
+/**
  * Real retrieval stack. provideMerge keeps FormKnowledgeService and
- * ChromaProvider visible to the tests (for ingestion and raw-distance probes).
+ * ChromaProvider visible to the tests (for ingestion and raw-distance probes),
+ * and the live-env ConfigProvider in effect for whatever runs on top.
  */
 export const DiagRetrievalLayer = RetrievalService.layer.pipe(
   Layer.provideMerge(FormKnowledgeService.layer),
   Layer.provideMerge(DiagChromaLayer),
+  Layer.provideMerge(LiveEnvConfigLayer),
 );
 
 /** Real GenerationService (requires MISTRAL_API_KEY) for end-to-end runs. */

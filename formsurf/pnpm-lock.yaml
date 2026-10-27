@@ -182,9 +182,6 @@ importers:
       '@ai-sdk/react':
         specifier: ^4.0.130
         version: 4.0.130(react@19.3.0)(zod@4.6.7)
-      '@chroma-core/mistral':
-        specifier: ^0.1.9
-        version: 0.1.9(chromadb@3.5.0(patch_hash=b30868761267217c0b4d5fd000b937e1e8e05336404ee461b51207cec6c13bf4))
       '@chroma-core/openai':
         specifier: ^0.1.10
         version: 0.1.10(chromadb@3.5.0(patch_hash=b30868761267217c0b4d5fd000b937e1e8e05336404ee461b51207cec6c13bf4))(ws@8.22.0)(zod@4.6.7)
@@ -613,12 +610,6 @@ packages:
   '@chroma-core/default-embed@0.1.9':
     resolution: {integrity: sha512-TBqdI9qstl06EiqeHmGZheMvAqRZDewFLn4We5JeNPDwxhrMRbZlD5mOs95z6+eyjkkDstdOjbPuZNNEDhc7FQ==}
     engines: {node: '>=20'}
-
-  '@chroma-core/mistral@0.1.9':
-    resolution: {integrity: sha512-9lh8rQ6oUokd36dMCHJiBGPRANcHQukJ6jEwzNRNEUKTqZTdpzH/YwAIlQjiVMQUonFqcTXU08lkVwD046ynlQ==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      chromadb: ^3.3.2
 
   '@chroma-core/openai@0.1.10':
     resolution: {integrity: sha512-oen8eg0ZR1MSAuJSOlfrFdaz5VenUFbHxOvFkCf0S3Mo2AJJbqJVlhJMyO/Sl5VD7N12R98EFSebC1dmR/BXWA==}
@@ -1138,9 +1129,6 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       '@langchain/core': ^1.0.0
-
-  '@mistralai/mistralai@1.15.1':
-    resolution: {integrity: sha512-fb995eiz3r0KsBGtRjFV+/iLbX+UpfalxpF+YitT3R6ukrPD4PN+FGwwmYcRFhNAzVzDUtTVxQYnjQWEnwV5nw==}
 
   '@mistralai/mistralai@2.7.0':
     resolution: {integrity: sha512-zCrx6MtNpcz+EL/Nqvg55QubSgmfwJfBmd3d3wSYfJGfnvlNnWcJYlxEW5xQpS3KR6A5qK9KUyRBwMDIWnyVGA==}
@@ -4533,15 +4521,6 @@ snapshots:
       '@chroma-core/ai-embeddings-common': 0.1.11
       '@huggingface/transformers': 3.8.1
 
-  '@chroma-core/mistral@0.1.9(chromadb@3.5.0(patch_hash=b30868761267217c0b4d5fd000b937e1e8e05336404ee461b51207cec6c13bf4))':
-    dependencies:
-      '@chroma-core/ai-embeddings-common': 0.1.11
-      '@mistralai/mistralai': 1.15.1
-      chromadb: 3.5.0(patch_hash=b30868761267217c0b4d5fd000b937e1e8e05336404ee461b51207cec6c13bf4)
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-
   '@chroma-core/openai@0.1.10(chromadb@3.5.0(patch_hash=b30868761267217c0b4d5fd000b937e1e8e05336404ee461b51207cec6c13bf4))(ws@8.22.0)(zod@4.6.7)':
     dependencies:
       '@chroma-core/ai-embeddings-common': 0.1.11
@@ -4885,15 +4864,6 @@ snapshots:
     dependencies:
       '@langchain/core': 1.2.14(@opentelemetry/api@1.9.1)(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.9.1))(openai@4.104.0(ws@8.22.0)(zod@4.6.7))(ws@8.22.0)
       js-tiktoken: 1.0.21
-
-  '@mistralai/mistralai@1.15.1':
-    dependencies:
-      ws: 8.22.0
-      zod: 4.6.7
-      zod-to-json-schema: 3.25.2(zod@4.6.7)
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
 
   '@mistralai/mistralai@2.7.0(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.11.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.11.0(@opentelemetry/api@1.9.1))':
     dependencies:
