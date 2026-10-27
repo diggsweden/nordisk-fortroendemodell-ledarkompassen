@@ -6,6 +6,7 @@
  * Executes editFields tool calls by applying suggested values to form fields.
  */
 
+import { containsPiiPlaceholder } from "@/lib/privacy/pii-placeholders";
 import type { ClientToolExecutor, FieldHandlers, FieldResult } from "../types";
 import type { EditFieldsInput, EditFieldsOutput } from "./shared";
 
@@ -33,6 +34,17 @@ export const executor: ClientToolExecutor<EditFieldsInput, EditFieldsOutput> =
           fieldName: edit.fieldName,
           status: "error" as const,
           error: fieldNotFoundError(edit.fieldName, ctx),
+        };
+      }
+
+      // The model only ever sees masked identifiers. Writing a placeholder
+      // back into a field would replace the user's real value with it.
+      if (containsPiiPlaceholder(edit.suggestedValue)) {
+        return {
+          fieldName: edit.fieldName,
+          status: "error" as const,
+          error:
+            "suggestedValue contains a masked personal identifier such as [EMAIL], [PHONE], [PERSONAL_ID], [IBAN] or [CARD]. These are removed before messages reach you and cannot be suggested as field values.",
         };
       }
 

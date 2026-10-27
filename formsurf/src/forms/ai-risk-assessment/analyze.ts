@@ -418,7 +418,7 @@ ${input.prompt}${languageInstruction(input.locale)}`,
   // --- Best-effort citation validation ---
   const citations = yield* CitationService;
   yield* citations.validateCitations(report, allSources).pipe(
-    Effect.catchAll((error) =>
+    Effect.catch((error) =>
       Effect.logWarning("Citation validation failed", {
         message: error.message,
         invalidIndexes: error.invalidIndexes,

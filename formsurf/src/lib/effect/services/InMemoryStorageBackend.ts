@@ -13,7 +13,7 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import type { SetOptions, StorageBackendService } from "./StorageBackend";
 
@@ -67,10 +67,10 @@ function isExpired(entry: StoredEntry): boolean {
  * const backend = yield* InMemoryStorageBackend;
  * ```
  */
-export class InMemoryStorageBackend extends Effect.Service<InMemoryStorageBackend>()(
+export class InMemoryStorageBackend extends Context.Service<InMemoryStorageBackend>()(
   "InMemoryStorageBackend",
   {
-    succeed: {
+    make: Effect.succeed({
       get: (key: string) =>
         Effect.gen(function* () {
           yield* Effect.logDebug("InMemoryStorage.get", {
@@ -122,6 +122,8 @@ export class InMemoryStorageBackend extends Effect.Service<InMemoryStorageBacken
           yield* Effect.logDebug("InMemoryStorage.delete", { key });
           store.delete(key);
         }),
-    } satisfies StorageBackendService,
+    } satisfies StorageBackendService),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

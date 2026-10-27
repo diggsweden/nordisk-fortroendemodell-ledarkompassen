@@ -38,7 +38,7 @@ const submissionFor = (formId: string, locale: string) => {
     Effect.gen(function* () {
       const svc = yield* FormService;
       return yield* svc.buildAnalysisSubmission(form, {}, locale);
-    }).pipe(Effect.provide(FormService.Default)),
+    }).pipe(Effect.provide(FormService.layer)),
   ).then((submission) => ({ form, submission }));
 };
 
@@ -103,7 +103,7 @@ describe("submission policies stay with their form", () => {
           { "system-explainability": "not-applicable" },
           "en",
         );
-      }).pipe(Effect.provide(FormService.Default)),
+      }).pipe(Effect.provide(FormService.layer)),
     );
     const answer = submission.sections
       .flatMap((s) => s.answers)
@@ -129,7 +129,7 @@ describe("submission policies stay with their form", () => {
           { "q19-future-scenarios": "dont-know" },
           "sv",
         );
-      }).pipe(Effect.provide(FormService.Default)),
+      }).pipe(Effect.provide(FormService.layer)),
     );
     expect(
       answered.sections

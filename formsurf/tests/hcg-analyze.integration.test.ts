@@ -1,7 +1,7 @@
 /**
  * Integration tests for the HCC analyze() pipeline.
  *
- * Real retrieval (ChromaDB + Mistral embeddings/rerank) against the ingested
+ * Real retrieval (ChromaDB + Mistral embeddings) against the ingested
  * `diag-hcg-self-assessment-docs` collection; the model boundary is the
  * recording layer, so these assert what the pipeline builds and hands over —
  * one generation call per principle plus synthesis, and sources that are
@@ -68,8 +68,8 @@ describe("hcg-self-assessment analyze", () => {
         const fk = yield* FormKnowledgeService;
         const healthy = yield* fk.checkHealth();
         if (!healthy)
-          return yield* Effect.dieMessage(
-            "chroma down — docker compose up -d chroma",
+          return yield* Effect.die(
+            new Error("chroma down — docker compose up -d chroma"),
           );
         yield* fk.ingestFormKnowledge("hcg-self-assessment");
       }).pipe(Effect.provide(DiagRetrievalLayer)),

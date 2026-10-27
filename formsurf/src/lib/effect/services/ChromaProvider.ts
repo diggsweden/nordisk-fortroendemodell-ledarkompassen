@@ -14,7 +14,7 @@
  */
 
 import { ChromaClient } from "chromadb";
-import { Config, Effect, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Redacted } from "effect";
 
 import { AIProviderConfig } from "./AIProviderConfig";
 import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
@@ -24,10 +24,10 @@ import { EmbeddingProvider, EmbeddingProviderLayer } from "./EmbeddingProvider";
 // =============================================================================
 
 const ChromaConfig = Config.all({
-  host: Config.string("CHROMA_HOST").pipe(Config.withDefault("localhost")),
-  port: Config.number("CHROMA_PORT").pipe(Config.withDefault(8000)),
-  ssl: Config.boolean("CHROMA_SSL").pipe(Config.withDefault(false)),
-  authToken: Config.redacted("CHROMA_AUTH_TOKEN").pipe(Config.option),
+  host: Config.String("CHROMA_HOST").pipe(Config.withDefault("localhost")),
+  port: Config.Number("CHROMA_PORT").pipe(Config.withDefault(8000)),
+  ssl: Config.Boolean("CHROMA_SSL").pipe(Config.withDefault(false)),
+  authToken: Config.Redacted("CHROMA_AUTH_TOKEN").pipe(Config.option),
 });
 
 // =============================================================================
@@ -41,11 +41,10 @@ const ChromaConfig = Config.all({
  * - EmbeddingProvider: For vector embeddings (selected by AI_PROVIDER)
  * - AIProviderConfig: For provider name (used in collection metadata)
  */
-export class ChromaProvider extends Effect.Service<ChromaProvider>()(
+export class ChromaProvider extends Context.Service<ChromaProvider>()(
   "ChromaProvider",
   {
-    dependencies: [EmbeddingProviderLayer],
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       // Read config
       const config = yield* ChromaConfig;
       const { providerName } = yield* AIProviderConfig;
@@ -73,4 +72,8 @@ export class ChromaProvider extends Effect.Service<ChromaProvider>()(
       return { client, embeddingFunction, providerName };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make).pipe(
+    Layer.provide(EmbeddingProviderLayer),
+  );
+}

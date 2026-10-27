@@ -20,7 +20,7 @@ import {
   type StorageError,
   ValidationError,
 } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import { FileStorageService } from "@/lib/effect/services/FileStorageService";
 import {
   isAllowedMimeType,
@@ -205,7 +205,7 @@ const uploadProgram = Effect.fn("upload.action")(
             },
       ),
   }),
-  Effect.catchAllDefect((defect) =>
+  Effect.catchDefect((defect) =>
     Effect.logError("Unexpected upload error", {
       defect: String(defect),
     }).pipe(
@@ -240,7 +240,7 @@ const deleteProgram = Effect.fn("delete.action")(
         error: e.message,
       }),
   }),
-  Effect.catchAllDefect((defect) =>
+  Effect.catchDefect((defect) =>
     Effect.logError("Unexpected delete error", {
       defect: String(defect),
     }).pipe(
@@ -257,12 +257,12 @@ const deleteProgram = Effect.fn("delete.action")(
 // =============================================================================
 
 export async function uploadFile(formData: FormData): Promise<UploadResult> {
-  return appRuntime.runPromise(uploadProgram(formData));
+  return runEffect(uploadProgram(formData));
 }
 
 export async function deleteUploadedFile(
   url: string,
   conversationId: string,
 ): Promise<DeleteResult> {
-  return appRuntime.runPromise(deleteProgram(url, conversationId));
+  return runEffect(deleteProgram(url, conversationId));
 }

@@ -1,14 +1,6 @@
 packages:
   - .
 
-# pdfjs-dist 6.1.200 (pinned by officeparser 7.8.0) is affected by
-# GHSA-hq66-cqwq-w95j: arbitrary JS execution on opening a malicious PDF.
-# officeparser loads pdfjs-dist as an external dependency on the server path,
-# so overriding the resolution is sufficient — no package patch needed.
-# Upstream fix: https://github.com/harshankur/officeParser/pull/110
-overrides:
-  pdfjs-dist: 6.2.108
-
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
@@ -28,11 +20,12 @@ allowBuilds:
 # Disabled because of https://github.com/pnpm/pnpm/issues/12337
 enableGlobalVirtualStore: false
 
-# GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs). Reached only via
+# GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs) and
+# GHSA-wq5f-xc86-pv6w (sharp <0.35.5, librsvg CVE-2026-96889). Reached only via
 # the @chroma-core/default-embed devDependency (local ONNX embedder for Tier-1
 # integration tests) -> @huggingface/transformers, which pins sharp ^0.34.1 so
 # the patched 0.35.x is out of range. Never shipped: production uses the sharp
-# 0.35.4 that next@16 depends on. The vulnerable code is image preprocessing,
+# 0.35.5 that next@16 depends on. The vulnerable code is image preprocessing,
 # which text embedding never invokes. Revisit when transformers widens the range.
 auditConfig:
   ignoreGhsas:
@@ -40,3 +33,23 @@ auditConfig:
     # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
     - GHSA-rgj7-g3m4-5g8c
+    - GHSA-wq5f-xc86-pv6w
+
+# chromadb auto-loads embedding functions with import(`@chroma-core/${name}`).
+# Turbopack 16.4 expands that into every file under @chroma-core/*, .d.cts and
+# READMEs included, and fails the build, bundled or as a server external
+# (vercel/next.js#99432). The patch marks the import turbopackIgnore; we pass
+# the embedding function explicitly, so the auto-load is never needed.
+patchedDependencies:
+  chromadb@3.5.0: patches/chromadb@3.5.0.patch
+  officeparser@8.1.0: patches/officeparser@8.1.0.patch
+
+# effect 4.0.1 was inside the default 1-day release-age window when we moved to
+# Effect 4. It fixes AsyncLocalStorage context being lost when one fiber wakes
+# another, and runs Effect.tryPromise error handlers in the resumed fiber's
+# context (Effect-TS/effect#8629). @vercel/otel tracks the active span through
+# AsyncLocalStorage, so on 4.0.0 AI SDK spans could drop out of the trace.
+# @effect/opentelemetry 4.0.1 only bumps its effect dependency.
+minimumReleaseAgeExclude:
+  - effect@4.0.1
+  - "@effect/opentelemetry@4.0.1"

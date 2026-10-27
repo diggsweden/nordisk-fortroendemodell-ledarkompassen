@@ -2,7 +2,7 @@
  * Integration tests for RetrievalService.research().
  *
  * Reuses the ingested `diag-hcg-self-assessment-docs` collection from
- * Task 2's beforeAll pattern (real ChromaDB, real Mistral embeddings/rerank).
+ * Task 2's beforeAll pattern (real ChromaDB, real Mistral embeddings).
  */
 import { Effect } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -19,8 +19,8 @@ describe("RetrievalService.research", () => {
         const fk = yield* FormKnowledgeService;
         const healthy = yield* fk.checkHealth();
         if (!healthy)
-          return yield* Effect.dieMessage(
-            "chroma down — docker compose up -d chroma",
+          return yield* Effect.die(
+            new Error("chroma down — docker compose up -d chroma"),
           );
         yield* fk.ingestFormKnowledge("hcg-self-assessment");
       }).pipe(Effect.provide(DiagRetrievalLayer)),

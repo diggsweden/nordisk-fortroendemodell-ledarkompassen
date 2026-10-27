@@ -14,7 +14,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import type { Metadata } from "chromadb";
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { getForms } from "@/forms";
 import type { Form } from "@/forms/types";
@@ -257,10 +257,10 @@ const MIN_RELEVANCE = 0.3;
  * Dependencies:
  * - ChromaProvider: For ChromaDB client, embeddings, and provider name
  */
-export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()(
+export class FormKnowledgeService extends Context.Service<FormKnowledgeService>()(
   "FormKnowledgeService",
   {
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const { client, embeddingFunction, providerName } = yield* ChromaProvider;
 
       // =========================================================================
@@ -574,7 +574,7 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
                 (r): IngestResult | { formId: string; error: string } => r,
               ),
               Effect.tapError((error) => Effect.logError(error)),
-              Effect.catchAll((error) =>
+              Effect.catch((error) =>
                 Effect.succeed({
                   formId: form.id,
                   error: error?._tag ?? "Unknown",
@@ -839,4 +839,6 @@ export class FormKnowledgeService extends Effect.Service<FormKnowledgeService>()
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

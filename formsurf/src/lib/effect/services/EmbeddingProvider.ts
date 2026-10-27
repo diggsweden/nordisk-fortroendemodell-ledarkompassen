@@ -11,10 +11,11 @@
  * - "openai" -> OpenAIEmbeddingProvider (OPENAI_API_KEY, OPENAI_EMBEDDING_MODEL)
  */
 
-import { MistralEmbeddingFunction } from "@chroma-core/mistral";
 import { OpenAIEmbeddingFunction } from "@chroma-core/openai";
 import type { EmbeddingFunction } from "chromadb";
 import { Config, Context, Effect, Layer, Redacted } from "effect";
+
+import { MistralEuEmbeddingFunction } from "@/lib/ai/mistral-embedding-function";
 
 import { AIProviderConfig } from "./AIProviderConfig";
 
@@ -31,10 +32,10 @@ import { AIProviderConfig } from "./AIProviderConfig";
  *
  * The interface matches ChromaDB's EmbeddingFunction for compatibility.
  */
-export class EmbeddingProvider extends Context.Tag("EmbeddingProvider")<
+export class EmbeddingProvider extends Context.Service<
   EmbeddingProvider,
   EmbeddingFunction
->() {}
+>()("EmbeddingProvider") {}
 
 // =============================================================================
 // OpenAI Embedding Service
@@ -49,12 +50,12 @@ export class EmbeddingProvider extends Context.Tag("EmbeddingProvider")<
  * - OPENAI_API_KEY (required, redacted in logs)
  * - OPENAI_EMBEDDING_MODEL (required)
  */
-export class OpenAIEmbeddingProvider extends Effect.Service<OpenAIEmbeddingProvider>()(
+export class OpenAIEmbeddingProvider extends Context.Service<OpenAIEmbeddingProvider>()(
   "OpenAIEmbeddingProvider",
   {
-    effect: Effect.gen(function* () {
-      const apiKey = yield* Config.redacted("OPENAI_API_KEY");
-      const modelName = yield* Config.string("OPENAI_EMBEDDING_MODEL");
+    make: Effect.gen(function* () {
+      const apiKey = yield* Config.Redacted("OPENAI_API_KEY");
+      const modelName = yield* Config.String("OPENAI_EMBEDDING_MODEL");
 
       return new OpenAIEmbeddingFunction({
         modelName,
@@ -62,7 +63,9 @@ export class OpenAIEmbeddingProvider extends Effect.Service<OpenAIEmbeddingProvi
       });
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}
 
 // =============================================================================
 // Mistral Embedding Service
@@ -71,26 +74,29 @@ export class OpenAIEmbeddingProvider extends Effect.Service<OpenAIEmbeddingProvi
 /**
  * Mistral Embedding Provider Service.
  *
- * Provides a Mistral embedding function for ChromaDB.
+ * Provides a Mistral embedding function for ChromaDB, pinned to the EU
+ * endpoint (see lib/ai/mistral-endpoint.ts).
  *
  * Configuration from environment variables:
  * - MISTRAL_API_KEY (required, redacted in logs)
  * - MISTRAL_EMBEDDING_MODEL (required)
  */
-export class MistralEmbeddingProvider extends Effect.Service<MistralEmbeddingProvider>()(
+export class MistralEmbeddingProvider extends Context.Service<MistralEmbeddingProvider>()(
   "MistralEmbeddingProvider",
   {
-    effect: Effect.gen(function* () {
-      const apiKey = yield* Config.redacted("MISTRAL_API_KEY");
-      const model = yield* Config.string("MISTRAL_EMBEDDING_MODEL");
+    make: Effect.gen(function* () {
+      const apiKey = yield* Config.Redacted("MISTRAL_API_KEY");
+      const model = yield* Config.String("MISTRAL_EMBEDDING_MODEL");
 
-      return new MistralEmbeddingFunction({
+      return new MistralEuEmbeddingFunction({
         apiKey: Redacted.value(apiKey),
         model,
       });
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}
 
 // =============================================================================
 // Embedding Provider Selection Layer
@@ -112,20 +118,20 @@ export class MistralEmbeddingProvider extends Effect.Service<MistralEmbeddingPro
  * );
  * ```
  */
-export const EmbeddingProviderLayer = Layer.unwrapEffect(
+export const EmbeddingProviderLayer = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* AIProviderConfig;
 
     if (config.providerName === "openai") {
       // Use OpenAI embedding provider
       return Layer.effect(EmbeddingProvider, OpenAIEmbeddingProvider).pipe(
-        Layer.provide(OpenAIEmbeddingProvider.Default),
+        Layer.provide(OpenAIEmbeddingProvider.layer),
       );
     }
 
     // Default to Mistral embedding provider
     return Layer.effect(EmbeddingProvider, MistralEmbeddingProvider).pipe(
-      Layer.provide(MistralEmbeddingProvider.Default),
+      Layer.provide(MistralEmbeddingProvider.layer),
     );
   }),
 );

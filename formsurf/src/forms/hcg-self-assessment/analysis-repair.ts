@@ -32,7 +32,7 @@ import type { LintFinding } from "./analysis-review";
 
 const REPAIR_TEMPERATURE = 0.1;
 /** A repair call rewrites a handful of strings; one that takes longer than this is queueing, not working. */
-const DEFAULT_REPAIR_TIMEOUT: Duration.DurationInput = "20 seconds";
+const DEFAULT_REPAIR_TIMEOUT: Duration.Input = "20 seconds";
 
 /**
  * Log every rewrite's before and after with the rules it was told to clear.
@@ -164,7 +164,7 @@ type RepairArgs<T> = {
   readonly functionId: string;
   readonly telemetryContext?: TelemetryContext;
   /** Time budget for the model call; the draft is kept unrepaired when it runs out. */
-  readonly timeout?: Duration.DurationInput;
+  readonly timeout?: Duration.Input;
 };
 
 export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
@@ -201,7 +201,7 @@ export const repairRegister = Effect.fn("hcgSelfAssessment.repairRegister")(
       })
       .pipe(
         Effect.timeoutOption(timeout),
-        Effect.catchAll((error) =>
+        Effect.catch((error) =>
           Effect.logWarning(
             `[hcg-analyze] register repair in ${functionId} failed; draft kept as generated`,
             { error: errorLine(error) },

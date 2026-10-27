@@ -11,10 +11,11 @@ import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/navigation";
 import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
 import { NotFoundError, type SchemaError } from "@/lib/effect/errors";
-import { appRuntime } from "@/lib/effect/runtime";
+import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import { maskPiiDeep, totalMasked } from "@/lib/privacy/pii-masking";
 import { localeErrorMap, validateFormData } from "./validate-form-data";
 
 // =============================================================================
@@ -67,14 +68,24 @@ const analyzeFormProgram = (
       `[submitAndAnalyze] start formId=${formId} locale=${locale} fields=${String(Array.from(formData.keys()).length)}`,
     );
 
-    const form = yield* FormService.getById(formId, locale);
+    const formService = yield* FormService;
+    const form = yield* formService.getById(formId, locale);
     yield* Effect.log("[submitAndAnalyze] form loaded");
 
     const errorMap = yield* localeErrorMap(locale, formId);
-    const data = yield* validateFormData(formData, form, errorMap);
+    const validated = yield* validateFormData(formData, form, errorMap);
     yield* Effect.log(
-      `[submitAndAnalyze] schema validated keys=${String(Object.keys(data).length)}`,
+      `[submitAndAnalyze] schema validated keys=${String(Object.keys(validated).length)}`,
     );
+
+    // Everything below (prompt, retrieval queries, stored report) works on the
+    // masked answers; personal identifiers never reach Mistral or Valkey.
+    const { value: data, counts: masked } = maskPiiDeep(validated);
+    if (totalMasked(masked) > 0) {
+      yield* Effect.log("[submitAndAnalyze] masked personal identifiers", {
+        ...masked,
+      });
+    }
 
     // Validate for injection patterns before passing to AI
     const guardrails = yield* GuardrailsService;
@@ -88,7 +99,7 @@ const analyzeFormProgram = (
       });
     }
 
-    const submission = yield* FormService.buildAnalysisSubmission(
+    const submission = yield* formService.buildAnalysisSubmission(
       form,
       data,
       locale,
@@ -109,7 +120,8 @@ const analyzeFormProgram = (
       `[submitAndAnalyze] analyze complete sources=${String(sources.length)}`,
     );
 
-    const uuid = yield* AnalysisStorageService.store({
+    const analysisStorage = yield* AnalysisStorageService;
+    const uuid = yield* analysisStorage.store({
       formId,
       report,
       sources: [...sources],
@@ -119,7 +131,7 @@ const analyzeFormProgram = (
     revalidateTag(`analysis-${uuid}`, ANALYSIS_CACHE_PROFILE);
     return { uuid, locale };
   }).pipe(
-    Effect.tapErrorCause((cause) =>
+    Effect.tapCause((cause) =>
       Effect.logError("[submitAndAnalyze] pipeline failed", {
         formId,
         locale,
@@ -273,7 +285,7 @@ export async function submitAndAnalyze(
     }),
   );
 
-  const outcome = await appRuntime.runPromise(program);
+  const outcome = await runEffect(program);
 
   if ("analysisError" in outcome || "errors" in outcome) {
     return outcome;

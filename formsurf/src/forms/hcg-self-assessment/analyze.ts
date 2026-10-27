@@ -3,8 +3,7 @@
  *
  * Phase 0 (both strategies): submission-driven research over the HCG
  * knowledge base — two tagged queries per principle plus framework
- * background, RRF-fused, reranked and budget-packed with a global diversity
- * floor.
+ * background, RRF-fused and budget-packed with a global diversity floor.
  *
  * Then one of two generation strategies (`HCG_ANALYSIS_STRATEGY`):
  *   - `per-area` (default): one pass per principle against that principle's
@@ -92,15 +91,6 @@ const RESEARCH_PER_DOC_CAP = 2;
 const RESEARCH_DIVERSITY_FLOOR = 8;
 
 /**
- * Mistral `/v1/rerank` returned 404 on this account as of 2026-08-13 (route not
- * found, not a 403 — the model id or the endpoint may be wrong). Flipping this
- * to true is safe (research() degrades to RRF order on AIError) but currently
- * costs 9 failed serialized HTTP calls and 9 warning logs per analysis.
- * Investigate under a separate ticket before enabling.
- */
-const RESEARCH_RERANK = false;
-
-/**
  * How long one generation attempt may take before it counts as a stall and is
  * retried. A per-principle call normally lands in 10-20 s and the synthesis in
  * 20-30 s; without a bound, a provider that accepts the request and goes quiet
@@ -135,10 +125,10 @@ const pointsDraftSchema = z.object({
  * unrecognised value is a deployment mistake, so it dies rather than silently
  * becoming the default — which is what the old `=== "single-pass"` ternary did.
  */
-const strategyConfig = Config.literal(
-  "per-area",
-  "single-pass",
-)("HCG_ANALYSIS_STRATEGY").pipe(Config.withDefault("per-area" as const));
+const strategyConfig = Config.Literals(
+  ["per-area", "single-pass"],
+  "HCG_ANALYSIS_STRATEGY",
+).pipe(Config.withDefault("per-area" as const));
 
 /**
  * Whether the review, the repair and the recomputed total run at all. "off"
@@ -146,10 +136,9 @@ const strategyConfig = Config.literal(
  * observations and the assembly — the arm of the A/B that measures what the
  * prompts achieve on their own. Never "off" in production.
  */
-const guardsConfig = Config.literal(
-  "on",
-  "off",
-)("HCG_ANALYSIS_GUARDS").pipe(Config.withDefault("on" as const));
+const guardsConfig = Config.Literals(["on", "off"], "HCG_ANALYSIS_GUARDS").pipe(
+  Config.withDefault("on" as const),
+);
 
 // =============================================================================
 // generate → review → fix
@@ -330,7 +319,6 @@ const researchPhase = Effect.fn("hcgSelfAssessment.research")(function* (
     budget: { maxChars: RESEARCH_BUDGET_CHARS },
     perDocCap: RESEARCH_PER_DOC_CAP,
     diversityFloor: RESEARCH_DIVERSITY_FLOOR,
-    rerank: RESEARCH_RERANK,
   });
 
   yield* Effect.log(

@@ -119,9 +119,9 @@ async function buildInput(
   }
 
   const submission = await Effect.runPromise(
-    FormService.buildAnalysisSubmission(form, formData, LOCALE).pipe(
-      Effect.provide(FormService.Default),
-    ),
+    FormService.use((service) =>
+      service.buildAnalysisSubmission(form, formData, LOCALE),
+    ).pipe(Effect.provide(FormService.layer)),
   );
 
   return {
@@ -166,8 +166,10 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         const fk = yield* FormKnowledgeService;
         const healthy = yield* fk.checkHealth();
         if (!healthy) {
-          return yield* Effect.dieMessage(
-            "ChromaDB unreachable — run: docker compose up -d chroma",
+          return yield* Effect.die(
+            new Error(
+              "ChromaDB unreachable — run: docker compose up -d chroma",
+            ),
           );
         }
         yield* fk.ingestFormKnowledge(FORM_ID);
@@ -196,16 +198,6 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
           `[eval] ${r.fixture} ${f.category} "${f.term}" at ${f.path ?? "?"}: ${f.excerpt}${f.note ? ` — ${f.note}` : ""}`,
         );
       }
-    }
-
-    // Baseline for the PR: the reports generated with the previous prompt.
-    for (const name of ["per-area-report.json", "single-pass-report.json"]) {
-      const file = path.join(OUTPUT_DIR, name);
-      if (!fs.existsSync(file)) continue;
-      const baseline = JSON.parse(fs.readFileSync(file, "utf-8")) as {
-        report: unknown;
-      };
-      console.log(`[eval] baseline ${name}`);
     }
     console.log(`[eval] reports written to ${OUTPUT_DIR}`);
   });

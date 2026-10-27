@@ -73,10 +73,10 @@ export type StorageBackendService = {
  * Use this to depend on storage without knowing the implementation.
  * The actual backend (Valkey or in-memory) is provided via layers.
  */
-export class StorageBackend extends Context.Tag("StorageBackend")<
+export class StorageBackend extends Context.Service<
   StorageBackend,
   StorageBackendService
->() {}
+>()("StorageBackend") {}
 
 // =============================================================================
 // Provider Selection Layer
@@ -91,20 +91,20 @@ export class StorageBackend extends Context.Tag("StorageBackend")<
  *
  * Follows the same pattern as AIProviderLayer for provider selection.
  */
-export const StorageBackendLayer = Layer.unwrapEffect(
+export const StorageBackendLayer = Layer.unwrap(
   Effect.gen(function* () {
-    const valkeyHost = yield* Config.string("VALKEY_HOST").pipe(Config.option);
+    const valkeyHost = yield* Config.String("VALKEY_HOST").pipe(Config.option);
 
     if (valkeyHost._tag === "Some") {
       yield* Effect.log(`StorageBackend: Valkey (host: ${valkeyHost.value})`);
       return Layer.effect(StorageBackend, ValkeyStorageBackend).pipe(
-        Layer.provide(ValkeyStorageBackend.Default),
+        Layer.provide(ValkeyStorageBackend.layer),
       );
     }
 
     yield* Effect.log("StorageBackend: InMemory");
     return Layer.effect(StorageBackend, InMemoryStorageBackend).pipe(
-      Layer.provide(InMemoryStorageBackend.Default),
+      Layer.provide(InMemoryStorageBackend.layer),
     );
   }),
 );

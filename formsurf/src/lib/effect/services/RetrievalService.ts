@@ -3,7 +3,6 @@
  *
  * Wraps FormKnowledgeService with higher-level strategies:
  * - Coverage-aware retrieval (ensure all source docs represented)
- * - Re-ranking via Mistral rerank API
  * - Document browsing (listDocuments, searchByDocument, getDocumentOutline)
  *
  * Used by both chat (lightweight config) and analysis (heavy config).
@@ -12,9 +11,9 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
-import { AIError, type NotFoundError } from "../errors";
+import type { NotFoundError } from "../errors";
 import type {
   ConsumedSource,
   DocumentInfo,
@@ -33,82 +32,15 @@ import { fuseRankings, packBrief, type RankedChunk } from "./retrieval-packing";
 
 const DEFAULT_MAX_RESULTS = 5;
 const DEFAULT_MIN_RELEVANCE = 0.3;
-const RERANK_OVER_RETRIEVE_FACTOR = 4;
-
-// =============================================================================
-// Mistral Rerank
-// =============================================================================
-
-/**
- * Call Mistral's rerank API directly.
- * The @ai-sdk/mistral provider does not expose reranking,
- * so we call the REST API.
- */
-function mistralRerank(
-  query: string,
-  documents: string[],
-  topK: number,
-): Effect.Effect<number[], AIError> {
-  const apiKey = process.env.MISTRAL_API_KEY;
-  if (!apiKey) {
-    return Effect.fail(
-      new AIError({
-        cause: null,
-        message: "MISTRAL_API_KEY required for reranking",
-        provider: "mistral",
-      }),
-    );
-  }
-
-  return Effect.tryPromise({
-    try: async () => {
-      const response = await fetch("https://api.mistral.ai/v1/rerank", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: "mistral-rerank-latest",
-          query,
-          documents,
-          top_k: topK,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Mistral rerank failed: ${String(response.status)} ${response.statusText}`,
-        );
-      }
-
-      const data = (await response.json()) as {
-        results: Array<{ index: number; relevance_score: number }>;
-      };
-
-      return data.results
-        .sort((a, b) => b.relevance_score - a.relevance_score)
-        .map((r) => r.index);
-    },
-    catch: (cause) =>
-      new AIError({
-        cause,
-        message:
-          cause instanceof Error ? cause.message : "Mistral rerank failed",
-        provider: "mistral",
-        retryable: true,
-      }),
-  });
-}
 
 // =============================================================================
 // RetrievalService
 // =============================================================================
 
-export class RetrievalService extends Effect.Service<RetrievalService>()(
+export class RetrievalService extends Context.Service<RetrievalService>()(
   "RetrievalService",
   {
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const knowledge = yield* FormKnowledgeService;
 
       const search = (
@@ -119,43 +51,19 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
         SearchResult,
         | import("../errors").ChromaConnectionError
         | import("../errors").ChromaQueryError
-        | AIError
       > =>
         Effect.gen(function* () {
           const maxResults = config?.maxResults ?? DEFAULT_MAX_RESULTS;
           const minRelevance = config?.minRelevance ?? DEFAULT_MIN_RELEVANCE;
-          const shouldRerank = config?.rerank === true;
           const shouldCover = config?.coverage === "best-effort";
-
-          const retrieveCount = shouldRerank
-            ? maxResults * RERANK_OVER_RETRIEVE_FACTOR
-            : maxResults;
 
           const initialResult = yield* knowledge.searchKnowledge({
             query,
             collection,
-            maxResults: retrieveCount,
+            maxResults,
           });
 
-          let documents = [...initialResult.documents];
-
-          if (shouldRerank && documents.length > 1) {
-            const contents = documents.map((d) => d.content);
-            const rankedIndexes = yield* mistralRerank(
-              query,
-              contents,
-              maxResults,
-            );
-            const reranked: SourceDocument[] = [];
-            for (const idx of rankedIndexes) {
-              if (idx < documents.length) {
-                reranked.push(documents[idx]);
-              }
-            }
-            documents = reranked;
-          }
-
-          documents = documents.filter(
+          const documents = initialResult.documents.filter(
             (d) => d.relevance === undefined || d.relevance >= minRelevance,
           );
 
@@ -200,13 +108,13 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
           };
         }).pipe(
           Effect.withSpan("retrieval.search", {
-            attributes: { collection, rerank: config?.rerank ?? false },
+            attributes: { collection },
           }),
         );
 
       /**
        * Analysis-grade retrieval primitive: runs tagged queries in parallel,
-       * RRF-fuses each tag's results, optionally reranks per tag, then
+       * RRF-fuses each tag's results, then
        * budget-packs a cross-tag brief with a global diversity floor.
        *
        * Tag values flow into the packer's internal per-(tag,doc) cap key as
@@ -218,18 +126,15 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
         budget: { maxChars: number };
         perDocCap?: number;
         diversityFloor?: number;
-        rerank?: boolean;
       }): Effect.Effect<
         ResearchOutput,
         | import("../errors").ChromaConnectionError
         | import("../errors").ChromaQueryError
-        | AIError
       > =>
         Effect.gen(function* () {
           const { collection, queries, budget } = params;
           const perDocCap = params.perDocCap ?? 2;
           const diversityFloor = params.diversityFloor ?? 8;
-          const shouldRerank = params.rerank === true;
 
           const perQueryResults = yield* Effect.all(
             queries.map((q) =>
@@ -243,50 +148,19 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
             { concurrency: queries.length },
           );
 
-          // Group each query's result list — and its query text — by tag,
+          // Group each query's result list by tag,
           // preserving first-occurrence tag order for the packer's
           // round-robin fairness.
           const listsByTag = new Map<string, ReadonlyArray<SourceDocument>[]>();
-          const textsByTag = new Map<string, string[]>();
           queries.forEach((q, i) => {
             const lists = listsByTag.get(q.tag) ?? [];
             lists.push(perQueryResults[i].documents);
             listsByTag.set(q.tag, lists);
-
-            const texts = textsByTag.get(q.tag) ?? [];
-            texts.push(q.text);
-            textsByTag.set(q.tag, texts);
           });
 
           const rankedByTag: Record<string, RankedChunk[]> = {};
           for (const [tag, lists] of listsByTag) {
-            const fused = fuseRankings(lists);
-
-            if (shouldRerank && fused.length > 1) {
-              const queryText = (textsByTag.get(tag) ?? []).join(" ");
-              const contents = fused.map((c) => c.doc.content);
-              rankedByTag[tag] = yield* mistralRerank(
-                queryText,
-                contents,
-                contents.length,
-              ).pipe(
-                Effect.map((order) => {
-                  const reordered: RankedChunk[] = [];
-                  for (const idx of order) {
-                    if (idx < fused.length) reordered.push(fused[idx]);
-                  }
-                  return reordered;
-                }),
-                Effect.catchTag("AIError", (error) =>
-                  Effect.logWarning(
-                    "retrieval.research: rerank failed, keeping RRF order",
-                    { tag, message: error.message },
-                  ).pipe(Effect.as(fused)),
-                ),
-              );
-            } else {
-              rankedByTag[tag] = fused;
-            }
+            rankedByTag[tag] = fuseRankings(lists);
           }
 
           const packResult = packBrief({
@@ -387,4 +261,6 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

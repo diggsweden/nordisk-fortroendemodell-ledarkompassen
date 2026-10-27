@@ -16,7 +16,7 @@
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { type LanguageModel, tool } from "ai";
 import { convertArrayToReadableStream, MockLanguageModelV4 } from "ai/test";
-import { Effect, Layer } from "effect";
+import { type Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
@@ -127,6 +127,25 @@ function toolThenTextModel(reply: string): LanguageModel {
   }) as unknown as LanguageModel;
 }
 
+/**
+ * A model that records every prompt it is sent — what would go over the wire
+ * to Mistral — and replies with text.
+ */
+function capturingModel(reply: string): {
+  model: LanguageModel;
+  prompts: string[];
+} {
+  const prompts: string[] = [];
+  const model = new MockLanguageModelV4({
+    modelId: "mock",
+    doStream: async (options) => {
+      prompts.push(JSON.stringify(options.prompt));
+      return streamOf(textParts(reply));
+    },
+  }) as unknown as LanguageModel;
+  return { model, prompts };
+}
+
 /** A minimal client-side `editFields` tool (no execute) for the registry. */
 const editFieldsTool = tool({
   description: "Suggest values for form fields",
@@ -152,7 +171,7 @@ function guardrailsStub(block: boolean) {
         : Effect.void,
     validateMessages: () => Effect.void,
     validateFormData: <T>(data: T) => Effect.succeed(data),
-  } as unknown as GuardrailsService;
+  } as unknown as Context.Service.Shape<typeof GuardrailsService>;
 }
 
 function makeLayer(opts: {
@@ -161,7 +180,7 @@ function makeLayer(opts: {
   block?: boolean;
   tools?: Record<string, unknown>;
 }) {
-  const aiLayer = AIService.DefaultWithoutDependencies.pipe(
+  const aiLayer = AIService.layerWithoutDependencies.pipe(
     Layer.provide(
       Layer.mergeAll(
         Layer.succeed(AIProvider, {
@@ -174,18 +193,18 @@ function makeLayer(opts: {
         Layer.succeed(ToolRegistry, {
           tools: opts.tools ?? {},
         } as unknown as ToolRegistryService),
-        FileStorageService.Default,
+        FileStorageService.layer,
       ),
     ),
   );
 
   return Layer.mergeAll(
     Layer.succeed(GuardrailsService, guardrailsStub(opts.block ?? false)),
-    ConversationService.Default.pipe(
+    ConversationService.layer.pipe(
       Layer.provide(Layer.succeed(StorageBackend, opts.storage)),
     ),
-    FormService.Default,
-    ContextBudgetService.Default,
+    FormService.layer,
+    ContextBudgetService.layer,
     aiLayer,
   );
 }
@@ -380,5 +399,68 @@ describe("handleChat", () => {
         text: expect.stringContaining("All set."),
       }),
     );
+  });
+
+  it("masks personal identifiers before they reach the model or storage", async () => {
+    const storage = createTestStorage();
+    const { model, prompts } = capturingModel("Noted.");
+    const id = "route-pii";
+
+    const response = await Effect.runPromise(
+      handleChat({
+        ...makeBody(
+          id,
+          userMsg("u1", "Jag heter Anna, 121212-1212, anna@example.se"),
+        ),
+        fieldState: { contactPerson: { value: "ring 070-123 45 67" } },
+      }).pipe(Effect.provide(makeLayer({ storage, model }))),
+    );
+    await response.text();
+    await waitFor(() => storedRoles(storage, id).includes("assistant"));
+
+    const sent = prompts.join("\n");
+    expect(sent).toContain("Jag heter Anna, [PERSONAL_ID], [EMAIL]");
+    for (const original of [
+      "121212-1212",
+      "anna@example.se",
+      "070-123 45 67",
+    ]) {
+      expect(sent).not.toContain(original);
+      expect(storage.store.get(`conversation:${id}`)).not.toContain(original);
+    }
+  });
+
+  it("masks identifiers in history stored before masking existed", async () => {
+    const storage = createTestStorage();
+    const id = "route-pii-legacy";
+    const now = new Date().toISOString();
+    storage.store.set(
+      `conversation:${id}`,
+      JSON.stringify({
+        formId: "hcg-self-assessment",
+        messages: [
+          userMsg("u0", "Mejla anna@example.se"),
+          {
+            id: "a0",
+            role: "assistant",
+            parts: [{ type: "text", text: "Okej." }],
+          },
+        ],
+        lastCitationIndex: 0,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+    const { model, prompts } = capturingModel("Sure.");
+
+    const response = await Effect.runPromise(
+      handleChat(makeBody(id, userMsg("u1", "Och sedan?"))).pipe(
+        Effect.provide(makeLayer({ storage, model })),
+      ),
+    );
+    await response.text();
+
+    expect(prompts.join("\n")).toContain("Mejla [EMAIL]");
+    expect(prompts.join("\n")).not.toContain("anna@example.se");
   });
 });

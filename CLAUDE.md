@@ -17,7 +17,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 | Category            | Details                                                                                 |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Stack**           | Next.js 16, TypeScript, Tailwind, shadcn/ui                                             |
-| **AI**              | Vercel AI SDK v7, Mistral (LLM + embeddings + rerank), ChromaDB (RAG)                   |
+| **AI**              | Vercel AI SDK v7, Mistral EU endpoint (LLM + embeddings), ChromaDB (RAG)                |
 | **Forms**           | Zod v4 + React Hook Form                                                                |
 | **Error Handling**  | Effect library (server-side), React patterns + Server Actions (client)                  |
 | **i18n**            | next-intl (sv, en, da, no, is, fi)                                                      |
@@ -46,7 +46,7 @@ All server-side logic uses Effect for typed errors, dependency injection, and co
 
 | Service | Purpose |
 |---------|---------|
-| `RetrievalService` | Budget-packed multi-query research (RRF + rerank + diversity floor), legacy search, document browsing |
+| `RetrievalService` | Budget-packed multi-query research (RRF + diversity floor), legacy search, document browsing |
 | `GenerationService` | Structured output generation with retry |
 | `CitationService` | Inline `[§N]` citation validation and source collection |
 | `FormKnowledgeService` | ChromaDB operations, contextual chunking, ingestion |
@@ -57,7 +57,15 @@ All server-side logic uses Effect for typed errors, dependency injection, and co
 | `AnalysisStorageService` | Report persistence in Valkey with TTL |
 | `FormService` | Form registry, prompt building |
 
-Services compose via `AppLayer` in `lib/effect/services/index.ts`. See `.claude/skills/effect-ts/` for patterns.
+Services compose via `AppLayer` in `lib/effect/services/index.ts`. Run programs only through `runEffect` (request entry points, `lib/effect/runtime.ts`) or `runWithServices` (plain callbacks such as AI SDK tools, `lib/effect/request-span.ts`); both parent the work on the active OTel span. `appRuntime` is deliberately not exported.
+
+### Learning more about Effect
+
+This repository uses the Effect Typescript library (v4).
+
+Before writing any Effect code, first read `formsurf/node_modules/effect/AGENTS.md` **completely**, and follow the links in the file when required.
+
+If you need to learn more about particular Effect apis and concepts that the guide doesn't cover, search through the source code in `formsurf/node_modules/effect/src`.
 
 ### AI Chat Tools
 
@@ -147,7 +155,6 @@ Detailed implementation patterns are in `.claude/skills/`:
 
 | Skill          | When to Use                                          |
 | -------------- | ---------------------------------------------------- |
-| `effect-ts`    | Server-side error handling, services, Effect library |
 | `deployment`   | Docker, Upsun, caching, infrastructure               |
 | `next-dev-loop`| Verify Next.js runtime behavior after editing app code (pairs with the `next-devtools` MCP) |
 

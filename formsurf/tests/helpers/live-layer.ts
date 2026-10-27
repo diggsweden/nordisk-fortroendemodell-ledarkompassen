@@ -43,7 +43,7 @@ export const TestChromaLayer = Layer.succeed(ChromaProvider, {
   }),
   embeddingFunction: new DefaultEmbeddingFunction(),
   providerName: "mistral",
-} as unknown as ChromaProvider);
+});
 
 // =============================================================================
 // Valkey test layer
@@ -56,7 +56,7 @@ export const TestChromaLayer = Layer.succeed(ChromaProvider, {
 export const TestStorageLayer = Layer.effect(
   StorageBackend,
   ValkeyStorageBackend,
-).pipe(Layer.provide(ValkeyStorageBackend.Default));
+).pipe(Layer.provide(ValkeyStorageBackend.layer));
 
 // =============================================================================
 // AI config
@@ -71,29 +71,29 @@ export const TestAIConfigLayer = AIProviderConfigLayer;
 
 /** Tier 1: Storage services (ConversationService + AnalysisStorageService). */
 export const StorageServicesLayer = Layer.mergeAll(
-  ConversationService.Default,
-  AnalysisStorageService.Default,
+  ConversationService.layer,
+  AnalysisStorageService.layer,
 ).pipe(Layer.provide(TestStorageLayer));
 
 /** Tier 1: Retrieval services (RetrievalService + FormKnowledgeService + ChromaDB). */
-export const RetrievalServicesLayer = RetrievalService.Default.pipe(
-  Layer.provide(FormKnowledgeService.Default),
+export const RetrievalServicesLayer = RetrievalService.layer.pipe(
+  Layer.provide(FormKnowledgeService.layer),
   Layer.provide(TestChromaLayer),
   Layer.provide(TestAIConfigLayer),
 );
 
 /** Tier 2: Generation services (requires MISTRAL_API_KEY). */
-export const GenerationServicesLayer = GenerationService.Default.pipe(
+export const GenerationServicesLayer = GenerationService.layer.pipe(
   Layer.provide(TestAIConfigLayer),
 );
 
 /** Pure services (no external dependencies). */
-export const CitationServicesLayer = CitationService.Default;
-export const ContextBudgetLayer = ContextBudgetService.Default;
-export const FileStorageLayer = FileStorageService.Default;
+export const CitationServicesLayer = CitationService.layer;
+export const ContextBudgetLayer = ContextBudgetService.layer;
+export const FileStorageLayer = FileStorageService.layer;
 
 /** Tier 2: Guardrails (requires MISTRAL_API_KEY for moderation). */
-export const GuardrailsLayer = GuardrailsService.Default;
+export const GuardrailsLayer = GuardrailsService.layer;
 
 // =============================================================================
 // Full test layer — all services wired together
@@ -104,16 +104,16 @@ export const GuardrailsLayer = GuardrailsService.Default;
  * Requires Tier 1 (Docker) + Tier 2 (Mistral API key).
  */
 export const FullTestLayer = Layer.mergeAll(
-  ConversationService.Default,
-  AnalysisStorageService.Default,
-  GuardrailsService.Default,
-  ContextBudgetService.Default,
-  FileStorageService.Default,
-  CitationService.Default,
-  GenerationService.Default,
-  RetrievalService.Default,
+  ConversationService.layer,
+  AnalysisStorageService.layer,
+  GuardrailsService.layer,
+  ContextBudgetService.layer,
+  FileStorageService.layer,
+  CitationService.layer,
+  GenerationService.layer,
+  RetrievalService.layer,
 ).pipe(
-  Layer.provide(FormKnowledgeService.Default),
+  Layer.provide(FormKnowledgeService.layer),
   Layer.provide(TestChromaLayer),
   Layer.provide(TestStorageLayer),
   Layer.provide(TestAIConfigLayer),
