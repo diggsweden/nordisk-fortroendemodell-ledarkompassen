@@ -88,9 +88,9 @@ export type ReadFileResult = {
 // =============================================================================
 
 /**
- * For office documents (docx, xlsx, etc.), extract text from the in-memory
- * buffer and return it as UTF-8 encoded bytes. For everything else
- * (images, PDFs, plaintext), return the original buffer unchanged.
+ * For PDF, docx and xlsx, extract text from the in-memory buffer and return
+ * it as UTF-8 encoded bytes. For everything else (images, plaintext),
+ * return the original buffer unchanged.
  *
  * Fails with StorageError if extraction fails — we never store unprocessed
  * binary uploads on disk.
@@ -253,8 +253,8 @@ export class FileStorageService extends Effect.Service<FileStorageService>()(
           Effect.gen(function* () {
             const { buffer, verifiedMimeType, extension } = options;
 
-            // For office documents, extract text before writing to disk.
-            // Falls back to the original binary if extraction fails.
+            // For PDF, docx and xlsx, extract text before writing to disk.
+            // Fails the save if extraction fails.
             const saveBuffer = yield* prepareBuffer(buffer, verifiedMimeType);
 
             // Generate unique file ID

@@ -1,14 +1,6 @@
 packages:
   - .
 
-# pdfjs-dist 6.1.200 (pinned by officeparser 7.8.0) is affected by
-# GHSA-hq66-cqwq-w95j: arbitrary JS execution on opening a malicious PDF.
-# officeparser loads pdfjs-dist as an external dependency on the server path,
-# so overriding the resolution is sufficient — no package patch needed.
-# Upstream fix: https://github.com/harshankur/officeParser/pull/110
-overrides:
-  pdfjs-dist: 6.2.108
-
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
@@ -40,3 +32,6 @@ auditConfig:
     # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
     - GHSA-rgj7-g3m4-5g8c
+
+patchedDependencies:
+  officeparser@8.1.0: patches/officeparser@8.1.0.patch
