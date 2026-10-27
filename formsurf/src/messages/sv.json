@@ -392,5 +392,9 @@
     "passwordPlaceholder": "Ange lösenord",
     "submit": "Fortsätt",
     "error": "Felaktigt lösenord. Försök igen."
+  },
+  "formIntro": {
+    "linkLabel": "Läs mer",
+    "linkAriaLabel": "{linkLabel}: {name} (öppnas i ny flik)"
   }
 }

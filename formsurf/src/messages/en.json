@@ -392,5 +392,9 @@
     "passwordPlaceholder": "Enter password",
     "submit": "Continue",
     "error": "Incorrect password. Please try again."
+  },
+  "formIntro": {
+    "linkLabel": "Read more",
+    "linkAriaLabel": "{linkLabel}: {name} (opens in a new tab)"
   }
 }

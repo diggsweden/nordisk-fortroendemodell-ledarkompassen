@@ -392,5 +392,9 @@
     "passwordPlaceholder": "Indtast adgangskode",
     "submit": "Fortsæt",
     "error": "Forkert adgangskode. Prøv venligst igen."
+  },
+  "formIntro": {
+    "linkLabel": "Læs mere",
+    "linkAriaLabel": "{linkLabel}: {name} (åbner i en ny fane)"
   }
 }

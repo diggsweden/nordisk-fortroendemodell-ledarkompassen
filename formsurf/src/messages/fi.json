@@ -392,5 +392,9 @@
     "passwordPlaceholder": "Syötä salasana",
     "submit": "Jatka",
     "error": "Väärä salasana. Yritä uudelleen."
+  },
+  "formIntro": {
+    "linkLabel": "Lue lisää",
+    "linkAriaLabel": "{linkLabel}: {name} (avautuu uuteen välilehteen)"
   }
 }

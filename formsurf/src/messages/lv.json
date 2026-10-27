@@ -377,5 +377,9 @@
     "passwordPlaceholder": "Ievadiet paroli",
     "submit": "Turpināt",
     "error": "Nepareiza parole. Lūdzu, mēģiniet vēlreiz."
+  },
+  "formIntro": {
+    "linkLabel": "Lasīt vairāk",
+    "linkAriaLabel": "{linkLabel}: {name} (atveras jaunā cilnē)"
   }
 }

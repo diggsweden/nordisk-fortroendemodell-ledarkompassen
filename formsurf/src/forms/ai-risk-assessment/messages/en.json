@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Trust Model",
-    "description": "Assess your AI system"
+    "description": "Assess your AI system",
+    "intro": {
+      "text": "New to the Trust Model? Read what it covers, who it is for and how your answers are used."
+    }
   },
   "sections": {
     "general": "General information",
