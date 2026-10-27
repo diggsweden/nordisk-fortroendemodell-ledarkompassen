@@ -6,7 +6,7 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { CitationValidationError } from "../errors";
 import type { SourceDocument } from "./FormKnowledgeService";
@@ -24,10 +24,10 @@ type CitationValidationResult = {
 // CitationService
 // =============================================================================
 
-export class CitationService extends Effect.Service<CitationService>()(
+export class CitationService extends Context.Service<CitationService>()(
   "CitationService",
   {
-    effect: Effect.succeed({
+    make: Effect.succeed({
       /**
        * Validate that all citation indexes in a report reference existing sources.
        *
@@ -117,4 +117,6 @@ export class CitationService extends Effect.Service<CitationService>()(
       },
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

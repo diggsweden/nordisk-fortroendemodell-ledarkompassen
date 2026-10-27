@@ -16,7 +16,7 @@
 import type { LanguageModelV4StreamPart } from "@ai-sdk/provider";
 import { type LanguageModel, tool } from "ai";
 import { convertArrayToReadableStream, MockLanguageModelV4 } from "ai/test";
-import { Effect, Layer } from "effect";
+import { type Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import type { FormSurfUIMessage } from "@/lib/ai/types";
@@ -152,7 +152,7 @@ function guardrailsStub(block: boolean) {
         : Effect.void,
     validateMessages: () => Effect.void,
     validateFormData: <T>(data: T) => Effect.succeed(data),
-  } as unknown as GuardrailsService;
+  } as unknown as Context.Service.Shape<typeof GuardrailsService>;
 }
 
 function makeLayer(opts: {
@@ -161,7 +161,7 @@ function makeLayer(opts: {
   block?: boolean;
   tools?: Record<string, unknown>;
 }) {
-  const aiLayer = AIService.DefaultWithoutDependencies.pipe(
+  const aiLayer = AIService.layerWithoutDependencies.pipe(
     Layer.provide(
       Layer.mergeAll(
         Layer.succeed(AIProvider, {
@@ -174,18 +174,18 @@ function makeLayer(opts: {
         Layer.succeed(ToolRegistry, {
           tools: opts.tools ?? {},
         } as unknown as ToolRegistryService),
-        FileStorageService.Default,
+        FileStorageService.layer,
       ),
     ),
   );
 
   return Layer.mergeAll(
     Layer.succeed(GuardrailsService, guardrailsStub(opts.block ?? false)),
-    ConversationService.Default.pipe(
+    ConversationService.layer.pipe(
       Layer.provide(Layer.succeed(StorageBackend, opts.storage)),
     ),
-    FormService.Default,
-    ContextBudgetService.Default,
+    FormService.layer,
+    ContextBudgetService.layer,
     aiLayer,
   );
 }

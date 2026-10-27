@@ -9,25 +9,22 @@
  * The trace and span IDs come from Effect's own fiber context rather than
  * `@opentelemetry/api`. TracingLayer hands Effect the global OTel tracer, so the
  * current `Tracer.ParentSpan` already carries the OTel IDs, and reading it out of
- * FiberRefs does not depend on async-hooks context propagation surviving the trip
- * into a logger callback.
+ * the logging fiber's context does not depend on async-hooks context propagation
+ * surviving the trip into a logger callback.
  *
  * Note for future work: Effect log records are NOT exported over OTLP. If that
- * becomes wanted, `@effect/opentelemetry`'s `Logger.layerLoggerAdd` plus
- * `Logger.layerLoggerProvider` is the bridge — that is why @opentelemetry/sdk-logs
+ * becomes wanted, `@effect/opentelemetry`'s `OtelLogger` module is the bridge — that is why @opentelemetry/sdk-logs
  * and @opentelemetry/api-logs are dependencies despite nothing importing them yet.
  */
 
 import {
   Cause,
   Context,
-  FiberId,
-  FiberRef,
-  FiberRefs,
   Layer,
   Logger,
-  LogLevel,
+  type LogLevel,
   Option,
+  References,
   Tracer,
 } from "effect";
 
@@ -67,21 +64,17 @@ const structuredLogger = Logger.make<unknown, void>((options) => {
   const { msg, fields, extra } = splitMessage(options.message);
 
   // Effect's log annotations (Effect.annotateLogs) belong with the payload.
-  for (const [key, value] of options.annotations) {
-    fields[key] = value;
-  }
+  Object.assign(fields, options.fiber.getRef(References.CurrentLogAnnotations));
 
-  const span = Context.getOption(
-    FiberRefs.getOrDefault(options.context, FiberRef.currentContext),
-    Tracer.ParentSpan,
-  );
+  const span = Context.getOption(options.fiber.context, Tracer.ParentSpan);
 
   const record: Record<string, unknown> = {
     ts: options.date.toISOString(),
-    level: options.logLevel.label,
+    // v3 labels (INFO, WARN, ERROR); v4 levels are "Info", "Warn", "Error".
+    level: options.logLevel.toUpperCase(),
     msg,
     service: SERVICE_NAME,
-    fiber: FiberId.threadName(options.fiberId),
+    fiber: `#${String(options.fiber.id)}`,
   };
 
   if (Option.isSome(span)) {
@@ -99,29 +92,28 @@ const structuredLogger = Logger.make<unknown, void>((options) => {
 
   // Without this, a logged failure arrives as "[ERROR] something failed" with the
   // actual error and stack discarded.
-  if (!Cause.isEmpty(options.cause)) {
+  if (options.cause.reasons.length > 0) {
     record.cause = Cause.pretty(options.cause);
   }
 
   globalThis.console.log(JSON.stringify(record));
 });
 
-const LOG_LEVELS: Record<string, LogLevel.Literal> = {
+const LOG_LEVELS: Record<string, LogLevel.LogLevel> = {
   all: "All",
   trace: "Trace",
   debug: "Debug",
   info: "Info",
-  warn: "Warning",
-  warning: "Warning",
+  warn: "Warn",
+  warning: "Warn",
   error: "Error",
   fatal: "Fatal",
   none: "None",
   off: "None",
 };
 
-const minimumLogLevel = LogLevel.fromLiteral(
-  LOG_LEVELS[(process.env.LOG_LEVEL ?? "").toLowerCase()] ?? "Info",
-);
+const minimumLogLevel: LogLevel.LogLevel =
+  LOG_LEVELS[(process.env.LOG_LEVEL ?? "").toLowerCase()] ?? "Info";
 
 /**
  * JSON in production because a machine reads it; pretty in development because a
@@ -131,9 +123,13 @@ const minimumLogLevel = LogLevel.fromLiteral(
 const logger =
   process.env.NODE_ENV === "production"
     ? structuredLogger
-    : Logger.prettyLogger();
+    : Logger.consolePretty();
 
+/**
+ * Replaces the whole logger set, so tracerLogger is listed explicitly: it is what
+ * attaches log lines to the current span as span events.
+ */
 export const StructuredLogLayer = Layer.merge(
-  Logger.replace(Logger.defaultLogger, logger),
-  Logger.minimumLogLevel(minimumLogLevel),
+  Logger.layer([logger, Logger.tracerLogger]),
+  Layer.succeed(References.MinimumLogLevel, minimumLogLevel),
 );

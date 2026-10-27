@@ -35,3 +35,13 @@ auditConfig:
 
 patchedDependencies:
   officeparser@8.1.0: patches/officeparser@8.1.0.patch
+
+# effect 4.0.1 was inside the default 1-day release-age window when we moved to
+# Effect 4. It fixes AsyncLocalStorage context being lost when one fiber wakes
+# another, and runs Effect.tryPromise error handlers in the resumed fiber's
+# context (Effect-TS/effect#8629). @vercel/otel tracks the active span through
+# AsyncLocalStorage, so on 4.0.0 AI SDK spans could drop out of the trace.
+# @effect/opentelemetry 4.0.1 only bumps its effect dependency.
+minimumReleaseAgeExclude:
+  - effect@4.0.1
+  - "@effect/opentelemetry@4.0.1"

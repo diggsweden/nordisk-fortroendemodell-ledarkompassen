@@ -88,11 +88,13 @@ const minimalReport = {
 describe.skipIf(!canRun)("GET /api/results/[uuid]/pdf", () => {
   it("returns a PDF for a stored analysis", async () => {
     // Store a minimal analysis report in Valkey via AnalysisStorageService
-    const storeProgram = AnalysisStorageService.store({
-      formId: "ai-risk-assessment",
-      report: minimalReport,
-      sources: [],
-    });
+    const storeProgram = AnalysisStorageService.use((service) =>
+      service.store({
+        formId: "ai-risk-assessment",
+        report: minimalReport,
+        sources: [],
+      }),
+    );
 
     const uuid = await Effect.runPromise(
       storeProgram.pipe(Effect.provide(StorageServicesLayer)),

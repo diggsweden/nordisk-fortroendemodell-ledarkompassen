@@ -41,16 +41,16 @@ describe.skipIf(!chromaAvailable)("RetrievalService integration", () => {
     }),
     embeddingFunction: new DefaultEmbeddingFunction(),
     providerName: "mistral",
-  } as unknown as ChromaProvider);
+  });
 
   const TestConfigLayer = Layer.succeed(AIProviderConfig, {
     providerName: "mistral" as const,
   });
 
-  // FormKnowledgeService.Default now requires ChromaProvider (no baked-in dep).
+  // FormKnowledgeService.layer now requires ChromaProvider (no baked-in dep).
   // Provide our test ChromaProvider to satisfy it.
-  const testLayer = RetrievalService.Default.pipe(
-    Layer.provide(FormKnowledgeService.Default),
+  const testLayer = RetrievalService.layer.pipe(
+    Layer.provide(FormKnowledgeService.layer),
     Layer.provide(TestChromaLayer),
     Layer.provide(TestConfigLayer),
   );

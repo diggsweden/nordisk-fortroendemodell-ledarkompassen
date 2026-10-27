@@ -12,7 +12,7 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { AIError, type NotFoundError } from "../errors";
 import type {
@@ -105,10 +105,10 @@ function mistralRerank(
 // RetrievalService
 // =============================================================================
 
-export class RetrievalService extends Effect.Service<RetrievalService>()(
+export class RetrievalService extends Context.Service<RetrievalService>()(
   "RetrievalService",
   {
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const knowledge = yield* FormKnowledgeService;
 
       const search = (
@@ -387,4 +387,6 @@ export class RetrievalService extends Effect.Service<RetrievalService>()(
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

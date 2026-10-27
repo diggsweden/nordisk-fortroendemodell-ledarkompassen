@@ -170,9 +170,9 @@ async function inputFor(
   const form = getFormById(FORM_ID, LOCALE);
   if (!form) throw new Error("form not found");
   const submission = await Effect.runPromise(
-    FormService.buildAnalysisSubmission(form, formData, LOCALE).pipe(
-      Effect.provide(FormService.Default),
-    ),
+    FormService.use((service) =>
+      service.buildAnalysisSubmission(form, formData, LOCALE),
+    ).pipe(Effect.provide(FormService.layer)),
   );
   return {
     formData,
@@ -316,7 +316,7 @@ type Arm = {
     readonly draft: unknown;
     readonly facts: string;
     readonly functionId: string;
-    readonly timeout: Duration.DurationInput;
+    readonly timeout: Duration.Input;
   }) => Effect.Effect<readonly Answer[], never, GenerationService>;
 };
 
@@ -324,7 +324,7 @@ type Arm = {
  * Every arm gets the same generous bound. The eval measures verdicts, not
  * latency.
  */
-const EVAL_TIMEOUT: Duration.DurationInput = "90 seconds";
+const EVAL_TIMEOUT: Duration.Input = "90 seconds";
 
 const fromCurrent = (v: ReviewedVerdict): Answer => v;
 
