@@ -776,12 +776,24 @@ describe("wizard step analytics", () => {
       formId === "hcg-self-assessment"
         ? [hcgConfigs, hcgPages]
         : [aiRiskConfigs, aiRiskPages];
+    const handle: FormHandle = { current: null };
     const { Wrapper } = makeWrapper(formId, pages);
-    const view = render(
-      <FormContent fieldConfigs={configs} submitLabel="Send" pages={pages} />,
-      { wrapper: Wrapper },
+    const ui = () => (
+      <>
+        <FormContent fieldConfigs={configs} submitLabel="Send" pages={pages} />
+        <CaptureForm handle={handle} />
+      </>
     );
-    return { ...view, pages, user: userEvent.setup() };
+    const view = render(ui(), { wrapper: Wrapper });
+    const user = userEvent.setup();
+
+    /** Leave a page the way the user must: answer it, then press Next. */
+    const next = async (fromPage: number) => {
+      await satisfyPage(handle, pages[fromPage - 1], configs);
+      await user.click(screen.getByTestId("wizard-next"));
+    };
+
+    return { user, next, rerender: () => view.rerender(ui()) };
   }
 
   it("pushes the first step on load when it is numbered", () => {
@@ -803,9 +815,9 @@ describe("wizard step analytics", () => {
   });
 
   it("numbers steps as the user sees them, not by wizard page", async () => {
-    const { user } = renderWizard("hcg-self-assessment");
+    const { next } = renderWizard("hcg-self-assessment");
 
-    await user.click(step(2));
+    await next(1);
 
     await waitFor(() => {
       expect(formSteps()).toEqual([
@@ -818,17 +830,11 @@ describe("wizard step analytics", () => {
   });
 
   it("pushes once per landing, again on returning to a step", async () => {
-    const { user, rerender, pages } = renderWizard("ai-risk-assessment");
+    const { user, next, rerender } = renderWizard("ai-risk-assessment");
 
-    await user.click(step(2));
+    await next(1);
     await waitFor(() => expect(formSteps()).toHaveLength(2));
-    rerender(
-      <FormContent
-        fieldConfigs={aiRiskConfigs}
-        submitLabel="Send"
-        pages={pages}
-      />,
-    );
+    rerender();
     await user.click(step(1));
 
     await waitFor(() => {
