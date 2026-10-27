@@ -1,0 +1,66 @@
+diff --git a/dist/chromadb.legacy-esm.js b/dist/chromadb.legacy-esm.js
+index bb379f1e7c42082bd5e0f3e63d59a6789215d3f3..8f9d529fd0b49768ea0ff47c0d52d4a4b6e26877 100644
+--- a/dist/chromadb.legacy-esm.js
++++ b/dist/chromadb.legacy-esm.js
+@@ -1605,7 +1605,7 @@ var getEmbeddingFunction = async (args) => {
+   if (!embeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       embeddingFunction = knownEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
+@@ -1635,7 +1635,7 @@ var getSparseEmbeddingFunction = async (client2, efConfig) => {
+   if (!sparseEmbeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       sparseEmbeddingFunction = knownSparseEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
+diff --git a/dist/chromadb.mjs b/dist/chromadb.mjs
+index bb379f1e7c42082bd5e0f3e63d59a6789215d3f3..8f9d529fd0b49768ea0ff47c0d52d4a4b6e26877 100644
+--- a/dist/chromadb.mjs
++++ b/dist/chromadb.mjs
+@@ -1605,7 +1605,7 @@ var getEmbeddingFunction = async (args) => {
+   if (!embeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       embeddingFunction = knownEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
+@@ -1635,7 +1635,7 @@ var getSparseEmbeddingFunction = async (client2, efConfig) => {
+   if (!sparseEmbeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       sparseEmbeddingFunction = knownSparseEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
+diff --git a/dist/cjs/chromadb.cjs b/dist/cjs/chromadb.cjs
+index 10613e0ea83c2b2f806ce451ddb36a22c8820e44..678022b3afbd5aa502a27efc5a52ba4bc97fcb47 100644
+--- a/dist/cjs/chromadb.cjs
++++ b/dist/cjs/chromadb.cjs
+@@ -1725,7 +1725,7 @@ var getEmbeddingFunction = async (args) => {
+   if (!embeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       embeddingFunction = knownEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
+@@ -1755,7 +1755,7 @@ var getSparseEmbeddingFunction = async (client2, efConfig) => {
+   if (!sparseEmbeddingFunction) {
+     try {
+       const fullPackageName = `@chroma-core/${packageName}`;
+-      await import(fullPackageName);
++      await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ fullPackageName);
+       sparseEmbeddingFunction = knownSparseEmbeddingFunctions.get(packageName);
+     } catch (error) {
+     }
