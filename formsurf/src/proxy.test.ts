@@ -547,6 +547,21 @@ describe("proxy form subdomain virtualization", () => {
     });
   });
 
+  describe("Server Action redirect follow-up (origin host, forwarded host)", () => {
+    it("virtualizes by x-forwarded-host when host is the bare origin", async () => {
+      const uuid = "550e8400-e29b-41d4-a716-446655440000";
+      const res = await proxy(
+        createRequest(`/results/${uuid}`, {
+          headers: {
+            host: "localhost:3000",
+            "x-forwarded-host": "formhost.example.com",
+          },
+        }),
+      );
+      expect(rewrittenPathname(res)).toBe(`/en/form/test-form/results/${uuid}`);
+    });
+  });
+
   describe("non-form host", () => {
     it("does not virtualize (root passes through to i18n)", async () => {
       const res = await onHost("unknown.example.com")("/");

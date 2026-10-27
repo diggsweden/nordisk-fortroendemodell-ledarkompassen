@@ -279,7 +279,16 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Per-form subdomains: render the form at root, hide /form/<formId>.
-  const formId = getFormIdForHost(request.headers.get("host"));
+  //
+  // `x-forwarded-host` covers Next's own follow-up request after a Server
+  // Action redirect: it fetches the target from the server's origin, so
+  // `host` is the bare origin, while the original host travels in the
+  // forwarded header Next sets. Without it, the post-submit redirect to
+  // /results/<uuid> renders as a 404 and the client falls back to a full
+  // navigation. Spoofing it only selects which form's pages are served.
+  const formId =
+    getFormIdForHost(request.headers.get("host")) ??
+    getFormIdForHost(request.headers.get("x-forwarded-host"));
   if (formId) {
     const virtualized = handleFormSubdomain(request, formId);
     if (virtualized) return virtualized;
