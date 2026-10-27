@@ -33,8 +33,14 @@ const nextConfig: NextConfig = {
     "pdfjs-dist",
   ],
   cacheComponents: true,
+  // Explicit since 16.4 warns when it is unset. Kept off to preserve current
+  // prefetch behavior; adopting Partial Prefetching is a separate change.
+  partialPrefetching: false,
   reactCompiler: true,
   experimental: {
+    // The 16.4 default, made explicit: next dev/build check the npm registry
+    // and remind only about upgrades that fix advisories for this version.
+    agentUpgrade: "security",
     staticGenerationMaxConcurrency,
     cpus,
     serverActions: {

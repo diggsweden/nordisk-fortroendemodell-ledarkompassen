@@ -15,7 +15,7 @@ import { MISTRAL_EU_SERVER_URL } from "./mistral-endpoint";
  * client defaults to it when no server is named.
  */
 
-const testConfig = ConfigProvider.layer(
+const TestConfigLayer = ConfigProvider.layer(
   ConfigProvider.fromUnknown({
     MISTRAL_API_KEY: "test-key",
     MISTRAL_MODEL_NAME: "mistral-small-latest",
@@ -72,10 +72,10 @@ describe("Mistral endpoint", () => {
     });
 
     const provider = await Effect.runPromise(
-      Effect.gen(function* () {
-        return yield* MistralAIProvider;
-      }).pipe(
-        Effect.provide(MistralAIProvider.layer.pipe(Layer.provide(testConfig))),
+      MistralAIProvider.use(Effect.succeed).pipe(
+        Effect.provide(
+          MistralAIProvider.layer.pipe(Layer.provide(TestConfigLayer)),
+        ),
       ),
     );
     await generateText({ model: provider.languageModel, prompt: "hi" });
@@ -93,14 +93,15 @@ describe("Mistral endpoint", () => {
     });
 
     await Effect.runPromise(
-      Effect.gen(function* () {
-        const guardrails = yield* GuardrailsService;
-        yield* guardrails.validate({
+      GuardrailsService.use((guardrails) =>
+        guardrails.validate({
           content: "hello",
           guardrails: ["mistral-moderation"],
-        });
-      }).pipe(
-        Effect.provide(GuardrailsService.layer.pipe(Layer.provide(testConfig))),
+        }),
+      ).pipe(
+        Effect.provide(
+          GuardrailsService.layer.pipe(Layer.provide(TestConfigLayer)),
+        ),
       ),
     );
 
