@@ -1,7 +1,7 @@
 /**
  * Integration tests for the HCC analyze() pipeline.
  *
- * Real retrieval (ChromaDB + Mistral embeddings/rerank) against the ingested
+ * Real retrieval (ChromaDB + Mistral embeddings) against the ingested
  * `diag-hcg-self-assessment-docs` collection; the model boundary is the
  * recording layer, so these assert what the pipeline builds and hands over —
  * one generation call per principle plus synthesis, and sources that are

@@ -152,7 +152,7 @@ App-level scripts (build, unit/integration/e2e tests, ingest, …) live in
 - **Next.js 16** with the App Router, React 19, TypeScript, Tailwind, shadcn/ui
 - **Effect-TS** for typed errors, dependency injection, and service composition on the server
 - **Vercel AI SDK v6** for streaming chat, tool calls, and structured output
-- **Mistral** as the default LLM, embedding, and rerank provider (OpenAI also supported)
+- **Mistral** as the default LLM and embedding provider, via its EU endpoint (OpenAI also supported)
 - **ChromaDB** for the RAG vector store
 - **Valkey** (Redis-compatible) for analysis storage and rate limiting
 - **Apache Tika** for document text extraction during ingestion
