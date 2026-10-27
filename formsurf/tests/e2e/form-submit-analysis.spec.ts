@@ -16,7 +16,8 @@ import { gotoHydrated } from "./helpers/hydration";
  * All fields are required except the four text inputs on page 1
  * (ai-system-url is left empty to cover the optional path).
  *
- * After submit the server action redirects to /{locale}/results/{uuid}
+ * After submit the server action redirects to
+ * /{locale}/form/{formId}/results/{uuid} (no form subdomain in e2e)
  * (no /en prefix for the default locale — see localePrefix: "as-needed")
  * which renders a report with a PDF download button.
  *
@@ -128,10 +129,10 @@ test.describe("Form submit and analysis", { tag: "@smoke" }, () => {
     // -----------------------------------------------------------------------
     // Wait for redirect to results page
     // -----------------------------------------------------------------------
-    // URL pattern: /{locale}/results/{uuid} — but `localePrefix: "as-needed"`
+    // URL pattern: /{locale}/form/{formId}/results/{uuid} — but `localePrefix: "as-needed"`
     // with `defaultLocale: "en"` (src/i18n/routing.ts) strips the prefix for
-    // English, so the real URL is /results/{uuid}. Accept both shapes.
-    await page.waitForURL(/\/(en\/)?results\/[0-9a-f-]{36}/, {
+    // English, so the real URL is /form/{formId}/results/{uuid}. Accept both.
+    await page.waitForURL(/\/(en\/)?form\/[^/]+\/results\/[0-9a-f-]{36}/, {
       timeout: 540_000,
     });
 

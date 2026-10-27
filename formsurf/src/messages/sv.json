@@ -15,6 +15,8 @@
     "yes": "Ja",
     "no": "Nej",
     "logoAriaLabel": "Dataportal logga, länk till startsida",
+    "logoAriaLabelNewTab": "Dataportal logga, länk till startsida (öppnas i ny flik)",
+    "logoFormAriaLabel": "Dataportal logga: {name} (öppnas i ny flik)",
     "errors": {
       "ANALYSIS_ERROR": "Något gick fel vid genereringen av analysen. Försök igen.",
       "VALIDATION_ERROR": "Det uppstod ett problem med valideringen av din inskickning. Kontrollera dina uppgifter.",

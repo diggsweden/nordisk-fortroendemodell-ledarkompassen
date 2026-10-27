@@ -6,6 +6,7 @@
 
 import { Cause, Effect } from "effect";
 import { revalidateTag } from "next/cache";
+import { headers } from "next/headers";
 import { getKnowledgeCollection } from "@/forms/types";
 import type { ActionState } from "@/hooks/use-hook-form-action-state";
 import { redirect } from "@/i18n/navigation";
@@ -15,6 +16,7 @@ import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import { getFormIdForHost } from "@/lib/form-hosts";
 import { localeErrorMap, validateFormData } from "./validate-form-data";
 
 // =============================================================================
@@ -281,11 +283,17 @@ export async function submitAndAnalyze(
     return outcome;
   }
 
+  // On the form's own subdomain the results URL stays bare and the proxy
+  // rewrites it into the form; elsewhere (development) it carries the form.
+  const onFormHost = getFormIdForHost((await headers()).get("host")) === formId;
+
   return redirect({
-    href: {
-      pathname: "/results/[uuid]",
-      params: { uuid: outcome.uuid },
-    },
+    href: onFormHost
+      ? { pathname: "/results/[uuid]", params: { uuid: outcome.uuid } }
+      : {
+          pathname: "/form/[formId]/results/[uuid]",
+          params: { formId, uuid: outcome.uuid },
+        },
     locale: outcome.locale,
   }) as never;
 }

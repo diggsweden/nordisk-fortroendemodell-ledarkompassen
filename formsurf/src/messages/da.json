@@ -15,6 +15,8 @@
     "yes": "Ja",
     "no": "Nej",
     "logoAriaLabel": "Dataportal-logo, link til forsiden",
+    "logoAriaLabelNewTab": "Dataportal-logo, link til forsiden (åbner i en ny fane)",
+    "logoFormAriaLabel": "Dataportal-logo: {name} (åbner i en ny fane)",
     "errors": {
       "ANALYSIS_ERROR": "Noget gik galt under genereringen af analysen. Prøv venligst igen.",
       "VALIDATION_ERROR": "Der opstod et problem med valideringen af din indsendelse. Kontrollér venligst dine oplysninger.",

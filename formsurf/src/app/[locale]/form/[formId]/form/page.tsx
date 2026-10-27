@@ -4,7 +4,7 @@
  * Loads form by ID, resolves translations server-side,
  * and renders the form with AI chat assistant.
  *
- * Fully prerendered - all params known via generateStaticParams.
+ * Fully prerendered - all params known via the layout's generateStaticParams.
  */
 
 import type { Metadata } from "next";
@@ -16,7 +16,7 @@ import { ChatDrawerMount } from "@/components/chat/chat-drawer-mount";
 import { FormContent } from "@/components/form/form-content";
 import { FormContextProviders } from "@/components/form/form-context-providers";
 import { FormIntro, type FormIntroProps } from "@/components/form/form-intro";
-import { getFormById, getFormLocales, getForms } from "@/forms";
+import { getFormById } from "@/forms";
 import { type Form, getFormLandingPage } from "@/forms/types";
 import { WizardProvider } from "@/hooks/use-wizard";
 import type { SupportedLocale } from "@/i18n/routing";
@@ -24,16 +24,6 @@ import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
 import { prepareFieldConfigs, prepareWizardPages } from "@/lib/form-utils";
 import { submitAndAnalyze } from "../actions";
 import RouteRoot from "../root";
-
-/**
- * Generate static params for all form + locale combinations.
- * Enables static generation of form pages at build time.
- */
-export async function generateStaticParams() {
-  return getForms().flatMap((form) =>
-    getFormLocales(form).map((locale) => ({ formId: form.id, locale })),
-  );
-}
 
 export async function generateMetadata({
   params,

@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useTransition } from "react";
 import {
   Select,
   SelectContent,
@@ -19,17 +19,17 @@ import { cn } from "@/lib/utils";
  * Client component for switching between available locales.
  * Uses the existing shadcn Select component with next-intl routing.
  *
- * Locale support is per form: on a form page (path-based `/form/<formId>` or
- * a per-form subdomain root) only the locales that form ships messages for
- * are offered — a global locale without form messages would 404.
+ * Locale support is per form: under a form's layout only the locales that
+ * form ships messages for are offered — a global locale without form
+ * messages would 404.
  */
 export function LanguageSelector({
   locale,
-  formLocales,
+  supportedLocales,
 }: {
   locale: string;
-  /** Form id -> locales that form ships messages for (from the registry) */
-  formLocales: Record<string, readonly string[]>;
+  /** Locales to offer: every locale, or a form's (from the registry) */
+  supportedLocales: readonly string[];
 }) {
   const t = useTranslations("localeSwitcher");
   const router = useRouter();
@@ -37,21 +37,9 @@ export function LanguageSelector({
   const params = useParams();
   const [isPending, startTransition] = useTransition();
 
-  // On a per-form subdomain the form renders at the root, so no formId route
-  // param exists. The hostname is only known in the browser — resolve it
-  // after mount to keep server and hydration renders identical.
-  const [hostFormId, setHostFormId] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    setHostFormId(getFormIdForHost(window.location.hostname));
-  }, []);
-
-  const routeFormId =
-    typeof params.formId === "string" ? params.formId : undefined;
-  const activeFormId = routeFormId ?? hostFormId;
-  const supportedLocales = activeFormId ? formLocales[activeFormId] : undefined;
-  const availableLocales = supportedLocales
-    ? locales.filter((cur) => supportedLocales.includes(cur))
-    : locales;
+  const availableLocales = locales.filter((cur) =>
+    supportedLocales.includes(cur),
+  );
 
   function onValueChange(nextLocale: string) {
     startTransition(() => {

@@ -5,20 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-import Link from "next/link";
-import { Suspense } from "react";
 import { MatomoTagManager } from "@/components/analytics/matomo-tag-manager";
-import { LanguageSelector } from "@/components/navigation/language-selector";
-import { getFormLocales, getForms } from "@/forms";
-import Logo from "./logo";
-
-/**
- * Form id -> locales that form ships messages for. The language selector
- * offers only these on form pages — a locale without form messages 404s.
- */
-const FORM_LOCALES = Object.fromEntries(
-  getForms().map((form) => [form.id, getFormLocales(form)]),
-);
 
 const ubuntu = Ubuntu({
   variable: "--font-ubuntu",
@@ -107,7 +94,6 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   // Message JSON resolves from the module graph - build-time work, no cache needed
   const messages = await getMessages({ locale });
-  const tCommon = await getTranslations("common");
 
   return (
     <html lang={locale}>
@@ -118,19 +104,6 @@ export default async function LocaleLayout({ children, params }: Props) {
         className={`${ubuntu.variable} antialiased bg-background min-h-screen flex flex-col`}
       >
         <NextIntlClientProvider messages={messages}>
-          <header className="flex w-full flex-row justify-between items-center gap-md border-b-8 border-b-brown-600 bg-white px-4 py-5 md:px-10">
-            <Link
-              aria-label={tCommon("logoAriaLabel")}
-              className="forced-colors-visible"
-              href="https://www.dataportal.se/"
-            >
-              <Logo width={248} height={44} />
-            </Link>
-
-            <Suspense fallback={null}>
-              <LanguageSelector locale={locale} formLocales={FORM_LOCALES} />
-            </Suspense>
-          </header>
           {children}
         </NextIntlClientProvider>
       </body>

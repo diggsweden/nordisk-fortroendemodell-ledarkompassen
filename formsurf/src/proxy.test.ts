@@ -25,6 +25,7 @@ vi.mock("./i18n/routing", () => ({
       "/login": "/login",
       "/form/[formId]": "/form/[formId]",
       "/form/[formId]/form": "/form/[formId]/form",
+      "/results/[uuid]": { en: "/results/[uuid]", no: "/resultater/[uuid]" },
     },
   },
 }));
@@ -504,8 +505,36 @@ describe("proxy form subdomain virtualization", () => {
       expect(new URL(res.headers.get("location")!).pathname).toBe("/no");
     });
 
-    it("passes shared routes (/results) through untouched", async () => {
-      const res = await form("/results/550e8400-e29b-41d4-a716-446655440000");
+    const uuid = "550e8400-e29b-41d4-a716-446655440000";
+
+    it("rewrites a bare results URL into the form's results route", async () => {
+      const res = await form(`/results/${uuid}`);
+      expect(rewrittenPathname(res)).toBe(`/en/form/test-form/results/${uuid}`);
+    });
+
+    it("rewrites a localized results URL for its locale", async () => {
+      const res = await form(`/no/resultater/${uuid}`);
+      expect(rewrittenPathname(res)).toBe(`/no/form/test-form/results/${uuid}`);
+    });
+
+    it("redirects a default-locale-prefixed results URL to the bare one", async () => {
+      const res = await form(`/en/results/${uuid}`);
+      expect(res.status).toBe(307);
+      // biome-ignore lint/style/noNonNullAssertion: redirect always sets location
+      expect(new URL(res.headers.get("location")!).pathname).toBe(
+        `/results/${uuid}`,
+      );
+    });
+
+    it("leaves a results segment from another locale to i18n routing", async () => {
+      const res = await form(`/no/results/${uuid}`);
+      expect(rewrittenPathname(res)).not.toBe(
+        `/no/form/test-form/results/${uuid}`,
+      );
+    });
+
+    it("passes shared routes (/assistant) through untouched", async () => {
+      const res = await form("/assistant");
       expect(rewrittenPathname(res)).toBeNull();
       expect(res.status).not.toBe(307);
     });
