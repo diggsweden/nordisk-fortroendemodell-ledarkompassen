@@ -31,13 +31,13 @@ function createTestStorage(): StorageBackendService & {
 
 /**
  * Create test layer with in-memory storage.
- * ConversationService.Default carries its own dependencies
+ * ConversationService.layer carries its own dependencies
  * (AttachmentHydrationService, FileStorageService); we only
  * override StorageBackend to use the in-memory test store.
  */
 function createTestLayer(storage: StorageBackendService) {
   const StorageLayer = Layer.succeed(StorageBackend, storage);
-  return ConversationService.Default.pipe(Layer.provide(StorageLayer));
+  return ConversationService.layer.pipe(Layer.provide(StorageLayer));
 }
 
 describe("ConversationService", () => {

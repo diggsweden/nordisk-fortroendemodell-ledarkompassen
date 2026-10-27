@@ -6,7 +6,7 @@ import { getFormById } from "@/forms";
 import { FormService } from "./FormService";
 
 const run = <A>(effect: Effect.Effect<A, unknown, FormService>) =>
-  Effect.runPromise(effect.pipe(Effect.provide(FormService.Default)));
+  Effect.runPromise(effect.pipe(Effect.provide(FormService.layer)));
 
 describe("FormService.buildAnalysisSubmission", () => {
   it("groups the HCG answers by principle and shows the chosen option labels", async () => {

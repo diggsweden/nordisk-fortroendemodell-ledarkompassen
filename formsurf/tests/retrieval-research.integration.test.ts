@@ -19,8 +19,8 @@ describe("RetrievalService.research", () => {
         const fk = yield* FormKnowledgeService;
         const healthy = yield* fk.checkHealth();
         if (!healthy)
-          return yield* Effect.dieMessage(
-            "chroma down — docker compose up -d chroma",
+          return yield* Effect.die(
+            new Error("chroma down — docker compose up -d chroma"),
           );
         yield* fk.ingestFormKnowledge("hcg-self-assessment");
       }).pipe(Effect.provide(DiagRetrievalLayer)),

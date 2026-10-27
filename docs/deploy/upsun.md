@@ -232,24 +232,17 @@ upstream, each with caching enabled (only the `auth-token` cookie varies
 the cache key — `next-intl`'s `localeCookie` is disabled, so no other
 cookie affects the response):
 
-- `https://fortroendemodellen.{default}/` — the AI Risk Assessment form.
+- `https://fortroendemodellen.dataportal.se/` — the AI Risk Assessment form.
   Marked `primary: true`; `formsurf/.environment` derives `APP_URL` (and
   `UPLOADS_URL_PREFIX`) from the primary route, so this must stay explicit
   rather than left to Upsun's alphabetical fallback.
-- `https://ledarkompassen.{default}/` — the Human-Centric Governance form.
+- `https://ledarkompassen.dataportal.se/` — the Human-Centric Governance form.
 
-There is intentionally **no route on the bare apex** (`https://{default}/`)
-or `www` — the apex is expected to be hosted elsewhere (see [Serving only
-subdomains](#serving-only-subdomains-apex-hosted-elsewhere)).
-
-`{default}` is the project's default custom domain: set `example.com` as
-the default and `fortroendemodellen.{default}` resolves to
-`fortroendemodellen.example.com`. Custom domains are added through
-`upsun domain:add` (or the console) and SSL is provisioned automatically
-per routed domain.
-
-<!-- TODO: confirm exact `upsun domain:add` flags once a custom domain
-has been wired up end-to-end. -->
+The hostnames are **hardcoded** rather than written as `<label>.{default}`,
+and there is no route on the apex or `www` — the apex is hosted elsewhere
+(see [Serving only subdomains](#serving-only-subdomains-apex-hosted-elsewhere)).
+Each subdomain is added as its own custom domain with `upsun domain:add`;
+SSL is provisioned automatically once its DNS points at Upsun.
 
 ## Per-form subdomains
 
@@ -267,7 +260,7 @@ rewrite so the form stays fully prerendered — no dynamic rendering.
 
 | Layer | File | Responsibility |
 | ----- | ---- | -------------- |
-| Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.{default}` / `ledarkompassen.{default}` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
+| Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.dataportal.se` / `ledarkompassen.dataportal.se` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
 | Host → form map | [`formsurf/src/lib/form-hosts.ts`](../../formsurf/src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
 | Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<formId>/form`, and bounces any explicit `/form/*` path back to the root so the internal path never surfaces and the *other* form is unreachable. |
 | Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden path never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
@@ -295,7 +288,7 @@ map, so renaming subdomains or form ids does not require touching them.
 1. Add an upstream route in `.upsun/config.yaml`:
 
    ```yaml
-   "https://<label>.{default}/":
+   "https://<label>.dataportal.se/":
      type: upstream
      upstream: "frontend:http"
      cache: { enabled: true, cookies: ["auth-token"] }
@@ -321,22 +314,22 @@ map, so renaming subdomains or form ids does not require touching them.
 ### Serving only subdomains (apex hosted elsewhere)
 
 The committed config serves *only* the per-form subdomains; the apex
-(`example.com`) is free to point at a different site. To wire this up:
+(`dataportal.se`) points at a different site. To wire this up:
 
-- Register `example.com` as the project's **default domain** so
-  `{default}` resolves — verification is a TXT record in the zone and
-  does **not** require the apex to point at Upsun.
-- Define routes only for the subdomains
-  (`fortroendemodellen.{default}`, `ledarkompassen.{default}`). Do **not**
-  add a bare `https://{default}/` route or a `www` redirect: the
-  certificate-renewal bot checks that *every* defined route is reachable,
-  so a route on an apex that resolves elsewhere makes renewal fail.
-- DNS: TXT verification in the `example.com` zone; a `CNAME` for each
-  subdomain → the Upsun target. The apex `A`/`CNAME` is untouched.
+- Hardcode the subdomain hostnames in the routes. Registering the apex so
+  `<label>.{default}` resolves does not work: `upsun domain:add
+  dataportal.se` is refused with `Domain 'dataportal.se' is a root domain`.
+- Add each subdomain as a custom domain on production
+  (`upsun domain:add fortroendemodellen.dataportal.se`, same for
+  `ledarkompassen`). Do **not** add an apex or `www` route: Upsun issues
+  one certificate covering every route hostname, all-or-nothing, so a
+  route on a hostname that resolves elsewhere blocks HTTPS for both sites.
+- DNS: a `CNAME` for each subdomain → the Upsun edge hostname (from
+  `upsun domain:list`). The apex records are untouched.
 
-<!-- TODO: confirm you can set a default domain that has no route of its
-own (used only to resolve {default}); ~confirmed but not yet verified
-against a live project. -->
+Before the CNAMEs exist, test by pointing the subdomains at the edge IP in
+`/etc/hosts` (or `curl --resolve`). Routing works; expect a certificate
+warning until DNS is live and a redeploy retries Let's Encrypt.
 
 ### Preview environments
 

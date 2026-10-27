@@ -192,5 +192,5 @@ export type GenerateObjectParams<T> = {
    * stall took a report from 48 s to 638 s. A timed-out attempt is retried
    * like any other transient failure.
    */
-  readonly timeout?: Duration.DurationInput;
+  readonly timeout?: Duration.Input;
 };

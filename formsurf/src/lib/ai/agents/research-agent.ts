@@ -12,10 +12,10 @@
 import "server-only";
 
 import { generateText, Output, stepCountIs } from "ai";
-import { Effect, Runtime } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
-
 import { AIError } from "@/lib/effect/errors";
+import { runWithServices } from "@/lib/effect/request-span";
 import { AIProvider } from "@/lib/effect/services/AIProvider";
 import type {
   ResearchAgentConfig,
@@ -75,10 +75,10 @@ export function createResearchAgent(
   return Effect.gen(function* () {
     const retrieval = yield* RetrievalService;
     const provider = yield* AIProvider;
-    const rt = yield* Effect.runtime<never>();
+    const services = yield* Effect.context<never>();
 
     const runEffect = <A>(effect: Effect.Effect<A, unknown>) =>
-      Runtime.runPromise(rt)(effect as Effect.Effect<A, never>);
+      runWithServices(services)(effect as Effect.Effect<A, never>);
 
     const formId = config.collection.replace(/-docs$/, "");
 
@@ -225,7 +225,7 @@ export function createResearchAgent(
       briefText = yield* Effect.try(
         () => briefResult.output?.brief ?? briefText,
       ).pipe(
-        Effect.catchAll(() =>
+        Effect.catch(() =>
           Effect.logWarning(
             "[research-agent] Phase 2: Structured output failed, using raw text",
           ).pipe(Effect.as(briefText)),

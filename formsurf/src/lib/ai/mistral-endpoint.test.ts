@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { generateText } from "ai";
-import { ConfigProvider, Effect } from "effect";
+import { ConfigProvider, Effect, Layer } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MistralAIProvider } from "@/lib/effect/services/AIMistralProvider";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
@@ -15,13 +15,11 @@ import { MISTRAL_EU_SERVER_URL } from "./mistral-endpoint";
  * client defaults to it when no server is named.
  */
 
-const withTestConfig = Effect.withConfigProvider(
-  ConfigProvider.fromMap(
-    new Map([
-      ["MISTRAL_API_KEY", "test-key"],
-      ["MISTRAL_MODEL_NAME", "mistral-small-latest"],
-    ]),
-  ),
+const TestConfigLayer = ConfigProvider.layer(
+  ConfigProvider.fromUnknown({
+    MISTRAL_API_KEY: "test-key",
+    MISTRAL_MODEL_NAME: "mistral-small-latest",
+  }),
 );
 
 let requestedUrls: string[];
@@ -74,9 +72,10 @@ describe("Mistral endpoint", () => {
     });
 
     const provider = await Effect.runPromise(
-      MistralAIProvider.pipe(
-        Effect.provide(MistralAIProvider.Default),
-        withTestConfig,
+      MistralAIProvider.use(Effect.succeed).pipe(
+        Effect.provide(
+          MistralAIProvider.layer.pipe(Layer.provide(TestConfigLayer)),
+        ),
       ),
     );
     await generateText({ model: provider.languageModel, prompt: "hi" });
@@ -94,13 +93,16 @@ describe("Mistral endpoint", () => {
     });
 
     await Effect.runPromise(
-      Effect.gen(function* () {
-        const guardrails = yield* GuardrailsService;
-        yield* guardrails.validate({
+      GuardrailsService.use((guardrails) =>
+        guardrails.validate({
           content: "hello",
           guardrails: ["mistral-moderation"],
-        });
-      }).pipe(Effect.provide(GuardrailsService.Default), withTestConfig),
+        }),
+      ).pipe(
+        Effect.provide(
+          GuardrailsService.layer.pipe(Layer.provide(TestConfigLayer)),
+        ),
+      ),
     );
 
     expect(requestedUrls).toEqual([`${MISTRAL_EU_SERVER_URL}/v1/moderations`]);

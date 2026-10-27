@@ -125,10 +125,10 @@ const pointsDraftSchema = z.object({
  * unrecognised value is a deployment mistake, so it dies rather than silently
  * becoming the default — which is what the old `=== "single-pass"` ternary did.
  */
-const strategyConfig = Config.literal(
-  "per-area",
-  "single-pass",
-)("HCG_ANALYSIS_STRATEGY").pipe(Config.withDefault("per-area" as const));
+const strategyConfig = Config.Literals(
+  ["per-area", "single-pass"],
+  "HCG_ANALYSIS_STRATEGY",
+).pipe(Config.withDefault("per-area" as const));
 
 /**
  * Whether the review, the repair and the recomputed total run at all. "off"
@@ -136,10 +136,9 @@ const strategyConfig = Config.literal(
  * observations and the assembly — the arm of the A/B that measures what the
  * prompts achieve on their own. Never "off" in production.
  */
-const guardsConfig = Config.literal(
-  "on",
-  "off",
-)("HCG_ANALYSIS_GUARDS").pipe(Config.withDefault("on" as const));
+const guardsConfig = Config.Literals(["on", "off"], "HCG_ANALYSIS_GUARDS").pipe(
+  Config.withDefault("on" as const),
+);
 
 // =============================================================================
 // generate → review → fix

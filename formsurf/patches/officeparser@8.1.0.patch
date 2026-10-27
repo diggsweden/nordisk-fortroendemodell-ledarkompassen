@@ -1,0 +1,17 @@
+diff --git a/dist/parsers/pdf/pdfProcess.js b/dist/parsers/pdf/pdfProcess.js
+index 1c99b56e90be90a9c9e3d472af359944579d58ef..6795dd1702501cdd2bd3eeca5df17d482c7f4820 100644
+--- a/dist/parsers/pdf/pdfProcess.js
++++ b/dist/parsers/pdf/pdfProcess.js
+@@ -317,6 +317,12 @@ const start = async (pdfjs, workerUrl, memoryMb) => {
+  * another parse is now using.
+  */
+ const acquirePdfProcess = async (pdfjs, workerUrl, memoryMb, signal) => {
++    if (!maxProcesses) {
++        // Patched (formsurf): the host's CPU count is not the container's memory budget.
++        const fromEnv = Number(process.env.OFFICEPARSER_PDF_MAX_PROCESSES);
++        if (Number.isInteger(fromEnv) && fromEnv > 0)
++            maxProcesses = fromEnv;
++    }
+     if (!maxProcesses) {
+         try {
+             const os = await import('os');

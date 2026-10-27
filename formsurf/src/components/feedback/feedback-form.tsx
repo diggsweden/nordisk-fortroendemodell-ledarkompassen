@@ -1,11 +1,15 @@
 "use client";
 
-import { ErrorMessage } from "@hookform/error-message";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { FormProvider, useForm, useFormContext } from "react-hook-form";
+import {
+  ErrorMessage,
+  FormProvider,
+  useForm,
+  useFormContext,
+} from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -33,10 +37,7 @@ type RadioGroupProps = {
 };
 
 function RadioGroup({ label, name, options }: RadioGroupProps) {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<FeedbackData>();
+  const { register } = useFormContext<FeedbackData>();
 
   return (
     <fieldset>
@@ -65,7 +66,6 @@ function RadioGroup({ label, name, options }: RadioGroupProps) {
         ))}
       </div>
       <ErrorMessage
-        errors={errors}
         name={name}
         render={({ message }) => (
           <p className="text-sm text-digg-error-text" role="alert">
@@ -78,11 +78,7 @@ function RadioGroup({ label, name, options }: RadioGroupProps) {
 }
 
 function StarRating() {
-  const {
-    watch,
-    register,
-    formState: { errors },
-  } = useFormContext<FeedbackData>();
+  const { watch, register } = useFormContext<FeedbackData>();
   const t = useTranslations("resultsPage.feedbackForm");
   const [hoveredRating, setHoveredRating] = useState(0);
   const rating = watch("rating");
@@ -135,7 +131,6 @@ function StarRating() {
         </span>
       )}
       <ErrorMessage
-        errors={errors}
         name="rating"
         render={({ message }) => (
           <p className="text-sm text-digg-error-text" role="alert">

@@ -1,4 +1,4 @@
-import { Effect, Layer } from "effect";
+import { type Context, Effect, Layer } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { FormSurfUIMessage } from "@/lib/ai/types";
@@ -8,17 +8,18 @@ import { FileStorageService } from "./FileStorageService";
 const fileStorage = Layer.succeed(FileStorageService, {
   readTextContent: () =>
     Effect.succeed("Kontaktperson: Anna, 121212-1212, anna@example.se"),
-} as unknown as FileStorageService);
+} as unknown as Context.Service.Shape<typeof FileStorageService>);
 
-const layer = AttachmentHydrationService.DefaultWithoutDependencies.pipe(
-  Layer.provide(fileStorage),
-);
+const layer = Layer.effect(
+  AttachmentHydrationService,
+  AttachmentHydrationService.make,
+).pipe(Layer.provide(fileStorage));
 
 const hydrate = (message: FormSurfUIMessage) =>
   Effect.runPromise(
-    AttachmentHydrationService.hydrateMessage(message, "conv-1").pipe(
-      Effect.provide(layer),
-    ),
+    AttachmentHydrationService.use((service) =>
+      service.hydrateMessage(message, "conv-1"),
+    ).pipe(Effect.provide(layer)),
   );
 
 describe("AttachmentHydrationService personal identifier masking", () => {

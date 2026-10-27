@@ -11,7 +11,7 @@
  */
 import "server-only";
 
-import { Effect } from "effect";
+import { Context, Effect, Layer } from "effect";
 
 import { NotFoundError, type StorageError } from "../errors";
 import type { SourceDocument } from "./FormKnowledgeService";
@@ -73,21 +73,21 @@ export type StoreAnalysisInput = {
  *
  * @example
  * ```typescript
- * const uuid = yield* AnalysisStorageService.store({
+ * const storage = yield* AnalysisStorageService;
+ * const uuid = yield* storage.store({
  *   formId: "hcg-self-assessment",
  *   report: analysisResult,
  * });
  *
- * const result = yield* AnalysisStorageService.get(uuid);
+ * const result = yield* storage.get(uuid);
  * ```
  */
-export class AnalysisStorageService extends Effect.Service<AnalysisStorageService>()(
+export class AnalysisStorageService extends Context.Service<AnalysisStorageService>()(
   "AnalysisStorageService",
   {
     // StorageBackend is provided via StorageBackendLayer at the composition
     // root (index.ts) so tests can override it with in-memory implementations.
-    accessors: true,
-    effect: Effect.gen(function* () {
+    make: Effect.gen(function* () {
       const storage = yield* StorageBackend;
 
       return {
@@ -162,4 +162,6 @@ export class AnalysisStorageService extends Effect.Service<AnalysisStorageServic
       };
     }),
   },
-) {}
+) {
+  static readonly layer = Layer.effect(this, this.make);
+}

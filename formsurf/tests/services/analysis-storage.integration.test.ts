@@ -19,16 +19,20 @@ describe.skipIf(!valkeyAvailable)("AnalysisStorageService integration", () => {
 
   it("store returns a UUID and get retrieves the report", async () => {
     const program = Effect.gen(function* () {
-      const uuid = yield* AnalysisStorageService.store({
-        formId: "ai-risk-assessment",
-        report: { summary: "Test report content", score: 42 },
-        sources: [],
-      });
+      const uuid = yield* AnalysisStorageService.use((service) =>
+        service.store({
+          formId: "ai-risk-assessment",
+          report: { summary: "Test report content", score: 42 },
+          sources: [],
+        }),
+      );
 
       expect(uuid).toBeTruthy();
       expect(typeof uuid).toBe("string");
 
-      const stored = yield* AnalysisStorageService.get(uuid);
+      const stored = yield* AnalysisStorageService.use((service) =>
+        service.get(uuid),
+      );
 
       expect(stored.uuid).toBe(uuid);
       expect(stored.formId).toBe("ai-risk-assessment");
@@ -44,8 +48,8 @@ describe.skipIf(!valkeyAvailable)("AnalysisStorageService integration", () => {
   });
 
   it("get returns NotFoundError for unknown UUID", async () => {
-    const program = AnalysisStorageService.get(
-      "00000000-0000-0000-0000-000000000000",
+    const program = AnalysisStorageService.use((service) =>
+      service.get("00000000-0000-0000-0000-000000000000"),
     );
 
     const exit = await Effect.runPromiseExit(

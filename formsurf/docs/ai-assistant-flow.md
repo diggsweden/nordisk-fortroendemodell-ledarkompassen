@@ -118,7 +118,7 @@ streamText({
    sparas hela konversationen ner via `ConversationService`.
 
 > **Effect-bron:** all serverlogik är Effect-services. `AIService` fångar
-> en `Runtime` och använder `Runtime.runPromise(rt)(...)` inuti SDK:ns
+> sina services med `Effect.context()` och använder `Effect.runPromiseWith(services)(...)` inuti SDK:ns
 > vanliga async-callbacks (`onFinish`, download-handler) för att köra
 > Effect-kod därifrån.
 

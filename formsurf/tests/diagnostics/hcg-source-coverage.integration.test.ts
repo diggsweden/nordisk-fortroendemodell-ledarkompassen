@@ -119,8 +119,8 @@ describe("HCC source-coverage diagnostics", () => {
       const fk = yield* FormKnowledgeService;
       const healthy = yield* fk.checkHealth();
       if (!healthy) {
-        return yield* Effect.dieMessage(
-          "ChromaDB unreachable — run: docker compose up -d chroma",
+        return yield* Effect.die(
+          new Error("ChromaDB unreachable — run: docker compose up -d chroma"),
         );
       }
       const result = yield* fk.ingestFormKnowledge(FORM_ID);

@@ -47,6 +47,14 @@ fi
 export NEXT_STATIC_GENERATION_MAX_CONCURRENCY=1
 export NEXT_CPUS=1
 
+# PDF text extraction: officeparser starts one pdf.js process per CPU the host
+# reports (16 here), each with the heap set in src/lib/uploads/extract-text.ts.
+# Read by patches/officeparser@*.patch. Measured on a local prod build with
+# 8 concurrent PDF uploads: 2 workers peaked at ~340 MB, next-server at
+# ~600 MB, ~940 MB of the 1088 MB container. Tight: revisit when the frontend
+# gets more memory, or drop to 1 if it runs out.
+export OFFICEPARSER_PDF_MAX_PROCESSES=2
+
 # ---------------------------------------------------------------------------
 # OpenTelemetry — traces to the self-hosted jaeger app over OTLP/HTTP.
 #

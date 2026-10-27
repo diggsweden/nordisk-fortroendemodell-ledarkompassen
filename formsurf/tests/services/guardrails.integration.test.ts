@@ -8,7 +8,7 @@
  * Run with: pnpm vitest run --config vitest.integration.config.ts tests/services/guardrails.integration.test.ts
  */
 
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { GuardrailError } from "@/lib/effect/errors";
@@ -54,8 +54,10 @@ describe("injection guardrail (local)", () => {
     );
 
     expect(Exit.isFailure(exit)).toBe(true);
-    if (Exit.isFailure(exit) && exit.cause._tag === "Fail") {
-      const error = exit.cause.error as GuardrailError;
+    if (Exit.isFailure(exit) && Cause.hasFails(exit.cause)) {
+      const error = Option.getOrThrow(
+        Cause.findErrorOption(exit.cause),
+      ) as GuardrailError;
       expect(error._tag).toBe("GuardrailError");
       expect(error.guardrail).toBe("injection");
     }
@@ -109,8 +111,10 @@ describe("injection guardrail (local)", () => {
     );
 
     expect(Exit.isFailure(exit)).toBe(true);
-    if (Exit.isFailure(exit) && exit.cause._tag === "Fail") {
-      const error = exit.cause.error as GuardrailError;
+    if (Exit.isFailure(exit) && Cause.hasFails(exit.cause)) {
+      const error = Option.getOrThrow(
+        Cause.findErrorOption(exit.cause),
+      ) as GuardrailError;
       expect(error.message).toContain("user.bio");
     }
   });
@@ -155,8 +159,10 @@ describe.skipIf(!hasMistralKey)(
       );
 
       expect(Exit.isFailure(exit)).toBe(true);
-      if (Exit.isFailure(exit) && exit.cause._tag === "Fail") {
-        const error = exit.cause.error as GuardrailError;
+      if (Exit.isFailure(exit) && Cause.hasFails(exit.cause)) {
+        const error = Option.getOrThrow(
+          Cause.findErrorOption(exit.cause),
+        ) as GuardrailError;
         expect(error._tag).toBe("GuardrailError");
         expect(error.guardrail).toMatch(/^mistral/);
       }

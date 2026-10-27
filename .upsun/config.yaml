@@ -108,7 +108,11 @@ applications:
           echo "pre_start: syncing .next from .next-compile…"
           # .next/static gets a new dist dir per build-id; the runtime mount
           # isn't cleaned by the build, so clear it before copying.
-          rm -rf .next/static
+          # server/route-cache holds pages Next promoted/revalidated at
+          # runtime, keyed by a hash of the source route — not the build — so
+          # a surviving entry outranks the new build's prerender and serves
+          # HTML that points at chunks the rm above just deleted.
+          rm -rf .next/static .next/server/route-cache
           cp -a .next-compile/. .next/
           echo "pre_start: .next sync complete"
         # node --run, not pnpm: see the deploy hook above (read-only /app).
@@ -274,7 +278,11 @@ routes:
   # auth-token is the only cookie responses vary on (next-intl localeCookie is
   # false); ["*"] puts the whole Cookie header in the cache key and destroys
   # edge cache hit rate for any visitor with any cookie.
-  "https://fortroendemodellen.{default}/":
+  #
+  # Hostnames are hardcoded, not "<label>.{default}": {default} would have to be
+  # the dataportal.se apex, which Upsun refuses as a root domain. Preview
+  # environments rewrite these to generated upsun.app URLs.
+  "https://fortroendemodellen.dataportal.se/":
     type: upstream
     upstream: "frontend:http"
     primary: true
@@ -282,7 +290,7 @@ routes:
       enabled: true
       cookies: ["auth-token"]
 
-  "https://ledarkompassen.{default}/":
+  "https://ledarkompassen.dataportal.se/":
     type: upstream
     upstream: "frontend:http"
     cache:

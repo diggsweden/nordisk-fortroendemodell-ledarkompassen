@@ -6,7 +6,7 @@
  * Run with: pnpm vitest run --config vitest.integration.config.ts tests/services/file-storage.integration.test.ts
  */
 
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { FileStorageService } from "@/lib/effect/services/FileStorageService";
@@ -23,7 +23,7 @@ afterAll(async () => {
       yield* service.deleteConversation(TEST_CONVERSATION_ID);
     }).pipe(
       Effect.provide(FileStorageLayer),
-      Effect.catchAll(() => Effect.void),
+      Effect.catch(() => Effect.void),
     ),
   );
 });
@@ -106,8 +106,10 @@ describe("FileStorageService", () => {
     );
 
     expect(Exit.isFailure(exit)).toBe(true);
-    if (Exit.isFailure(exit) && exit.cause._tag === "Fail") {
-      expect(exit.cause.error._tag).toBe("NotFoundError");
+    if (Exit.isFailure(exit) && Cause.hasFails(exit.cause)) {
+      expect(Option.getOrThrow(Cause.findErrorOption(exit.cause))._tag).toBe(
+        "NotFoundError",
+      );
     }
   });
 });
