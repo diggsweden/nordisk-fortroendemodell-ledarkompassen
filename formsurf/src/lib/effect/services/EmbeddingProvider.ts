@@ -11,10 +11,11 @@
  * - "openai" -> OpenAIEmbeddingProvider (OPENAI_API_KEY, OPENAI_EMBEDDING_MODEL)
  */
 
-import { MistralEmbeddingFunction } from "@chroma-core/mistral";
 import { OpenAIEmbeddingFunction } from "@chroma-core/openai";
 import type { EmbeddingFunction } from "chromadb";
 import { Config, Context, Effect, Layer, Redacted } from "effect";
+
+import { MistralEuEmbeddingFunction } from "@/lib/ai/mistral-embedding-function";
 
 import { AIProviderConfig } from "./AIProviderConfig";
 
@@ -73,7 +74,8 @@ export class OpenAIEmbeddingProvider extends Context.Service<OpenAIEmbeddingProv
 /**
  * Mistral Embedding Provider Service.
  *
- * Provides a Mistral embedding function for ChromaDB.
+ * Provides a Mistral embedding function for ChromaDB, pinned to the EU
+ * endpoint (see lib/ai/mistral-endpoint.ts).
  *
  * Configuration from environment variables:
  * - MISTRAL_API_KEY (required, redacted in logs)
@@ -86,7 +88,7 @@ export class MistralEmbeddingProvider extends Context.Service<MistralEmbeddingPr
       const apiKey = yield* Config.Redacted("MISTRAL_API_KEY");
       const model = yield* Config.String("MISTRAL_EMBEDDING_MODEL");
 
-      return new MistralEmbeddingFunction({
+      return new MistralEuEmbeddingFunction({
         apiKey: Redacted.value(apiKey),
         model,
       });

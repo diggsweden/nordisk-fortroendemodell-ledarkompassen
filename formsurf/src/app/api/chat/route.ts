@@ -29,6 +29,7 @@ import { ContextBudgetService } from "@/lib/effect/services/ContextBudgetService
 import { ConversationService } from "@/lib/effect/services/ConversationService";
 import { FormService } from "@/lib/effect/services/FormService";
 import { GuardrailsService } from "@/lib/effect/services/GuardrailsService";
+import { maskPiiDeep, totalMasked } from "@/lib/privacy/pii-masking";
 import { FieldStateSchema } from "@/lib/schemas/field-state";
 
 // Request schema - message validation delegated to AI SDK's safeValidateUIMessages
@@ -135,9 +136,20 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
   return Effect.gen(function* () {
     const guardrails = yield* GuardrailsService;
 
+    // Field values go into the system prompt; mask personal identifiers first.
+    // (User messages are masked when ConversationService hydrates them.)
+    const { value: fieldState, counts: maskedInFields } = maskPiiDeep(
+      body.fieldState,
+    );
+    if (totalMasked(maskedInFields) > 0) {
+      yield* Effect.logInfo("Masked personal identifiers in field state", {
+        ...maskedInFields,
+      });
+    }
+
     // Validate fieldState BEFORE it's used in buildPromptContext
-    if (body.fieldState && Object.keys(body.fieldState).length > 0) {
-      yield* guardrails.validateFormData(body.fieldState);
+    if (fieldState && Object.keys(fieldState).length > 0) {
+      yield* guardrails.validateFormData(fieldState);
     }
 
     // Load or create conversation for server-side state management
@@ -177,7 +189,7 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
     // fieldState is already validated above — buildPromptContext returns ValidatedSystemPrompt
     const systemPrompt = yield* formService.buildPromptContext({
       form,
-      fieldState: body.fieldState,
+      fieldState,
       currentStep: body.currentStep,
       locale: body.locale,
     });

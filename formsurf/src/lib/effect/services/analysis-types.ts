@@ -30,8 +30,6 @@ import type { SourceDocument } from "./FormKnowledgeService";
 export type RetrievalConfig = {
   /** Maximum results to return. Default 5. */
   readonly maxResults?: number;
-  /** Enable Mistral rerank post-retrieval. Default false. */
-  readonly rerank?: boolean;
   /** Ensure all source documents are represented. Default 'none'. */
   readonly coverage?: "none" | "best-effort";
   /** Minimum relevance score threshold. Default 0.3. */

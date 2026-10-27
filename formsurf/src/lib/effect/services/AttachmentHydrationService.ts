@@ -12,8 +12,16 @@
  * and media type so dehydration can reconstruct the FilePart without external
  * context.
  *
- * Only text-extractable file types are hydrated. Images and PDFs pass through
- * unchanged (models handle them natively via FilePart).
+ * Only text-extractable file types (office documents, text, PDF) are
+ * hydrated. Images pass through unchanged (models handle them natively via
+ * FilePart).
+ *
+ * Hydration is also where personal identifiers are masked (see
+ * lib/privacy/pii-masking.ts). Every user message reaches the model through
+ * here, stored or incoming, so masking the user's text and the extracted file
+ * text at this point keeps the originals out of Mistral and out of Valkey,
+ * including history stored before masking existed. Images cannot be masked
+ * and reach the model as uploaded.
  */
 import "server-only";
 
@@ -21,6 +29,12 @@ import type { FileUIPart } from "ai";
 import { Context, Effect, Layer } from "effect";
 
 import type { FormSurfUIMessage } from "@/lib/ai/types";
+import {
+  addPiiCounts,
+  maskPii,
+  type PiiCounts,
+  totalMasked,
+} from "@/lib/privacy/pii-masking";
 import { TEXT_EXTRACTABLE_MIME_TYPES } from "@/lib/uploads/config";
 
 import { FileStorageService } from "./FileStorageService";
@@ -127,7 +141,7 @@ export class AttachmentHydrationService extends Context.Service<AttachmentHydrat
        * FileStorageService and wraps it in `<attachment>` tags that carry
        * enough metadata for round-trip dehydration.
        *
-       * Images and PDFs pass through unchanged — models handle those natively.
+       * Images pass through unchanged — models handle those natively.
        * On read failure, the FilePart is replaced with a fallback TextPart.
        */
       const hydrateMessages = (
@@ -136,6 +150,12 @@ export class AttachmentHydrationService extends Context.Service<AttachmentHydrat
       ): Effect.Effect<FormSurfUIMessage[]> =>
         Effect.gen(function* () {
           const result: FormSurfUIMessage[] = [];
+          const masked: PiiCounts = {};
+          const mask = (text: string) => {
+            const { text: maskedText, counts } = maskPii(text);
+            addPiiCounts(masked, counts);
+            return maskedText;
+          };
 
           for (const message of messages) {
             if (message.role !== "user") {
@@ -143,20 +163,14 @@ export class AttachmentHydrationService extends Context.Service<AttachmentHydrat
               continue;
             }
 
-            const hasExtractable = message.parts.some(
-              (part) =>
-                part.type === "file" &&
-                TEXT_EXTRACTABLE_MIME_TYPES.has(part.mediaType),
-            );
-
-            if (!hasExtractable) {
-              result.push(message);
-              continue;
-            }
-
             const newParts: FormSurfPart[] = [];
 
             for (const part of message.parts) {
+              if (part.type === "text") {
+                newParts.push({ ...part, text: mask(part.text) });
+                continue;
+              }
+
               if (
                 part.type !== "file" ||
                 !TEXT_EXTRACTABLE_MIME_TYPES.has(part.mediaType)
@@ -166,7 +180,8 @@ export class AttachmentHydrationService extends Context.Service<AttachmentHydrat
               }
 
               const filePart = part as FileUIPart;
-              const label = filePart.filename ?? "document";
+              // The filename reaches the model too, e.g. "CV 811218-9876.pdf".
+              const label = mask(filePart.filename ?? "document");
 
               const textContent = yield* fileStorage
                 .readTextContent(filePart.url, conversationId)
@@ -192,12 +207,27 @@ export class AttachmentHydrationService extends Context.Service<AttachmentHydrat
                   filePart.url,
                   label,
                   filePart.mediaType,
-                  textContent,
+                  mask(textContent),
                 ),
               });
             }
 
             result.push({ ...message, parts: newParts });
+          }
+
+          // Counts only — never the masked values.
+          if (totalMasked(masked) > 0) {
+            yield* Effect.annotateCurrentSpan(
+              "pii.masked",
+              totalMasked(masked),
+            );
+            yield* Effect.logInfo(
+              "Masked personal identifiers in user content",
+              {
+                conversationId,
+                ...masked,
+              },
+            );
           }
 
           return result;
