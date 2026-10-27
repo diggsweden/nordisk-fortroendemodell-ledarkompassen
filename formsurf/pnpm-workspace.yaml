@@ -20,11 +20,12 @@ allowBuilds:
 # Disabled because of https://github.com/pnpm/pnpm/issues/12337
 enableGlobalVirtualStore: false
 
-# GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs). Reached only via
+# GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs) and
+# GHSA-wq5f-xc86-pv6w (sharp <0.35.5, librsvg CVE-2026-96889). Reached only via
 # the @chroma-core/default-embed devDependency (local ONNX embedder for Tier-1
 # integration tests) -> @huggingface/transformers, which pins sharp ^0.34.1 so
 # the patched 0.35.x is out of range. Never shipped: production uses the sharp
-# 0.35.4 that next@16 depends on. The vulnerable code is image preprocessing,
+# 0.35.5 that next@16 depends on. The vulnerable code is image preprocessing,
 # which text embedding never invokes. Revisit when transformers widens the range.
 auditConfig:
   ignoreGhsas:
@@ -32,6 +33,7 @@ auditConfig:
     # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
     - GHSA-rgj7-g3m4-5g8c
+    - GHSA-wq5f-xc86-pv6w
 
 patchedDependencies:
   officeparser@8.1.0: patches/officeparser@8.1.0.patch
