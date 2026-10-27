@@ -119,6 +119,24 @@ describe("proxy auth gate", () => {
       expect(res.status).not.toBe(401);
       expect(res.status).not.toBe(307);
     });
+
+    it.each(["/login", "/en/login", "/no/login"])(
+      "returns 404 for GET %s",
+      async (path) => {
+        const res = await proxy(createRequest(path));
+        expect(res.status).toBe(404);
+      },
+    );
+
+    it("returns 404 for the login server action", async () => {
+      const res = await proxy(
+        createRequest("/login", {
+          method: "POST",
+          headers: { "next-action": "login-action" },
+        }),
+      );
+      expect(res.status).toBe(404);
+    });
   });
 
   // =============================================================================

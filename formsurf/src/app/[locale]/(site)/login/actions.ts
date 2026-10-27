@@ -16,6 +16,11 @@ export async function loginAction(
   _prevState: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  // Gate disabled: nothing to log in to, so don't touch the input at all.
+  if (!process.env.AUTH_PASSWORD) {
+    return { error: true };
+  }
+
   const password = formData.get("password");
   const redirectTo = formData.get("redirect");
 
