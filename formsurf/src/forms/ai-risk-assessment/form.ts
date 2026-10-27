@@ -13,6 +13,9 @@ export const aiRiskAssessmentForm = defineForm({
   nameKey: "ai-risk-assessment.name",
   descriptionKey: "ai-risk-assessment.description",
   schema: aiRiskAssessmentSchema,
+  landingPages: {
+    sv: "https://www.dataportal.se/nordiska-fortroendemodellen-for-ai",
+  },
   // Multi-page wizard: one page per section, all numbered (no intro step).
   // Page membership derives from each field's `sectionKey` (see schema.ts).
   sections: [

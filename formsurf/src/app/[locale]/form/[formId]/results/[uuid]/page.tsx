@@ -67,14 +67,15 @@ function ResultsSkeleton() {
  */
 async function ResultsContent({
   params,
-}: Pick<PageProps<"/[locale]/results/[uuid]">, "params">) {
-  const { uuid } = await params;
+}: Pick<PageProps<"/[locale]/form/[formId]/results/[uuid]">, "params">) {
+  const { formId, uuid } = await params;
   const locale = await getLocale();
   // Fetch from cached function
   const result = await getAnalysisResult(uuid);
 
-  // Handle not found / expired - renders not-found.tsx with 404 status
-  if (!result) {
+  // Not found / expired, or a report from another form (e.g. a uuid opened
+  // on the wrong form's subdomain) - renders not-found.tsx with 404 status
+  if (!result || result.formId !== formId) {
     notFound();
   }
 
@@ -143,7 +144,7 @@ async function ResultsContent({
 
 export default function ResultsPage({
   params,
-}: PageProps<"/[locale]/results/[uuid]">) {
+}: PageProps<"/[locale]/form/[formId]/results/[uuid]">) {
   return (
     <Suspense fallback={<ResultsSkeleton />}>
       <ResultsContent params={params} />

@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Förtroendemodellen",
-    "description": "Bedöm ditt AI-system"
+    "description": "Bedöm ditt AI-system",
+    "intro": {
+      "text": "Ny här? Läs om vad Förtroendemodellen omfattar, vem den är till för och hur dina svar används."
+    }
   },
   "sections": {
     "general": "Allmänt information",

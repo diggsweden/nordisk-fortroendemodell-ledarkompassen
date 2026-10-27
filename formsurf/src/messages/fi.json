@@ -15,6 +15,8 @@
     "yes": "Kyllä",
     "no": "Ei",
     "logoAriaLabel": "Dataportal-logo, linkki etusivulle",
+    "logoAriaLabelNewTab": "Dataportal-logo, linkki etusivulle (avautuu uuteen välilehteen)",
+    "logoFormAriaLabel": "Dataportal-logo: {name} (avautuu uuteen välilehteen)",
     "errors": {
       "ANALYSIS_ERROR": "Analyysin luomisessa tapahtui virhe. Yritä uudelleen.",
       "VALIDATION_ERROR": "Lähetyksesi vahvistamisessa ilmeni ongelma. Tarkista syöttämäsi tiedot.",
@@ -401,5 +403,9 @@
     "passwordPlaceholder": "Syötä salasana",
     "submit": "Jatka",
     "error": "Väärä salasana. Yritä uudelleen."
+  },
+  "formIntro": {
+    "linkLabel": "Lue lisää",
+    "linkAriaLabel": "{linkLabel}: {name} (avautuu uuteen välilehteen)"
   }
 }

@@ -19,7 +19,7 @@ import {
   RateLimiterRes,
   RateLimiterValkeyGlide,
 } from "rate-limiter-flexible";
-import { routing } from "./i18n/routing";
+import { routing, type SupportedLocale } from "./i18n/routing";
 import { getFormIdForHost } from "./lib/form-hosts";
 
 // Rate limit config: 10 requests per 30 seconds
@@ -149,7 +149,7 @@ const FORM_PATH_PREFIX = routing.pathnames["/form/[formId]"].split("/")[1];
  * `/form/<formId>` path.
  *
  * Returns a response to short-circuit, or `null` to fall through to normal
- * i18n routing (shared routes like `/results`, `/assistant`, `/login`).
+ * i18n routing (shared routes like `/assistant`, `/login`).
  */
 function handleFormSubdomain(
   request: NextRequest,
@@ -189,6 +189,23 @@ function handleFormSubdomain(
     url.pathname =
       hasLocale && locale !== routing.defaultLocale ? `/${locale}` : "/";
     return NextResponse.redirect(url);
+  }
+
+  // Results keep their bare localized URL (e.g. /resultat/<uuid>) but are
+  // served from under the host's form, whose layout gives them its app bar.
+  const resultsSegment =
+    routing.pathnames["/results/[uuid]"][locale as SupportedLocale].split(
+      "/",
+    )[1];
+  if (rest.length === 2 && rest[0] === resultsSegment) {
+    const url = request.nextUrl.clone();
+    // Canonicalize an explicit default-locale prefix, as for the root above.
+    if (hasLocale && locale === routing.defaultLocale) {
+      url.pathname = `/${rest.join("/")}`;
+      return NextResponse.redirect(url);
+    }
+    url.pathname = `/${locale}/form/${formId}/results/${rest[1]}`;
+    return NextResponse.rewrite(url);
   }
 
   return null;
@@ -262,7 +279,16 @@ export default async function proxy(request: NextRequest) {
   }
 
   // Per-form subdomains: render the form at root, hide /form/<formId>.
-  const formId = getFormIdForHost(request.headers.get("host"));
+  //
+  // `x-forwarded-host` covers Next's own follow-up request after a Server
+  // Action redirect: it fetches the target from the server's origin, so
+  // `host` is the bare origin, while the original host travels in the
+  // forwarded header Next sets. Without it, the post-submit redirect to
+  // /results/<uuid> renders as a 404 and the client falls back to a full
+  // navigation. Spoofing it only selects which form's pages are served.
+  const formId =
+    getFormIdForHost(request.headers.get("host")) ??
+    getFormIdForHost(request.headers.get("x-forwarded-host"));
   if (formId) {
     const virtualized = handleFormSubdomain(request, formId);
     if (virtualized) return virtualized;

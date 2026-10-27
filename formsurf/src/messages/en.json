@@ -15,6 +15,8 @@
     "yes": "Yes",
     "no": "No",
     "logoAriaLabel": "Dataportal logo, link to home page",
+    "logoAriaLabelNewTab": "Dataportal logo, link to home page (opens in a new tab)",
+    "logoFormAriaLabel": "Dataportal logo: {name} (opens in a new tab)",
     "errors": {
       "ANALYSIS_ERROR": "Something went wrong while generating the analysis. Please try again.",
       "VALIDATION_ERROR": "There was an issue validating your submission. Please check your inputs.",
@@ -401,5 +403,9 @@
     "passwordPlaceholder": "Enter password",
     "submit": "Continue",
     "error": "Incorrect password. Please try again."
+  },
+  "formIntro": {
+    "linkLabel": "Read more",
+    "linkAriaLabel": "{linkLabel}: {name} (opens in a new tab)"
   }
 }
