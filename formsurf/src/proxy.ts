@@ -254,6 +254,12 @@ export default async function proxy(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  // Without a password there is nothing to log in to: 404 the login page (and
+  // its server action, which would throw) instead of serving a dead form.
+  if (!process.env.AUTH_PASSWORD && isLoginPage(pathname)) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   if (process.env.AUTH_PASSWORD && !isLoginPage(pathname)) {
     const authenticated = await isAuthenticated(request);
 
