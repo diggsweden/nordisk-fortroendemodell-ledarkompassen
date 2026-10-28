@@ -12,18 +12,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { BetaBadge } from "@/components/brand/beta-badge";
 import { FormInfoActions } from "@/components/form/form-info-actions";
 import { Button } from "@/components/ui/button";
-import { getFormById, getFormLocales, getForms } from "@/forms";
+import { getFormById } from "@/forms";
 import { Link as IntlLink } from "@/i18n/navigation";
 import { createFormTranslator } from "@/i18n/translator";
-
-/**
- * Generate static params for all form + locale combinations.
- */
-export async function generateStaticParams() {
-  return getForms().flatMap((form) =>
-    getFormLocales(form).map((locale) => ({ formId: form.id, locale })),
-  );
-}
 
 export async function generateMetadata({
   params,

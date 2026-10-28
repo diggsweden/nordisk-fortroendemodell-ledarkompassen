@@ -277,6 +277,11 @@ export type Form<
    */
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
   /**
+   * The service's landing page (on dataportal.se), keyed by locale.
+   * Resolve through `getFormLandingPage`, which falls back to English.
+   */
+  landingPages?: Partial<Record<SupportedLocale, string>>;
+  /**
    * Ordered section definitions. When present, the form renders as a
    * multi-page wizard. Every field in the schema must then declare a
    * `sectionKey` matching one of these keys.
@@ -313,6 +318,7 @@ export type FormDefinition<
   analysisConfiguration?: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;
   suggestions?: Partial<Record<SupportedLocale, string[]>>;
+  landingPages?: Partial<Record<SupportedLocale, string>>;
   /**
    * Ordered section definitions. When present, the form renders as a
    * multi-page wizard. Every field in the schema must then declare a
@@ -366,6 +372,19 @@ export function defineForm<TSchema extends z.ZodObject<z.ZodRawShape>, TReport>(
  */
 export function getFormLocales(form: Form): string[] {
   return Object.keys(form.messages);
+}
+
+/**
+ * The form's landing page for a locale, falling back to English.
+ * Undefined when neither is configured.
+ */
+export function getFormLandingPage(
+  form: Pick<Form, "landingPages">,
+  locale: string,
+): string | undefined {
+  return (
+    form.landingPages?.[locale as SupportedLocale] ?? form.landingPages?.en
+  );
 }
 
 /**

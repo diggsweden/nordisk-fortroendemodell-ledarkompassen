@@ -51,6 +51,19 @@ export const routing = defineRouting({
       en: "/assistant",
       no: "/assistent",
     },
+    // Results live under their form internally. On a per-form subdomain the
+    // public URL is this bare `/results/[uuid]` shape, which the proxy
+    // rewrites into the form; the path-based shape below is for hosts
+    // without a form subdomain (development).
+    "/form/[formId]/results/[uuid]": {
+      en: "/form/[formId]/results/[uuid]",
+      no: "/form/[formId]/resultater/[uuid]",
+      sv: "/form/[formId]/resultat/[uuid]",
+      fi: "/form/[formId]/tulokset/[uuid]",
+      da: "/form/[formId]/resultater/[uuid]",
+      is: "/form/[formId]/nidurstodur/[uuid]",
+      lv: "/form/[formId]/rezultati/[uuid]",
+    },
     "/results/[uuid]": {
       en: "/results/[uuid]",
       no: "/resultater/[uuid]",

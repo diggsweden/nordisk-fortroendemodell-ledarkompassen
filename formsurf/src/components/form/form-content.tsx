@@ -196,6 +196,7 @@ function WizardPages({
         <section
           key={page.page}
           aria-labelledby={`wizard-page-heading-${page.page}`}
+          data-wizard-page={page.page}
           // `hidden` (not just a utility class) so suggestion review can
           // detect off-current-page fields via `closest("[hidden]")` and skip
           // them — review is scoped to the visible page.

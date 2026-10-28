@@ -15,6 +15,8 @@
     "yes": "Ja",
     "no": "Nei",
     "logoAriaLabel": "Dataportal-logo, lenke til startsiden",
+    "logoAriaLabelNewTab": "Dataportal-logo, lenke til startsiden (åpnes i en ny fane)",
+    "logoFormAriaLabel": "Dataportal-logo: {name} (åpnes i en ny fane)",
     "errors": {
       "ANALYSIS_ERROR": "Noe gikk galt under genereringen av analysen. Vennligst prøv igjen.",
       "VALIDATION_ERROR": "Det oppstod et problem med valideringen av innsendingen din. Vennligst sjekk opplysningene dine.",
@@ -392,5 +394,9 @@
     "passwordPlaceholder": "Skriv inn passord",
     "submit": "Fortsett",
     "error": "Feil passord. Vennligst prøv igjen."
+  },
+  "formIntro": {
+    "linkLabel": "Les mer",
+    "linkAriaLabel": "{linkLabel}: {name} (åpnes i en ny fane)"
   }
 }
