@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Traustslíkan",
-    "description": "Metið gervigreindakerfið ykkar"
+    "description": "Metið gervigreindakerfið ykkar",
+    "intro": {
+      "text": "Nýr hér? Lestu um hvað Traustslíkanið nær yfir, fyrir hverja það er og hvernig svörin þín eru notuð."
+    }
   },
   "sections": {
     "general": "Almennar upplýsingar",

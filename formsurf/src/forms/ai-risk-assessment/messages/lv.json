@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Uzticamības modelis",
-    "description": "Novērtējiet savu MI sistēmu"
+    "description": "Novērtējiet savu MI sistēmu",
+    "intro": {
+      "text": "Pirmo reizi šeit? Izlasiet, ko aptver Uzticamības modelis, kam tas paredzēts un kā tiek izmantotas jūsu atbildes."
+    }
   },
   "sections": {
     "general": "Vispārīgā informācija",

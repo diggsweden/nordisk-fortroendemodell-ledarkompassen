@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Luottamusmalli",
-    "description": "Arvioi tekoälyjärjestelmäsi"
+    "description": "Arvioi tekoälyjärjestelmäsi",
+    "intro": {
+      "text": "Uusi täällä? Lue, mitä Luottamusmalli kattaa, kenelle se on tarkoitettu ja miten vastauksiasi käytetään."
+    }
   },
   "sections": {
     "general": "Yleiset tiedot",

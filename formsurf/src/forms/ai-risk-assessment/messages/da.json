@@ -1,7 +1,10 @@
 {
   "ai-risk-assessment": {
     "name": "Tillidsmodel",
-    "description": "Vurder dit AI-system"
+    "description": "Vurder dit AI-system",
+    "intro": {
+      "text": "Ny her? Læs om, hvad Tillidsmodellen omfatter, hvem den er til, og hvordan dine svar bruges."
+    }
   },
   "sections": {
     "general": "Generel information",
