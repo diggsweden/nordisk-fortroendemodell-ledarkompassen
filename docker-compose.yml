@@ -142,7 +142,7 @@ services:
         condition: service_healthy
       valkey:
         condition: service_healthy
-    # Healthcheck inherited from the Dockerfile (Node http probe — node:24-slim
+    # Healthcheck inherited from the Dockerfile (Node http probe — node:26-slim
     # has no wget/curl). Do not override with wget here.
 
 volumes:

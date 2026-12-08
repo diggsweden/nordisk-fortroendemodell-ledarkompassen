@@ -17,7 +17,7 @@ applications:
   # Next.js Frontend Application
   # =============================================================================
   frontend:
-    type: "nodejs:24"
+    type: "nodejs:26"
     dependencies:
       nodejs:
         pnpm: "*"
