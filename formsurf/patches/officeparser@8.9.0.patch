@@ -1,8 +1,8 @@
 diff --git a/dist/parsers/pdf/pdfProcess.js b/dist/parsers/pdf/pdfProcess.js
-index 1c99b56e90be90a9c9e3d472af359944579d58ef..6795dd1702501cdd2bd3eeca5df17d482c7f4820 100644
+index a69254ecb4242f1b9b49a2474f5ac4f80616678a..b04a526e2f8d0baa012cae05ac52199f3f786012 100644
 --- a/dist/parsers/pdf/pdfProcess.js
 +++ b/dist/parsers/pdf/pdfProcess.js
-@@ -317,6 +317,12 @@ const start = async (pdfjs, workerUrl, memoryMb) => {
+@@ -401,6 +401,12 @@ const start = async (pdfjs, workerUrl, memoryMb) => {
   * another parse is now using.
   */
  const acquirePdfProcess = async (pdfjs, workerUrl, memoryMb, signal) => {

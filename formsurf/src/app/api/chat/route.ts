@@ -252,6 +252,10 @@ export function handleChat(body: ChatRequest, signal?: AbortSignal) {
       stream: result.stream,
       originalMessages: budgetResult.messages.messages,
       generateMessageId: generateId,
+      // ai 7.0.171 started sending failed tool calls' error text (generated
+      // input, schema validation messages, tool names) to the client. Keep
+      // masking it, as before the bump.
+      redactToolErrors: true,
       onFinish: async ({ messages: finalMsgs, isAborted, isContinuation }) => {
         // persistStreamResult dehydrates internally — no format conversion here
         await runWithServices(services)(
