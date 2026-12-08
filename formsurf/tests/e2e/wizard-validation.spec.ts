@@ -53,11 +53,12 @@ test.describe("Wizard client validation localization", () => {
  * The AI risk assessment wizard uses the neutral "Steg" vocabulary (the
  * global default), while HCG overrides it with "Princip" via its per-form
  * messages — both served by the same wizard machinery. Its first page is
- * all-optional (forward nav passes untouched); its second page is all
- * required radios/checkboxes (forward nav gates).
+ * optional text fields plus one required checkbox group (AI system type);
+ * its second page is all required radios/checkboxes. Forward nav gates on
+ * both until the required fields are answered.
  */
 test.describe("AI risk assessment wizard", () => {
-  test("uses Steg vocabulary, allows the optional first page, gates the second", async ({
+  test("uses Steg vocabulary and gates each step on its required fields", async ({
     page,
   }) => {
     await skipAssistantIntro(page);
@@ -66,7 +67,17 @@ test.describe("AI risk assessment wizard", () => {
     // Neutral step vocabulary — not HCG's "Princip"
     await expect(page.getByTestId("wizard-next")).toHaveText("Nästa - Steg 2");
 
-    // Page 1 is all-optional: forward navigation passes untouched
+    // Page 1 gates on the empty AI-system-type group
+    await page.getByTestId("wizard-next").click();
+    await expect(
+      page.getByText("Detta fält är obligatoriskt").first(),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Steg 1 av 6/ }),
+    ).toBeVisible();
+
+    // One selection satisfies it; the optional text fields stay empty
+    await page.getByRole("checkbox", { name: "Frågesvarsmodeller" }).click();
     await page.getByTestId("wizard-next").click();
     await expect(
       page.getByRole("heading", { name: /Steg 2 av 6/ }),
