@@ -54,7 +54,7 @@ jobs:
         uses: pnpm/setup@v2.1.0
         with:
           working-directory: formsurf
-          runtime: node@24
+          runtime: node@26
           require-lockfile: true
           cache: true
 
@@ -99,7 +99,7 @@ jobs:
         uses: pnpm/setup@v2.1.0
         with:
           working-directory: formsurf
-          runtime: node@24
+          runtime: node@26
           require-lockfile: true
           cache: true
 

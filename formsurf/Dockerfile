@@ -11,7 +11,7 @@
 # Build:  docker build -t formsurf:latest -f formsurf/Dockerfile formsurf
 # Run:    docker run --rm -p 3000:3000 --env-file .env formsurf:latest
 #
-# Base is node:24-slim (Debian) rather than Alpine because formsurf depends
+# Base is node:26-slim (Debian) rather than Alpine because formsurf depends
 # on native modules built against glibc (e.g. @valkey/valkey-glide,
 # @parcel/watcher).
 
@@ -19,7 +19,7 @@
 # Stage 1 — base
 # -----------------------------------------------------------------------------
 FROM ghcr.io/pnpm/pnpm:12 AS base
-RUN pnpm runtime set node 24 -g
+RUN pnpm runtime set node 26 -g
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 
@@ -44,7 +44,7 @@ RUN NEXT_STANDALONE=1 pnpm build
 # -----------------------------------------------------------------------------
 # Stage 4 — runner: minimal runtime image
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS runner
+FROM node:26-slim AS runner
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
