@@ -31,7 +31,7 @@
     "test:e2e": "pnpm test:services:up && PLAYWRIGHT_BASE_URL=http://localhost:3100 pnpm -C formsurf test:e2e; EXIT=$?; pnpm test:services:down; exit $EXIT"
   },
   "devDependencies": {
-    "concurrently": "^9.2.1",
+    "concurrently": "^9.2.5",
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2"
   },

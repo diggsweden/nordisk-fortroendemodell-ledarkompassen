@@ -37,8 +37,13 @@ export class GenerationService extends Context.Service<GenerationService>()(
       ): Effect.Effect<T, AIError> =>
         Effect.gen(function* () {
           const result = yield* Effect.tryPromise({
-            try: () =>
+            // The signal aborts when this fiber is interrupted — by the
+            // per-attempt timeout below or by a caller's own. Without it the
+            // provider request ran to completion and its answer was thrown
+            // away, still billed.
+            try: (abortSignal) =>
               generateText({
+                abortSignal,
                 telemetry: aiTelemetry(
                   params.functionId ?? "generation.generateObject",
                   params.telemetryContext,

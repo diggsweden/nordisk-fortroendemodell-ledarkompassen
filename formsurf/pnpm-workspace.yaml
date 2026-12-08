@@ -53,3 +53,13 @@ patchedDependencies:
 minimumReleaseAgeExclude:
   - effect@4.0.1
   - "@effect/opentelemetry@4.0.1"
+
+# Dev-only transitive fixes where the parent's range excludes the patched version.
+overrides:
+  # @ai-sdk/devtools is version-locked to `ai`, so the release that moved to
+  # @hono/node-server 2 (1.0.85) would pull a second `ai`. Its viewer only uses
+  # serve() and serveStatic(), unchanged in 2.x. Drop when `ai` is bumped past 7.0.181.
+  "@ai-sdk/devtools>@hono/node-server": ^2.1.6
+  # onnxruntime-node uses tar only in its install script, which allowBuilds
+  # disables. Reached via @chroma-core/default-embed -> @huggingface/transformers 3.
+  "onnxruntime-node>tar": ^8.0.2
