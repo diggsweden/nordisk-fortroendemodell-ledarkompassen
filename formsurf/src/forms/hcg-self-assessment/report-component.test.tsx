@@ -354,3 +354,69 @@ describe("a principle answered not relevant throughout", () => {
     expect(screen.getByText("areas.notApplicableText")).toBeInTheDocument();
   });
 });
+
+describe("print layout", () => {
+  const sourcesFor12 = [
+    taggedSource(0, ["sections.prompt-1", "sections.prompt-2"]),
+  ];
+  const renderPrint = () =>
+    render(
+      <HCGSelfAssessmentReport
+        report={report}
+        sources={sourcesFor12}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+        layout="print"
+      />,
+    );
+
+  it("renders every area expanded, with nothing to toggle", () => {
+    renderPrint();
+    expect(screen.queryByRole("button")).toBeNull();
+    for (const n of [1, 2]) {
+      expect(screen.getByText(`Summary for area ${n}`)).toBeInTheDocument();
+      expect(screen.getByText(`Rec ${n}.1`)).toBeInTheDocument();
+    }
+  });
+
+  it("links each overview row to its area, and each area back to the overview", () => {
+    renderPrint();
+    const overview = screen.getByRole("heading", {
+      level: 2,
+      name: "sections.detailedOverview",
+    });
+    expect(overview).toHaveAttribute("id", "overview");
+
+    for (const n of [1, 2]) {
+      const heading = screen.getByRole("heading", {
+        level: 3,
+        name: `Area ${n}`,
+      });
+      const id = heading.getAttribute("id");
+      expect(id).toBe(`area-${n}`);
+      expect(
+        screen.getByRole("link", { name: new RegExp(`^Area ${n}`) }),
+      ).toHaveAttribute("href", `#${id}`);
+    }
+    for (const back of screen.getAllByRole("link", {
+      name: "pdf.backToOverview",
+    })) {
+      expect(back).toHaveAttribute("href", "#overview");
+    }
+  });
+
+  it("names each area heading by the area alone, so the PDF bookmark reads cleanly", () => {
+    renderPrint();
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Area 1" }),
+    ).toBeInTheDocument();
+  });
+
+  it("writes reference links out in full and ends with the disclaimer", () => {
+    renderPrint();
+    expect(
+      screen.getByRole("link", { name: "https://example.gov/doc-0" }),
+    ).toHaveAttribute("href", "https://example.gov/doc-0");
+    expect(screen.getByText("pdf.disclaimer")).toBeInTheDocument();
+  });
+});

@@ -31,8 +31,11 @@ import {
   type StoredAnalysisFixture,
   validateFixtureReport,
 } from "@/lib/dev/report-fixtures";
+import { runEffect } from "@/lib/effect/runtime";
+import { PdfPrintService } from "@/lib/effect/services/PdfPrintService";
 // Registers Unicode-capable PDF fonts (module side effect).
 import "@/lib/pdf/fonts";
+import { printPagePath } from "@/lib/pdf/print-path";
 
 export async function GET(request: NextRequest) {
   if (!devPreviewEnabled()) {
@@ -87,6 +90,33 @@ export async function GET(request: NextRequest) {
       { error: `dev-reports/${requestedFile}: ${validation.error}` },
       { status: 422 },
     );
+  }
+
+  // Same choice as the real route; `&engine=template` forces the react-pdf
+  // template so the two can be compared side by side.
+  if (
+    getReportRenderers(stored.formId)?.pdfSource === "print-page" &&
+    params.get("engine") !== "template"
+  ) {
+    const pdf = await runEffect(
+      PdfPrintService.use((printer) =>
+        printer.printPage(
+          printPagePath(
+            locale,
+            `dev-report?file=${encodeURIComponent(requestedFile)}`,
+          ),
+          {},
+        ),
+      ),
+    );
+    return new Response(pdf, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="dev-${requestedFile}.pdf"`,
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   const translator = await createFormTranslator(locale, stored.formId);

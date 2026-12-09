@@ -13,4 +13,5 @@ import type { AnalysisReport } from "./report-schema";
 export const aiRiskAssessmentRenderers = defineReportRenderers<AnalysisReport>({
   ReportComponent: AIRiskAssessmentReport,
   ReportPDF: AnalysisReportPDF,
+  pdfSource: "print-page",
 });

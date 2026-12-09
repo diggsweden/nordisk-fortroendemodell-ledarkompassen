@@ -4,12 +4,30 @@
  * Uses @react-pdf/renderer to generate a downloadable PDF version
  * of the analysis report. Mirrors the structure of report-component.tsx
  * but with react-pdf primitives instead of HTML/Tailwind.
+ *
+ * A PDF cannot collapse sections, so it stands in for the web accordion
+ * with navigation: an overview table of every area (the accordion's collapsed
+ * state) whose rows link to the area, a bookmark outline the viewer opens
+ * beside the document, and each area starting on a page of its own with a
+ * link back to the overview.
  */
 
-import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import {
+  Document,
+  Link,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
-import { KeepWithNext, type PdfStyle } from "@/lib/pdf/layout";
+import {
+  fitsKeptTogether,
+  KeepTogether,
+  KeepWithNext,
+  type PdfStyle,
+} from "@/lib/pdf/layout";
 import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
@@ -221,12 +239,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.4,
     color: colors.darkGrey,
   },
-  // Area card
-  areaCard: {
-    border: `1px solid ${colors.lightGrey}`,
-    padding: 12,
-    marginBottom: 8,
-  },
   areaHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -272,6 +284,64 @@ const styles = StyleSheet.create({
     fontSize: 7,
     color: colors.midGrey,
     marginTop: 2,
+  },
+  // Area overview table
+  overviewHeaderRow: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightGrey,
+    paddingBottom: 4,
+  },
+  overviewHeaderCell: {
+    fontSize: 7,
+    color: colors.midGrey,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  overviewRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lightGrey,
+    color: colors.black,
+    textDecoration: "none",
+  },
+  overviewName: {
+    flex: 1,
+    paddingRight: 8,
+    fontSize: 9,
+    fontFamily: "Roboto",
+    fontWeight: "bold",
+  },
+  overviewBadges: {
+    width: 180,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 4,
+  },
+  overviewScore: {
+    width: 40,
+    textAlign: "right",
+    fontSize: 11,
+    fontFamily: "Roboto",
+    fontWeight: "bold",
+  },
+  smallBadge: {
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 2,
+    borderWidth: 1,
+    fontSize: 7,
+    fontFamily: "Roboto",
+    fontWeight: "bold",
+  },
+  backLink: {
+    alignSelf: "flex-end",
+    fontSize: 7,
+    color: colors.midGrey,
+    textDecoration: "underline",
+    marginBottom: 6,
   },
   // References
   referenceRow: {
@@ -319,36 +389,132 @@ const styles = StyleSheet.create({
 // Helper Components
 // =============================================================================
 
-function Badge({ label, color }: { label: string; color: string }) {
+function Badge({
+  label,
+  color,
+  small = false,
+}: {
+  label: string;
+  color: string;
+  small?: boolean;
+}) {
   return (
-    <Text style={[styles.badge, { color, borderColor: color }]}>{label}</Text>
+    <Text
+      style={[
+        small ? styles.smallBadge : styles.badge,
+        { color, borderColor: color },
+      ]}
+    >
+      {label}
+    </Text>
+  );
+}
+
+/** Named destination of the overview table, target of every back link. */
+const OVERVIEW_ID = "overview";
+
+/** Named destination of one area card, target of its overview row. */
+const areaId = (area: AreaAssessment) => `area-${area.areaNumber}`;
+
+/** Badges for an area's level and risk, or why it has none. */
+function AreaBadges({
+  area,
+  small,
+  t,
+}: {
+  area: AreaAssessment;
+  small?: boolean;
+  t: Props["t"];
+}) {
+  // `answered` is written by code from the answers; a principle with none has
+  // nothing to estimate a level, a risk or a score from. Reports stored
+  // before the flag existed carry no flag and keep what they were generated
+  // with. Every question answered "not relevant": never sent to the model.
+  if (area.answered === false) {
+    return (
+      <Badge
+        small={small}
+        label={t(
+          area.notRelevant === true
+            ? "areas.notApplicable"
+            : "areas.notAssessed",
+        )}
+        color={colors.midGrey}
+      />
+    );
+  }
+
+  return (
+    <>
+      <Badge
+        small={small}
+        label={t(`practiceLevelLabels.${area.practiceLevel}`)}
+        color={practiceLevelColors[area.practiceLevel]}
+      />
+      <Badge
+        small={small}
+        label={t(`riskLabels.${area.riskLevel}`)}
+        color={riskLevelColors[area.riskLevel]}
+      />
+    </>
   );
 }
 
 function BulletItem({ item }: { item: string }) {
   return (
-    <View style={styles.bulletItem} wrap={false}>
+    <KeepTogether style={styles.bulletItem} when={fitsKeptTogether(item)}>
       <Text style={styles.bullet}>{"\u2022"}</Text>
       <Text style={styles.bulletText}>{item}</Text>
-    </View>
+    </KeepTogether>
   );
 }
 
-/** A subsection heading bound to its first row (see `KeepWithNext`). */
+/** One discussion point: a title and its description, kept together when short. */
+function DiscussionPoint({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children?: ReactNode;
+}) {
+  return (
+    <KeepTogether
+      style={{
+        ...styles.recommendation,
+        borderLeftColor: discussionPointColor,
+      }}
+      when={fitsKeptTogether(title, description)}
+    >
+      <Text style={styles.recTitle}>{title}</Text>
+      <Text style={styles.recDesc}>{description}</Text>
+      {children}
+    </KeepTogether>
+  );
+}
+
+/**
+ * A subsection heading bound to its first row (see `KeepWithNext`), unless
+ * `bindFirst` says that row may be too long to share a page with it.
+ */
 function Subsection({
   title,
   titleStyle,
   style,
+  bindFirst,
   children,
 }: {
   title: string;
   titleStyle?: PdfStyle;
   style?: PdfStyle;
+  bindFirst?: boolean;
   children: ReactNode;
 }) {
   return (
     <KeepWithNext
       style={style}
+      bindFirst={bindFirst}
       header={<Text style={titleStyle ?? styles.subsectionTitle}>{title}</Text>}
     >
       {children}
@@ -443,6 +609,7 @@ function AssessmentSummary({
         <Subsection
           title={t("summary.keyStrengths")}
           style={styles.summarySubsection}
+          bindFirst={fitsKeptTogether(data.keyStrengths[0])}
         >
           {data.keyStrengths.map((item) => (
             <BulletItem key={item} item={item} />
@@ -454,6 +621,7 @@ function AssessmentSummary({
         <Subsection
           title={t("summary.keyGaps")}
           style={styles.summarySubsection}
+          bindFirst={fitsKeptTogether(data.keyGaps[0])}
         >
           {data.keyGaps.map((item) => (
             <BulletItem key={item} item={item} />
@@ -462,6 +630,49 @@ function AssessmentSummary({
       )}
 
       <Text style={styles.paragraph}>{data.overallRecommendation}</Text>
+    </View>
+  );
+}
+
+function AreaOverview({
+  areas,
+  t,
+}: {
+  areas: AreaAssessment[];
+  t: Props["t"];
+}) {
+  const rows = areas.map((area) => (
+    <Link
+      key={area.areaNumber}
+      src={`#${areaId(area)}`}
+      style={styles.overviewRow}
+    >
+      <Text style={styles.overviewName}>{area.areaName}</Text>
+      <View style={styles.overviewBadges}>
+        <AreaBadges area={area} small t={t} />
+      </View>
+      <Text style={[styles.overviewScore, { color: scoreColor(area.score) }]}>
+        {area.answered === false ? "" : `${area.score}%`}
+      </Text>
+    </Link>
+  ));
+
+  return (
+    // One short row per area (eight in this form): the table always fits on
+    // its page, so it never splits.
+    <View style={styles.section} id={OVERVIEW_ID} wrap={false}>
+      <Text style={styles.sectionTitle}>{t("sections.detailedOverview")}</Text>
+      <View style={styles.overviewHeaderRow}>
+        <Text style={[styles.overviewHeaderCell, { flex: 1 }]}>
+          {t("pdf.overviewArea")}
+        </Text>
+        <Text
+          style={[styles.overviewHeaderCell, { width: 40, textAlign: "right" }]}
+        >
+          {t("areas.score")}
+        </Text>
+      </View>
+      {rows}
     </View>
   );
 }
@@ -476,18 +687,23 @@ function AreaAssessmentCard({
   t: Props["t"];
 }) {
   const sourceEntries = getAreaSourceEntries(sources, area.areaNumber);
-  // Written by code from the answers; a principle with none has nothing to
-  // estimate a level, a risk or a score from. Reports stored before the flag
-  // existed carry no flag and keep what they were generated with.
   const unanswered = area.answered === false;
   // Every question answered "not relevant": never sent to the model; says so.
   const notRelevant = area.notRelevant === true;
 
   return (
-    <View style={styles.areaCard}>
+    // No bordered card: each area fills its own page(s), so the page is the
+    // card. A padded box would leave its bottom padding as an empty fragment
+    // on a page of its own whenever the content just overflows.
+    <View>
       {/* Title, score and badges stay together, with enough of the summary
-          following them to avoid an orphaned header at a page break. */}
-      <View wrap={false} minPresenceAhead={60}>
+          following them to avoid an orphaned header at a page break. The
+          group never splits, so it carries the link target: it lands exactly
+          once, on the area's first page. */}
+      <View wrap={false} minPresenceAhead={60} id={areaId(area)}>
+        <Link src={`#${OVERVIEW_ID}`} style={styles.backLink}>
+          {t("pdf.backToOverview")}
+        </Link>
         <View style={styles.areaHeader}>
           <Text style={styles.areaName}>{area.areaName}</Text>
           {!unanswered && (
@@ -498,25 +714,7 @@ function AreaAssessmentCard({
         </View>
 
         <View style={styles.badgeRow}>
-          {unanswered ? (
-            <Badge
-              label={t(
-                notRelevant ? "areas.notApplicable" : "areas.notAssessed",
-              )}
-              color="#6b6b6b"
-            />
-          ) : (
-            <>
-              <Badge
-                label={t(`practiceLevelLabels.${area.practiceLevel}`)}
-                color={practiceLevelColors[area.practiceLevel]}
-              />
-              <Badge
-                label={t(`riskLabels.${area.riskLevel}`)}
-                color={riskLevelColors[area.riskLevel]}
-              />
-            </>
-          )}
+          <AreaBadges area={area} t={t} />
         </View>
       </View>
 
@@ -529,6 +727,7 @@ function AreaAssessmentCard({
           title={t("areas.keyObservations")}
           titleStyle={styles.areaSubsectionTitle}
           style={styles.areaObservations}
+          bindFirst={fitsKeptTogether(area.keyObservations[0])}
         >
           {area.keyObservations.map((item) => (
             <BulletItem key={item} item={item} />
@@ -540,19 +739,17 @@ function AreaAssessmentCard({
         <Subsection
           title={t("areas.topRecommendations")}
           titleStyle={styles.areaSubsectionTitle}
+          bindFirst={fitsKeptTogether(
+            area.recommendations[0].title,
+            area.recommendations[0].description,
+          )}
         >
           {area.recommendations.map((rec) => (
-            <View
+            <DiscussionPoint
               key={rec.title}
-              style={[
-                styles.recommendation,
-                { borderLeftColor: discussionPointColor },
-              ]}
-              wrap={false}
-            >
-              <Text style={styles.recTitle}>{rec.title}</Text>
-              <Text style={styles.recDesc}>{rec.description}</Text>
-            </View>
+              title={rec.title}
+              description={rec.description}
+            />
           ))}
         </Subsection>
       )}
@@ -586,6 +783,8 @@ function ImplementationSection({
   data: HCGAnalysisReport["implementationRecommendations"];
   t: Props["t"];
 }) {
+  if (data.length === 0) return null;
+
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>
@@ -593,45 +792,44 @@ function ImplementationSection({
       </Text>
 
       {data.map((category) => (
-        <View key={category.category} style={styles.implementationCategory}>
-          <Text style={styles.subsectionTitle}>
-            {t(`implementationCategories.${category.category}`)}
-          </Text>
+        <Subsection
+          key={category.category}
+          title={t(`implementationCategories.${category.category}`)}
+          style={styles.implementationCategory}
+          bindFirst={
+            category.actions.length === 0 ||
+            fitsKeptTogether(
+              category.actions[0].title,
+              category.actions[0].description,
+            )
+          }
+        >
           {category.actions.map((action) => (
-            <View
+            <DiscussionPoint
               key={action.title}
-              style={[
-                styles.recommendation,
-                { borderLeftColor: discussionPointColor },
-              ]}
-              wrap={false}
+              title={action.title}
+              description={action.description}
             >
-              <Text style={styles.recTitle}>{action.title}</Text>
-              <Text style={styles.recDesc}>{action.description}</Text>
               {action.relatedAreas.length > 0 && (
                 <Text style={styles.recRelatedAreas}>
                   {action.relatedAreas.join(", ")}
                 </Text>
               )}
-            </View>
+            </DiscussionPoint>
           ))}
-        </View>
+        </Subsection>
       ))}
     </View>
   );
 }
 
 function ReferencesSection({
-  sources,
+  entries,
   t,
 }: {
-  sources: SourceDocument[];
+  entries: ReturnType<typeof getReferenceEntries>;
   t: Props["t"];
 }) {
-  const entries = getReferenceEntries(sources);
-
-  if (entries.length === 0) return null;
-
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{t("sections.references")}</Text>
@@ -653,9 +851,22 @@ function ReferencesSection({
 // =============================================================================
 
 export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
+  const referenceEntries = getReferenceEntries(sources);
+  const hasReferences = referenceEntries.length > 0;
+  const hasImplementation = report.implementationRecommendations.length > 0;
+  // Closes the last page, whichever section that is.
+  const disclaimer = (
+    <Text style={styles.disclaimer}>{t("pdf.disclaimer")}</Text>
+  );
+
   return (
-    <Document>
-      <Page size="A4" style={styles.page}>
+    // Opens with the bookmark outline showing, the closest a PDF gets to the
+    // web report's collapsible areas.
+    <Document
+      title={`${report.metadata.projectName} — ${t("reportTitle")}`}
+      pageMode="useOutlines"
+    >
+      <ReportPage bookmark={t("sections.assessmentSummary")}>
         <ReportHeader metadata={report.metadata} createdAt={createdAt} t={t} />
         <Text style={styles.intro}>{t("implementationIntro")}</Text>
         <AssessmentSummary
@@ -668,35 +879,75 @@ export function AnalysisReportPDF({ report, sources, createdAt, t }: Props) {
           }}
           t={t}
         />
+      </ReportPage>
 
-        <Text style={styles.sectionTitle}>
-          {t("sections.detailedOverview")}
-        </Text>
-        {report.areaAssessments.map((area) => (
-          <AreaAssessmentCard
-            key={area.areaNumber}
-            area={area}
-            sources={sources}
+      <ReportPage bookmark={t("sections.detailedOverview")}>
+        <AreaOverview areas={report.areaAssessments} t={t} />
+      </ReportPage>
+
+      {report.areaAssessments.map((area) => (
+        <ReportPage key={area.areaNumber} bookmark={area.areaName}>
+          <AreaAssessmentCard area={area} sources={sources} t={t} />
+        </ReportPage>
+      ))}
+
+      {(hasImplementation || !hasReferences) && (
+        <ReportPage
+          bookmark={
+            hasImplementation
+              ? t("sections.implementationRecommendations")
+              : undefined
+          }
+        >
+          <ImplementationSection
+            data={report.implementationRecommendations}
             t={t}
           />
-        ))}
+          {!hasReferences && disclaimer}
+        </ReportPage>
+      )}
 
-        <ImplementationSection
-          data={report.implementationRecommendations}
-          t={t}
-        />
-        <ReferencesSection sources={sources} t={t} />
-
-        <Text style={styles.disclaimer}>{t("pdf.disclaimer")}</Text>
-
-        <Text
-          style={styles.footer}
-          render={({ pageNumber, totalPages }) =>
-            `${pageNumber} / ${totalPages}`
-          }
-          fixed
-        />
-      </Page>
+      {hasReferences && (
+        <ReportPage bookmark={t("sections.references")}>
+          <ReferencesSection entries={referenceEntries} t={t} />
+          {disclaimer}
+        </ReportPage>
+      )}
     </Document>
+  );
+}
+
+/**
+ * One section of the report, starting on a page of its own.
+ *
+ * Every section is its own <Page> rather than a `break` inside one page: a
+ * `break` inside a nested View made react-pdf stack several areas on top of
+ * each other on one page. It is also the one place react-pdf's types accept a
+ * bookmark, and a page's bookmark points at its first page only, where the
+ * section starts. The outline is flat for the same reason: bookmarks nest by
+ * element tree, and the sections are sibling pages.
+ */
+function ReportPage({
+  bookmark,
+  children,
+}: {
+  bookmark?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Page size="A4" style={styles.page} bookmark={bookmark}>
+      {children}
+      <PageFooter />
+    </Page>
+  );
+}
+
+function PageFooter() {
+  return (
+    <Text
+      style={styles.footer}
+      render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
+      fixed
+    />
   );
 }

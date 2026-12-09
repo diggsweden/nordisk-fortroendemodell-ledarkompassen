@@ -14,4 +14,5 @@ export const hcgSelfAssessmentRenderers =
   defineReportRenderers<HCGAnalysisReport>({
     ReportComponent: HCGSelfAssessmentReport,
     ReportPDF: AnalysisReportPDF,
+    pdfSource: "print-page",
   });

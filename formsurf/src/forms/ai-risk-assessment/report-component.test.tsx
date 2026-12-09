@@ -357,7 +357,8 @@ describe("regulatory alignment accordions", () => {
     renderReport();
 
     const row = trigger("regulatory.euAiActClassification");
-    expect(row).toHaveTextContent("Limited");
+    // Translated, not the schema's English enum value.
+    expect(row).toHaveTextContent("regulatory.aiActRiskLabels.limited");
     // A classification has no score — the badge is the whole collapsed state.
     expect(row).not.toHaveTextContent("compliance.score");
   });
@@ -523,5 +524,53 @@ describe("row spacing", () => {
       "[data-slot='accordion-item']",
     ) as HTMLElement;
     expect(area.querySelector("[data-slot='progress']")).toBeInTheDocument();
+  });
+});
+
+describe("print layout", () => {
+  const renderPrint = (sources: SourceDocument[] = []) =>
+    render(
+      <AIRiskAssessmentReport
+        report={makeReport([makeArea(1), makeArea(2)])}
+        sources={sources}
+        locale="en"
+        createdAt="2026-08-18T00:00:00.000Z"
+        layout="print"
+      />,
+    );
+
+  it("renders every section expanded, with nothing to toggle", () => {
+    renderPrint();
+    expect(screen.queryByRole("button")).toBeNull();
+    for (const text of [
+      "Summary for area 1",
+      "Summary for area 2",
+      "Because.",
+      "Patientdatalagen",
+      "Training data skews.",
+      "Run a DPIA",
+    ]) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+  });
+
+  it("names each row heading by its title alone, so the PDF bookmark reads cleanly", () => {
+    renderPrint();
+    for (const name of ["Area 1", "Area 2", "regulatory.gdprCompliance"]) {
+      expect(
+        screen.getByRole("heading", { level: 3, name }),
+      ).toBeInTheDocument();
+    }
+    // Risks sit under the "identified risks" subsection, one level deeper.
+    expect(
+      screen.getByRole("heading", { level: 4, name: "Bias" }),
+    ).toBeInTheDocument();
+  });
+
+  it("lists references with their links written out", () => {
+    renderPrint([source(0)]);
+    expect(
+      screen.getByRole("link", { name: "https://example.gov/doc-0" }),
+    ).toHaveAttribute("href", "https://example.gov/doc-0");
   });
 });

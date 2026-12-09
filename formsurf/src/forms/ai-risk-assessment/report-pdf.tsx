@@ -235,11 +235,8 @@ function RegulatorySection({
 
       <SubsectionTitle>{t("regulatory.euAiActClassification")}</SubsectionTitle>
       <LabeledField
-        label={t("regulatory.riskSuffix")}
-        value={
-          euAiAct.riskCategory.charAt(0).toUpperCase() +
-          euAiAct.riskCategory.slice(1)
-        }
+        label={t("regulatory.riskCategory")}
+        value={t(`regulatory.aiActRiskLabels.${euAiAct.riskCategory}`)}
       />
       <Paragraph>{euAiAct.explanation}</Paragraph>
       {euAiAct.requirements.length > 0 && (

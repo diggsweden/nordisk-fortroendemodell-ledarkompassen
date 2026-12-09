@@ -167,6 +167,7 @@ export type ReportRenderers<TReport> = {
     locale: string;
     sources: SourceDocument[];
     createdAt: string;
+    layout?: ReportLayout;
   }>;
   /**
    * PDF template for the analysis report (@react-pdf/renderer document).
@@ -176,7 +177,18 @@ export type ReportRenderers<TReport> = {
   ReportPDF: (
     props: ReportPDFProps<TReport>,
   ) => React.ReactElement<DocumentProps>;
+  /**
+   * Where the PDF comes from. `print-page`: Chromium (Gotenberg) prints
+   * `ReportComponent` in its `print` layout, and `ReportPDF` is unused.
+   * Defaults to `template` (`ReportPDF`).
+   */
+  pdfSource?: PdfSource;
 };
+
+/** `print` is the layout the PDF is printed from: everything expanded. */
+export type ReportLayout = "screen" | "print";
+
+export type PdfSource = "template" | "print-page";
 
 /**
  * Registry-compatible renderers, with the report type erased.
@@ -188,9 +200,11 @@ export type ReportRenderersBase = {
     locale?: string;
     sources: SourceDocument[];
     createdAt: string;
+    layout?: ReportLayout;
   }>;
   // biome-ignore lint/suspicious/noExplicitAny: Required for variance - template receives typed report at runtime
   ReportPDF: (props: ReportPDFProps<any>) => React.ReactElement<DocumentProps>;
+  pdfSource?: PdfSource;
 };
 
 /**

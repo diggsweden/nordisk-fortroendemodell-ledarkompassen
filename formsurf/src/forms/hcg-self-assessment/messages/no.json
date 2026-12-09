@@ -219,7 +219,9 @@
       "download": "Last ned rapport",
       "generating": "Genererer rapport...",
       "error": "Kunne ikke generere rapport",
-      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Det menneskesentrerte kompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering."
+      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Det menneskesentrerte kompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering.",
+      "overviewArea": "Område",
+      "backToOverview": "Til oversikten"
     }
   },
   "wizard": {

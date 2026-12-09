@@ -1,5 +1,3 @@
-import { Effect } from "effect";
-import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -9,35 +7,10 @@ import { FeedbackModal } from "@/components/feedback/feedback-modal";
 import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { createFormTranslator, getMergedFormMessages } from "@/i18n/translator";
-import { ANALYSIS_CACHE_PROFILE } from "@/lib/cache-profiles";
-import { runEffect } from "@/lib/effect/runtime";
-import {
-  AnalysisStorageService,
-  type StoredAnalysis,
-} from "@/lib/effect/services/AnalysisStorageService";
+import { getAnalysisResult } from "@/lib/get-analysis-result";
 import { DownloadPdfButton } from "./download-pdf-button";
 import { FocusReportHeading } from "./focus-report-heading";
 import { ResultsDates } from "./results-dates";
-
-/**
- * Cached data fetching for analysis results.
- *
- * The uuid becomes part of the cache key automatically.
- * When Valkey data expires, the next revalidation returns null,
- * causing the page to 404.
- */
-async function getAnalysisResult(uuid: string): Promise<StoredAnalysis | null> {
-  "use cache";
-  cacheLife(ANALYSIS_CACHE_PROFILE);
-  cacheTag(`analysis-${uuid}`);
-
-  return runEffect(
-    AnalysisStorageService.use((storage) => storage.get(uuid)).pipe(
-      Effect.catchTag("NotFoundError", () => Effect.succeed(null)),
-      Effect.catchTag("StorageError", () => Effect.succeed(null)),
-    ),
-  );
-}
 
 /**
  * Loading skeleton for results page.
