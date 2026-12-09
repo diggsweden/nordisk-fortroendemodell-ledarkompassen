@@ -259,6 +259,12 @@ export type Form<
   /** AI assistant configuration (for chat interactions) */
   aiConfiguration: AIConfiguration;
   /**
+   * What the form's model-written text — chat answers and report — may do.
+   * Read by the plain-language prompt block; defaults to
+   * `DEFAULT_WRITING_POLICY` (instructions allowed).
+   */
+  writing?: import("@/lib/ai/plain-language").WritingPolicy;
+  /**
    * Analysis configuration for generating structured reports.
    *
    * Note: The ReportComponent accepts `unknown` at this level for registry
@@ -314,6 +320,12 @@ export type FormDefinition<
   descriptionKey?: string;
   schema: TSchema;
   aiConfiguration: AIConfiguration;
+  /**
+   * What the form's model-written text — chat answers and report — may do.
+   * Read by the plain-language prompt block; defaults to
+   * `DEFAULT_WRITING_POLICY` (instructions allowed).
+   */
+  writing?: import("@/lib/ai/plain-language").WritingPolicy;
   /** Type-safe analysis configuration with validated ReportComponent */
   analysisConfiguration?: AnalysisConfiguration<TReport>;
   messages: Partial<Record<SupportedLocale, MessageLoader>>;

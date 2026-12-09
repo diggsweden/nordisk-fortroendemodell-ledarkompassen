@@ -10,8 +10,13 @@ describe("buildRegisterPrompt", () => {
   it("carries the rules, the target-language openers and word list, and the client's examples", () => {
     const prompt = buildRegisterPrompt("sv");
     expect(prompt).toContain("Era svar tyder på");
-    expect(prompt).not.toMatch(
-      /Required openers.*Det framgår inte av era svar om/,
+    const required = prompt.match(
+      /Required openers[^:]*: (.*?)\. The not-shown/,
+    )?.[1];
+    expect(required).toContain("Era svar tyder på att");
+    expect(required).not.toContain("Det framgår inte av era svar om");
+    expect(prompt).toContain(
+      'The not-shown opener ("Det framgår inte av era svar om …") belongs only',
     );
     expect(prompt).toContain("betydande");
     expect(prompt).toContain(CLIENT_EXAMPLES[0].before);

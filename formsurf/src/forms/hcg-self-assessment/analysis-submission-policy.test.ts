@@ -68,7 +68,7 @@ describe("hcgSubmissionPolicy — instructions in the legend", () => {
     const { legend } = withPolicy([yesNoQ], {});
     expect(legend).toMatch(/quoted verbatim in the report's observations/);
     expect(legend).toMatch(/do not walk through them one by one/i);
-    expect(legend).toMatch(/Ni har svarat att/);
+    expect(legend).toMatch(/with the register's openers/);
     expect(legend).toMatch(/never state one flatly as a fact/i);
     expect(legend).toMatch(/never split, generalise or extend/i);
   });
@@ -88,7 +88,7 @@ describe("hcgSubmissionPolicy — instructions in the legend", () => {
   it("keeps the notation legend ahead of them", () => {
     const { legend } = withPolicy([yesNoQ], {});
     expect(legend.indexOf("[not answered]")).toBeLessThan(
-      legend.indexOf("Ni har svarat att"),
+      legend.indexOf("with the register's openers"),
     );
   });
 

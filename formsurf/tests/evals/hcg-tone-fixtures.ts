@@ -56,6 +56,102 @@ export const TONE_FIXTURES: Record<string, Record<string, FieldValue>> = {
   },
 };
 
+/**
+ * The fixtures' free text in each report language other than Swedish, so a
+ * run in that language reads its own respondents' words; Swedish agencies
+ * become their local counterparts. The option answers are values, not text,
+ * and stay as they are.
+ */
+const FREE_TEXT: Record<string, Record<string, Record<string, string>>> = {
+  no: {
+    "proactive-pilot": {
+      "project-description":
+        "Piloten for proaktive tjenester: vi bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte, og kontakter dem før de søker selv. Piloten bygger på dataminimering – vi henter bare de opplysningene som trengs for å avgjøre om et tilbud er relevant – og hver henvendelse forklarer i klarspråk hvorfor personen blir kontaktet. Innbyggeren kan se, rette og trekke tilbake samtykket sitt i tjenesten.",
+      "target-audience":
+        "Innbyggere som har rett til støtte, men som sjelden søker selv: nybakte foreldre, personer med lite digital erfaring, og pårørende som tar seg av saker for andre.",
+      "role-in-organization":
+        "Tjenestedesigner med ansvar for framsyn og scenarioarbeid i virksomhetens innovasjonsfunksjon.",
+    },
+    "company-permits": {
+      "project-description":
+        "En digital tjeneste der bedrifter søker om tillatelse. Opplysninger om bedriften hentes fra Brønnøysundregistrene og Skatteetaten, slik at bedriften ikke trenger å oppgi de samme opplysningene på nytt, og saksbehandlingen følges opp med nøkkeltall og bruksdata.",
+      "target-audience":
+        "Bedrifter som trenger tillatelse, først og fremst små og mellomstore bedrifter.",
+      "role-in-organization": "Enhetsleder for digital utvikling.",
+    },
+  },
+  da: {
+    "proactive-pilot": {
+      "project-description":
+        "Piloten for proaktive tjenester: vi bruger scenarieplanlægning og fremtidspersonaer til at forudse, hvornår borgere har brug for støtte, og kontakter dem, før de selv søger. Piloten bygger på dataminimering – vi henter kun de oplysninger, der skal til for at afgøre, om et tilbud er relevant – og hver henvendelse forklarer i et klart sprog, hvorfor personen bliver kontaktet. Borgeren kan se, rette og trække sit samtykke tilbage i tjenesten.",
+      "target-audience":
+        "Borgere, der har ret til støtte, men som sjældent selv søger: nybagte forældre, personer med lidt digital erfaring og pårørende, der tager sig af sager for andre.",
+      "role-in-organization":
+        "Servicedesigner med ansvar for fremsyn og scenariearbejde i organisationens innovationsfunktion.",
+    },
+    "company-permits": {
+      "project-description":
+        "En digital tjeneste, hvor virksomheder søger om tilladelse. Oplysninger om virksomheden hentes fra CVR og Skattestyrelsen, så virksomheden ikke skal oplyse de samme ting igen, og sagsbehandlingen følges op med nøgletal og brugsdata.",
+      "target-audience":
+        "Virksomheder, der har brug for en tilladelse, først og fremmest små og mellemstore virksomheder.",
+      "role-in-organization": "Enhedsleder for digital udvikling.",
+    },
+  },
+  en: {
+    "proactive-pilot": {
+      "project-description":
+        "The pilot for proactive services: we use scenario planning and future personas to anticipate when residents need support, and contact them before they apply themselves. The pilot is built on data minimisation – we only fetch the information needed to decide whether an offer is relevant – and every contact explains in plain language why the person is being contacted. Residents can see, correct and withdraw their consent in the service.",
+      "target-audience":
+        "Residents who are entitled to support but rarely apply themselves: new parents, people with little digital experience, and relatives who handle matters for others.",
+      "role-in-organization":
+        "Service designer responsible for foresight and scenario work in the organisation's innovation function.",
+    },
+    "company-permits": {
+      "project-description":
+        "A digital service where companies apply for a permit. Information about the company is fetched from the business register and the tax authority, so the company does not have to provide the same information again, and case handling is followed up with key figures and usage data.",
+      "target-audience":
+        "Companies that need a permit, primarily small and medium-sized enterprises.",
+      "role-in-organization": "Head of the digital development unit.",
+    },
+  },
+  fi: {
+    "proactive-pilot": {
+      "project-description":
+        "Ennakoivien palvelujen pilotti: käytämme skenaariosuunnittelua ja tulevaisuuspersoonia ennakoidaksemme, milloin asukkaat tarvitsevat tukea, ja otamme heihin yhteyttä ennen kuin he hakevat sitä itse. Pilotti perustuu tietojen minimointiin – haemme vain ne tiedot, joita tarvitaan sen ratkaisemiseen, onko tarjous olennainen – ja jokainen yhteydenotto kertoo selkeällä kielellä, miksi henkilöön otetaan yhteyttä. Asukas voi nähdä ja korjata tietonsa sekä perua suostumuksensa palvelussa.",
+      "target-audience":
+        "Asukkaat, joilla on oikeus tukeen mutta jotka hakevat sitä harvoin itse: vastasyntyneiden vanhemmat, vähän digitaalista kokemusta omaavat ihmiset sekä omaiset, jotka hoitavat asioita muiden puolesta.",
+      "role-in-organization":
+        "Palvelumuotoilija, joka vastaa ennakoinnista ja skenaariotyöstä organisaation innovaatiotoiminnossa.",
+    },
+    "company-permits": {
+      "project-description":
+        "Digitaalinen palvelu, jossa yritykset hakevat lupaa. Yrityksen tiedot haetaan Patentti- ja rekisterihallitukselta ja Verohallinnolta, joten yrityksen ei tarvitse antaa samoja tietoja uudelleen, ja käsittelyä seurataan tunnusluvuilla ja käyttötiedoilla.",
+      "target-audience":
+        "Lupaa tarvitsevat yritykset, ennen kaikkea pienet ja keskisuuret yritykset.",
+      "role-in-organization": "Digitaalisen kehittämisen yksikön esihenkilö.",
+    },
+  },
+};
+
+/** The tone fixtures with their free text in the run's locale. */
+export function toneFixtures(
+  locale: string,
+): Record<string, Record<string, FieldValue>> {
+  if (locale === "sv") return TONE_FIXTURES;
+  const freeText = FREE_TEXT[locale];
+  if (!freeText) {
+    throw new Error(
+      `no tone fixtures for locale "${locale}" (sv, ${Object.keys(FREE_TEXT).join(", ")})`,
+    );
+  }
+  return Object.fromEntries(
+    Object.entries(TONE_FIXTURES).map(([name, data]) => [
+      name,
+      { ...data, ...freeText[name] },
+    ]),
+  );
+}
+
 // =============================================================================
 // Seeded sample submissions
 // =============================================================================

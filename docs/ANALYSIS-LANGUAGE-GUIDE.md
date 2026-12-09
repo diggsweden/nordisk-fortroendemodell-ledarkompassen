@@ -158,8 +158,8 @@ word check. Native review of the two lists is welcome.
 | Svenska | Norsk | Dansk | English |
 |---|---|---|---|
 | Era svar tyder på att | Svarene deres tyder på at | Jeres svar tyder på, at | Your answers suggest that |
-| Er självskattning visar att | Selvevalueringen deres viser at | Jeres selvevaluering viser, at | Your self-assessment indicates that |
-| Det framgår inte av era svar om | Det går ikke fram av svarene deres om | Det fremgår ikke af jeres svar, om | Your answers do not show whether |
+| Er självskattning visar att | Egenvurderingen deres viser at | Jeres selvevaluering viser, at | Your self-assessment indicates that |
+| Det framgår inte av era svar om | Svarene deres viser ikke om | Det fremgår ikke af jeres svar, om | Your answers do not show whether |
 | Det kan vara värt att diskutera | Det kan være verdt å diskutere | Det kan være værd at drøfte | It may be worth discussing |
 
 *Ni har svarat att …* is not an opener for the model's prose: every answer is

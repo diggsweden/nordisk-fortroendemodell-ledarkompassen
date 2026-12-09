@@ -52,7 +52,7 @@ export const recommendationSchema = z.object({
   description: z
     .string()
     .describe(
-      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers ('Ni har svarat att …' or 'Era svar tyder på att …'), never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
+      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers with the register's openers, never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -85,7 +85,7 @@ export const areaAssessmentSchema = z.object({
   summary: z
     .string()
     .describe(
-      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open. Every statement about the organisation opens from the answers ('Ni har svarat att …' for one answer, 'Era svar tyder på …' for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
+      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open. Every statement about the organisation opens from the answers (the register's opener for one answer, or for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
     ),
   keyObservations: z
     .array(z.string())
@@ -199,7 +199,7 @@ export const assessmentSummarySchema = z.object({
   keyStrengths: z
     .array(z.string())
     .describe(
-      "3-5 things the answers suggest are working, each opening from the answers (e.g. 'Era svar tyder på …')",
+      "3-5 things the answers suggest are working, each opening from the answers with the register's openers",
     ),
   keyGaps: z
     .array(z.string())
@@ -232,7 +232,7 @@ const groundedStrengthSchema = z.object({
   text: z
     .string()
     .describe(
-      "One thing the answers suggest is working, opening from the answers: 'Ni har svarat att …' where it rests on one [yes] or [high] answer, 'Era svar tyder på att …' where it reads across several. Never a flat fact about the organisation ('Ni har en avsatt budget …').",
+      "One thing the answers suggest is working, opening from the answers: the register's opener for one answer where it rests on one [yes] or [high] answer, its opener for a reading across several where it reads across several. Never a flat fact about the organisation.",
     ),
   basedOn: basedOnSchema
     .min(1)
@@ -245,7 +245,7 @@ const groundedGapSchema = z.object({
   text: z
     .string()
     .describe(
-      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question is 'det framgår inte av era svar om …'; a 'no' or neutral answer is reported as what was answered ('Ni har svarat att ni inte …') and then what it leaves open — never as something the answers do not show. A gap is always about a question the form asked or left blank; a dimension no question covers — how something is done, by whom, how it is followed up — is not the organisation's gap and is not written, or is put to them as a question.",
+      "One open question the answers leave, as an open question and never as a deficit. A blank or skipped question takes the register's not-shown opener; a 'no' or neutral answer is reported as what was answered and then what it leaves open — never as something the answers do not show. A gap is always about a question the form asked or left blank; a dimension no question covers — how something is done, by whom, how it is followed up — is not the organisation's gap and is not written, or is put to them as a question.",
     ),
   basedOn: basedOnSchema
     .min(1)

@@ -116,7 +116,7 @@ describe("submission policies stay with their form", () => {
 
   it("hcg-self-assessment still gets its own register and its own skip values", async () => {
     const { submission } = await submissionFor("hcg-self-assessment", "sv");
-    expect(submission.prompt).toContain("Ni har svarat att");
+    expect(submission.prompt).toContain("with the register's openers");
     expect(submission.prompt).toContain("report's observations");
 
     const form = getFormById("hcg-self-assessment", "sv");
