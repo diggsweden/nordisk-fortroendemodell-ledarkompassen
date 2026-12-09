@@ -263,13 +263,18 @@
     },
     "regulatory": {
       "euAiActClassification": "Flokkun samkvæmt ESB gervigreindarlögum",
-      "riskSuffix": "Áhætta",
       "applicableRequirements": "Viðeigandi kröfur",
       "potentialProhibitions": "Möguleg bann",
       "gdprCompliance": "GDPR-samræmi",
       "keyIssues": "Lykilatriði",
       "nationalRegulations": "Innlendar reglugerðir",
-      "regulationsCount": "reglur"
+      "regulationsCount": "reglur",
+      "aiActRiskLabels": {
+        "minimal": "Lágmarksáhætta",
+        "limited": "Takmörkuð áhætta",
+        "high": "Há áhætta",
+        "unacceptable": "Óásættanleg áhætta"
+      }
     },
     "compliance": {
       "keyFindings": "Helstu niðurstöður",

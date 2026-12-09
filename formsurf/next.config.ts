@@ -49,10 +49,7 @@ const nextConfig: NextConfig = {
     },
   },
   output: process.env.NEXT_STANDALONE ? "standalone" : undefined,
-  // The report-PDF fonts are read from disk at runtime (see src/lib/pdf/fonts.ts)
-  // and are not import-traced, so include them in the standalone output.
   outputFileTracingIncludes: {
-    "/api/results/\\[uuid\\]/pdf": ["src/lib/pdf/fonts/**/*"],
     // The standalone tracer resolves @swc/helpers subpaths with the "default"
     // export condition, so it only copies cjs/*.cjs. Node 24 resolves the same
     // require() through "module-sync", which points at esm/*.js — files that

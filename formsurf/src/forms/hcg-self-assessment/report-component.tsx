@@ -11,6 +11,7 @@
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LocalDate } from "@/components/local-date";
+import { HeadedBlocks, keepTogether } from "@/components/print/keep-together";
 import {
   Accordion,
   AccordionContent,
@@ -22,6 +23,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { useAccordionSection } from "@/hooks/use-accordion-section";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import type { ReportLayout } from "../types";
 import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
@@ -40,7 +42,18 @@ type Props = {
   sources: SourceDocument[];
   locale: string;
   createdAt: string;
+  /**
+   * `print` is the page the PDF is printed from (`/print/results/<uuid>`):
+   * every area expanded, no interactive controls, an overview linking to
+   * each area. It is printed without JavaScript, so it must be complete as
+   * server-rendered.
+   */
+  layout?: ReportLayout;
 };
+
+/** Anchors the print layout links to: the overview and each area. */
+const OVERVIEW_ID = "overview";
+const areaId = (area: AreaAssessment) => `area-${area.areaNumber}`;
 
 // =============================================================================
 // Design Tokens
@@ -85,10 +98,23 @@ const progressColor = (score: number): string => {
 // =============================================================================
 // Shared Section Components
 // =============================================================================
+//
+// Page breaks: see `@/components/print/keep-together`.
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function SectionTitle({
+  children,
+  id,
+  className = "",
+}: {
+  children: React.ReactNode;
+  id?: string;
+  className?: string;
+}) {
   return (
-    <h2 className="text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide">
+    <h2
+      id={id}
+      className={`text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide ${className}`}
+    >
       {children}
     </h2>
   );
@@ -100,8 +126,21 @@ function SubsectionTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
+function Label({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="text-sm font-medium text-digg-brown-100 mb-2">
+      {children}
+    </div>
+  );
+}
+
+/** A paragraph is never split across pages: it moves to the next one whole. */
 function Paragraph({ children }: { children: React.ReactNode }) {
-  return <p className="text-digg-brown-100 leading-relaxed mb-4">{children}</p>;
+  return (
+    <p className={`text-digg-brown-100 leading-relaxed mb-4 ${keepTogether}`}>
+      {children}
+    </p>
+  );
 }
 
 function BulletList({ items }: { items: string[] }) {
@@ -109,7 +148,10 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2 mb-4">
       {items.map((item) => (
-        <li key={item} className="flex items-start gap-2 text-digg-brown-100">
+        <li
+          key={item}
+          className={`flex items-start gap-2 text-digg-brown-100 ${keepTogether}`}
+        >
           <span className="text-digg-brown-100 mt-1">•</span>
           <span>{item}</span>
         </li>
@@ -189,7 +231,7 @@ function AssessmentSummary({
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-6">
             <div className="border border-digg-black-10 bg-digg-white p-6 text-center">
               <div
                 className={`text-5xl font-bold ${scoreColor(data.overallScore)}`}
@@ -229,13 +271,18 @@ function AssessmentSummary({
           </div>
         )}
 
-        <div className="border border-digg-black-10 bg-digg-white p-6">
+        <div
+          className={`border border-digg-black-10 bg-digg-white p-6 ${keepTogether}`}
+        >
           <div className="text-sm font-medium text-digg-black-100 mb-2">
             {t("summary.keyStrengths")}
           </div>
           <ul className="text-sm text-digg-black-100 space-y-1">
             {data.keyStrengths.map((strength) => (
-              <li key={strength} className="flex items-start gap-2">
+              <li
+                key={strength}
+                className={`flex items-start gap-2 ${keepTogether}`}
+              >
                 <span className="text-digg-green-100">&#10003;</span>
                 <span>{strength}</span>
               </li>
@@ -244,13 +291,18 @@ function AssessmentSummary({
         </div>
 
         {data.keyGaps.length > 0 && (
-          <div className="border border-digg-error-text border-l-4 bg-digg-white p-4">
+          <div
+            className={`border border-digg-error-text border-l-4 bg-digg-white p-4 ${keepTogether}`}
+          >
             <div className="text-sm font-medium text-digg-black-100 mb-2">
               {t("summary.keyGaps")}
             </div>
             <ul className="text-sm text-digg-black-100 space-y-1">
               {data.keyGaps.map((gap) => (
-                <li key={gap} className="flex items-start gap-2">
+                <li
+                  key={gap}
+                  className={`flex items-start gap-2 ${keepTogether}`}
+                >
                   <span>&#9888;</span>
                   <span>{gap}</span>
                 </li>
@@ -283,10 +335,8 @@ function AreaSources({
   if (entries === null) return null;
 
   return (
-    <div className="mt-4 border-t border-digg-black-10 pt-3">
-      <div className="text-sm font-medium text-digg-brown-100 mb-2">
-        {t("areas.sourcesTitle")}
-      </div>
+    <div className={`mt-4 border-t border-digg-black-10 pt-3 ${keepTogether}`}>
+      <Label>{t("areas.sourcesTitle")}</Label>
       {entries.length === 0 ? (
         <p className="text-sm text-digg-brown-100 italic">
           {t("areas.sourcesEmpty")}
@@ -294,7 +344,10 @@ function AreaSources({
       ) : (
         <ul className="space-y-1">
           {entries.map((entry) => (
-            <li key={entry.docKey} className="text-sm text-digg-brown-100">
+            <li
+              key={entry.docKey}
+              className={`text-sm text-digg-brown-100 ${keepTogether}`}
+            >
               {entry.link ? (
                 <a
                   href={entry.link}
@@ -319,7 +372,73 @@ function AreaSources({
   );
 }
 
-function AreaAssessmentCard({
+/**
+ * `answered` is written by code from the answers; reports stored before it
+ * existed carry no flag, and keep the level, risk and score they were
+ * generated with.
+ */
+const isUnanswered = (area: AreaAssessment) => area.answered === false;
+
+/** Level and risk, or why the area has neither. */
+function AreaBadges({ area }: { area: AreaAssessment }) {
+  const t = useTranslations("report");
+
+  if (isUnanswered(area)) {
+    // Every question answered "not relevant": the principle was never sent
+    // to the model. It is unanswered for the level and the score, and says so.
+    return (
+      <Badge variant="outline" className="text-xs">
+        {t(area.notRelevant ? "areas.notApplicable" : "areas.notAssessed")}
+      </Badge>
+    );
+  }
+
+  return (
+    <>
+      <Badge
+        variant="outline"
+        className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
+      >
+        {t(`practiceLevelLabels.${area.practiceLevel}`)}
+      </Badge>
+      <Badge
+        variant="outline"
+        className={`text-xs ${riskColors[area.riskLevel]}`}
+      >
+        {t(`riskLabels.${area.riskLevel}`)}
+      </Badge>
+    </>
+  );
+}
+
+function AreaScore({ area }: { area: AreaAssessment }) {
+  const t = useTranslations("report");
+  if (isUnanswered(area)) return null;
+
+  return (
+    <div className="text-right">
+      <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
+        {area.score}%
+      </div>
+      <div className="text-xs text-digg-brown-100">{t("areas.score")}</div>
+    </div>
+  );
+}
+
+function AreaScoreBar({ area }: { area: AreaAssessment }) {
+  if (isUnanswered(area)) return null;
+  // Decorative — see the note on the Progress in the summary.
+  return (
+    <Progress
+      aria-hidden="true"
+      value={area.score}
+      className={`h-2 mt-4 ${progressColor(area.score)}`}
+    />
+  );
+}
+
+/** What the accordion reveals: the same on screen and in print. */
+function AreaBody({
   area,
   sources,
 }: {
@@ -327,14 +446,52 @@ function AreaAssessmentCard({
   sources: SourceDocument[];
 }) {
   const t = useTranslations("report");
-  // `answered` is written by code from the answers; reports stored before it
-  // existed carry no flag, and keep the level, risk and score they were
-  // generated with.
-  const unanswered = area.answered === false;
-  // Every question answered "not relevant": the principle was never sent to
-  // the model. It is unanswered for the level and the score, and says so.
-  const notRelevant = area.notRelevant === true;
 
+  return (
+    <>
+      <Paragraph>
+        {area.notRelevant ? t("areas.notApplicableText") : area.summary}
+      </Paragraph>
+
+      {area.keyObservations.length > 0 && (
+        <div className={keepTogether}>
+          <Label>{t("areas.keyObservations")}</Label>
+          <BulletList items={area.keyObservations} />
+        </div>
+      )}
+
+      {area.recommendations.length > 0 && (
+        <div className="space-y-2">
+          <HeadedBlocks
+            heading={<Label>{t("areas.topRecommendations")}</Label>}
+          >
+            {area.recommendations.map((rec) => (
+              <div
+                key={rec.title}
+                className={`${discussionPointClasses} p-3 ${keepTogether}`}
+              >
+                <div className="font-medium text-sm text-digg-black-100 mb-1">
+                  {rec.title}
+                </div>
+                <p className="text-sm text-digg-brown-100">{rec.description}</p>
+              </div>
+            ))}
+          </HeadedBlocks>
+        </div>
+      )}
+
+      <AreaSources sources={sources} areaNumber={area.areaNumber} />
+    </>
+  );
+}
+
+function AreaAssessmentCard({
+  area,
+  sources,
+}: {
+  area: AreaAssessment;
+  sources: SourceDocument[];
+}) {
   return (
     <AccordionItem
       value={String(area.areaNumber)}
@@ -347,38 +504,10 @@ function AreaAssessmentCard({
               {area.areaName}
             </span>
             <div className="flex items-center gap-3 mt-2">
-              {unanswered ? (
-                <Badge variant="outline" className="text-xs">
-                  {t(notRelevant ? "areas.notApplicable" : "areas.notAssessed")}
-                </Badge>
-              ) : (
-                <>
-                  <Badge
-                    variant="outline"
-                    className={`text-xs ${practiceLevelColors[area.practiceLevel]}`}
-                  >
-                    {t(`practiceLevelLabels.${area.practiceLevel}`)}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className={`text-xs ${riskColors[area.riskLevel]}`}
-                  >
-                    {t(`riskLabels.${area.riskLevel}`)}
-                  </Badge>
-                </>
-              )}
+              <AreaBadges area={area} />
             </div>
           </div>
-          {!unanswered && (
-            <div className="text-right">
-              <div className={`text-3xl font-bold ${scoreColor(area.score)}`}>
-                {area.score}%
-              </div>
-              <div className="text-xs text-digg-brown-100">
-                {t("areas.score")}
-              </div>
-            </div>
-          )}
+          <AreaScore area={area} />
         </div>
         <span aria-hidden="true" className="mt-1 shrink-0 text-digg-black-100">
           <Plus className="size-5 group-data-[state=open]:hidden" />
@@ -386,53 +515,10 @@ function AreaAssessmentCard({
         </span>
       </AccordionTrigger>
 
-      {/* Decorative — see the note on the other Progress above. */}
-      {!unanswered && (
-        <Progress
-          aria-hidden="true"
-          value={area.score}
-          className={`h-2 mt-4 ${progressColor(area.score)}`}
-        />
-      )}
+      <AreaScoreBar area={area} />
 
       <AccordionContent className="pt-4 pb-0 text-base">
-        <Paragraph>
-          {notRelevant ? t("areas.notApplicableText") : area.summary}
-        </Paragraph>
-
-        {area.keyObservations.length > 0 && (
-          <>
-            <div className="text-sm font-medium text-digg-brown-100 mb-2">
-              {t("areas.keyObservations")}
-            </div>
-            <BulletList items={area.keyObservations} />
-          </>
-        )}
-
-        {area.recommendations.length > 0 && (
-          <>
-            <div className="text-sm font-medium text-digg-brown-100 mb-2">
-              {t("areas.topRecommendations")}
-            </div>
-            <div className="space-y-2">
-              {area.recommendations.map((rec) => (
-                <div
-                  key={rec.title}
-                  className={`${discussionPointClasses} p-3`}
-                >
-                  <div className="font-medium text-sm text-digg-black-100 mb-1">
-                    {rec.title}
-                  </div>
-                  <p className="text-sm text-digg-brown-100">
-                    {rec.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-
-        <AreaSources sources={sources} areaNumber={area.areaNumber} />
+        <AreaBody area={area} sources={sources} />
       </AccordionContent>
     </AccordionItem>
   );
@@ -480,31 +566,122 @@ function AreaAssessmentsSection({
 }
 
 // =============================================================================
+// Print layout: overview and areas
+// =============================================================================
+//
+// A PDF cannot collapse, so the print layout stands in for the accordion with
+// navigation: the overview is the accordion's collapsed state, each row a link
+// to its area; each area starts a page, with a link back. The headings become
+// the PDF's bookmark outline (Chromium builds it from h1–h6), which is why the
+// area name is a heading of its own here rather than the accordion trigger's
+// whole content.
+
+function AreaOverview({ areas }: { areas: AreaAssessment[] }) {
+  const t = useTranslations("report");
+
+  return (
+    <section className="break-before-page mb-10">
+      <SectionTitle id={OVERVIEW_ID}>
+        {t("sections.detailedOverview")}
+      </SectionTitle>
+      <ul className="border-t border-digg-black-10">
+        {areas.map((area) => (
+          <li
+            key={area.areaNumber}
+            className={`border-b border-digg-black-10 ${keepTogether}`}
+          >
+            <a
+              href={`#${areaId(area)}`}
+              className="flex items-center justify-between gap-4 py-3 text-digg-black-100 no-underline"
+            >
+              <span className="font-medium">{area.areaName}</span>
+              <span className="flex shrink-0 items-center gap-3">
+                <AreaBadges area={area} />
+                <span
+                  className={`w-12 text-right text-lg font-bold ${isUnanswered(area) ? "" : scoreColor(area.score)}`}
+                >
+                  {isUnanswered(area) ? "" : `${area.score}%`}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PrintAreaSection({
+  area,
+  sources,
+}: {
+  area: AreaAssessment;
+  sources: SourceDocument[];
+}) {
+  const t = useTranslations("report");
+
+  return (
+    <section className="break-before-page">
+      <a
+        href={`#${OVERVIEW_ID}`}
+        className="mb-2 block text-right text-xs text-digg-brown-100 underline"
+      >
+        {t("pdf.backToOverview")}
+      </a>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3
+            id={areaId(area)}
+            className="font-medium text-digg-black-100 text-lg"
+          >
+            {area.areaName}
+          </h3>
+          <div className="flex items-center gap-3 mt-2">
+            <AreaBadges area={area} />
+          </div>
+        </div>
+        <AreaScore area={area} />
+      </div>
+      <AreaScoreBar area={area} />
+      <div className="pt-4">
+        <AreaBody area={area} sources={sources} />
+      </div>
+    </section>
+  );
+}
+
+// =============================================================================
 // Implementation Recommendations
 // =============================================================================
 
 function ImplementationSection({
   data,
+  print,
 }: {
   data: HCGAnalysisReport["implementationRecommendations"];
+  /** In print the section starts a page, after the last area. */
+  print: boolean;
 }) {
   const t = useTranslations("report");
 
   return (
-    <section className="mb-10">
+    <section className={`mb-10 ${print ? "break-before-page" : ""}`}>
       <SectionTitle>{t("sections.implementationRecommendations")}</SectionTitle>
 
       <div className="space-y-8">
         {data.map((category) => (
-          <div key={category.category}>
-            <SubsectionTitle>
-              {t(`implementationCategories.${category.category}`)}
-            </SubsectionTitle>
-            <div className="space-y-3">
+          <div key={category.category} className="space-y-3">
+            <HeadedBlocks
+              heading={
+                <SubsectionTitle>
+                  {t(`implementationCategories.${category.category}`)}
+                </SubsectionTitle>
+              }
+            >
               {category.actions.map((action) => (
                 <div
                   key={action.title}
-                  className={`${discussionPointClasses} p-4`}
+                  className={`${discussionPointClasses} p-4 ${keepTogether}`}
                 >
                   <h4 className="font-medium text-digg-black-100 mb-2">
                     {action.title}
@@ -527,7 +704,7 @@ function ImplementationSection({
                   )}
                 </div>
               ))}
-            </div>
+            </HeadedBlocks>
           </div>
         ))}
       </div>
@@ -608,6 +785,56 @@ function ReferencesSection({ sources }: { sources: SourceDocument[] }) {
   );
 }
 
+/**
+ * The print layout's references: every entry with its link written out, since
+ * there is nothing to expand on paper.
+ */
+function PrintReferencesSection({ sources }: { sources: SourceDocument[] }) {
+  const t = useTranslations("report");
+  const entries = getReferenceEntries(sources);
+
+  if (entries.length === 0) return null;
+
+  return (
+    <section className="mb-10">
+      {/* The list can run for pages, so it is not one group: the heading
+          only refuses a page break right after it. */}
+      <SectionTitle className="break-after-avoid">
+        {t("sections.references")}
+      </SectionTitle>
+      <ol className="space-y-2">
+        {entries.map((entry, entryIndex) => (
+          <li
+            key={entry.docKey}
+            className={`flex items-start gap-3 text-sm ${keepTogether}`}
+          >
+            <span className="shrink-0 w-6 h-6 bg-digg-brown-10 flex items-center justify-center text-xs font-medium text-digg-brown-100">
+              {entryIndex + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium text-digg-black-100">
+                {entry.title}
+              </span>
+              {entry.link ? (
+                <a
+                  href={entry.link}
+                  className="block break-all text-xs text-digg-green underline"
+                >
+                  {entry.link}
+                </a>
+              ) : (
+                <span className="text-xs text-digg-brown-100">
+                  {t("citations.document")}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 // =============================================================================
 // Main Report Component
 // =============================================================================
@@ -617,8 +844,10 @@ export function HCGSelfAssessmentReport({
   sources,
   locale,
   createdAt,
+  layout = "screen",
 }: Props) {
   const t = useTranslations("report");
+  const print = layout === "print";
 
   return (
     <article className="max-w-none prose-brown">
@@ -639,12 +868,40 @@ export function HCGSelfAssessmentReport({
           total: report.areaAssessments.length,
         }}
       />
-      <AreaAssessmentsSection
-        areas={report.areaAssessments}
-        sources={sources}
-      />
-      <ImplementationSection data={report.implementationRecommendations} />
-      <ReferencesSection sources={sources} />
+      {print ? (
+        <>
+          <AreaOverview areas={report.areaAssessments} />
+          {report.areaAssessments.map((area) => (
+            <PrintAreaSection
+              key={area.areaNumber}
+              area={area}
+              sources={sources}
+            />
+          ))}
+          {report.implementationRecommendations.length > 0 && (
+            <ImplementationSection
+              data={report.implementationRecommendations}
+              print
+            />
+          )}
+          <PrintReferencesSection sources={sources} />
+          <p className="mt-8 border-t border-digg-black-10 pt-3 text-xs text-digg-brown-100">
+            {t("pdf.disclaimer")}
+          </p>
+        </>
+      ) : (
+        <>
+          <AreaAssessmentsSection
+            areas={report.areaAssessments}
+            sources={sources}
+          />
+          <ImplementationSection
+            data={report.implementationRecommendations}
+            print={false}
+          />
+          <ReferencesSection sources={sources} />
+        </>
+      )}
     </article>
   );
 }

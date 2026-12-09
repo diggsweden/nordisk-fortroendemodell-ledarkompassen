@@ -85,6 +85,16 @@ export class ConfigurationError extends Data.TaggedError("ConfigurationError")<{
   readonly message: string;
 }> {}
 
+/**
+ * Printing a report page to PDF failed: fetching the page or one of its
+ * assets from the app, or the conversion in Gotenberg.
+ */
+export class PdfPrintError extends Data.TaggedError("PdfPrintError")<{
+  readonly stage: "page" | "asset" | "convert";
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
 // =============================================================================
 // Form Errors
 // =============================================================================

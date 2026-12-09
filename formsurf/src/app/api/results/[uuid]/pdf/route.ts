@@ -1,27 +1,25 @@
 /**
  * GET /api/results/[uuid]/pdf?locale=sv
  *
- * Generates and streams a PDF of the analysis report.
- * Fetches stored analysis from Valkey, loads translations,
- * and renders using @react-pdf/renderer.
+ * A PDF of the analysis report: the report's print page
+ * (`/[locale]/print/results/[uuid]`, the results page's own component in its
+ * print layout), printed by Gotenberg's Chromium (PdfPrintService).
  */
 
-import { Readable } from "node:stream";
 import { trace } from "@opentelemetry/api";
-import { renderToStream } from "@react-pdf/renderer";
 import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
+import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
-// Registers Unicode-capable PDF fonts (module side effect) — required for
-// locales with Latin Extended characters (e.g. Latvian) in report PDFs.
-import "@/lib/pdf/fonts";
 import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
+import { PdfPrintService } from "@/lib/effect/services/PdfPrintService";
+import { printPagePath } from "@/lib/pdf/print-path";
 
 // =============================================================================
 // Request Schema
@@ -56,23 +54,27 @@ function requestHandler(uuid: string, locale: string) {
     const analysisStorage = yield* AnalysisStorageService;
     const result = yield* analysisStorage.get(parseResult.data.uuid);
 
-    // Resolve the PDF template owned by the form that produced the report.
-    // An unknown formId (stale data from a removed form, corruption) is a
-    // typed failure — never a silently wrong template.
-    const ReportPDF = getReportRenderers(result.formId)?.ReportPDF;
-    if (!ReportPDF) {
+    // An unknown formId (stale data from a removed form, corruption) has no
+    // report component to print: a typed failure, not a broken print page.
+    if (!getReportRenderers(result.formId)) {
       return yield* new NotFoundError({
-        resource: "Form PDF template",
+        resource: "Form report renderer",
         id: result.formId,
       });
     }
 
-    // Load translations
+    // A form may lack some site locales (HCG has no lv). The report has no
+    // text in that language, and the translator would throw.
+    if (!getFormById(result.formId, parseResult.data.locale)) {
+      return yield* new NotFoundError({
+        resource: "Form locale",
+        id: `${result.formId}/${parseResult.data.locale}`,
+      });
+    }
+
     const translator = yield* Effect.promise(() =>
       createFormTranslator(parseResult.data.locale, result.formId),
     );
-    const t = (key: string, values?: Record<string, string | number>) =>
-      translator(`report.${key}`, values);
 
     // Build sanitized filename
     const resultsT = (key: string) => translator(`results.${key}`);
@@ -80,27 +82,20 @@ function requestHandler(uuid: string, locale: string) {
     const rawFilename = `${resultsT("pdfFilename")}-${date}.pdf`;
     const filename = rawFilename.replace(/[^\w.\-\u00C0-\u024F]/g, "_");
 
-    // Report is validated before writing to Valkey; the results page
-    // renders it first, so corruption would surface there before download.
-    const document = ReportPDF({
-      report: result.report,
-      sources: result.sources,
-      createdAt: result.createdAt,
-      t,
-    });
+    const headers = {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+    };
 
-    // Stream PDF (failures become defects — unexpected/unrecoverable)
-    const nodeStream = yield* Effect.promise(() => renderToStream(document));
-    const webStream = Readable.toWeb(nodeStream as Readable);
-
-    return new Response(webStream as ReadableStream, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${filename}"`,
-        "Cache-Control": "private, no-store",
-      },
-    });
+    const printer = yield* PdfPrintService;
+    const pdf = yield* printer.printPage(
+      printPagePath(
+        parseResult.data.locale,
+        `results/${parseResult.data.uuid}`,
+      ),
+    );
+    return new Response(pdf, { status: 200, headers });
   }).pipe(
     Effect.catchTags({
       SchemaError: () =>
@@ -112,6 +107,16 @@ function requestHandler(uuid: string, locale: string) {
       StorageError: () =>
         Effect.succeed(
           Response.json({ error: "Service unavailable" }, { status: 503 }),
+        ),
+      PdfPrintError: (error) =>
+        Effect.logError("Printing the report PDF failed", {
+          stage: error.stage,
+          message: error.message,
+          cause: String(error.cause),
+        }).pipe(
+          Effect.as(
+            Response.json({ error: "Service unavailable" }, { status: 503 }),
+          ),
         ),
     }),
     Effect.catchDefect((defect) =>

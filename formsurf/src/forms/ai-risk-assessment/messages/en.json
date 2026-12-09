@@ -263,13 +263,18 @@
     },
     "regulatory": {
       "euAiActClassification": "EU AI Act Classification",
-      "riskSuffix": "Risk",
       "applicableRequirements": "Applicable Requirements",
       "potentialProhibitions": "Potential Prohibitions",
       "gdprCompliance": "GDPR Compliance",
       "keyIssues": "Key Issues",
       "nationalRegulations": "National Regulations",
-      "regulationsCount": "regulations"
+      "regulationsCount": "regulations",
+      "aiActRiskLabels": {
+        "minimal": "Minimal risk",
+        "limited": "Limited risk",
+        "high": "High risk",
+        "unacceptable": "Unacceptable risk"
+      }
     },
     "compliance": {
       "keyFindings": "Key Findings",

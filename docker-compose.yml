@@ -61,6 +61,16 @@ services:
     environment:
       - LOG_LEVEL=debug
 
+  # =============================================================================
+  # Gotenberg - Chromium HTML-to-PDF for report downloads (PdfPrintService)
+  # =============================================================================
+  # The app uploads the finished HTML; Gotenberg never calls back into it.
+  gotenberg:
+    image: gotenberg/gotenberg:9-chromium
+    ports:
+      # Loopback only: its URL route fetches any address it is given.
+      - "127.0.0.1:3002:3000" # GOTENBERG_PORT
+
   chroma:
     image: chromadb/chroma:latest
     ports:

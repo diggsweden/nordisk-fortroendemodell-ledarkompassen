@@ -263,13 +263,18 @@
     },
     "regulatory": {
       "euAiActClassification": "EU AI Act-klassificering",
-      "riskSuffix": "Risiko",
       "applicableRequirements": "Gældende krav",
       "potentialProhibitions": "Potentielle forbud",
       "gdprCompliance": "GDPR-overholdelse",
       "keyIssues": "Vigtige problemstillinger",
       "nationalRegulations": "Nationale reguleringer",
-      "regulationsCount": "regelsæt"
+      "regulationsCount": "regelsæt",
+      "aiActRiskLabels": {
+        "minimal": "Minimal risiko",
+        "limited": "Begrænset risiko",
+        "high": "Høj risiko",
+        "unacceptable": "Uacceptabel risiko"
+      }
     },
     "compliance": {
       "keyFindings": "Vigtige resultater",

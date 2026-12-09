@@ -7,11 +7,9 @@
 
 import { defineReportRenderers } from "../types";
 import { HCGSelfAssessmentReport } from "./report-component";
-import { AnalysisReportPDF } from "./report-pdf";
 import type { HCGAnalysisReport } from "./report-schema";
 
 export const hcgSelfAssessmentRenderers =
   defineReportRenderers<HCGAnalysisReport>({
     ReportComponent: HCGSelfAssessmentReport,
-    ReportPDF: AnalysisReportPDF,
   });

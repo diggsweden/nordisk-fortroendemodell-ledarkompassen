@@ -23,6 +23,7 @@ import { FormKnowledgeService } from "./FormKnowledgeService";
 import { FormService } from "./FormService";
 import { GenerationService } from "./GenerationService";
 import { GuardrailsService } from "./GuardrailsService";
+import { PdfPrintService } from "./PdfPrintService";
 import { RetrievalService } from "./RetrievalService";
 import { StorageBackendLayer } from "./StorageBackend";
 
@@ -58,6 +59,7 @@ export const AppLayer = Layer.mergeAll(
   RetrievalService.layer,
   GenerationService.layer,
   CitationService.layer,
+  PdfPrintService.layer,
 ).pipe(
   Layer.provideMerge(FormKnowledgeService.layer),
   Layer.provideMerge(ChromaProvider.layer),

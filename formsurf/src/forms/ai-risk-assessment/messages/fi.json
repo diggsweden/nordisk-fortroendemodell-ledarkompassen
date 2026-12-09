@@ -263,13 +263,18 @@
     },
     "regulatory": {
       "euAiActClassification": "EU:n tekoälyasetuksen luokitus",
-      "riskSuffix": "Riski",
       "applicableRequirements": "Sovellettavat vaatimukset",
       "potentialProhibitions": "Mahdolliset kiellot",
       "gdprCompliance": "GDPR-vaatimustenmukaisuus",
       "keyIssues": "Keskeiset ongelmat",
       "nationalRegulations": "Kansalliset säädökset",
-      "regulationsCount": "säädöstä"
+      "regulationsCount": "säädöstä",
+      "aiActRiskLabels": {
+        "minimal": "Minimaalinen riski",
+        "limited": "Rajallinen riski",
+        "high": "Korkea riski",
+        "unacceptable": "Ei-hyväksyttävä riski"
+      }
     },
     "compliance": {
       "keyFindings": "Keskeiset havainnot",

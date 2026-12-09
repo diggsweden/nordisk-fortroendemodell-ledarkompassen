@@ -146,6 +146,8 @@ applications:
       # OTEL_EXPORTER_OTLP_TRACES_ENDPOINT. One direction only — Upsun forbids
       # circular relationships, so jaeger must never relate back to frontend.
       jaeger: "jaeger:http"
+      # Chromium PDF printing (PdfPrintService). Sets GOTENBERG_HOST/PORT/SCHEME.
+      gotenberg:
 
     # Cron jobs for maintenance
     crons:
@@ -270,6 +272,11 @@ services:
   # The name of the service container. Must be unique within a project.
   valkey:
     type: valkey:8.1
+
+  # Report PDFs: the app uploads the print page's HTML, Gotenberg returns
+  # the PDF. Managed service, so Chromium stays out of the app container.
+  gotenberg:
+    type: gotenberg:9
 
 # =============================================================================
 # Route Configuration
