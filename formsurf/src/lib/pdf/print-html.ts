@@ -80,13 +80,27 @@ export function rewriteAssetUrls(css: string, stylesheetHref: string): string {
 
 /**
  * The page with scripts and links removed and `css` inlined in the head.
- * A `</style` inside the CSS would end the element early; Next's CSS has
- * none, and it is escaped regardless.
+ * A `</style` (any case) inside the CSS would end the element early; Next's
+ * CSS has none, and it is escaped regardless. The CSS goes in through a
+ * replacer function, so `$&`, `$'` and the like in it stay literal.
  */
 export function inlinePage(html: string, css: string): string {
-  const style = `<style>${css.replaceAll("</style", "<\\/style")}</style>`;
+  const style = `<style>${css.replace(/<\/style/gi, "<\\/style")}</style>`;
   const stripped = html.replace(SCRIPT_TAG, "").replace(LINK_TAG, "");
   return stripped.includes("</head>")
-    ? stripped.replace("</head>", `${style}</head>`)
+    ? stripped.replace("</head>", () => `${style}</head>`)
     : `${style}${stripped}`;
+}
+
+/**
+ * React's comment markers for a Suspense boundary whose content is not in
+ * place: `<!--$?-->` (fallback sent, content streamed in later and swapped
+ * in by a script) and `<!--$!-->` (server render failed, left to the client).
+ * The PDF is printed with scripts stripped, so either prints the fallback.
+ */
+const STREAMED_BOUNDARY = /<!--\$[?!]-->/;
+
+/** Whether the page streamed a Suspense fallback (see `STREAMED_BOUNDARY`). */
+export function streamsSuspenseFallback(html: string): boolean {
+  return STREAMED_BOUNDARY.test(html);
 }

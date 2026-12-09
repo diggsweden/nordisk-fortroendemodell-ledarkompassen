@@ -1,8 +1,11 @@
 /**
  * Integration tests for GET /api/results/[uuid]/pdf.
  *
- * Tier 3: Requires running Next.js dev server + Valkey.
- * Set TEST_API_URL=http://localhost:3000 and ensure pnpm dev is running.
+ * Tier 3: Requires running Next.js dev server + Valkey + Gotenberg (both
+ * report forms print their PDF through Gotenberg; `docker compose up -d`
+ * starts it on port 3002). Set TEST_API_URL=http://localhost:3000 and
+ * ensure pnpm dev is running. GOTENBERG_URL overrides where Gotenberg is
+ * looked for.
  */
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -15,7 +18,10 @@ import { StorageServicesLayer } from "../helpers/live-layer";
 const tierOk = checkTier(3);
 const TEST_API_URL = process.env.TEST_API_URL ?? "";
 
+const GOTENBERG_URL = process.env.GOTENBERG_URL ?? "http://localhost:3002";
+
 let serverReachable = false;
+let gotenbergReachable = false;
 
 if (tierOk) {
   serverReachable = await isReachable(
@@ -28,9 +34,17 @@ if (tierOk) {
         `   Ensure: pnpm dev is running and TEST_API_URL is correct\n`,
     );
   }
+
+  gotenbergReachable = await isReachable(`${GOTENBERG_URL}/health`);
+  if (!gotenbergReachable) {
+    console.warn(
+      `\n  Gotenberg not reachable at ${GOTENBERG_URL}\n` +
+        `   Ensure: docker compose up -d gotenberg\n`,
+    );
+  }
 }
 
-const canRun = tierOk && serverReachable;
+const canRun = tierOk && serverReachable && gotenbergReachable;
 
 /**
  * Minimal structurally-valid AnalysisReport matching report-schema.ts.

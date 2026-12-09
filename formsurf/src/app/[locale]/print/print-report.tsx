@@ -14,9 +14,10 @@ type Props = {
 };
 
 /**
- * A stored report in its print layout. Rendered without Suspense (the pages
- * set `instant = false`): the PDF is printed without JavaScript, so the HTML
- * must arrive complete rather than streamed in behind a fallback.
+ * A stored report in its print layout. Keep Suspense (and `loading.tsx`) off
+ * the print pages: the PDF is printed without JavaScript, so content streamed
+ * in behind a fallback is never swapped in. The pages set `instant = false`
+ * only to opt out of the validation that would ask for a boundary.
  */
 export async function PrintReport({
   formId,

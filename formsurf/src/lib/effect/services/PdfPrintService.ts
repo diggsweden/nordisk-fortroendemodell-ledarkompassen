@@ -18,6 +18,8 @@
  *   service at http://localhost:3002
  */
 
+import "server-only";
+
 import { Config, Context, Effect, Layer } from "effect";
 
 import {
@@ -25,6 +27,7 @@ import {
   assetUrls,
   inlinePage,
   rewriteAssetUrls,
+  streamsSuspenseFallback,
   stylesheetHrefs,
 } from "@/lib/pdf/print-html";
 import { PdfPrintError } from "../errors";
@@ -66,12 +69,19 @@ export class PdfPrintService extends Context.Service<PdfPrintService>()(
       ) =>
         Effect.tryPromise({
           try: async (signal) => {
+            // Redirects are not followed: the page behind one (the login
+            // gate, a locale redirect) is not the page asked for, and would
+            // print as if it were.
             const response = await fetch(new URL(path, appOrigin), {
               headers,
+              redirect: "manual",
               signal,
             });
             if (!response.ok) {
-              throw new Error(`GET ${path} answered ${response.status}`);
+              const location = response.headers.get("location");
+              throw new Error(
+                `GET ${path} answered ${response.status}${location ? ` (to ${location})` : ""}`,
+              );
             }
             return response;
           },
@@ -93,6 +103,14 @@ export class PdfPrintService extends Context.Service<PdfPrintService>()(
           const page = yield* fetchFromApp("page", path, headers).pipe(
             Effect.flatMap((response) => Effect.promise(() => response.text())),
           );
+          // The PDF is printed without scripts, so content streamed in behind
+          // a Suspense fallback would never be swapped in.
+          if (streamsSuspenseFallback(page)) {
+            return yield* new PdfPrintError({
+              stage: "page",
+              message: `${path} streamed a Suspense fallback; print pages must render without one`,
+            });
+          }
 
           const stylesheets = yield* Effect.forEach(
             stylesheetHrefs(page),

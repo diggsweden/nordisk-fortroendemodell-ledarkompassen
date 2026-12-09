@@ -9,7 +9,10 @@ import { getLocale } from "next-intl/server";
 import { getAnalysisResult } from "@/lib/get-analysis-result";
 import { PrintReport } from "../../print-report";
 
-// Blocking: the HTML must be complete when it is fetched — see PrintReport.
+// No Suspense here, on purpose (see PrintReport). `instant = false` opts the
+// page out of instant-navigation validation, which would ask for a boundary
+// around the runtime data it reads; it does not stop streaming.
+// PdfPrintService refuses a page that streamed a fallback.
 export const instant = false;
 
 export default async function PrintResultsPage({

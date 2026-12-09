@@ -4,6 +4,7 @@ import {
   assetUrls,
   inlinePage,
   rewriteAssetUrls,
+  streamsSuspenseFallback,
   stylesheetHrefs,
 } from "./print-html";
 
@@ -71,6 +72,32 @@ describe("inlinePage", () => {
   it("cannot be closed early by the CSS", () => {
     expect(inlinePage(html, "a{} </style><b>")).toContain(
       "<style>a{} <\\/style><b></style>",
+    );
+  });
+
+  it("escapes the closing tag in any case", () => {
+    expect(inlinePage(html, "a{} </STYLE>")).toContain("<style>a{} <\\/style>");
+  });
+
+  it("keeps replacement patterns in the CSS literal", () => {
+    const css = 'a::after{content:"$& $\' $`"}';
+    expect(inlinePage(html, css)).toContain(`<style>${css}</style></head>`);
+  });
+});
+
+describe("streamsSuspenseFallback", () => {
+  it("spots a pending or client-rendered Suspense boundary", () => {
+    expect(
+      streamsSuspenseFallback(
+        '<!--$?--><template id="B:0"></template><p>…</p>',
+      ),
+    ).toBe(true);
+    expect(streamsSuspenseFallback("<!--$!--><p>…</p><!--/$-->")).toBe(true);
+  });
+
+  it("passes a page whose boundaries all rendered on the server", () => {
+    expect(streamsSuspenseFallback("<!--$--><p>Report</p><!--/$-->")).toBe(
+      false,
     );
   });
 });
