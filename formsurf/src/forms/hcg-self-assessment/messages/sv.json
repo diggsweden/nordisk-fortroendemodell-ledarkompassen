@@ -220,7 +220,6 @@
       "generating": "Genererar rapport...",
       "error": "Kunde inte generera rapport",
       "disclaimer": "Denna rapport har genererats automatiskt med AI-analys baserat på information som skickats in via det människocentrerade frågekompasset. Den är avsedd som en utgångspunkt för reflektion och dialog, och ersätter inte professionell styrningsbedömning.",
-      "overviewArea": "Område",
       "backToOverview": "Till översikten"
     }
   },

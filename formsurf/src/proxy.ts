@@ -21,6 +21,7 @@ import {
 } from "rate-limiter-flexible";
 import { routing, type SupportedLocale } from "./i18n/routing";
 import { getFormIdForHost } from "./lib/form-hosts";
+import { isPrintSecret, PRINT_SECRET_HEADER } from "./lib/print-secret";
 
 // Rate limit config: 10 requests per 30 seconds
 const RATE_LIMIT_POINTS = 10;
@@ -235,6 +236,23 @@ function isLoginPage(pathname: string): boolean {
   return pathname === "/login" || /^\/[a-z]{2}\/login$/.test(pathname);
 }
 
+/** A print page (`/print/…` or `/<locale>/print/…`). */
+function isPrintPage(pathname: string): boolean {
+  return /^(\/[a-z]{2})?\/print(\/|$)/.test(pathname);
+}
+
+/**
+ * The PDF printer's own request for a print page (see lib/print-secret).
+ * It passes the password gate only; locale routing still runs, as the print
+ * page needs it.
+ */
+function isPrintRequest(request: NextRequest): boolean {
+  return (
+    isPrintPage(request.nextUrl.pathname) &&
+    isPrintSecret(request.headers.get(PRINT_SECRET_HEADER))
+  );
+}
+
 function isTrustedRequest(request: NextRequest): boolean {
   return (
     !!process.env.API_ACCESS_TOKEN &&
@@ -261,7 +279,8 @@ export default async function proxy(request: NextRequest) {
   }
 
   if (process.env.AUTH_PASSWORD && !isLoginPage(pathname)) {
-    const authenticated = await isAuthenticated(request);
+    const authenticated =
+      isPrintRequest(request) || (await isAuthenticated(request));
 
     if (!authenticated) {
       const isApiRoute = pathname.startsWith("/api/");

@@ -10,14 +10,7 @@
 
 import { ExternalLink, FileText, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
-import {
-  Children,
-  cloneElement,
-  createContext,
-  isValidElement,
-  type ReactElement,
-  useContext,
-} from "react";
+import { createContext, useContext } from "react";
 import { LocalDate } from "@/components/local-date";
 import { HeadedBlocks, keepTogether } from "@/components/print/keep-together";
 import {
@@ -271,28 +264,13 @@ function ReportAccordion({
   children,
 }: {
   section: AccordionSection;
-  /** The section's title row; in print it stays with the first row. */
+  /** The section's title row; in print it moves with the first row. */
   heading: React.ReactNode;
   /** `ReportItem`s. */
   children: React.ReactNode;
 }) {
   if (usePrintLayout()) {
-    // The heading joins the first item's own group rather than wrapping it
-    // in another: with one group inside another, a first item taller than a
-    // page would split from the heading (that break violates only the outer
-    // group) and leave the heading alone at the foot of the page.
-    const [first, ...rest] = Children.toArray(children);
-    if (!isValidElement(first)) {
-      return <HeadedBlocks heading={heading}>{children}</HeadedBlocks>;
-    }
-    return (
-      <>
-        {cloneElement(first as ReactElement<{ lead?: React.ReactNode }>, {
-          lead: heading,
-        })}
-        {rest}
-      </>
-    );
+    return <HeadedBlocks heading={heading}>{children}</HeadedBlocks>;
   }
   return (
     <>
@@ -313,17 +291,11 @@ const reportItemClasses =
 
 function ReportItem({
   value,
-  lead,
   row,
   contentClassName = "",
   children,
 }: {
   value: string;
-  /**
-   * Print only: a heading above the card that moves with it — the section's
-   * title, when this is the section's first card.
-   */
-  lead?: React.ReactNode;
   /** The row header (`AccordionRow`): the trigger on screen. */
   row: React.ReactNode;
   contentClassName?: string;
@@ -335,12 +307,9 @@ function ReportItem({
     // at the foot of one. A card taller than a page starts a fresh page and
     // splits there.
     return (
-      <div className={keepTogether}>
-        {lead}
-        <div className={reportItemClasses}>
-          <div className="mb-4">{row}</div>
-          <div className={`text-base ${contentClassName}`}>{children}</div>
-        </div>
+      <div className={`${reportItemClasses} ${keepTogether}`}>
+        <div className="mb-4">{row}</div>
+        <div className={`text-base ${contentClassName}`}>{children}</div>
       </div>
     );
   }
@@ -838,19 +807,15 @@ function AreaSources({
 function ComplianceAreaCard({
   area,
   sources,
-  lead,
 }: {
   area: ComplianceArea;
   sources: SourceDocument[];
-  /** See `ReportItem`. */
-  lead?: React.ReactNode;
 }) {
   const t = useTranslations("report");
 
   return (
     <ReportItem
       value={area.area}
-      lead={lead}
       row={
         <AccordionRow
           title={area.area}
@@ -1407,9 +1372,14 @@ export function AIRiskAssessmentReport({
   createdAt,
   layout = "screen",
 }: Props) {
+  const print = layout === "print";
   return (
-    <PrintLayout value={layout === "print"}>
-      <article className="max-w-none prose-brown">
+    <PrintLayout value={print}>
+      {/* `ai-risk-report` is the named page whose footer carries the site
+          name (print.css). */}
+      <article
+        className={`max-w-none prose-brown ${print ? "[page:ai-risk-report]" : ""}`}
+      >
         <ReportHeader
           metadata={report.metadata}
           locale={locale}
@@ -1425,7 +1395,23 @@ export function AIRiskAssessmentReport({
         <RoadmapSection data={report.implementationRoadmap} />
         <AdditionalSection data={report.additionalConsiderations} />
         <ReferencesSection sources={sources} />
+        <PrintDisclaimer />
       </article>
     </PrintLayout>
+  );
+}
+
+/**
+ * The PDF's closing notice: AI-generated guidance, not legal advice. On
+ * screen the results page carries its own context, so print only.
+ */
+function PrintDisclaimer() {
+  const t = useTranslations("report");
+  if (!usePrintLayout()) return null;
+
+  return (
+    <p className="mt-8 border-t border-digg-black-10 pt-3 text-xs text-digg-brown-100">
+      {t("pdf.disclaimer")}
+    </p>
   );
 }

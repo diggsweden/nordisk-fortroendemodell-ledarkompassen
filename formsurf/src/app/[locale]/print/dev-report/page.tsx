@@ -2,7 +2,7 @@
  * /print/dev-report?file=<fixture>.json  (development only)
  *
  * A `dev-reports/` fixture in its print layout — what `/api/dev/report-pdf`
- * prints for forms whose PDF comes from the print page.
+ * prints.
  */
 
 import { notFound } from "next/navigation";

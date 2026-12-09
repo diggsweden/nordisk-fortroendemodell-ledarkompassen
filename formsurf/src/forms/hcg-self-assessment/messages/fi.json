@@ -220,7 +220,6 @@
       "generating": "Luodaan raporttia...",
       "error": "Raportin luominen epäonnistui",
       "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Ihmiskeskeisen kysymyskompassin kautta lähetettyjen tietojen perusteella. Se on tarkoitettu lähtökohdaksi reflektiolle ja vuoropuhelulle, eikä se korvaa ammattimaista hallinnon arviointia.",
-      "overviewArea": "Osa-alue",
       "backToOverview": "Takaisin katsaukseen"
     }
   },

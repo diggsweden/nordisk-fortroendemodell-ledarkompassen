@@ -220,7 +220,6 @@
       "generating": "Generating report...",
       "error": "Failed to generate report",
       "disclaimer": "This report was automatically generated using AI analysis based on information submitted via The Human-Centric Compass. It is intended as a starting point for reflection and dialogue, and does not replace professional governance assessment.",
-      "overviewArea": "Area",
       "backToOverview": "Back to overview"
     }
   },

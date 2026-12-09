@@ -154,6 +154,10 @@ page from the app itself, inlines its CSS and fonts and strips its scripts
 `components/print/keep-together.tsx`. Gotenberg runs as the Upsun
 `gotenberg` service and, locally, in docker compose on port 3002.
 
+With the password gate on, the printer's request for the print page carries
+a secret derived from `AUTH_SECRET` (`lib/print-secret.ts`), which the
+proxy accepts on `/print/…` in place of a login.
+
 ## Chat & RAG flow
 
 The chat endpoint is `formsurf/src/app/api/chat/route.ts`. It accepts a

@@ -3,6 +3,8 @@ import { jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PRINT_SECRET_HEADER, printSecret } from "./lib/print-secret";
+
 vi.mock("jose", () => ({
   jwtVerify: vi.fn(),
 }));
@@ -447,6 +449,68 @@ describe("proxy auth gate", () => {
         expect(res.status).not.toBe(401);
         expect(res.status).not.toBe(307);
       });
+    });
+  });
+});
+
+// =============================================================================
+// The PDF printer's print-page requests
+// =============================================================================
+
+describe("proxy print secret", () => {
+  const PAGE = "/en/print/results/abc";
+  const withSecret = (value = printSecret() ?? "") => ({
+    headers: { [PRINT_SECRET_HEADER]: value },
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("leaves print pages open while the gate is off", async () => {
+    const res = await proxy(createRequest(PAGE));
+    expect(res.status).not.toBe(404);
+    expect(res.status).not.toBe(307);
+  });
+
+  describe("with the gate on", () => {
+    beforeEach(() => {
+      vi.stubEnv("AUTH_PASSWORD", "test-password");
+      vi.stubEnv("AUTH_SECRET", "test-secret-that-is-at-least-32-chars-long!!");
+    });
+
+    it.each([PAGE, "/print/results/abc", "/print/dev-report"])(
+      "passes %s",
+      async (path) => {
+        const res = await proxy(createRequest(path, withSecret()));
+        expect(res.status).not.toBe(307);
+        expect(res.status).not.toBe(401);
+      },
+    );
+
+    it("redirects a print page with a wrong secret", async () => {
+      const res = await proxy(createRequest(PAGE, withSecret("nope")));
+      expect(res.status).toBe(307);
+    });
+
+    it("redirects a print page without the header", async () => {
+      const res = await proxy(createRequest(PAGE));
+      expect(res.status).toBe(307);
+    });
+
+    it.each(["/en/form/hcg", "/en/printer", "/"])(
+      "does not open %s",
+      async (path) => {
+        const res = await proxy(createRequest(path, withSecret()));
+        expect(res.status).toBe(307);
+      },
+    );
+
+    it("does not open API routes", async () => {
+      const res = await proxy(
+        createRequest("/api/results/abc/pdf", withSecret()),
+      );
+      expect(res.status).toBe(401);
     });
   });
 });

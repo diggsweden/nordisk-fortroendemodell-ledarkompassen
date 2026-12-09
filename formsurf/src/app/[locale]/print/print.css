@@ -16,6 +16,17 @@
   }
 }
 
+/* The AI risk report's article sets this page name; its footer also names
+   the site the report comes from. */
+@page ai-risk-report {
+  @bottom-left {
+    content: "dataportal.se";
+    font-family: Ubuntu, sans-serif;
+    font-size: 8pt;
+    color: #6b6b6b;
+  }
+}
+
 html {
   /* Badges, score colours and the discussion-point rail are backgrounds. */
   print-color-adjust: exact;

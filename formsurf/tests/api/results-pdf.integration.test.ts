@@ -134,6 +134,26 @@ describe.skipIf(!canRun)("GET /api/results/[uuid]/pdf", () => {
     expect(magic).toBe("%PDF");
   }, 30_000);
 
+  it("returns 404 for a site locale the form has no messages in", async () => {
+    // HCG has no Latvian; the route stops before rendering, so the stored
+    // report's shape doesn't matter.
+    const uuid = await Effect.runPromise(
+      AnalysisStorageService.use((service) =>
+        service.store({
+          formId: "hcg-self-assessment",
+          report: minimalReport,
+          sources: [],
+        }),
+      ).pipe(Effect.provide(StorageServicesLayer)),
+    );
+
+    const res = await fetch(
+      `${TEST_API_URL}/api/results/${uuid}/pdf?locale=lv`,
+    );
+
+    expect(res.status).toBe(404);
+  });
+
   it("returns error for unknown UUID", async () => {
     const fakeUuid = "00000000-0000-0000-0000-000000000001";
 

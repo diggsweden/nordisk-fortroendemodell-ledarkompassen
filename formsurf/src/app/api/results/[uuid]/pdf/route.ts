@@ -11,6 +11,7 @@ import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 
+import { getFormById } from "@/forms";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
@@ -59,6 +60,15 @@ function requestHandler(uuid: string, locale: string) {
       return yield* new NotFoundError({
         resource: "Form report renderer",
         id: result.formId,
+      });
+    }
+
+    // A form may lack some site locales (HCG has no lv). The report has no
+    // text in that language, and the translator would throw.
+    if (!getFormById(result.formId, parseResult.data.locale)) {
+      return yield* new NotFoundError({
+        resource: "Form locale",
+        id: `${result.formId}/${parseResult.data.locale}`,
       });
     }
 

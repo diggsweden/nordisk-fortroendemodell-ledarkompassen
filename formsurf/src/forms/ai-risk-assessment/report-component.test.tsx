@@ -573,4 +573,32 @@ describe("print layout", () => {
       screen.getByRole("link", { name: "https://example.gov/doc-0" }),
     ).toHaveAttribute("href", "https://example.gov/doc-0");
   });
+
+  // Section titles reach the page through ReportAccordion's `lead` (or as
+  // plain headings); each is a top-level PDF bookmark.
+  it("prints every section title as an h2", () => {
+    renderPrint([source(0)]);
+    for (const name of [
+      "sections.executiveSummary",
+      "sections.regulatoryAlignment",
+      "sections.complianceAnalysis",
+      "sections.riskAssessment",
+      "sections.implementationRoadmap",
+      "sections.references",
+    ]) {
+      expect(
+        screen.getByRole("heading", { level: 2, name }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("ends with the disclaimer in print only", () => {
+    renderPrint();
+    expect(screen.getByText("pdf.disclaimer")).toBeInTheDocument();
+  });
+});
+
+it("shows no PDF disclaimer on screen", () => {
+  renderReport();
+  expect(screen.queryByText("pdf.disclaimer")).toBeNull();
 });

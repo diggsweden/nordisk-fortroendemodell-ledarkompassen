@@ -23,6 +23,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { useAccordionSection } from "@/hooks/use-accordion-section";
 import type { SourceDocument } from "@/lib/effect/services/FormKnowledgeService";
+import type { ReportLayout } from "../types";
 import { getAreaSourceEntries, getReferenceEntries } from "./citation-utils";
 import type {
   AreaAssessment,
@@ -47,7 +48,7 @@ type Props = {
    * each area. It is printed without JavaScript, so it must be complete as
    * server-rendered.
    */
-  layout?: "screen" | "print";
+  layout?: ReportLayout;
 };
 
 /** Anchors the print layout links to: the overview and each area. */

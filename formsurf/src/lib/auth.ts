@@ -35,17 +35,11 @@ export function verifyPassword(input: string): boolean {
   return timingSafeEqual(inputBuf, expectedBuf);
 }
 
-/**
- * A login token. `expiresIn` defaults to the login cookie's lifetime; the
- * PDF printer signs one per print, valid for a minute.
- */
-export async function createAuthToken(
-  expiresIn: string = TOKEN_EXPIRY,
-): Promise<string> {
+export async function createAuthToken(): Promise<string> {
   return new SignJWT({ purpose: "auth" })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime(expiresIn)
+    .setExpirationTime(TOKEN_EXPIRY)
     .sign(getAuthSecret());
 }
 

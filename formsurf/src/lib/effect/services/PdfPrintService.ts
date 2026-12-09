@@ -16,15 +16,15 @@
  * - GOTENBERG_SCHEME / GOTENBERG_HOST / GOTENBERG_PORT (optional) - set by
  *   the Upsun `gotenberg` relationship; default to the docker compose
  *   service at http://localhost:3002
- * - AUTH_PASSWORD / AUTH_SECRET (optional) - with the password gate on, the
- *   print requests carry a one-minute login token signed with AUTH_SECRET
+ * - AUTH_SECRET (optional) - when set, the page request carries the print
+ *   secret derived from it, which gets it through the password gate
+ *   (lib/print-secret.ts)
  */
 
 import "server-only";
 
-import { Config, Context, Effect, Layer, Option } from "effect";
+import { Config, Context, Effect, Layer } from "effect";
 
-import { AUTH_COOKIE_NAME, createAuthToken } from "@/lib/auth";
 import {
   assetFileName,
   assetUrls,
@@ -33,6 +33,7 @@ import {
   streamsSuspenseFallback,
   stylesheetHrefs,
 } from "@/lib/pdf/print-html";
+import { PRINT_SECRET_HEADER, printSecret } from "@/lib/print-secret";
 import { PdfPrintError } from "../errors";
 
 // =============================================================================
@@ -48,8 +49,6 @@ const PdfPrintConfig = Config.all({
     Config.withDefault("localhost"),
   ),
   gotenbergPort: Config.Number("GOTENBERG_PORT").pipe(Config.withDefault(3002)),
-  // Set: the app is behind its password gate (see proxy.ts).
-  authPassword: Config.String("AUTH_PASSWORD").pipe(Config.option),
 });
 
 /** A whole print, from fetching the page to Gotenberg's answer. */
@@ -107,35 +106,20 @@ export class PdfPrintService extends Context.Service<PdfPrintService>()(
             }),
         });
 
-      /**
-       * Headers that let the print requests through the password gate (when
-       * AUTH_PASSWORD is set): a login token the app signs for itself, valid
-       * for a minute. No user credential is involved.
-       */
-      const gateHeaders = Option.isSome(config.authPassword)
-        ? Effect.tryPromise({
-            try: () => createAuthToken("1m"),
-            catch: (cause) =>
-              new PdfPrintError({
-                stage: "page",
-                message: "Could not sign the print request's login token",
-                cause,
-              }),
-          }).pipe(
-            Effect.map(
-              (token): HeadersInit => ({
-                cookie: `${AUTH_COOKIE_NAME}=${token}`,
-              }),
-            ),
-          )
-        : Effect.succeed<HeadersInit>({});
+      /** The page request's pass through the password gate (proxy.ts). */
+      const secret = printSecret();
+      const pageHeaders: HeadersInit = secret
+        ? { [PRINT_SECRET_HEADER]: secret }
+        : {};
 
       /** Print the page at `path` (e.g. `/en/print/results/<uuid>`). */
       const printPage = Effect.fn("PdfPrintService.printPage")(
         function* (path: string) {
-          const headers = yield* gateHeaders;
-          const page = yield* fetchFromApp("page", path, headers, (response) =>
-            response.text(),
+          const page = yield* fetchFromApp(
+            "page",
+            path,
+            pageHeaders,
+            (response) => response.text(),
           );
           // The PDF is printed without scripts, so content streamed in behind
           // a Suspense fallback would never be swapped in.
@@ -146,10 +130,12 @@ export class PdfPrintService extends Context.Service<PdfPrintService>()(
             });
           }
 
+          // Stylesheets and fonts are under /_next/static, which the proxy
+          // doesn't run on: they need no pass.
           const stylesheets = yield* Effect.forEach(
             stylesheetHrefs(page),
             (href) =>
-              fetchFromApp("asset", href, headers, (response) =>
+              fetchFromApp("asset", href, {}, (response) =>
                 response.text(),
               ).pipe(Effect.map((css) => ({ href, css }))),
             { concurrency: "unbounded" },
@@ -168,7 +154,7 @@ export class PdfPrintService extends Context.Service<PdfPrintService>()(
           const assets = yield* Effect.forEach(
             assetPaths,
             (url) =>
-              fetchFromApp("asset", url, headers, (response) =>
+              fetchFromApp("asset", url, {}, (response) =>
                 response.blob(),
               ).pipe(
                 Effect.map((blob) => ({ name: assetFileName(url), blob })),
