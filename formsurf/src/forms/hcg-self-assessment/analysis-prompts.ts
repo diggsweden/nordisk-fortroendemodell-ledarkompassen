@@ -18,14 +18,14 @@ import {
   type Phrases,
   phrasesFor,
   registerReminder,
+  translatePhrasesNote,
 } from "./analysis-register";
+import type { LintFinding } from "./analysis-review";
+import { CONTEXT_TAG } from "./query-planner";
 
 /** Phrases as the prompts quote them: each in double quotes, comma-separated. */
 const quoted = (phrases: readonly string[]) =>
   phrases.map((phrase) => `"${phrase}"`).join(", ");
-
-import type { LintFinding } from "./analysis-review";
-import { CONTEXT_TAG } from "./query-planner";
 
 // =============================================================================
 // System prompt
@@ -110,8 +110,9 @@ All text content in the report must be plain text only. Do NOT use markdown form
 The report structure is defined by the schema — the UI handles all visual formatting.`;
 
 /**
- * The compass guides and never instructs (FEEDBACK.md N11, G2/G3) — in the
- * report and in the chat alike.
+ * The compass guides and never instructs (FEEDBACK.md N11, G2/G3). The
+ * report bans the imperative outright; the chat may still explain how to
+ * use the form (see INSTRUCTION_RULES in lib/ai/plain-language.ts).
  */
 export const HCG_WRITING_POLICY: WritingPolicy = { instructions: "never" };
 
@@ -128,7 +129,7 @@ const plainLanguageBlock = (locale: string) => {
 /** The full system prompt for a report language: base, register, plain language, language requirement. */
 export function buildAnalysisSystemPrompt(locale: string): string {
   const languageName = getLanguageName(locale);
-  return `${baseSystemPrompt(phrasesFor(locale))}\n\n${buildRegisterPrompt(locale)}${plainLanguageBlock(locale)}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
+  return `${baseSystemPrompt(phrasesFor(locale))}\n\n${buildRegisterPrompt(locale)}${plainLanguageBlock(locale)}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.${translatePhrasesNote(locale, languageName)}`;
 }
 
 // =============================================================================
@@ -423,7 +424,7 @@ Work sentence by sentence. A string is usually two or three sentences, and a fin
 - R4 (grades, intensifies, states a consequence as fact, third person): hedge the consequence, drop the grading, address the respondents.
 Return exactly one rewrite per path, with the path copied verbatim; do not add, drop or reorder items; never put question ids in the text. Fix only what the findings name: do not add a statement that the answers do not show something, do not say anything is missing, and do not introduce a new claim about an answer — a rewrite that trades one fault for another is worse than the original. The rewrite is reviewed again on every rule, not only the tagged ones. An open question in the original — "${p.how}", "${p.leavesOpen} …", "${p.discuss} …" — stays a question; never turn it into a statement that the answers do not show something.
 
-CRITICAL LANGUAGE REQUIREMENT: Write every rewrite in ${languageName}.`;
+CRITICAL LANGUAGE REQUIREMENT: Write every rewrite in ${languageName}.${translatePhrasesNote(locale, languageName)}`;
 }
 
 // =============================================================================

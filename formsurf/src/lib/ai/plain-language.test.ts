@@ -48,8 +48,10 @@ describe("buildPlainLanguagePrompt", () => {
       channel: "chat",
       policy: ALLOWED,
     });
-    expect(never).toContain("Never instruct or command the reader");
-    expect(allowed).not.toContain("Never instruct");
+    expect(never).toContain("Never tell the organisation what it should do");
+    expect(never).toContain("is help, not advice");
+    expect(never).not.toContain("never open a sentence with an imperative");
+    expect(allowed).not.toContain("Never tell the organisation");
     expect(allowed).toContain("When you recommend an action");
   });
 });

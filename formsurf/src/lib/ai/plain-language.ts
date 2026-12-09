@@ -2,8 +2,10 @@
  * Plain-language (klarspråk) rules for model-written text: chat answers and
  * analysis reports, for every form.
  *
- * DRAFT: not wired into any prompt yet, and the Norwegian part has not been
- * reviewed by a native speaker.
+ * Used by the HCG analysis writer (analysis-prompts.ts), every AI risk
+ * generation call (`languageInstruction` in section-prompts.ts) and the chat
+ * system messages (FormService). Only `no` is enabled, and the Norwegian
+ * part has not been reviewed by a native speaker.
  *
  * Three layers:
  * - `GENERIC_RULES`: how a sentence is built, in any language. Written
@@ -113,7 +115,7 @@ const GENERIC_RULES: readonly Rule[] = [
   },
   // Layout
   {
-    text: "Short paragraphs, one point each. No italics and no words in capitals; keep punctuation simple — a new sentence instead of a slash, a parenthesis or a semicolon.",
+    text: "Short paragraphs, one point each. No italics and no words in capitals; keep punctuation simple — a new sentence instead of a slash or a semicolon, and a parenthesis only for an acronym after its full name.",
     chat: false,
   },
 ];
@@ -126,13 +128,28 @@ const CHANNEL_RULES: Readonly<Record<PlainLanguageChannel, readonly string[]>> =
     ],
   };
 
+/**
+ * "never" is about what the organisation should do or decide. A report has
+ * nothing else to say, so it bans the imperative outright; a chat answer
+ * also explains how to use the form ("Klikk på Neste"), which is help, not
+ * advice, and keeps the plain-language imperative for that.
+ */
 const INSTRUCTION_RULES: Readonly<
-  Record<WritingPolicy["instructions"], string>
+  Record<
+    WritingPolicy["instructions"],
+    Readonly<Record<PlainLanguageChannel, string>>
+  >
 > = {
-  never:
-    "Never instruct or command the reader, and never open a sentence with an imperative verb, even where plain-language guidance would: guide, and leave the decision to the reader.",
-  allowed:
-    "When you recommend an action, say who does it and use the verb in the active voice. Never soften a risk or a shortcoming to make a sentence read more positively.",
+  never: {
+    report:
+      "Never instruct or command the reader, and never open a sentence with an imperative verb, even where plain-language guidance would: guide, and leave the decision to the reader.",
+    chat: "Never tell the organisation what it should do or decide: guide the reflection and leave the decision to the reader. Explaining how to use this form (where to go next, what a question asks) is help, not advice, and may be said directly.",
+  },
+  allowed: {
+    report:
+      "When you recommend an action, say who does it and use the verb in the active voice. Never soften a risk or a shortcoming to make a sentence read more positively.",
+    chat: "When you recommend an action, say who does it and use the verb in the active voice. Never soften a risk or a shortcoming to make a sentence read more positively.",
+  },
 };
 
 // =============================================================================
@@ -330,7 +347,7 @@ export function buildPlainLanguagePrompt({
     ...forChannel(guide?.rules ?? [], channel),
     ...CHANNEL_RULES[channel],
     ...(channel === "chat" ? (guide?.chatRules ?? []) : []),
-    INSTRUCTION_RULES[policy.instructions],
+    INSTRUCTION_RULES[policy.instructions][channel],
   ];
 
   const following = guide ? `, following ${guide.sources}` : "";

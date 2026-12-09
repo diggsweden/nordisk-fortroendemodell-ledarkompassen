@@ -899,6 +899,16 @@ describe("the phrases the prompts quote", () => {
     },
   );
 
+  it("tell the writer and the repair to translate the English fallback phrases, only where they are the fallback", () => {
+    for (const build of [buildAnalysisSystemPrompt, buildRepairSystemPrompt]) {
+      expect(build("fi")).toContain("write their equivalents in Finnish");
+      expect(build("is")).toContain("write their equivalents in Icelandic");
+      for (const locale of ["sv", "no", "da", "en"]) {
+        expect(build(locale)).not.toContain("write their equivalents");
+      }
+    }
+  });
+
   it("quote Norwegian in Norwegian prompts", () => {
     const p = phrasesFor("no");
     expect(buildAnalysisSystemPrompt("no")).toContain(`"${p.answered} …"`);

@@ -567,7 +567,7 @@ const DA: WordList = {
   substitutions: [
     {
       avoid: "der mangler / mangler information",
-      use: "det fremgår ikke af jeres svar",
+      use: "det, I har svaret; kun et ubesvaret eller oversprunget spørgsmål er noget, jeres svar ikke viser",
     },
     {
       avoid: "kritisk / centralt / særligt vigtigt",
@@ -589,6 +589,19 @@ export const WORD_LISTS: Readonly<Record<string, WordList>> = {
 /** The report language's example phrases; English where it has no list. */
 export const phrasesFor = (locale: string): Phrases =>
   (WORD_LISTS[locale] ?? EN).phrases;
+
+/**
+ * For a language without its own phrases: the prompts quote English ones,
+ * which a model copies as readily as it copied the Swedish into Norwegian.
+ * Empty where the language has its own.
+ */
+export const translatePhrasesNote = (
+  locale: string,
+  languageName: string,
+): string =>
+  WORD_LISTS[locale]
+    ? ""
+    : ` The example phrases quoted in this prompt are in English: write their equivalents in ${languageName}, never the English words.`;
 
 /** The English list always applies; the locale's own list is added when it exists. */
 function listsFor(locale: string): readonly WordList[] {
