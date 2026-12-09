@@ -7,6 +7,7 @@ import { defineForm } from "../types";
 import { analyze } from "./analyze";
 import { analysisReportSchema } from "./report-schema";
 import { aiRiskAssessmentSchema } from "./schema";
+import { AI_RISK_WRITING_POLICY } from "./section-prompts";
 
 export const aiRiskAssessmentForm = defineForm({
   id: "ai-risk-assessment",
@@ -27,6 +28,7 @@ export const aiRiskAssessmentForm = defineForm({
     { key: "sections.model-performance" },
     { key: "sections.transparency-control" },
   ],
+  writing: AI_RISK_WRITING_POLICY,
   aiConfiguration: {
     systemPrompt: [
       {

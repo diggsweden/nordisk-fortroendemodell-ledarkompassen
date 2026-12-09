@@ -9,6 +9,7 @@ import { Context, Effect, Layer } from "effect";
 import { getFormById } from "@/forms";
 import type { Form } from "@/forms/types";
 import { createFormTranslator } from "@/i18n/translator";
+import { buildPlainLanguagePrompt } from "@/lib/ai/plain-language";
 import { mergeWithGlobalPrompt } from "@/lib/ai/system-prompt";
 import {
   prepareFieldConfigs,
@@ -393,10 +394,23 @@ export class FormService extends Context.Service<FormService>()("FormService", {
             formInfoParts.push(`User Locale: ${locale}`);
           }
 
+          // Plain language for the user's locale, shaped by the form's
+          // writing policy. Depends only on locale and form, so it sits in
+          // the static prefix with the base prompt.
+          const plainLanguage = buildPlainLanguagePrompt({
+            locale: resolvedLocale,
+            channel: "chat",
+            policy: form.writing,
+          });
+
           // Assemble system messages array
           const systemMessages: SystemModelMessage[] = [
             // Include all base prompt messages from form configuration
             ...basePromptMessages,
+
+            ...(plainLanguage
+              ? [{ role: "system" as const, content: plainLanguage }]
+              : []),
 
             // Form Information
             {

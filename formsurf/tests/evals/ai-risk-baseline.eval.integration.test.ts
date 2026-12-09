@@ -13,12 +13,16 @@
  * Run:
  *   docker compose up -d chroma
  *   pnpm exec vitest run --config vitest.integration.config.ts tests/evals/
+ *
+ * EVAL_LOCALE=no runs it in Norwegian, where the plain-language block is
+ * on; EVAL_PLAIN_LANGUAGE=off drops the block for an A/B on latency and the
+ * plain-language counts.
  */
 import fs from "node:fs";
 import path from "node:path";
 
 import { Effect, Layer } from "effect";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { getFormById } from "@/forms";
 import { analyze } from "@/forms/ai-risk-assessment/analyze";
 import { getKnowledgeCollection } from "@/forms/types";
@@ -33,6 +37,18 @@ import {
   RealGenerationLayer,
 } from "../diagnostics/diag-layer";
 import { createMinimalFieldState } from "../helpers/test-data";
+import { plainLanguageMetrics } from "./plain-language-metrics";
+
+const LOCALE = process.env.EVAL_LOCALE ?? "en";
+const PLAIN_LANGUAGE = process.env.EVAL_PLAIN_LANGUAGE ?? "on";
+
+vi.mock("@/lib/ai/plain-language", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/ai/plain-language")>();
+  return process.env.EVAL_PLAIN_LANGUAGE === "off"
+    ? { ...actual, buildPlainLanguagePrompt: () => null }
+    : actual;
+});
 
 const FORM_ID = "ai-risk-assessment";
 const COLLECTION = getKnowledgeCollection(FORM_ID);
@@ -52,19 +68,19 @@ const FIELD_STATE = createMinimalFieldState();
 const buildInput = async (): Promise<AnalysisInput> => {
   const form = getFormById(FORM_ID);
   if (!form) throw new Error(`no such form: ${FORM_ID}`);
-  const fieldConfigs = await prepareFieldConfigs(FORM_ID, "en");
+  const fieldConfigs = await prepareFieldConfigs(FORM_ID, LOCALE);
   const submission = formatSubmission({
     fieldConfigs,
     data: FIELD_STATE as unknown as Record<string, unknown>,
     sections: form.sections,
-    locale: "en",
+    locale: LOCALE,
     policy: form.analysisConfiguration?.submissionPolicy,
   });
   return {
     formData: FIELD_STATE as unknown as Record<string, string | string[]>,
     prompt: submission.prompt,
     submission,
-    locale: "en",
+    locale: LOCALE,
     knowledgeCollection: COLLECTION,
   };
 };
@@ -140,13 +156,21 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
         identifiedRisks: report.riskAssessment.identifiedRisks.length,
         reportChars: reportJson.length,
         inlineCitations: cited,
+        locale: LOCALE,
+        plainLanguage: PLAIN_LANGUAGE,
+        plain: plainLanguageMetrics(report, LOCALE),
       };
 
       // Written to .output like the HCC reports: vitest attributes worker
       // stdout to whichever file is mid-run, so a suite running in parallel can
       // swallow these console lines. The file is the durable record.
       fs.writeFileSync(
-        path.join(OUTPUT_DIR, "ai-risk-baseline-report.json"),
+        path.join(
+          OUTPUT_DIR,
+          LOCALE === "en"
+            ? "ai-risk-baseline-report.json"
+            : `ai-risk-baseline-${LOCALE}-plain-${PLAIN_LANGUAGE}-report.json`,
+        ),
         `${JSON.stringify({ metrics, report }, null, 2)}\n`,
       );
       console.log(

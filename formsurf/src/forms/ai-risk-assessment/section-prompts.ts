@@ -2,16 +2,32 @@
  * Section-specific prompt builders for the AI Risk Assessment analysis.
  */
 import { getLanguageName } from "@/i18n/routing";
+import {
+  buildPlainLanguagePrompt,
+  type WritingPolicy,
+} from "@/lib/ai/plain-language";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 
+/** The report recommends actions and lays out a roadmap: instructions allowed. */
+export const AI_RISK_WRITING_POLICY: WritingPolicy = {
+  instructions: "allowed",
+};
+
 /**
- * Language directive appended to every generation prompt. Exported so the
+ * Language directive appended to every generation prompt, with the
+ * plain-language block for locales that have one. Exported so the
  * pipeline's inline prompts (area planning, per-area compliance, roadmap,
  * executive summary in analyze.ts) carry it too — without it those sections
  * come back in English regardless of the form locale.
  */
-export const languageInstruction = (locale: string) =>
-  `\n\nCRITICAL: Write ALL text in ${getLanguageName(locale)}. Every field, heading, and recommendation must be in ${getLanguageName(locale)}.`;
+export const languageInstruction = (locale: string) => {
+  const plainLanguage = buildPlainLanguagePrompt({
+    locale,
+    channel: "report",
+    policy: AI_RISK_WRITING_POLICY,
+  });
+  return `\n\nCRITICAL: Write ALL text in ${getLanguageName(locale)}. Every field, heading, and recommendation must be in ${getLanguageName(locale)}.${plainLanguage ? `\n\n${plainLanguage}` : ""}`;
+};
 
 /**
  * Formatting directive. Exported for the same reason `languageInstruction`

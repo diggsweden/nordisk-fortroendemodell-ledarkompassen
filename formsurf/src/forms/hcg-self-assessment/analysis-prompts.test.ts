@@ -11,7 +11,7 @@ import {
   buildSinglePassPrompt,
   buildSynthesisPrompt,
 } from "./analysis-prompts";
-import { CLIENT_EXAMPLES } from "./analysis-register";
+import { CLIENT_EXAMPLES, phrasesFor } from "./analysis-register";
 import { HCG_PRINCIPLES } from "./query-planner";
 
 const contextBlock =
@@ -864,5 +864,54 @@ describe("prompts — no claims about what the form asks", () => {
     expect(system).toMatch(
       /never (write|claim) that the (form|self-assessment) does not ask/i,
     );
+  });
+});
+
+describe("the phrases the prompts quote", () => {
+  // A live Norwegian report opened sentences "Era svar tyder på at dere …":
+  // the writer copied the Swedish examples the prompts quoted.
+  const SWEDISH =
+    /Ni har svarat|Era svar|framgår inte|Det kan vara värt|Vem hos er|vilket enligt/;
+  const withoutClientExamples = (prompt: string) =>
+    CLIENT_EXAMPLES.reduce(
+      (text, { before, after }) => text.replace(before, "").replace(after, ""),
+      prompt,
+    );
+
+  it.each(["no", "da", "en", "fi"])(
+    "are the report language's own in %s, apart from the client's labelled Swedish examples",
+    (locale) => {
+      const input: AnalysisInput = { ...legacy, locale };
+      const prompts = [
+        withoutClientExamples(buildAnalysisSystemPrompt(locale)),
+        buildRepairSystemPrompt(locale),
+        buildAreaPrompt({
+          principle: principle7,
+          researchBrief: "R",
+          backgroundBrief: "B",
+          input,
+          languageName: "L",
+        }),
+        buildSynthesisPrompt({ input, areaAssessments: [], part: "summary" }),
+        buildSynthesisPrompt({ input, areaAssessments: [], part: "points" }),
+      ];
+      for (const prompt of prompts) expect(prompt).not.toMatch(SWEDISH);
+    },
+  );
+
+  it("tell the writer and the repair to translate the English fallback phrases, only where they are the fallback", () => {
+    for (const build of [buildAnalysisSystemPrompt, buildRepairSystemPrompt]) {
+      expect(build("fi")).toContain("write their equivalents in Finnish");
+      expect(build("is")).toContain("write their equivalents in Icelandic");
+      for (const locale of ["sv", "no", "da", "en"]) {
+        expect(build(locale)).not.toContain("write their equivalents");
+      }
+    }
+  });
+
+  it("quote Norwegian in Norwegian prompts", () => {
+    const p = phrasesFor("no");
+    expect(buildAnalysisSystemPrompt("no")).toContain(`"${p.answered} …"`);
+    expect(buildRepairSystemPrompt("no")).toContain(`"${p.readAcross} …"`);
   });
 });

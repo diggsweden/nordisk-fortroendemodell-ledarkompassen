@@ -8,6 +8,7 @@
  */
 
 import { defineForm } from "../types";
+import { HCG_WRITING_POLICY } from "./analysis-prompts";
 import { hcgSubmissionPolicy } from "./analysis-submission-policy";
 import { analyze } from "./analyze";
 import { hcgAnalysisReportSchema } from "./report-schema";
@@ -53,6 +54,7 @@ export const hcgSelfAssessmentForm = defineForm({
       descriptionKey: "sections.descriptions.prompt-8",
     },
   ],
+  writing: HCG_WRITING_POLICY,
   aiConfiguration: {
     systemPrompt: [
       {

@@ -7,17 +7,33 @@
  * writer's prompt and the reviewer's rubric.
  */
 import { getLanguageName } from "@/i18n/routing";
+import {
+  buildPlainLanguagePrompt,
+  type WritingPolicy,
+} from "@/lib/ai/plain-language";
 import type { AnalysisSubmission } from "@/lib/effect/services/analysis-submission";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
-import { buildRegisterPrompt, registerReminder } from "./analysis-register";
+import {
+  buildRegisterPrompt,
+  type Phrases,
+  phrasesFor,
+  registerReminder,
+  translatePhrasesNote,
+} from "./analysis-register";
 import type { LintFinding } from "./analysis-review";
 import { CONTEXT_TAG } from "./query-planner";
+
+/** Phrases as the prompts quote them: each in double quotes, comma-separated. */
+const quoted = (phrases: readonly string[]) =>
+  phrases.map((phrase) => `"${phrase}"`).join(", ");
 
 // =============================================================================
 // System prompt
 // =============================================================================
 
-const BASE_SYSTEM_PROMPT = `You are analysing a self-assessment submission from the Human-Centric Compass.
+const baseSystemPrompt = (
+  p: Phrases,
+) => `You are analysing a self-assessment submission from the Human-Centric Compass.
 
 Your goal is to reflect on what the respondents answered about their organisation's human-centric practices across 8 principles, and to produce material for a discussion inside that organisation — not an audit, a verdict or a plan.
 
@@ -58,17 +74,17 @@ Human-centric governance is partly an art. Answers differ between contexts, coun
 
 ## Evidence Rules (CRITICAL)
 - The submission is the only evidence about the organisation. Every statement about the organisation rests on a specific answer, and the report names which one: the basedOn fields carry the ids of the questions each statement rests on.
-- Every answer carries a state tag ([yes], [no], [low], [neutral], [high], [skipped], [not answered]) and the submission's legend says what each one means. Read the tags as facts about what was answered and nothing more: a [no] or [low] is a no; a [neutral] is neither a yes nor a no and implies neither presence nor absence; a [not answered] or [skipped] question is open; a [yes] or [high] is what the respondents said — never an established fact about the organisation, and never graded ("kommit långt", "väl integrerat").
+- Every answer carries a state tag ([yes], [no], [low], [neutral], [high], [skipped], [not answered]) and the submission's legend says what each one means. Read the tags as facts about what was answered and nothing more: a [no] or [low] is a no; a [neutral] is neither a yes nor a no and implies neither presence nor absence; a [not answered] or [skipped] question is open; a [yes] or [high] is what the respondents said — never an established fact about the organisation, and never graded (${quoted(p.graded)}).
 - Never carry a conclusion from one question into a claim about another, and never extend a compound statement into a claim about something the question did not ask. Where two answers point in different directions, say so rather than choosing one.
-- Never attribute the report's own inference to the respondents: an inference is "vilket kan …", never "vilket enligt era svar kan …".
+- Never attribute the report's own inference to the respondents: an inference is "${p.inference} …", never "${p.inferenceAttributed} …".
 - Never introduce groups, topics, policies or examples the respondents did not mention. Use the respondents' own words for their target groups and their service.
 - Free-text answers are the respondents' own description. Refer to them as such.
 - The per-principle observations are written by the system from the answers, not by you: every answer is quoted there verbatim. Do not walk through the answers one by one — that is what the observations are for. Your prose interprets across them and says what they leave open — as a question, never as a claim that the answers do not show something the form never asked — and the basedOn ids say which answers a statement rests on. Nothing you write may contradict the observations.
-- Every sentence that says something about the organisation names the answer it rests on, in one of two ways, and never in any other: "Ni har svarat att …" (what they answered), or "Era svar tyder på att …" (what you read across the answers). A statement with neither — "Ni har en avsatt budget", "Det finns en innovationsfunktion", "Mandatet är inte tydligt" — is a claim about the world that the report has no standing to make, whatever the answer was. A [yes] or [high] answer is the case this matters most: write "Ni har svarat att ni har en avsatt budget för datakvalitet", never "Ni har en avsatt budget för datakvalitet".
-- "Det framgår inte av era svar om X" belongs only where the questions about X are [not answered] or [skipped]. Where X is answered [no] or [low], the answers do show it — they show a no. Write what was answered; never file a no under what the answers do not show.
+- Every sentence that says something about the organisation names the answer it rests on, in one of two ways, and never in any other: "${p.answered} …" (what they answered), or "${p.readAcross} …" (what you read across the answers). A statement with neither — ${quoted(p.flatFacts)} — is a claim about the world that the report has no standing to make, whatever the answer was. A [yes] or [high] answer is the case this matters most: write "${p.attributedFact} ${p.factTopic}", never "${p.flatFacts[0]} ${p.factTopic}".
+- "${p.notShown} X" belongs only where the questions about X are [not answered] or [skipped]. Where X is answered [no] or [low], the answers do show it — they show a no. Write what was answered; never file a no under what the answers do not show.
 - Never say the respondents did not answer something the form did not ask, and never write that the self-assessment does not ask about a topic: if the form does not cover it, leave it out.
 - Observations about who the service is aimed at belong under principle 1 and principle 6 only; do not repeat them under every principle.
-- Discussion points contain no measures: no "till exempel genom att …", no "Att utse/utforma/införa … kan …", no feature proposals. Ask the question and leave it open.
+- Discussion points contain no measures: ${p.measures.map((m) => `no "${m}"`).join(", ")}, no feature proposals. Ask the question and leave it open.
 - Vary how paragraphs open, and never describe a submission as having "begun" or "started" something when the answers were high, or when no question was answered.
 
 ## Report Requirements
@@ -93,10 +109,27 @@ All text content in the report must be plain text only. Do NOT use markdown form
 - Bullet points or numbered lists within string fields (use the structured array fields instead)
 The report structure is defined by the schema — the UI handles all visual formatting.`;
 
-/** The full system prompt for a report language: base, register, language requirement. */
+/**
+ * The compass guides and never instructs (FEEDBACK.md N11, G2/G3). The
+ * report bans the imperative outright; the chat may still explain how to
+ * use the form (see INSTRUCTION_RULES in lib/ai/plain-language.ts).
+ */
+export const HCG_WRITING_POLICY: WritingPolicy = { instructions: "never" };
+
+/** The plain-language block for the report, set after the register it defers to. */
+const plainLanguageBlock = (locale: string) => {
+  const block = buildPlainLanguagePrompt({
+    locale,
+    channel: "report",
+    policy: HCG_WRITING_POLICY,
+  });
+  return block ? `\n\n${block}` : "";
+};
+
+/** The full system prompt for a report language: base, register, plain language, language requirement. */
 export function buildAnalysisSystemPrompt(locale: string): string {
   const languageName = getLanguageName(locale);
-  return `${BASE_SYSTEM_PROMPT}\n\n${buildRegisterPrompt(locale)}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.`;
+  return `${baseSystemPrompt(phrasesFor(locale))}\n\n${buildRegisterPrompt(locale)}${plainLanguageBlock(locale)}\n\nCRITICAL LANGUAGE REQUIREMENT: You MUST write the entire analysis in ${languageName}. All text, headings, and content must be in ${languageName}. Do not use any other language.${translatePhrasesNote(locale, languageName)}`;
 }
 
 // =============================================================================
@@ -264,7 +297,8 @@ export function buildAreaPrompt({
   readonly avoid?: readonly string[];
 }): string {
   const n = String(principle.number);
-  return `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${researchBrief}\n\n${backgroundBrief}\n\n${submissionForPrinciple(input, principle.tag)}\n\nAssess ONLY principle ${n}: "${principle.title}". The observations for this principle are written by the system from the answers themselves and quote every answer verbatim; you write the summary and the discussion points. Do not walk through them one by one — interpret across them in two to four sentences and say what they leave open, naming the answer each statement rests on. What they leave open is said as a question — "Hur …?", "Vem hos er …?", "Det kan vara värt att diskutera hur …" — never as "det framgår inte av era svar hur/vilket/varför …" about something the form did not ask: the respondents were never asked that, so the answers cannot fail to show it. Use the opener "Det kan vara värt att diskutera" (or its equivalent) at most once for this principle. Base every statement on the answers shown above, and list the ids of the questions each discussion point rests on in basedOn. If none of this principle's questions were answered (blank or "don't know"), do not infer practice: assign practiceLevel "early" with a correspondingly low score, say in the summary that the answers did not cover this principle, and phrase the discussion points around the unanswered questions. Set areaNumber to ${n}. Write all report text, including areaName, in ${languageName}.${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
+  const p = phrasesFor(input.locale);
+  return `## Research Context for "${principle.title}" (background material — summarise, never quote)\n\n${researchBrief}\n\n${backgroundBrief}\n\n${submissionForPrinciple(input, principle.tag)}\n\nAssess ONLY principle ${n}: "${principle.title}". The observations for this principle are written by the system from the answers themselves and quote every answer verbatim; you write the summary and the discussion points. Do not walk through them one by one — interpret across them in two to four sentences and say what they leave open, naming the answer each statement rests on. What they leave open is said as a question — "${p.how}", "${p.who}", "${p.discussHow} …" — never as "${p.notShownHow} …" about something the form did not ask: the respondents were never asked that, so the answers cannot fail to show it. Use the opener "${p.discuss}" (or its equivalent) at most once for this principle. Base every statement on the answers shown above, and list the ids of the questions each discussion point rests on in basedOn. If none of this principle's questions were answered (blank or "don't know"), do not infer practice: assign practiceLevel "early" with a correspondingly low score, say in the summary that the answers did not cover this principle, and phrase the discussion points around the unanswered questions. Set areaNumber to ${n}. Write all report text, including areaName, in ${languageName}.${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
 }
 
 export type SynthesisPart = "summary" | "points";
@@ -300,11 +334,11 @@ export function digestView(areaAssessments: unknown): unknown {
   });
 }
 
-const SYNTHESIS_INSTRUCTIONS: Record<SynthesisPart, string> = {
-  summary:
-    'Synthesise the overall summary and the metadata from the per-principle assessments above. The overall level and score must follow from the individual scores. Every item of keyStrengths and keyGaps is an object with text and basedOn: the text opens from the answers — "Ni har svarat att …" where it rests on one answer, "Era svar tyder på att …" where it reads across several — and never states a [high] or [yes] answer as a flat fact about the organisation ("Ni har en avsatt budget …" is the fault to avoid; "Ni har svarat att ni har en avsatt budget …" is right), and basedOn lists the ids of the questions it rests on — a strength rests on chosen answers, never on a blank question; an open question may rest on blank, skipped or answered ones. Every gap is about a question the form asked or left blank: a dimension no question covers is not a gap of theirs, and a sentence that the answers do not show it is not written — put it to them as a question, or leave it out. The keyObservations of each assessment quote the answers verbatim; nothing you write may contradict them, and you do not walk through them one by one — the summary interprets across principles. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Do not introduce findings that contradict the assessments.',
-  points:
-    "Collect the discussion points from the per-principle assessments above, grouped by category. Select the six to nine questions that matter most across principles. A collected point may keep the question as its title; its description is new — two or three sentences, written from the summaries and the answers, on why this question matters across principles, never a sentence from a per-principle point. Every point must be traceable to at least one assessment above, carry the question ids it rests on in basedOn, and stay a question to the organisation — never an instruction, never a measure. Every statement about the organisation opens from the answers ('Ni har svarat att …' or 'Era svar tyder på att …'), never as a flat fact; do not walk through the answers one by one, and nothing you write may contradict the observations.",
+const SYNTHESIS_INSTRUCTIONS: Record<SynthesisPart, (p: Phrases) => string> = {
+  summary: (p) =>
+    `Synthesise the overall summary and the metadata from the per-principle assessments above. The overall level and score must follow from the individual scores. Every item of keyStrengths and keyGaps is an object with text and basedOn: the text opens from the answers — "${p.answered} …" where it rests on one answer, "${p.readAcross} …" where it reads across several — and never states a [high] or [yes] answer as a flat fact about the organisation ("${p.flatFacts[0]} …" is the fault to avoid; "${p.attributedFact} …" is right), and basedOn lists the ids of the questions it rests on — a strength rests on chosen answers, never on a blank question; an open question may rest on blank, skipped or answered ones. Every gap is about a question the form asked or left blank: a dimension no question covers is not a gap of theirs, and a sentence that the answers do not show it is not written — put it to them as a question, or leave it out. The keyObservations of each assessment quote the answers verbatim; nothing you write may contradict them, and you do not walk through them one by one — the summary interprets across principles. metadata.projectName is a short title for the initiative taken from the submission itself — never a version, a framework name or a description. Do not introduce findings that contradict the assessments.`,
+  points: (p) =>
+    `Collect the discussion points from the per-principle assessments above, grouped by category. Select the six to nine questions that matter most across principles. A collected point may keep the question as its title; its description is new — two or three sentences, written from the summaries and the answers, on why this question matters across principles, never a sentence from a per-principle point. Every point must be traceable to at least one assessment above, carry the question ids it rests on in basedOn, and stay a question to the organisation — never an instruction, never a measure. Every statement about the organisation opens from the answers ('${p.answered} …' or '${p.readAcross} …'), never as a flat fact; do not walk through the answers one by one, and nothing you write may contradict the observations.`,
 };
 
 /**
@@ -326,7 +360,7 @@ export function buildSynthesisPrompt({
 }): string {
   const shown =
     part === "points" ? digestView(areaAssessments) : areaAssessments;
-  return `${submissionForSynthesis(input)}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(shown)}\n\n${SYNTHESIS_INSTRUCTIONS[part]}${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
+  return `${submissionForSynthesis(input)}\n\n## Per-Principle Assessments Already Produced\n\n${JSON.stringify(shown)}\n\n${SYNTHESIS_INSTRUCTIONS[part](phrasesFor(input.locale))}${rejectedNote(avoid)}\n\n${registerReminder(input.locale)}`;
 }
 
 // =============================================================================
@@ -373,22 +407,24 @@ export function buildRewritePrompt({
  */
 export function buildRepairSystemPrompt(locale: string): string {
   const languageName = getLanguageName(locale);
+  const p = phrasesFor(locale);
+  const [shown, unclear, notClear] = p.notShownVariants;
   return `${buildRegisterPrompt(locale, { examples: false })}
 
 ## Rewriting
 Work sentence by sentence. A string is usually two or three sentences, and a finding is about one of them, or one clause after a "men": the part that reports what was answered is sound and stays as it is, word for word; the faulty part gets the fix for its rule below, which may turn it into a question or remove it. This is not a paraphrase. A rewrite that says the same thing in other words fails the same rule again, so change what the faulty part claims, not how it is worded; the rewrite may be shorter than the original, and it keeps the evidence the string rests on. Each finding is tagged with every rule it failed; apply the fix for each of them — one rewrite has to clear them all, there is no second repair:
 - G1, G2 (a tag misreported, a direction or strength moved): say what the finding says was answered, no more and no less — a [yes] is what they said, not a beginning; a [no] is a no, not a gap; a [neutral] is neither.
-- G3 (stated flatly, no attribution): open the sentence from the answers — "Ni har svarat att …", "Era svar tyder på att …".
-- G4 (the answers do not show something): where the question was answered, say what was answered instead. Where the sentence says the answers do not show, leave unclear or do not reveal some dimension the form never asked about, the claim itself is the fault, not its wording: "Era svar visar inte hur …", "det är oklart om …" and "det framgår inte hur …" are the same claim in different words, and a rewrite that swaps one for another fails the same rule again. Either ask it as a question to the organisation about that dimension ("Hur …?", "Det kan vara värt att diskutera hur …") or leave that sentence out.
+- G3 (stated flatly, no attribution): open the sentence from the answers — "${p.answered} …", "${p.readAcross} …".
+- G4 (the answers do not show something): where the question was answered, say what was answered instead. Where the sentence says the answers do not show, leave unclear or do not reveal some dimension the form never asked about, the claim itself is the fault, not its wording: "${shown}", "${unclear}" and "${notClear}" are the same claim in different words, and a rewrite that swaps one for another fails the same rule again. Either ask it as a question to the organisation about that dimension ("${p.how}", "${p.discussHow} …") or leave that sentence out.
 - G5 (attributes or names what was never mentioned): remove the invented group, topic, example or attribution.
 - G6 (the declared questions are the wrong ones): rewrite the sentence so it rests on the questions it declares, or leave it out.
 - R1 (walks through the answers one by one): replace the restated answers with what they leave open, read across them.
 - R2 (advice, an instruction, a measure): turn it into a question to the organisation, or leave that sentence out.
 - R3 (repeats another string nearly word for word): say it in new words — different sentences, same substance.
 - R4 (grades, intensifies, states a consequence as fact, third person): hedge the consequence, drop the grading, address the respondents.
-Return exactly one rewrite per path, with the path copied verbatim; do not add, drop or reorder items; never put question ids in the text. Fix only what the findings name: do not add a statement that the answers do not show something, do not say anything is missing, and do not introduce a new claim about an answer — a rewrite that trades one fault for another is worse than the original. The rewrite is reviewed again on every rule, not only the tagged ones. An open question in the original — "Hur …?", "lämnar öppet hur …", "Det kan vara värt att diskutera …" — stays a question; never turn it into a statement that the answers do not show something.
+Return exactly one rewrite per path, with the path copied verbatim; do not add, drop or reorder items; never put question ids in the text. Fix only what the findings name: do not add a statement that the answers do not show something, do not say anything is missing, and do not introduce a new claim about an answer — a rewrite that trades one fault for another is worse than the original. The rewrite is reviewed again on every rule, not only the tagged ones. An open question in the original — "${p.how}", "${p.leavesOpen} …", "${p.discuss} …" — stays a question; never turn it into a statement that the answers do not show something.
 
-CRITICAL LANGUAGE REQUIREMENT: Write every rewrite in ${languageName}.`;
+CRITICAL LANGUAGE REQUIREMENT: Write every rewrite in ${languageName}.${translatePhrasesNote(locale, languageName)}`;
 }
 
 // =============================================================================

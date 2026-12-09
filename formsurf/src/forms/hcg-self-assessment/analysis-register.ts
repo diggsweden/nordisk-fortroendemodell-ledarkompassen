@@ -45,6 +45,51 @@ type WordList = {
     readonly avoid: string;
     readonly use: string;
   }>;
+  /** The language's own wording for the examples quoted in the prompts. */
+  readonly phrases: Phrases;
+};
+
+/**
+ * The example wording the prompts quote, in one language. The prompts are in
+ * English but quote what a sentence should and should not look like, and a
+ * model copies a quoted example into the report as it stands: Swedish
+ * examples put "Era svar tyder på at dere …" into Norwegian reports. Each
+ * prompt therefore quotes the report language's own phrases; a language
+ * without a list gets the English ones. The Swedish phrases are the wording
+ * the prompts quoted before the phrasebook, unchanged.
+ */
+export type Phrases = {
+  /** What one answer said. */
+  readonly answered: string;
+  /** A reading across several answers. */
+  readonly readAcross: string;
+  /** The not-shown opener, for a blank or skipped question. */
+  readonly notShown: string;
+  /** The not-shown claim about a dimension the form never asked. */
+  readonly notShownHow: string;
+  /** Three wordings of that same claim, for the repair. */
+  readonly notShownVariants: readonly [string, string, string];
+  readonly how: string;
+  readonly who: string;
+  /** The invitation to discuss, as an opener. */
+  readonly discuss: string;
+  readonly discussHow: string;
+  /** "leaves open how", mid-sentence. */
+  readonly leavesOpen: string;
+  /** The report's own inference … */
+  readonly inference: string;
+  /** … wrongly attributed to the respondents. */
+  readonly inferenceAttributed: string;
+  /** Grading of a high answer. */
+  readonly graded: readonly string[];
+  /** Flat facts about the organisation; the first is the budget case. */
+  readonly flatFacts: readonly [string, string, string];
+  /** The budget case, attributed. */
+  readonly attributedFact: string;
+  /** What the budget is for, completing both budget sentences. */
+  readonly factTopic: string;
+  /** Measures smuggled into a discussion point. */
+  readonly measures: readonly string[];
 };
 
 // =============================================================================
@@ -101,6 +146,36 @@ const EN: WordList = {
     "You have answered that",
     "It may be worth discussing",
   ],
+  phrases: {
+    answered: "You have answered that",
+    readAcross: "Your answers suggest that",
+    notShown: "Your answers do not show whether",
+    notShownHow: "your answers do not show how/which/why",
+    notShownVariants: [
+      "Your answers do not show how …",
+      "it is unclear whether …",
+      "it is not clear how …",
+    ],
+    how: "How …?",
+    who: "Who in your organisation …?",
+    discuss: "It may be worth discussing",
+    discussHow: "It may be worth discussing how",
+    leavesOpen: "leaves open how",
+    inference: "which may",
+    inferenceAttributed: "which, according to your answers, may",
+    graded: ["have come a long way", "well integrated"],
+    flatFacts: [
+      "You have a dedicated budget",
+      "There is an innovation function",
+      "The mandate is not clear",
+    ],
+    attributedFact: "You have answered that you have a dedicated budget",
+    factTopic: "for data quality",
+    measures: [
+      "for example by …",
+      "Appointing/designing/introducing … could …",
+    ],
+  },
   substitutions: [
     {
       avoid: "lacks / is missing / insufficient",
@@ -244,6 +319,33 @@ const SV: WordList = {
     "Ni har svarat att",
     "Det kan vara värt att diskutera",
   ],
+  phrases: {
+    answered: "Ni har svarat att",
+    readAcross: "Era svar tyder på att",
+    notShown: "Det framgår inte av era svar om",
+    notShownHow: "det framgår inte av era svar hur/vilket/varför",
+    notShownVariants: [
+      "Era svar visar inte hur …",
+      "det är oklart om …",
+      "det framgår inte hur …",
+    ],
+    how: "Hur …?",
+    who: "Vem hos er …?",
+    discuss: "Det kan vara värt att diskutera",
+    discussHow: "Det kan vara värt att diskutera hur",
+    leavesOpen: "lämnar öppet hur",
+    inference: "vilket kan",
+    inferenceAttributed: "vilket enligt era svar kan",
+    graded: ["kommit långt", "väl integrerat"],
+    flatFacts: [
+      "Ni har en avsatt budget",
+      "Det finns en innovationsfunktion",
+      "Mandatet är inte tydligt",
+    ],
+    attributedFact: "Ni har svarat att ni har en avsatt budget",
+    factTopic: "för datakvalitet",
+    measures: ["till exempel genom att …", "Att utse/utforma/införa … kan …"],
+  },
   substitutions: [
     {
       avoid: "det saknas / saknas information",
@@ -351,17 +453,42 @@ const NO: WordList = {
   jargon: ["approach", "institusjonaliser*", "skaler* opp", "best practice"],
   openers: [
     "Svarene deres tyder på at",
-    "Selvevalueringen deres viser at",
+    "Egenvurderingen deres viser at",
     "Dere har svart at",
-    "Det går ikke fram av svarene deres om",
     "Det kan være verdt å diskutere",
   ],
+  phrases: {
+    answered: "Dere har svart at",
+    readAcross: "Svarene deres tyder på at",
+    notShown: "Svarene deres viser ikke om",
+    notShownHow: "svarene deres viser ikke hvordan/hvilken/hvorfor",
+    notShownVariants: [
+      "Svarene deres viser ikke hvordan …",
+      "det er uklart om …",
+      "det går ikke fram hvordan …",
+    ],
+    how: "Hvordan …?",
+    who: "Hvem hos dere …?",
+    discuss: "Det kan være verdt å diskutere",
+    discussHow: "Det kan være verdt å diskutere hvordan",
+    leavesOpen: "lar det stå åpent hvordan",
+    inference: "noe som kan",
+    inferenceAttributed: "noe som ifølge svarene deres kan",
+    graded: ["kommet langt", "godt integrert"],
+    flatFacts: [
+      "Dere har et avsatt budsjett",
+      "Det finnes en innovasjonsfunksjon",
+      "Mandatet er ikke tydelig",
+    ],
+    attributedFact: "Dere har svart at dere har et avsatt budsjett",
+    factTopic: "for datakvalitet",
+    measures: ["for eksempel ved å …", "Å utpeke/utforme/innføre … kan …"],
+  },
   substitutions: [
     {
       avoid: "det mangler / mangler informasjon",
-      use: "det går ikke fram av svarene deres",
+      use: "det dere har svart; bare et ubesvart eller hoppet over spørsmål er noe svarene deres ikke viser",
     },
-    { avoid: "kritisk", use: "sentral" },
     { avoid: "institusjonalisere", use: "bli en del av ordinær drift" },
     { avoid: "skalere opp", use: "brukes bredere" },
     { avoid: "betydelig / kritisk", use: "stryk forsterkeren" },
@@ -410,14 +537,41 @@ const DA: WordList = {
     "I har svaret, at",
     "Det kan være værd at drøfte",
   ],
+  phrases: {
+    answered: "I har svaret, at",
+    readAcross: "Jeres svar tyder på, at",
+    notShown: "Det fremgår ikke af jeres svar, om",
+    notShownHow: "det fremgår ikke af jeres svar, hvordan/hvilken/hvorfor",
+    notShownVariants: [
+      "Jeres svar viser ikke, hvordan …",
+      "det er uklart, om …",
+      "det fremgår ikke, hvordan …",
+    ],
+    how: "Hvordan …?",
+    who: "Hvem hos jer …?",
+    discuss: "Det kan være værd at drøfte",
+    discussHow: "Det kan være værd at drøfte, hvordan",
+    leavesOpen: "lader det stå åbent, hvordan",
+    inference: "hvilket kan",
+    inferenceAttributed: "hvilket ifølge jeres svar kan",
+    graded: ["er nået langt", "godt integreret"],
+    flatFacts: [
+      "I har et afsat budget",
+      "Der findes en innovationsfunktion",
+      "Mandatet er ikke tydeligt",
+    ],
+    attributedFact: "I har svaret, at I har et afsat budget",
+    factTopic: "til datakvalitet",
+    measures: ["for eksempel ved at …", "At udpege/udforme/indføre … kan …"],
+  },
   substitutions: [
     {
       avoid: "der mangler / mangler information",
-      use: "det fremgår ikke af jeres svar",
+      use: "det, I har svaret; kun et ubesvaret eller oversprunget spørgsmål er noget, jeres svar ikke viser",
     },
     {
-      avoid: "kritisk / centralt / särskilt viktigt",
-      use: "stryk ordet — säg vad som står på spel i stället",
+      avoid: "kritisk / centralt / særligt vigtigt",
+      use: "stryg ordet — sig, hvad der står på spil, i stedet",
     },
     { avoid: "institutionalisere", use: "blive en del af den daglige drift" },
     { avoid: "skalere op", use: "bruges bredere" },
@@ -431,6 +585,23 @@ export const WORD_LISTS: Readonly<Record<string, WordList>> = {
   no: NO,
   da: DA,
 };
+
+/** The report language's example phrases; English where it has no list. */
+export const phrasesFor = (locale: string): Phrases =>
+  (WORD_LISTS[locale] ?? EN).phrases;
+
+/**
+ * For a language without its own phrases: the prompts quote English ones,
+ * which a model copies as readily as it copied the Swedish into Norwegian.
+ * Empty where the language has its own.
+ */
+export const translatePhrasesNote = (
+  locale: string,
+  languageName: string,
+): string =>
+  WORD_LISTS[locale]
+    ? ""
+    : ` The example phrases quoted in this prompt are in English: write their equivalents in ${languageName}, never the English words.`;
 
 /** The English list always applies; the locale's own list is added when it exists. */
 function listsFor(locale: string): readonly WordList[] {
@@ -478,9 +649,10 @@ export const displayTerm = (pattern: string) => pattern.replaceAll("*", "");
 // Prompt
 // =============================================================================
 
-const RULES = [
+const RULES: ReadonlyArray<string | ((phrases: Phrases) => string)> = [
   'Address the reader in the second person plural (Swedish ni/er, Norwegian dere, Danish I/jeres, English you). The subject of every claim is the answers or the self-assessment, never "the organisation" in the third person.',
-  'Open every statement about the organisation from the answers, using the openers below or close variants. "Ni har svarat att …" for what one answer said and "Era svar tyder på att …" for a reading across several are both the required form; the fault is walking through the answers one by one, which the observations already do verbatim. Refer to free-text answers as the respondents\' own description.',
+  (p: Phrases) =>
+    `Open every statement about the organisation from the answers, using the openers below or close variants. "${p.answered} …" for what one answer said and "${p.readAcross} …" for a reading across several are both the required form; the fault is walking through the answers one by one, which the observations already do verbatim. Refer to free-text answers as the respondents' own description.`,
   'Consequences are possibilities, never facts: "can give", "may in turn", "could make it harder to". Never "creates", "leads to", "means that".',
   "Absence is not deficit. Where a question was left blank or skipped, say that the answers do not show it; never say something is lacking, missing or insufficient. Where a question was answered, say what was answered — a no is a no, not a gap. Where the form never asked, write nothing about it as a gap: what the answers leave open is a question to the organisation, never a claim that the answers fail to show it.",
   'Discussion points are questions to the organisation, modelled on the compass\'s own challenge prompts ("Who in your organisation looks after …?", "How would you …?"), or "You may want to discuss …". Never open a sentence with an imperative verb, and never give instructions.',
@@ -535,9 +707,9 @@ export function buildRegisterPrompt(
 The report is material for a discussion inside the organisation, written to colleagues in the public sector. It reflects on what the respondents answered. It never states how things are in the organisation, and it never grades or instructs.
 
 Rules:
-${RULES.map((rule, index) => `${String(index + 1)}. ${rule}`).join("\n")}
+${RULES.map((rule, index) => `${String(index + 1)}. ${typeof rule === "string" ? rule : rule(phrasesFor(locale))}`).join("\n")}
 
-Required openers for claims about the organisation: ${openers}. The not-shown opener belongs only to a question left blank or skipped; an answered question is reported as what was answered, and a dimension the form never asked is a question to the organisation.
+Required openers for claims about the organisation: ${openers}. The not-shown opener ("${phrasesFor(locale).notShown} …") belongs only to a question left blank or skipped; an answered question is reported as what was answered, and a dimension the form never asked is a question to the organisation.
 
 Do not use these words in any inflection:
 ${banned}
