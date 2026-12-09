@@ -7,11 +7,8 @@
 
 import { defineReportRenderers } from "../types";
 import { AIRiskAssessmentReport } from "./report-component";
-import { AnalysisReportPDF } from "./report-pdf";
 import type { AnalysisReport } from "./report-schema";
 
 export const aiRiskAssessmentRenderers = defineReportRenderers<AnalysisReport>({
   ReportComponent: AIRiskAssessmentReport,
-  ReportPDF: AnalysisReportPDF,
-  pdfSource: "print-page",
 });

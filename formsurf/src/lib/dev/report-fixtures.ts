@@ -83,7 +83,7 @@ export type FixtureListing = {
   file: string;
   formId?: string;
   createdAt?: string;
-  /** Whether the form has a PDF template / HTML component registered. */
+  /** Whether the form has a report component (rendered as HTML and printed to PDF). */
   hasPdf?: boolean;
   hasHtml?: boolean;
   htmlUrl: string;
@@ -118,7 +118,7 @@ export async function listFixtures(): Promise<FixtureListing[]> {
           ...urls,
           formId,
           createdAt,
-          hasPdf: Boolean(renderers?.ReportPDF),
+          hasPdf: Boolean(renderers?.ReportComponent),
           hasHtml: Boolean(renderers?.ReportComponent),
         };
       } catch (cause) {

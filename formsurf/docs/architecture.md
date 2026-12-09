@@ -88,8 +88,8 @@ src/forms/
     ├── schema.ts         # Zod schema with .register(formRegistry, ...)
     ├── analyze.ts        # Effect-based analysis pipeline
     ├── section-prompts.ts / section-schemas.ts
-    ├── renderers.ts       # defineReportRenderers(...) — the JSX pair
-    ├── report-component.tsx / report-pdf.tsx
+    ├── renderers.ts       # defineReportRenderers(...) — the report component
+    ├── report-component.tsx  # web report, and in its print layout the PDF
     └── messages/         # Per-locale translation JSON
 ```
 
@@ -105,23 +105,21 @@ the form graph under node's native type stripping, which erases types but
 cannot transform JSX — a single `.tsx` import reachable from
 `forms/index.ts` breaks ingestion with `ERR_UNKNOWN_FILE_EXTENSION`. So
 `form.ts` carries only `analysisConfiguration.analyze` and its
-`reportSchema` (plain Zod, no JSX), and each form's `renderers.ts` pairs
-its `ReportComponent` with its `ReportPDF`:
+`reportSchema` (plain Zod, no JSX), and each form's `renderers.ts`
+registers its `ReportComponent`:
 
 ```typescript
 // src/forms/<id>/renderers.ts
 export const myFormRenderers = defineReportRenderers<MyAnalysisReport>({
   ReportComponent: MyReport,
-  ReportPDF: MyReportPDF,
 });
 ```
 
 `defineReportRenderers<TReport>()` is where the compile-time check lives:
-both the component's props and the PDF template's props must match the
-form's report type (`report-schema.ts`), then `TReport` is erased so the
-pair is storable in the registry. Render sites — the results page and the
-PDF routes — look the pair up with `getReportRenderers(formId)`; nothing
-else imports it.
+the component's props must match the form's report type
+(`report-schema.ts`), then `TReport` is erased so it is storable in the
+registry. Render sites — the results page and the print pages — look it up
+with `getReportRenderers(formId)`; nothing else imports it.
 
 For the same reason JSON imports carry `with { type: "json" }` throughout
 `src/`: node requires the attribute even where tsc's `resolveJsonModule`
@@ -144,6 +142,17 @@ z.string().register(formRegistry, {
 The metadata drives field rendering (`gridColumn`, `optionsColumns`,
 `sectionKey`) and AI behaviour (`aiHint`). See `CLAUDE.md`'s
 "Zod Schema Registration" entry for the full set of options.
+
+### Report PDFs
+
+The PDF is the form's own `ReportComponent`, rendered with
+`layout="print"` (everything expanded, no client state, links written out)
+on `/[locale]/print/results/[uuid]`. `/api/results/[uuid]/pdf` fetches that
+page from the app itself, inlines its CSS and fonts and strips its scripts
+(`lib/pdf/print-html.ts`), then has Gotenberg's Chromium print it
+(`PdfPrintService`). Page breaks are CSS in the components; see
+`components/print/keep-together.tsx`. Gotenberg runs as the Upsun
+`gotenberg` service and, locally, in docker compose on port 3002.
 
 ## Chat & RAG flow
 

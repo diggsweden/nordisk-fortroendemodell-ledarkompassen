@@ -1,11 +1,11 @@
 /**
  * GET /api/dev/report-pdf?file=<fixture>.json&locale=<locale>
  *
- * Development-only PDF preview harness. Renders a stored analysis blob —
- * dumped straight out of Valkey — through the exact template path used by
- * `/api/results/[uuid]/pdf`, without needing a live report or a round trip
- * through the wizard. The form's own template is resolved from the blob's
- * `formId`, so any form with a `ReportPDF` renders here.
+ * Development-only PDF preview harness. Prints a stored analysis blob —
+ * dumped straight out of Valkey — the way `/api/results/[uuid]/pdf` prints a
+ * live one: its print page (`/[locale]/print/dev-report`) through Gotenberg,
+ * without needing a live report or a round trip through the wizard. The
+ * form's report component is resolved from the blob's `formId`.
  *
  * Fixtures live in `dev-reports/` (gitignored) at the app root; dump one with:
  *   scripts/get-report.sh <uuid>            # local docker compose valkey
@@ -17,13 +17,10 @@
  * outside development, so it cannot be reached in a deployed environment.
  */
 
-import { Readable } from "node:stream";
-import { renderToStream } from "@react-pdf/renderer";
 import type { NextRequest } from "next/server";
 
 import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, type SupportedLocale } from "@/i18n/routing";
-import { createFormTranslator } from "@/i18n/translator";
 import {
   devPreviewEnabled,
   listFixtures,
@@ -33,8 +30,6 @@ import {
 } from "@/lib/dev/report-fixtures";
 import { runEffect } from "@/lib/effect/runtime";
 import { PdfPrintService } from "@/lib/effect/services/PdfPrintService";
-// Registers Unicode-capable PDF fonts (module side effect).
-import "@/lib/pdf/fonts";
 import { printPagePath } from "@/lib/pdf/print-path";
 
 export async function GET(request: NextRequest) {
@@ -76,10 +71,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const ReportPDF = getReportRenderers(stored.formId)?.ReportPDF;
-  if (!ReportPDF) {
+  if (!getReportRenderers(stored.formId)) {
     return Response.json(
-      { error: `No PDF template for form "${stored.formId}"` },
+      { error: `No report component for form "${stored.formId}"` },
       { status: 404 },
     );
   }
@@ -92,54 +86,23 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Same choice as the real route; `&engine=template` forces the react-pdf
-  // template so the two can be compared side by side.
-  if (
-    getReportRenderers(stored.formId)?.pdfSource === "print-page" &&
-    params.get("engine") !== "template"
-  ) {
-    const pdf = await runEffect(
-      PdfPrintService.use((printer) =>
-        printer.printPage(
-          printPagePath(
-            locale,
-            `dev-report?file=${encodeURIComponent(requestedFile)}`,
-          ),
-          {},
+  const pdf = await runEffect(
+    PdfPrintService.use((printer) =>
+      printer.printPage(
+        printPagePath(
+          locale,
+          `dev-report?file=${encodeURIComponent(requestedFile)}`,
         ),
       ),
-    );
-    return new Response(pdf, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `inline; filename="dev-${requestedFile}.pdf"`,
-        "Cache-Control": "no-store",
-      },
-    });
-  }
-
-  const translator = await createFormTranslator(locale, stored.formId);
-  const document = ReportPDF({
-    report: stored.report as never,
-    sources: stored.sources as never,
-    createdAt: stored.createdAt,
-    t: (key: string, values?: Record<string, string | number>) =>
-      translator(`report.${key}`, values),
-  });
-
-  const nodeStream = await renderToStream(document);
-
-  return new Response(
-    Readable.toWeb(nodeStream as Readable) as ReadableStream,
-    {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        // Inline so a browser tab reload is the whole iteration loop.
-        "Content-Disposition": `inline; filename="dev-${requestedFile}.pdf"`,
-        "Cache-Control": "no-store",
-      },
-    },
+    ),
   );
+  return new Response(pdf, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      // Inline so a browser tab reload is the whole iteration loop.
+      "Content-Disposition": `inline; filename="dev-${requestedFile}.pdf"`,
+      "Cache-Control": "no-store",
+    },
+  });
 }

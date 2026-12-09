@@ -5,7 +5,6 @@
  * including AI configuration and tool settings.
  */
 
-import type { DocumentProps } from "@react-pdf/renderer";
 import type { SystemModelMessage } from "ai";
 import type React from "react";
 import type { z } from "zod";
@@ -70,22 +69,6 @@ export type FormSectionDef = {
    * @default true
    */
   numbered?: boolean;
-};
-
-/**
- * Props contract for form-owned PDF report templates.
- *
- * @template TReport - The type of the analysis report
- */
-export type ReportPDFProps<TReport> = {
-  report: TReport;
-  sources: SourceDocument[];
-  createdAt: string;
-  /**
-   * Translations function scoped to the "report" namespace. Values fill the
-   * placeholders of an ICU message.
-   */
-  t: (key: string, values?: Record<string, string | number>) => string;
 };
 
 /**
@@ -169,26 +152,13 @@ export type ReportRenderers<TReport> = {
     createdAt: string;
     layout?: ReportLayout;
   }>;
-  /**
-   * PDF template for the analysis report (@react-pdf/renderer document).
-   * Called as a plain function (not JSX) by the PDF route handlers.
-   * Validated against the same TReport as ReportComponent.
-   */
-  ReportPDF: (
-    props: ReportPDFProps<TReport>,
-  ) => React.ReactElement<DocumentProps>;
-  /**
-   * Where the PDF comes from. `print-page`: Chromium (Gotenberg) prints
-   * `ReportComponent` in its `print` layout, and `ReportPDF` is unused.
-   * Defaults to `template` (`ReportPDF`).
-   */
-  pdfSource?: PdfSource;
 };
 
-/** `print` is the layout the PDF is printed from: everything expanded. */
+/**
+ * `print` is the layout the PDF is printed from (`app/[locale]/print/`, by
+ * Chromium via Gotenberg): everything expanded, no client state.
+ */
 export type ReportLayout = "screen" | "print";
-
-export type PdfSource = "template" | "print-page";
 
 /**
  * Registry-compatible renderers, with the report type erased.
@@ -202,17 +172,15 @@ export type ReportRenderersBase = {
     createdAt: string;
     layout?: ReportLayout;
   }>;
-  // biome-ignore lint/suspicious/noExplicitAny: Required for variance - template receives typed report at runtime
-  ReportPDF: (props: ReportPDFProps<any>) => React.ReactElement<DocumentProps>;
-  pdfSource?: PdfSource;
 };
 
 /**
  * Define a form's report renderers with full type safety.
  *
- * Validates at compile time that both `ReportComponent` and `ReportPDF`
- * accept props matching the form's report type, then erases `TReport` so the
- * pair is storable in the renderer registry.
+ * Validates at compile time that `ReportComponent` accepts props matching the
+ * form's report type, then erases `TReport` so it is storable in the renderer
+ * registry. The same component renders the web report and, in its `print`
+ * layout, the PDF.
  *
  * @example
  * ```typescript
@@ -220,7 +188,6 @@ export type ReportRenderersBase = {
  *
  * export const myFormRenderers = defineReportRenderers<AnalysisReport>({
  *   ReportComponent: MyReport,
- *   ReportPDF: MyReportPDF,
  * });
  * ```
  */

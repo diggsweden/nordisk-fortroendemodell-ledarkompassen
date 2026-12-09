@@ -1,15 +1,12 @@
 /**
  * GET /api/results/[uuid]/pdf?locale=sv
  *
- * Generates and streams a PDF of the analysis report.
- * Fetches the stored analysis from Valkey. Forms whose renderers set
- * `pdfSource: "print-page"` are printed from their print page by Gotenberg
- * (PdfPrintService); the rest render their @react-pdf/renderer template.
+ * A PDF of the analysis report: the report's print page
+ * (`/[locale]/print/results/[uuid]`, the results page's own component in its
+ * print layout), printed by Gotenberg's Chromium (PdfPrintService).
  */
 
-import { Readable } from "node:stream";
 import { trace } from "@opentelemetry/api";
-import { renderToStream } from "@react-pdf/renderer";
 import { Effect, Tracer } from "effect";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
@@ -17,9 +14,6 @@ import { z } from "zod";
 import { getReportRenderers } from "@/forms/report-renderers";
 import { locales, routing, type SupportedLocale } from "@/i18n/routing";
 import { createFormTranslator } from "@/i18n/translator";
-// Registers Unicode-capable PDF fonts (module side effect) — required for
-// locales with Latin Extended characters (e.g. Latvian) in report PDFs.
-import "@/lib/pdf/fonts";
 import { NotFoundError, SchemaError } from "@/lib/effect/errors";
 import { runEffect } from "@/lib/effect/runtime";
 import { AnalysisStorageService } from "@/lib/effect/services/AnalysisStorageService";
@@ -39,7 +33,7 @@ const PdfRequestSchema = z.object({
 // Request Handler
 // =============================================================================
 
-function requestHandler(uuid: string, locale: string, cookie: string | null) {
+function requestHandler(uuid: string, locale: string) {
   return Effect.gen(function* () {
     // Validate request parameters
     const parseResult = PdfRequestSchema.safeParse({ uuid, locale });
@@ -59,23 +53,18 @@ function requestHandler(uuid: string, locale: string, cookie: string | null) {
     const analysisStorage = yield* AnalysisStorageService;
     const result = yield* analysisStorage.get(parseResult.data.uuid);
 
-    // Resolve the PDF renderers owned by the form that produced the report.
-    // An unknown formId (stale data from a removed form, corruption) is a
-    // typed failure — never a silently wrong template.
-    const renderers = getReportRenderers(result.formId);
-    if (!renderers) {
+    // An unknown formId (stale data from a removed form, corruption) has no
+    // report component to print: a typed failure, not a broken print page.
+    if (!getReportRenderers(result.formId)) {
       return yield* new NotFoundError({
-        resource: "Form PDF template",
+        resource: "Form report renderer",
         id: result.formId,
       });
     }
 
-    // Load translations
     const translator = yield* Effect.promise(() =>
       createFormTranslator(parseResult.data.locale, result.formId),
     );
-    const t = (key: string, values?: Record<string, string | number>) =>
-      translator(`report.${key}`, values);
 
     // Build sanitized filename
     const resultsT = (key: string) => translator(`results.${key}`);
@@ -89,33 +78,14 @@ function requestHandler(uuid: string, locale: string, cookie: string | null) {
       "Cache-Control": "private, no-store",
     };
 
-    // The results page's own components, printed by Chromium.
-    if (renderers.pdfSource === "print-page") {
-      const printer = yield* PdfPrintService;
-      const pdf = yield* printer.printPage(
-        printPagePath(
-          parseResult.data.locale,
-          `results/${parseResult.data.uuid}`,
-        ),
-        cookie ? { cookie } : {},
-      );
-      return new Response(pdf, { status: 200, headers });
-    }
-
-    // Report is validated before writing to Valkey; the results page
-    // renders it first, so corruption would surface there before download.
-    const document = renderers.ReportPDF({
-      report: result.report,
-      sources: result.sources,
-      createdAt: result.createdAt,
-      t,
-    });
-
-    // Stream PDF (failures become defects — unexpected/unrecoverable)
-    const nodeStream = yield* Effect.promise(() => renderToStream(document));
-    const webStream = Readable.toWeb(nodeStream as Readable);
-
-    return new Response(webStream as ReadableStream, { status: 200, headers });
+    const printer = yield* PdfPrintService;
+    const pdf = yield* printer.printPage(
+      printPagePath(
+        parseResult.data.locale,
+        `results/${parseResult.data.uuid}`,
+      ),
+    );
+    return new Response(pdf, { status: 200, headers });
   }).pipe(
     Effect.catchTags({
       SchemaError: () =>
@@ -210,7 +180,7 @@ export async function GET(
   const { uuid } = await params;
   const locale = resolveLocale(request);
 
-  const handler = requestHandler(uuid, locale, request.headers.get("cookie"));
+  const handler = requestHandler(uuid, locale);
 
   const spanContext = trace.getActiveSpan()?.spanContext();
   const program = spanContext

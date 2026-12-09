@@ -103,14 +103,16 @@ const progressColor = (score: number): string => {
 function SectionTitle({
   children,
   id,
+  className = "",
 }: {
   children: React.ReactNode;
   id?: string;
+  className?: string;
 }) {
   return (
     <h2
       id={id}
-      className="text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide"
+      className={`text-xl font-semibold text-digg-black-100 mb-4 uppercase tracking-wide ${className}`}
     >
       {children}
     </h2>
@@ -793,8 +795,12 @@ function PrintReferencesSection({ sources }: { sources: SourceDocument[] }) {
   if (entries.length === 0) return null;
 
   return (
-    <section className={`mb-10 ${keepTogether}`}>
-      <SectionTitle>{t("sections.references")}</SectionTitle>
+    <section className="mb-10">
+      {/* The list can run for pages, so it is not one group: the heading
+          only refuses a page break right after it. */}
+      <SectionTitle className="break-after-avoid">
+        {t("sections.references")}
+      </SectionTitle>
       <ol className="space-y-2">
         {entries.map((entry, entryIndex) => (
           <li
