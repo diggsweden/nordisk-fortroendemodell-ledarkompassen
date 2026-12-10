@@ -109,7 +109,7 @@ Layout options: `gridColumn` (`full | half | start | end`), `optionsColumns` (`1
 The app exports OpenTelemetry traces (no metrics) to Jaeger. AI SDK model calls and Effect spans share one trace, and JSON log lines carry `trace_id`.
 
 - **Local:** Jaeger UI at http://localhost:16686 (`docker compose up -d`)
-- **Production / preview:** no public route. Tunnel in with `upsun tunnel:single -e <environment> --app frontend --relationship jaeger`, then open http://127.0.0.1:30000. Logs: `upsun log --app frontend app`, grep for the trace ID.
+- **Production / preview:** no public route. Tunnel in with `upsun tunnel:single -e <environment> --app frontend --relationship jaeger --port 30000`, then use the UI at http://127.0.0.1:30000, the HTTP API at `/api/v3` (the v1 `/api/traces` is gone), or Jaeger's MCP server at `/api/ai/mcp/`. Logs: `upsun log --app frontend app`, grep for the trace ID. Recipes and what SQL search Badger supports: [docs/deploy/tracing.md](docs/deploy/tracing.md).
 
 ---
 

@@ -2,7 +2,7 @@
 #
 # Jaeger v2 is an OpenTelemetry Collector distribution, so this is a collector
 # config with Jaeger's storage/query extensions. Derived from upstream
-# cmd/jaeger/config-badger.yaml at v2.20.0.
+# cmd/jaeger/config-badger.yaml at v2.23.0 (unchanged since v2.20.0).
 #
 # Upsun exposes exactly one port per app, so BOTH of Jaeger's listeners bind
 # loopback and Caddy (see Caddyfile) is the only thing on $PORT.
@@ -23,6 +23,10 @@ service:
     # would bind 0.0.0.0:8888 — a second listener we neither want nor can expose.
     metrics:
       level: none
+    # Jaeger's own query/storage spans are NOT governed by a `traces:` block
+    # here: they come from its jtracer, which reads OTEL_* env vars and ships
+    # over OTLP/gRPC to localhost:4317, where nothing listens. The jaeger app
+    # sets OTEL_TRACES_SAMPLER=always_off (.upsun/config.yaml) to stop it.
     logs:
       level: info
 
@@ -37,6 +41,14 @@ extensions:
       traces: main
     http:
       endpoint: 127.0.0.1:16686
+    # Unset, the query gRPC API listens on :16685, every interface.
+    grpc:
+      endpoint: 127.0.0.1:16685
+    # MCP server for agents at /api/ai/mcp/ on the query port, so it sits
+    # behind Caddy and the SSH tunnel like the UI: no route, no credentials.
+    # Read-only, but it reads everything the UI can. See docs/deploy/tracing.md.
+    ai:
+      mcp: {}
 
   jaeger_storage:
     backends:
