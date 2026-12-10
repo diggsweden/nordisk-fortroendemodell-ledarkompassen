@@ -11,7 +11,7 @@ FormSurf is configured as a multi-app Upsun project:
 - **`frontend`** — the Next.js app (`formsurf/`).
 - **`chroma`** — the ChromaDB server (`chroma/` source root).
 - **`jaeger`** — self-hosted trace store and UI (`observability/jaeger/`).
-- **`valkey`** — managed `valkey:8.1` service (Redis-compatible KV).
+- **`valkey`** — managed `valkey:9.1` service (Redis-compatible KV).
 
 The complete recipe is committed at
 [`.upsun/config.yaml`](../../.upsun/config.yaml). Read it alongside this
@@ -58,7 +58,7 @@ mounts, build hooks, cron jobs, relationships, and routes.
 
 ### `chroma` (Python, web)
 
-- **Type:** `python:3.12`, `HIGH_MEMORY` container profile.
+- **Type:** `python:3.14`, `HIGH_MEMORY` container profile.
 - **Build hook:** `uv init && uv add chromadb`.
 - **Web command:** `uv run --no-sync chroma run --host 0.0.0.0 --port $PORT --path /app/.db`.
 - **Persistent mounts:** `.db` and `.chroma` for the vector store data.
@@ -67,7 +67,7 @@ mounts, build hooks, cron jobs, relationships, and routes.
 
 ### `valkey` (managed service)
 
-- **Type:** `valkey:8.1`. Used by the frontend for analysis storage and
+- **Type:** `valkey:9.1`. Used by the frontend for analysis storage and
   rate limiting; consumed via the `valkey` relationship.
 
 ### `jaeger` (composable image, web)

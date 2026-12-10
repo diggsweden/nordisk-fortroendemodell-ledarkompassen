@@ -115,7 +115,7 @@ three apps and one managed service:
   cron to clean uploads older than 24 hours.
 - `chroma` (Python, web app) — runs the ChromaDB server with
   persistent mounts for the segment cache and database.
-- `valkey` (managed `valkey:8.1` service) — Redis-compatible KV.
+- `valkey` (managed `valkey:9.1` service) — Redis-compatible KV.
 - `jaeger` (composable image, `observability/jaeger/`) — self-hosted
   trace store and UI. Receives OTLP/HTTP from `frontend`; Caddy runs in
   the same container because Upsun exposes one port per app and Jaeger

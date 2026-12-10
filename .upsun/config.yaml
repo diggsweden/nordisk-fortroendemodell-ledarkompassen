@@ -158,7 +158,7 @@ applications:
           find uploads -type d -empty -delete 2>/dev/null || true
 
   chroma:
-    type: "python:3.12"
+    type: "python:3.14"
     container_profile: HIGH_MEMORY
     source:
       root: "chroma"
@@ -269,7 +269,7 @@ applications:
 services:
   # The name of the service container. Must be unique within a project.
   valkey:
-    type: valkey:8.1
+    type: valkey:9.1
 
 # =============================================================================
 # Route Configuration
