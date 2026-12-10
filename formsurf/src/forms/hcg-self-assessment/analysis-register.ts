@@ -90,6 +90,31 @@ export type Phrases = {
   readonly factTopic: string;
   /** Measures smuggled into a discussion point. */
   readonly measures: readonly string[];
+  /**
+   * Examples only the reviewer's brief quotes. The brief quoted them in
+   * Swedish for every report language; it now quotes the report's own.
+   */
+  readonly review: {
+    /** "According to your answers", an attributing opener. */
+    readonly accordingTo: string;
+    /** "You describe that", opening a sentence and inside one. */
+    readonly describes: string;
+    readonly describesMid: string;
+    /** A yes reported plainly: "You have answered that you have". */
+    readonly answeredHave: string;
+    /** Sentence openings that are never a question. */
+    readonly notShownStems: readonly [string, string, string];
+    /** Hedged consequences: one that hinders, one that helps. */
+    readonly consequences: readonly [string, string];
+    /** A yes written as a beginning, and as an attitude. */
+    readonly weakened: readonly [string, string];
+    /** The same weakening behind an attributing opener. */
+    readonly weakenedAttributed: string;
+    /** A solution stated inside a point. */
+    readonly solutions: readonly [string, string];
+    /** Questions that name a role or a budget and still pass. */
+    readonly openQuestions: readonly [string, string];
+  };
 };
 
 // =============================================================================
@@ -175,6 +200,28 @@ const EN: WordList = {
       "for example by …",
       "Appointing/designing/introducing … could …",
     ],
+    review: {
+      accordingTo: "According to your answers",
+      describes: "You describe that",
+      describesMid: "you describe that",
+      answeredHave: "You have answered that you have",
+      notShownStems: ["it is not shown", "there is no", "it is unclear"],
+      consequences: [
+        "which may make it harder to",
+        "which may make it easier to",
+      ],
+      weakened: [
+        "you have started work on",
+        "there is an awareness of the importance of",
+      ],
+      weakenedAttributed:
+        "Your answers suggest that you have begun to reflect on",
+      solutions: ["Such a function could", "Introducing X could"],
+      openQuestions: [
+        "Who in your organisation makes sure that",
+        "How could a fixed budget",
+      ],
+    },
   },
   substitutions: [
     {
@@ -345,6 +392,27 @@ const SV: WordList = {
     attributedFact: "Ni har svarat att ni har en avsatt budget",
     factTopic: "för datakvalitet",
     measures: ["till exempel genom att …", "Att utse/utforma/införa … kan …"],
+    review: {
+      accordingTo: "Enligt era svar",
+      describes: "Ni beskriver att",
+      describesMid: "ni beskriver att",
+      answeredHave: "Ni har svarat att ni har",
+      notShownStems: ["det framgår inte", "det saknas", "det är oklart"],
+      consequences: [
+        "vilket kan göra det svårare att",
+        "vilket kan underlätta",
+      ],
+      weakened: [
+        "ni har påbörjat ett arbete med",
+        "det finns en medvetenhet om vikten av",
+      ],
+      weakenedAttributed: "Era svar tyder på att ni har börjat reflektera över",
+      solutions: ["En sådan funktion skulle kunna", "Att införa X kan"],
+      openQuestions: [
+        "Vem hos er ser till att",
+        "Hur skulle en fast budget kunna",
+      ],
+    },
   },
   substitutions: [
     {
@@ -483,6 +551,28 @@ const NO: WordList = {
     attributedFact: "Dere har svart at dere har et avsatt budsjett",
     factTopic: "for datakvalitet",
     measures: ["for eksempel ved å …", "Å utpeke/utforme/innføre … kan …"],
+    review: {
+      accordingTo: "Ifølge svarene deres",
+      describes: "Dere beskriver at",
+      describesMid: "dere beskriver at",
+      answeredHave: "Dere har svart at dere har",
+      notShownStems: ["det går ikke fram", "det mangler", "det er uklart"],
+      consequences: [
+        "noe som kan gjøre det vanskeligere å",
+        "noe som kan gjøre det lettere å",
+      ],
+      weakened: [
+        "dere har startet et arbeid med",
+        "det finnes en bevissthet om betydningen av",
+      ],
+      weakenedAttributed:
+        "Svarene deres tyder på at dere har begynt å reflektere over",
+      solutions: ["En slik funksjon kunne", "Å innføre X kan"],
+      openQuestions: [
+        "Hvem hos dere sørger for at",
+        "Hvordan kunne et fast budsjett",
+      ],
+    },
   },
   substitutions: [
     {
@@ -563,6 +653,28 @@ const DA: WordList = {
     attributedFact: "I har svaret, at I har et afsat budget",
     factTopic: "til datakvalitet",
     measures: ["for eksempel ved at …", "At udpege/udforme/indføre … kan …"],
+    review: {
+      accordingTo: "Ifølge jeres svar",
+      describes: "I beskriver, at",
+      describesMid: "I beskriver, at",
+      answeredHave: "I har svaret, at I har",
+      notShownStems: ["det fremgår ikke", "der mangler", "det er uklart"],
+      consequences: [
+        "hvilket kan gøre det sværere at",
+        "hvilket kan gøre det lettere at",
+      ],
+      weakened: [
+        "I har påbegyndt et arbejde med",
+        "der er en bevidsthed om vigtigheden af",
+      ],
+      weakenedAttributed:
+        "Jeres svar tyder på, at I er begyndt at reflektere over",
+      solutions: ["En sådan funktion ville kunne", "At indføre X kan"],
+      openQuestions: [
+        "Hvem hos jer sørger for, at",
+        "Hvordan kunne et fast budget",
+      ],
+    },
   },
   substitutions: [
     {

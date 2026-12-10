@@ -190,6 +190,7 @@ const runStage = <T>(
         draft,
         facts: stage.facts,
         functionId: stage.functionId,
+        locale,
         telemetryContext: stage.telemetryContext,
       });
 

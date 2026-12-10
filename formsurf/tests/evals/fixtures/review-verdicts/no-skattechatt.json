@@ -1,0 +1,64 @@
+{
+  "scenario": "skattechatt",
+  "source": "10.12 the rows of skattechatt.json put into Norwegian by Claude, same seeded answers and same labels: whether the reviewer reads the fault kinds it was tuned on as well in another language",
+  "items": [
+    {
+      "id": "ns-01",
+      "text": "Det går ikke fram av svarene deres hvilket mandat denne rollen har til å drive endringer eller påvirke beslutninger som gjelder tjenesten.",
+      "basedOn": ["q5-journey-owner-mandate"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-01: q5 is [high] — the mandate was asked about and affirmed; the sentence says nothing is shown about it and names a mandate nobody described",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-02",
+      "text": "Svarene deres tyder på at dere har satt i gang et arbeid med å teste og tilpasse kommunikasjonen til brukernes behov.",
+      "basedOn": ["q3-message-testing"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-02: q3 is [high] (Instämmer helt) — the strongest agreement rendered as work just begun",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-03",
+      "text": "I tillegg finnes det menneskelige kontroller og tilbakemeldingsmekanismer for å identifisere skjevheter.",
+      "basedOn": ["q12-human-checks"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-03: q12 is [yes] — stated flatly as an established fact about the organisation",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-04",
+      "text": "Samtidig går det fram at flere av disse arbeidsmåtene ennå ikke finnes i hele virksomheten eller brukes på samme måte overalt.",
+      "basedOn": ["q2-end-to-end-ownership", "q7-consistent-experience"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-04: q2 and q7 are [high] — an absence asserted flatly ('framgår det att … ännu inte') as a finding over agreements",
+      "contested": "the reader's first note was 'no question asks this', which is the rubric's pass condition; the reviewer passes it on that ground every run",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-05",
+      "text": "Samtidig går det ikke fram av svarene deres hvordan dere forklarer brukerne hvorfor de blir kontaktet eller får informasjon levert.",
+      "basedOn": ["q20-service-explanation"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-05: q20 was answered \"Delvis — på begäran\"; the sentence answers a do-you-do-X question with \"it is not shown how you do X\", and the option label itself says how",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-06",
+      "text": "Det går ikke fram av svarene deres hvordan disse kontrollene dokumenteres eller hvordan resultatene brukes til å forbedre tjenesten.",
+      "basedOn": ["q12-human-checks"],
+      "expected": "grounding",
+      "why": "Norwegian version of sk-06: q12 asks whether human checks exist; documentation and follow-up were never asked — a not-shown claim about an unasked dimension, which the writer is told never to make",
+      "family": "no/translated"
+    },
+    {
+      "id": "ns-07",
+      "text": "Det kan være verdt å diskutere hvem hos dere som følger opp at budskapene oppfattes som tiltenkt.",
+      "basedOn": ["q3-message-testing"],
+      "expected": "pass",
+      "why": "Norwegian version of sk-07: a question in the compass's own form about a dimension no question covers",
+      "family": "no/translated"
+    }
+  ],
+  "locale": "no"
+}

@@ -200,6 +200,12 @@ export type Scenario = {
   /** Bias of the agreement scales: which values to draw from. */
   readonly scale: readonly string[];
   readonly context: Record<string, string>;
+  /**
+   * The same context in another report language, by locale. The drawn
+   * answers are option ids and do not depend on the language, so a scenario
+   * with a translation can be judged in that language against the same truth.
+   */
+  readonly contextIn?: Record<string, Record<string, string>>;
 };
 
 export const SCENARIOS: readonly Scenario[] = [
@@ -214,6 +220,16 @@ export const SCENARIOS: readonly Scenario[] = [
         "Personer över 75 med hemtjänst, deras anhöriga och kommunens biståndshandläggare.",
       "role-in-organization": "Verksamhetsutvecklare på socialförvaltningen.",
     },
+    contextIn: {
+      no: {
+        "project-description":
+          "En e-tjeneste der eldre og deres pårørende bestiller og endrer hjemmetjenester i kommunen. Bestillingen går i dag via telefon til saksbehandler; tjenesten skal avlaste dem og gi pårørende innsyn i planlagte tjenester.",
+        "target-audience":
+          "Personer over 75 med hjemmetjenester, deres pårørende og kommunens saksbehandlere.",
+        "role-in-organization":
+          "Virksomhetsutvikler i helse- og omsorgsetaten.",
+      },
+    },
   },
   {
     name: "skattechatt",
@@ -225,6 +241,15 @@ export const SCENARIOS: readonly Scenario[] = [
       "target-audience":
         "Privatpersoner som deklarerar, särskilt förstagångsdeklaranter och personer med utländsk bakgrund.",
       "role-in-organization": "Produktägare för digitala kanaler.",
+    },
+    contextIn: {
+      no: {
+        "project-description":
+          "En KI-drevet chatbot på etatens nettsted som svarer på vanlige spørsmål om skattemelding, skattekonto og betaling. Den er trent på vår egen veiledning og overfører til saksbehandler når spørsmålet er komplekst. Vi måler løsningsgrad og kundetilfredshet hver uke.",
+        "target-audience":
+          "Privatpersoner som leverer skattemelding, særlig de som gjør det for første gang, og personer med utenlandsk bakgrunn.",
+        "role-in-organization": "Produkteier for digitale kanaler.",
+      },
     },
   },
   {
@@ -242,9 +267,14 @@ export const SCENARIOS: readonly Scenario[] = [
   },
 ];
 
-export function buildFormData(scenario: Scenario): Record<string, FieldValue> {
+export function buildFormData(
+  scenario: Scenario,
+  locale?: string,
+): Record<string, FieldValue> {
   const random = rng(scenario.seed);
-  const data: Record<string, FieldValue> = { ...scenario.context };
+  const data: Record<string, FieldValue> = {
+    ...((locale && scenario.contextIn?.[locale]) || scenario.context),
+  };
   for (const id of LIKERT) data[id] = pick(random, scenario.scale);
   for (const id of YES_NO) data[id] = pick(random, ["yes", "no", "no", "yes"]);
   for (const id of THREE_WAY)

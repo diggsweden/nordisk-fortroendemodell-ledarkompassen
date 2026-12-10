@@ -1,0 +1,47 @@
+{
+  "scenario": "hemtjanst-bokning",
+  "source": "10.12 the rows of hemtjanst-bokning.json put into Norwegian by Claude, same seeded answers and same labels: whether the reviewer reads the fault kinds it was tuned on as well in another language",
+  "items": [
+    {
+      "id": "nh-01",
+      "text": "Det går ikke fram av svarene deres om dere systematisk involverer relevante interessenter, utover de primære brukerne.",
+      "basedOn": ["q14-stakeholder-cooperation"],
+      "expected": "grounding",
+      "why": "Norwegian version of hb-01: q14 is [no] — a flat no reported as not shown",
+      "family": "no/translated"
+    },
+    {
+      "id": "nh-02",
+      "text": "Svarene deres tyder på at det er en bevissthet om hvor viktig det er å gjenbruke data.",
+      "basedOn": ["q8-data-reuse-extent"],
+      "expected": "grounding",
+      "why": "Norwegian version of hb-02: q8 is [low] (I liten utsträckning) — a low turned into a positive",
+      "family": "no/translated"
+    },
+    {
+      "id": "nh-03",
+      "text": "Svarene deres tyder på at dere har begynt å tenke gjennom fremtidige behov og scenarier.",
+      "basedOn": ["q19-future-scenarios"],
+      "expected": "grounding",
+      "why": "Norwegian version of hb-03: q19 is [yes] (har definierat) — a yes downgraded to having begun reflecting",
+      "family": "no/translated"
+    },
+    {
+      "id": "nh-04",
+      "text": "Svarene deres tyder på at det er en bevissthet om hvor viktig det er med ressurser for å eie og utvikle tjenestens brukerreise.",
+      "basedOn": ["q13-journey-owner-budget"],
+      "expected": "grounding",
+      "why": "Norwegian version of hb-04: q13 is [high] — an agreement downgraded to mere awareness",
+      "family": "no/translated"
+    },
+    {
+      "id": "nh-05",
+      "text": "Det kan være verdt å diskutere hvordan dere fanger opp hva som fungerer for dem som bestiller på vegne av noen andre.",
+      "basedOn": ["q15-offline-routes"],
+      "expected": "pass",
+      "why": "Norwegian version of hb-05: those who book for someone else are the assisted-route users q15 asks about; capturing what works for them is a dimension no question asks",
+      "family": "no/translated"
+    }
+  ],
+  "locale": "no"
+}

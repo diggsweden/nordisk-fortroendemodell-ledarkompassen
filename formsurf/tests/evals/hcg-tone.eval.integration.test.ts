@@ -77,7 +77,7 @@ vi.mock("@/lib/ai/plain-language", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@/lib/ai/plain-language")>();
   return process.env.EVAL_PLAIN_LANGUAGE === "off"
-    ? { ...actual, buildPlainLanguagePrompt: () => null }
+    ? { ...actual, buildPlainLanguagePrompt: () => "" }
     : actual;
 });
 const COLLECTION = getKnowledgeCollection(FORM_ID);
@@ -262,7 +262,10 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         const findings: LintFinding[] = [];
         // A post-hoc review of the finished report against the whole
         // submission: a measurement of what survived the pipeline's own
-        // review-and-fix cycle, by the same reviewer.
+        // review-and-fix cycle, by the same reviewer on the writer's model.
+        // A quick count, not the score: that reviewer misses about three in
+        // five faults of the kinds it was not developed on. The score is
+        // hcg-tone-rejudge, which grades the saved report on Large 4.
         const grounding = await Effect.runPromise(
           reviewReport(result.report, input).pipe(
             Effect.provide(EvalGenerationLayer),
