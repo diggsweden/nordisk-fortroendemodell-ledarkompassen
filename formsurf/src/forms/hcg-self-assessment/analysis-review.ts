@@ -117,7 +117,7 @@ export const reviewBudget = (strings: number): Duration.Duration =>
  *   as it read it out of the submission. Not an echo even when the id came
  *   from `basedOn`: the state has to be resolved from the answers, and we know
  *   every true state, so a misread is countable without a grader.
- * - `reason`, then `verdict` last.
+ * - `reason`, then the `rules` it fails, then `verdict` last.
  */
 const verdictItemSchema = z.object({
   path: z.string().describe("The path exactly as given"),
@@ -150,20 +150,22 @@ const verdictItemSchema = z.object({
         ),
     })
     .describe("The answer checked, before deciding anything"),
+  reason: z
+    .string()
+    .max(300)
+    .describe(
+      "One sentence naming the answer or the rule concerned, and why it does or does not fit the string. Written before the rules and the verdict.",
+    ),
   // The rules as data, so the repair takes every branch the reviewer chose
   // instead of matching the reason's prose against a list of phrasings.
+  // After the reason: named first, a rule was a commitment the reason then
+  // had to defend.
   rules: z
     .array(z.enum(REVIEW_RULES))
     .min(1)
     .max(4)
     .describe(
       'Every rule of the brief the string fails — "G1" to "G6", "R1" to "R4" — or ["none"] for a pass.',
-    ),
-  reason: z
-    .string()
-    .max(300)
-    .describe(
-      "One sentence naming the answer or the rule concerned, and why it does or does not fit the string. Written before the verdict.",
     ),
   verdict: z
     .enum(["pass", "grounding", "register"])
@@ -290,6 +292,8 @@ type ReviewArgs = {
   readonly facts: string;
   /** Trace name of the original generation; the review is `<functionId>.review`. */
   readonly functionId: string;
+  /** The report language: the brief quotes its example phrases in it. */
+  readonly locale: string;
   readonly telemetryContext?: TelemetryContext;
   /** Time budget for the model call; the draft passes with a warning when it runs out. */
   readonly timeout?: Duration.Input;
@@ -322,6 +326,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     draft,
     facts,
     functionId,
+    locale,
     telemetryContext,
     timeout: givenTimeout,
   }: ReviewArgs) {
@@ -335,7 +340,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
         functionId: `${functionId}.review`,
         telemetryContext,
         schema: reviewVerdictSchema,
-        system: buildReviewSystemPrompt(),
+        system: buildReviewSystemPrompt(locale),
         prompt: buildReviewPrompt({ facts, strings }),
         temperature: REVIEW_TEMPERATURE,
         timeout,
@@ -407,6 +412,7 @@ export const reviewReport = (report: unknown, input: AnalysisInput) =>
     draft: report,
     facts: input.submission?.prompt ?? input.prompt,
     functionId: "hcgSelfAssessment.report",
+    locale: input.locale,
     timeout: "90 seconds",
   });
 

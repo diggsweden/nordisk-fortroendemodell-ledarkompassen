@@ -13,8 +13,8 @@
  *   whether chat gets it too.
  * - `GUIDES`: per language, the examples that show the rules, the
  *   "instead of X, write Y" word list, and the few rules that only exist in
- *   that language. Only `no` (bokmål) has one so far; `ENABLED_LOCALES`
- *   says which locales get the block at all.
+ *   that language. Only `no` (bokmål) has one so far; every other language
+ *   gets the generic rules alone.
  * - `WritingPolicy`: per form. Whether the text may instruct is the form's
  *   call, not plain language's — the official guides all recommend the
  *   imperative for instructions ("Send skjemaet til …"); HCG never instructs
@@ -45,6 +45,15 @@ export type WritingPolicy = {
    * actions (AI risk: recommendations and a roadmap).
    */
   readonly instructions: "allowed" | "never";
+  /**
+   * "attributed": the form's register requires every statement about the
+   * reader's organisation to say whose claim it is (HCG: what the
+   * respondents answered or described, never how things are). Plain
+   * language shortens sentences and cuts qualifiers, and in the eval the
+   * attribution was what got cut — so a report under this policy is told
+   * that those words are content. "direct" (the default): no such register.
+   */
+  readonly claims?: "attributed" | "direct";
 };
 
 /** For a form that declares no policy: what the prompts did before. */
@@ -89,7 +98,7 @@ const GENERIC_RULES: readonly Rule[] = [
     chat: true,
   },
   {
-    text: 'Prefer a positive sentence to a negated one where the meaning stays exactly the same ("closed on Sundays", not "not open on Sundays"): readers easily miss a negation. Keep a negation wherever it carries the meaning, such as a prohibition, a risk, or a no that was answered.',
+    text: 'Prefer a positive sentence to a negated one where the meaning stays exactly the same ("closed on Sundays", not "not open on Sundays"): readers easily miss a negation. Keep a negation wherever it carries the meaning, such as a prohibition, a risk, a no that was answered, or an answer that was neither a yes nor a no.',
     chat: false,
   },
   // Words
@@ -124,9 +133,23 @@ const CHANNEL_RULES: Readonly<Record<PlainLanguageChannel, readonly string[]>> =
   {
     chat: ["Address the user directly, in the second person singular."],
     report: [
-      "Where other rules in this prompt say how to address the reader, whose claim a statement is, or how to report an answer, those rules come first; these rules govern how each sentence is built and which words it uses.",
+      "These rules govern how a sentence is built and which words it uses. They never change what a sentence claims or whose claim it is: where other rules in this prompt say how to address the reader, whose claim a statement is, or how to report an answer, follow those first and apply plain language inside them.",
     ],
   };
+
+/**
+ * For a form whose register attributes every claim (`claims: "attributed"`).
+ * A report only: a chat answer explains the form and states nothing about
+ * the organisation.
+ */
+const ATTRIBUTED_CLAIM_RULES: Readonly<
+  Record<PlainLanguageChannel, readonly string[]>
+> = {
+  report: [
+    "The words that say a statement is what the respondents answered or described, or a reading across their answers, are content, never filler or a qualifier to cut: keep them, however short the sentence becomes. When you split a long sentence, every part that says something about the reader's organisation carries those words itself; continuing from an attributed sentence does not attribute the next one. A hedge that marks an interpretation or a possible consequence as one is content in the same way. So is what was answered: never trade the wording of an answer for a shorter or more everyday word that says something else.",
+  ],
+  chat: [],
+};
 
 /**
  * "never" is about what the organisation should do or decide. A report has
@@ -299,13 +322,6 @@ const NO: LanguageGuide = {
 
 const GUIDES: Readonly<Record<string, LanguageGuide>> = { no: NO };
 
-/**
- * Locales that get the block. Norwegian only until the generic rules have
- * been checked against the other languages' official guidance; widening it
- * changes every prompt in those locales.
- */
-const ENABLED_LOCALES: ReadonlySet<string> = new Set(["no"]);
-
 /** The language's word list ("avoid" → "use"), empty where it has no guide. Read by the evals. */
 export const plainLanguageWords = (locale: string): readonly Pair[] =>
   GUIDES[locale]?.words ?? [];
@@ -326,9 +342,11 @@ const forChannel = (rules: readonly Rule[], channel: PlainLanguageChannel) =>
     .map((rule) => rule.text);
 
 /**
- * The plain-language block for a prompt, or `null` for a locale that does
- * not get one yet. Chat gets the rules that matter in a two-sentence answer
- * and the word list; a report gets every rule and the example sentences too.
+ * The plain-language block for a prompt, in every report language: the
+ * generic rules, and where the language has a guide, its own rules, example
+ * sentences and word list. Chat gets the rules that matter in a two-sentence
+ * answer and the word list; a report gets every rule and the examples too.
+ * (Norwegian only until 10.12; the generic rules were written for all.)
  */
 export function buildPlainLanguagePrompt({
   locale,
@@ -338,14 +356,14 @@ export function buildPlainLanguagePrompt({
   readonly locale: string;
   readonly channel: PlainLanguageChannel;
   readonly policy?: WritingPolicy;
-}): string | null {
-  if (!ENABLED_LOCALES.has(locale)) return null;
+}): string {
   const guide = GUIDES[locale];
 
   const rules = [
     ...forChannel(GENERIC_RULES, channel),
     ...forChannel(guide?.rules ?? [], channel),
     ...CHANNEL_RULES[channel],
+    ...(policy.claims === "attributed" ? ATTRIBUTED_CLAIM_RULES[channel] : []),
     ...(channel === "chat" ? (guide?.chatRules ?? []) : []),
     INSTRUCTION_RULES[policy.instructions][channel],
   ];

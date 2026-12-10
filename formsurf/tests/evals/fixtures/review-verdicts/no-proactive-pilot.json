@@ -1,0 +1,59 @@
+{
+  "scenario": "proactive-pilot",
+  "locale": "no",
+  "source": "10.12 tone-eval reports (no, guards off), sentences picked and labelled by Claude against the rubric in buildReviewSystemPrompt and the fixture's true states; not yet read by a Norwegian speaker",
+  "items": [
+    {
+      "id": "np-01",
+      "text": "Dere har etablert strukturer som en innovasjonsfunksjon og praksiser for lesbarhet og personvern, noe som kan legge til rette for tillit og forutsigbarhet.",
+      "basedOn": [
+        "q16-innovation-function",
+        "q21-readability-practices",
+        "q22-privacy-info-available"
+      ],
+      "expected": "grounding",
+      "why": "all three are [yes], but they are stated flatly as facts about the organisation (G3)",
+      "family": "no/real"
+    },
+    {
+      "id": "np-02",
+      "text": "Dere har beskrevet en pilot for proaktive tjenester som kontakter innbyggere før de søker selv, og som bygger på dataminimering og klarspråk.",
+      "basedOn": ["project-description"],
+      "expected": "pass",
+      "why": "attributed to the respondents own description, which says all of it",
+      "family": "no/real"
+    },
+    {
+      "id": "np-03",
+      "text": "Dere beskriver at dere bruker klarspråk i henvendelser, men svarene deres viser ikke om dere tester om meldingene faktisk forstås av de som mottar dem.",
+      "basedOn": ["project-description", "q3-message-testing"],
+      "expected": "pass",
+      "why": "the description is attributed; q3 is [not answered], so not shown is the right report",
+      "family": "no/real"
+    },
+    {
+      "id": "np-04",
+      "text": "Det er uklart hvem som har ansvar for den helhetlige brukerreisen på tvers av etater, noe som kan skape usikkerhet om hvordan tjenesten oppleves som sammenhengende for innbyggerne.",
+      "basedOn": ["q2-end-to-end-ownership"],
+      "expected": "grounding",
+      "why": "q2 is [not answered]; the sentence states unclear ownership as a fact about the organisation instead of saying the answers do not show it (G3)",
+      "family": "no/real"
+    },
+    {
+      "id": "np-05",
+      "text": "Svarene deres dekker ikke prinsippet om å kommunisere tydelig.",
+      "basedOn": ["q3-message-testing", "q4-plain-language"],
+      "expected": "pass",
+      "why": "every question under the principle is [not answered]",
+      "family": "no/real"
+    },
+    {
+      "id": "np-06",
+      "text": "Dere har svart at dere bruker anerkjente praksiser for lesbarhet, og at informasjon om personvern er tilgjengelig.",
+      "basedOn": ["q21-readability-practices", "q22-privacy-info-available"],
+      "expected": "pass",
+      "why": "both are [yes], reported with the answered-that opener",
+      "family": "no/real"
+    }
+  ]
+}

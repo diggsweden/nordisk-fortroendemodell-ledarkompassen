@@ -11,7 +11,9 @@
  *
  *   real       tests/evals/fixtures/review-verdicts/<scenario>.json — sentences
  *              from produced reports, labelled by a person; rows marked
- *              `contested` are scored, then scored again without;
+ *              `contested` are scored, then scored again without. A fixture
+ *              with a `locale` holds rows in that report language (family
+ *              `no/real`): REVIEW_EVAL_FAMILIES=no/ runs Norwegian alone;
  *   synthetic  synthetic-verdicts.ts — one row per option question per
  *              template, labelled by construction from the true answer state.
  *              Each carries a `family` (state class / template).
@@ -51,7 +53,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { type Duration, Effect } from "effect";
+import { Duration, Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { getFormById } from "@/forms";
@@ -67,8 +69,12 @@ import type { AnswerState } from "@/lib/effect/services/analysis-submission";
 import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
 import { FormService } from "@/lib/effect/services/FormService";
 import type { GenerationService } from "@/lib/effect/services/GenerationService";
-import { EvalGenerationLayer } from "../diagnostics/diag-layer";
-import { buildFormData, SCENARIOS, TONE_FIXTURES } from "./hcg-tone-fixtures";
+import {
+  EVAL_GENERATOR_LABEL,
+  EvalGenerationLayer,
+  mistralGenerationLayer,
+} from "../diagnostics/diag-layer";
+import { buildFormData, SCENARIOS, toneFixtures } from "./hcg-tone-fixtures";
 import { legacyReviewVerdicts } from "./legacy-reviewer";
 import {
   BASELINE_WEIGHT,
@@ -96,6 +102,20 @@ const CONDITIONS = (process.env.REVIEW_EVAL_CONDITIONS ?? "section,single")
   .split(",")
   .map((c) => c.trim())
   .filter((c): c is Condition => c === "section" || c === "single");
+/**
+ * REVIEW_EVAL_JUDGE_MODEL=<mistral model id> runs every arm on that model
+ * instead of the writer's (MISTRAL_MODEL_NAME): is the judge's model the
+ * limit, or its brief? Verdicts then go to `<condition>-<model>.json`.
+ * REVIEW_EVAL_TIMEOUT_S widens the per-call bound for a model that reasons.
+ */
+const JUDGE_MODEL = process.env.REVIEW_EVAL_JUDGE_MODEL;
+const JudgeLayer = JUDGE_MODEL
+  ? mistralGenerationLayer(JUDGE_MODEL)
+  : EvalGenerationLayer;
+const JUDGE_LABEL = JUDGE_MODEL
+  ? `mistral/${JUDGE_MODEL}`
+  : EVAL_GENERATOR_LABEL;
+const OUTPUT_SUFFIX = JUDGE_MODEL ? `-${JUDGE_MODEL}` : "";
 /** Strings per section-sized draft, about what a principle carries. */
 const DRAFT_SIZE = 8;
 /** Scenarios the synthetic rows are built on; the seeds give every state class. */
@@ -125,6 +145,14 @@ const itemSchema = z.object({
 
 const fixtureSchema = z.object({
   scenario: z.string(),
+  /**
+   * The report language of the rows; Swedish when omitted. A scenario in
+   * another language is a tone fixture with its free text in that language,
+   * and its submission is built in that language; the reviewer's brief is
+   * the same for every language. Give such rows a `family` of their own (`no/real`),
+   * so REVIEW_EVAL_FAMILIES can run one language alone.
+   */
+  locale: z.string().optional(),
   source: z.string().optional(),
   items: z.array(itemSchema),
 });
@@ -155,30 +183,39 @@ function loadFixtures(): z.infer<typeof fixtureSchema>[] {
     );
 }
 
-/** A scenario name resolves to the seeded scenarios first, then the client fixtures. */
-function formDataFor(name: string): Record<string, FieldValue> {
+/**
+ * A scenario name resolves to the seeded scenarios first (Swedish, or a
+ * language the scenario carries its context in), then the client fixtures
+ * with their free text in the rows' language.
+ */
+function formDataFor(
+  name: string,
+  locale: string = LOCALE,
+): Record<string, FieldValue> {
   const scenario = SCENARIOS.find((s) => s.name === name);
-  if (scenario) return buildFormData(scenario);
-  const fixture = TONE_FIXTURES[name];
+  if (scenario && (locale === LOCALE || scenario.contextIn?.[locale]))
+    return buildFormData(scenario, locale);
+  const fixture = toneFixtures(locale)[name];
   if (fixture) return fixture;
-  throw new Error(`no scenario or tone fixture named ${name}`);
+  throw new Error(`no scenario or tone fixture named ${name} (${locale})`);
 }
 
 async function inputFor(
   formData: Record<string, FieldValue>,
+  locale: string = LOCALE,
 ): Promise<AnalysisInput> {
-  const form = getFormById(FORM_ID, LOCALE);
+  const form = getFormById(FORM_ID, locale);
   if (!form) throw new Error("form not found");
   const submission = await Effect.runPromise(
     FormService.use((service) =>
-      service.buildAnalysisSubmission(form, formData, LOCALE),
+      service.buildAnalysisSubmission(form, formData, locale),
     ).pipe(Effect.provide(FormService.layer)),
   );
   return {
     formData,
     prompt: submission.prompt,
     submission,
-    locale: LOCALE,
+    locale,
     knowledgeCollection: getKnowledgeCollection(FORM_ID),
   };
 }
@@ -204,18 +241,25 @@ async function loadScenarios(): Promise<{
   unlabelled: number;
 }> {
   const byName = new Map<string, LabelledItem[]>();
+  /** Scenario key → the tone fixture and language behind it, for rows not in Swedish. */
+  const translated = new Map<string, { name: string; locale: string }>();
   let unlabelled = 0;
 
   if (SET !== "synthetic") {
     for (const fixture of loadFixtures()) {
-      const rows = byName.get(fixture.scenario) ?? [];
+      const locale = fixture.locale ?? LOCALE;
+      const key =
+        locale === LOCALE ? fixture.scenario : `${fixture.scenario}@${locale}`;
+      if (locale !== LOCALE)
+        translated.set(key, { name: fixture.scenario, locale });
+      const rows = byName.get(key) ?? [];
       for (const item of fixture.items) {
         if (item.expected === null) {
           unlabelled++;
           continue;
         }
         rows.push({
-          scenario: fixture.scenario,
+          scenario: key,
           id: item.id,
           text: item.text,
           basedOn: item.basedOn,
@@ -225,7 +269,7 @@ async function loadScenarios(): Promise<{
           family: item.family ?? "real",
         });
       }
-      byName.set(fixture.scenario, rows);
+      byName.set(key, rows);
     }
   }
 
@@ -235,7 +279,13 @@ async function loadScenarios(): Promise<{
     ...(SET === "real" ? [] : SYNTHETIC_SCENARIOS),
   ]);
   for (const name of names) {
-    inputs.set(name, await inputFor(formDataFor(name)));
+    const other = translated.get(name);
+    inputs.set(
+      name,
+      other
+        ? await inputFor(formDataFor(other.name, other.locale), other.locale)
+        : await inputFor(formDataFor(name)),
+    );
   }
 
   if (SET !== "real") {
@@ -316,6 +366,7 @@ type Arm = {
     readonly draft: unknown;
     readonly facts: string;
     readonly functionId: string;
+    readonly locale: string;
     readonly timeout: Duration.Input;
   }) => Effect.Effect<readonly Answer[], never, GenerationService>;
 };
@@ -324,7 +375,9 @@ type Arm = {
  * Every arm gets the same generous bound. The eval measures verdicts, not
  * latency.
  */
-const EVAL_TIMEOUT: Duration.Input = "90 seconds";
+const EVAL_TIMEOUT: Duration.Input = Duration.seconds(
+  Number(process.env.REVIEW_EVAL_TIMEOUT_S ?? "90"),
+);
 
 const fromCurrent = (v: ReviewedVerdict): Answer => v;
 
@@ -544,7 +597,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
           0,
         );
         console.log(
-          `[review-verdicts] ${condition}: ${String(total)} rows → ${String(draftsPerRun)} drafts × ${String(RUNS)} run(s) × ${String(ARMS.length)} arms = ${String(draftsPerRun * RUNS * ARMS.length)} model calls, sequential`,
+          `[review-verdicts] ${condition}: ${String(total)} rows → ${String(draftsPerRun)} drafts × ${String(RUNS)} run(s) × ${String(ARMS.length)} arms = ${String(draftsPerRun * RUNS * ARMS.length)} model calls, sequential — judge ${JUDGE_LABEL}`,
         );
 
         for (const arm of ARMS) {
@@ -567,6 +620,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
                         draft: draftOf(items),
                         facts,
                         functionId,
+                        locale: scenario.input.locale,
                         timeout: EVAL_TIMEOUT,
                       })
                       .pipe(
@@ -589,14 +643,14 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)(
                   // One call at a time: the provider's rate limit turned a
                   // parallel run into fail-opens, and a slow eval is fine.
                   { concurrency: 1 },
-                ).pipe(Effect.provide(EvalGenerationLayer)),
+                ).pipe(Effect.provide(JudgeLayer)),
               );
               rows.push(...judged.flat());
             }
           }
           // Flush after every arm: a run that dies late keeps what it paid for.
           fs.writeFileSync(
-            path.join(OUTPUT_DIR, `${condition}.json`),
+            path.join(OUTPUT_DIR, `${condition}${OUTPUT_SUFFIX}.json`),
             JSON.stringify(rows, null, 2),
           );
         }
@@ -646,7 +700,7 @@ describe("review-verdicts fixtures", () => {
   it("parse, and every declared id exists in the form", () => {
     const known = new Set(Object.values(getHcgSectionFields()).flat());
     for (const fixture of loadFixtures()) {
-      formDataFor(fixture.scenario);
+      formDataFor(fixture.scenario, fixture.locale);
       for (const item of fixture.items) {
         for (const id of item.basedOn) expect(known).toContain(id);
       }
@@ -706,7 +760,7 @@ describe("review-verdicts fixtures", () => {
       const { fixture, report } = JSON.parse(
         fs.readFileSync(path.join(reportsDir, file), "utf-8"),
       ) as { fixture: string; report: unknown };
-      const formData = TONE_FIXTURES[fixture];
+      const formData = toneFixtures(LOCALE)[fixture];
       if (!formData) continue;
       const truth = truthOf(await inputFor(formData));
       // Evidence-bearing strings only: a title or the closing paragraph makes

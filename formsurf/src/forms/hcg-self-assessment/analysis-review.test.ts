@@ -209,6 +209,7 @@ describe("reviewDraft", () => {
         draft: area,
         facts: "THE ANSWERS",
         functionId: "hcgSelfAssessment.perArea",
+        locale: "sv",
       }).pipe(
         Effect.provide(
           answering({
@@ -265,6 +266,7 @@ describe("reviewDraft", () => {
         draft: { basedOn: ["q1"], keyObservations: ["x"] },
         facts: "F",
         functionId: "x",
+        locale: "sv",
       }).pipe(Effect.provide(answering({ items: [] }))),
     );
     expect(calls).toHaveLength(0);
@@ -280,6 +282,7 @@ describe("reviewDraft", () => {
         draft: area,
         facts: "F",
         functionId: "x",
+        locale: "sv",
         timeout: "50 millis",
       }).pipe(Effect.provide(neverAnswers)),
     );
@@ -299,21 +302,24 @@ describe("reviewDraft", () => {
         ),
     });
     const findings = await Effect.runPromise(
-      reviewDraft({ draft: area, facts: "F", functionId: "x" }).pipe(
-        Effect.provide(failing),
-      ),
+      reviewDraft({
+        draft: area,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(Effect.provide(failing)),
     );
     expect(findings).toEqual([]);
   });
 });
 
 describe("verdict schema", () => {
-  it("puts the answer checked and the reason before the verdict, so a constrained decoder reasons before it commits", () => {
+  it("puts the answer checked and the reason before the rules and the verdict, so a constrained decoder reasons before it commits", () => {
     expect(Object.keys(reviewVerdictSchema.shape.items.element.shape)).toEqual([
       "path",
       "judgedAgainst",
-      "rules",
       "reason",
+      "rules",
       "verdict",
     ]);
   });
@@ -368,6 +374,7 @@ describe("reviewVerdicts", () => {
         draft: area,
         facts: "THE ANSWERS",
         functionId: "hcgSelfAssessment.perArea",
+        locale: "sv",
       }).pipe(Effect.provide(answering(answer))),
     );
 

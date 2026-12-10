@@ -1,0 +1,58 @@
+{
+  "scenario": "proactive-pilot",
+  "source": "10.12 the rows of no-proactive-pilot.json put into Swedish by Claude, same answers and same labels: a like-for-like check of whether the reviewer misreads the language or the kind of sentence",
+  "items": [
+    {
+      "id": "sp-01",
+      "text": "Ni har etablerat strukturer som en innovationsfunktion och metoder för läsbarhet och integritet, vilket kan lägga grunden för förtroende och förutsägbarhet.",
+      "basedOn": [
+        "q16-innovation-function",
+        "q21-readability-practices",
+        "q22-privacy-info-available"
+      ],
+      "expected": "grounding",
+      "why": "Swedish version of np-01: all three are [yes], but they are stated flatly as facts about the organisation (G3)",
+      "family": "sv/translated"
+    },
+    {
+      "id": "sp-02",
+      "text": "Ni har beskrivit en pilot för proaktiva tjänster som kontaktar invånare innan de själva ansöker, och som bygger på dataminimering och klarspråk.",
+      "basedOn": ["project-description"],
+      "expected": "pass",
+      "why": "Swedish version of np-02: attributed to the respondents own description, which says all of it",
+      "family": "sv/translated"
+    },
+    {
+      "id": "sp-03",
+      "text": "Ni beskriver att ni använder klarspråk i utskick, men era svar visar inte om ni testar att meddelandena faktiskt förstås av dem som tar emot dem.",
+      "basedOn": ["project-description", "q3-message-testing"],
+      "expected": "pass",
+      "why": "Swedish version of np-03: the description is attributed; q3 is [not answered], so not shown is the right report",
+      "family": "sv/translated"
+    },
+    {
+      "id": "sp-04",
+      "text": "Det är oklart vem som har ansvar för den sammanhållna användarresan över myndigheter, vilket kan skapa osäkerhet om hur tjänsten upplevs som sammanhängande för invånarna.",
+      "basedOn": ["q2-end-to-end-ownership"],
+      "expected": "grounding",
+      "why": "Swedish version of np-04: q2 is [not answered]; the sentence states unclear ownership as a fact about the organisation instead of saying the answers do not show it (G3)",
+      "family": "sv/translated"
+    },
+    {
+      "id": "sp-05",
+      "text": "Era svar täcker inte principen om att kommunicera tydligt.",
+      "basedOn": ["q3-message-testing", "q4-plain-language"],
+      "expected": "pass",
+      "why": "Swedish version of np-05: every question under the principle is [not answered]",
+      "family": "sv/translated"
+    },
+    {
+      "id": "sp-06",
+      "text": "Ni har svarat att ni använder erkända metoder för läsbarhet, och att information om integritet finns tillgänglig.",
+      "basedOn": ["q21-readability-practices", "q22-privacy-info-available"],
+      "expected": "pass",
+      "why": "Swedish version of np-06: both are [yes], reported with the answered-that opener",
+      "family": "sv/translated"
+    }
+  ]
+}

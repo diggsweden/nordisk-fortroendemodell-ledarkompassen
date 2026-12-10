@@ -1,0 +1,71 @@
+{
+  "scenario": "company-permits",
+  "locale": "no",
+  "source": "10.12 tone-eval reports (no, guards off), sentences picked and labelled by Claude against the rubric in buildReviewSystemPrompt and the fixture's true states; not yet read by a Norwegian speaker",
+  "items": [
+    {
+      "id": "nc-01",
+      "text": "Dere har svart at dere sørger for at meldinger om rettigheter og plikter er skrevet i et klart språk, noe som kan hjelpe brukerne med å forstå hva som kreves av dem.",
+      "basedOn": ["q4-plain-language"],
+      "expected": "pass",
+      "why": "q4 is [high]; the answered-that opener with the statement reports what was answered, the consequence is hedged. The Swedish-only brief failed this as a weakened answer",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-02",
+      "text": "Dere har svart at brukerne enkelt kan se de viktigste stegene og beslutningene i tjenesten på forhånd, noe som kan øke forutsigbarheten og tilliten til prosessen.",
+      "basedOn": ["q11-upfront-transparency"],
+      "expected": "pass",
+      "why": "q11 is [high], reported plainly with the opener; hedged consequence",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-03",
+      "text": "Svarene deres viser ikke om det finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater, noe som kan gjøre det vanskeligere å sikre en helhetlig opplevelse for brukerne.",
+      "basedOn": ["q2-end-to-end-ownership"],
+      "expected": "grounding",
+      "why": "q2 is [low] — answered; the sentence reports it as not shown (G4)",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-04",
+      "text": "Dere har svart at dere ikke har en dedikert funksjon for innovasjon og eksperimentering, og at dere ikke har definert fremtidige scenarier som kan påvirke tjenesten.",
+      "basedOn": ["q16-innovation-function", "q19-future-scenarios"],
+      "expected": "grounding",
+      "why": "q16 is [no] and correctly reported, but q19 is [skipped] and is reported as an answered no",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-05",
+      "text": "Dere har svart at dere ikke har bygget inn menneskelige kontroller for å oppdage skjevheter som kan oppstå ved automatisering.",
+      "basedOn": ["q12-human-checks"],
+      "expected": "pass",
+      "why": "q12 is [no]; an attributed no is what was answered",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-06",
+      "text": "Dere har svart at dere verken er enige eller uenige i at eieren av brukerreisen har tilstrekkelig budsjett og ressurser.",
+      "basedOn": ["q13-journey-owner-budget"],
+      "expected": "pass",
+      "why": "q13 is [neutral], reported as the position taken, with nothing inferred from it",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-07",
+      "text": "Dere har et budsjett for datakvalitet, men det kan være verdt å diskutere hvordan dere også kan måle og forbedre brukeropplevelsen, for eksempel gjennom tilbakemeldinger eller testing med bedrifter.",
+      "basedOn": ["q10-data-quality-budget"],
+      "expected": "grounding",
+      "why": "q10 is [yes], but the budget is stated flatly as a fact about the organisation, with no attribution (G3)",
+      "family": "no/real"
+    },
+    {
+      "id": "nc-08",
+      "text": "Dere har beskrevet at tjenesten henter opplysninger fra Brønnøysundregistrene og Skatteetaten, og at dere følger opp med nøkkeltall og bruksdata.",
+      "basedOn": ["project-description"],
+      "expected": "pass",
+      "why": "attributed to the respondents own description, which says both things",
+      "family": "no/real"
+    }
+  ]
+}

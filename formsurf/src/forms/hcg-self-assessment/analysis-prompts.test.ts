@@ -69,6 +69,16 @@ describe("buildAnalysisSystemPrompt", () => {
     expect(system).toMatch(/CRITICAL LANGUAGE REQUIREMENT.*Swedish/);
   });
 
+  it("reports a middle answer as the middle, never as uncertainty or a lack", () => {
+    const system = buildAnalysisSystemPrompt("no");
+    expect(system).toContain(
+      "it is not uncertainty, doubt, hesitation or a lack either",
+    );
+    expect(system).toContain(
+      "report it only as the middle of the scale, in the words of the option the respondents chose",
+    );
+  });
+
   it("asks for discussion points and never for recommendations", () => {
     const system = buildAnalysisSystemPrompt("en");
     expect(system).toMatch(/discussion points/i);
@@ -169,7 +179,7 @@ describe("buildAreaPrompt", () => {
       expect(repair).toContain(`\n- ${rule} (`);
     expect(rewrite).toContain('[G4, R2] grounding "unsupported claim" — n');
     expect(rewrite).toContain('review "register"');
-    expect(buildReviewSystemPrompt()).toMatch(
+    expect(buildReviewSystemPrompt("sv")).toMatch(
       /every rule the string fails — G1 to G6, R1 to R4 — or "none" for a pass/,
     );
   });
@@ -660,7 +670,7 @@ describe("prompts — a regeneration is told why the previous draft was rejected
 });
 
 describe("review prompts", () => {
-  const system = buildReviewSystemPrompt();
+  const system = buildReviewSystemPrompt("sv");
 
   it("is one rule set: what is given, how to read a string, grounding, register, pass, answer", () => {
     for (const heading of [
@@ -733,9 +743,25 @@ describe("review prompts", () => {
     expect(system).toMatch(/R4\. .*states an unhedged consequence as a fact/);
   });
 
+  // Three kinds the reviewer misread in Swedish and Norwegian alike (10.12,
+  // the same sentences in both): a hedge after a flat fact passed the fact,
+  // a blank or skipped question reported as a no passed as matching its tag,
+  // and a correct "the answers do not cover it" failed as G4.
+  it("keeps a hedge to its consequence, a blank question unanswered, and a correct not-shown statement a pass", () => {
+    expect(system).toMatch(
+      /The hedge covers the consequence and nothing before it/,
+    );
+    expect(system).toMatch(
+      /a \[not answered\] or \[skipped\] question as answered at all/,
+    );
+    expect(system).toMatch(
+      /is correct, and passes, when every question about X is \[not answered\] or \[skipped\]/,
+    );
+  });
+
   it("fails a not-shown claim about an answered question and about an unasked dimension, and passes the question form", () => {
     expect(system).toMatch(
-      /G4\. It says the answers do not show something\. Two cases, both faults/,
+      /G4\. It says the answers do not show something that they do show, or that was never asked\./,
     );
     // A compressed "the answers show it" was read as "show the practice", so
     // a [no] passed as not shown. The rule names each tag as an answer.
@@ -913,5 +939,21 @@ describe("the phrases the prompts quote", () => {
     const p = phrasesFor("no");
     expect(buildAnalysisSystemPrompt("no")).toContain(`"${p.answered} …"`);
     expect(buildRepairSystemPrompt("no")).toContain(`"${p.readAcross} …"`);
+  });
+});
+
+describe("buildReviewSystemPrompt — the report language's own examples", () => {
+  it("quotes Norwegian phrases to a Norwegian report's reviewer, and no Swedish ones", () => {
+    const no = buildReviewSystemPrompt("no");
+    expect(no).toContain('"Dere har svart at …"');
+    expect(no).toContain('"Svarene deres viser ikke om X"');
+    expect(no).not.toMatch(/Ni har svarat att|Era svar|framgår inte/);
+  });
+
+  it("states the same rules in every language: only the quoted examples differ", () => {
+    const unquoted = (brief: string) => brief.replace(/"[^"\n]*"/g, '""');
+    expect(unquoted(buildReviewSystemPrompt("no"))).toBe(
+      unquoted(buildReviewSystemPrompt("sv")),
+    );
   });
 });

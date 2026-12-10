@@ -46,7 +46,7 @@ vi.mock("@/lib/ai/plain-language", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@/lib/ai/plain-language")>();
   return process.env.EVAL_PLAIN_LANGUAGE === "off"
-    ? { ...actual, buildPlainLanguagePrompt: () => null }
+    ? { ...actual, buildPlainLanguagePrompt: () => "" }
     : actual;
 });
 

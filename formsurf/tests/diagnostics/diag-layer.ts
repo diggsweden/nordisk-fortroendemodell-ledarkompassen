@@ -22,7 +22,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { DefaultEmbeddingFunction } from "@chroma-core/default-embed";
 import { type LanguageModelMiddleware, wrapLanguageModel } from "ai";
 import { ChromaClient } from "chromadb";
-import { ConfigProvider, type Context, Layer } from "effect";
+import { ConfigProvider, type Context, Duration, Layer } from "effect";
 
 import { AIProvider } from "@/lib/effect/services/AIProvider";
 import {
@@ -82,6 +82,46 @@ export const DiagRetrievalLayer = RetrievalService.layer.pipe(
 /** Real GenerationService (requires MISTRAL_API_KEY) for end-to-end runs. */
 export const RealGenerationLayer = GenerationService.layer.pipe(
   Layer.provide(AIProviderConfigLayer),
+);
+
+/**
+ * The real GenerationService on another Mistral model, for running one role
+ * (the review-verdicts judge) on a model other than the writer's.
+ * MISTRAL_MODEL_NAME cannot do that from the shell: `.env.test` wins over
+ * it, and it would move the writer too.
+ */
+export const mistralGenerationLayer = (modelId: string) =>
+  RealGenerationLayer.pipe(
+    Layer.provide(
+      ConfigProvider.layer(
+        ConfigProvider.fromEnvRecord({
+          ...process.env,
+          MISTRAL_MODEL_NAME: modelId,
+        }),
+      ),
+    ),
+  );
+
+// =============================================================================
+// The grader
+// =============================================================================
+
+/**
+ * The model that grades saved reports (hcg-tone-rejudge). Not the writer's
+ * model: on sentence kinds the reviewer's brief was not developed on, the
+ * brief was right in about three verdicts of four on mistral-large-2512 and
+ * in 41 of 42 on Large 4, in Swedish and Norwegian alike (review-verdicts,
+ * 10.12). A dated id, so the grader cannot drift; `EVAL_JUDGE_MODEL` swaps
+ * it. Large 4 takes about 14 s per string, so it grades after the fact and
+ * in parts; the pipeline's own reviewer stays on the writer's model.
+ */
+export const EVAL_JUDGE_MODEL =
+  process.env.EVAL_JUDGE_MODEL ?? "mistral-large-4-0";
+export const EVAL_JUDGE_LABEL = `mistral/${EVAL_JUDGE_MODEL}`;
+export const EvalJudgeLayer = mistralGenerationLayer(EVAL_JUDGE_MODEL);
+/** Large 4 always reasons: one part of a report takes minutes, not seconds. */
+export const EVAL_JUDGE_TIMEOUT = Duration.minutes(
+  Number(process.env.EVAL_JUDGE_TIMEOUT_MIN ?? "20"),
 );
 
 // =============================================================================
