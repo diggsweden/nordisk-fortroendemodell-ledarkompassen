@@ -59,7 +59,9 @@ mounts, build hooks, cron jobs, relationships, and routes.
 ### `chroma` (Python, web)
 
 - **Type:** `python:3.14`, `HIGH_MEMORY` container profile.
-- **Build hook:** `uv init && uv add chromadb`.
+- **Build hook:** `uv sync --locked` against `chroma/pyproject.toml` (pins
+  chromadb) and `chroma/uv.lock`. To bump chromadb, edit the pin and run
+  `uv lock` in `chroma/`; keep it in step with the `chromadb` JS client.
 - **Web command:** `uv run --no-sync chroma run --host 0.0.0.0 --port $PORT --path /app/.db`.
 - **Persistent mounts:** `.db` and `.chroma` for the vector store data.
 - **Variables:** `CHROMA_SEGMENT_CACHE_POLICY=LRU`,
