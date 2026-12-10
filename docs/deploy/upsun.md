@@ -135,9 +135,7 @@ credentials:
   ```
 
   Anyone who can open that tunnel can already SSH into the container,
-  so a password on top would defend against nothing. The same tunnel
-  carries the `/api/v3` HTTP API and Jaeger's MCP server
-  (`/api/ai/mcp/`); see [`tracing.md`](./tracing.md) for using them.
+  so a password on top would defend against nothing.
 
 Caddy refuses every request carrying `X-Forwarded-For` with a 403.
 Only traffic through Upsun's router has that header, so re-adding a
