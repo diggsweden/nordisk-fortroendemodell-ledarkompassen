@@ -220,13 +220,13 @@ applications:
     hooks:
       build: |
         set -e
-        VER="2.20.0"
+        VER="2.23.0"
         # Digest of the release archive, pinned here on purpose: fetching the
         # published .sha256sum.txt from the same host only catches corruption,
         # since whoever can serve a bad tarball can serve a matching checksum.
         # Bumping VER therefore requires bumping SHA — see
         # jaeger-${VER}.sha256sum.txt in the GitHub release for the value.
-        SHA="c967368ba09be356089ef7e8aab2a76d170dc007ff6ccf7925c8167ede2900d7"
+        SHA="4b7bd152ed31d2205e4e73b873d289c61cd3fabaecc86443070143448d40b753"
         TARBALL="jaeger-${VER}-linux-amd64.tar.gz"
         curl -fsSLO "https://github.com/jaegertracing/jaeger/releases/download/v${VER}/${TARBALL}"
         # Verify BEFORE extracting, so an untrusted archive never hits the disk.
@@ -249,7 +249,10 @@ applications:
           # read-only root FS — point it at the writable mount.
           export XDG_CONFIG_HOME=/app/data/caddy XDG_DATA_HOME=/app/data/caddy
           mkdir -p /app/data/badger/keys /app/data/badger/values
-          ./bin/jaeger --config jaeger.yaml &
+          # Jaeger's self-tracing (jtracer, new after v2.20) reads OTEL_* env,
+          # not jaeger.yaml, and would export to localhost:4317 where nothing
+          # listens — a gRPC warning every few seconds. Record no spans.
+          OTEL_TRACES_SAMPLER=always_off ./bin/jaeger --config jaeger.yaml &
           JAEGER_PID=$!
           # If Jaeger dies, take the container down so Upsun restarts it.
           # Without this Caddy keeps answering and every trace 502s forever.
