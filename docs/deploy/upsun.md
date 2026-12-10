@@ -77,12 +77,12 @@ mounts, build hooks, cron jobs, relationships, and routes.
 Self-hosted trace store and UI, replacing Google Cloud Trace. Sources
 live in `observability/jaeger/`.
 
-- **Type:** `composable:25.11` with the Nix `caddy` package, `BALANCED`
+- **Type:** `composable:26.05` with the Nix `caddy` package, `BALANCED`
   container profile. The `HIGH_CPU` default at 0.25 CPU is 128 MB,
   which is below what Badger's memory-mapped value log wants.
 - **Build hook:** downloads a pinned Jaeger release tarball from GitHub
   and verifies its `sha256sum`. Jaeger is *not* in nixpkgs (checked
-  against `pkgs/by-name/ja/` on release-25.11), so unlike Caddy it
+  against `pkgs/by-name/ja/` on release-26.05), so unlike Caddy it
   cannot come from `stack.packages`.
 - **Storage:** Badger on the `/data` storage mount. Retention is the
   span TTL in `jaeger.yaml` (7 days) — there is no separate compaction

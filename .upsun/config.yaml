@@ -208,7 +208,7 @@ applications:
   # No route and no credentials — the UI is reached over an SSH tunnel:
   #   upsun tunnel:single --app frontend --relationship jaeger
   jaeger:
-    type: "composable:25.11"
+    type: "composable:26.05"
     # The HIGH_CPU default at 0.25 CPU is 128MB; Badger memory-maps its value log.
     container_profile: BALANCED
     stack:
