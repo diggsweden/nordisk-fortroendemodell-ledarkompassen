@@ -164,12 +164,14 @@ applications:
       root: "chroma"
     dependencies:
       python3:
-        uv: "*"
+        # uv.lock is lockfile revision 5, which older uv cannot read.
+        uv: "0.13.13"
 
     hooks:
+      # chroma/pyproject.toml pins chromadb; uv.lock pins everything under it.
+      # --locked fails the build if the two disagree instead of re-resolving.
       build: |
-        uv init
-        uv add chromadb
+        uv sync --locked
 
     web:
       commands:

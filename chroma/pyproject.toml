@@ -1,0 +1,12 @@
+# The Chroma server that the Upsun `chroma` app runs (see .upsun/config.yaml).
+# Pinned so a rebuild cannot change the server under the JS client and the
+# persisted .db, and so GitHub's dependency graph / Dependabot can see it.
+# Bump: edit the pin, then `uv lock` in this directory.
+[project]
+name = "chroma-server"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = ["chromadb==1.5.9"]
+
+[tool.uv]
+package = false
