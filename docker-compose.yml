@@ -34,7 +34,7 @@ services:
   # Valkey - Redis-compatible key-value store for analysis storage
   # =============================================================================
   valkey:
-    image: valkey/valkey:8-alpine
+    image: valkey/valkey:9.1-alpine
     ports:
       - "6379:6379"
     volumes:
