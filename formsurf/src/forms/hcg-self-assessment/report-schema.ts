@@ -85,7 +85,7 @@ export const areaAssessmentSchema = z.object({
   summary: z
     .string()
     .describe(
-      "Two to four sentences on what the answers for this principle, taken together, suggest and what they leave open. Every statement about the organisation opens from the answers (the register's opener for one answer, or for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
+      "Two to four sentences on what the answers for this principle, taken together, suggest. It may also say what they leave open, and need not. Every statement about the organisation opens from the answers (the register's opener for one answer, or for a reading across them) and never states flatly how things are. Interprets; does not walk through the answers one by one, which the observations already do.",
     ),
   keyObservations: z
     .array(z.string())
@@ -204,7 +204,7 @@ export const assessmentSummarySchema = z.object({
   keyGaps: z
     .array(z.string())
     .describe(
-      "3-5 open questions the answers leave: what they do not show, or which questions were left blank. Uncertainties, not deficits.",
+      "Up to five open questions the answers leave: what they do not show, or which questions were left blank. Fewer, or none, when the answers leave fewer. Uncertainties, not deficits.",
     ),
 });
 export type AssessmentSummary = z.infer<typeof assessmentSummarySchema>;
@@ -261,7 +261,7 @@ export const assessmentSummaryDraftSchema = assessmentSummarySchema.extend({
   keyGaps: z
     .array(groundedGapSchema)
     .describe(
-      "3-5 open questions the answers leave. Uncertainties, not deficits.",
+      "Up to five open questions the answers leave; fewer, or none, when the answers leave fewer. Uncertainties, not deficits.",
     ),
 });
 export type AssessmentSummaryDraft = z.infer<

@@ -164,7 +164,9 @@ word check. Native review of the two lists is welcome.
 
 *Ni har svarat att …* is not an opener for the model's prose: every answer is
 quoted in that form, verbatim, in the principle's observations, which code
-writes. The prose interprets across the answers and says what they leave open.
+writes. The prose interprets across the answers. It may say what they leave
+open and is never required to: a required "what is left open" makes the
+writer speculate when every question was answered.
 
 ## What stays as it is
 
@@ -201,8 +203,9 @@ all.
 - Every statement of fact about an answer is written by code, not by the
   model: each principle's observations quote every answer verbatim, with the
   question, or say that it was left blank. The model writes only the
-  interpretation around them — what the answers, taken together, suggest and
-  what they leave open — and is told never to restate an individual answer.
+  interpretation around them — what the answers, taken together, suggest,
+  and where it chooses to, what they leave open — and is told never to
+  restate an individual answer.
 - Every generated section then passes a review before it is kept. A model
   call reads the section against the answers and returns, per string, whether
   it may be shown. A string that claims something the answers do not support

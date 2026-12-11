@@ -117,12 +117,19 @@ describe("buildAreaPrompt", () => {
       input: withSubmission,
       languageName: "Swedish",
     });
-    expect(prompt).toMatch(/What they leave open is said as a question/);
+    expect(prompt).toMatch(
+      /What is left open, where you name it, is said as a question/,
+    );
+    // Naming what is open is allowed, never owed: a required "left open"
+    // makes the writer speculate when every question was answered.
+    expect(prompt).toMatch(
+      /may say what the answers leave open, and does not have to/,
+    );
     expect(prompt).toMatch(
       /never as "det framgår inte av era svar hur\/vilket\/varför …" about something the form did not ask/,
     );
     expect(buildAnalysisSystemPrompt("sv")).toMatch(
-      /as a question, never as a claim that the answers do not show something the form never asked/,
+      /it is a question to the organisation, never a claim that the answers do not show something the form never asked/,
     );
     const repair = buildRepairSystemPrompt("sv");
     expect(repair).toMatch(
