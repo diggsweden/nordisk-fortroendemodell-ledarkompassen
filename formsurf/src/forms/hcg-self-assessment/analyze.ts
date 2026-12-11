@@ -52,6 +52,7 @@ import {
   buildAreaPrompt,
   buildSinglePassPrompt,
   buildSynthesisPrompt,
+  collectedPointsFacts,
   submissionForPrinciple,
 } from "./analysis-prompts";
 import { repairRegister } from "./analysis-repair";
@@ -505,15 +506,7 @@ const perArea: StrategyProgram = Effect.fn("hcgSelfAssessment.perArea")(
     // The collected points digest the per-principle points; their reviewer
     // sees those points too, so a copy can be sent back to be said in new
     // words.
-    const pointsFacts = `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
-      assessed.map((area) => ({
-        areaNumber: area.areaNumber,
-        points: area.recommendations.map((point) => ({
-          title: point.title,
-          description: point.description,
-        })),
-      })),
-    )}`;
+    const pointsFacts = collectedPointsFacts(facts, assessed);
     const [summaryPart, pointsPart] = yield* Effect.all(
       [
         runStage(

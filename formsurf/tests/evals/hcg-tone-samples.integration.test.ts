@@ -5,7 +5,7 @@
  * and writes each report twice — the JSON as stored, and a Markdown rendering
  * with the UI's Swedish labels and the answers the report rests on — so a
  * reviewer can read them the way a client would. It also renders the two
- * tone-eval reports, if present, the same way.
+ * tone-eval reports, if present, the same way. No model scores them here.
  *
  * Run:
  *   docker compose up -d chroma
@@ -14,36 +14,23 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { Effect, Layer } from "effect";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { getFormById } from "@/forms";
-import { reviewReport } from "@/forms/hcg-self-assessment/analysis-review";
-import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import sv from "@/forms/hcg-self-assessment/messages/sv.json" with {
   type: "json",
 };
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
-import type { FieldValue } from "@/forms/types";
-import { getKnowledgeCollection } from "@/forms/types";
-import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
-import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
-import { FormService } from "@/lib/effect/services/FormService";
+import { EVAL_GENERATOR_LABEL } from "../diagnostics/diag-layer";
 import {
-  DiagRetrievalLayer,
-  EVAL_GENERATOR_LABEL,
-  EvalGenerationLayer,
-} from "../diagnostics/diag-layer";
+  type FormData,
+  generateReport,
+  hcgInput,
+  ingestHcgKnowledge,
+} from "./hcg-eval-kit";
 import { buildFormData, SCENARIOS, TONE_FIXTURES } from "./hcg-tone-fixtures";
 
-const FORM_ID = "hcg-self-assessment";
 const LOCALE = "sv";
-const COLLECTION = getKnowledgeCollection(FORM_ID);
 const OUTPUT_DIR = path.join(import.meta.dirname, ".output");
-
-// =============================================================================
-// Seeded random submissions
-// =============================================================================
 
 // =============================================================================
 // Markdown rendering with the UI's Swedish labels
@@ -53,7 +40,7 @@ const R = sv.report;
 
 function renderMarkdown(
   name: string,
-  formData: Record<string, FieldValue>,
+  formData: FormData,
   submissionPrompt: string,
   report: HCGAnalysisReport,
   checks: readonly string[] = [],
@@ -135,52 +122,10 @@ function renderMarkdown(
   return `${lines.join("\n")}\n`;
 }
 
-async function buildInput(
-  formData: Record<string, FieldValue>,
-): Promise<AnalysisInput> {
-  const form = getFormById(FORM_ID, LOCALE);
-  if (!form) throw new Error("form not found");
-  const validation = form.schema.safeParse(formData);
-  if (!validation.success) {
-    throw new Error(
-      `fixture is not a valid submission: ${JSON.stringify(validation.error.issues)}`,
-    );
-  }
-  const submission = await Effect.runPromise(
-    FormService.use((service) =>
-      service.buildAnalysisSubmission(form, formData, LOCALE),
-    ).pipe(Effect.provide(FormService.layer)),
-  );
-  return {
-    formData,
-    prompt: submission.prompt,
-    submission,
-    locale: LOCALE,
-    knowledgeCollection: COLLECTION,
-  };
-}
-
 describe.skipIf(!process.env.MISTRAL_API_KEY)("SAMPLES: HCC reports", () => {
   beforeAll(async () => {
-    expect(
-      process.env.CHROMA_COLLECTION_PREFIX,
-      "samples must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in formsurf/.env.test",
-    ).toBe("diag-");
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-    await Effect.runPromise(
-      Effect.gen(function* () {
-        const fk = yield* FormKnowledgeService;
-        const healthy = yield* fk.checkHealth();
-        if (!healthy) {
-          return yield* Effect.die(
-            new Error(
-              "ChromaDB unreachable — run: docker compose up -d chroma",
-            ),
-          );
-        }
-        yield* fk.ingestFormKnowledge(FORM_ID);
-      }).pipe(Effect.provide(DiagRetrievalLayer)),
-    );
+    await ingestHcgKnowledge();
   }, 1_800_000);
 
   it("renders the tone-eval reports as Markdown when they exist", async () => {
@@ -195,7 +140,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("SAMPLES: HCC reports", () => {
       // The answers the eval ran on, rendered the same way as for the seeded
       // samples: an independent reader has to be able to check every sentence
       // against what was actually answered.
-      const input = await buildInput(formData);
+      const input = await hcgInput(formData, LOCALE);
       const latency = saved.metrics?.latencyMs;
       fs.writeFileSync(
         path.join(OUTPUT_DIR, `sample-${fixture}.md`),
@@ -218,32 +163,13 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("SAMPLES: HCC reports", () => {
       expect,
     }) => {
       const formData = buildFormData(scenario);
-      const input = await buildInput(formData);
-      const t0 = performance.now();
-      const result = await Effect.runPromise(
-        analyze(input).pipe(
-          Effect.provide(
-            Layer.mergeAll(DiagRetrievalLayer, EvalGenerationLayer),
-          ),
-        ),
-      );
-      const latencyS = ((performance.now() - t0) / 1000).toFixed(1);
-      const grounding = await Effect.runPromise(
-        reviewReport(result.report, input).pipe(
-          Effect.provide(EvalGenerationLayer),
-        ),
-      );
+      const input = await hcgInput(formData, LOCALE);
+      const result = await generateReport(input);
       const checks = [
         `writer ${EVAL_GENERATOR_LABEL}`,
-        `latency ${latencyS}s`,
-        `grounding ${String(grounding.length)}`,
+        `latency ${(result.latencyMs / 1000).toFixed(1)}s`,
       ];
       console.log(`[samples] ${scenario.name}: ${checks.join(" · ")}`);
-      for (const f of grounding) {
-        console.log(
-          `[samples] ${scenario.name} ${f.category} "${f.term}" at ${f.path ?? "?"}: ${f.excerpt}`,
-        );
-      }
       fs.writeFileSync(
         path.join(OUTPUT_DIR, `sample-${scenario.name}.json`),
         `${JSON.stringify({ scenario: scenario.name, formData, checks, report: result.report }, null, 2)}\n`,

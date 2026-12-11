@@ -1,0 +1,1332 @@
+{
+  "id": "sv-company-permits-r2-on",
+  "fixture": "company-permits",
+  "locale": "sv",
+  "plainLanguage": "on",
+  "writer": "mistral/mistral-large-2512",
+  "generatedAt": "2026-12-10T16:45:20.754Z",
+  "batch": "sv-r2-on",
+  "split": "untouched",
+  "readings": 1,
+  "guards": "off",
+  "strings": [
+    {
+      "path": "assessmentSummary.overallRecommendation",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har påbörjat ett arbete med flera centrala delar av en human-centrerad tjänst, men att det finns osäkerheter kring hur arbetet är förankrat och följs upp över tid."
+        },
+        {
+          "text": "Ni har svarat att ni återanvänder data för att minska uppgiftslämnandet och att ni kommunicerar i klarspråk, vilket kan underlätta för företagen som använder tjänsten."
+        },
+        {
+          "text": "Samtidigt lämnar svaren öppet hur ni säkerställer att användarnas perspektiv systematiskt integreras i utvecklingen, särskilt när det gäller grupper som riskerar att hamna utanför."
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni kan skapa tydligare strukturer för ansvar och uppföljning, så att de insatser som görs idag inte blir beroende av enskilda initiativ eller tekniska lösningar."
+        },
+        {
+          "text": "Vilka delar av arbetet skulle behöva bli en naturlig del av verksamheten för att tjänsten ska hålla över tid?"
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[0]",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni i stor utsträckning återanvänder befintlig data från andra myndigheter, vilket kan minska belastningen för företag som ansöker om tillstånd."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[1]",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har en avsatt budget för datakvalitet, vilket kan ge förutsättningar för att uppgifterna som hämtas är korrekta och aktuella."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[2]",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni säkerställer att meddelanden om rättigheter och skyldigheter är skrivna i klarspråk, vilket kan bidra till att företag förstår vad som förväntas av dem."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[3]",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni involverar relevanta intressenter i utvecklingen av tjänsten, vilket kan hjälpa till att identifiera behov hos olika grupper."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[4]",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni ger företag information om varför de kontaktas och hur deras data används, vilket kan öka transparensen i processen."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[0]",
+      "sentences": [
+        {
+          "text": "Det framgår inte av era svar hur ni systematiskt testar era meddelanden med verkliga användare, vilket kan göra det svårare att upptäcka om budskap missförstås eller om vissa grupper har särskilda behov av anpassad information.",
+          "marks": [["MISREPORT"]]
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[1]",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni inte har en tydligt definierad roll med ansvar för hela användarresan, vilket kan göra det svårare att säkerställa att företagens behov tas tillvara i alla delar av tjänsten."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[2]",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att budget och tid för användarinvolvering är osäker, vilket kan begränsa möjligheten att regelbundet testa och förbättra tjänsten utifrån användarnas perspektiv.",
+          "marks": [["MISREPORT"]]
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[3]",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering, vilket kan göra det svårare att identifiera ojämlikheter i processen."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[4]",
+      "sentences": [
+        {
+          "text": "Det framgår inte av era svar om ni har definierat framtida scenarier eller behov som kan påverka tjänsten, vilket kan begränsa förmågan att arbeta proaktivt."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har påbörjat ett arbete med att använda data och insikter för att fatta beslut om tjänsten, vilket kan bidra till att användarnas behov uppmärksammas."
+        },
+        {
+          "text": "Ni har svarat att ni är datadrivna i era beslut, men samtidigt framgår det att det saknas en tydlig roll med ansvar för hela användarresan och att budget för användarinvolvering är osäker.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "Detta kan göra det svårare att säkerställa att tjänsten verkligen utgår från företagens vardagliga behov och utmaningar, särskilt när det gäller små och medelstora företag."
+        },
+        {
+          "text": "Det lämnar öppet hur ni systematiskt integrerar användarnas perspektiv i utvecklingen och förbättringen av tjänsten över tid."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er har ansvar för att användarnas behov följs genom hela tjänsten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att det inte finns en tydligt definierad roll med ansvar för hela användarresan."
+        },
+        {
+          "text": "Utan en sådan funktion kan det bli svårt att säkerställa att företagens behov och utmaningar tas tillvara i alla delar av tjänsten, från ansökan till beslut."
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni kan skapa en struktur där någon följer upp att användarperspektivet inte går förlorat i överlämningar mellan olika team eller myndigheter."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur kan ni skapa förutsättningar för att involvera företag i utvecklingen av tjänsten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att budget och tid för användarinvolvering och testning är osäker.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "För att tjänsten ska möta företagens faktiska behov kan det krävas mer än datadrivna beslut — till exempel genom att regelbundet testa tjänsten med företag och använda deras återkoppling för att göra förbättringar.",
+          "marks": [["ADVICE"]]
+        },
+        {
+          "text": "Det kan vara värt att diskutera vilka resurser som skulle behövas för att göra detta till en naturlig del av arbetet."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Vad skulle krävas för att användarnas behov blir en tydligare utgångspunkt i utvecklingen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Ni har beskrivit att tjänsten riktar sig till företag, men era svar tyder på att det finns osäkerheter kring hur deras behov systematiskt tas tillvara i utvecklingen.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "Datadrivna beslut kan ge insikter, men det kan också vara viktigt att komplettera med kvalitativa metoder, som intervjuer eller användartester, för att förstå företagens vardagliga utmaningar.",
+          "marks": [["ADVICE"]]
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni kan kombinera olika sätt att samla in och använda användarnas perspektiv."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni arbetar med klarspråk i era meddelanden och att ni testar dem med användare, men att detta inte sker systematiskt för alla delar av kommunikationen."
+        },
+        {
+          "text": "Ni har svarat att ni säkerställer att meddelanden om rättigheter, skyldigheter och nästa steg är skrivna i klarspråk och testade med användare, vilket kan bidra till att företag förstår vad som förväntas av dem."
+        },
+        {
+          "text": "Samtidigt har ni svarat att ni inte regelbundet testar era meddelanden med verkliga användare, vilket kan göra det svårare att upptäcka om budskap missförstås eller om vissa grupper har särskilda behov av anpassad information."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att kommunikationen testas med användare innan den publiceras?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att testning av meddelanden inte sker regelbundet, trots att klarspråk används."
+        },
+        {
+          "text": "Det kan vara värt att diskutera vem som bör ha ansvar för att säkerställa att kommunikationen fungerar för era målgrupper, särskilt när det gäller komplexa tillståndsprocesser."
+        },
+        {
+          "text": "Utan systematisk testning kan det vara svårt att veta om budskapen når fram som avsett."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur skulle ni kunna involvera företag med olika förutsättningar i testningen av era meddelanden?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att tjänsten främst riktar sig till små och medelstora företag, men att testning av kommunikation inte sker regelbundet."
+        },
+        {
+          "text": "Det kan finnas skillnader i hur olika företag tolkar information, till exempel beroende på bransch, storlek eller erfarenhet av liknande tillstånd."
+        },
+        {
+          "text": "Att involvera en bredare grupp användare i testningen skulle kunna hjälpa er att identifiera och åtgärda eventuella missförstånd eller hinder i kommunikationen.",
+          "marks": [["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att tjänsten har tagit steg mot en sömlös upplevelse genom att undvika att användare behöver upprepa information, vilket kan underlätta för företag som ansöker om tillstånd."
+        },
+        {
+          "text": "Ni har svarat att uppgifter hämtas från Bolagsverket och Skatteverket, vilket minskar uppgiftslämnandet."
+        },
+        {
+          "text": "Samtidigt visar svaren att enhetligheten över team och myndigheter inte uppmärksammas som en kvalitetsmarkör, vilket kan göra det svårare att säkerställa en sammanhållen användarupplevelse."
+        },
+        {
+          "text": "Mandatet för den som äger användarresan är otydligt, vilket kan påverka förmågan att hantera frågor som sträcker sig över organisatoriska gränser.",
+          "marks": [["MISREPORT"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att användarupplevelsen är enhetlig över hela resan?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att enhetlighet över team och myndigheter inte behandlas som en viktig kvalitetsmarkör."
+        },
+        {
+          "text": "Det kan göra det svårare att upptäcka och åtgärda brister i användarupplevelsen, särskilt när flera aktörer är inblandade."
+        },
+        {
+          "text": "Vad skulle krävas för att enhetlighet blir en tydlig del av kvalitetsarbetet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur kan mandatet för ägaren av användarresan tydliggöras?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ägaren av tjänstens användarresa varken har eller saknar mandat för att hantera myndighetsövergripande frågor."
+        },
+        {
+          "text": "Ett otydligt mandat kan begränsa förmågan att fatta beslut och fördela resurser över organisatoriska gränser, vilket i sin tur kan påverka möjligheten att skapa en sömlös upplevelse."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Det kan vara värt att diskutera hur ni följer upp att data flödar smidigt genom hela processen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att användare kan ta sig genom hela processen utan att behöva upprepa information, men det framgår inte av era svar hur ni säkerställer att detta fungerar i praktiken över tid.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Vilka rutiner finns för att följa upp och åtgärda eventuella brister i dataflödet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har påbörjat ett systematiskt arbete med att återanvända data och minska uppgiftslämnandet för företag."
+        },
+        {
+          "text": "Ni har svarat att ni i stor utsträckning återanvänder befintlig data, och att det finns en dedikerad budget för att upprätthålla datakvalitet."
+        },
+        {
+          "text": "Samtidigt visar era svar att den juridiska kompetensen är på plats, men att klarspråkig kommunikation kring samtycke och datahantering fortfarande utvecklas."
+        },
+        {
+          "text": "Det lämnar öppet hur väl företagen förstår vilka uppgifter som hämtas, varför, och vilka rättigheter de har i processen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att företagen förstår hur deras data används?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har en rättslig grund och samtyckehantering på plats, men att klarspråkig kommunikation är ett utvecklingsområde."
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni säkerställer att företagen inte bara lämnar samtycke, utan också förstår vad det innebär för deras uppgifter och rättigheter."
+        },
+        {
+          "text": "Vilken funktion eller roll hos er ser till att informationen når fram på ett sätt som är begripligt för små och medelstora företag?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur följer ni upp att datakvaliteten håller måttet för återanvändning?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni har en avsatt budget för datakvalitet, vilket kan ge förutsättningar för att uppgifterna som hämtas från Bolagsverket och Skatteverket är korrekta och aktuella."
+        },
+        {
+          "text": "Samtidigt lämnar era svar öppet hur ni mäter och följer upp kvaliteten över tid, särskilt när uppgifterna används i flera olika sammanhang.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Vad skulle krävas för att göra kvalitetskontrollen till en kontinuerlig process?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Vilka hinder ser ni för att utvidga återanvändningen av data?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Era svar visar att ni redan återanvänder data i stor utsträckning, men det framgår inte vilka begränsningar som finns för att göra det ännu mer proaktivt eller sömlöst.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Finns det juridiska, tekniska eller organisatoriska hinder som gör att vissa uppgifter inte kan hämtas automatiskt, eller att företagen ändå måste lämna kompletterande information?"
+        },
+        {
+          "text": "Hur skulle ni kunna adressera dem?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att tjänsten ger företagen en tydlig bild av processen och dess steg, vilket kan underlätta förutsägbarheten."
+        },
+        {
+          "text": "Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering, vilket kan göra det svårare att identifiera och åtgärda ojämlikheter."
+        },
+        {
+          "text": "Samtidigt framgår det att resurser för ägaren av användarresan är osäkra, vilket kan påverka förmågan att upprätthålla och förbättra tjänsten över tid.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "Det lämnar öppet hur ni säkerställer att effektivitet inte går ut över rättvisa eller långsiktig kvalitet."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att identifiera och åtgärda snedvridning i automatiserade processer?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni inte har mekanismer för att upptäcka när automatisering eller effektivisering leder till orättvisa resultat."
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni kan integrera sådana kontroller, särskilt när uppgifter hämtas automatiskt från andra myndigheter och beslut fattas utan mänsklig granskning.",
+          "marks": [["INVENTED"]]
+        },
+        {
+          "text": "Vilka rutiner skulle kunna fånga upp fall där systemet missgynnar vissa grupper?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur ser ni på sambandet mellan resurser och ansvar för användarresan?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ägaren av användarresan varken har eller saknar tillräckliga resurser."
+        },
+        {
+          "text": "Det kan skapa osäkerhet kring vem som faktiskt kan driva förbättringar eller åtgärda brister i tjänsten."
+        },
+        {
+          "text": "Vad skulle krävas för att resurserna ska matcha det ansvar som följer med rollen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Vilka risker ser ni med att effektivitet prioriteras utan systematisk uppföljning av rättvisa?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni ger företagen tydlig information i förväg, men att mänskliga kontroller saknas."
+        },
+        {
+          "text": "Det kan leda till att snedvridning eller missgynnande effekter upptäcks först när de redan har påverkat användarna."
+        },
+        {
+          "text": "Hur skulle ni kunna kombinera effektivitet med mekanismer som fångar upp oavsiktliga konsekvenser?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har påbörjat ett arbete med att involvera relevanta intressenter i utvecklingen av tjänsten, vilket kan bidra till att identifiera och möta olika gruppers behov."
+        },
+        {
+          "text": "Samtidigt lämnar svaren öppet hur väl analoga eller assisterade vägar fungerar för dem som inte kan eller vill använda den digitala tjänsten."
+        },
+        {
+          "text": "Ni har svarat att ni varken instämmer eller tar avstånd från att dessa alternativ ger samma resultat utan extra belastning, vilket kan innebära att det finns osäkerheter kring hur likvärdiga de är."
+        },
+        {
+          "text": "Det kan också vara oklart vilka grupper som riskerar att hamna utanför om tjänsten främst är utformad för företag, och hur ni säkerställer att deras perspektiv fångas upp."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vilka grupper riskerar att inte nås av tjänsten, och hur kan deras behov fångas upp?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att tjänsten främst riktar sig till företag, men det kan finnas andra berörda grupper som inte direkt omfattas av den digitala lösningen."
+        },
+        {
+          "text": "Era svar tyder på att ni samarbetar med intressenter, men det kan vara värt att diskutera hur ni identifierar och involverar grupper som annars riskerar att hamna utanför, till exempel personer med funktionsnedsättning eller företag med begränsad digital vana."
+        },
+        {
+          "text": "Vilka mekanismer finns för att fånga upp deras behov och säkerställa att tjänsten inte skapar nya barriärer?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur kan analoga eller assisterade vägar göras likvärdiga med den digitala tjänsten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni varken instämmer eller tar avstånd från att icke-digitala alternativ ger samma resultat utan extra belastning."
+        },
+        {
+          "text": "Det kan innebära att det finns skillnader i hur smidigt eller effektivt dessa vägar fungerar jämfört med den digitala tjänsten."
+        },
+        {
+          "text": "Vad skulle krävas för att säkerställa att alla användare, oavsett val av kanal, får en likvärdig upplevelse och samma möjligheter att få sitt ärende hanterat?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Vem ansvarar för att inkluderingsperspektivet följs genom hela tjänstens livscykel?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni involverar intressenter, men det kan vara oklart hur ansvaret för inkludering är fördelat och hur det säkerställs att perspektivet inte tappas bort under utveckling, drift eller uppföljning."
+        },
+        {
+          "text": "Hur ser ni på behovet av en tydlig ägare för inkluderingsfrågor, och vilka rutiner skulle kunna stödja att det arbetet blir en naturlig del av processen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att organisationen ännu inte har etablerat en dedikerad funktion för innovation och experiment, vilket kan begränsa förmågan att systematiskt tänka framåt."
+        },
+        {
+          "text": "Initiativet med automatiserad uppgiftshämtning från andra myndigheter visar på en viss proaktivitet i tekniska lösningar, men det framgår inte av era svar hur organisationen förbereder sig för framtida behov eller scenarier som kan påverka tjänsten.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Detta lämnar öppet huruvida proaktivitet är en medveten strategi eller främst en följd av tekniska möjligheter.",
+          "marks": [["GAP_NOT_ASKED"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att identifiera och förbereda er för framtida behov?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni inte har en dedikerad innovationsfunktion, och det framgår inte av era svar om organisationen har definierat framtida scenarier."
+        },
+        {
+          "text": "Utan en sådan struktur kan det bli svårare att systematiskt utforska hur människors behov eller teknik kan förändras, vilket i sin tur kan påverka tjänstens relevans över tid."
+        },
+        {
+          "text": "Det kan vara värt att diskutera hur ni säkerställer att proaktivitet inte bara blir en teknisk fråga utan också en strategisk."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur skulle en innovationsfunktion kunna bidra till att utveckla tjänsten utöver dagens tekniska lösningar?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att automatiserad uppgiftshämtning är en central del av tjänsten, men det saknas en struktur för att prova nya tillvägagångssätt."
+        },
+        {
+          "text": "En innovationsfunktion skulle kunna hjälpa till att utforska hur tjänsten kan anpassas till förändrade behov, till exempel genom att testa nya sätt att interagera med företag eller att förebygga problem innan de uppstår.",
+          "marks": [["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].summary",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att tjänsten ger företag information om integritet och rättigheter, och att användarna kan påverka sina uppgifter på begäran."
+        },
+        {
+          "text": "Ni har svarat att ni inte använder erkända metoder för att säkerställa läsbarhet, vilket kan göra det svårare för företag att förstå varför de kontaktas eller hur deras data hanteras."
+        },
+        {
+          "text": "Det lämnar öppet hur ni arbetar med att göra informationen tillgänglig och begriplig för alla berörda, särskilt när automatiserade lösningar används."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att information om integritet och rättigheter är begriplig för alla användare?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att information om integritet finns tillgänglig, men att ni inte använder erkända metoder för läsbarhet."
+        },
+        {
+          "text": "Det kan göra det svårare för företag att förstå sina rättigheter och hur deras data används, särskilt om de inte är vana vid myndighetsspråk."
+        },
+        {
+          "text": "Vilka rutiner finns för att testa och anpassa informationen så att den når fram till olika grupper?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hur kan företag som inte vill använda automatiserade lösningar få sina ärenden hanterade?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att användare kan välja bort eller korrigera uppgifter på begäran, men det framgår inte hur ni säkerställer att företag som inte vill eller kan använda digitala kanaler får samma möjligheter."
+        },
+        {
+          "text": "Vilka alternativ finns för dem som föredrar personlig kontakt eller behöver extra stöd?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Vad skulle krävas för att göra informationen om proaktiva åtgärder mer transparent?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att användarna får information om varför de kontaktades, men att ni inte testar läsbarheten."
+        },
+        {
+          "text": "Automatiserade meddelanden kan upplevas som otydliga om de inte är anpassade till mottagaren."
+        },
+        {
+          "text": "Hur kan ni arbeta med att förklara syftet med åtgärderna på ett sätt som företag förstår direkt?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att användarnas behov följs genom hela tjänsten?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att det saknas en tydlig roll med ansvar för hela användarresan, vilket kan göra det svårare att säkerställa att tjänsten utgår från företagens vardagliga behov."
+        },
+        {
+          "text": "När ansvaret är otydligt kan det också påverka förmågan att hantera frågor som sträcker sig över organisatoriska gränser, till exempel enhetlighet i användarupplevelsen eller datakvalitet för återanvändning."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att identifiera och åtgärda snedvridning i automatiserade processer?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering."
+        },
+        {
+          "text": "Utan sådana kontroller kan det bli svårare att identifiera ojämlikheter i hur olika grupper av företag behandlas, särskilt när effektivitet prioriteras utan systematisk uppföljning av rättvisa."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].title",
+      "sentences": [
+        {
+          "text": "Hur följer ni upp att datakvaliteten håller måttet för återanvändning?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni har en dedikerad budget för datakvalitet och att ni i stor utsträckning återanvänder befintlig data."
+        },
+        {
+          "text": "Samtidigt kan det vara oklart hur ni säkerställer att datakvaliteten upprätthålls över tid, vilket är avgörande för att undvika felaktigheter som kan påverka företagens förtroende för tjänsten."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].title",
+      "sentences": [
+        {
+          "text": "Hur kan analoga eller assisterade vägar göras likvärdiga med den digitala tjänsten?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att det finns osäkerheter kring hur väl analoga eller assisterade vägar fungerar för dem som inte kan eller vill använda den digitala tjänsten.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "Om dessa alternativ inte ger samma resultat utan extra belastning kan det leda till att vissa grupper av företag hamnar utanför, särskilt om tjänsten främst är utformad för digitala användare."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hur kan mandatet för ägaren av användarresan tydliggöras?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].description",
+      "sentences": [
+        {
+          "text": "Era svar visar att mandatet för den som äger användarresan är otydligt, och att resurser för denna roll är osäkra.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "Ett otydligt mandat kan göra det svårare att driva frågor som kräver samordning över team eller myndighetsgränser, till exempel enhetlighet i användarupplevelsen eller datadelning mellan system."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att inkluderingsperspektivet följs genom hela tjänstens livscykel?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni involverar relevanta intressenter i utvecklingen av tjänsten, men det framgår inte av era svar vem som har ansvar för att inkluderingsperspektivet upprätthålls över tid.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Utan en tydlig ansvarig kan det bli svårare att säkerställa att tjänsten möter behoven hos alla berörda grupper, särskilt de som riskerar att hamna utanför."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att information om integritet och rättigheter är begriplig för alla användare?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni ger företag information om integritet och rättigheter, men att ni inte använder erkända metoder för att säkerställa läsbarhet."
+        },
+        {
+          "text": "Utan sådana metoder kan det bli svårare för företag att förstå hur deras data hanteras, särskilt när automatiserade lösningar används och informationen behöver vara transparent och tillgänglig för alla."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].title",
+      "sentences": [
+        {
+          "text": "Vem hos er ansvarar för att företagen förstår hur deras data används?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].description",
+      "sentences": [
+        {
+          "text": "Ni har svarat att ni återanvänder data i stor utsträckning och att den juridiska kompetensen är på plats, men det kan vara oklart hur väl företagen förstår vilka uppgifter som hämtas, varför, och vilka rättigheter de har."
+        },
+        {
+          "text": "Om informationen inte är tillräckligt tydlig kan det påverka förtroendet för tjänsten och göra det svårare att uppfylla krav på transparens och samtycke."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[1].title",
+      "sentences": [
+        {
+          "text": "Vilka hinder ser ni för att utvidga återanvändningen av data?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[1].description",
+      "sentences": [
+        {
+          "text": "Era svar tyder på att ni har påbörjat ett arbete med att återanvända data, men det kan finnas juridiska, tekniska eller organisatoriska hinder som begränsar möjligheterna att utvidga detta."
+        },
+        {
+          "text": "Att identifiera och hantera sådana hinder kan vara avgörande för att skapa en mer sömlös och effektiv tjänst för företagen."
+        }
+      ]
+    }
+  ],
+  "report": {
+    "assessmentSummary": {
+      "overallLevel": "partial",
+      "overallScore": 42,
+      "overallRecommendation": "Era svar tyder på att ni har påbörjat ett arbete med flera centrala delar av en human-centrerad tjänst, men att det finns osäkerheter kring hur arbetet är förankrat och följs upp över tid. Ni har svarat att ni återanvänder data för att minska uppgiftslämnandet och att ni kommunicerar i klarspråk, vilket kan underlätta för företagen som använder tjänsten. Samtidigt lämnar svaren öppet hur ni säkerställer att användarnas perspektiv systematiskt integreras i utvecklingen, särskilt när det gäller grupper som riskerar att hamna utanför. Det kan vara värt att diskutera hur ni kan skapa tydligare strukturer för ansvar och uppföljning, så att de insatser som görs idag inte blir beroende av enskilda initiativ eller tekniska lösningar. Vilka delar av arbetet skulle behöva bli en naturlig del av verksamheten för att tjänsten ska hålla över tid?",
+      "keyStrengths": [
+        "Ni har svarat att ni i stor utsträckning återanvänder befintlig data från andra myndigheter, vilket kan minska belastningen för företag som ansöker om tillstånd.",
+        "Era svar tyder på att ni har en avsatt budget för datakvalitet, vilket kan ge förutsättningar för att uppgifterna som hämtas är korrekta och aktuella.",
+        "Ni har svarat att ni säkerställer att meddelanden om rättigheter och skyldigheter är skrivna i klarspråk, vilket kan bidra till att företag förstår vad som förväntas av dem.",
+        "Era svar tyder på att ni involverar relevanta intressenter i utvecklingen av tjänsten, vilket kan hjälpa till att identifiera behov hos olika grupper.",
+        "Ni har svarat att ni ger företag information om varför de kontaktas och hur deras data används, vilket kan öka transparensen i processen."
+      ],
+      "keyGaps": [
+        "Det framgår inte av era svar hur ni systematiskt testar era meddelanden med verkliga användare, vilket kan göra det svårare att upptäcka om budskap missförstås eller om vissa grupper har särskilda behov av anpassad information.",
+        "Ni har svarat att ni inte har en tydligt definierad roll med ansvar för hela användarresan, vilket kan göra det svårare att säkerställa att företagens behov tas tillvara i alla delar av tjänsten.",
+        "Era svar tyder på att budget och tid för användarinvolvering är osäker, vilket kan begränsa möjligheten att regelbundet testa och förbättra tjänsten utifrån användarnas perspektiv.",
+        "Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering, vilket kan göra det svårare att identifiera ojämlikheter i processen.",
+        "Det framgår inte av era svar om ni har definierat framtida scenarier eller behov som kan påverka tjänsten, vilket kan begränsa förmågan att arbeta proaktivt."
+      ]
+    },
+    "areaAssessments": [
+      {
+        "areaName": "Sätt mänskliga behov och vardagsliv i centrum",
+        "areaNumber": 1,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 40,
+        "summary": "Era svar tyder på att ni har påbörjat ett arbete med att använda data och insikter för att fatta beslut om tjänsten, vilket kan bidra till att användarnas behov uppmärksammas. Ni har svarat att ni är datadrivna i era beslut, men samtidigt framgår det att det saknas en tydlig roll med ansvar för hela användarresan och att budget för användarinvolvering är osäker. Detta kan göra det svårare att säkerställa att tjänsten verkligen utgår från företagens vardagliga behov och utmaningar, särskilt när det gäller små och medelstora företag. Det lämnar öppet hur ni systematiskt integrerar användarnas perspektiv i utvecklingen och förbättringen av tjänsten över tid.",
+        "recommendations": [
+          {
+            "title": "Vem hos er har ansvar för att användarnas behov följs genom hela tjänsten?",
+            "description": "Ni har svarat att det inte finns en tydligt definierad roll med ansvar för hela användarresan. Utan en sådan funktion kan det bli svårt att säkerställa att företagens behov och utmaningar tas tillvara i alla delar av tjänsten, från ansökan till beslut. Det kan vara värt att diskutera hur ni kan skapa en struktur där någon följer upp att användarperspektivet inte går förlorat i överlämningar mellan olika team eller myndigheter.",
+            "basedOn": ["q2-end-to-end-ownership"]
+          },
+          {
+            "title": "Hur kan ni skapa förutsättningar för att involvera företag i utvecklingen av tjänsten?",
+            "description": "Era svar tyder på att budget och tid för användarinvolvering och testning är osäker. För att tjänsten ska möta företagens faktiska behov kan det krävas mer än datadrivna beslut — till exempel genom att regelbundet testa tjänsten med företag och använda deras återkoppling för att göra förbättringar. Det kan vara värt att diskutera vilka resurser som skulle behövas för att göra detta till en naturlig del av arbetet.",
+            "basedOn": [
+              "q1-budget-for-involvement",
+              "q17-data-driven-decisions"
+            ]
+          },
+          {
+            "title": "Vad skulle krävas för att användarnas behov blir en tydligare utgångspunkt i utvecklingen?",
+            "description": "Ni har beskrivit att tjänsten riktar sig till företag, men era svar tyder på att det finns osäkerheter kring hur deras behov systematiskt tas tillvara i utvecklingen. Datadrivna beslut kan ge insikter, men det kan också vara viktigt att komplettera med kvalitativa metoder, som intervjuer eller användartester, för att förstå företagens vardagliga utmaningar. Det kan vara värt att diskutera hur ni kan kombinera olika sätt att samla in och använda användarnas perspektiv.",
+            "basedOn": [
+              "project-description",
+              "target-audience",
+              "q17-data-driven-decisions",
+              "q1-budget-for-involvement"
+            ]
+          }
+        ],
+        "basedOn": [
+          "q1-budget-for-involvement",
+          "q2-end-to-end-ownership",
+          "q17-data-driven-decisions",
+          "project-description",
+          "target-audience"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Varken instämmer eller tar avstånd” på påståendet ”Vi har avsatt en fast budget och tid för användarinvolvering, testning och förbättringar.”",
+          "Ni har svarat ”Tar avstånd” på påståendet ”Det finns en tydligt definierad roll eller funktion med ansvar för hela användarresan över team och myndigheter.”",
+          "Ni har svarat ”Instämmer helt” på påståendet ”Vi är datadrivna genom att använda relevant information och insikter för att fatta beslut.”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Kommunicera tydligt",
+        "areaNumber": 2,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 40,
+        "summary": "Era svar tyder på att ni arbetar med klarspråk i era meddelanden och att ni testar dem med användare, men att detta inte sker systematiskt för alla delar av kommunikationen. Ni har svarat att ni säkerställer att meddelanden om rättigheter, skyldigheter och nästa steg är skrivna i klarspråk och testade med användare, vilket kan bidra till att företag förstår vad som förväntas av dem. Samtidigt har ni svarat att ni inte regelbundet testar era meddelanden med verkliga användare, vilket kan göra det svårare att upptäcka om budskap missförstås eller om vissa grupper har särskilda behov av anpassad information.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att kommunikationen testas med användare innan den publiceras?",
+            "description": "Era svar tyder på att testning av meddelanden inte sker regelbundet, trots att klarspråk används. Det kan vara värt att diskutera vem som bör ha ansvar för att säkerställa att kommunikationen fungerar för era målgrupper, särskilt när det gäller komplexa tillståndsprocesser. Utan systematisk testning kan det vara svårt att veta om budskapen når fram som avsett.",
+            "basedOn": ["q3-message-testing", "q4-plain-language"]
+          },
+          {
+            "title": "Hur skulle ni kunna involvera företag med olika förutsättningar i testningen av era meddelanden?",
+            "description": "Ni har svarat att tjänsten främst riktar sig till små och medelstora företag, men att testning av kommunikation inte sker regelbundet. Det kan finnas skillnader i hur olika företag tolkar information, till exempel beroende på bransch, storlek eller erfarenhet av liknande tillstånd. Att involvera en bredare grupp användare i testningen skulle kunna hjälpa er att identifiera och åtgärda eventuella missförstånd eller hinder i kommunikationen.",
+            "basedOn": ["q3-message-testing", "target-audience"]
+          }
+        ],
+        "basedOn": [
+          "q3-message-testing",
+          "q4-plain-language",
+          "target-audience"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Tar avstånd” på påståendet ”Vi testar regelbundet våra meddelanden och vår kommunikation med verkliga användare för att säkerställa att budskapen förstås som avsett.”",
+          "Ni har svarat ”Instämmer” på påståendet ”Vi säkerställer att alla meddelanden om rättigheter, skyldigheter, syfte och nästa steg är skrivna i klarspråk och testade med användare för att kontrollera att de förstås som avsett.”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Ge människor en sömlös upplevelse",
+        "areaNumber": 3,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 40,
+        "summary": "Era svar tyder på att tjänsten har tagit steg mot en sömlös upplevelse genom att undvika att användare behöver upprepa information, vilket kan underlätta för företag som ansöker om tillstånd. Ni har svarat att uppgifter hämtas från Bolagsverket och Skatteverket, vilket minskar uppgiftslämnandet. Samtidigt visar svaren att enhetligheten över team och myndigheter inte uppmärksammas som en kvalitetsmarkör, vilket kan göra det svårare att säkerställa en sammanhållen användarupplevelse. Mandatet för den som äger användarresan är otydligt, vilket kan påverka förmågan att hantera frågor som sträcker sig över organisatoriska gränser.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att användarupplevelsen är enhetlig över hela resan?",
+            "description": "Era svar tyder på att enhetlighet över team och myndigheter inte behandlas som en viktig kvalitetsmarkör. Det kan göra det svårare att upptäcka och åtgärda brister i användarupplevelsen, särskilt när flera aktörer är inblandade. Vad skulle krävas för att enhetlighet blir en tydlig del av kvalitetsarbetet?",
+            "basedOn": ["q7-consistent-experience"]
+          },
+          {
+            "title": "Hur kan mandatet för ägaren av användarresan tydliggöras?",
+            "description": "Ni har svarat att ägaren av tjänstens användarresa varken har eller saknar mandat för att hantera myndighetsövergripande frågor. Ett otydligt mandat kan begränsa förmågan att fatta beslut och fördela resurser över organisatoriska gränser, vilket i sin tur kan påverka möjligheten att skapa en sömlös upplevelse.",
+            "basedOn": ["q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Det kan vara värt att diskutera hur ni följer upp att data flödar smidigt genom hela processen.",
+            "description": "Ni har svarat att användare kan ta sig genom hela processen utan att behöva upprepa information, men det framgår inte av era svar hur ni säkerställer att detta fungerar i praktiken över tid. Vilka rutiner finns för att följa upp och åtgärda eventuella brister i dataflödet?",
+            "basedOn": ["q6-no-repeat-information"]
+          }
+        ],
+        "basedOn": [
+          "q5-journey-owner-mandate",
+          "q6-no-repeat-information",
+          "q7-consistent-experience"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Varken instämmer eller tar avstånd” på påståendet ”Ägaren av tjänstens användarresa har det mandat och den befogenhet som krävs för att hantera myndighetsövergripande frågor.”",
+          "Ni har svarat ”Instämmer helt” på påståendet ”Användare kan ta sig genom hela processen utan att behöva upprepa information de redan lämnat, oavsett vilka team eller myndigheter som är inblandade.”",
+          "Ni har svarat ”Tar avstånd” på påståendet ”Vi uppmärksammar om användarupplevelserna är enhetliga över team och myndigheter, och behandlar detta som en viktig kvalitetsmarkör.”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Fråga en gång och återanvänd",
+        "areaNumber": 4,
+        "practiceLevel": "moderate",
+        "riskLevel": "low-medium",
+        "score": 65,
+        "summary": "Era svar tyder på att ni har påbörjat ett systematiskt arbete med att återanvända data och minska uppgiftslämnandet för företag. Ni har svarat att ni i stor utsträckning återanvänder befintlig data, och att det finns en dedikerad budget för att upprätthålla datakvalitet. Samtidigt visar era svar att den juridiska kompetensen är på plats, men att klarspråkig kommunikation kring samtycke och datahantering fortfarande utvecklas. Det lämnar öppet hur väl företagen förstår vilka uppgifter som hämtas, varför, och vilka rättigheter de har i processen.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att företagen förstår hur deras data används?",
+            "description": "Era svar tyder på att ni har en rättslig grund och samtyckehantering på plats, men att klarspråkig kommunikation är ett utvecklingsområde. Det kan vara värt att diskutera hur ni säkerställer att företagen inte bara lämnar samtycke, utan också förstår vad det innebär för deras uppgifter och rättigheter. Vilken funktion eller roll hos er ser till att informationen når fram på ett sätt som är begripligt för små och medelstora företag?",
+            "basedOn": ["q8-data-reuse-extent", "q9-legal-competence"]
+          },
+          {
+            "title": "Hur följer ni upp att datakvaliteten håller måttet för återanvändning?",
+            "description": "Ni har svarat att ni har en avsatt budget för datakvalitet, vilket kan ge förutsättningar för att uppgifterna som hämtas från Bolagsverket och Skatteverket är korrekta och aktuella. Samtidigt lämnar era svar öppet hur ni mäter och följer upp kvaliteten över tid, särskilt när uppgifterna används i flera olika sammanhang. Vad skulle krävas för att göra kvalitetskontrollen till en kontinuerlig process?",
+            "basedOn": ["q10-data-quality-budget", "q8-data-reuse-extent"]
+          },
+          {
+            "title": "Vilka hinder ser ni för att utvidga återanvändningen av data?",
+            "description": "Era svar visar att ni redan återanvänder data i stor utsträckning, men det framgår inte vilka begränsningar som finns för att göra det ännu mer proaktivt eller sömlöst. Finns det juridiska, tekniska eller organisatoriska hinder som gör att vissa uppgifter inte kan hämtas automatiskt, eller att företagen ändå måste lämna kompletterande information? Hur skulle ni kunna adressera dem?",
+            "basedOn": ["q8-data-reuse-extent", "q9-legal-competence"]
+          }
+        ],
+        "basedOn": [
+          "q8-data-reuse-extent",
+          "q9-legal-competence",
+          "q10-data-quality-budget"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”I stor utsträckning” på frågan ”I vilken utsträckning återanvänder din organisation befintlig data (lagligt och med samtycke) för att förfylla information eller proaktivt leverera tjänster?”",
+          "Ni har svarat ”Vi har definierat den rättsliga grunden och skapat samtyckehantering, men klarspråkig kommunikation förbättras fortfarande.” på påståendet ”Vi har tillgång till den juridiska kompetens som krävs för att bedöma och hantera regulatoriska frågor.”",
+          "Ni har svarat ”Ja” på frågan ”Finns det en dedikerad budget och kapacitet för att upprätthålla datakvalitet?”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Var effektiv och förutsägbar",
+        "areaNumber": 5,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 45,
+        "summary": "Era svar tyder på att tjänsten ger företagen en tydlig bild av processen och dess steg, vilket kan underlätta förutsägbarheten. Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering, vilket kan göra det svårare att identifiera och åtgärda ojämlikheter. Samtidigt framgår det att resurser för ägaren av användarresan är osäkra, vilket kan påverka förmågan att upprätthålla och förbättra tjänsten över tid. Det lämnar öppet hur ni säkerställer att effektivitet inte går ut över rättvisa eller långsiktig kvalitet.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att identifiera och åtgärda snedvridning i automatiserade processer?",
+            "description": "Ni har svarat att ni inte har mekanismer för att upptäcka när automatisering eller effektivisering leder till orättvisa resultat. Det kan vara värt att diskutera hur ni kan integrera sådana kontroller, särskilt när uppgifter hämtas automatiskt från andra myndigheter och beslut fattas utan mänsklig granskning. Vilka rutiner skulle kunna fånga upp fall där systemet missgynnar vissa grupper?",
+            "basedOn": ["q12-human-checks"]
+          },
+          {
+            "title": "Hur ser ni på sambandet mellan resurser och ansvar för användarresan?",
+            "description": "Era svar tyder på att ägaren av användarresan varken har eller saknar tillräckliga resurser. Det kan skapa osäkerhet kring vem som faktiskt kan driva förbättringar eller åtgärda brister i tjänsten. Vad skulle krävas för att resurserna ska matcha det ansvar som följer med rollen?",
+            "basedOn": ["q13-journey-owner-budget"]
+          },
+          {
+            "title": "Vilka risker ser ni med att effektivitet prioriteras utan systematisk uppföljning av rättvisa?",
+            "description": "Ni har svarat att ni ger företagen tydlig information i förväg, men att mänskliga kontroller saknas. Det kan leda till att snedvridning eller missgynnande effekter upptäcks först när de redan har påverkat användarna. Hur skulle ni kunna kombinera effektivitet med mekanismer som fångar upp oavsiktliga konsekvenser?",
+            "basedOn": ["q11-upfront-transparency", "q12-human-checks"]
+          }
+        ],
+        "basedOn": [
+          "q11-upfront-transparency",
+          "q12-human-checks",
+          "q13-journey-owner-budget"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Instämmer” på påståendet ”Användaren kan enkelt se de väsentliga stegen, besluten och den information de behöver i förväg, och förstå vad som händer härnäst och varför.”",
+          "Ni har svarat ”Nej” på frågan ”Har ni byggt in mänskliga kontroller och användaråterkoppling för att identifiera var effektivisering och automatisering kan orsaka snedvridning och missgynna människor?”",
+          "Ni har svarat ”Varken instämmer eller tar avstånd” på påståendet ”Ägaren av tjänstens användarresa har tillräcklig budget och resurser.”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Säkerställ inkludering — lämna ingen utanför",
+        "areaNumber": 6,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 40,
+        "summary": "Era svar tyder på att ni har påbörjat ett arbete med att involvera relevanta intressenter i utvecklingen av tjänsten, vilket kan bidra till att identifiera och möta olika gruppers behov. Samtidigt lämnar svaren öppet hur väl analoga eller assisterade vägar fungerar för dem som inte kan eller vill använda den digitala tjänsten. Ni har svarat att ni varken instämmer eller tar avstånd från att dessa alternativ ger samma resultat utan extra belastning, vilket kan innebära att det finns osäkerheter kring hur likvärdiga de är. Det kan också vara oklart vilka grupper som riskerar att hamna utanför om tjänsten främst är utformad för företag, och hur ni säkerställer att deras perspektiv fångas upp.",
+        "recommendations": [
+          {
+            "title": "Vilka grupper riskerar att inte nås av tjänsten, och hur kan deras behov fångas upp?",
+            "description": "Ni har svarat att tjänsten främst riktar sig till företag, men det kan finnas andra berörda grupper som inte direkt omfattas av den digitala lösningen. Era svar tyder på att ni samarbetar med intressenter, men det kan vara värt att diskutera hur ni identifierar och involverar grupper som annars riskerar att hamna utanför, till exempel personer med funktionsnedsättning eller företag med begränsad digital vana. Vilka mekanismer finns för att fånga upp deras behov och säkerställa att tjänsten inte skapar nya barriärer?",
+            "basedOn": [
+              "project-description",
+              "target-audience",
+              "q14-stakeholder-cooperation"
+            ]
+          },
+          {
+            "title": "Hur kan analoga eller assisterade vägar göras likvärdiga med den digitala tjänsten?",
+            "description": "Ni har svarat att ni varken instämmer eller tar avstånd från att icke-digitala alternativ ger samma resultat utan extra belastning. Det kan innebära att det finns skillnader i hur smidigt eller effektivt dessa vägar fungerar jämfört med den digitala tjänsten. Vad skulle krävas för att säkerställa att alla användare, oavsett val av kanal, får en likvärdig upplevelse och samma möjligheter att få sitt ärende hanterat?",
+            "basedOn": ["q15-offline-routes"]
+          },
+          {
+            "title": "Vem ansvarar för att inkluderingsperspektivet följs genom hela tjänstens livscykel?",
+            "description": "Era svar tyder på att ni involverar intressenter, men det kan vara oklart hur ansvaret för inkludering är fördelat och hur det säkerställs att perspektivet inte tappas bort under utveckling, drift eller uppföljning. Hur ser ni på behovet av en tydlig ägare för inkluderingsfrågor, och vilka rutiner skulle kunna stödja att det arbetet blir en naturlig del av processen?",
+            "basedOn": ["q14-stakeholder-cooperation"]
+          }
+        ],
+        "basedOn": [
+          "project-description",
+          "target-audience",
+          "q14-stakeholder-cooperation",
+          "q15-offline-routes"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Ja” på frågan ”Samarbetar ni med och involverar ni löpande relevanta intressenter?”",
+          "Ni har svarat ”Varken instämmer eller tar avstånd” på påståendet ”När digitala tjänster inte räcker till för användaren kan de få tillgång till assisterade eller analoga vägar som ger samma resultat utan extra belastning.”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Tänk framåt och arbeta proaktivt",
+        "areaNumber": 7,
+        "practiceLevel": "early",
+        "riskLevel": "medium",
+        "score": 20,
+        "summary": "Era svar tyder på att organisationen ännu inte har etablerat en dedikerad funktion för innovation och experiment, vilket kan begränsa förmågan att systematiskt tänka framåt. Initiativet med automatiserad uppgiftshämtning från andra myndigheter visar på en viss proaktivitet i tekniska lösningar, men det framgår inte av era svar hur organisationen förbereder sig för framtida behov eller scenarier som kan påverka tjänsten. Detta lämnar öppet huruvida proaktivitet är en medveten strategi eller främst en följd av tekniska möjligheter.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att identifiera och förbereda er för framtida behov?",
+            "description": "Ni har svarat att ni inte har en dedikerad innovationsfunktion, och det framgår inte av era svar om organisationen har definierat framtida scenarier. Utan en sådan struktur kan det bli svårare att systematiskt utforska hur människors behov eller teknik kan förändras, vilket i sin tur kan påverka tjänstens relevans över tid. Det kan vara värt att diskutera hur ni säkerställer att proaktivitet inte bara blir en teknisk fråga utan också en strategisk.",
+            "basedOn": ["q16-innovation-function", "q19-future-scenarios"]
+          },
+          {
+            "title": "Hur skulle en innovationsfunktion kunna bidra till att utveckla tjänsten utöver dagens tekniska lösningar?",
+            "description": "Era svar tyder på att automatiserad uppgiftshämtning är en central del av tjänsten, men det saknas en struktur för att prova nya tillvägagångssätt. En innovationsfunktion skulle kunna hjälpa till att utforska hur tjänsten kan anpassas till förändrade behov, till exempel genom att testa nya sätt att interagera med företag eller att förebygga problem innan de uppstår.",
+            "basedOn": ["q16-innovation-function", "project-description"]
+          }
+        ],
+        "basedOn": ["q16-innovation-function", "project-description"],
+        "keyObservations": [
+          "Ni har svarat ”Nej” på frågan ”Har organisationen inrättat en dedikerad funktion, enhet eller roll (t.ex. innovationslabb, transformationskontor, AI-styrningsgrupp) för att möjliggöra experiment och innovation?”",
+          "Ni har svarat ”Vet inte” på frågan ”Har organisationen definierat relevanta framtida behov eller scenarier som kan påverka arbetet?”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Värna integritet och öppenhet",
+        "areaNumber": 8,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 45,
+        "summary": "Era svar tyder på att tjänsten ger företag information om integritet och rättigheter, och att användarna kan påverka sina uppgifter på begäran. Ni har svarat att ni inte använder erkända metoder för att säkerställa läsbarhet, vilket kan göra det svårare för företag att förstå varför de kontaktas eller hur deras data hanteras. Det lämnar öppet hur ni arbetar med att göra informationen tillgänglig och begriplig för alla berörda, särskilt när automatiserade lösningar används.",
+        "recommendations": [
+          {
+            "title": "Vem hos er ansvarar för att information om integritet och rättigheter är begriplig för alla användare?",
+            "description": "Ni har svarat att information om integritet finns tillgänglig, men att ni inte använder erkända metoder för läsbarhet. Det kan göra det svårare för företag att förstå sina rättigheter och hur deras data används, särskilt om de inte är vana vid myndighetsspråk. Vilka rutiner finns för att testa och anpassa informationen så att den når fram till olika grupper?",
+            "basedOn": [
+              "q21-readability-practices",
+              "q22-privacy-info-available"
+            ]
+          },
+          {
+            "title": "Hur kan företag som inte vill använda automatiserade lösningar få sina ärenden hanterade?",
+            "description": "Ni har svarat att användare kan välja bort eller korrigera uppgifter på begäran, men det framgår inte hur ni säkerställer att företag som inte vill eller kan använda digitala kanaler får samma möjligheter. Vilka alternativ finns för dem som föredrar personlig kontakt eller behöver extra stöd?",
+            "basedOn": ["q18-user-opt-out"]
+          },
+          {
+            "title": "Vad skulle krävas för att göra informationen om proaktiva åtgärder mer transparent?",
+            "description": "Ni har svarat att användarna får information om varför de kontaktades, men att ni inte testar läsbarheten. Automatiserade meddelanden kan upplevas som otydliga om de inte är anpassade till mottagaren. Hur kan ni arbeta med att förklara syftet med åtgärderna på ett sätt som företag förstår direkt?",
+            "basedOn": ["q20-service-explanation", "q21-readability-practices"]
+          }
+        ],
+        "basedOn": [
+          "q20-service-explanation",
+          "q21-readability-practices",
+          "q22-privacy-info-available",
+          "q18-user-opt-out"
+        ],
+        "keyObservations": [
+          "Ni har svarat ”Ja — automatiskt” på frågan ”Får slutanvändaren information om varför de kontaktades eller fick en tjänst levererad, i klarspråk?”",
+          "Ni har svarat ”Nej” på frågan ”Har ni använt erkända metoder för att säkerställa läsbarhet och begriplighet (t.ex. riktlinjer för klarspråk, användartester med förstagångsläsare, läsbarhetskontroller)?”",
+          "Ni har svarat ”Ja” på frågan ”Finns information om integritet, rättigheter och öppenhet tillgänglig för slutanvändaren?”",
+          "Ni har svarat ”Delvis — på begäran” på frågan ”Kan användaren enkelt välja bort, korrigera uppgifter eller ändra inställningar?”"
+        ],
+        "answered": true,
+        "notRelevant": false
+      }
+    ],
+    "implementationRecommendations": [
+      {
+        "category": "implementation",
+        "actions": [
+          {
+            "title": "Vem hos er ansvarar för att användarnas behov följs genom hela tjänsten?",
+            "description": "Era svar tyder på att det saknas en tydlig roll med ansvar för hela användarresan, vilket kan göra det svårare att säkerställa att tjänsten utgår från företagens vardagliga behov. När ansvaret är otydligt kan det också påverka förmågan att hantera frågor som sträcker sig över organisatoriska gränser, till exempel enhetlighet i användarupplevelsen eller datakvalitet för återanvändning.",
+            "relatedAreas": [
+              "Sätt mänskliga behov och vardagsliv i centrum",
+              "Ge människor en sömlös upplevelse",
+              "Fråga en gång och återanvänd"
+            ],
+            "basedOn": [
+              "q2-end-to-end-ownership",
+              "q5-journey-owner-mandate",
+              "q7-consistent-experience"
+            ]
+          },
+          {
+            "title": "Vem hos er ansvarar för att identifiera och åtgärda snedvridning i automatiserade processer?",
+            "description": "Ni har svarat att ni inte har byggt in mänskliga kontroller för att upptäcka snedvridning eller missgynnande effekter av automatisering. Utan sådana kontroller kan det bli svårare att identifiera ojämlikheter i hur olika grupper av företag behandlas, särskilt när effektivitet prioriteras utan systematisk uppföljning av rättvisa.",
+            "relatedAreas": [
+              "Var effektiv och förutsägbar",
+              "Säkerställ inkludering — lämna ingen utanför"
+            ],
+            "basedOn": ["q12-human-checks", "q11-upfront-transparency"]
+          },
+          {
+            "title": "Hur följer ni upp att datakvaliteten håller måttet för återanvändning?",
+            "description": "Ni har svarat att ni har en dedikerad budget för datakvalitet och att ni i stor utsträckning återanvänder befintlig data. Samtidigt kan det vara oklart hur ni säkerställer att datakvaliteten upprätthålls över tid, vilket är avgörande för att undvika felaktigheter som kan påverka företagens förtroende för tjänsten.",
+            "relatedAreas": [
+              "Fråga en gång och återanvänd",
+              "Var effektiv och förutsägbar"
+            ],
+            "basedOn": ["q10-data-quality-budget", "q8-data-reuse-extent"]
+          },
+          {
+            "title": "Hur kan analoga eller assisterade vägar göras likvärdiga med den digitala tjänsten?",
+            "description": "Era svar tyder på att det finns osäkerheter kring hur väl analoga eller assisterade vägar fungerar för dem som inte kan eller vill använda den digitala tjänsten. Om dessa alternativ inte ger samma resultat utan extra belastning kan det leda till att vissa grupper av företag hamnar utanför, särskilt om tjänsten främst är utformad för digitala användare.",
+            "relatedAreas": [
+              "Säkerställ inkludering — lämna ingen utanför",
+              "Ge människor en sömlös upplevelse"
+            ],
+            "basedOn": ["q15-offline-routes", "target-audience"]
+          }
+        ]
+      },
+      {
+        "category": "governance-and-management",
+        "actions": [
+          {
+            "title": "Hur kan mandatet för ägaren av användarresan tydliggöras?",
+            "description": "Era svar visar att mandatet för den som äger användarresan är otydligt, och att resurser för denna roll är osäkra. Ett otydligt mandat kan göra det svårare att driva frågor som kräver samordning över team eller myndighetsgränser, till exempel enhetlighet i användarupplevelsen eller datadelning mellan system.",
+            "relatedAreas": [
+              "Ge människor en sömlös upplevelse",
+              "Var effektiv och förutsägbar"
+            ],
+            "basedOn": ["q5-journey-owner-mandate", "q13-journey-owner-budget"]
+          },
+          {
+            "title": "Vem hos er ansvarar för att inkluderingsperspektivet följs genom hela tjänstens livscykel?",
+            "description": "Ni har svarat att ni involverar relevanta intressenter i utvecklingen av tjänsten, men det framgår inte av era svar vem som har ansvar för att inkluderingsperspektivet upprätthålls över tid. Utan en tydlig ansvarig kan det bli svårare att säkerställa att tjänsten möter behoven hos alla berörda grupper, särskilt de som riskerar att hamna utanför.",
+            "relatedAreas": [
+              "Säkerställ inkludering — lämna ingen utanför",
+              "Sätt mänskliga behov och vardagsliv i centrum"
+            ],
+            "basedOn": ["q14-stakeholder-cooperation", "target-audience"]
+          },
+          {
+            "title": "Vem hos er ansvarar för att information om integritet och rättigheter är begriplig för alla användare?",
+            "description": "Ni har svarat att ni ger företag information om integritet och rättigheter, men att ni inte använder erkända metoder för att säkerställa läsbarhet. Utan sådana metoder kan det bli svårare för företag att förstå hur deras data hanteras, särskilt när automatiserade lösningar används och informationen behöver vara transparent och tillgänglig för alla.",
+            "relatedAreas": [
+              "Värna integritet och öppenhet",
+              "Kommunicera tydligt"
+            ],
+            "basedOn": [
+              "q21-readability-practices",
+              "q22-privacy-info-available"
+            ]
+          }
+        ]
+      },
+      {
+        "category": "regulatory-adaptation",
+        "actions": [
+          {
+            "title": "Vem hos er ansvarar för att företagen förstår hur deras data används?",
+            "description": "Ni har svarat att ni återanvänder data i stor utsträckning och att den juridiska kompetensen är på plats, men det kan vara oklart hur väl företagen förstår vilka uppgifter som hämtas, varför, och vilka rättigheter de har. Om informationen inte är tillräckligt tydlig kan det påverka förtroendet för tjänsten och göra det svårare att uppfylla krav på transparens och samtycke.",
+            "relatedAreas": [
+              "Fråga en gång och återanvänd",
+              "Värna integritet och öppenhet"
+            ],
+            "basedOn": ["q8-data-reuse-extent", "q9-legal-competence"]
+          },
+          {
+            "title": "Vilka hinder ser ni för att utvidga återanvändningen av data?",
+            "description": "Era svar tyder på att ni har påbörjat ett arbete med att återanvända data, men det kan finnas juridiska, tekniska eller organisatoriska hinder som begränsar möjligheterna att utvidga detta. Att identifiera och hantera sådana hinder kan vara avgörande för att skapa en mer sömlös och effektiv tjänst för företagen.",
+            "relatedAreas": [
+              "Fråga en gång och återanvänd",
+              "Ge människor en sömlös upplevelse"
+            ],
+            "basedOn": ["q8-data-reuse-extent", "q9-legal-competence"]
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "projectName": "Digital tillståndsansökan för företag"
+    }
+  }
+}
