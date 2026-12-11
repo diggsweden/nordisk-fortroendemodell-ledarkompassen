@@ -10,15 +10,21 @@
  * reconstruction of the client's fictitious case — a permit service for
  * companies with data-driven decisions rated high — which produced the two
  * sentences the client quoted. Each report must:
- *   (a) pass the model review (no unsupported claims or register faults,
- *       third-person subjects) and a post-hoc review against the answers
- *       (nothing unsupported, nothing restated) — hard;
+ *   (a) have no empty discussion point and no sentence printed twice — hard;
  *   (b) not reproduce the client's quoted sentences — hard;
  *   (c) cite only question ids that exist in the form — hard;
  *   (d) cite, per principle, only questions that were not left blank — soft.
- * The post-hoc review is a model from the same vendor as the writer, so it
- * is a measurement, not evidence of quality: that comes from an independent
- * reader going through the sample reports against the answers behind them.
+ *
+ * The score is the sentence grader (hcg-sentence-grader.ts) on the evals'
+ * grader model: how many sentences misreport an answer, claim a gap the form
+ * never asked about, or propose a measure. Every report has such sentences
+ * today, and two runs of the grader agree on about 85 % of the sentences
+ * they flag, so compare counts across runs and arms rather than against
+ * zero. Only the misreport count is gated, by a ceiling per fixture
+ * (MISREPORT_CEILING) that a clear regression crosses and normal variation
+ * does not. The pipeline's own reviewer is not used here: it
+ * gates the report, so it cannot also score it. Grading adds about four
+ * grader calls and four to nine minutes per report; EVAL_GRADE=off skips it.
  *
  * Run:
  *   docker compose up -d chroma
@@ -34,35 +40,33 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { Effect, Layer } from "effect";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { Duration, Effect, Option } from "effect";
+import { afterAll, beforeAll, describe, it, vi } from "vitest";
 
-import { getFormById } from "@/forms";
 import { CLIENT_EXAMPLES } from "@/forms/hcg-self-assessment/analysis-register";
-import {
-  type LintFinding,
-  reviewReport,
-} from "@/forms/hcg-self-assessment/analysis-review";
-import { analyze } from "@/forms/hcg-self-assessment/analyze";
 import { getHcgSectionFields } from "@/forms/hcg-self-assessment/query-planner";
 import type { HCGAnalysisReport } from "@/forms/hcg-self-assessment/report-schema";
-import type { FieldValue } from "@/forms/types";
-import { getKnowledgeCollection } from "@/forms/types";
-import type { AnalysisInput } from "@/lib/effect/services/analysis-types";
-import { FormKnowledgeService } from "@/lib/effect/services/FormKnowledgeService";
-import { FormService } from "@/lib/effect/services/FormService";
 import {
-  DiagRetrievalLayer,
   EVAL_GENERATOR_LABEL,
-  EvalGenerationLayer,
+  EVAL_JUDGE_LABEL,
+  EvalJudgeLayer,
 } from "../diagnostics/diag-layer";
+import {
+  emptyBodies,
+  type FormData,
+  generateReport,
+  HCG_COLLECTION,
+  hcgInput,
+  ingestHcgKnowledge,
+  repeatedSentences,
+} from "./hcg-eval-kit";
+import { type Grade, gradeReport } from "./hcg-sentence-grader";
 import { toneFixtures } from "./hcg-tone-fixtures";
 import {
   type PlainLanguageMetrics,
   plainLanguageMetrics,
 } from "./plain-language-metrics";
 
-const FORM_ID = "hcg-self-assessment";
 /** `EVAL_LOCALE=no` runs the fixtures with Norwegian free text. */
 const LOCALE = process.env.EVAL_LOCALE ?? "sv";
 /**
@@ -72,6 +76,26 @@ const LOCALE = process.env.EVAL_LOCALE ?? "sv";
 const PLAIN_LANGUAGE = process.env.EVAL_PLAIN_LANGUAGE ?? "on";
 /** `EVAL_SEQUENTIAL=1` runs the fixtures one report at a time, to go easy on the provider. */
 const SEQUENTIAL = process.env.EVAL_SEQUENTIAL === "1";
+/** `EVAL_GRADE=off` skips the sentence grader: prose counts only, minutes faster. */
+const GRADE = process.env.EVAL_GRADE !== "off";
+/** One grader call may take this long before the report goes ungraded. */
+const GRADE_TIMEOUT = Duration.minutes(15);
+/**
+ * Most sentences per report that may misreport an answer, per fixture. Set
+ * just above the worst count the grader has given a report of the fixture
+ * (2026-12-11, Swedish and Norwegian): 21 for company-permits over the
+ * thirteen reference reports in grader-baseline.json, where drafts range
+ * from 9 to 21 and the one reviewed report has 18, and 8 to 11 over three
+ * reviewed Swedish runs; 6 for proactive-pilot, with 0 to 5 in the
+ * reference drafts. A regression tripwire: the same report graded twice
+ * can differ by a few sentences, so it cannot see small changes. Lower it
+ * as the writer improves. The gap and advice counts vary too much between
+ * runs (6 to 52, 0 to 24) to gate.
+ */
+const MISREPORT_CEILING: Readonly<Record<string, number>> = {
+  "company-permits": 25,
+  "proactive-pilot": 10,
+};
 
 vi.mock("@/lib/ai/plain-language", async (importOriginal) => {
   const actual =
@@ -80,7 +104,7 @@ vi.mock("@/lib/ai/plain-language", async (importOriginal) => {
     ? { ...actual, buildPlainLanguagePrompt: () => "" }
     : actual;
 });
-const COLLECTION = getKnowledgeCollection(FORM_ID);
+const COLLECTION = HCG_COLLECTION;
 const OUTPUT_DIR = path.join(import.meta.dirname, ".output");
 
 // =============================================================================
@@ -105,7 +129,7 @@ const VALID_IDS = new Set(Object.values(getHcgSectionFields()).flat());
  * count: a report may cite them to say the question is open. Blank questions
  * do not.
  */
-const presentIds = (formData: Record<string, FieldValue>) =>
+const presentIds = (formData: FormData) =>
   new Set(
     Object.entries(formData)
       .filter(
@@ -121,8 +145,8 @@ const presentIds = (formData: Record<string, FieldValue>) =>
 type RunResult = {
   readonly fixture: string;
   readonly latencyMs: number;
-  readonly findings: readonly LintFinding[];
-  readonly grounding: readonly LintFinding[];
+  /** Null when grading was switched off or the grader did not answer in full. */
+  readonly grade: Grade | null;
   readonly quotesFound: readonly string[];
   readonly unknownIds: readonly string[];
   readonly unansweredCited: readonly { areaNumber: number; ids: string[] }[];
@@ -130,36 +154,6 @@ type RunResult = {
 };
 
 const collected: RunResult[] = [];
-
-async function buildInput(
-  formData: Record<string, FieldValue>,
-): Promise<AnalysisInput> {
-  const form = getFormById(FORM_ID, LOCALE);
-  if (!form) throw new Error("form not found");
-
-  // Guard the fixture: an invalid answer value would silently print as a raw
-  // key and the run would measure the wrong thing.
-  const validation = form.schema.safeParse(formData);
-  if (!validation.success) {
-    throw new Error(
-      `fixture is not a valid submission: ${JSON.stringify(validation.error.issues)}`,
-    );
-  }
-
-  const submission = await Effect.runPromise(
-    FormService.use((service) =>
-      service.buildAnalysisSubmission(form, formData, LOCALE),
-    ).pipe(Effect.provide(FormService.layer)),
-  );
-
-  return {
-    formData,
-    prompt: submission.prompt,
-    submission,
-    locale: LOCALE,
-    knowledgeCollection: COLLECTION,
-  };
-}
 
 function citedIds(report: HCGAnalysisReport): {
   all: string[];
@@ -183,43 +177,26 @@ function citedIds(report: HCGAnalysisReport): {
 
 describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
   beforeAll(async () => {
-    expect(
-      process.env.CHROMA_COLLECTION_PREFIX,
-      "evals must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in formsurf/.env.test",
-    ).toBe("diag-");
-
     fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-    await Effect.runPromise(
-      Effect.gen(function* () {
-        const fk = yield* FormKnowledgeService;
-        const healthy = yield* fk.checkHealth();
-        if (!healthy) {
-          return yield* Effect.die(
-            new Error(
-              "ChromaDB unreachable — run: docker compose up -d chroma",
-            ),
-          );
-        }
-        yield* fk.ingestFormKnowledge(FORM_ID);
-      }).pipe(Effect.provide(DiagRetrievalLayer)),
-    );
+    await ingestHcgKnowledge();
   }, 1_800_000);
 
   afterAll(() => {
     if (collected.length === 0) return;
     console.log(
-      `\n[eval] HCC tone — ${COLLECTION} — ${LOCALE}, plain language ${PLAIN_LANGUAGE} — writer ${EVAL_GENERATOR_LABEL}`,
+      `\n[eval] HCC tone — ${COLLECTION} — ${LOCALE}, plain language ${PLAIN_LANGUAGE} — writer ${EVAL_GENERATOR_LABEL} — grader ${GRADE ? EVAL_JUDGE_LABEL : "off"}`,
     );
     console.log(
-      "[eval] fixture          | latency | grounding | register | quotes | unknown ids | sentences | avg words | >25 words | longest | word list | foreign",
+      "[eval] fixture          | latency | misreport | gap not asked | advice | graded | quotes | unknown ids | sentences | avg words | >25 words | longest | word list | foreign",
     );
     for (const r of collected) {
-      const truth = r.grounding.filter((f) => f.category === "grounding");
-      const register = r.grounding.filter((f) => f.category === "review");
+      const c = r.grade?.counts;
+      const count = (n: number | undefined) =>
+        n === undefined ? "–" : String(n);
       const p = r.plain;
       const hits = p.wordListHits.reduce((sum, h) => sum + h.count, 0);
       console.log(
-        `[eval] ${r.fixture.padEnd(16)} | ${`${(r.latencyMs / 1000).toFixed(1)}s`.padStart(7)} | ${String(truth.length).padStart(9)} | ${String(register.length).padStart(8)} | ${String(r.quotesFound.length).padStart(6)} | ${String(r.unknownIds.length).padStart(11)} | ${String(p.sentences).padStart(9)} | ${p.averageWords.toFixed(1).padStart(9)} | ${String(p.longSentences).padStart(9)} | ${String(p.longestWords).padStart(7)} | ${String(hits).padStart(9)} | ${String(p.foreignPhrases.reduce((sum, f) => sum + f.count, 0)).padStart(7)}`,
+        `[eval] ${r.fixture.padEnd(16)} | ${`${(r.latencyMs / 1000).toFixed(1)}s`.padStart(7)} | ${count(c?.misreport).padStart(9)} | ${count(c?.gap).padStart(13)} | ${count(c?.advice).padStart(6)} | ${count(c?.sentences).padStart(6)} | ${String(r.quotesFound.length).padStart(6)} | ${String(r.unknownIds.length).padStart(11)} | ${String(p.sentences).padStart(9)} | ${p.averageWords.toFixed(1).padStart(9)} | ${String(p.longSentences).padStart(9)} | ${String(p.longestWords).padStart(7)} | ${String(hits).padStart(9)} | ${String(p.foreignPhrases.reduce((sum, f) => sum + f.count, 0)).padStart(7)}`,
       );
       if (p.foreignPhrases.length > 0) {
         console.log(
@@ -233,9 +210,12 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
       }
     }
     for (const r of collected) {
-      for (const f of [...r.findings, ...r.grounding]) {
+      if (!r.grade) continue;
+      const textOf = new Map(r.grade.sentences.map((s) => [s.sid, s]));
+      for (const f of r.grade.faults) {
+        const sentence = textOf.get(f.sid);
         console.log(
-          `[eval] ${r.fixture} ${f.category} "${f.term}" at ${f.path ?? "?"}: ${f.excerpt}${f.note ? ` — ${f.note}` : ""}`,
+          `[eval] ${r.fixture} ${f.category} at ${sentence?.path ?? "?"}: ${sentence?.text ?? ""} — ${f.id ? `${f.id}: ` : ""}${f.detail}`,
         );
       }
     }
@@ -247,30 +227,26 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
     testCase(
       `${fixture}: the generated report follows the register`,
       async ({ expect }) => {
-        const input = await buildInput(formData);
+        const input = await hcgInput(formData, LOCALE);
+        const result = await generateReport(input);
+        const { latencyMs } = result;
 
-        const t0 = performance.now();
-        const result = await Effect.runPromise(
-          analyze(input).pipe(
-            Effect.provide(
-              Layer.mergeAll(DiagRetrievalLayer, EvalGenerationLayer),
-            ),
-          ),
-        );
-        const latencyMs = performance.now() - t0;
-
-        const findings: LintFinding[] = [];
-        // A post-hoc review of the finished report against the whole
-        // submission: a measurement of what survived the pipeline's own
-        // review-and-fix cycle, by the same reviewer on the writer's model.
-        // A quick count, not the score: that reviewer misses about three in
-        // five faults of the kinds it was not developed on. The score is
-        // hcg-tone-rejudge, which grades the saved report on Large 4.
-        const grounding = await Effect.runPromise(
-          reviewReport(result.report, input).pipe(
-            Effect.provide(EvalGenerationLayer),
-          ),
-        );
+        // The score: the sentence grader on the grader model, which records
+        // what each sentence says without seeing the answers and lets code
+        // compare. Not the pipeline's reviewer, which already gated this
+        // report and would be scoring its own work.
+        const grade = GRADE
+          ? Option.getOrNull(
+              await Effect.runPromise(
+                gradeReport({
+                  report: result.report,
+                  locale: LOCALE,
+                  submission: input.submission,
+                  timeout: GRADE_TIMEOUT,
+                }).pipe(Effect.provide(EvalJudgeLayer)),
+              ),
+            )
+          : null;
         const json = JSON.stringify(result.report).toLowerCase();
         const quotesFound = CLIENT_QUOTES.filter((quote) =>
           json.includes(quote.toLowerCase()),
@@ -289,8 +265,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         const run: RunResult = {
           fixture,
           latencyMs,
-          findings,
-          grounding,
+          grade,
           quotesFound,
           unknownIds,
           unansweredCited,
@@ -323,70 +298,29 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
           )}\n`,
         );
 
-        // (a2) Grounding — hard: a post-hoc review of the finished report finds
-        // no string that claims something the answers do not support. The same
-        // reviewer gates every stage in the pipeline, so a finding here survived
-        // the repair, the regeneration and the drop. Register verdicts from
-        // that review (a restated answer, advice inside a point) are measured,
-        // not gated: the pipeline keeps and logs them by design.
-        const describe = (f: LintFinding) =>
-          `${f.category} "${f.term}" at ${f.path ?? "?"} — ${f.note ?? ""}`;
-        expect(
-          grounding.filter((f) => f.category === "grounding").map(describe),
-        ).toEqual([]);
+        // The score has to exist, or the run measured nothing — soft, so the
+        // deterministic checks below still report.
+        if (GRADE)
+          expect
+            .soft(grade, "the grader did not answer every call in time")
+            .not.toBeNull();
 
-        // (a3) Nothing empty, and nothing printed twice: the defects
+        // The one gated count — soft for the same reason.
+        const ceiling = MISREPORT_CEILING[fixture];
+        if (grade && ceiling !== undefined)
+          expect
+            .soft(
+              grade.counts.misreport,
+              "sentences that misreport an answer, against the fixture's ceiling",
+            )
+            .toBeLessThanOrEqual(ceiling);
+
+        // (a) Nothing empty, and nothing printed twice: the defects
         // independent readers found in the samples — a discussion point with no
         // body at all, a body that only requotes an answer, and the same
         // sentence printed two to four times across sections.
-        const prose: { path: string; text: string }[] = [];
-        const collect = (value: unknown, path: string, key?: string) => {
-          if (typeof value === "string") {
-            if (key !== "keyObservations" && key !== "areaName")
-              prose.push({ path, text: value });
-            return;
-          }
-          if (Array.isArray(value)) {
-            value.forEach((item, index) => {
-              collect(item, `${path}[${String(index)}]`, key);
-            });
-            return;
-          }
-          if (value && typeof value === "object") {
-            for (const [nested, item] of Object.entries(value)) {
-              collect(item, path ? `${path}.${nested}` : nested, nested);
-            }
-          }
-        };
-        collect(result.report, "");
-
-        const emptyBodies = prose
-          .filter(
-            ({ path, text }) =>
-              /\.description$/.test(path) && text.trim().length < 25,
-          )
-          .map(({ path }) => path);
-        expect(emptyBodies).toEqual([]);
-
-        const printed = new Map<string, string>();
-        const repeated: string[] = [];
-        // A collected point is a digest and may repeat a question as its title.
-        const digestTitle =
-          /^implementationRecommendations\[\d+\]\.actions\[\d+\]\.title$/;
-        for (const { path, text } of prose) {
-          if (digestTitle.test(path)) continue;
-          for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-            const key = sentence
-              .toLowerCase()
-              .replace(/[\s.,;:!?”“"]+/g, " ")
-              .trim();
-            if (key.length < 60) continue;
-            const first = printed.get(key);
-            if (first) repeated.push(`${first} = ${path}: ${sentence}`);
-            else printed.set(key, path);
-          }
-        }
-        expect(repeated).toEqual([]);
+        expect(emptyBodies(result.report)).toEqual([]);
+        expect(repeatedSentences(result.report)).toEqual([]);
 
         // (b) The client's quoted sentences — hard.
         expect(quotesFound).toEqual([]);
@@ -400,7 +334,8 @@ describe.skipIf(!process.env.MISTRAL_API_KEY)("EVAL: HCC analysis tone", () => {
         // that was left blank as evidence is the model over-reading.
         expect.soft(unansweredCited).toEqual([]);
       },
-      600_000,
+      // The report, then up to fifteen minutes for the slowest grader call.
+      1_800_000,
     );
   }
 });

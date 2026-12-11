@@ -1,0 +1,1385 @@
+{
+  "id": "no-proactive-pilot-guard-on",
+  "fixture": "proactive-pilot",
+  "locale": "no",
+  "plainLanguage": "on",
+  "writer": "mistral/mistral-large-2512",
+  "generatedAt": "2026-12-10T19:43:05.502Z",
+  "batch": "guard-no-on",
+  "split": "untouched",
+  "readings": 1,
+  "guards": "on",
+  "strings": [
+    {
+      "path": "assessmentSummary.overallRecommendation",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har begynt å utforske hvordan proaktive tjenester kan møte innbyggernes behov før de selv søker, særlig gjennom scenarioplanlegging og framtidspersonas."
+        },
+        {
+          "text": "Piloten deres viser en bevissthet om klarspråk, dataminimering og personvern, noe som kan legge grunnlaget for tillit og forutsigbarhet."
+        },
+        {
+          "text": "Samtidig er det mange åpne spørsmål om hvordan disse tiltakene kan bli en del av den ordinære driften, hvem som eier de ulike delene av brukerreisen, og hvordan dere sikrer at alle grupper blir inkludert uten ekstra byrde."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan bygge videre på det dere allerede har etablert, og samtidig avklare ansvar, budsjetter og rutiner for å sikre at proaktiviteten ikke blir et engangsprosjekt."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[0]",
+      "sentences": [
+        {
+          "text": "Dere har svart at organisasjonen har en dedikert innovasjonsfunksjon som jobber med framsyn og scenarioarbeid."
+        },
+        {
+          "text": "Svarene tyder på at dette gir dere en struktur for å prøve ut nye tilnærminger og forberede dere på endringer i innbyggernes behov."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[1]",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte."
+        },
+        {
+          "text": "Piloten deres viser hvordan dere kan kontakte innbyggere før de selv søker, noe som kan bidra til å nå grupper som sjelden tar initiativ selv."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[2]",
+      "sentences": [
+        {
+          "text": "Dere har svart at hver henvendelse til innbyggerne forklarer i klarspråk hvorfor personen blir kontaktet, og at dere bruker anerkjente praksiser for lesbarhet."
+        },
+        {
+          "text": "Dette kan bidra til å bygge tillit og gjøre det enklere for innbyggere å forstå og ta imot tilbudet."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[3]",
+      "sentences": [
+        {
+          "text": "Dere har svart at informasjon om personvern og rettigheter er tilgjengelig for brukerne."
+        },
+        {
+          "text": "Piloten deres bygger på dataminimering, noe som kan bidra til å ivareta innbyggernes personvern og redusere unødvendig datainnsamling.",
+          "marks": [["FLAT"]]
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[0]",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om det finnes en tydelig definert rolle eller funksjon som er ansvarlig for hele brukerreisen på tvers av team og etater."
+        },
+        {
+          "text": "Uten et slikt eierskap kan det bli vanskelig å sikre at tjenesten oppleves som sammenhengende for innbyggerne."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[1]",
+      "sentences": [
+        {
+          "text": "Dere har ikke svart på om dere har avsatt et konsistent budsjett for brukermedvirkning, testing og iterative forbedringer."
+        },
+        {
+          "text": "Uten en slik finansiering kan det bli utfordrende å sikre at tjenesten utvikles i tråd med innbyggernes faktiske behov over tid."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[2]",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om dere systematisk samarbeider med relevante interessenter, inkludert de som er mest berørt av tjenesten."
+        },
+        {
+          "text": "Uten slik medvirkning kan det bli vanskelig å oppdage barrierer som hindrer brukere i å ta imot tilbudet."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[3]",
+      "sentences": [
+        {
+          "text": "Dere har ikke svart på om brukerne kan velge assisterte eller offline-ruter som gir samme resultat som den digitale tjenesten uten ekstra belastning."
+        },
+        {
+          "text": "For grupper som nybakte foreldre eller personer med lite digital erfaring, kan dette være en forutsetning for å sikre likeverdige tjenester."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[4]",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukerne kan melde seg av eller korrigere data, men bare på forespørsel."
+        },
+        {
+          "text": "For innbyggere som har lite digital erfaring eller trenger ekstra støtte, kan dette være en barriere for å utøve kontroll over egne opplysninger."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om å sette menneskelige behov og hverdagsliv i sentrum direkte, siden ingen av spørsmålene i denne delen ble besvart."
+        },
+        {
+          "text": "Beskrivelsen av piloten for proaktive tjenester tyder likevel på at dere arbeider med å forutse innbyggeres behov og kontakte dem før de selv søker."
+        },
+        {
+          "text": "Dere har svart at dere bruker scenarioplanlegging og framtidspersonas, og at hver henvendelse forklarer i klarspråk hvorfor personen blir kontaktet."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dette arbeidet kan bli en mer systematisk del av tjenesteutviklingen, særlig når det gjelder eierskap, budsjett og datadrevne beslutninger."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere eier den helhetlige brukerreisen på tvers av team og etater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at piloten deres bygger på proaktive henvendelser til innbyggere, men svarene viser ikke om det finnes en tydelig rolle eller funksjon som er ansvarlig for hele brukerreisen."
+        },
+        {
+          "text": "Uten et slikt eierskap kan det bli vanskelig å sikre at tjenesten oppleves som sammenhengende for innbyggerne, særlig når flere team eller etater er involvert."
+        },
+        {
+          "text": "Det kan også gjøre det utfordrende å følge opp tilbakemeldinger og forbedre tjenesten over tid."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan brukermedvirkning og testing bli en del av det faste budsjettet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Piloten deres bruker scenarioplanlegging og framtidspersonas for å forutse innbyggeres behov, men svarene viser ikke om dere har avsatt et konsistent budsjett for brukermedvirkning, testing og iterative forbedringer.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Uten en slik finansiering kan det bli vanskelig å sikre at tjenesten utvikles i tråd med innbyggernes faktiske behov, og at den tilpasses over tid."
+        },
+        {
+          "text": "Det kan også gjøre det utfordrende å måle effekten av de proaktive tiltakene dere setter i gang."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere bruke data og innsikt mer systematisk i beslutninger?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere beskriver piloten som datadrevet, men svarene viser ikke hvordan dere bruker relevant informasjon og innsikt til å ta beslutninger.",
+          "marks": [["MISREPORT"]]
+        },
+        {
+          "text": "For å sikre at de proaktive tjenestene treffer riktig, kan det være nødvendig å kombinere tjenestebruksdata, kvalitative tilbakemeldinger fra brukere og analyser av innbyggernes behov.",
+          "marks": [["ADVICE"]]
+        },
+        {
+          "text": "Det kan også være verdt å diskutere hvordan dere kan sikre at beslutninger om tjenesteutvikling bygger på en bredere forståelse av innbyggernes hverdag."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om å kommunisere tydelig."
+        },
+        {
+          "text": "Dere har ikke svart på spørsmålene om systematisk testing av meldinger med brukere eller om bruk av klart språk i kommunikasjon."
+        },
+        {
+          "text": "Piloten deres beskriver likevel en tilnærming som bygger på klarspråk og forklaringer til innbyggerne, noe som tyder på at temaet er kjent."
+        },
+        {
+          "text": "Det er fortsatt åpent hvordan dere sikrer at disse prinsippene blir fulgt i praksis, og om det finnes rutiner for å teste og forbedre kommunikasjonen med målgruppene."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere systematisk teste og forbedre kommunikasjonen deres med innbyggerne?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere bruker klarspråk i henvendelser til innbyggerne, men svarene viser ikke om dere tester meldingene med faktiske brukere for å sikre at de forstås som tiltenkt."
+        },
+        {
+          "text": "Å involvere målgruppene i testing kan avdekke misforståelser og bidra til at kommunikasjonen blir mer tilgjengelig og effektiv."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan etablere rutiner for slik testing, særlig for grupper med ulike behov og forutsetninger."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er forståelig og tilpasset målgruppene?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Piloten deres beskriver en tilnærming der innbyggerne får forklaringer på hvorfor de blir kontaktet, men det er uklart om det finnes en tydelig eier for arbeidet med klart språk og brukertesting.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Svarene deres tyder på at innovasjonsfunksjonen jobber med framsyn, men det kan være behov for å avklare hvem som har ansvar for å sikre at kommunikasjonen er tilpasset alle målgrupper, også de som sjelden søker støtte selv."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre klarspråk til en del av ordinær drift i organisasjonen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere bruker klarspråk i piloten, men det er åpent om dette er en engangsinnsats eller en del av faste rutiner."
+        },
+        {
+          "text": "For at klarspråk skal bli en naturlig del av kommunikasjonen, kan det være nødvendig å integrere det i retningslinjer, opplæring og kvalitetssikring.",
+          "marks": [["ADVICE"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan sikre at prinsippet om klart språk blir fulgt også etter at piloten er avsluttet."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om sømløs opplevelse."
+        },
+        {
+          "text": "De tre spørsmålene om mandat for brukerreiseeier, unngåelse av gjentatt informasjon og konsistens på tvers av etater er ikke besvart."
+        },
+        {
+          "text": "Det betyr ikke at dere ikke jobber med dette, men svarene gir ikke grunnlag for å vurdere hvordan dere sikrer en helhetlig og sammenhengende tjenesteopplevelse for innbyggerne."
+        },
+        {
+          "text": "Piloten deres med proaktive tjenester tyder på at dere tenker framover og bruker scenarier for å forutse behov, men det sier ikke noe om hvordan dere håndterer grenseflater mellom etater eller unngår at innbyggere må gjenta informasjon."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at brukerreisen er sammenhengende på tvers av etater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen som har mandat til å ta beslutninger på tvers av organisatoriske grenser."
+        },
+        {
+          "text": "Uten et slikt mandat kan det bli vanskelig å koordinere tjenester og sikre at innbyggerne ikke må forholde seg til flere kontaktpunkter eller gjenta informasjon."
+        },
+        {
+          "text": "Det kan være utfordrende å etablere en slik rolle, særlig når flere etater er involvert, men det er en forutsetning for å skape en sømløs opplevelse.",
+          "marks": [["CONSEQUENCE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at innbyggere ikke må gjenta informasjon når de bruker tjenesten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder ikke på hvordan dere unngår at innbyggere må oppgi samme informasjon flere ganger, uavhengig av hvilke team eller etater som er involvert."
+        },
+        {
+          "text": "Gjentatt informasjon kan oppleves som tungvint og kan føre til at innbyggere dropper å fullføre prosessen."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan data kan deles på en trygg og effektiv måte mellom de ulike aktørene som er involvert i tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvilke kvalitetsmarkører bruker dere for å vurdere om brukeropplevelsen er konsistent på tvers av etater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om dere systematisk vurderer om brukeropplevelsen er konsistent når innbyggere beveger seg mellom ulike deler av tjenesten eller mellom ulike etater."
+        },
+        {
+          "text": "Uten slike markører kan det være vanskelig å oppdage hvor opplevelsen brytes, eller hvor innbyggere møter unødvendige hindringer."
+        },
+        {
+          "text": "Det kan være en idé å diskutere hvilke former for innsikt eller tilbakemeldinger dere trenger for å kunne forbedre konsistensen over tid."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om å spørre én gang og gjenbruke data."
+        },
+        {
+          "text": "Initiativet dere beskriver bygger på dataminimering og proaktive tjenester, men ingen av spørsmålene om datagjenbruk, juridisk kompetanse eller budsjett for datakvalitet er besvart."
+        },
+        {
+          "text": "Det kan derfor være vanskelig å vurdere hvordan dere sikrer at innbyggerne ikke må oppgi samme informasjon flere ganger, eller om dere har systemer på plass for å dele og gjenbruke data på en lovlig og trygg måte."
+        },
+        {
+          "text": "Hvordan dere håndterer disse sidene av tjenesten, er noe svarene ikke viser."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at innbyggerne ikke må oppgi samme informasjon flere ganger?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet et initiativ som kontakter innbyggere proaktivt, men svarene deres viser ikke om dere har mekanismer for å gjenbruke data som allerede finnes i offentlige registre."
+        },
+        {
+          "text": "Det kan være vanskelig å leve opp til prinsippet om å spørre én gang dersom dere ikke svarer på hvordan innbyggerne kan slippe å oppgi opplysninger på nytt."
+        },
+        {
+          "text": "Hvordan kan dere bygge videre på eksisterende datakilder og samtykkeløsninger for å unngå dobbeltarbeid for innbyggerne?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å avklare det rettslige grunnlaget for datagjenbruk?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Initiativet deres bygger på samtykke og klarspråk, men svarene deres viser ikke om dere har den juridiske kompetansen som trengs for å håndtere datadeling på en trygg og lovlig måte.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Uten en tydelig avklaring av rettsgrunnlaget, kan det bli utfordrende å sikre at data gjenbrukes i tråd med regelverket."
+        },
+        {
+          "text": "Det kan være en idé å diskutere hvem som skal ta ansvar for å kartlegge og dokumentere de juridiske rammene for datagjenbruk i piloten."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at datakvaliteten holder mål over tid?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har ikke svart på om dere har et dedikert budsjett for å opprettholde datakvalitet."
+        },
+        {
+          "text": "Proaktive tjenester som kontakter innbyggere før de søker selv, krever at dataene som brukes, er nøyaktige og oppdaterte."
+        },
+        {
+          "text": "Uten en plan for kvalitetssikring, kan feil i dataene føre til at innbyggerne får feil tilbud eller må rette opplysninger flere ganger."
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan dere kan sikre at datakvaliteten blir en integrert del av tjenesteutviklingen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om å være effektiv og forutsigbar."
+        },
+        {
+          "text": "Ingen av spørsmålene om forhåndsgjennomsiktighet, menneskelige kontroller eller ressurser til tjenesteeieren er besvart."
+        },
+        {
+          "text": "Det betyr ikke at dere mangler praksis på området, men svarene gir ikke grunnlag for å vurdere hvordan dere sikrer at tjenestene er effektive og forutsigbare for innbyggerne."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan bygge inn slike mekanismer i piloten for proaktive tjenester, særlig siden initiativet bygger på dataminimering og framtidsscenarier."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at innbyggerne forstår hva som skjer i tjenesten, og hvorfor?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet en pilot som kontakter innbyggere før de selv søker om støtte, og som forklarer i klarspråk hvorfor de blir kontaktet."
+        },
+        {
+          "text": "Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen som kan sikre at innbyggerne forstår stegene, beslutningene og tidslinjene i prosessen."
+        },
+        {
+          "text": "Uten dette kan det bli vanskelig å opprettholde forutsigbarhet og tillit, særlig når tjenesten utvides eller automatiseres videre."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at effektivisering og automatisering ikke skaper urettferdige resultater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Piloten deres bruker scenarioplanlegging og framtidspersonas for å forutse behov, men svarene deres viser ikke om dere har mekanismer for å oppdage skjevheter eller ulemper som kan oppstå når tjenesten blir mer effektiv eller automatisert.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Menneskelige kontroller og tilbakemeldinger fra brukere kan være avgjørende for å fange opp slike problemer før de får konsekvenser for innbyggerne."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Har tjenesteeieren tilstrekkelige ressurser til å vedlikeholde og forbedre brukerreisen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere har en innovasjonsfunksjon med ansvar for framsyn og scenarioarbeid, men svarene deres viser ikke om eieren av brukerreisen har budsjett og ressurser til å følge opp og forbedre tjenesten over tid."
+        },
+        {
+          "text": "Uten dette kan det bli utfordrende å opprettholde kvaliteten og forutsigbarheten i tjenesten, særlig når den skaleres opp eller integreres i ordinær drift."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres dekker ikke prinsippet om inkludering direkte, siden ingen av spørsmålene om systematisk interessentmedvirkning eller likeverdige offline-ruter ble besvart."
+        },
+        {
+          "text": "Dere har beskrevet at piloten retter seg mot grupper som sjelden søker støtte selv, og at tjenesten forklarer i klarspråk hvorfor innbyggeren blir kontaktet."
+        },
+        {
+          "text": "Likevel tyder svarene ikke på hvordan dere sikrer at alle relevante grupper blir hørt eller at ikke-digitale løsninger gir like gode resultater uten ekstra byrde."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan inkluderingsarbeidet kan bli en del av den ordinære driften, ikke bare en del av pilotfasen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å identifisere og involvere grupper som kan bli stående utenfor?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om dere systematisk samarbeider med interessenter, inkludert de som er mest berørt av tjenesten."
+        },
+        {
+          "text": "Uten slik medvirkning kan det bli vanskelig å oppdage barrierer som hindrer brukere i å ta imot tilbudet, særlig når målgruppene er personer med lite digital erfaring eller pårørende."
+        },
+        {
+          "text": "Det kan derfor være nyttig å drøfte hvordan dere kan bygge inn rutiner for å lytte til og lære av disse gruppene."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at ikke-digitale kanaler gir like gode resultater uten ekstra belastning?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har ikke svart på om brukerne kan velge assisterte eller offline-ruter som gir samme resultat som den digitale tjenesten."
+        },
+        {
+          "text": "For grupper som nybakte foreldre eller personer med lite digital erfaring, kan det å måtte bruke digitale løsninger i seg selv være en barriere."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan tilby alternative kanaler som ikke krever mer av brukeren enn det digitale alternativet."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].summary",
+      "sentences": [
+        {
+          "text": "Dere har svart at organisasjonen har en dedikert innovasjonsfunksjon og at dere definerer fremtidige behov eller scenarier som kan påvirke arbeidet."
+        },
+        {
+          "text": "Svarene tyder på at det finnes en struktur for å prøve ut nye tilnærminger, og at dere aktivt forbereder dere på endringer i folks behov eller teknologi."
+        },
+        {
+          "text": "Piloten for proaktive tjenester viser også hvordan dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte."
+        },
+        {
+          "text": "Likevel viser svarene ikke hvordan disse tiltakene er forankret i ordinær drift eller hvordan de skal brukes bredere i organisasjonen.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere sikrer at proaktivitet og framsyn blir en del av den daglige driften, og ikke bare et pilotprosjekt."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan proaktivitet og framsyn bli en del av ordinær drift i organisasjonen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere har en innovasjonsfunksjon og definerer fremtidige scenarier, men det er uklart hvordan disse tiltakene integreres i den daglige driften.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Svarene tyder på at proaktivitet i dag er knyttet til pilotprosjekter, som for eksempel den proaktive tjenesten for innbyggere."
+        },
+        {
+          "text": "Det kan være en fordel å diskutere hvordan dere kan sikre at framsyn og proaktivitet ikke bare blir et engangsprosjekt, men en fast del av hvordan organisasjonen jobber."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem i organisasjonen har ansvar for å følge opp og videreutvikle proaktive tiltak?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at dere har en innovasjonsfunksjon, men det er ikke tydelig hvem som har ansvar for å følge opp og videreutvikle proaktive tiltak etter at pilotfasen er over.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan dere kan sikre at det finnes en klar eier for proaktivitet, og hvordan denne rollen kan samarbeide med andre deler av organisasjonen for å sikre at tiltakene blir varige."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at framtidsscenarier og personas brukes aktivt i beslutningsprosesser?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere definerer fremtidige behov og scenarier, men det er uklart hvordan disse brukes i praksis for å ta beslutninger.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Svarene tyder på at framsyn er en del av innovasjonsarbeidet, men det kan være en fordel å diskutere hvordan dere kan sikre at scenarier og personas ikke bare blir verktøy for design, men også for strategisk planlegging og prioritering i organisasjonen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har svart at informasjon om personvern og rettigheter er tilgjengelig, og at dere bruker metoder for å sikre lesbarhet og forståelse."
+        },
+        {
+          "text": "At brukerne får automatisk forklaring på hvorfor de blir kontaktet, kan bidra til å bygge tillit.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Samtidig viser svarene at muligheten til å melde seg av eller korrigere opplysninger bare er delvis ivaretatt på forespørsel."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan gjøre denne kontrollen mer tilgjengelig for alle brukergrupper, særlig de som har lite digital erfaring eller trenger ekstra støtte."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre det enklere for brukerne å trekke seg eller korrigere data uten å måtte be om det?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukerne kan melde seg av eller endre preferanser, men bare på forespørsel."
+        },
+        {
+          "text": "For innbyggere som sjelden søker støtte selv, eller som har begrenset digital erfaring, kan dette være en barriere."
+        },
+        {
+          "text": "Svarene deres tyder på at dere allerede har gode rutiner for klarspråk og tilgjengelig informasjon, men det kan være en fordel å vurdere om kontrollen over egne data kan bli mer automatisert og intuitiv."
+        },
+        {
+          "text": "Hvordan kan dere sikre at alle brukere, uavhengig av teknisk kompetanse, enkelt forstår og bruker disse mulighetene?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at dataminimering og åpenhet ikke kommer i konflikt med brukernes behov for forutsigbarhet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Piloten deres bygger på dataminimering, noe som kan bidra til å ivareta personvernet.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Samtidig har dere svart at dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte."
+        },
+        {
+          "text": "Det kan være en balansegang mellom å være proaktiv og å unngå å overraske brukerne med henvendelser de ikke forventer."
+        },
+        {
+          "text": "Hvordan kan dere sikre at forklaringene dere gir om hvorfor noen blir kontaktet, er tilstrekkelig tydelige og gir brukerne en følelse av kontroll?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at innbyggere ikke må oppgi samme informasjon flere ganger?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at piloten for proaktive tjenester bygger på dataminimering, men det er ikke besvart hvordan dere sikrer gjenbruk av data på en lovlig og trygg måte."
+        },
+        {
+          "text": "Hvis innbyggerne må oppgi informasjon flere ganger, kan det undergrave tilliten til tjenesten og gjøre den mindre effektiv."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan bygge inn mekanismer for datadeling som både ivaretar personvern og gir en sømløs opplevelse."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre det enklere for brukerne å trekke seg eller korrigere data uten å måtte be om det?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukerne kan se, rette og trekke tilbake samtykket sitt i tjenesten, men at dette bare er delvis ivaretatt på forespørsel."
+        },
+        {
+          "text": "For grupper som har lite digital erfaring eller trenger ekstra støtte, kan det være en barriere å måtte be om å få kontroll over egne opplysninger."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan gjøre denne funksjonen mer tilgjengelig og intuitiv for alle brukergrupper."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at ikke-digitale kanaler gir like gode resultater uten ekstra belastning?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].description",
+      "sentences": [
+        {
+          "text": "Piloten deres retter seg mot grupper som sjelden søker støtte selv, men svarene viser ikke hvordan dere sikrer at ikke-digitale løsninger gir like gode resultater som digitale.",
+          "marks": [["FLAT"]]
+        },
+        {
+          "text": "Hvis ikke-digitale brukere må gjøre mer arbeid for å få samme tjeneste, kan det undergrave målet om inkludering."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan tilby likeverdige løsninger på tvers av kanaler."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere systematisk teste og forbedre kommunikasjonen deres med innbyggerne?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet at piloten bruker klarspråk og forklarer hvorfor innbyggerne blir kontaktet, men svarene viser ikke om dere tester kommunikasjonen systematisk med målgruppene."
+        },
+        {
+          "text": "Uten slik testing kan det være vanskelig å vite om budskapet når fram til alle, særlig grupper med ulike behov."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan bygge inn rutiner for å teste og justere kommunikasjonen."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at brukerreisen er sammenhengende på tvers av etater?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen på tvers av team og etater."
+        },
+        {
+          "text": "Uten et slikt ansvar kan det bli vanskelig å sikre en sømløs opplevelse for innbyggerne, særlig når flere aktører er involvert."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan avklare eierskap og mandat for å koordinere tjenester på tvers."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å identifisere og involvere grupper som kan bli stående utenfor?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet at piloten retter seg mot grupper som sjelden søker støtte selv, men svarene viser ikke hvordan dere systematisk involverer interessenter eller identifiserer grupper som kan falle utenfor."
+        },
+        {
+          "text": "Uten en slik prosess kan det være vanskelig å sikre at tjenesten faktisk når alle den er ment for."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan bygge inn rutiner for å inkludere alle relevante grupper i utviklingen."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å avklare det rettslige grunnlaget for datagjenbruk?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].description",
+      "sentences": [
+        {
+          "text": "Piloten deres bygger på dataminimering, men svarene viser ikke hvem som har ansvar for å avklare det rettslige grunnlaget for datagjenbruk.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Uten en slik avklaring kan det oppstå usikkerhet om hva som er lovlig, og det kan i verste fall føre til brudd på personvernreglene."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan sikre at juridisk kompetanse er på plass og tilgjengelig for teamet."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[3].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan proaktivitet og framsyn bli en del av ordinær drift i organisasjonen?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[3].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere bruker scenarioplanlegging og framtidspersonas i piloten, og at organisasjonen har en innovasjonsfunksjon."
+        },
+        {
+          "text": "Likevel viser svarene ikke hvordan proaktivitet og framsyn skal bli en del av den daglige driften.",
+          "marks": [["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Hvis disse metodene bare brukes i pilotfasen, kan det bli vanskelig å opprettholde gevinstene over tid."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan integrere proaktivitet i ordinær drift."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at dataminimering og åpenhet ikke kommer i konflikt med brukernes behov for forutsigbarhet?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet at piloten forklarer i klarspråk hvorfor innbyggerne blir kontaktet, og at dere bruker dataminimering."
+        },
+        {
+          "text": "Likevel kan det oppstå spenninger mellom å være åpen om databruk og samtidig holde informasjonen minimal."
+        },
+        {
+          "text": "Hvis innbyggerne ikke forstår hvorfor de blir kontaktet, kan det undergrave tilliten til tjenesten."
+        },
+        {
+          "text": "Det kan derfor være verdt å diskutere hvordan dere kan balansere disse hensynene."
+        }
+      ]
+    }
+  ],
+  "report": {
+    "assessmentSummary": {
+      "overallLevel": "moderate",
+      "overallScore": 65,
+      "overallRecommendation": "Svarene deres tyder på at dere har begynt å utforske hvordan proaktive tjenester kan møte innbyggernes behov før de selv søker, særlig gjennom scenarioplanlegging og framtidspersonas. Piloten deres viser en bevissthet om klarspråk, dataminimering og personvern, noe som kan legge grunnlaget for tillit og forutsigbarhet. Samtidig er det mange åpne spørsmål om hvordan disse tiltakene kan bli en del av den ordinære driften, hvem som eier de ulike delene av brukerreisen, og hvordan dere sikrer at alle grupper blir inkludert uten ekstra byrde. Det kan være verdt å diskutere hvordan dere kan bygge videre på det dere allerede har etablert, og samtidig avklare ansvar, budsjetter og rutiner for å sikre at proaktiviteten ikke blir et engangsprosjekt.",
+      "keyStrengths": [
+        "Dere har svart at organisasjonen har en dedikert innovasjonsfunksjon som jobber med framsyn og scenarioarbeid. Svarene tyder på at dette gir dere en struktur for å prøve ut nye tilnærminger og forberede dere på endringer i innbyggernes behov.",
+        "Dere har svart at dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte. Piloten deres viser hvordan dere kan kontakte innbyggere før de selv søker, noe som kan bidra til å nå grupper som sjelden tar initiativ selv.",
+        "Dere har svart at hver henvendelse til innbyggerne forklarer i klarspråk hvorfor personen blir kontaktet, og at dere bruker anerkjente praksiser for lesbarhet. Dette kan bidra til å bygge tillit og gjøre det enklere for innbyggere å forstå og ta imot tilbudet.",
+        "Dere har svart at informasjon om personvern og rettigheter er tilgjengelig for brukerne. Piloten deres bygger på dataminimering, noe som kan bidra til å ivareta innbyggernes personvern og redusere unødvendig datainnsamling."
+      ],
+      "keyGaps": [
+        "Svarene deres viser ikke om det finnes en tydelig definert rolle eller funksjon som er ansvarlig for hele brukerreisen på tvers av team og etater. Uten et slikt eierskap kan det bli vanskelig å sikre at tjenesten oppleves som sammenhengende for innbyggerne.",
+        "Dere har ikke svart på om dere har avsatt et konsistent budsjett for brukermedvirkning, testing og iterative forbedringer. Uten en slik finansiering kan det bli utfordrende å sikre at tjenesten utvikles i tråd med innbyggernes faktiske behov over tid.",
+        "Svarene deres viser ikke om dere systematisk samarbeider med relevante interessenter, inkludert de som er mest berørt av tjenesten. Uten slik medvirkning kan det bli vanskelig å oppdage barrierer som hindrer brukere i å ta imot tilbudet.",
+        "Dere har ikke svart på om brukerne kan velge assisterte eller offline-ruter som gir samme resultat som den digitale tjenesten uten ekstra belastning. For grupper som nybakte foreldre eller personer med lite digital erfaring, kan dette være en forutsetning for å sikre likeverdige tjenester.",
+        "Dere har svart at brukerne kan melde seg av eller korrigere data, men bare på forespørsel. For innbyggere som har lite digital erfaring eller trenger ekstra støtte, kan dette være en barriere for å utøve kontroll over egne opplysninger."
+      ]
+    },
+    "areaAssessments": [
+      {
+        "areaName": "Sett menneskelige behov og hverdagsliv i sentrum",
+        "areaNumber": 1,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om å sette menneskelige behov og hverdagsliv i sentrum direkte, siden ingen av spørsmålene i denne delen ble besvart. Beskrivelsen av piloten for proaktive tjenester tyder likevel på at dere arbeider med å forutse innbyggeres behov og kontakte dem før de selv søker. Dere har svart at dere bruker scenarioplanlegging og framtidspersonas, og at hver henvendelse forklarer i klarspråk hvorfor personen blir kontaktet. Det kan være verdt å diskutere hvordan dette arbeidet kan bli en mer systematisk del av tjenesteutviklingen, særlig når det gjelder eierskap, budsjett og datadrevne beslutninger.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere eier den helhetlige brukerreisen på tvers av team og etater?",
+            "description": "Dere har svart at piloten deres bygger på proaktive henvendelser til innbyggere, men svarene viser ikke om det finnes en tydelig rolle eller funksjon som er ansvarlig for hele brukerreisen. Uten et slikt eierskap kan det bli vanskelig å sikre at tjenesten oppleves som sammenhengende for innbyggerne, særlig når flere team eller etater er involvert. Det kan også gjøre det utfordrende å følge opp tilbakemeldinger og forbedre tjenesten over tid.",
+            "basedOn": ["q2-end-to-end-ownership", "project-description"]
+          },
+          {
+            "title": "Hvordan kan brukermedvirkning og testing bli en del av det faste budsjettet?",
+            "description": "Piloten deres bruker scenarioplanlegging og framtidspersonas for å forutse innbyggeres behov, men svarene viser ikke om dere har avsatt et konsistent budsjett for brukermedvirkning, testing og iterative forbedringer. Uten en slik finansiering kan det bli vanskelig å sikre at tjenesten utvikles i tråd med innbyggernes faktiske behov, og at den tilpasses over tid. Det kan også gjøre det utfordrende å måle effekten av de proaktive tiltakene dere setter i gang.",
+            "basedOn": ["q1-budget-for-involvement", "project-description"]
+          },
+          {
+            "title": "Hvordan kan dere bruke data og innsikt mer systematisk i beslutninger?",
+            "description": "Dere beskriver piloten som datadrevet, men svarene viser ikke hvordan dere bruker relevant informasjon og innsikt til å ta beslutninger. For å sikre at de proaktive tjenestene treffer riktig, kan det være nødvendig å kombinere tjenestebruksdata, kvalitative tilbakemeldinger fra brukere og analyser av innbyggernes behov. Det kan også være verdt å diskutere hvordan dere kan sikre at beslutninger om tjenesteutvikling bygger på en bredere forståelse av innbyggernes hverdag.",
+            "basedOn": ["q17-data-driven-decisions", "project-description"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke tatt stilling til utsagnet «Vi har avsatt et konsistent budsjett og tid spesifisert for brukermedvirkning, testing og forbedringer.»",
+          "Dere har ikke tatt stilling til utsagnet «Det er en tydelig definert rolle eller funksjon som er ansvarlig for hele brukerreisen på tvers av team/etater.»",
+          "Dere har ikke tatt stilling til utsagnet «Vi er datadrevne ved å bruke relevant informasjon og innsikt til å ta beslutninger.»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Kommuniser tydelig",
+        "areaNumber": 2,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om å kommunisere tydelig. Dere har ikke svart på spørsmålene om systematisk testing av meldinger med brukere eller om bruk av klart språk i kommunikasjon. Piloten deres beskriver likevel en tilnærming som bygger på klarspråk og forklaringer til innbyggerne, noe som tyder på at temaet er kjent. Det er fortsatt åpent hvordan dere sikrer at disse prinsippene blir fulgt i praksis, og om det finnes rutiner for å teste og forbedre kommunikasjonen med målgruppene.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere systematisk teste og forbedre kommunikasjonen deres med innbyggerne?",
+            "description": "Dere har svart at dere bruker klarspråk i henvendelser til innbyggerne, men svarene viser ikke om dere tester meldingene med faktiske brukere for å sikre at de forstås som tiltenkt. Å involvere målgruppene i testing kan avdekke misforståelser og bidra til at kommunikasjonen blir mer tilgjengelig og effektiv. Det kan være verdt å diskutere hvordan dere kan etablere rutiner for slik testing, særlig for grupper med ulike behov og forutsetninger.",
+            "basedOn": [
+              "q3-message-testing",
+              "q4-plain-language",
+              "project-description"
+            ]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er forståelig og tilpasset målgruppene?",
+            "description": "Piloten deres beskriver en tilnærming der innbyggerne får forklaringer på hvorfor de blir kontaktet, men det er uklart om det finnes en tydelig eier for arbeidet med klart språk og brukertesting. Svarene deres tyder på at innovasjonsfunksjonen jobber med framsyn, men det kan være behov for å avklare hvem som har ansvar for å sikre at kommunikasjonen er tilpasset alle målgrupper, også de som sjelden søker støtte selv.",
+            "basedOn": [
+              "q4-plain-language",
+              "role-in-organization",
+              "target-audience"
+            ]
+          },
+          {
+            "title": "Hvordan kan dere gjøre klarspråk til en del av ordinær drift i organisasjonen?",
+            "description": "Dere har svart at dere bruker klarspråk i piloten, men det er åpent om dette er en engangsinnsats eller en del av faste rutiner. For at klarspråk skal bli en naturlig del av kommunikasjonen, kan det være nødvendig å integrere det i retningslinjer, opplæring og kvalitetssikring. Det kan være verdt å diskutere hvordan dere kan sikre at prinsippet om klart språk blir fulgt også etter at piloten er avsluttet.",
+            "basedOn": ["q4-plain-language", "project-description"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke tatt stilling til utsagnet «Vi tester regelmessig våre meldinger og kommunikasjon med virkelige brukere for å sikre at meldingene våre forstås som tiltenkt.»",
+          "Dere har ikke tatt stilling til utsagnet «Vi sørger for at alle meldinger om rettigheter, plikter, formål og neste steg er skrevet i et klart språk og testet med brukere for å sjekke at de forstås som tiltenkt.»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Gi mennesker en sømløs opplevelse",
+        "areaNumber": 3,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om sømløs opplevelse. De tre spørsmålene om mandat for brukerreiseeier, unngåelse av gjentatt informasjon og konsistens på tvers av etater er ikke besvart. Det betyr ikke at dere ikke jobber med dette, men svarene gir ikke grunnlag for å vurdere hvordan dere sikrer en helhetlig og sammenhengende tjenesteopplevelse for innbyggerne. Piloten deres med proaktive tjenester tyder på at dere tenker framover og bruker scenarier for å forutse behov, men det sier ikke noe om hvordan dere håndterer grenseflater mellom etater eller unngår at innbyggere må gjenta informasjon.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at brukerreisen er sammenhengende på tvers av etater?",
+            "description": "Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen som har mandat til å ta beslutninger på tvers av organisatoriske grenser. Uten et slikt mandat kan det bli vanskelig å koordinere tjenester og sikre at innbyggerne ikke må forholde seg til flere kontaktpunkter eller gjenta informasjon. Det kan være utfordrende å etablere en slik rolle, særlig når flere etater er involvert, men det er en forutsetning for å skape en sømløs opplevelse.",
+            "basedOn": ["q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at innbyggere ikke må gjenta informasjon når de bruker tjenesten?",
+            "description": "Svarene deres tyder ikke på hvordan dere unngår at innbyggere må oppgi samme informasjon flere ganger, uavhengig av hvilke team eller etater som er involvert. Gjentatt informasjon kan oppleves som tungvint og kan føre til at innbyggere dropper å fullføre prosessen. Det kan være verdt å diskutere hvordan data kan deles på en trygg og effektiv måte mellom de ulike aktørene som er involvert i tjenesten.",
+            "basedOn": ["q6-no-repeat-information"]
+          },
+          {
+            "title": "Hvilke kvalitetsmarkører bruker dere for å vurdere om brukeropplevelsen er konsistent på tvers av etater?",
+            "description": "Svarene deres viser ikke om dere systematisk vurderer om brukeropplevelsen er konsistent når innbyggere beveger seg mellom ulike deler av tjenesten eller mellom ulike etater. Uten slike markører kan det være vanskelig å oppdage hvor opplevelsen brytes, eller hvor innbyggere møter unødvendige hindringer. Det kan være en idé å diskutere hvilke former for innsikt eller tilbakemeldinger dere trenger for å kunne forbedre konsistensen over tid.",
+            "basedOn": ["q7-consistent-experience"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke tatt stilling til utsagnet «Eieren av tjenestens brukerreise har mandatet og myndigheten som trengs for å håndtere tverretatlige saker.»",
+          "Dere har ikke tatt stilling til utsagnet «Brukere kan bevege seg gjennom hele prosessen uten å måtte gjenta informasjon de allerede har oppgitt, uavhengig av hvilke team eller etater som er involvert.»",
+          "Dere har ikke tatt stilling til utsagnet «Vi er oppmerksomme på om brukeropplevelsene er konsistente på tvers av team og etater, og behandler dette som en viktig kvalitetsmarkør.»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Spør én gang og gjenbruk",
+        "areaNumber": 4,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om å spørre én gang og gjenbruke data. Initiativet dere beskriver bygger på dataminimering og proaktive tjenester, men ingen av spørsmålene om datagjenbruk, juridisk kompetanse eller budsjett for datakvalitet er besvart. Det kan derfor være vanskelig å vurdere hvordan dere sikrer at innbyggerne ikke må oppgi samme informasjon flere ganger, eller om dere har systemer på plass for å dele og gjenbruke data på en lovlig og trygg måte. Hvordan dere håndterer disse sidene av tjenesten, er noe svarene ikke viser.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere sikre at innbyggerne ikke må oppgi samme informasjon flere ganger?",
+            "description": "Dere har beskrevet et initiativ som kontakter innbyggere proaktivt, men svarene deres viser ikke om dere har mekanismer for å gjenbruke data som allerede finnes i offentlige registre. Det kan være vanskelig å leve opp til prinsippet om å spørre én gang dersom dere ikke svarer på hvordan innbyggerne kan slippe å oppgi opplysninger på nytt. Hvordan kan dere bygge videre på eksisterende datakilder og samtykkeløsninger for å unngå dobbeltarbeid for innbyggerne?",
+            "basedOn": ["q8-data-reuse-extent", "project-description"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å avklare det rettslige grunnlaget for datagjenbruk?",
+            "description": "Initiativet deres bygger på samtykke og klarspråk, men svarene deres viser ikke om dere har den juridiske kompetansen som trengs for å håndtere datadeling på en trygg og lovlig måte. Uten en tydelig avklaring av rettsgrunnlaget, kan det bli utfordrende å sikre at data gjenbrukes i tråd med regelverket. Det kan være en idé å diskutere hvem som skal ta ansvar for å kartlegge og dokumentere de juridiske rammene for datagjenbruk i piloten.",
+            "basedOn": ["q9-legal-competence", "project-description"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at datakvaliteten holder mål over tid?",
+            "description": "Dere har ikke svart på om dere har et dedikert budsjett for å opprettholde datakvalitet. Proaktive tjenester som kontakter innbyggere før de søker selv, krever at dataene som brukes, er nøyaktige og oppdaterte. Uten en plan for kvalitetssikring, kan feil i dataene føre til at innbyggerne får feil tilbud eller må rette opplysninger flere ganger. Det kan være nyttig å diskutere hvordan dere kan sikre at datakvaliteten blir en integrert del av tjenesteutviklingen.",
+            "basedOn": ["q10-data-quality-budget", "project-description"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke besvart spørsmålet «I hvilken grad gjenbruker organisasjonen din eksisterende data (lovlig og med samtykke) for å forhåndsutfylle informasjon eller proaktivt levere tjenester?»",
+          "Dere har ikke tatt stilling til utsagnet «Vi har den juridiske kompetansen som trengs for å håndtere datagjenbruk og samtykke i vårt initiativ.»",
+          "Dere har ikke besvart spørsmålet «Finnes det et dedikert budsjett og kapasitet for å opprettholde datakvalitet?»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Vær effektiv og forutsigbar",
+        "areaNumber": 5,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om å være effektiv og forutsigbar. Ingen av spørsmålene om forhåndsgjennomsiktighet, menneskelige kontroller eller ressurser til tjenesteeieren er besvart. Det betyr ikke at dere mangler praksis på området, men svarene gir ikke grunnlag for å vurdere hvordan dere sikrer at tjenestene er effektive og forutsigbare for innbyggerne. Det kan være verdt å diskutere hvordan dere kan bygge inn slike mekanismer i piloten for proaktive tjenester, særlig siden initiativet bygger på dataminimering og framtidsscenarier.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at innbyggerne forstår hva som skjer i tjenesten, og hvorfor?",
+            "description": "Dere har beskrevet en pilot som kontakter innbyggere før de selv søker om støtte, og som forklarer i klarspråk hvorfor de blir kontaktet. Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen som kan sikre at innbyggerne forstår stegene, beslutningene og tidslinjene i prosessen. Uten dette kan det bli vanskelig å opprettholde forutsigbarhet og tillit, særlig når tjenesten utvides eller automatiseres videre.",
+            "basedOn": ["project-description", "q11-upfront-transparency"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at effektivisering og automatisering ikke skaper urettferdige resultater?",
+            "description": "Piloten deres bruker scenarioplanlegging og framtidspersonas for å forutse behov, men svarene deres viser ikke om dere har mekanismer for å oppdage skjevheter eller ulemper som kan oppstå når tjenesten blir mer effektiv eller automatisert. Menneskelige kontroller og tilbakemeldinger fra brukere kan være avgjørende for å fange opp slike problemer før de får konsekvenser for innbyggerne.",
+            "basedOn": ["project-description", "q12-human-checks"]
+          },
+          {
+            "title": "Har tjenesteeieren tilstrekkelige ressurser til å vedlikeholde og forbedre brukerreisen?",
+            "description": "Dere har svart at dere har en innovasjonsfunksjon med ansvar for framsyn og scenarioarbeid, men svarene deres viser ikke om eieren av brukerreisen har budsjett og ressurser til å følge opp og forbedre tjenesten over tid. Uten dette kan det bli utfordrende å opprettholde kvaliteten og forutsigbarheten i tjenesten, særlig når den skaleres opp eller integreres i ordinær drift.",
+            "basedOn": ["role-in-organization", "q13-journey-owner-budget"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke tatt stilling til utsagnet «Brukeren kan enkelt se de essensielle stegene, beslutningene og informasjonen de trenger på forhånd, og forstå hva som skjer videre og hvorfor.»",
+          "Dere har ikke besvart spørsmålet «Har dere bygget inn menneskelige kontroller og tilbakemeldinger fra brukere for å identifisere hvor effektivisering og automatisering kan forårsake skjevheter og ulemper for folk?»",
+          "Dere har ikke tatt stilling til utsagnet «Eieren av tjenestens brukerreise har tilstrekkelig budsjett og ressurser.»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Sikre inkludering — ingen skal utelates",
+        "areaNumber": 6,
+        "practiceLevel": "early",
+        "riskLevel": "high",
+        "score": 10,
+        "summary": "Svarene deres dekker ikke prinsippet om inkludering direkte, siden ingen av spørsmålene om systematisk interessentmedvirkning eller likeverdige offline-ruter ble besvart. Dere har beskrevet at piloten retter seg mot grupper som sjelden søker støtte selv, og at tjenesten forklarer i klarspråk hvorfor innbyggeren blir kontaktet. Likevel tyder svarene ikke på hvordan dere sikrer at alle relevante grupper blir hørt eller at ikke-digitale løsninger gir like gode resultater uten ekstra byrde. Det kan være verdt å diskutere hvordan inkluderingsarbeidet kan bli en del av den ordinære driften, ikke bare en del av pilotfasen.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å identifisere og involvere grupper som kan bli stående utenfor?",
+            "description": "Svarene deres viser ikke om dere systematisk samarbeider med interessenter, inkludert de som er mest berørt av tjenesten. Uten slik medvirkning kan det bli vanskelig å oppdage barrierer som hindrer brukere i å ta imot tilbudet, særlig når målgruppene er personer med lite digital erfaring eller pårørende. Det kan derfor være nyttig å drøfte hvordan dere kan bygge inn rutiner for å lytte til og lære av disse gruppene.",
+            "basedOn": ["q14-stakeholder-cooperation", "target-audience"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at ikke-digitale kanaler gir like gode resultater uten ekstra belastning?",
+            "description": "Dere har ikke svart på om brukerne kan velge assisterte eller offline-ruter som gir samme resultat som den digitale tjenesten. For grupper som nybakte foreldre eller personer med lite digital erfaring, kan det å måtte bruke digitale løsninger i seg selv være en barriere. Det kan derfor være verdt å diskutere hvordan dere kan tilby alternative kanaler som ikke krever mer av brukeren enn det digitale alternativet.",
+            "basedOn": ["q15-offline-routes", "target-audience"]
+          }
+        ],
+        "basedOn": [],
+        "keyObservations": [
+          "Dere har ikke besvart spørsmålet «Samarbeider dere med og involverer dere kontinuerlig relevante interessenter?»",
+          "Dere har ikke tatt stilling til utsagnet «Når digitale tjenester ikke er tilstrekkelige for brukeren, kan de få tilgang til assisterte eller offline-ruter som gir de samme resultatene uten ekstra belastning.»"
+        ],
+        "answered": false,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Tenk fremover og arbeid proaktivt",
+        "areaNumber": 7,
+        "practiceLevel": "moderate",
+        "riskLevel": "low-medium",
+        "score": 65,
+        "summary": "Dere har svart at organisasjonen har en dedikert innovasjonsfunksjon og at dere definerer fremtidige behov eller scenarier som kan påvirke arbeidet. Svarene tyder på at det finnes en struktur for å prøve ut nye tilnærminger, og at dere aktivt forbereder dere på endringer i folks behov eller teknologi. Piloten for proaktive tjenester viser også hvordan dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte. Likevel viser svarene ikke hvordan disse tiltakene er forankret i ordinær drift eller hvordan de skal brukes bredere i organisasjonen. Det kan være verdt å diskutere hvordan dere sikrer at proaktivitet og framsyn blir en del av den daglige driften, og ikke bare et pilotprosjekt.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan proaktivitet og framsyn bli en del av ordinær drift i organisasjonen?",
+            "description": "Dere har svart at dere har en innovasjonsfunksjon og definerer fremtidige scenarier, men det er uklart hvordan disse tiltakene integreres i den daglige driften. Svarene tyder på at proaktivitet i dag er knyttet til pilotprosjekter, som for eksempel den proaktive tjenesten for innbyggere. Det kan være en fordel å diskutere hvordan dere kan sikre at framsyn og proaktivitet ikke bare blir et engangsprosjekt, men en fast del av hvordan organisasjonen jobber.",
+            "basedOn": [
+              "q16-innovation-function",
+              "q19-future-scenarios",
+              "project-description"
+            ]
+          },
+          {
+            "title": "Hvem i organisasjonen har ansvar for å følge opp og videreutvikle proaktive tiltak?",
+            "description": "Svarene deres viser at dere har en innovasjonsfunksjon, men det er ikke tydelig hvem som har ansvar for å følge opp og videreutvikle proaktive tiltak etter at pilotfasen er over. Det kan være nyttig å diskutere hvordan dere kan sikre at det finnes en klar eier for proaktivitet, og hvordan denne rollen kan samarbeide med andre deler av organisasjonen for å sikre at tiltakene blir varige.",
+            "basedOn": ["q16-innovation-function", "project-description"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at framtidsscenarier og personas brukes aktivt i beslutningsprosesser?",
+            "description": "Dere har svart at dere definerer fremtidige behov og scenarier, men det er uklart hvordan disse brukes i praksis for å ta beslutninger. Svarene tyder på at framsyn er en del av innovasjonsarbeidet, men det kan være en fordel å diskutere hvordan dere kan sikre at scenarier og personas ikke bare blir verktøy for design, men også for strategisk planlegging og prioritering i organisasjonen.",
+            "basedOn": ["q19-future-scenarios", "project-description"]
+          }
+        ],
+        "basedOn": [
+          "q16-innovation-function",
+          "q19-future-scenarios",
+          "project-description",
+          "target-audience",
+          "role-in-organization"
+        ],
+        "keyObservations": [
+          "Dere har svart «Ja» på spørsmålet «Har organisasjonen etablert en dedikert funksjon, enhet eller rolle (f.eks. innovasjonslab, transformasjonskontor, AI-styringsgruppe) for å muliggjøre eksperimentering og innovasjon?»",
+          "Dere har svart «Ja» på spørsmålet «Har organisasjonen definert relevante fremtidige behov eller scenarier som kan påvirke arbeidet?»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Ivareta personvern og åpenhet",
+        "areaNumber": 8,
+        "practiceLevel": "moderate",
+        "riskLevel": "low-medium",
+        "score": 65,
+        "summary": "Svarene deres tyder på at dere har svart at informasjon om personvern og rettigheter er tilgjengelig, og at dere bruker metoder for å sikre lesbarhet og forståelse. At brukerne får automatisk forklaring på hvorfor de blir kontaktet, kan bidra til å bygge tillit. Samtidig viser svarene at muligheten til å melde seg av eller korrigere opplysninger bare er delvis ivaretatt på forespørsel. Det kan være verdt å diskutere hvordan dere kan gjøre denne kontrollen mer tilgjengelig for alle brukergrupper, særlig de som har lite digital erfaring eller trenger ekstra støtte.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere gjøre det enklere for brukerne å trekke seg eller korrigere data uten å måtte be om det?",
+            "description": "Dere har svart at brukerne kan melde seg av eller endre preferanser, men bare på forespørsel. For innbyggere som sjelden søker støtte selv, eller som har begrenset digital erfaring, kan dette være en barriere. Svarene deres tyder på at dere allerede har gode rutiner for klarspråk og tilgjengelig informasjon, men det kan være en fordel å vurdere om kontrollen over egne data kan bli mer automatisert og intuitiv. Hvordan kan dere sikre at alle brukere, uavhengig av teknisk kompetanse, enkelt forstår og bruker disse mulighetene?",
+            "basedOn": [
+              "q18-user-opt-out",
+              "q21-readability-practices",
+              "target-audience"
+            ]
+          },
+          {
+            "title": "Hvordan kan dere sikre at dataminimering og åpenhet ikke kommer i konflikt med brukernes behov for forutsigbarhet?",
+            "description": "Piloten deres bygger på dataminimering, noe som kan bidra til å ivareta personvernet. Samtidig har dere svart at dere bruker scenarioplanlegging og framtidspersonas for å forutse når innbyggere trenger støtte. Det kan være en balansegang mellom å være proaktiv og å unngå å overraske brukerne med henvendelser de ikke forventer. Hvordan kan dere sikre at forklaringene dere gir om hvorfor noen blir kontaktet, er tilstrekkelig tydelige og gir brukerne en følelse av kontroll?",
+            "basedOn": ["project-description", "q20-service-explanation"]
+          }
+        ],
+        "basedOn": [
+          "project-description",
+          "target-audience",
+          "q20-service-explanation",
+          "q21-readability-practices",
+          "q22-privacy-info-available",
+          "q18-user-opt-out"
+        ],
+        "keyObservations": [
+          "Dere har svart «Ja — automatisk» på spørsmålet «Får sluttbrukeren informasjon om hvorfor de ble kontaktet eller mottok en tjeneste, på et klart språk?»",
+          "Dere har svart «Ja» på spørsmålet «Har dere brukt anerkjente praksiser for å sikre lesbarhet og forståelse (f.eks. retningslinjer for klart språk, brukertesting med førstegangslesere, lesbarhetskontroller)?»",
+          "Dere har svart «Ja» på spørsmålet «Er informasjon om personvern, rettigheter og åpenhet tilgjengelig for sluttbrukeren?»",
+          "Dere har svart «Delvis — på forespørsel» på spørsmålet «Kan brukeren enkelt melde seg av, korrigere data eller endre preferanser?»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      }
+    ],
+    "implementationRecommendations": [
+      {
+        "category": "implementation",
+        "actions": [
+          {
+            "title": "Hvordan kan dere sikre at innbyggere ikke må oppgi samme informasjon flere ganger?",
+            "description": "Svarene deres tyder på at piloten for proaktive tjenester bygger på dataminimering, men det er ikke besvart hvordan dere sikrer gjenbruk av data på en lovlig og trygg måte. Hvis innbyggerne må oppgi informasjon flere ganger, kan det undergrave tilliten til tjenesten og gjøre den mindre effektiv. Det kan derfor være verdt å diskutere hvordan dere kan bygge inn mekanismer for datadeling som både ivaretar personvern og gir en sømløs opplevelse.",
+            "relatedAreas": [
+              "Spør én gang og gjenbruk",
+              "Gi mennesker en sømløs opplevelse"
+            ],
+            "basedOn": ["q8-data-reuse-extent", "project-description"]
+          },
+          {
+            "title": "Hvordan kan dere gjøre det enklere for brukerne å trekke seg eller korrigere data uten å måtte be om det?",
+            "description": "Dere har svart at brukerne kan se, rette og trekke tilbake samtykket sitt i tjenesten, men at dette bare er delvis ivaretatt på forespørsel. For grupper som har lite digital erfaring eller trenger ekstra støtte, kan det være en barriere å måtte be om å få kontroll over egne opplysninger. Det kan derfor være verdt å diskutere hvordan dere kan gjøre denne funksjonen mer tilgjengelig og intuitiv for alle brukergrupper.",
+            "relatedAreas": [
+              "Ivareta personvern og åpenhet",
+              "Sikre inkludering — ingen skal utelates"
+            ],
+            "basedOn": [
+              "q18-user-opt-out",
+              "q21-readability-practices",
+              "target-audience"
+            ]
+          },
+          {
+            "title": "Hvordan kan dere sikre at ikke-digitale kanaler gir like gode resultater uten ekstra belastning?",
+            "description": "Piloten deres retter seg mot grupper som sjelden søker støtte selv, men svarene viser ikke hvordan dere sikrer at ikke-digitale løsninger gir like gode resultater som digitale. Hvis ikke-digitale brukere må gjøre mer arbeid for å få samme tjeneste, kan det undergrave målet om inkludering. Det kan derfor være verdt å diskutere hvordan dere kan tilby likeverdige løsninger på tvers av kanaler.",
+            "relatedAreas": [
+              "Sikre inkludering — ingen skal utelates",
+              "Gi mennesker en sømløs opplevelse"
+            ],
+            "basedOn": ["q15-offline-routes", "target-audience"]
+          },
+          {
+            "title": "Hvordan kan dere systematisk teste og forbedre kommunikasjonen deres med innbyggerne?",
+            "description": "Dere har beskrevet at piloten bruker klarspråk og forklarer hvorfor innbyggerne blir kontaktet, men svarene viser ikke om dere tester kommunikasjonen systematisk med målgruppene. Uten slik testing kan det være vanskelig å vite om budskapet når fram til alle, særlig grupper med ulike behov. Det kan derfor være verdt å diskutere hvordan dere kan bygge inn rutiner for å teste og justere kommunikasjonen.",
+            "relatedAreas": [
+              "Kommuniser tydelig",
+              "Sikre inkludering — ingen skal utelates"
+            ],
+            "basedOn": [
+              "q3-message-testing",
+              "q4-plain-language",
+              "project-description"
+            ]
+          }
+        ]
+      },
+      {
+        "category": "governance-and-management",
+        "actions": [
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at brukerreisen er sammenhengende på tvers av etater?",
+            "description": "Svarene deres viser ikke om det finnes en tydelig eier for brukerreisen på tvers av team og etater. Uten et slikt ansvar kan det bli vanskelig å sikre en sømløs opplevelse for innbyggerne, særlig når flere aktører er involvert. Det kan derfor være verdt å diskutere hvordan dere kan avklare eierskap og mandat for å koordinere tjenester på tvers.",
+            "relatedAreas": [
+              "Gi mennesker en sømløs opplevelse",
+              "Vær effektiv og forutsigbar"
+            ],
+            "basedOn": ["q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å identifisere og involvere grupper som kan bli stående utenfor?",
+            "description": "Dere har beskrevet at piloten retter seg mot grupper som sjelden søker støtte selv, men svarene viser ikke hvordan dere systematisk involverer interessenter eller identifiserer grupper som kan falle utenfor. Uten en slik prosess kan det være vanskelig å sikre at tjenesten faktisk når alle den er ment for. Det kan derfor være verdt å diskutere hvordan dere kan bygge inn rutiner for å inkludere alle relevante grupper i utviklingen.",
+            "relatedAreas": [
+              "Sikre inkludering — ingen skal utelates",
+              "Sett menneskelige behov og hverdagsliv i sentrum"
+            ],
+            "basedOn": ["q14-stakeholder-cooperation", "target-audience"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å avklare det rettslige grunnlaget for datagjenbruk?",
+            "description": "Piloten deres bygger på dataminimering, men svarene viser ikke hvem som har ansvar for å avklare det rettslige grunnlaget for datagjenbruk. Uten en slik avklaring kan det oppstå usikkerhet om hva som er lovlig, og det kan i verste fall føre til brudd på personvernreglene. Det kan derfor være verdt å diskutere hvordan dere kan sikre at juridisk kompetanse er på plass og tilgjengelig for teamet.",
+            "relatedAreas": [
+              "Spør én gang og gjenbruk",
+              "Ivareta personvern og åpenhet"
+            ],
+            "basedOn": ["q9-legal-competence", "project-description"]
+          },
+          {
+            "title": "Hvordan kan proaktivitet og framsyn bli en del av ordinær drift i organisasjonen?",
+            "description": "Dere har svart at dere bruker scenarioplanlegging og framtidspersonas i piloten, og at organisasjonen har en innovasjonsfunksjon. Likevel viser svarene ikke hvordan proaktivitet og framsyn skal bli en del av den daglige driften. Hvis disse metodene bare brukes i pilotfasen, kan det bli vanskelig å opprettholde gevinstene over tid. Det kan derfor være verdt å diskutere hvordan dere kan integrere proaktivitet i ordinær drift.",
+            "relatedAreas": [
+              "Tenk fremover og arbeid proaktivt",
+              "Sett menneskelige behov og hverdagsliv i sentrum"
+            ],
+            "basedOn": [
+              "q16-innovation-function",
+              "q19-future-scenarios",
+              "project-description"
+            ]
+          }
+        ]
+      },
+      {
+        "category": "regulatory-adaptation",
+        "actions": [
+          {
+            "title": "Hvordan kan dere sikre at dataminimering og åpenhet ikke kommer i konflikt med brukernes behov for forutsigbarhet?",
+            "description": "Dere har beskrevet at piloten forklarer i klarspråk hvorfor innbyggerne blir kontaktet, og at dere bruker dataminimering. Likevel kan det oppstå spenninger mellom å være åpen om databruk og samtidig holde informasjonen minimal. Hvis innbyggerne ikke forstår hvorfor de blir kontaktet, kan det undergrave tilliten til tjenesten. Det kan derfor være verdt å diskutere hvordan dere kan balansere disse hensynene.",
+            "relatedAreas": [
+              "Ivareta personvern og åpenhet",
+              "Kommuniser tydelig"
+            ],
+            "basedOn": ["project-description", "q20-service-explanation"]
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "projectName": "Piloten for proaktive tjenester"
+    }
+  }
+}

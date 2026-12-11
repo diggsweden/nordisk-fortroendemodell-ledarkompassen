@@ -1,0 +1,1411 @@
+{
+  "id": "no-company-permits-r2-off",
+  "fixture": "company-permits",
+  "locale": "no",
+  "plainLanguage": "off",
+  "writer": "mistral/mistral-large-2512",
+  "generatedAt": "2026-12-10T12:55:07.529Z",
+  "batch": "r2-off",
+  "split": "validation",
+  "readings": 2,
+  "guards": "off",
+  "strings": [
+    {
+      "path": "assessmentSummary.overallRecommendation",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har etablert flere gode praksiser, særlig når det gjelder datagjenbruk og forutsigbarhet i tjenesten."
+        },
+        {
+          "text": "Samtidig viser de at det fortsatt er usikkerheter knyttet til hvordan disse grepene forankres og følges opp på tvers av organisasjonen.",
+          "marks": [["MISREPORT"], []]
+        },
+        {
+          "text": "Det kan være verdt å reflektere over hvordan dere kan styrke eierskap og samordning, uten at det nødvendigvis krever nye strukturer eller roller."
+        },
+        {
+          "text": "Hvordan kan dere bygge videre på det som allerede fungerer, samtidig som dere utforsker måter å gjøre det enklere for brukerne å forstå og kontrollere sin egen del av tjenesten?"
+        },
+        {
+          "text": "En diskusjon om hvordan dere kan kombinere effektivitet med rom for menneskelig skjønn, og hvordan dere kan sikre at alle brukere opplever tjenesten som likeverdig, kan være et godt utgangspunkt."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[0]",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere i stor grad gjenbruker data for å forhåndsutfylle informasjon, noe som kan redusere byrden for bedriftene som bruker tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[1]",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har et dedikert budsjett for å opprettholde datakvalitet, noe som kan bidra til å sikre påliteligheten i tjenesten over tid."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[2]",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere er datadrevne i beslutningsprosesser, noe som kan gi verdifulle innsikter i bruksmønstre og effektivitet."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[3]",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at dere samarbeider kontinuerlig med relevante interessenter, noe som kan bidra til å identifisere og imøtekomme ulike behov."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyStrengths[4]",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukerne enkelt kan se hva som forventes av dem, noe som kan gjøre tjenesten mer forutsigbar og enklere å bruke."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[0]",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om det finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater, noe som kan gjøre det vanskeligere å sikre en helhetlig opplevelse for brukerne.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[1]",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere verken er enige eller uenige i om dere har et fast budsjett og tid avsatt for brukermedvirkning, noe som kan gjøre det utfordrende å planlegge systematisk innspill fra brukerne."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[2]",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til, noe som kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[3]",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere ikke har en dedikert funksjon for eksperimentering og innovasjon, noe som kan gjøre det utfordrende å systematisk utforske nye tilnærminger eller forberede seg på fremtidige behov."
+        }
+      ]
+    },
+    {
+      "path": "assessmentSummary.keyGaps[4]",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om dere har definert fremtidsscenarier eller behov som kan påvirke tjenesten, noe som etterlater usikkerhet om hvordan dere aktivt forbereder dere på endringer."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har tatt noen skritt for å sette menneskelige behov i sentrum, særlig gjennom datadrevne beslutninger og en tjeneste som henter inn opplysninger fra andre registre for å unngå dobbeltarbeid for bedriftene."
+        },
+        {
+          "text": "Dere har svart at dere er helt enige i at beslutninger er informert av bruksdata og tilbakemeldinger, noe som kan bidra til å tilpasse tjenesten til brukernes behov."
+        },
+        {
+          "text": "Samtidig viser svarene at det ikke finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater, og at budsjettet for brukermedvirkning og testing er verken fast eller forutsigbart.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere å sikre at tjenesten kontinuerlig tilpasses brukernes hverdag og behov, særlig når det gjelder små og mellomstore bedrifter som målgruppen."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan styrke eierskapet til brukeropplevelsen og gjøre brukermedvirkning til en mer integrert del av utviklingsarbeidet."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for hele brukerreisen på tvers av team og etater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at det ikke finnes en tydelig definert rolle som eier brukerreisen fra start til slutt, noe som kan føre til at viktige behov eller friksjoner i overganger mellom ulike deler av tjenesten ikke blir fanget opp."
+        },
+        {
+          "text": "Det kan være utfordrende å sikre en helhetlig opplevelse for bedriftene når ansvaret er fragmentert."
+        },
+        {
+          "text": "Hvordan kan dere tydeliggjøre eller etablere et slikt eierskap, og hvilke fullmakter vil være nødvendige for at denne rollen skal kunne påvirke tjenesten på tvers av organisatoriske grenser?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan brukermedvirkning og testing bli en mer forutsigbar del av utviklingsarbeidet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere verken er enige eller uenige i at dere har et fast budsjett og tid avsatt for brukermedvirkning, testing og forbedringer."
+        },
+        {
+          "text": "Uten en forutsigbar ramme kan det være vanskelig å planlegge og gjennomføre systematisk innspill fra brukerne, særlig når tjenesten skal tilpasses behovene til små og mellomstore bedrifter."
+        },
+        {
+          "text": "Hvordan kan dere sikre at brukermedvirkning ikke bare blir en engangsaktivitet i prosjekter, men en løpende del av hvordan dere utvikler og forbedrer tjenesten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan datadrevne beslutninger suppleres med kvalitative innspill fra brukerne?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[0].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at dere er datadrevne i beslutningsprosesser, noe som kan gi verdifulle innsikter i bruksmønstre og effektivitet."
+        },
+        {
+          "text": "Samtidig kan det være utfordrende å fange opp mer komplekse eller uuttalte behov hos bedriftene kun gjennom kvantitative data."
+        },
+        {
+          "text": "Hvordan kan dere kombinere bruksdata med kvalitative metoder, som for eksempel dybdeintervjuer eller observasjoner, for å få en dypere forståelse av hvordan tjenesten oppleves i brukernes hverdag?",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].summary",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere bruker klart språk i meldinger om rettigheter, plikter og neste steg, og at dette er testet med brukere."
+        },
+        {
+          "text": "Svarene deres tyder på at det finnes en bevissthet om viktigheten av forståelig kommunikasjon, men at det fortsatt er usikkerhet rundt hvor systematisk og bredt dette arbeidet er forankret."
+        },
+        {
+          "text": "At dere ikke tester meldinger regelmessig med virkelige brukere, kan gjøre det vanskeligere å fange opp misforståelser eller utydeligheter før de når brukerne.",
+          "marks": [["FLAT"], ["FLAT"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan styrke rutiner for brukertesting av kommunikasjon, særlig i situasjoner der bedrifter skal forstå komplekse krav eller frister."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre brukertesting av kommunikasjon til en mer systematisk del av utviklingsprosessen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har retningslinjer for klart språk, men at testing av meldinger med virkelige brukere ikke skjer regelmessig.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Uten systematisk testing kan det være vanskelig å vite om kommunikasjonen faktisk når frem til bedriftene, særlig når det gjelder komplekse tillatelser eller frister."
+        },
+        {
+          "text": "Det kan være en idé å utforske hvordan dere kan integrere brukertesting av kommunikasjon i eksisterende utviklingsløp, for eksempel ved å involvere bedrifter tidlig i utformingen av nye meldinger.",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er forståelig for alle bedrifter, også de som ikke er vant til offentlige prosesser?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[1].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at tjenesten først og fremst er rettet mot små og mellomstore bedrifter, men svarene viser ikke hvordan dere sikrer at kommunikasjonen er tilpasset bedrifter med ulik erfaring med offentlige søknadsprosesser.",
+          "marks": [[], ["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Selv om språket er klart, kan det være utfordringer knyttet til tone, struktur eller forklaringer av begreper som er selvfølgelige for dere, men ikke for brukerne.",
+          "marks": [["FLAT"], []]
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan dere kan kartlegge og tilpasse kommunikasjonen til ulike brukergrupper."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].summary",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukere slipper å gjenta informasjon gjennom hele prosessen, noe som tyder på at dataflyten mellom etater fungerer godt for denne tjenesten."
+        },
+        {
+          "text": "Samtidig viser svarene deres at konsistens i brukeropplevelsen på tvers av team og etater ikke blir systematisk fulgt opp som en kvalitetsmarkør."
+        },
+        {
+          "text": "Eieren av brukerreisen har heller ikke et tydelig mandat til å håndtere tverretatlige saker, noe som kan gjøre det vanskeligere å sikre en helhetlig opplevelse.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan disse forholdene påvirker muligheten til å levere en sømløs tjeneste for bedriftene som er målgruppen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at brukeropplevelsen er konsistent på tvers av etater?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at konsistens i brukeropplevelsen ikke blir behandlet som en sentral kvalitetsmarkør, selv om dataflyten fungerer godt."
+        },
+        {
+          "text": "Det kan skape usikkerhet om hvordan ulike kontaktpunkter oppleves for brukerne, og om det finnes mekanismer for å fange opp og rette opp ulikheter."
+        },
+        {
+          "text": "Hvordan kan dere tydeliggjøre ansvar for å overvåke og forbedre konsistensen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan mandatet til eieren av brukerreisen styrkes for å håndtere tverretatlige saker?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at eieren av brukerreisen verken har eller mangler mandat til å ta beslutninger på tvers av organisatoriske grenser."
+        },
+        {
+          "text": "Dette kan gjøre det vanskelig å koordinere endringer eller løse problemer som oppstår underveis i brukerreisen."
+        },
+        {
+          "text": "Hvilke muligheter finnes for å gi eieren større myndighet eller støtte til å samordne innsatsen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvilke former for tilbakemeldinger eller data bruker dere for å vurdere om brukeropplevelsen er sømløs?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[2].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at dere har gode rutiner for å unngå at brukere må gjenta informasjon, men det er mindre tydelig hvordan dere måler eller følger opp selve opplevelsen av reisen.",
+          "marks": [[], ["MISREPORT"]]
+        },
+        {
+          "text": "Hvilke innsikter eller verktøy kan hjelpe dere å forstå hvor sømløs tjenesten faktisk oppleves for bedriftene?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har etablert en praksis for datagjenbruk i tjenesten, med tekniske og juridiske mekanismer på plass."
+        },
+        {
+          "text": "Dere har svart at dere i stor grad gjenbruker data for å forhåndsutfylle informasjon, og at det finnes et dedikert budsjett for å opprettholde datakvalitet."
+        },
+        {
+          "text": "Samtidig viser svarene at kommunikasjonen om samtykke og databruk kan forbedres, noe som kan påvirke brukernes tillit til hvordan dataene deres håndteres."
+        },
+        {
+          "text": "Det er uklart hvordan dere sikrer at datagjenbruk ikke bare er teknisk mulig, men også oppleves som trygt og forutsigbart for bedriftene som bruker tjenesten.",
+          "marks": [["GAP_NOT_ASKED"], ["GAP_NOT_ASKED"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere tydeliggjøre samtykke og databruk for brukerne?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at samtykkemekanismer er implementert, men at kommunikasjonen om disse kan forbedres."
+        },
+        {
+          "text": "Svarene deres tyder på at dette kan være en barriere for at bedrifter opplever tjenesten som transparent og trygg."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan gjøre informasjonen om datagjenbruk mer tilgjengelig og forståelig, uten å legge byrden på brukerne."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere følger opp at datakvaliteten opprettholdes over tid?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at det finnes et dedikert budsjett for datakvalitet, men det er uklart hvordan dette budsjettet brukes i praksis.",
+          "marks": [["GAP_NOT_ASKED"], ["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Svarene deres tyder på at det kan være en risiko for at datakvalitet blir en teknisk oppgave uten tydelig eierskap eller oppfølging.",
+          "marks": [["INVENTED"], ["INVENTED"]]
+        },
+        {
+          "text": "Hvordan sikrer dere at datakvalitet ikke bare er en engangsinnsats, men en del av den løpende driften?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere utvide datagjenbruk til å bli mer proaktivt?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[3].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere i stor grad gjenbruker data, men beskrivelsen av tjenesten tyder på at dette først og fremst skjer ved forhåndsutfylling."
+        },
+        {
+          "text": "Svarene deres viser ikke om dere også bruker data til å levere tjenester proaktivt, for eksempel ved å varsle bedrifter om nye krav eller frister."
+        },
+        {
+          "text": "Hvordan kan dere utforske mulighetene for å bruke eksisterende data til å redusere byrden for brukerne ytterligere?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har lagt vekt på å gjøre tjenestens steg og forventninger tydelige for brukerne fra starten, noe som kan bidra til forutsigbarhet og effektivitet."
+        },
+        {
+          "text": "Dere har svart at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering og effektivisering kan føre til, noe som kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater."
+        },
+        {
+          "text": "Spørsmålet om reiseeieren har tilstrekkelige ressurser og budsjett er ubesvart, noe som etterlater usikkerhet om hvordan forbedringer og vedlikehold av tjenesten prioriteres i praksis.",
+          "marks": [["FALSE_GAP"], ["MISREPORT"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere sikrer at effektivitet ikke går på bekostning av rettferdighet og kvalitet i brukeropplevelsen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å overvåke og rette opp skjevheter som kan oppstå i automatiserte prosesser?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at det ikke finnes menneskelige kontroller for å identifisere skjevheter eller ulemper som følge av automatisering."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere å oppdage og håndtere urettferdige resultater eller utilsiktede konsekvenser."
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan dere kan bygge inn slike mekanismer, for eksempel gjennom regelmessige tilbakemeldinger fra brukere eller manuelle stikkprøver, for å sikre at effektivitet ikke går på bekostning av rettferdighet.",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan sikrer dere at eieren av brukerreisen har tilstrekkelige ressurser til å vedlikeholde og forbedre tjenesten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om reiseeieren har tilstrekkelig budsjett og ressurser til å drive forbedringer.",
+          "marks": [["FALSE_GAP"], ["FALSE_GAP"]]
+        },
+        {
+          "text": "Uten klare ressurser kan det bli utfordrende å opprettholde kvaliteten på tjenesten over tid, selv om brukerne i dag opplever den som forutsigbar.",
+          "marks": [["FLAT"], ["FLAT"]]
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan ressurser og prioriteringer kan avklares for å sikre at tjenesten utvikles i tråd med brukernes behov."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere kombinere effektivitet med rom for menneskelig skjønn i tjenesten?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[4].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukerne enkelt kan se hva som forventes av dem, og at tjenesten henter inn data automatisk for å unngå dobbeltarbeid."
+        },
+        {
+          "text": "Samtidig viser svarene at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan balansere effektivitet med muligheter for menneskelig vurdering, for eksempel gjennom punktvise kontroller eller tilbakemeldingsløpper, for å sikre at tjenesten oppleves som både effektiv og rettferdig.",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har et systematisk samarbeid med relevante interessenter, inkludert de som er mest berørt av tjenesten."
+        },
+        {
+          "text": "Dere har svart at dere samarbeider kontinuerlig med disse gruppene, noe som kan bidra til å identifisere og imøtekomme ulike behov."
+        },
+        {
+          "text": "Samtidig viser svarene deres en usikkerhet rundt hvordan ikke-digitale alternativer fungerer i praksis, og om de gir like resultater som de digitale løsningene.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere sikrer at alle brukere, uavhengig av tilgang til eller preferanse for digitale verktøy, får en likeverdig tjenesteopplevelse."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan sikrer dere at ikke-digitale alternativer gir like resultater som de digitale?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere verken er enige eller uenige i om ikke-digitale ruter gir like resultater uten ekstra belastning for brukerne."
+        },
+        {
+          "text": "Svarene deres tyder på at det kan være rom for å utforske hvordan disse alternativene fungerer i praksis, særlig for brukere som ikke kan eller ønsker å bruke digitale løsninger."
+        },
+        {
+          "text": "Det kan være nyttig å vurdere om det finnes barrierer som gjør at ikke-digitale alternativer ikke leverer like gode resultater, og hvordan disse kan reduseres."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at alle brukergrupper blir hørt og inkludert?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere samarbeider med relevante interessenter, men det kan være verdt å diskutere hvordan dette samarbeidet er organisert og forankret."
+        },
+        {
+          "text": "Svarene deres tyder på at det finnes en praksis for involvering, men det kan være uklart hvem som har det overordnede ansvaret for å sikre at alle grupper, inkludert de som er mest berørt, blir hørt og inkludert i utviklingen av tjenesten.",
+          "marks": [["GAP_NOT_ASKED"], ["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Hvordan kan dere styrke eierskapet til dette arbeidet?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere kartlegge og imøtekomme behovene til brukere som faller utenfor målgruppen deres?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[5].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at tjenesten først og fremst er rettet mot små og mellomstore bedrifter."
+        },
+        {
+          "text": "Det kan være verdt å diskutere om det finnes andre grupper som også kan ha behov for tjenesten, men som ikke er like synlige eller lett tilgjengelige."
+        },
+        {
+          "text": "Hvordan kan dere identifisere og inkludere disse gruppene, slik at tjenesten ikke utilsiktet utelukker noen?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at organisasjonen i liten grad har formalisert strukturer for proaktivt arbeid eller innovasjon."
+        },
+        {
+          "text": "Dere har svart at det ikke finnes en dedikert funksjon for eksperimentering og innovasjon, noe som kan gjøre det utfordrende å systematisk utforske nye tilnærminger eller forberede seg på fremtidige behov."
+        },
+        {
+          "text": "Samtidig viser svarene deres ikke om organisasjonen har definert fremtidsscenarier eller behov som kan påvirke tjenesten, noe som etterlater usikkerhet om hvordan dere aktivt forbereder dere på endringer i brukernes behov eller teknologiske muligheter."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan styrke evnen til å tenke fremover, uten at det nødvendigvis krever en egen enhet eller rolle."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å identifisere og forberede dere på fremtidige behov?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at det ikke finnes en dedikert innovasjonsfunksjon, men det betyr ikke at organisasjonen ikke kan arbeide proaktivt på andre måter."
+        },
+        {
+          "text": "Det kan være nyttig å reflektere over hvordan dere i dag identifiserer og forbereder dere på endringer i brukernes behov eller teknologiske muligheter, og om det finnes uformelle strukturer eller roller som tar seg av dette."
+        },
+        {
+          "text": "Hvordan kan slike aktiviteter eventuelt formaliseres eller styrkes?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere bruke eksisterende data til å forutse og møte fremtidige behov?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Dere har beskrevet at tjenesten henter opplysninger fra Brønnøysundregistrene og Skatteetaten, og at dere følger opp med nøkkeltall og bruksdata."
+        },
+        {
+          "text": "Dette kan være et godt utgangspunkt for å utvikle proaktive tilnærminger, for eksempel ved å analysere data for å identifisere mønstre eller behov som ikke er tydelige i dag.",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        },
+        {
+          "text": "Hvordan kan dere utnytte disse dataene til å forutse endringer i brukernes behov eller forbedre tjenesten før brukerne selv etterspør det?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvilke fremtidsscenarier eller trender bør dere vurdere for tjenesten deres?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[6].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser ikke om organisasjonen har definert fremtidige behov eller scenarier som kan påvirke tjenesten."
+        },
+        {
+          "text": "Å tenke fremover handler ikke bare om teknologi, men også om hvordan samfunnsutvikling, regelverk eller brukernes forventninger kan endre seg."
+        },
+        {
+          "text": "Hvilke scenarier eller trender kan være relevante for deres tjeneste, og hvordan kan dere begynne å utforske dem?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].summary",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at dere har tatt noen grep for å ivareta personvern og åpenhet, særlig når det gjelder tilgjengelig informasjon om personvern og brukerrettigheter."
+        },
+        {
+          "text": "Dere har svart at sluttbrukeren får informasjon om hvorfor de blir kontaktet, og at informasjon om personvern er tilgjengelig."
+        },
+        {
+          "text": "Samtidig viser svarene at det ikke er etablert systematiske praksiser for lesbarhet, og at brukerens mulighet til å korrigere data eller melde seg av er begrenset til å skje på forespørsel."
+        },
+        {
+          "text": "Det kan være verdt å diskutere hvordan dere kan gjøre kontrollen mer tilgjengelig for brukerne, og hvordan lesbarhet kan bli en mer integrert del av kommunikasjonen."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre det enklere for brukere å korrigere data eller melde seg av uten å måtte be om det?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at brukere bare kan korrigere data eller melde seg av på forespørsel."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere for brukere å føle seg i kontroll over egne opplysninger, særlig hvis prosessen oppleves som tungvint."
+        },
+        {
+          "text": "Det kan være verdt å utforske hvordan dere kan tilby mer automatiserte eller selvbetjente løsninger, uten at det går på bekostning av sikkerhet eller juridiske krav.",
+          "marks": [["ADVICE"], ["ADVICE"]]
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er lesbar og forståelig for alle brukere?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser at dere ikke bruker anerkjente praksiser for lesbarhet, som retningslinjer for klart språk eller brukertesting."
+        },
+        {
+          "text": "Uten slike grep kan det være vanskelig å sikre at alle brukere, uavhengig av bakgrunn eller leseferdigheter, forstår informasjonen dere gir."
+        },
+        {
+          "text": "Det kan være en idé å diskutere hvordan lesbarhet kan bli en del av utviklingsprosessen, og hvem som skal eie dette ansvaret."
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at informasjon om personvern og rettigheter ikke bare er tilgjengelig, men også forstått?"
+        }
+      ]
+    },
+    {
+      "path": "areaAssessments[7].recommendations[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at informasjon om personvern og rettigheter er tilgjengelig for sluttbrukeren, men det sier ikke noe om hvorvidt brukerne faktisk forstår den."
+        },
+        {
+          "text": "Tilgjengelighet alene er ikke nok hvis informasjonen er skrevet på en måte som er vanskelig å forstå."
+        },
+        {
+          "text": "Det kan være nyttig å diskutere hvordan dere kan teste og tilpasse denne informasjonen, slik at den blir mer tilgjengelig for alle brukergrupper."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan brukermedvirkning og testing bli en mer forutsigbar del av utviklingsarbeidet?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at budsjettet for brukermedvirkning og testing verken er fast eller forutsigbart, noe som kan gjøre det vanskeligere å sikre at tjenesten kontinuerlig tilpasses brukernes behov.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Samtidig viser svarene deres at dere ikke tester meldinger regelmessig med virkelige brukere, noe som kan påvirke kvaliteten på kommunikasjonen."
+        },
+        {
+          "text": "Å gjøre brukermedvirkning til en integrert del av utviklingsprosessen kan bidra til å fange opp misforståelser og forbedre brukeropplevelsen."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere gjøre brukertesting av kommunikasjon til en mer systematisk del av utviklingsprosessen?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at det finnes en bevissthet om viktigheten av forståelig kommunikasjon, men at testing av meldinger ikke skjer regelmessig."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere å sikre at bedrifter, særlig de som ikke er vant til offentlige prosesser, forstår komplekse krav eller frister."
+        },
+        {
+          "text": "Systematisk testing kan bidra til å avdekke og rette opp utydeligheter før de når brukerne."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere tydeliggjøre samtykke og databruk for brukerne?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere gjenbruker data for å forhåndsutfylle informasjon, men at kommunikasjonen om samtykke og databruk kan forbedres."
+        },
+        {
+          "text": "Dette kan påvirke brukernes tillit til hvordan dataene deres håndteres, særlig når det gjelder opplevelsen av trygghet og forutsigbarhet."
+        },
+        {
+          "text": "Å gjøre samtykkeprosessen mer transparent kan styrke tilliten til tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at ikke-digitale alternativer gir like resultater som de digitale?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[0].actions[3].description",
+      "sentences": [
+        {
+          "text": "Svarene deres viser usikkerhet rundt hvordan ikke-digitale alternativer fungerer i praksis, og om de gir like resultater som de digitale løsningene.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Dette kan påvirke inkluderingen av brukere som ikke har tilgang til eller preferanse for digitale verktøy."
+        },
+        {
+          "text": "Å sikre likeverdighet mellom digitale og ikke-digitale kanaler kan bidra til at ingen blir utelatt."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for hele brukerreisen på tvers av team og etater?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[0].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at det ikke finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere å sikre en helhetlig og sømløs brukeropplevelse, særlig når flere etater er involvert."
+        },
+        {
+          "text": "Å avklare ansvar for brukerreisen kan bidra til bedre koordinering og kvalitet i tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å sikre at brukeropplevelsen er konsistent på tvers av etater?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[1].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at konsistens i brukeropplevelsen ikke blir systematisk fulgt opp som en kvalitetsmarkør, og at eieren av brukerreisen mangler et tydelig mandat til å håndtere tverretatlige saker.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Dette kan påvirke opplevelsen av en sømløs tjeneste for bedriftene."
+        },
+        {
+          "text": "Å avklare ansvar for konsistens kan bidra til å styrke brukeropplevelsen på tvers av kontaktpunkter."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere følger opp at datakvaliteten opprettholdes over tid?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[2].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at dere har et dedikert budsjett for å opprettholde datakvalitet, men det er uklart hvem som har ansvar for å følge opp dette over tid.",
+          "marks": [["GAP_NOT_ASKED"], ["GAP_NOT_ASKED"]]
+        },
+        {
+          "text": "Å sikre at datakvaliteten opprettholdes er avgjørende for å kunne gjenbruke data på en trygg og effektiv måte."
+        },
+        {
+          "text": "Å avklare ansvar kan bidra til å forebygge feil og styrke tilliten til tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[3].title",
+      "sentences": [
+        {
+          "text": "Hvem hos dere har ansvar for å overvåke og rette opp skjevheter som kan oppstå i automatiserte prosesser?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[1].actions[3].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater i tjenesten."
+        },
+        {
+          "text": "Å avklare ansvar for overvåking av skjevheter kan bidra til å sikre rettferdighet og kvalitet i brukeropplevelsen."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan mandatet til eieren av brukerreisen styrkes for å håndtere tverretatlige saker?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[0].description",
+      "sentences": [
+        {
+          "text": "Svarene deres tyder på at eieren av brukerreisen ikke har et tydelig mandat til å håndtere tverretatlige saker, noe som kan gjøre det vanskeligere å sikre en helhetlig brukeropplevelse.",
+          "marks": [["MISREPORT"], ["MISREPORT"]]
+        },
+        {
+          "text": "Å styrke mandatet kan bidra til bedre koordinering og samarbeid på tvers av etater, særlig når flere aktører er involvert i tjenesten."
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[1].title",
+      "sentences": [
+        {
+          "text": "Hvordan kan dere sikre at informasjon om personvern og rettigheter ikke bare er tilgjengelig, men også forstått?"
+        }
+      ]
+    },
+    {
+      "path": "implementationRecommendations[2].actions[1].description",
+      "sentences": [
+        {
+          "text": "Dere har svart at informasjon om personvern er tilgjengelig, men at det ikke er etablert systematiske praksiser for lesbarhet."
+        },
+        {
+          "text": "Dette kan gjøre det vanskeligere for brukere å forstå sine rettigheter og hvordan dataene deres brukes."
+        },
+        {
+          "text": "Å integrere lesbarhet i kommunikasjonen kan bidra til å styrke tilliten til tjenesten og sikre at brukerne faktisk forstår informasjonen."
+        }
+      ]
+    }
+  ],
+  "report": {
+    "assessmentSummary": {
+      "overallLevel": "partial",
+      "overallScore": 43,
+      "overallRecommendation": "Svarene deres tyder på at dere har etablert flere gode praksiser, særlig når det gjelder datagjenbruk og forutsigbarhet i tjenesten. Samtidig viser de at det fortsatt er usikkerheter knyttet til hvordan disse grepene forankres og følges opp på tvers av organisasjonen. Det kan være verdt å reflektere over hvordan dere kan styrke eierskap og samordning, uten at det nødvendigvis krever nye strukturer eller roller. Hvordan kan dere bygge videre på det som allerede fungerer, samtidig som dere utforsker måter å gjøre det enklere for brukerne å forstå og kontrollere sin egen del av tjenesten? En diskusjon om hvordan dere kan kombinere effektivitet med rom for menneskelig skjønn, og hvordan dere kan sikre at alle brukere opplever tjenesten som likeverdig, kan være et godt utgangspunkt.",
+      "keyStrengths": [
+        "Dere har svart at dere i stor grad gjenbruker data for å forhåndsutfylle informasjon, noe som kan redusere byrden for bedriftene som bruker tjenesten.",
+        "Svarene deres tyder på at dere har et dedikert budsjett for å opprettholde datakvalitet, noe som kan bidra til å sikre påliteligheten i tjenesten over tid.",
+        "Dere har svart at dere er datadrevne i beslutningsprosesser, noe som kan gi verdifulle innsikter i bruksmønstre og effektivitet.",
+        "Svarene deres viser at dere samarbeider kontinuerlig med relevante interessenter, noe som kan bidra til å identifisere og imøtekomme ulike behov.",
+        "Dere har svart at brukerne enkelt kan se hva som forventes av dem, noe som kan gjøre tjenesten mer forutsigbar og enklere å bruke."
+      ],
+      "keyGaps": [
+        "Svarene deres viser ikke om det finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater, noe som kan gjøre det vanskeligere å sikre en helhetlig opplevelse for brukerne.",
+        "Dere har svart at dere verken er enige eller uenige i om dere har et fast budsjett og tid avsatt for brukermedvirkning, noe som kan gjøre det utfordrende å planlegge systematisk innspill fra brukerne.",
+        "Svarene deres tyder på at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til, noe som kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater.",
+        "Dere har svart at dere ikke har en dedikert funksjon for eksperimentering og innovasjon, noe som kan gjøre det utfordrende å systematisk utforske nye tilnærminger eller forberede seg på fremtidige behov.",
+        "Svarene deres viser ikke om dere har definert fremtidsscenarier eller behov som kan påvirke tjenesten, noe som etterlater usikkerhet om hvordan dere aktivt forbereder dere på endringer."
+      ]
+    },
+    "areaAssessments": [
+      {
+        "areaName": "Sett menneskelige behov og hverdagsliv i sentrum",
+        "areaNumber": 1,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 45,
+        "summary": "Svarene deres tyder på at dere har tatt noen skritt for å sette menneskelige behov i sentrum, særlig gjennom datadrevne beslutninger og en tjeneste som henter inn opplysninger fra andre registre for å unngå dobbeltarbeid for bedriftene. Dere har svart at dere er helt enige i at beslutninger er informert av bruksdata og tilbakemeldinger, noe som kan bidra til å tilpasse tjenesten til brukernes behov. Samtidig viser svarene at det ikke finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater, og at budsjettet for brukermedvirkning og testing er verken fast eller forutsigbart. Dette kan gjøre det vanskeligere å sikre at tjenesten kontinuerlig tilpasses brukernes hverdag og behov, særlig når det gjelder små og mellomstore bedrifter som målgruppen. Det kan være verdt å diskutere hvordan dere kan styrke eierskapet til brukeropplevelsen og gjøre brukermedvirkning til en mer integrert del av utviklingsarbeidet.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for hele brukerreisen på tvers av team og etater?",
+            "description": "Svarene deres tyder på at det ikke finnes en tydelig definert rolle som eier brukerreisen fra start til slutt, noe som kan føre til at viktige behov eller friksjoner i overganger mellom ulike deler av tjenesten ikke blir fanget opp. Det kan være utfordrende å sikre en helhetlig opplevelse for bedriftene når ansvaret er fragmentert. Hvordan kan dere tydeliggjøre eller etablere et slikt eierskap, og hvilke fullmakter vil være nødvendige for at denne rollen skal kunne påvirke tjenesten på tvers av organisatoriske grenser?",
+            "basedOn": ["q2-end-to-end-ownership"]
+          },
+          {
+            "title": "Hvordan kan brukermedvirkning og testing bli en mer forutsigbar del av utviklingsarbeidet?",
+            "description": "Dere har svart at dere verken er enige eller uenige i at dere har et fast budsjett og tid avsatt for brukermedvirkning, testing og forbedringer. Uten en forutsigbar ramme kan det være vanskelig å planlegge og gjennomføre systematisk innspill fra brukerne, særlig når tjenesten skal tilpasses behovene til små og mellomstore bedrifter. Hvordan kan dere sikre at brukermedvirkning ikke bare blir en engangsaktivitet i prosjekter, men en løpende del av hvordan dere utvikler og forbedrer tjenesten?",
+            "basedOn": ["q1-budget-for-involvement"]
+          },
+          {
+            "title": "Hvordan kan datadrevne beslutninger suppleres med kvalitative innspill fra brukerne?",
+            "description": "Svarene deres viser at dere er datadrevne i beslutningsprosesser, noe som kan gi verdifulle innsikter i bruksmønstre og effektivitet. Samtidig kan det være utfordrende å fange opp mer komplekse eller uuttalte behov hos bedriftene kun gjennom kvantitative data. Hvordan kan dere kombinere bruksdata med kvalitative metoder, som for eksempel dybdeintervjuer eller observasjoner, for å få en dypere forståelse av hvordan tjenesten oppleves i brukernes hverdag?",
+            "basedOn": ["q17-data-driven-decisions"]
+          }
+        ],
+        "basedOn": [
+          "q1-budget-for-involvement",
+          "q2-end-to-end-ownership",
+          "q17-data-driven-decisions"
+        ],
+        "keyObservations": [
+          "Dere har svart «Verken enig eller uenig» på utsagnet «Vi har avsatt et konsistent budsjett og tid spesifisert for brukermedvirkning, testing og forbedringer.»",
+          "Dere har svart «Uenig» på utsagnet «Det er en tydelig definert rolle eller funksjon som er ansvarlig for hele brukerreisen på tvers av team/etater.»",
+          "Dere har svart «Helt enig» på utsagnet «Vi er datadrevne ved å bruke relevant informasjon og innsikt til å ta beslutninger.»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Kommuniser tydelig",
+        "areaNumber": 2,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 40,
+        "summary": "Dere har svart at dere bruker klart språk i meldinger om rettigheter, plikter og neste steg, og at dette er testet med brukere. Svarene deres tyder på at det finnes en bevissthet om viktigheten av forståelig kommunikasjon, men at det fortsatt er usikkerhet rundt hvor systematisk og bredt dette arbeidet er forankret. At dere ikke tester meldinger regelmessig med virkelige brukere, kan gjøre det vanskeligere å fange opp misforståelser eller utydeligheter før de når brukerne. Det kan være verdt å diskutere hvordan dere kan styrke rutiner for brukertesting av kommunikasjon, særlig i situasjoner der bedrifter skal forstå komplekse krav eller frister.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere gjøre brukertesting av kommunikasjon til en mer systematisk del av utviklingsprosessen?",
+            "description": "Svarene deres tyder på at dere har retningslinjer for klart språk, men at testing av meldinger med virkelige brukere ikke skjer regelmessig. Uten systematisk testing kan det være vanskelig å vite om kommunikasjonen faktisk når frem til bedriftene, særlig når det gjelder komplekse tillatelser eller frister. Det kan være en idé å utforske hvordan dere kan integrere brukertesting av kommunikasjon i eksisterende utviklingsløp, for eksempel ved å involvere bedrifter tidlig i utformingen av nye meldinger.",
+            "basedOn": ["q3-message-testing", "q4-plain-language"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er forståelig for alle bedrifter, også de som ikke er vant til offentlige prosesser?",
+            "description": "Dere har svart at tjenesten først og fremst er rettet mot små og mellomstore bedrifter, men svarene viser ikke hvordan dere sikrer at kommunikasjonen er tilpasset bedrifter med ulik erfaring med offentlige søknadsprosesser. Selv om språket er klart, kan det være utfordringer knyttet til tone, struktur eller forklaringer av begreper som er selvfølgelige for dere, men ikke for brukerne. Det kan være nyttig å diskutere hvordan dere kan kartlegge og tilpasse kommunikasjonen til ulike brukergrupper.",
+            "basedOn": [
+              "q3-message-testing",
+              "q4-plain-language",
+              "target-audience"
+            ]
+          }
+        ],
+        "basedOn": [
+          "q3-message-testing",
+          "q4-plain-language",
+          "target-audience"
+        ],
+        "keyObservations": [
+          "Dere har svart «Uenig» på utsagnet «Vi tester regelmessig våre meldinger og kommunikasjon med virkelige brukere for å sikre at meldingene våre forstås som tiltenkt.»",
+          "Dere har svart «Enig» på utsagnet «Vi sørger for at alle meldinger om rettigheter, plikter, formål og neste steg er skrevet i et klart språk og testet med brukere for å sjekke at de forstås som tiltenkt.»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Gi mennesker en sømløs opplevelse",
+        "areaNumber": 3,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 45,
+        "summary": "Dere har svart at brukere slipper å gjenta informasjon gjennom hele prosessen, noe som tyder på at dataflyten mellom etater fungerer godt for denne tjenesten. Samtidig viser svarene deres at konsistens i brukeropplevelsen på tvers av team og etater ikke blir systematisk fulgt opp som en kvalitetsmarkør. Eieren av brukerreisen har heller ikke et tydelig mandat til å håndtere tverretatlige saker, noe som kan gjøre det vanskeligere å sikre en helhetlig opplevelse. Det kan være verdt å diskutere hvordan disse forholdene påvirker muligheten til å levere en sømløs tjeneste for bedriftene som er målgruppen.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at brukeropplevelsen er konsistent på tvers av etater?",
+            "description": "Svarene deres tyder på at konsistens i brukeropplevelsen ikke blir behandlet som en sentral kvalitetsmarkør, selv om dataflyten fungerer godt. Det kan skape usikkerhet om hvordan ulike kontaktpunkter oppleves for brukerne, og om det finnes mekanismer for å fange opp og rette opp ulikheter. Hvordan kan dere tydeliggjøre ansvar for å overvåke og forbedre konsistensen?",
+            "basedOn": ["q7-consistent-experience", "q6-no-repeat-information"]
+          },
+          {
+            "title": "Hvordan kan mandatet til eieren av brukerreisen styrkes for å håndtere tverretatlige saker?",
+            "description": "Dere har svart at eieren av brukerreisen verken har eller mangler mandat til å ta beslutninger på tvers av organisatoriske grenser. Dette kan gjøre det vanskelig å koordinere endringer eller løse problemer som oppstår underveis i brukerreisen. Hvilke muligheter finnes for å gi eieren større myndighet eller støtte til å samordne innsatsen?",
+            "basedOn": ["q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Hvilke former for tilbakemeldinger eller data bruker dere for å vurdere om brukeropplevelsen er sømløs?",
+            "description": "Svarene deres viser at dere har gode rutiner for å unngå at brukere må gjenta informasjon, men det er mindre tydelig hvordan dere måler eller følger opp selve opplevelsen av reisen. Hvilke innsikter eller verktøy kan hjelpe dere å forstå hvor sømløs tjenesten faktisk oppleves for bedriftene?",
+            "basedOn": ["q6-no-repeat-information", "q7-consistent-experience"]
+          }
+        ],
+        "basedOn": [
+          "q5-journey-owner-mandate",
+          "q6-no-repeat-information",
+          "q7-consistent-experience"
+        ],
+        "keyObservations": [
+          "Dere har svart «Verken enig eller uenig» på utsagnet «Eieren av tjenestens brukerreise har mandatet og myndigheten som trengs for å håndtere tverretatlige saker.»",
+          "Dere har svart «Helt enig» på utsagnet «Brukere kan bevege seg gjennom hele prosessen uten å måtte gjenta informasjon de allerede har oppgitt, uavhengig av hvilke team eller etater som er involvert.»",
+          "Dere har svart «Uenig» på utsagnet «Vi er oppmerksomme på om brukeropplevelsene er konsistente på tvers av team og etater, og behandler dette som en viktig kvalitetsmarkør.»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Spør én gang og gjenbruk",
+        "areaNumber": 4,
+        "practiceLevel": "moderate",
+        "riskLevel": "low-medium",
+        "score": 65,
+        "summary": "Svarene deres tyder på at dere har etablert en praksis for datagjenbruk i tjenesten, med tekniske og juridiske mekanismer på plass. Dere har svart at dere i stor grad gjenbruker data for å forhåndsutfylle informasjon, og at det finnes et dedikert budsjett for å opprettholde datakvalitet. Samtidig viser svarene at kommunikasjonen om samtykke og databruk kan forbedres, noe som kan påvirke brukernes tillit til hvordan dataene deres håndteres. Det er uklart hvordan dere sikrer at datagjenbruk ikke bare er teknisk mulig, men også oppleves som trygt og forutsigbart for bedriftene som bruker tjenesten.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere tydeliggjøre samtykke og databruk for brukerne?",
+            "description": "Dere har svart at samtykkemekanismer er implementert, men at kommunikasjonen om disse kan forbedres. Svarene deres tyder på at dette kan være en barriere for at bedrifter opplever tjenesten som transparent og trygg. Det kan være verdt å diskutere hvordan dere kan gjøre informasjonen om datagjenbruk mer tilgjengelig og forståelig, uten å legge byrden på brukerne.",
+            "basedOn": ["q9-legal-competence"]
+          },
+          {
+            "title": "Hvem hos dere følger opp at datakvaliteten opprettholdes over tid?",
+            "description": "Dere har svart at det finnes et dedikert budsjett for datakvalitet, men det er uklart hvordan dette budsjettet brukes i praksis. Svarene deres tyder på at det kan være en risiko for at datakvalitet blir en teknisk oppgave uten tydelig eierskap eller oppfølging. Hvordan sikrer dere at datakvalitet ikke bare er en engangsinnsats, men en del av den løpende driften?",
+            "basedOn": ["q10-data-quality-budget"]
+          },
+          {
+            "title": "Hvordan kan dere utvide datagjenbruk til å bli mer proaktivt?",
+            "description": "Dere har svart at dere i stor grad gjenbruker data, men beskrivelsen av tjenesten tyder på at dette først og fremst skjer ved forhåndsutfylling. Svarene deres viser ikke om dere også bruker data til å levere tjenester proaktivt, for eksempel ved å varsle bedrifter om nye krav eller frister. Hvordan kan dere utforske mulighetene for å bruke eksisterende data til å redusere byrden for brukerne ytterligere?",
+            "basedOn": ["q8-data-reuse-extent", "project-description"]
+          }
+        ],
+        "basedOn": [
+          "q8-data-reuse-extent",
+          "q9-legal-competence",
+          "q10-data-quality-budget",
+          "project-description"
+        ],
+        "keyObservations": [
+          "Dere har svart «I stor grad» på spørsmålet «I hvilken grad gjenbruker organisasjonen din eksisterende data (lovlig og med samtykke) for å forhåndsutfylle informasjon eller proaktivt levere tjenester?»",
+          "Dere har svart «Vi har implementert samtykkemekanismer, men kommunikasjonen kan forbedres» på utsagnet «Vi har den juridiske kompetansen som trengs for å håndtere datagjenbruk og samtykke i vårt initiativ.»",
+          "Dere har svart «Ja» på spørsmålet «Finnes det et dedikert budsjett og kapasitet for å opprettholde datakvalitet?»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Vær effektiv og forutsigbar",
+        "areaNumber": 5,
+        "practiceLevel": "partial",
+        "riskLevel": "medium",
+        "score": 45,
+        "summary": "Svarene deres tyder på at dere har lagt vekt på å gjøre tjenestens steg og forventninger tydelige for brukerne fra starten, noe som kan bidra til forutsigbarhet og effektivitet. Dere har svart at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering og effektivisering kan føre til, noe som kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater. Spørsmålet om reiseeieren har tilstrekkelige ressurser og budsjett er ubesvart, noe som etterlater usikkerhet om hvordan forbedringer og vedlikehold av tjenesten prioriteres i praksis. Det kan være verdt å diskutere hvordan dere sikrer at effektivitet ikke går på bekostning av rettferdighet og kvalitet i brukeropplevelsen.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å overvåke og rette opp skjevheter som kan oppstå i automatiserte prosesser?",
+            "description": "Dere har svart at det ikke finnes menneskelige kontroller for å identifisere skjevheter eller ulemper som følge av automatisering. Dette kan gjøre det vanskeligere å oppdage og håndtere urettferdige resultater eller utilsiktede konsekvenser. Det kan være nyttig å diskutere hvordan dere kan bygge inn slike mekanismer, for eksempel gjennom regelmessige tilbakemeldinger fra brukere eller manuelle stikkprøver, for å sikre at effektivitet ikke går på bekostning av rettferdighet.",
+            "basedOn": ["q12-human-checks"]
+          },
+          {
+            "title": "Hvordan sikrer dere at eieren av brukerreisen har tilstrekkelige ressurser til å vedlikeholde og forbedre tjenesten?",
+            "description": "Svarene deres viser ikke om reiseeieren har tilstrekkelig budsjett og ressurser til å drive forbedringer. Uten klare ressurser kan det bli utfordrende å opprettholde kvaliteten på tjenesten over tid, selv om brukerne i dag opplever den som forutsigbar. Det kan være nyttig å diskutere hvordan ressurser og prioriteringer kan avklares for å sikre at tjenesten utvikles i tråd med brukernes behov.",
+            "basedOn": ["q13-journey-owner-budget"]
+          },
+          {
+            "title": "Hvordan kan dere kombinere effektivitet med rom for menneskelig skjønn i tjenesten?",
+            "description": "Dere har svart at brukerne enkelt kan se hva som forventes av dem, og at tjenesten henter inn data automatisk for å unngå dobbeltarbeid. Samtidig viser svarene at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til. Det kan være verdt å diskutere hvordan dere kan balansere effektivitet med muligheter for menneskelig vurdering, for eksempel gjennom punktvise kontroller eller tilbakemeldingsløpper, for å sikre at tjenesten oppleves som både effektiv og rettferdig.",
+            "basedOn": ["q11-upfront-transparency", "q12-human-checks"]
+          }
+        ],
+        "basedOn": [
+          "q11-upfront-transparency",
+          "q12-human-checks",
+          "q13-journey-owner-budget"
+        ],
+        "keyObservations": [
+          "Dere har svart «Enig» på utsagnet «Brukeren kan enkelt se de essensielle stegene, beslutningene og informasjonen de trenger på forhånd, og forstå hva som skjer videre og hvorfor.»",
+          "Dere har svart «Nei» på spørsmålet «Har dere bygget inn menneskelige kontroller og tilbakemeldinger fra brukere for å identifisere hvor effektivisering og automatisering kan forårsake skjevheter og ulemper for folk?»",
+          "Dere har svart «Verken enig eller uenig» på utsagnet «Eieren av tjenestens brukerreise har tilstrekkelig budsjett og ressurser.»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Sikre inkludering — ingen skal utelates",
+        "areaNumber": 6,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 40,
+        "summary": "Svarene deres tyder på at dere har et systematisk samarbeid med relevante interessenter, inkludert de som er mest berørt av tjenesten. Dere har svart at dere samarbeider kontinuerlig med disse gruppene, noe som kan bidra til å identifisere og imøtekomme ulike behov. Samtidig viser svarene deres en usikkerhet rundt hvordan ikke-digitale alternativer fungerer i praksis, og om de gir like resultater som de digitale løsningene. Det kan være verdt å diskutere hvordan dere sikrer at alle brukere, uavhengig av tilgang til eller preferanse for digitale verktøy, får en likeverdig tjenesteopplevelse.",
+        "recommendations": [
+          {
+            "title": "Hvordan sikrer dere at ikke-digitale alternativer gir like resultater som de digitale?",
+            "description": "Dere har svart at dere verken er enige eller uenige i om ikke-digitale ruter gir like resultater uten ekstra belastning for brukerne. Svarene deres tyder på at det kan være rom for å utforske hvordan disse alternativene fungerer i praksis, særlig for brukere som ikke kan eller ønsker å bruke digitale løsninger. Det kan være nyttig å vurdere om det finnes barrierer som gjør at ikke-digitale alternativer ikke leverer like gode resultater, og hvordan disse kan reduseres.",
+            "basedOn": ["q15-offline-routes"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at alle brukergrupper blir hørt og inkludert?",
+            "description": "Dere har svart at dere samarbeider med relevante interessenter, men det kan være verdt å diskutere hvordan dette samarbeidet er organisert og forankret. Svarene deres tyder på at det finnes en praksis for involvering, men det kan være uklart hvem som har det overordnede ansvaret for å sikre at alle grupper, inkludert de som er mest berørt, blir hørt og inkludert i utviklingen av tjenesten. Hvordan kan dere styrke eierskapet til dette arbeidet?",
+            "basedOn": ["q14-stakeholder-cooperation"]
+          },
+          {
+            "title": "Hvordan kan dere kartlegge og imøtekomme behovene til brukere som faller utenfor målgruppen deres?",
+            "description": "Svarene deres viser at tjenesten først og fremst er rettet mot små og mellomstore bedrifter. Det kan være verdt å diskutere om det finnes andre grupper som også kan ha behov for tjenesten, men som ikke er like synlige eller lett tilgjengelige. Hvordan kan dere identifisere og inkludere disse gruppene, slik at tjenesten ikke utilsiktet utelukker noen?",
+            "basedOn": ["target-audience", "q14-stakeholder-cooperation"]
+          }
+        ],
+        "basedOn": [
+          "q14-stakeholder-cooperation",
+          "q15-offline-routes",
+          "target-audience"
+        ],
+        "keyObservations": [
+          "Dere har svart «Ja» på spørsmålet «Samarbeider dere med og involverer dere kontinuerlig relevante interessenter?»",
+          "Dere har svart «Verken enig eller uenig» på utsagnet «Når digitale tjenester ikke er tilstrekkelige for brukeren, kan de få tilgang til assisterte eller offline-ruter som gir de samme resultatene uten ekstra belastning.»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Tenk fremover og arbeid proaktivt",
+        "areaNumber": 7,
+        "practiceLevel": "early",
+        "riskLevel": "medium",
+        "score": 20,
+        "summary": "Svarene deres tyder på at organisasjonen i liten grad har formalisert strukturer for proaktivt arbeid eller innovasjon. Dere har svart at det ikke finnes en dedikert funksjon for eksperimentering og innovasjon, noe som kan gjøre det utfordrende å systematisk utforske nye tilnærminger eller forberede seg på fremtidige behov. Samtidig viser svarene deres ikke om organisasjonen har definert fremtidsscenarier eller behov som kan påvirke tjenesten, noe som etterlater usikkerhet om hvordan dere aktivt forbereder dere på endringer i brukernes behov eller teknologiske muligheter. Det kan være verdt å diskutere hvordan dere kan styrke evnen til å tenke fremover, uten at det nødvendigvis krever en egen enhet eller rolle.",
+        "recommendations": [
+          {
+            "title": "Hvem hos dere har ansvar for å identifisere og forberede dere på fremtidige behov?",
+            "description": "Svarene deres tyder på at det ikke finnes en dedikert innovasjonsfunksjon, men det betyr ikke at organisasjonen ikke kan arbeide proaktivt på andre måter. Det kan være nyttig å reflektere over hvordan dere i dag identifiserer og forbereder dere på endringer i brukernes behov eller teknologiske muligheter, og om det finnes uformelle strukturer eller roller som tar seg av dette. Hvordan kan slike aktiviteter eventuelt formaliseres eller styrkes?",
+            "basedOn": ["q16-innovation-function", "q19-future-scenarios"]
+          },
+          {
+            "title": "Hvordan kan dere bruke eksisterende data til å forutse og møte fremtidige behov?",
+            "description": "Dere har beskrevet at tjenesten henter opplysninger fra Brønnøysundregistrene og Skatteetaten, og at dere følger opp med nøkkeltall og bruksdata. Dette kan være et godt utgangspunkt for å utvikle proaktive tilnærminger, for eksempel ved å analysere data for å identifisere mønstre eller behov som ikke er tydelige i dag. Hvordan kan dere utnytte disse dataene til å forutse endringer i brukernes behov eller forbedre tjenesten før brukerne selv etterspør det?",
+            "basedOn": ["project-description", "q17-data-driven-decisions"]
+          },
+          {
+            "title": "Hvilke fremtidsscenarier eller trender bør dere vurdere for tjenesten deres?",
+            "description": "Svarene deres viser ikke om organisasjonen har definert fremtidige behov eller scenarier som kan påvirke tjenesten. Å tenke fremover handler ikke bare om teknologi, men også om hvordan samfunnsutvikling, regelverk eller brukernes forventninger kan endre seg. Hvilke scenarier eller trender kan være relevante for deres tjeneste, og hvordan kan dere begynne å utforske dem?",
+            "basedOn": ["q19-future-scenarios"]
+          }
+        ],
+        "basedOn": [
+          "q16-innovation-function",
+          "q19-future-scenarios",
+          "project-description"
+        ],
+        "keyObservations": [
+          "Dere har svart «Nei» på spørsmålet «Har organisasjonen etablert en dedikert funksjon, enhet eller rolle (f.eks. innovasjonslab, transformasjonskontor, AI-styringsgruppe) for å muliggjøre eksperimentering og innovasjon?»",
+          "Dere har svart «Vet ikke» på spørsmålet «Har organisasjonen definert relevante fremtidige behov eller scenarier som kan påvirke arbeidet?»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      },
+      {
+        "areaName": "Ivareta personvern og åpenhet",
+        "areaNumber": 8,
+        "practiceLevel": "partial",
+        "riskLevel": "low-medium",
+        "score": 45,
+        "summary": "Svarene deres tyder på at dere har tatt noen grep for å ivareta personvern og åpenhet, særlig når det gjelder tilgjengelig informasjon om personvern og brukerrettigheter. Dere har svart at sluttbrukeren får informasjon om hvorfor de blir kontaktet, og at informasjon om personvern er tilgjengelig. Samtidig viser svarene at det ikke er etablert systematiske praksiser for lesbarhet, og at brukerens mulighet til å korrigere data eller melde seg av er begrenset til å skje på forespørsel. Det kan være verdt å diskutere hvordan dere kan gjøre kontrollen mer tilgjengelig for brukerne, og hvordan lesbarhet kan bli en mer integrert del av kommunikasjonen.",
+        "recommendations": [
+          {
+            "title": "Hvordan kan dere gjøre det enklere for brukere å korrigere data eller melde seg av uten å måtte be om det?",
+            "description": "Dere har svart at brukere bare kan korrigere data eller melde seg av på forespørsel. Dette kan gjøre det vanskeligere for brukere å føle seg i kontroll over egne opplysninger, særlig hvis prosessen oppleves som tungvint. Det kan være verdt å utforske hvordan dere kan tilby mer automatiserte eller selvbetjente løsninger, uten at det går på bekostning av sikkerhet eller juridiske krav.",
+            "basedOn": ["q18-user-opt-out"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at kommunikasjonen er lesbar og forståelig for alle brukere?",
+            "description": "Svarene deres viser at dere ikke bruker anerkjente praksiser for lesbarhet, som retningslinjer for klart språk eller brukertesting. Uten slike grep kan det være vanskelig å sikre at alle brukere, uavhengig av bakgrunn eller leseferdigheter, forstår informasjonen dere gir. Det kan være en idé å diskutere hvordan lesbarhet kan bli en del av utviklingsprosessen, og hvem som skal eie dette ansvaret.",
+            "basedOn": ["q21-readability-practices"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at informasjon om personvern og rettigheter ikke bare er tilgjengelig, men også forstått?",
+            "description": "Dere har svart at informasjon om personvern og rettigheter er tilgjengelig for sluttbrukeren, men det sier ikke noe om hvorvidt brukerne faktisk forstår den. Tilgjengelighet alene er ikke nok hvis informasjonen er skrevet på en måte som er vanskelig å forstå. Det kan være nyttig å diskutere hvordan dere kan teste og tilpasse denne informasjonen, slik at den blir mer tilgjengelig for alle brukergrupper.",
+            "basedOn": [
+              "q22-privacy-info-available",
+              "q21-readability-practices"
+            ]
+          }
+        ],
+        "basedOn": [
+          "q20-service-explanation",
+          "q21-readability-practices",
+          "q22-privacy-info-available",
+          "q18-user-opt-out"
+        ],
+        "keyObservations": [
+          "Dere har svart «Ja — automatisk» på spørsmålet «Får sluttbrukeren informasjon om hvorfor de ble kontaktet eller mottok en tjeneste, på et klart språk?»",
+          "Dere har svart «Nei» på spørsmålet «Har dere brukt anerkjente praksiser for å sikre lesbarhet og forståelse (f.eks. retningslinjer for klart språk, brukertesting med førstegangslesere, lesbarhetskontroller)?»",
+          "Dere har svart «Ja» på spørsmålet «Er informasjon om personvern, rettigheter og åpenhet tilgjengelig for sluttbrukeren?»",
+          "Dere har svart «Delvis — på forespørsel» på spørsmålet «Kan brukeren enkelt melde seg av, korrigere data eller endre preferanser?»"
+        ],
+        "answered": true,
+        "notRelevant": false
+      }
+    ],
+    "implementationRecommendations": [
+      {
+        "category": "implementation",
+        "actions": [
+          {
+            "title": "Hvordan kan brukermedvirkning og testing bli en mer forutsigbar del av utviklingsarbeidet?",
+            "description": "Dere har svart at budsjettet for brukermedvirkning og testing verken er fast eller forutsigbart, noe som kan gjøre det vanskeligere å sikre at tjenesten kontinuerlig tilpasses brukernes behov. Samtidig viser svarene deres at dere ikke tester meldinger regelmessig med virkelige brukere, noe som kan påvirke kvaliteten på kommunikasjonen. Å gjøre brukermedvirkning til en integrert del av utviklingsprosessen kan bidra til å fange opp misforståelser og forbedre brukeropplevelsen.",
+            "relatedAreas": [
+              "Sett menneskelige behov og hverdagsliv i sentrum",
+              "Kommuniser tydelig"
+            ],
+            "basedOn": ["q1-budget-for-involvement", "q3-message-testing"]
+          },
+          {
+            "title": "Hvordan kan dere gjøre brukertesting av kommunikasjon til en mer systematisk del av utviklingsprosessen?",
+            "description": "Svarene deres tyder på at det finnes en bevissthet om viktigheten av forståelig kommunikasjon, men at testing av meldinger ikke skjer regelmessig. Dette kan gjøre det vanskeligere å sikre at bedrifter, særlig de som ikke er vant til offentlige prosesser, forstår komplekse krav eller frister. Systematisk testing kan bidra til å avdekke og rette opp utydeligheter før de når brukerne.",
+            "relatedAreas": ["Kommuniser tydelig"],
+            "basedOn": ["q3-message-testing", "q4-plain-language"]
+          },
+          {
+            "title": "Hvordan kan dere tydeliggjøre samtykke og databruk for brukerne?",
+            "description": "Dere har svart at dere gjenbruker data for å forhåndsutfylle informasjon, men at kommunikasjonen om samtykke og databruk kan forbedres. Dette kan påvirke brukernes tillit til hvordan dataene deres håndteres, særlig når det gjelder opplevelsen av trygghet og forutsigbarhet. Å gjøre samtykkeprosessen mer transparent kan styrke tilliten til tjenesten.",
+            "relatedAreas": ["Spør én gang og gjenbruk"],
+            "basedOn": ["q9-legal-competence"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at ikke-digitale alternativer gir like resultater som de digitale?",
+            "description": "Svarene deres viser usikkerhet rundt hvordan ikke-digitale alternativer fungerer i praksis, og om de gir like resultater som de digitale løsningene. Dette kan påvirke inkluderingen av brukere som ikke har tilgang til eller preferanse for digitale verktøy. Å sikre likeverdighet mellom digitale og ikke-digitale kanaler kan bidra til at ingen blir utelatt.",
+            "relatedAreas": ["Sikre inkludering — ingen skal utelates"],
+            "basedOn": ["q15-offline-routes"]
+          }
+        ]
+      },
+      {
+        "category": "governance-and-management",
+        "actions": [
+          {
+            "title": "Hvem hos dere har ansvar for hele brukerreisen på tvers av team og etater?",
+            "description": "Dere har svart at det ikke finnes en tydelig definert rolle som eier hele brukerreisen på tvers av team eller etater. Dette kan gjøre det vanskeligere å sikre en helhetlig og sømløs brukeropplevelse, særlig når flere etater er involvert. Å avklare ansvar for brukerreisen kan bidra til bedre koordinering og kvalitet i tjenesten.",
+            "relatedAreas": [
+              "Sett menneskelige behov og hverdagsliv i sentrum",
+              "Gi mennesker en sømløs opplevelse"
+            ],
+            "basedOn": ["q2-end-to-end-ownership", "q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å sikre at brukeropplevelsen er konsistent på tvers av etater?",
+            "description": "Svarene deres tyder på at konsistens i brukeropplevelsen ikke blir systematisk fulgt opp som en kvalitetsmarkør, og at eieren av brukerreisen mangler et tydelig mandat til å håndtere tverretatlige saker. Dette kan påvirke opplevelsen av en sømløs tjeneste for bedriftene. Å avklare ansvar for konsistens kan bidra til å styrke brukeropplevelsen på tvers av kontaktpunkter.",
+            "relatedAreas": ["Gi mennesker en sømløs opplevelse"],
+            "basedOn": ["q7-consistent-experience", "q6-no-repeat-information"]
+          },
+          {
+            "title": "Hvem hos dere følger opp at datakvaliteten opprettholdes over tid?",
+            "description": "Dere har svart at dere har et dedikert budsjett for å opprettholde datakvalitet, men det er uklart hvem som har ansvar for å følge opp dette over tid. Å sikre at datakvaliteten opprettholdes er avgjørende for å kunne gjenbruke data på en trygg og effektiv måte. Å avklare ansvar kan bidra til å forebygge feil og styrke tilliten til tjenesten.",
+            "relatedAreas": ["Spør én gang og gjenbruk"],
+            "basedOn": ["q10-data-quality-budget"]
+          },
+          {
+            "title": "Hvem hos dere har ansvar for å overvåke og rette opp skjevheter som kan oppstå i automatiserte prosesser?",
+            "description": "Dere har svart at det ikke finnes mekanismer for å fange opp skjevheter eller ulemper som automatisering kan føre til. Dette kan gjøre det vanskeligere å oppdage og rette opp urettferdige resultater i tjenesten. Å avklare ansvar for overvåking av skjevheter kan bidra til å sikre rettferdighet og kvalitet i brukeropplevelsen.",
+            "relatedAreas": ["Vær effektiv og forutsigbar"],
+            "basedOn": ["q12-human-checks"]
+          }
+        ]
+      },
+      {
+        "category": "regulatory-adaptation",
+        "actions": [
+          {
+            "title": "Hvordan kan mandatet til eieren av brukerreisen styrkes for å håndtere tverretatlige saker?",
+            "description": "Svarene deres tyder på at eieren av brukerreisen ikke har et tydelig mandat til å håndtere tverretatlige saker, noe som kan gjøre det vanskeligere å sikre en helhetlig brukeropplevelse. Å styrke mandatet kan bidra til bedre koordinering og samarbeid på tvers av etater, særlig når flere aktører er involvert i tjenesten.",
+            "relatedAreas": ["Gi mennesker en sømløs opplevelse"],
+            "basedOn": ["q5-journey-owner-mandate"]
+          },
+          {
+            "title": "Hvordan kan dere sikre at informasjon om personvern og rettigheter ikke bare er tilgjengelig, men også forstått?",
+            "description": "Dere har svart at informasjon om personvern er tilgjengelig, men at det ikke er etablert systematiske praksiser for lesbarhet. Dette kan gjøre det vanskeligere for brukere å forstå sine rettigheter og hvordan dataene deres brukes. Å integrere lesbarhet i kommunikasjonen kan bidra til å styrke tilliten til tjenesten og sikre at brukerne faktisk forstår informasjonen.",
+            "relatedAreas": ["Ivareta personvern og åpenhet"],
+            "basedOn": [
+              "q22-privacy-info-available",
+              "q21-readability-practices"
+            ]
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "projectName": "Digital søknad om tillatelse for bedrifter"
+    }
+  }
+}

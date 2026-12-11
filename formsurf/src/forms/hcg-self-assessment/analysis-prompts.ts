@@ -145,6 +145,32 @@ export function buildAnalysisSystemPrompt(locale: string): string {
 // =============================================================================
 
 /**
+ * What the reviewer of the collected points reads: the whole submission, and
+ * the per-principle points those collected points digest, so a copy can be
+ * sent back to be said in new words.
+ */
+export function collectedPointsFacts(
+  facts: string,
+  assessed: ReadonlyArray<{
+    readonly areaNumber: number;
+    readonly recommendations: ReadonlyArray<{
+      readonly title: string;
+      readonly description: string;
+    }>;
+  }>,
+): string {
+  return `${facts}\n\n## Points already in the report, per principle\nThe collected points under review digest these. A collected point may repeat a question as its title; its description must be new, never a sentence copied from here.\n\n${JSON.stringify(
+    assessed.map((area) => ({
+      areaNumber: area.areaNumber,
+      points: area.recommendations.map((point) => ({
+        title: point.title,
+        description: point.description,
+      })),
+    })),
+  )}`;
+}
+
+/**
  * The submission as one principle's pass should see it: the legend, the
  * context questions and that principle's own questions. Falls back to the
  * flat prompt for inputs built without a structured submission.
