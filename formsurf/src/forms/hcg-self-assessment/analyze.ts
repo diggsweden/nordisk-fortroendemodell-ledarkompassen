@@ -170,7 +170,8 @@ const describeFindings = (findings: readonly LintFinding[]) =>
 
 /**
  * generate → review → fix for one stage. The review is the word-list lint
- * plus one model call against the answers; the fix is the string-level
+ * plus two model calls side by side — the reviewer against the answers, and
+ * the sentence reader that names measures; the fix is the string-level
  * repair and a second review, then dropping the items that still carry an
  * unsupported claim; a claim that survives in text that cannot be dropped
  * earns one regeneration, which is reviewed and repaired like the first

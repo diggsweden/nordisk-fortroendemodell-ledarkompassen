@@ -8,8 +8,9 @@
  * `register` when it is supported but breaks the writing rules, `pass`
  * otherwise. A second call beside it reads the same strings sentence by
  * sentence and names the ones that propose a measure (`sentenceKinds`);
- * those strings fail R2 whatever the first call decided. The deterministic word-list lint (analysis-register.ts) runs
- * beside it; both produce `LintFinding`, so one repair call covers both.
+ * those strings fail R2 whatever the first call decided. The deterministic
+ * word-list lint (analysis-register.ts) runs beside it; both produce
+ * `LintFinding`, so one repair call covers both.
  *
  * Code never edits prose here. A finding goes to the string-level repair
  * (analysis-repair.ts); what survives that goes to a regeneration of the
@@ -374,13 +375,13 @@ const sentenceKindsSchema = z.object({
  *
  * It is its own call because the reviewer cannot hold both jobs. Asked for
  * the kinds inside its verdict, it failed four advice strings in five on
- * the reference drafts where it had failed one — and one misreport in three
- * where it had failed two in five, one gap in three where it had failed
- * more than half. So the reviewer's brief stays as it was, and this call
+ * the reference drafts where it had failed one in seven — and one misreport
+ * in three where it had failed two in five, one gap in three where it had
+ * failed more than half. So the reviewer's brief stays as it was, and this call
  * only reads sentences.
  *
- * Never fails: an empty map is "nothing to say", and the review goes on
- * without it.
+ * Never fails: no answer is `Option.none`, and the review goes on without
+ * it.
  */
 export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
   function* ({
@@ -393,7 +394,7 @@ export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
   }: ReviewArgs) {
     const kinds = new Map<string, readonly SentenceKind[]>();
     const strings = modelStrings(draft);
-    if (strings.length === 0) return kinds;
+    if (strings.length === 0) return Option.some(kinds);
     const timeout = givenTimeout ?? reviewBudget(strings.length);
 
     const generation = yield* GenerationService;
@@ -422,7 +423,7 @@ export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
       yield* Effect.logWarning(
         `[hcg-analyze] sentence reading of ${functionId} did not answer within the budget or failed; measures in the draft go unchecked`,
       );
-      return kinds;
+      return Option.none<typeof kinds>();
     }
 
     const known = new Set(strings.map((s) => s.path));
@@ -430,7 +431,7 @@ export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
       if (known.has(item.path) && Array.isArray(item.sentences))
         kinds.set(item.path, item.sentences);
     }
-    return kinds;
+    return Option.some(kinds);
   },
 );
 
@@ -478,13 +479,27 @@ const unjudged = (path: string): ReviewedVerdict => ({
 });
 
 /**
+ * What a review came to: the verdicts, and which of its two calls answered.
+ * The verdicts alone do not say: a review that failed can still return the
+ * measures the sentence reader found.
+ */
+export type ReviewOutcome = {
+  readonly verdicts: readonly ReviewedVerdict[];
+  /** The review call answered within its budget. */
+  readonly reviewed: boolean;
+  /** The sentence reading answered within its budget. */
+  readonly read: boolean;
+};
+
+/**
  * Every verdict the reviewer returned, passes included, with the answer it
  * says it checked, each held to what the sentence reader found in the same
- * string. The gate only needs the failures, but a pass is where a
- * miss lives — so measurement reads this and `reviewDraft` narrows it.
- * Never fails: an empty array is "nothing to say", same as a fail-open.
+ * string. The gate only needs the failures, but a pass is where a miss
+ * lives — so measurement reads this and `reviewDraft` narrows it. Never
+ * fails: no verdicts is "nothing to say", same as a fail-open.
  */
-export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
+// The span keeps the name it had when this returned the verdicts alone.
+export const reviewOutcome = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
   function* ({
     draft,
     facts,
@@ -494,7 +509,8 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     timeout: givenTimeout,
   }: ReviewArgs) {
     const strings = modelStrings(draft);
-    if (strings.length === 0) return [] as ReviewedVerdict[];
+    if (strings.length === 0)
+      return { verdicts: [], reviewed: true, read: true } as ReviewOutcome;
     const timeout = givenTimeout ?? reviewBudget(strings.length);
 
     const generation = yield* GenerationService;
@@ -518,7 +534,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
         ),
       );
     // Side by side: the sentence reader adds a call, not a wait.
-    const [answer, kinds] = yield* Effect.all(
+    const [answer, reading] = yield* Effect.all(
       [
         review,
         sentenceKinds({
@@ -544,6 +560,10 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     // The reviewer's verdicts in its order, then the strings it gave none
     // for — all of them when it did not answer — so a measure the sentence
     // reader found is not lost with the review.
+    const kinds = Option.getOrElse(
+      reading,
+      () => new Map<string, readonly SentenceKind[]>(),
+    );
     const textAt = new Map(strings.map((s) => [s.path, s.text]));
     const judged = Option.isSome(answer)
       ? (answer.value.items as ReviewedVerdict[]).filter((item) =>
@@ -554,7 +574,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     const rest = strings
       .filter((s) => !seen.has(s.path) && kinds.has(s.path))
       .map((s) => unjudged(s.path));
-    return [...judged, ...rest]
+    const verdicts = [...judged, ...rest]
       .map((item) =>
         heldToSentences(
           item,
@@ -564,8 +584,17 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
         ),
       )
       .filter((item) => seen.has(item.path) || item.verdict !== "pass");
+    return {
+      verdicts,
+      reviewed: Option.isSome(answer),
+      read: Option.isSome(reading),
+    } as ReviewOutcome;
   },
 );
+
+/** The verdicts of `reviewOutcome`, for callers that do not ask which call answered. */
+export const reviewVerdicts = (args: ReviewArgs) =>
+  reviewOutcome(args).pipe(Effect.map((outcome) => outcome.verdicts));
 
 /**
  * The review's findings for a draft: one per string the reviewer did not

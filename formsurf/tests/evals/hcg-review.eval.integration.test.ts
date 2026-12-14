@@ -9,9 +9,10 @@
  * The drafts are the reference reports generated with the guards off
  * (hcg-reference.ts): the writer's own text, marked sentence by sentence by
  * readers who saw the answers. Each draft is reviewed the way the pipeline
- * reviews it: one call per principle with that principle's answers, one for
- * the summary and one for the collected points, on the writer's model, with
- * the brief and the time budget the pipeline uses. The reviewer passes or
+ * reviews it: per principle with that principle's answers, once for the
+ * summary and once for the collected points — each time a review call and
+ * a sentence reading side by side — on the writer's model, with the briefs
+ * and the time budget the pipeline uses. The reviewer passes or
  * fails whole strings, so the score is per string: of the strings with a
  * marked sentence, how many did it fail.
  *
@@ -19,7 +20,7 @@
  * hcg-reference.ts), so a failed string without a mark is not proof of a
  * false alarm.
  *
- * Run — about ten calls per draft, the planned count is printed first:
+ * Run — about twenty calls per draft, the planned count is printed first:
  *   REVIEW_REFERENCE=validation \
  *   pnpm exec vitest run --config vitest.integration.config.ts \
  *     tests/evals/hcg-review.eval.integration.test.ts
@@ -29,8 +30,9 @@
  * untouched part is the sentence grader's to spend, so leave it out.
  * REVIEW_CONCURRENCY=4 runs four calls at a time (default 1).
  * REVIEW_LIMIT=2 takes the first two drafts only.
- * Verdicts go to .output/hcg-review/<id>.json, call by call: a later run
- * repeats only the calls that went unanswered or whose brief has changed.
+ * Verdicts go to .output/hcg-review/<id>.json, stage by stage: a later run
+ * repeats only the stages where a call went unanswered or whose brief has
+ * changed.
  */
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -42,6 +44,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildReviewPrompt,
   buildReviewSystemPrompt,
+  buildSentenceKindsPrompt,
   buildSentenceKindsSystemPrompt,
   collectedPointsFacts,
   submissionForPrinciple,
@@ -49,7 +52,7 @@ import {
 import {
   modelStrings,
   type ReviewedVerdict,
-  reviewVerdicts,
+  reviewOutcome,
 } from "@/forms/hcg-self-assessment/analysis-review";
 import { HCG_PRINCIPLES } from "@/forms/hcg-self-assessment/query-planner";
 import {
@@ -149,16 +152,30 @@ const briefOf = (locale: string) =>
     .update(buildReviewSystemPrompt(locale))
     .update(buildReviewPrompt({ facts: "", strings: [] }))
     .update(buildSentenceKindsSystemPrompt(locale))
+    .update(buildSentenceKindsPrompt({ facts: "", locale, strings: [] }))
     .digest("hex")
     .slice(0, 8);
 
 type SavedStage = {
   readonly name: string;
   readonly strings: number;
-  /** Verdicts with their path in the report; empty when the call went unanswered. */
+  /** Verdicts with their path in the report. */
   readonly verdicts: readonly ReviewedVerdict[];
+  /**
+   * Whether the review call and the sentence reading answered. Absent in
+   * files saved before they were recorded; such a stage counts as answered
+   * when it has verdicts, which is all that was known then.
+   */
+  readonly reviewed?: boolean;
+  readonly read?: boolean;
   readonly seconds: number;
 };
+
+/** The review call answered: its verdicts are a judgement of every string. */
+const wasReviewed = (stage: SavedStage) =>
+  stage.reviewed ?? stage.verdicts.length > 0;
+/** The sentence reading answered. */
+const wasRead = (stage: SavedStage) => stage.read ?? stage.verdicts.length > 0;
 
 type Saved = {
   readonly id: string;
@@ -180,7 +197,7 @@ function earlierStages(reference: ReferenceReport): Map<string, SavedStage> {
     return new Map();
   return new Map(
     saved.stages
-      .filter((stage) => stage.verdicts.length > 0)
+      .filter((stage) => wasReviewed(stage) && wasRead(stage))
       .map((stage) => [stage.name, stage]),
   );
 }
@@ -307,7 +324,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
           ({ reference, stage }) =>
             Effect.gen(function* () {
               const started = performance.now();
-              const verdicts = yield* reviewVerdicts({
+              const outcome = yield* reviewOutcome({
                 draft: stage.draft,
                 facts: stage.facts,
                 functionId: stage.functionId,
@@ -317,10 +334,12 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
               stages?.set(stage.name, {
                 name: stage.name,
                 strings: modelStrings(stage.draft).length,
-                verdicts: verdicts.map((verdict) => ({
+                verdicts: outcome.verdicts.map((verdict) => ({
                   ...verdict,
                   path: stage.prefix + verdict.path,
                 })),
+                reviewed: outcome.reviewed,
+                read: outcome.read,
                 seconds: Math.round((performance.now() - started) / 1000),
               });
               // After every call, so a run that stops keeps what it has.
@@ -330,16 +349,22 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
         ).pipe(Effect.provide(EvalGenerationLayer)),
       );
 
+      // A stage whose review did not answer is left out of the score: what
+      // it returned is at most the sentence reader's measures, not a
+      // judgement of every string. A stage whose sentence reading did not
+      // answer is scored on the review alone, and counted.
       const unanswered: string[] = [];
+      const unread: string[] = [];
       const scores = work.map(({ reference, stages }) => {
         const saved = results.get(reference.id);
         const verdicts = new Map<string, "pass" | "fail">();
         for (const stage of stages) {
           const answer = saved?.get(stage.name);
-          if (!answer || answer.verdicts.length === 0) {
+          if (!answer || !wasReviewed(answer)) {
             unanswered.push(`${reference.id} ${stage.name}`);
             continue;
           }
+          if (!wasRead(answer)) unread.push(`${reference.id} ${stage.name}`);
           for (const verdict of answer.verdicts) {
             verdicts.set(
               verdict.path,
@@ -358,7 +383,8 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
         "[review] where              | strings marked | reviewer failed",
         ...STRING_KINDS.map((kind) => row(kind, total.kinds[kind])),
         `[review] the reviewer failed ${String(total.failed)} of ${String(total.reviewed)} strings; ${String(total.failedAndMarked)} (${share(total.failedAndMarked, total.failed)}) carry a reader's mark of any kind`,
-        `[review] calls without an answer: ${String(unanswered.length)}${unanswered.length > 0 ? ` — ${unanswered.join("; ")}` : ""}`,
+        `[review] reviews without an answer: ${String(unanswered.length)}${unanswered.length > 0 ? ` — ${unanswered.join("; ")}` : ""}`,
+        `[review] sentence readings without an answer: ${String(unread.length)}${unread.length > 0 ? ` — ${unread.join("; ")}` : ""}`,
       ];
       fs.writeFileSync(
         path.join(OUTPUT_DIR, "summary.txt"),
@@ -368,6 +394,9 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
 
       expect
         .soft(unanswered, "the reviewer did not answer every call in time")
+        .toEqual([]);
+      expect
+        .soft(unread, "the sentence reader did not answer every call in time")
         .toEqual([]);
     }, 7_200_000);
   },
