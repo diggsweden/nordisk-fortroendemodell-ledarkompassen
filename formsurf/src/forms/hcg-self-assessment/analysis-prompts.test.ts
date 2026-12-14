@@ -887,9 +887,6 @@ describe("review prompts", () => {
     expect(system).toMatch(
       /asking who, how or whether is not saying it should be done/,
     );
-    expect(system).toMatch(
-      /there may be a need, a challenge or an opportunity, where it does not say that a named measure would meet it/,
-    );
     expect(buildSentenceKindsSystemPrompt("no")).toContain(
       '"… for eksempel ved å …"',
     );

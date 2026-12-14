@@ -595,7 +595,7 @@ One kind for a whole sentence, however many clauses it has.
 
 "answer": it reports what was answered, or that the answers do not show something — "${p.answered} …", "${p.notShown} …".
 
-"reading": it interprets the answers or draws a consequence from what was answered, hedged or not — "${r.consequences[0]} …" — including what the lack of something, answered as lacking, may make harder, and that there may be a need, a challenge or an opportunity, where it does not say that a named measure would meet it.
+"reading": it interprets the answers or draws a consequence from what was answered, hedged or not — "${r.consequences[0]} …" — including what the lack of something, answered as lacking, may make harder.
 
 "question": it asks, ends in a question mark — "${r.openQuestions[0]} …?" — and gives no way of doing what it asks about. It is this kind also when what it asks about is a role, a budget or a routine it names — "${r.openQuestions[1]} …?": asking who, how or whether is not saying it should be done.
 
