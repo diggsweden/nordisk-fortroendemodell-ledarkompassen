@@ -8,10 +8,13 @@ import {
   buildReviewPrompt,
   buildReviewSystemPrompt,
   buildRewritePrompt,
+  buildSentenceKindsPrompt,
+  buildSentenceKindsSystemPrompt,
   buildSinglePassPrompt,
   buildSynthesisPrompt,
 } from "./analysis-prompts";
 import { CLIENT_EXAMPLES, phrasesFor } from "./analysis-register";
+import { SENTENCE_KINDS } from "./analysis-review";
 import { HCG_PRINCIPLES } from "./query-planner";
 
 const contextBlock =
@@ -866,6 +869,38 @@ describe("review prompts", () => {
     );
     expect(prompt).toContain("2. path: recommendations[0].title\n<<<STRING>>>");
     expect(prompt).not.toMatch(/grounding fault|om\/hur/);
+  });
+
+  it("gives the sentence reader a kind for every sentence, in the report's language, and each string's sentence count", () => {
+    const system = buildSentenceKindsSystemPrompt("sv");
+    for (const kind of SENTENCE_KINDS) expect(system).toContain(`"${kind}":`);
+    // The two kinds a discussion point may not hold, with the report's own phrases.
+    expect(system).toMatch(
+      /"example": a question or an invitation that goes on to give a way of doing what it asks about/,
+    );
+    expect(system).toContain('"… till exempel genom att …"');
+    expect(system).toContain('"En sådan funktion skulle kunna …"');
+    expect(system).toMatch(/A hedge does not make a measure a reading/);
+    expect(buildSentenceKindsSystemPrompt("no")).toContain(
+      '"… for eksempel ved å …"',
+    );
+
+    const prompt = buildSentenceKindsPrompt({
+      facts: "F",
+      locale: "sv",
+      strings: [
+        {
+          path: "recommendations[0].description",
+          text: "Ni har svarat att ni testar. Vem hos er följer upp det? Hur ofta?",
+          basedOn: ["q3-message-testing"],
+        },
+      ],
+    });
+    expect(prompt).toContain(
+      "1. path: recommendations[0].description\n   sentences: 3\n<<<STRING>>>",
+    );
+    expect(prompt).toContain("<<<ANSWERS>>>\nF\n<<<END ANSWERS>>>");
+    expect(prompt).not.toContain("rests on");
   });
 
   it("lists the answers and every string with its path, and nothing else", () => {

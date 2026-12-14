@@ -6,7 +6,9 @@
  * the answers the stage rests on, and returns a verdict per string —
  * `grounding` when the string claims something the answers do not support,
  * `register` when it is supported but breaks the writing rules, `pass`
- * otherwise. The deterministic word-list lint (analysis-register.ts) runs
+ * otherwise. A second call beside it reads the same strings sentence by
+ * sentence and names the ones that propose a measure (`sentenceKinds`);
+ * those strings fail R2 whatever the first call decided. The deterministic word-list lint (analysis-register.ts) runs
  * beside it; both produce `LintFinding`, so one repair call covers both.
  *
  * Code never edits prose here. A finding goes to the string-level repair
@@ -29,7 +31,10 @@ import type { TelemetryContext } from "@/lib/observability/ai-telemetry";
 import {
   buildReviewPrompt,
   buildReviewSystemPrompt,
+  buildSentenceKindsPrompt,
+  buildSentenceKindsSystemPrompt,
   type ReviewedString,
+  sentencesOf,
 } from "./analysis-prompts";
 import { parsePath } from "./analysis-repair";
 import { getHcgSectionFields } from "./query-planner";
@@ -80,6 +85,26 @@ export const REVIEW_RULES = [
   "none",
 ] as const;
 export type ReviewRule = (typeof REVIEW_RULES)[number];
+
+/**
+ * What one sentence of a string does, as the sentence reader names it. Two
+ * kinds are what R2 forbids: a `measure` stated, and an `example` of how
+ * added to a question. They are separate kinds because one kind for both
+ * lost the second: a sentence that invites a discussion and then names a
+ * way was an invitation.
+ */
+export const SENTENCE_KINDS = [
+  "answer",
+  "reading",
+  "question",
+  "invitation",
+  "example",
+  "measure",
+  "other",
+] as const;
+export type SentenceKind = (typeof SENTENCE_KINDS)[number];
+
+const PROPOSING: readonly SentenceKind[] = ["measure", "example"];
 
 import type { HCGAnalysisReport } from "./report-schema";
 
@@ -184,6 +209,12 @@ export const reviewVerdictSchema = z.object({
 export type ReviewedVerdict = {
   readonly path: string;
   readonly judgedAgainst: { readonly id: string; readonly state: string };
+  /**
+   * What each sentence of the string does, in order, as the sentence reader
+   * answered. Absent where it gave none, and in verdicts saved before it
+   * existed.
+   */
+  readonly sentences?: readonly SentenceKind[];
   readonly rules: readonly ReviewRule[];
   readonly reason: string;
   readonly verdict: "pass" | "grounding" | "register";
@@ -302,22 +333,154 @@ type ReviewArgs = {
 /**
  * A reviewer's reason as it may re-enter a prompt: one line, no heading or
  * code markers, bounded. The reason is model-written about user-written text,
- * so it is data in the next prompt, never structure.
+ * so it is data in the next prompt, never structure. The bound leaves room
+ * for a quoted sentence of the string ahead of the reason (`heldToSentences`).
  */
 const asNote = (reason: string): string =>
   reason
     .replace(/[\r\n]+/g, " ")
     .replace(/[#`<>]/g, "")
     .trim()
-    .slice(0, 300);
+    .slice(0, 600);
 
 /** What a caught error is safe to log: its tag and message, never its cause. */
 const errorLine = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
+// =============================================================================
+// The sentence reader
+// =============================================================================
+
+const sentenceKindsSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        path: z.string().describe("The path exactly as given"),
+        sentences: z
+          .array(z.enum(SENTENCE_KINDS))
+          .min(1)
+          .max(12)
+          .describe(
+            "As many kinds as the string has sentences — the number given with it — in order",
+          ),
+      }),
+    )
+    .describe("Exactly one item per listed path"),
+});
+
+/**
+ * What each sentence of each model-written string does, by path: a second
+ * model call beside the review, on the same strings and answers.
+ *
+ * It is its own call because the reviewer cannot hold both jobs. Asked for
+ * the kinds inside its verdict, it failed four advice strings in five on
+ * the reference drafts where it had failed one — and one misreport in three
+ * where it had failed two in five, one gap in three where it had failed
+ * more than half. So the reviewer's brief stays as it was, and this call
+ * only reads sentences.
+ *
+ * Never fails: an empty map is "nothing to say", and the review goes on
+ * without it.
+ */
+export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
+  function* ({
+    draft,
+    facts,
+    functionId,
+    locale,
+    telemetryContext,
+    timeout: givenTimeout,
+  }: ReviewArgs) {
+    const kinds = new Map<string, readonly SentenceKind[]>();
+    const strings = modelStrings(draft);
+    if (strings.length === 0) return kinds;
+    const timeout = givenTimeout ?? reviewBudget(strings.length);
+
+    const generation = yield* GenerationService;
+    const answer = yield* generation
+      .generateObject({
+        functionId: `${functionId}.sentences`,
+        telemetryContext,
+        schema: sentenceKindsSchema,
+        system: buildSentenceKindsSystemPrompt(locale),
+        prompt: buildSentenceKindsPrompt({ facts, locale, strings }),
+        temperature: REVIEW_TEMPERATURE,
+        timeout,
+      })
+      .pipe(
+        Effect.timeoutOption(timeout),
+        Effect.catch((error) =>
+          Effect.logWarning(
+            `[hcg-analyze] sentence reading of ${functionId} failed; measures in the draft go unchecked`,
+            { error: errorLine(error) },
+          ).pipe(Effect.as(Option.none())),
+        ),
+      );
+
+    if (Option.isNone(answer)) {
+      yield* Effect.annotateCurrentSpan("sentences.failOpen", true);
+      yield* Effect.logWarning(
+        `[hcg-analyze] sentence reading of ${functionId} did not answer within the budget or failed; measures in the draft go unchecked`,
+      );
+      return kinds;
+    }
+
+    const known = new Set(strings.map((s) => s.path));
+    for (const item of answer.value.items) {
+      if (known.has(item.path) && Array.isArray(item.sentences))
+        kinds.set(item.path, item.sentences);
+    }
+    return kinds;
+  },
+);
+
+/**
+ * A verdict held to what the sentence reader found: a string with a
+ * sentence that proposes a measure fails R2, whatever the reviewer decided.
+ * The reviewer's own findings stand as they are — a grounding verdict stays
+ * grounding and gains the rule.
+ */
+export function heldToSentences(
+  verdict: ReviewedVerdict,
+  kinds: readonly SentenceKind[] | undefined,
+  text: string,
+  locale: string,
+): ReviewedVerdict {
+  if (kinds === undefined) return verdict;
+  const at = kinds.findIndex((kind) => PROPOSING.includes(kind));
+  const rules = verdict.rules ?? [];
+  if (at === -1 || rules.includes("R2"))
+    return { ...verdict, sentences: kinds };
+  // The sentence is named for the repair only where the reader gave as many
+  // kinds as it was told there are sentences; otherwise its position is a
+  // guess.
+  const sentences = sentencesOf(text, locale);
+  const where =
+    sentences.length === kinds.length ? `: "${sentences[at]}"` : ".";
+  return {
+    ...verdict,
+    sentences: kinds,
+    rules: [...rules.filter((rule) => rule !== "none"), "R2"],
+    // First, so the note's length bound cuts the reviewer's own reason and
+    // not the sentence the repair has to find.
+    reason: `It proposes a measure${where} ${verdict.reason}`.trim(),
+    verdict: verdict.verdict === "pass" ? "register" : verdict.verdict,
+  };
+}
+
+/** A string the reviewer returned no verdict for: passed, until held to its sentences. */
+const unjudged = (path: string): ReviewedVerdict => ({
+  path,
+  judgedAgainst: { id: "", state: "none" },
+  rules: ["none"],
+  reason: "",
+  verdict: "pass",
+});
+
 /**
  * Every verdict the reviewer returned, passes included, with the answer it
- * says it checked. The gate only needs the failures, but a pass is where a
+ * says it checked, each held to what the sentence reader found in the same
+ * string. The gate only needs the failures, but a pass is where a
  * miss lives — so measurement reads this and `reviewDraft` narrows it.
  * Never fails: an empty array is "nothing to say", same as a fail-open.
  */
@@ -335,7 +498,7 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
     const timeout = givenTimeout ?? reviewBudget(strings.length);
 
     const generation = yield* GenerationService;
-    const answer = yield* generation
+    const review = generation
       .generateObject({
         functionId: `${functionId}.review`,
         telemetryContext,
@@ -354,6 +517,21 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
           ).pipe(Effect.as(Option.none())),
         ),
       );
+    // Side by side: the sentence reader adds a call, not a wait.
+    const [answer, kinds] = yield* Effect.all(
+      [
+        review,
+        sentenceKinds({
+          draft,
+          facts,
+          functionId,
+          locale,
+          telemetryContext,
+          timeout,
+        }),
+      ],
+      { concurrency: 2 },
+    );
 
     if (Option.isNone(answer)) {
       // Fail open, but never silently: the span carries it for traceability.
@@ -361,13 +539,31 @@ export const reviewVerdicts = Effect.fn("hcgSelfAssessment.reviewVerdicts")(
       yield* Effect.logWarning(
         `[hcg-analyze] review of ${functionId} did not answer within the budget or failed; draft passes unreviewed`,
       );
-      return [] as ReviewedVerdict[];
     }
 
-    const known = new Set(strings.map((s) => s.path));
-    return answer.value.items.filter((item) =>
-      known.has(item.path),
-    ) as ReviewedVerdict[];
+    // The reviewer's verdicts in its order, then the strings it gave none
+    // for — all of them when it did not answer — so a measure the sentence
+    // reader found is not lost with the review.
+    const textAt = new Map(strings.map((s) => [s.path, s.text]));
+    const judged = Option.isSome(answer)
+      ? (answer.value.items as ReviewedVerdict[]).filter((item) =>
+          textAt.has(item.path),
+        )
+      : [];
+    const seen = new Set(judged.map((item) => item.path));
+    const rest = strings
+      .filter((s) => !seen.has(s.path) && kinds.has(s.path))
+      .map((s) => unjudged(s.path));
+    return [...judged, ...rest]
+      .map((item) =>
+        heldToSentences(
+          item,
+          kinds.get(item.path),
+          textAt.get(item.path) ?? "",
+          locale,
+        ),
+      )
+      .filter((item) => seen.has(item.path) || item.verdict !== "pass");
   },
 );
 

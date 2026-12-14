@@ -42,6 +42,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildReviewPrompt,
   buildReviewSystemPrompt,
+  buildSentenceKindsSystemPrompt,
   collectedPointsFacts,
   submissionForPrinciple,
 } from "@/forms/hcg-self-assessment/analysis-prompts";
@@ -147,6 +148,7 @@ const briefOf = (locale: string) =>
   createHash("sha256")
     .update(buildReviewSystemPrompt(locale))
     .update(buildReviewPrompt({ facts: "", strings: [] }))
+    .update(buildSentenceKindsSystemPrompt(locale))
     .digest("hex")
     .slice(0, 8);
 
@@ -293,7 +295,7 @@ describe.skipIf(!process.env.MISTRAL_API_KEY || PARTS.length === 0)(
           .map((stage) => ({ reference, stage })),
       );
       console.log(
-        `[review] ${String(drafts.length)} draft(s) from ${PARTS.join(", ")} → ${String(jobs.length)} model calls, ${String(CONCURRENCY)} at a time — reviewer ${EVAL_GENERATOR_LABEL}`,
+        `[review] ${String(drafts.length)} draft(s) from ${PARTS.join(", ")} → ${String(jobs.length * 2)} model calls (a review and a sentence reading per stage), ${String(CONCURRENCY)} stages at a time — reviewer ${EVAL_GENERATOR_LABEL}`,
       );
 
       const results = new Map(
