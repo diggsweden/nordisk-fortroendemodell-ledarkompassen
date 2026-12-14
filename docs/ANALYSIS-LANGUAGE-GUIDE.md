@@ -215,6 +215,13 @@ all.
   an answer, gives advice inside a point, repeats another string, grades, or
   states a consequence as a fact is a register finding. The word lists above
   are checked by code alongside.
+- A second model call beside that review reads the same strings sentence by
+  sentence and says what each sentence does: reports an answer, interprets,
+  asks, invites a discussion, or proposes a measure. A string with a sentence
+  that proposes a measure, or that adds a way of doing something to a
+  question, is a register finding whatever the review decided. The review
+  alone let most advice through: it gives one verdict per string and read a
+  hedged suggestion as an interpretation.
 - Findings go back to the model as a rewrite of the flagged strings only, and
   the section is reviewed again. A discussion point, a strength or an open
   question that still claims something the answers do not support is
@@ -257,6 +264,12 @@ all.
   way the pipeline shows them, and scored on how many of the strings with a
   marked sentence it fails. On the 20 validation drafts that is 40 % (44 %
   of the misreported answers, 46 % of the gaps, 18 % of the advice).
+  That figure is the review call alone. With the sentence reading beside it,
+  measured on the four drafts used to write its brief, the two together fail
+  six of the seven strings the readers marked as advice, where the review
+  alone failed none. In 18 generated reports (both cases, Swedish and
+  Norwegian) the grader then counted 32 advice sentences where it had counted
+  91 without the sentence reading, with misreports and gaps no higher.
   `hcg-guards-ab` generates the same submissions with and without the
   review and has the grader count both.
 - A unit test lints the report labels in all six locales against the same
