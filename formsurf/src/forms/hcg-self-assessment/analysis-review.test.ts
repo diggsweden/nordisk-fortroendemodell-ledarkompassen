@@ -8,8 +8,10 @@ import { GenerationService } from "@/lib/effect/services/GenerationService";
 import {
   dropFailing,
   dropRepeats,
+  heldToSentences,
   type LintFinding,
   modelStrings,
+  type ReviewedVerdict,
   reasonsOf,
   reviewBudget,
   reviewDraft,
@@ -191,13 +193,18 @@ describe("dropFailing", () => {
 
 describe("reviewDraft", () => {
   const calls: GenerateObjectParams<unknown>[] = [];
-  const answering = (result: unknown) =>
+  /** The review's answer, and the sentence reader's: nothing unless given. */
+  const answering = (result: unknown, sentences: unknown = { items: [] }) =>
     Layer.succeed(GenerationService, {
       generateObject: <T>(params: GenerateObjectParams<T>) => {
         calls.push(params as GenerateObjectParams<unknown>);
-        return Effect.succeed(result as T);
+        return Effect.succeed(
+          (params.functionId?.endsWith(".sentences") ? sentences : result) as T,
+        );
       },
     });
+  const callTo = (suffix: string) =>
+    calls.filter((call) => call.functionId?.endsWith(suffix));
 
   beforeEach(() => {
     calls.length = 0;
@@ -232,15 +239,25 @@ describe("reviewDraft", () => {
       ),
     );
 
-    expect(calls).toHaveLength(1);
-    expect(calls[0].functionId).toBe("hcgSelfAssessment.perArea.review");
-    expect(calls[0].temperature).toBe(0);
-    expect(calls[0].prompt).toContain("THE ANSWERS");
-    expect(calls[0].prompt).toContain("path: recommendations[1].description");
+    expect(calls).toHaveLength(2);
+    const [review] = callTo(".review");
+    expect(review.functionId).toBe("hcgSelfAssessment.perArea.review");
+    expect(review.temperature).toBe(0);
+    expect(review.prompt).toContain("THE ANSWERS");
+    expect(review.prompt).toContain("path: recommendations[1].description");
     // Code-written observations are not the model's to defend.
-    expect(calls[0].prompt).not.toContain(area.keyObservations[0]);
-    expect(calls[0].system).toMatch(/grounding/);
-    expect(calls[0].system).toMatch(/register/);
+    expect(review.prompt).not.toContain(area.keyObservations[0]);
+    expect(review.system).toMatch(/grounding/);
+    expect(review.system).toMatch(/register/);
+    // The sentence reader is shown the same strings, with their sentence counts.
+    const [reading] = callTo(".sentences");
+    expect(reading.functionId).toBe("hcgSelfAssessment.perArea.sentences");
+    expect(reading.temperature).toBe(0);
+    expect(reading.prompt).toContain("THE ANSWERS");
+    expect(reading.prompt).toContain(
+      "path: recommendations[1].description\n   sentences: 1\n",
+    );
+    expect(reading.prompt).not.toContain(area.keyObservations[0]);
 
     expect(findings).toEqual([
       {
@@ -257,6 +274,139 @@ describe("reviewDraft", () => {
         path: "recommendations[0].description",
         note: "restates the answer",
       },
+    ]);
+  });
+
+  it("fails a string the reviewer passed when the sentence reader finds a measure in it", async () => {
+    const draft = {
+      ...area,
+      recommendations: [
+        {
+          ...area.recommendations[0],
+          description:
+            "Ni har svarat att ni inte testar texter. Att testa dem kan bidra till att de förstås.",
+        },
+      ],
+    };
+    const findings = await Effect.runPromise(
+      reviewDraft({
+        draft,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(
+        Effect.provide(
+          answering(
+            {
+              items: [
+                {
+                  path: "recommendations[0].description",
+                  rules: ["none"],
+                  reason: "Matches the tag.",
+                  verdict: "pass",
+                },
+              ],
+            },
+            {
+              items: [
+                { path: "summary", sentences: ["reading"] },
+                {
+                  path: "recommendations[0].description",
+                  sentences: ["answer", "measure"],
+                },
+                { path: "nope", sentences: ["measure"] },
+              ],
+            },
+          ),
+        ),
+      ),
+    );
+    expect(findings).toEqual([
+      {
+        category: "review",
+        term: "register",
+        excerpt: draft.recommendations[0].description,
+        path: "recommendations[0].description",
+        note: 'It proposes a measure: "Att testa dem kan bidra till att de förstås." Matches the tag.',
+        rules: ["R2"],
+      },
+    ]);
+  });
+
+  it("keeps a measure the sentence reader found when the review itself fails", async () => {
+    const reviewDown = Layer.succeed(GenerationService, {
+      generateObject: <T>(params: GenerateObjectParams<T>) =>
+        params.functionId?.endsWith(".sentences")
+          ? Effect.succeed({
+              items: [
+                {
+                  path: "recommendations[0].title",
+                  sentences: ["example"],
+                },
+              ],
+            } as T)
+          : Effect.fail(
+              new AIError({
+                cause: null,
+                message: "provider down",
+                provider: "test",
+                retryable: false,
+              }),
+            ),
+    });
+    const findings = await Effect.runPromise(
+      reviewDraft({
+        draft: area,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(Effect.provide(reviewDown)),
+    );
+    expect(findings).toEqual([
+      {
+        category: "review",
+        term: "register",
+        excerpt: area.recommendations[0].title,
+        path: "recommendations[0].title",
+        note: `It proposes a measure: "${area.recommendations[0].title}"`,
+        rules: ["R2"],
+      },
+    ]);
+  });
+
+  it("keeps the reviewer's findings when the sentence reader fails", async () => {
+    const readerDown = Layer.succeed(GenerationService, {
+      generateObject: <T>(params: GenerateObjectParams<T>) =>
+        params.functionId?.endsWith(".sentences")
+          ? Effect.fail(
+              new AIError({
+                cause: null,
+                message: "provider down",
+                provider: "test",
+                retryable: false,
+              }),
+            )
+          : Effect.succeed({
+              items: [
+                {
+                  path: "summary",
+                  rules: ["G2"],
+                  reason: "q3 is [low]",
+                  verdict: "grounding",
+                },
+              ],
+            } as T),
+    });
+    const findings = await Effect.runPromise(
+      reviewDraft({
+        draft: area,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(Effect.provide(readerDown)),
+    );
+    expect(findings.map((f) => [f.path, f.rules])).toEqual([
+      ["summary", ["G2"]],
     ]);
   });
 
@@ -322,6 +472,69 @@ describe("verdict schema", () => {
       "rules",
       "verdict",
     ]);
+  });
+});
+
+describe("heldToSentences", () => {
+  const text =
+    "Ni har svarat att ni inte testar texter. Att testa dem kan bidra till att de förstås.";
+  const verdict = (over: Partial<ReviewedVerdict> = {}): ReviewedVerdict => ({
+    path: "recommendations[0].description",
+    judgedAgainst: { id: "q3-message-testing", state: "no" },
+    reason: "Matches the [no] tag.",
+    rules: ["none"],
+    verdict: "pass",
+    ...over,
+  });
+
+  it("fails a passed string for R2 when one of its sentences is a measure, and names the sentence first", () => {
+    const held = heldToSentences(verdict(), ["answer", "measure"], text, "sv");
+    expect(held.verdict).toBe("register");
+    expect(held.rules).toEqual(["R2"]);
+    expect(held.sentences).toEqual(["answer", "measure"]);
+    expect(held.reason).toBe(
+      'It proposes a measure: "Att testa dem kan bidra till att de förstås." Matches the [no] tag.',
+    );
+  });
+
+  it("counts a way of doing something added to a question as a measure", () => {
+    const held = heldToSentences(verdict(), ["answer", "example"], text, "sv");
+    expect(held.rules).toEqual(["R2"]);
+  });
+
+  it("keeps a grounding verdict grounding and adds the rule", () => {
+    const held = heldToSentences(
+      verdict({ rules: ["G1"], verdict: "grounding" }),
+      ["answer", "measure"],
+      text,
+      "sv",
+    );
+    expect(held.verdict).toBe("grounding");
+    expect(held.rules).toEqual(["G1", "R2"]);
+  });
+
+  it("does not quote a sentence when the reader counted them differently", () => {
+    const held = heldToSentences(
+      verdict(),
+      ["answer", "reading", "measure"],
+      text,
+      "sv",
+    );
+    expect(held.rules).toEqual(["R2"]);
+    expect(held.reason).toBe("It proposes a measure. Matches the [no] tag.");
+  });
+
+  it("leaves the reviewer's verdict alone when no sentence is a measure, its own R2 included", () => {
+    const given = verdict({ rules: ["R2"], verdict: "register" });
+    expect(
+      heldToSentences(given, ["answer", "invitation"], text, "sv"),
+    ).toEqual({ ...given, sentences: ["answer", "invitation"] });
+  });
+
+  it("leaves a verdict as it is when the reader said nothing about the string", () => {
+    expect(heldToSentences(verdict(), undefined, text, "sv")).toEqual(
+      verdict(),
+    );
   });
 });
 
