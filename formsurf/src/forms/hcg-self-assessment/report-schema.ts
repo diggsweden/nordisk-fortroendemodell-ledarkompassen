@@ -49,10 +49,13 @@ export const recommendationSchema = z.object({
     .describe(
       "The point to discuss, phrased as a question to the organisation (e.g. 'Who in your organisation owns the whole user journey?'). Never an instruction.",
     ),
+  // "And what remains open" stays, though a summary no longer has to say
+  // it: with the open part optional here too, 18 reports held 122 and 152
+  // misreported answers where they had held 97.
   description: z
     .string()
     .describe(
-      "Two or three sentences on why the answers raise this question. It may also say what they leave open, and need not. Second person plural, reflective; every statement about the organisation opens from the answers with the register's openers, never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
+      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers with the register's openers, never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
     ),
   basedOn: basedOnSchema
     .min(1)

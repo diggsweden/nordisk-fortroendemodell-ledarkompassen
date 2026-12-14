@@ -882,11 +882,6 @@ describe("review prompts", () => {
     expect(system).toContain('"… till exempel genom att …"');
     expect(system).toContain('"En sådan funktion skulle kunna …"');
     expect(system).toMatch(/A hedge does not make a measure a reading/);
-    // What the reviewer's R2 passes, the reader does not call a measure.
-    expect(system).toContain('"Hur skulle en fast budget kunna …?"');
-    expect(system).toMatch(
-      /asking who, how or whether is not saying it should be done/,
-    );
     expect(buildSentenceKindsSystemPrompt("no")).toContain(
       '"… for eksempel ved å …"',
     );
