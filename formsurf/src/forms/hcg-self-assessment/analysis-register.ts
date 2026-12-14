@@ -422,7 +422,7 @@ const SV: WordList = {
     {
       avoid:
         "ni har svarat att X, ni har svarat att Y, ni har svarat att Z (en uppräkning)",
-      use: 'läs över svaren ("Era svar tyder på att …") och säg vad de lämnar öppet — observationerna citerar redan varje svar; ett enskilt "Ni har svarat att …" är rätt form',
+      use: 'läs över svaren ("Era svar tyder på att …") — observationerna citerar redan varje svar; ett enskilt "Ni har svarat att …" är rätt form',
     },
     {
       avoid: "kritisk / centralt / särskilt viktigt",

@@ -436,6 +436,17 @@ export const sentenceKinds = Effect.fn("hcgSelfAssessment.sentenceKinds")(
 );
 
 /**
+ * A sentence as the note quotes it: enough of it for the repair to find,
+ * and short enough that the reviewer's whole reason (300 characters at most)
+ * still fits behind it inside the note's bound.
+ */
+const QUOTED_SENTENCE_MAX = 240;
+const quoted = (sentence: string): string =>
+  sentence.length > QUOTED_SENTENCE_MAX
+    ? `${sentence.slice(0, QUOTED_SENTENCE_MAX)}…`
+    : sentence;
+
+/**
  * A verdict held to what the sentence reader found: a string with a
  * sentence that proposes a measure fails R2, whatever the reviewer decided.
  * The reviewer's own findings stand as they are — a grounding verdict stays
@@ -457,13 +468,14 @@ export function heldToSentences(
   // guess.
   const sentences = sentencesOf(text, locale);
   const where =
-    sentences.length === kinds.length ? `: "${sentences[at]}"` : ".";
+    sentences.length === kinds.length
+      ? `: "${quoted(sentences[at] ?? "")}"`
+      : ".";
   return {
     ...verdict,
     sentences: kinds,
     rules: [...rules.filter((rule) => rule !== "none"), "R2"],
-    // First, so the note's length bound cuts the reviewer's own reason and
-    // not the sentence the repair has to find.
+    // First, so the repair reads which sentence before it reads why.
     reason: `It proposes a measure${where} ${verdict.reason}`.trim(),
     verdict: verdict.verdict === "pass" ? "register" : verdict.verdict,
   };

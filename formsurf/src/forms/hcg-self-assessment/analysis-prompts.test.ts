@@ -12,6 +12,7 @@ import {
   buildSentenceKindsSystemPrompt,
   buildSinglePassPrompt,
   buildSynthesisPrompt,
+  sentencesOf,
 } from "./analysis-prompts";
 import { CLIENT_EXAMPLES, phrasesFor } from "./analysis-register";
 import { SENTENCE_KINDS } from "./analysis-review";
@@ -881,6 +882,14 @@ describe("review prompts", () => {
     expect(system).toContain('"… till exempel genom att …"');
     expect(system).toContain('"En sådan funktion skulle kunna …"');
     expect(system).toMatch(/A hedge does not make a measure a reading/);
+    // What the reviewer's R2 passes, the reader does not call a measure.
+    expect(system).toContain('"Hur skulle en fast budget kunna …?"');
+    expect(system).toMatch(
+      /asking who, how or whether is not saying it should be done/,
+    );
+    expect(system).toMatch(
+      /there may be a need, a challenge or an opportunity, where it does not say that a named measure would meet it/,
+    );
     expect(buildSentenceKindsSystemPrompt("no")).toContain(
       '"… for eksempel ved å …"',
     );
@@ -901,6 +910,26 @@ describe("review prompts", () => {
     );
     expect(prompt).toContain("<<<ANSWERS>>>\nF\n<<<END ANSWERS>>>");
     expect(prompt).not.toContain("rests on");
+  });
+
+  it("counts a sentence with a dotted abbreviation in it as one sentence", () => {
+    // The segmenter alone ends a sentence after the abbreviation when a
+    // capital follows.
+    expect(
+      sentencesOf(
+        "Ni kan samtala om hur, t.ex. Enheten, arbetar. Vem följer upp det?",
+        "sv",
+      ),
+    ).toEqual([
+      "Ni kan samtala om hur, t.ex. Enheten, arbetar.",
+      "Vem följer upp det?",
+    ]);
+    expect(
+      sentencesOf("Dere kan drøfte hvordan, f.eks. Enheten, arbeider.", "no"),
+    ).toHaveLength(1);
+    expect(sentencesOf("Det gäller ca. 20 kontor. Vem då?", "sv")).toHaveLength(
+      2,
+    );
   });
 
   it("lists the answers and every string with its path, and nothing else", () => {

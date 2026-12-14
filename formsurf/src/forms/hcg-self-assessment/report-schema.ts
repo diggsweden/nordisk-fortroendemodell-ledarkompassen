@@ -52,7 +52,7 @@ export const recommendationSchema = z.object({
   description: z
     .string()
     .describe(
-      "Two or three sentences on why the answers raise this question and what remains open. Second person plural, reflective; every statement about the organisation opens from the answers with the register's openers, never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
+      "Two or three sentences on why the answers raise this question. It may also say what they leave open, and need not. Second person plural, reflective; every statement about the organisation opens from the answers with the register's openers, never as a flat fact. No instructions, no walking through the answers one by one, no question ids in the text.",
     ),
   basedOn: basedOnSchema
     .min(1)

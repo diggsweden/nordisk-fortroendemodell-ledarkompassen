@@ -534,6 +534,20 @@ describe("heldToSentences", () => {
     expect(held.rules).toEqual(["G1", "R2"]);
   });
 
+  it("cuts a long sentence in the note so the reviewer's reason is kept whole", () => {
+    const long = `Att införa ${"en ny rutin och ".repeat(30)}kan hjälpa.`;
+    const reason = "x".repeat(300);
+    const held = heldToSentences(
+      verdict({ rules: ["G2"], verdict: "grounding", reason }),
+      ["measure"],
+      long,
+      "sv",
+    );
+    expect(held.reason.length).toBeLessThanOrEqual(600);
+    expect(held.reason.endsWith(reason)).toBe(true);
+    expect(held.reason).toContain(`${long.slice(0, 240)}…"`);
+  });
+
   it("does not quote a sentence when the reader counted them differently", () => {
     const held = heldToSentences(
       verdict(),
