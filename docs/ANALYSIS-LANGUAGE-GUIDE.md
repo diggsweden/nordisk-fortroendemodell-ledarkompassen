@@ -270,6 +270,20 @@ all.
   alone failed none. In 18 generated reports (both cases, Swedish and
   Norwegian) the grader then counted 32 advice sentences where it had counted
   91 without the sentence reading, with misreports and gaps no higher.
+  These counts move between runs of the same code: a second set of 18
+  reports is needed before a difference of a third in either direction
+  means anything. Graded twice, the same six reports gave 49 and 46
+  misreports and 7 and 12 advice sentences, while the gap count for one
+  report went from 12 to 40, so gaps are compared across a whole set and
+  never report by report. What the sentence reading still lets through is a
+  measure written as a consequence ("a clear owner can make X easier").
+  Three wordings were tried after it and taken out again, because 18 reports
+  with them held more misreports (122 and 152 against 97) and more advice
+  (38 and 65 against 32): the open part made optional in a discussion
+  point's description and in the Swedish word-list reminder, and the reader
+  told that a question naming a role or a budget is no measure. A fourth,
+  telling the reader that a stated need is an interpretation, made it pass
+  plain measures in collected points.
   `hcg-guards-ab` generates the same submissions with and without the
   review and has the grader count both.
 - A unit test lints the report labels in all six locales against the same

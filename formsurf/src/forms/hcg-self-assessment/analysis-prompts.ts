@@ -537,14 +537,35 @@ Exactly one item per path, path copied verbatim. For each: the id of the answer 
 }
 
 /**
+ * The segmenter ends a sentence after a dotted abbreviation ("for example"
+ * in its short forms) when a capital follows, and the half before it is no
+ * sentence. Such a piece is read on with the next. A sentence that really
+ * ends in one is joined to the one after it: one kind fewer asked for, none
+ * given to a fragment.
+ */
+const ENDS_IN_ABBREVIATION = /(?:^|[\s(])(?:\p{L}{1,4}\.){2,}\s*$/u;
+
+/**
  * A string's sentences, as the sentence reader is told to count them and as
  * its answer is read back: one splitter for both, so the kind it gives the
  * third sentence is the kind of the third sentence.
  */
-export const sentencesOf = (text: string, locale: string): string[] =>
-  [...new Intl.Segmenter(locale, { granularity: "sentence" }).segment(text)]
-    .map((part) => part.segment.trim())
-    .filter((sentence) => sentence !== "");
+export const sentencesOf = (text: string, locale: string): string[] => {
+  const sentences: string[] = [];
+  let held = "";
+  const keep = () => {
+    if (held.trim() !== "") sentences.push(held.trim());
+    held = "";
+  };
+  for (const { segment } of new Intl.Segmenter(locale, {
+    granularity: "sentence",
+  }).segment(text)) {
+    held += segment;
+    if (!ENDS_IN_ABBREVIATION.test(held)) keep();
+  }
+  keep();
+  return sentences;
+};
 
 /**
  * The sentence reader's brief: what each sentence of a string does, one kind

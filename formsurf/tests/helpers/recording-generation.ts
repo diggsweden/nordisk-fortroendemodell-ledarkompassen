@@ -12,7 +12,7 @@ import type { GenerateObjectParams } from "@/lib/effect/services/analysis-types"
 import { GenerationService } from "@/lib/effect/services/GenerationService";
 
 export type RecordedGeneration = {
-  /** `<stage>` for a generation, `<stage>.review` / `<stage>.repair` for the gate's calls. */
+  /** `<stage>` for a generation; `<stage>.review`, `<stage>.sentences` and `<stage>.repair` for the gate's calls. */
   functionId: string | undefined;
   system: string;
   prompt: string;

@@ -15,6 +15,7 @@ import {
   reasonsOf,
   reviewBudget,
   reviewDraft,
+  reviewOutcome,
   reviewVerdictSchema,
   reviewVerdicts,
 } from "./analysis-review";
@@ -372,6 +373,17 @@ describe("reviewDraft", () => {
         rules: ["R2"],
       },
     ]);
+    // The verdicts are there, and the outcome still says the review was not.
+    const outcome = await Effect.runPromise(
+      reviewOutcome({
+        draft: area,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(Effect.provide(reviewDown)),
+    );
+    expect(outcome.verdicts).toHaveLength(1);
+    expect([outcome.reviewed, outcome.read]).toEqual([false, true]);
   });
 
   it("keeps the reviewer's findings when the sentence reader fails", async () => {
@@ -408,6 +420,15 @@ describe("reviewDraft", () => {
     expect(findings.map((f) => [f.path, f.rules])).toEqual([
       ["summary", ["G2"]],
     ]);
+    const outcome = await Effect.runPromise(
+      reviewOutcome({
+        draft: area,
+        facts: "F",
+        functionId: "x",
+        locale: "sv",
+      }).pipe(Effect.provide(readerDown)),
+    );
+    expect([outcome.reviewed, outcome.read]).toEqual([true, false]);
   });
 
   it("does not call the model for a draft with no prose", async () => {
@@ -511,6 +532,20 @@ describe("heldToSentences", () => {
     );
     expect(held.verdict).toBe("grounding");
     expect(held.rules).toEqual(["G1", "R2"]);
+  });
+
+  it("cuts a long sentence in the note so the reviewer's reason is kept whole", () => {
+    const long = `Att införa ${"en ny rutin och ".repeat(30)}kan hjälpa.`;
+    const reason = "x".repeat(300);
+    const held = heldToSentences(
+      verdict({ rules: ["G2"], verdict: "grounding", reason }),
+      ["measure"],
+      long,
+      "sv",
+    );
+    expect(held.reason.length).toBeLessThanOrEqual(600);
+    expect(held.reason.endsWith(reason)).toBe(true);
+    expect(held.reason).toContain(`${long.slice(0, 240)}…"`);
   });
 
   it("does not quote a sentence when the reader counted them differently", () => {

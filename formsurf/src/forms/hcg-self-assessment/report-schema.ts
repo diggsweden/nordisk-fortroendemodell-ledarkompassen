@@ -49,6 +49,9 @@ export const recommendationSchema = z.object({
     .describe(
       "The point to discuss, phrased as a question to the organisation (e.g. 'Who in your organisation owns the whole user journey?'). Never an instruction.",
     ),
+  // "And what remains open" stays, though a summary no longer has to say
+  // it: with the open part optional here too, 18 reports held 122 and 152
+  // misreported answers where they had held 97.
   description: z
     .string()
     .describe(

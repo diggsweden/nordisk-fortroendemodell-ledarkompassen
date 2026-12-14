@@ -20,11 +20,15 @@ import {
   recordedGenerations,
 } from "./helpers/recording-generation";
 
-/** The generation calls, as opposed to the review and repair calls around them. */
+/** The generation calls, as opposed to the review, sentence-reading and repair calls around them. */
 const generationsOf = (calls: readonly RecordedGeneration[]) =>
-  calls.filter((call) => !/\.(?:review|repair)$/.test(call.functionId ?? ""));
+  calls.filter(
+    (call) => !/\.(?:review|sentences|repair)$/.test(call.functionId ?? ""),
+  );
 const reviewsOf = (calls: readonly RecordedGeneration[]) =>
   calls.filter((call) => call.functionId?.endsWith(".review"));
+const sentenceReadingsOf = (calls: readonly RecordedGeneration[]) =>
+  calls.filter((call) => call.functionId?.endsWith(".sentences"));
 const repairsOf = (calls: readonly RecordedGeneration[]) =>
   calls.filter((call) => call.functionId?.endsWith(".repair"));
 
@@ -90,6 +94,8 @@ describe("hcg-self-assessment analyze", () => {
     expect(generations).toHaveLength(10); // 8 areas + summary + collected points
     // Every stage is reviewed once; a draft the review passes is never repaired.
     expect(reviewsOf(recordedGenerations)).toHaveLength(10);
+    // … and read sentence by sentence once, beside the review.
+    expect(sentenceReadingsOf(recordedGenerations)).toHaveLength(10);
     expect(repairsOf(recordedGenerations)).toHaveLength(0);
 
     // The packer's diversity floor (8) is best-effort — "when the corpus
@@ -150,6 +156,7 @@ describe("hcg-self-assessment analyze", () => {
     const generations = generationsOf(recordedGenerations);
     expect(generations).toHaveLength(1);
     expect(reviewsOf(recordedGenerations)).toHaveLength(1);
+    expect(sentenceReadingsOf(recordedGenerations)).toHaveLength(1);
     expect(generations[0].prompt.length).toBeGreaterThan(8_000); // old cap is gone
     // The brief the model saw contains exactly the reported sources.
     for (const source of result.sources) {
