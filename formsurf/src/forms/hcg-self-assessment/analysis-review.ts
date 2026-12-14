@@ -265,7 +265,7 @@ export function modelStrings(draft: unknown): ReviewedString[] {
       for (const [key, nested] of Object.entries(value)) {
         if (NOT_GRADED.has(key)) continue;
         // A principle's `basedOn` lists the questions that were answered,
-        // and its summary is asked to say what the others leave open. Anchor
+        // and its summary may say what the others leave open. Anchor
         // the summary to that list and a correct "framgår inte om X" about a
         // blank X reads as a sentence about an undeclared question. The
         // summary rests on the whole principle; it carries no anchor.
