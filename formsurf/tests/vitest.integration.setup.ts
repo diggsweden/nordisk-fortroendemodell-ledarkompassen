@@ -4,7 +4,23 @@
  * Stubs Next.js-specific modules so Effect services can be imported
  * outside the Next.js runtime.
  */
+import { Agent, setGlobalDispatcher } from "undici";
 import { vi } from "vitest";
+
+// Node's fetch gives up on a request when no response headers have arrived
+// within five minutes, and a model call that is not streamed sends none until
+// the whole answer is written. A reasoning model can take longer than that
+// for one eval call (the sentence grader on a run of 100 sentences): the
+// request was dropped at 300 s and the AI SDK started it again, silently, up
+// to three times — fifteen minutes and three generations for no answer. Let
+// such a call finish; the evals bound their calls themselves.
+const MODEL_CALL_PATIENCE_MS = 45 * 60_000;
+setGlobalDispatcher(
+  new Agent({
+    headersTimeout: MODEL_CALL_PATIENCE_MS,
+    bodyTimeout: MODEL_CALL_PATIENCE_MS,
+  }),
+);
 
 vi.mock("server-only", () => ({}));
 
