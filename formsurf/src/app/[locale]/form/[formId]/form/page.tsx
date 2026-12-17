@@ -42,8 +42,8 @@ export async function generateMetadata({
 
   const t = await createFormTranslator(locale, form.id);
 
+  // No title: the form layout's (the form's name) is the whole title.
   return {
-    title: t(form.nameKey),
     description: form.descriptionKey ? t(form.descriptionKey) : undefined,
   };
 }

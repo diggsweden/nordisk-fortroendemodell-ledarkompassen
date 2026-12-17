@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Ihmiskeskeinen kysymyskompassi",
+    "title": "Johtajakompassi",
     "description": "Tekoälyavusteinen opas, joka auttaa johtajia arvioimaan ja kehittämään ihmiskeskeistä hallintoa digitaalisessa muutoksessa",
-    "titleTemplate": "HCG-kysymyskompassi"
+    "titleTemplate": "Johtajakompassi"
   },
   "common": {
     "submit": "Lähetä",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Takaisin etusivulle",
     "metaTitle": "Tietosuojakäytäntö ja evästeet",
-    "metaDescription": "Miten kysymyskompassi käsittelee tietoja, käyttää evästeitä ja toimii kolmannen osapuolen palveluiden kanssa.",
+    "metaDescription": "Miten Johtajakompassi käsittelee tietoja, käyttää evästeitä ja toimii kolmannen osapuolen palveluiden kanssa.",
     "title": "Tietosuojakäytäntö ja evästeet",
     "intro": "Tällä sivulla kerrotaan, mitä tietoja käsitellään, kun käytät itsearviointia ja tekoälyavustajaa, mitkä palvelut ovat mukana ja mitä evästeitä (jos lainkaan) käytetään.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Evästeet",
-        "body": "Kysymyskompassi ei aseta evästeitä kielen muistamiseksi (kieli on osa URL-osoitetta) eikä käytä markkinointievästeitä. Analytiikkaa voidaan kerätä Matomolla; määrityksestä riippuen Matomo voi käyttää ensimmäisen osapuolen evästeitä tai toimia ilman evästeitä. Jotkin hosting-alustat voivat myös asettaa välttämättömiä evästeitä turvallisuuden tai palvelun toimittamisen vuoksi."
+        "body": "Johtajakompassi ei aseta evästeitä kielen muistamiseksi (kieli on osa URL-osoitetta) eikä käytä markkinointievästeitä. Analytiikkaa voidaan kerätä Matomolla; määrityksestä riippuen Matomo voi käyttää ensimmäisen osapuolen evästeitä tai toimia ilman evästeitä. Jotkin hosting-alustat voivat myös asettaa välttämättömiä evästeitä turvallisuuden tai palvelun toimittamisen vuoksi."
       },
       "retention": {
         "title": "Tietojen säilytys",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Muita näkemyksiä kysymyskompassista",
+        "label": "Muita näkemyksiä Johtajakompassista",
         "placeholder": "Kirjoita palautteesi tähän...",
         "privacyNote": "Älä sisällytä henkilötietoja palautteeseesi."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Itsearviointiraporttisi poistetaan automaattisesti tunnin kuluessa. Lataa se talteen, jotta tuloksesi säilyvät."
   },
   "assistantPage": {
-    "metaTitle": "Tekoälyavustaja — Ihmiskeskeinen kompassi",
+    "metaTitle": "Tekoälyavustaja — Johtajakompassi",
     "metaDescription": "Itsenäinen tekoälyavustaja ihmiskeskeisiä palveluita koskeviin kysymyksiin.",
     "backToHome": "Takaisin etusivulle",
     "comingSoonTag": "Tulossa pian",

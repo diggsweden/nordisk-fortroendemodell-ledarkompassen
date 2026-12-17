@@ -1,6 +1,6 @@
 {
   "hcg-self-assessment": {
-    "name": "Människocentrerat frågekompass",
+    "name": "Ledarkompassen",
     "description": "Självskattning för människocentrerad digital styrning"
   },
   "sections": {
@@ -219,7 +219,7 @@
       "download": "Ladda ner rapport",
       "generating": "Genererar rapport...",
       "error": "Kunde inte generera rapport",
-      "disclaimer": "Denna rapport har genererats automatiskt med AI-analys baserat på information som skickats in via det människocentrerade frågekompasset. Den är avsedd som en utgångspunkt för reflektion och dialog, och ersätter inte professionell styrningsbedömning.",
+      "disclaimer": "Denna rapport har genererats automatiskt med AI-analys baserat på information som skickats in via Ledarkompassen. Den är avsedd som en utgångspunkt för reflektion och dialog, och ersätter inte professionell styrningsbedömning.",
       "backToOverview": "Till översikten"
     }
   },

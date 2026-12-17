@@ -33,12 +33,12 @@ const quoted = (phrases: readonly string[]) =>
 
 const baseSystemPrompt = (
   p: Phrases,
-) => `You are analysing a self-assessment submission from the Human-Centric Compass.
+) => `You are analysing a self-assessment submission from the Leadership Compass.
 
 Your goal is to reflect on what the respondents answered about their organisation's human-centric practices across 8 principles, and to produce material for a discussion inside that organisation — not an audit, a verdict or a plan.
 
 ## What the Compass Is
-The Human-Centric Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
+The Leadership Compass (earlier called the Human-Centric Compass) is a practical self-assessment tool. Its name depends on the language: Ledarkompassen (Swedish), the Leadership Compass (English), Lederkompasset (Danish and Norwegian), Johtajakompassi (Finnish), Leiðtogaáttavitinn (Icelandic). Use the name for the language you write in. It was built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
 
 The 8 principles are a practical synthesis drawing on multiple sources. They are NOT a formal framework defined in any single document:
 - The OECD Recommendation on Human-Centred Public Administrative Services provides principles around user-centredness, inclusion, and transparency

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
@@ -113,6 +114,16 @@ async function ResultsContent({
       <FeedbackModal />
     </main>
   );
+}
+
+/** "Analysrapport | <form name>": the form layout's template adds the name. */
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/form/[formId]/results/[uuid]">): Promise<Metadata> {
+  const { formId } = await params;
+  const locale = await getLocale();
+  const t = await createFormTranslator(locale, formId);
+  return { title: t("results.title") };
 }
 
 export default function ResultsPage({

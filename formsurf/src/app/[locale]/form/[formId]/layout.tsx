@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/navigation/site-header";
@@ -17,6 +18,25 @@ export async function generateStaticParams({
   return getForms()
     .filter((form) => getFormLocales(form).includes(params.locale))
     .map((form) => ({ formId: form.id }));
+}
+
+/**
+ * Pages under a form are titled by the form, not the site: the site-wide
+ * template names one product, and each form is served as its own site.
+ * `absolute` keeps the root template off the form's own name; `template`
+ * applies to child segments (form, results), not to `page.tsx` here.
+ */
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]/form/[formId]">): Promise<Metadata> {
+  const { formId } = await params;
+  const locale = await getLocale();
+  const form = getFormById(formId, locale);
+  if (!form) return {};
+
+  const t = await createFormTranslator(locale, form.id);
+  const name = t(form.nameKey);
+  return { title: { absolute: name, template: `%s | ${name}` } };
 }
 
 /**
