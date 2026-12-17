@@ -17,9 +17,6 @@ allowBuilds:
   sharp: false
   tesseract.js: true
 
-# Disabled because of https://github.com/pnpm/pnpm/issues/12337
-enableGlobalVirtualStore: false
-
 # GHSA-f88m-g3jw-g9cj (sharp <0.35.0, inherited libvips CVEs) and
 # GHSA-wq5f-xc86-pv6w (sharp <0.35.5, librsvg CVE-2026-96889). Reached only via
 # the @chroma-core/default-embed devDependency (local ONNX embedder for Tier-1
