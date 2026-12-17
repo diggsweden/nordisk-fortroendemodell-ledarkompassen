@@ -27,8 +27,8 @@ enableGlobalVirtualStore: false
 # the patched 0.35.x is out of range. Never shipped: production uses the sharp
 # 0.35.5 that next@16 depends on. The vulnerable code is image preprocessing,
 # which text embedding never invokes. Revisit when transformers widens the range.
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     # @chroma-core/default-embed - devDependency for testing pulls an unsafe version of sharp.
     # Path: @chroma-core/default-embed -> @huggingface/transformers (pins sharp ^0.34.1) -> sharp 0.34.x
     - GHSA-f88m-g3jw-g9cj
