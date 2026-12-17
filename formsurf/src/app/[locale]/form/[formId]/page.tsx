@@ -34,7 +34,8 @@ export async function generateMetadata({
   const t = await createFormTranslator(locale, form.id);
 
   return {
-    title: t(form.nameKey),
+    // The site template names one product; a form page names its own.
+    title: { absolute: t(form.nameKey) },
     description: form.descriptionKey ? t(form.descriptionKey) : undefined,
   };
 }

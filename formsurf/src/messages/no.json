@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Det menneskesentrerte kompasset",
+    "title": "Lederkompasset",
     "description": "AI-assistert guide som hjelper ledere å vurdere og forbedre menneskesentrert styring i digital transformasjon",
-    "titleTemplate": "Menneskesentrert kompass"
+    "titleTemplate": "Lederkompasset"
   },
   "common": {
     "submit": "Send inn",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Tilbake til startsiden",
     "metaTitle": "Personvernerklæring og informasjonskapsler",
-    "metaDescription": "Hvordan Det menneskesentrerte kompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
+    "metaDescription": "Hvordan Lederkompasset behandler data, bruker informasjonskapsler og samarbeider med tredjepartstjenester.",
     "title": "Personvernerklæring og informasjonskapsler",
     "intro": "Denne siden forklarer hvilken informasjon som behandles når du bruker egenvurderingen og AI-assistenten, hvilke tjenester som er involvert, og hvilke informasjonskapsler (hvis noen) som brukes.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Informasjonskapsler",
-        "body": "Det menneskesentrerte kompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
+        "body": "Lederkompasset setter ikke informasjonskapsler for å huske språket ditt (språket er en del av URL-en) og bruker ikke markedsføringsinformasjonskapsler. Analyse kan samles inn med Matomo; avhengig av konfigurasjon kan Matomo bruke førsteparts informasjonskapsler eller kjøre uten informasjonskapsler. Noen hostingplattformer kan også sette strengt nødvendige informasjonskapsler for sikkerhet eller levering."
       },
       "retention": {
         "title": "Oppbevaring",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Andre synspunkter på Det menneskesentrerte kompasset",
+        "label": "Andre synspunkter på Lederkompasset",
         "placeholder": "Skriv din tilbakemelding her...",
         "privacyNote": "Vennligst ikke inkluder personopplysninger i tilbakemeldingen din."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Egenvurderingsrapporten din vil automatisk bli slettet innen en time. Sørg for å laste den ned for å lagre resultatene dine."
   },
   "assistantPage": {
-    "metaTitle": "AI-assistent — The Human-Centric Compass",
+    "metaTitle": "AI-assistent — Lederkompasset",
     "metaDescription": "Frittstående AI-assistent for spørsmål om menneskesentrerte tjenester.",
     "backToHome": "Tilbake til startsiden",
     "comingSoonTag": "Kommer snart",

@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Människocentrerat frågekompass",
+    "title": "Ledarkompassen",
     "description": "AI-assisterad guide som hjälper ledare att bedöma och förbättra människocentrerad styrning i digital transformation",
-    "titleTemplate": "HCG Frågekompass"
+    "titleTemplate": "Ledarkompassen"
   },
   "common": {
     "submit": "Skicka in",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Tillbaka till startsidan",
     "metaTitle": "Integritetspolicy och kakor",
-    "metaDescription": "Hur Frågekompasset behandlar data, använder kakor och samverkar med tredjepartstjänster.",
+    "metaDescription": "Hur Ledarkompassen behandlar data, använder kakor och samverkar med tredjepartstjänster.",
     "title": "Integritetspolicy och kakor",
     "intro": "Denna sida förklarar vilken information som behandlas när du använder självskattningen och AI-assistenten, vilka tjänster som är involverade och vilka kakor (om några) som används.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Kakor",
-        "body": "Frågekompasset sätter inga kakor för att komma ihåg ditt språk (språket ingår i URL:en) och använder inga marknadsföringskakor. Analys kan samlas in med Matomo; beroende på konfiguration kan Matomo använda förstapartskakor eller köras utan kakor. Vissa värdplattformar kan även sätta strikt nödvändiga kakor för säkerhet eller leverans."
+        "body": "Ledarkompassen sätter inga kakor för att komma ihåg ditt språk (språket ingår i URL:en) och använder inga marknadsföringskakor. Analys kan samlas in med Matomo; beroende på konfiguration kan Matomo använda förstapartskakor eller köras utan kakor. Vissa värdplattformar kan även sätta strikt nödvändiga kakor för säkerhet eller leverans."
       },
       "retention": {
         "title": "Lagring",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Övriga synpunkter på Frågekompasset",
+        "label": "Övriga synpunkter på Ledarkompassen",
         "placeholder": "Skriv din feedback här...",
         "privacyNote": "Inkludera inga personuppgifter i din feedback."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Din självskattningsrapport raderas automatiskt inom en timme. Se till att ladda ner den för att spara dina resultat."
   },
   "assistantPage": {
-    "metaTitle": "AI-assistent – Det människocentrerade frågekompasset",
+    "metaTitle": "AI-assistent – Ledarkompassen",
     "metaDescription": "Fristående AI-assistent för frågor om människocentrerade tjänster.",
     "backToHome": "Tillbaka till start",
     "comingSoonTag": "Kommer snart",

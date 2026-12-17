@@ -1,6 +1,6 @@
 {
   "hcg-self-assessment": {
-    "name": "Menneskecentreret spørgsmålskompass",
+    "name": "Lederkompasset",
     "description": "Selvevaluering for menneskecentreret digital styring"
   },
   "sections": {
@@ -219,7 +219,7 @@
       "download": "Download rapport",
       "generating": "Genererer rapport...",
       "error": "Kunne ikke generere rapport",
-      "disclaimer": "Denne rapport er automatisk genereret ved hjælp af AI-analyse baseret på oplysninger indsendt via det menneskecentrerede spørgsmålskompass. Den er tænkt som et udgangspunkt for refleksion og dialog og erstatter ikke en professionel styringsvurdering.",
+      "disclaimer": "Denne rapport er automatisk genereret ved hjælp af AI-analyse baseret på oplysninger indsendt via Lederkompasset. Den er tænkt som et udgangspunkt for refleksion og dialog og erstatter ikke en professionel styringsvurdering.",
       "backToOverview": "Til oversigten"
     }
   },

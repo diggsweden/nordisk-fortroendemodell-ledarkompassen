@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Mannmiðað spurningakompass",
+    "title": "Leiðtogaáttavitinn",
     "description": "Gervigreindarstudd leiðsögn til að hjálpa leiðtogum að meta og bæta mannmiðaða stjórnun í stafrænni umbreytingu",
-    "titleTemplate": "HCG Spurningakompass"
+    "titleTemplate": "Leiðtogaáttavitinn"
   },
   "common": {
     "submit": "Senda inn",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Til baka á forsíðu",
     "metaTitle": "Persónuverndarstefna og vafrakökur",
-    "metaDescription": "Hvernig spurningakompassið vinnur úr gögnum, notar vafrakökur og vinnur með þjónustu þriðja aðila.",
+    "metaDescription": "Hvernig Leiðtogaáttavitinn vinnur úr gögnum, notar vafrakökur og vinnur með þjónustu þriðja aðila.",
     "title": "Persónuverndarstefna og vafrakökur",
     "intro": "Þessi síða útskýrir hvaða upplýsingar eru unnar þegar þú notar sjálfsmatið og gervigreindaraðstoðina, hvaða þjónustur koma við sögu og hvaða vafrakökur (ef einhverjar) eru notaðar.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Vafrakökur",
-        "body": "Spurningakompassið notar ekki vafrakökur til að muna tungumálið þitt (tungumálið er hluti af vefslóðinni) og notar ekki markaðsvafrakökur. Greiningar geta verið safnaðar með Matomo; eftir uppsetningu getur Matomo notað eigin vafrakökur eða keyrt án vafrakaka. Sumir hýsingarvettvangur geta einnig sett nauðsynlegar vafrakökur vegna öryggis eða afhendingar."
+        "body": "Leiðtogaáttavitinn notar ekki vafrakökur til að muna tungumálið þitt (tungumálið er hluti af vefslóðinni) og notar ekki markaðsvafrakökur. Greiningar geta verið safnaðar með Matomo; eftir uppsetningu getur Matomo notað eigin vafrakökur eða keyrt án vafrakaka. Sumir hýsingarvettvangur geta einnig sett nauðsynlegar vafrakökur vegna öryggis eða afhendingar."
       },
       "retention": {
         "title": "Varðveisla gagna",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Önnur sjónarmið um spurningakompassið",
+        "label": "Önnur sjónarmið um Leiðtogaáttavitann",
         "placeholder": "Skrifaðu endurgjöf þína hér...",
         "privacyNote": "Vinsamlegast láttu ekki persónuupplýsingar fylgja endurgjöfinni."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Sjálfsmatsskýrslan þín verður sjálfkrafa eytt innan klukkustundar. Gakktu úr skugga um að hlaða henni niður til að vista niðurstöðurnar."
   },
   "assistantPage": {
-    "metaTitle": "Gervigreindaraðstoðandi — Mannmiðaði áttavitinn",
+    "metaTitle": "Gervigreindaraðstoðandi — Leiðtogaáttavitinn",
     "metaDescription": "Sjálfstæður gervigreindaraðstoðandi fyrir spurningar um mannmiðaða þjónustu.",
     "backToHome": "Til baka á forsíðu",
     "comingSoonTag": "Væntanlegt",

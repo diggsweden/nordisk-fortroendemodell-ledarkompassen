@@ -1,6 +1,6 @@
 {
   "hcg-self-assessment": {
-    "name": "Ihmiskeskeinen kysymyskompassi",
+    "name": "Johtajakompassi",
     "description": "Itsearviointi ihmiskeskeisestä digitaalisesta hallinnosta"
   },
   "sections": {
@@ -219,7 +219,7 @@
       "download": "Lataa raportti",
       "generating": "Luodaan raporttia...",
       "error": "Raportin luominen epäonnistui",
-      "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Ihmiskeskeisen kysymyskompassin kautta lähetettyjen tietojen perusteella. Se on tarkoitettu lähtökohdaksi reflektiolle ja vuoropuhelulle, eikä se korvaa ammattimaista hallinnon arviointia.",
+      "disclaimer": "Tämä raportti on luotu automaattisesti tekoälyanalyysillä Johtajakompassin kautta lähetettyjen tietojen perusteella. Se on tarkoitettu lähtökohdaksi reflektiolle ja vuoropuhelulle, eikä se korvaa ammattimaista hallinnon arviointia.",
       "backToOverview": "Takaisin katsaukseen"
     }
   },

@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Menneskecentreret spørgsmålskompass",
+    "title": "Lederkompasset",
     "description": "AI-assisteret guide til at hjælpe ledere med at vurdere og forbedre menneskecentreret styring i digital transformation",
-    "titleTemplate": "HCG Spørgsmålskompass"
+    "titleTemplate": "Lederkompasset"
   },
   "common": {
     "submit": "Indsend",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Tilbage til forsiden",
     "metaTitle": "Privatlivspolitik og cookies",
-    "metaDescription": "Hvordan Spørgsmålskompasset behandler data, bruger cookies og samarbejder med tredjepartstjenester.",
+    "metaDescription": "Hvordan Lederkompasset behandler data, bruger cookies og samarbejder med tredjepartstjenester.",
     "title": "Privatlivspolitik og cookies",
     "intro": "Denne side forklarer, hvilke oplysninger der behandles, når du bruger selvevalueringen og AI-assistenten, hvilke tjenester der er involveret, og hvilke cookies (hvis nogen) der anvendes.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "Spørgsmålskompasset sætter ikke cookies for at huske dit sprog (sproget er en del af URL'en) og bruger ikke markedsføringscookies. Analyse kan indsamles med Matomo; afhængigt af konfigurationen kan Matomo bruge førstepartscookies eller køre uden cookies. Nogle hostingplatforme kan også sætte strengt nødvendige cookies af hensyn til sikkerhed eller levering."
+        "body": "Lederkompasset sætter ikke cookies for at huske dit sprog (sproget er en del af URL'en) og bruger ikke markedsføringscookies. Analyse kan indsamles med Matomo; afhængigt af konfigurationen kan Matomo bruge førstepartscookies eller køre uden cookies. Nogle hostingplatforme kan også sætte strengt nødvendige cookies af hensyn til sikkerhed eller levering."
       },
       "retention": {
         "title": "Opbevaring",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Andre synspunkter på Spørgsmålskompasset",
+        "label": "Andre synspunkter på Lederkompasset",
         "placeholder": "Skriv din feedback her...",
         "privacyNote": "Medtag venligst ikke personoplysninger i din feedback."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Din selvevalueringsrapport vil automatisk blive slettet inden for en time. Sørg for at downloade den for at gemme dine resultater."
   },
   "assistantPage": {
-    "metaTitle": "AI-assistent — Det menneskecentrerede kompas",
+    "metaTitle": "AI-assistent — Lederkompasset",
     "metaDescription": "Selvstændig AI-assistent til spørgsmål om menneskecentrerede services.",
     "backToHome": "Tilbage til forsiden",
     "comingSoonTag": "Kommer snart",

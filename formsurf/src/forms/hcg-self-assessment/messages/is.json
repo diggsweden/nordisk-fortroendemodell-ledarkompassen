@@ -1,6 +1,6 @@
 {
   "hcg-self-assessment": {
-    "name": "Mannmiðað spurningakompass",
+    "name": "Leiðtogaáttavitinn",
     "description": "Sjálfsmat fyrir mannmiðaða stafræna stjórnun"
   },
   "sections": {
@@ -219,7 +219,7 @@
       "download": "Hlaða niður skýrslu",
       "generating": "Bý til skýrslu...",
       "error": "Mistókst að búa til skýrslu",
-      "disclaimer": "Þessi skýrsla var sjálfkrafa búin til með gervigreindargreiningu sem byggir á upplýsingum sem sendar voru inn í gegnum mannmiðaða spurningakompassið. Hún er hugsuð sem upphafspunktur fyrir ígrundun og umræðu og kemur ekki í stað faglegrar stjórnunarmats.",
+      "disclaimer": "Þessi skýrsla var sjálfkrafa búin til með gervigreindargreiningu sem byggir á upplýsingum sem sendar voru inn í gegnum Leiðtogaáttavitann. Hún er hugsuð sem upphafspunktur fyrir ígrundun og umræðu og kemur ekki í stað faglegrar stjórnunarmats.",
       "backToOverview": "Aftur í yfirlit"
     }
   },

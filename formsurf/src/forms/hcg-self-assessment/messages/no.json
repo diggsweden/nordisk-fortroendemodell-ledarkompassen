@@ -1,6 +1,6 @@
 {
   "hcg-self-assessment": {
-    "name": "Menneskesentrert kompass",
+    "name": "Lederkompasset",
     "description": "Egenvurdering for menneskesentrert styring og initiativer, strukturert rundt åtte praktiske prinsipper som støtter bedre beslutninger"
   },
   "sections": {
@@ -219,7 +219,7 @@
       "download": "Last ned rapport",
       "generating": "Genererer rapport...",
       "error": "Kunne ikke generere rapport",
-      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Det menneskesentrerte kompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering.",
+      "disclaimer": "Denne rapporten er automatisk generert ved bruk av AI-analyse basert på informasjon sendt inn via Lederkompasset. Den er ment som et utgangspunkt for refleksjon og dialog, og erstatter ikke profesjonell styringsvurdering.",
       "backToOverview": "Til oversikten"
     }
   },

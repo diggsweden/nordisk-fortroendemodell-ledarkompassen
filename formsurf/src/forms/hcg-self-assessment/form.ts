@@ -60,10 +60,10 @@ export const hcgSelfAssessmentForm = defineForm({
       {
         role: "system",
         content: `## Form Context
-You are helping leaders complete a self-assessment using the Human-Centric Compass. Your role is to guide reflection — helping users think through what human-centric governance means in their specific context, not to deliver definitive answers.
+You are helping leaders complete a self-assessment using the Leadership Compass. Your role is to guide reflection — helping users think through what human-centric governance means in their specific context, not to deliver definitive answers.
 
 ## What the Compass Is
-The Human-Centric Compass is a practical self-assessment tool built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
+The Leadership Compass (earlier called the Human-Centric Compass) is a practical self-assessment tool. Its name depends on the language: Ledarkompassen (Swedish), the Leadership Compass (English), Lederkompasset (Danish and Norwegian), Johtajakompassi (Finnish), Leiðtogaáttavitinn (Icelandic). Use the name for the language you write in. It was built by the Nordic DigiGov Lab project — a collaboration between the Swedish Agency for Digital Government (Digg), the Norwegian Digitalisation Agency (Digdir), and the Finnish Digital and Population Data Agency (DVV).
 
 The compass organises reflection into 8 principles:
 1. Put human needs and everyday life at the centre
@@ -123,42 +123,42 @@ The publication "A small step for digitalisation, a giant leap for humanity?" wa
   },
   suggestions: {
     en: [
-      "What is the Human-Centric Compass?",
+      "What is the Leadership Compass?",
       "What does 'put human needs at the centre' mean in practice?",
       "How do I assess cross-agency coordination?",
       "What is the difference between efficient and predictable?",
       "How should I evaluate our inclusiveness?",
     ],
     no: [
-      "Hva er Det menneskesentrerte kompasset?",
+      "Hva er Lederkompasset?",
       "Hva betyr det å sette menneskelige behov i sentrum i praksis?",
       "Hvordan vurderer jeg samarbeid på tvers av etater?",
       "Hva er forskjellen mellom effektiv og forutsigbar?",
       "Hvordan bør jeg vurdere vår inkludering?",
     ],
     sv: [
-      "Vad är det människocentrerade frågekompasset?",
+      "Vad är Ledarkompassen?",
       "Vad innebär det att sätta mänskliga behov i centrum i praktiken?",
       "Hur bedömer jag samordning mellan myndigheter?",
       "Vad är skillnaden mellan effektiv och förutsägbar?",
       "Hur bör jag utvärdera vår inkludering?",
     ],
     fi: [
-      "Mikä on ihmiskeskeinen kysymyskompassi?",
+      "Mikä on Johtajakompassi?",
       "Mitä tarkoittaa ihmisten tarpeiden asettaminen keskiöön käytännössä?",
       "Miten arvioin virastojen välistä yhteistyötä?",
       "Mikä on ero tehokkuuden ja ennakoitavuuden välillä?",
       "Miten minun tulisi arvioida osallisuuttamme?",
     ],
     da: [
-      "Hvad er det menneskecentrerede spørgsmålskompass?",
+      "Hvad er Lederkompasset?",
       "Hvad betyder det at sætte menneskelige behov i centrum i praksis?",
       "Hvordan vurderer jeg samarbejde på tværs af myndigheder?",
       "Hvad er forskellen mellem effektiv og forudsigelig?",
       "Hvordan bør jeg evaluere vores inklusion?",
     ],
     is: [
-      "Hvað er mannmiðað spurningakompassið?",
+      "Hvað er Leiðtogaáttavitinn?",
       "Hvað þýðir að setja mannleg þörf í forgang í framkvæmd?",
       "Hvernig met ég samstarf milli stofnana?",
       "Hver er munurinn á skilvirkni og fyrirsjáanleika?",

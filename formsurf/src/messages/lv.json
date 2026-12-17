@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "Cilvēkcentrētais kompass",
+    "title": "Līderu kompass",
     "description": "MI atbalstīts ceļvedis, kas palīdz vadītājiem novērtēt un pilnveidot cilvēkcentrētu pārvaldību digitālajā transformācijā",
-    "titleTemplate": "Cilvēkcentrētais kompass"
+    "titleTemplate": "Līderu kompass"
   },
   "common": {
     "submit": "Iesniegt",
@@ -267,7 +267,7 @@
   "aboutPage": {
     "backToHome": "Atpakaļ uz sākumlapu",
     "metaTitle": "Privātuma politika un sīkdatnes",
-    "metaDescription": "Kā Cilvēkcentrētais kompass apstrādā datus, izmanto sīkdatnes un sadarbojas ar trešo pušu pakalpojumiem.",
+    "metaDescription": "Kā Līderu kompass apstrādā datus, izmanto sīkdatnes un sadarbojas ar trešo pušu pakalpojumiem.",
     "title": "Privātuma politika un sīkdatnes",
     "intro": "Šajā lapā paskaidrots, kāda informācija tiek apstrādāta, kad izmantojat pašnovērtējumu un MI asistentu, kādi pakalpojumi ir iesaistīti un kādas sīkdatnes (ja tādas ir) tiek izmantotas.",
     "sections": {
@@ -310,7 +310,7 @@
       },
       "cookies": {
         "title": "Sīkdatnes",
-        "body": "Cilvēkcentrētais kompass neizmanto sīkdatnes valodas iestatījuma saglabāšanai (lokalizācija ir daļa no URL) un neizmanto mārketinga sīkdatnes. Analītika var tikt vākta ar Matomo; atkarībā no konfigurācijas Matomo var izmantot pirmās puses sīkdatnes vai darboties bez tām. Dažas mitināšanas platformas drošības vai piegādes nolūkos var iestatīt arī obligāti nepieciešamas sīkdatnes."
+        "body": "Līderu kompass neizmanto sīkdatnes valodas iestatījuma saglabāšanai (lokalizācija ir daļa no URL) un neizmanto mārketinga sīkdatnes. Analītika var tikt vākta ar Matomo; atkarībā no konfigurācijas Matomo var izmantot pirmās puses sīkdatnes vai darboties bez tām. Dažas mitināšanas platformas drošības vai piegādes nolūkos var iestatīt arī obligāti nepieciešamas sīkdatnes."
       },
       "retention": {
         "title": "Datu glabāšana",
@@ -357,7 +357,7 @@
         }
       },
       "comment": {
-        "label": "Citi viedokļi par Cilvēkcentrēto kompasu",
+        "label": "Citi viedokļi par Līderu kompasu",
         "placeholder": "Rakstiet savas atsauksmes šeit...",
         "privacyNote": "Lūdzu, neiekļaujiet atsauksmēs personas datus."
       },
@@ -372,7 +372,7 @@
     "downloadWarning": "Jūsu pašnovērtējuma ziņojums tiks automātiski dzēsts stundas laikā. Noteikti lejupielādējiet to, lai saglabātu savus rezultātus."
   },
   "assistantPage": {
-    "metaTitle": "MI asistents — Cilvēkcentrētais kompass",
+    "metaTitle": "MI asistents — Līderu kompass",
     "metaDescription": "Atsevišķs MI asistents jautājumiem par cilvēkcentrētiem pakalpojumiem.",
     "backToHome": "Atpakaļ uz sākumlapu",
     "comingSoonTag": "Drīzumā",

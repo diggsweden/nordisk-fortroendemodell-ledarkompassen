@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "The Human-Centric Compass",
+    "title": "The Leadership Compass",
     "description": "AI-assisted guide to help leaders assess and improve human-centric governance in digital transformation",
-    "titleTemplate": "Human-Centric Compass"
+    "titleTemplate": "Leadership Compass"
   },
   "common": {
     "submit": "Submit",
@@ -282,7 +282,7 @@
   "aboutPage": {
     "backToHome": "Back to home",
     "metaTitle": "Privacy policy and cookies",
-    "metaDescription": "How the Human-Centric Compass processes data, uses cookies, and works with third-party services.",
+    "metaDescription": "How the Leadership Compass processes data, uses cookies, and works with third-party services.",
     "title": "Privacy policy and cookies",
     "intro": "This page explains what information is processed when you use the self-assessment and the AI assistant, which services are involved, and what cookies (if any) are used.",
     "sections": {
@@ -325,7 +325,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "The Human-Centric Compass does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
+        "body": "The Leadership Compass does not set cookies to remember your language (the locale is part of the URL) and does not use marketing cookies. Analytics may be collected with Matomo; depending on configuration, Matomo may use first-party cookies or run without cookies. Some hosting platforms may also set strictly necessary cookies for security or delivery."
       },
       "retention": {
         "title": "Retention",
@@ -372,7 +372,7 @@
         }
       },
       "comment": {
-        "label": "Other views on the Human-Centric Compass",
+        "label": "Other views on the Leadership Compass",
         "placeholder": "Write your feedback here...",
         "privacyNote": "Please do not include any personal data in your feedback."
       },
@@ -387,7 +387,7 @@
     "downloadWarning": "Your self-assessment report will automatically be deleted within an hour. Make sure to download it to save your results."
   },
   "assistantPage": {
-    "metaTitle": "AI assistant — The Human-Centric Compass",
+    "metaTitle": "AI assistant — The Leadership Compass",
     "metaDescription": "Standalone AI assistant for human-centered services questions.",
     "backToHome": "Back to home",
     "comingSoonTag": "Coming soon",
