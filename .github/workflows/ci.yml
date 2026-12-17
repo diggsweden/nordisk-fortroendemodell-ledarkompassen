@@ -33,19 +33,23 @@ jobs:
         uses: dorny/paths-filter@v4
         id: filter
         with:
+          # Every pattern must match: anything in the repo except the paths
+          # that cannot affect the app (other Upsun apps, docs, tooling).
+          predicate-quantifier: every
           filters: |
             formsurf:
-              - 'formsurf/**'
+              - "**"
+              - "!docs/**"
+              - "!*.md"
+              - "!chroma/**"
+              - "!observability/**"
+              - "!new-knowledge/**"
 
   formsurf:
     name: CI (formsurf)
     needs: changes
     if: needs.changes.outputs.formsurf == 'true'
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: formsurf
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -53,7 +57,6 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v2.1.0
         with:
-          working-directory: formsurf
           runtime: node@26
           require-lockfile: true
           cache: true
@@ -87,10 +90,6 @@ jobs:
     if: needs.changes.outputs.formsurf == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: formsurf
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -98,7 +97,6 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v2.1.0
         with:
-          working-directory: formsurf
           runtime: node@26
           require-lockfile: true
           cache: true
@@ -122,5 +120,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-a11y
-          path: formsurf/test-results/
+          path: test-results/
           retention-days: 7

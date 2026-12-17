@@ -46,13 +46,14 @@ body:
     validations:
       required: false
   - type: dropdown
-    id: workspace
+    id: area
     attributes:
-      label: Affected workspace
-      description: Which part of the monorepo is affected?
+      label: Affected area
+      description: Which part of the repository is affected?
       options:
-        - formsurf
-        - repo-root / docs
+        - app
+        - deployment / infrastructure
+        - docs
         - unsure
     validations:
       required: true

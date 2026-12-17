@@ -4,7 +4,7 @@
 - Consolidates the 6 EIF chapters into one file
 - Adds minimal frontmatter (title + source) to each file
 - Uses client-named display titles
-- Writes to formsurf/src/forms/hcg-self-assessment/knowledge/
+- Writes to src/forms/hcg-self-assessment/knowledge/
 """
 from __future__ import annotations
 

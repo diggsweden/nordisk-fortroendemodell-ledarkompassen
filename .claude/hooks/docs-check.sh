@@ -30,8 +30,8 @@ CLAUDE.md
 docs/ARCHITECTURE.md
 docs/ACCESSIBILITY.md
 docs/LICENSE-EXCEPTIONS.md
-formsurf/docs/architecture.md
-formsurf/docs/ai-assistant-flow.md
+docs/APP-INTERNALS.md
+docs/ai-assistant-flow.md
 '
 
 {

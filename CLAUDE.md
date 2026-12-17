@@ -1,10 +1,4 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-
-<!-- END:nextjs-agent-rules -->
+@AGENTS.md
 
 # FormSurf — agent assistant guide
 
@@ -63,9 +57,9 @@ Services compose via `AppLayer` in `lib/effect/services/index.ts`. Run programs 
 
 This repository uses the Effect Typescript library (v4).
 
-Before writing any Effect code, first read `formsurf/node_modules/effect/AGENTS.md` **completely**, and follow the links in the file when required.
+Before writing any Effect code, first read `node_modules/effect/AGENTS.md` **completely**, and follow the links in the file when required.
 
-If you need to learn more about particular Effect apis and concepts that the guide doesn't cover, search through the source code in `formsurf/node_modules/effect/src`.
+If you need to learn more about particular Effect apis and concepts that the guide doesn't cover, search through the source code in `node_modules/effect/src`.
 
 ### AI Chat Tools
 

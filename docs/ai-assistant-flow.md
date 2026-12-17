@@ -34,7 +34,7 @@ Ett formulär = en mapp `src/forms/<id>/` med tre delar:
 - `renderers.ts` — `defineReportRenderers(...)`: rapportens
   `ReportComponent` (webbrapporten, och i sin print-layout även PDF:en). Ligger utanför `form.ts` eftersom
   formulärregistret måste vara JSX-fritt (CLI-skript kör grafen på nodes
-  inbyggda type stripping) — se `docs/architecture.md`.
+  inbyggda type stripping) — se `docs/APP-INTERNALS.md`.
 
 Server-komponenten `src/app/[locale]/form/[formId]/form/page.tsx` gör:
 

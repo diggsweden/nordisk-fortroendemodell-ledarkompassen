@@ -4,7 +4,7 @@
 fully usable with keyboard + screen reader, with no mouse.
 
 Field-level ARIA wiring lives in
-[`FieldWrapper`](../formsurf/src/components/fields/shared/field-wrapper.tsx).
+[`FieldWrapper`](../src/components/fields/shared/field-wrapper.tsx).
 This document is the contract: what we promise, how to verify it, and
 what is currently broken.
 
@@ -231,7 +231,7 @@ as a bug.
   - [ ] Test with `forced-colors: active` (Windows High Contrast); UI
         chrome must remain identifiable.
 - **Automated.**
-  - Tier 1 (`pnpm -C formsurf test`) and Tier 3 (`pnpm -C formsurf test:e2e`)
+  - Tier 1 (`pnpm test`) and Tier 3 (`pnpm test:e2e`)
     are the right home for accessibility assertions.
   - Focus-ring and control-border contrast (1.4.11) is
     `tests/e2e/focus-contrast.spec.ts`: keyboard-driven ring

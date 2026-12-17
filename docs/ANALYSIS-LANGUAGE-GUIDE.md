@@ -8,7 +8,7 @@ This guide says how the AI-generated analysis report is allowed to speak. The
 analysis system prompt is built from it and an automated check reads every
 generated report against it, so a change agreed here changes the product. The
 machine-readable version is
-`formsurf/src/forms/hcg-self-assessment/analysis-register.ts`.
+`src/forms/hcg-self-assessment/analysis-register.ts`.
 
 ## What the report is
 
@@ -233,13 +233,13 @@ all.
 - A principle nobody answered is shown as *Inte besvarat* instead of a level,
   a risk and a score, and the total score is computed by code from the
   answered principles only, with a line under it saying so.
-- `formsurf/tests/evals/hcg-tone.eval.integration.test.ts` runs a real
+- `tests/evals/hcg-tone.eval.integration.test.ts` runs a real
   analysis on two fixtures (one of them the client's fictitious case) and
   fails on any banned word, imperative opener or third-person subject, on the
   two sentences the client quoted, on any statement that cites a question id
   which does not exist in the form, on an empty discussion point and on a
   sentence printed twice. It also scores each report with a sentence grader
-  (`formsurf/tests/evals/hcg-sentence-grader.ts`) on a model other than the
+  (`tests/evals/hcg-sentence-grader.ts`) on a model other than the
   writer's: how many sentences misreport an answer, claim a gap the form
   never asked about, or propose a measure. Those counts are measured, and
   only the misreport count is gated: the eval fails when a report has more
@@ -247,7 +247,7 @@ all.
   that case (25 for the permit case, 10 for the proactive-services case).
   The ceiling catches a clear regression, not a small change.
 - The grader is checked against a reference set
-  (`formsurf/tests/evals/fixtures/hcg-reference`): 44 generated reports in
+  (`tests/evals/fixtures/hcg-reference`): 44 generated reports in
   Swedish and Norwegian, read sentence by sentence by independent readers.
   On the 20 validation reports it flags 88 % of the sentences the readers
   marked (76 % of the misreported answers, every gap the form never asked
@@ -259,7 +259,7 @@ all.
   grader is known to miss is listed at the top of `hcg-sentence-grader.ts`:
   a middle answer read as uncertainty, a gap that another answer fills, and
   a limit moved from one answer to another.
-- `formsurf/tests/evals/hcg-review.eval.integration.test.ts` measures the
+- `tests/evals/hcg-review.eval.integration.test.ts` measures the
   runtime reviewer on the same set: it is shown the unreviewed drafts, the
   way the pipeline shows them, and scored on how many of the strings with a
   marked sentence it fails. On the 20 validation drafts that is 40 % (44 %

@@ -1,9 +1,9 @@
 # FormSurf — system architecture
 
 This document is for architects, senior engineers, and reviewers
-evaluating FormSurf as a whole. It complements the per-workspace docs:
+evaluating FormSurf as a whole. It complements:
 
-- [`formsurf/docs/architecture.md`](../formsurf/docs/architecture.md) — Next.js app internals.
+- [`APP-INTERNALS.md`](./APP-INTERNALS.md) — Next.js app internals.
 - [`docs/deploy/upsun.md`](./deploy/upsun.md) — deployment topology on Upsun.
 
 ## High-level diagram
@@ -11,7 +11,7 @@ evaluating FormSurf as a whole. It complements the per-workspace docs:
 ```mermaid
 flowchart LR
     User([User browser])
-    App[FormSurf<br/>Next.js app<br/>formsurf/]
+    App[FormSurf<br/>Next.js app<br/>repo root]
     Chroma[(ChromaDB<br/>vector store)]
     Valkey[(Valkey<br/>Redis-compat)]
     Tika[(Apache Tika<br/>text extraction)]
@@ -68,12 +68,12 @@ to any form with an `analysisConfiguration`.
 5. **Report stored + rendered.** `AnalysisStorageService` persists the
    report to Valkey with a TTL. The results page reads from Valkey and
    renders via the form's `ReportComponent`, resolved by form id from the
-   renderer registry (`formsurf/src/forms/report-renderers.ts`) — kept
+   renderer registry (`src/forms/report-renderers.ts`) — kept
    apart from the form registry so the form graph stays JSX-free for CLI
    scripts running under node's type stripping.
 
-The data model lives in `formsurf/src/lib/effect/services/analysis-types.ts`
-and `formsurf/src/forms/<form-id>/report-schema.ts`.
+The data model lives in `src/lib/effect/services/analysis-types.ts`
+and `src/forms/<form-id>/report-schema.ts`.
 
 ## RAG: ingestion and retrieval
 
@@ -81,7 +81,7 @@ and `formsurf/src/forms/<form-id>/report-schema.ts`.
 Documents (PDF, DOCX, MD, …)
         │
         ▼
-formsurf/scripts/ingest-knowledge.ts  (`pnpm -C formsurf ingest`)
+scripts/ingest-knowledge.ts  (`pnpm ingest`)
         │
         │  Tika REST  (text extraction)
         │  langchain text splitter (contextual chunking)
@@ -97,7 +97,7 @@ Sources injected into the prompt and tracked for [§N] citation
 ```
 
 Collection naming is centralised in
-[`formsurf/src/forms/types.ts`](../formsurf/src/forms/types.ts) via
+[`src/forms/types.ts`](../src/forms/types.ts) via
 `getKnowledgeCollection(formId)` (the Python ingest script uses the
 same `<formId>-docs` convention). `CitationService` validates inline
 `[§N]` citations against the actual retrieved sources before a section
@@ -127,7 +127,7 @@ Jaeger for OTLP traces.
 
 ## Security boundaries
 
-- **Inbound API protection** (`formsurf/src/proxy.ts`): IP-based rate
+- **Inbound API protection** (`src/proxy.ts`): IP-based rate
   limiting (Valkey-backed in production, in-memory in tests, disabled
   in dev when `VALKEY_HOST` is unset). Browser-like `User-Agent` is
   required for `/api/*` and Server Actions; a trusted-token header
@@ -154,7 +154,7 @@ Jaeger for OTLP traces.
 ## Logging & observability
 
 - **Structured logs.** Effect's logger
-  (`formsurf/src/lib/effect/logger.ts`) emits one JSON object per line
+  (`src/lib/effect/logger.ts`) emits one JSON object per line
   to stdout in production, and each line carries `trace_id` / `span_id`
   pulled from the current Effect span. In development it switches to
   Effect's pretty logger. `LOG_LEVEL` sets the minimum level.
@@ -207,12 +207,12 @@ Jaeger for OTLP traces.
 
 ## Where to extend the system
 
-- New form → drop a directory under `formsurf/src/forms/`, register it
+- New form → drop a directory under `src/forms/`, register it
   in `src/forms/index.ts`, ingest its knowledge corpus into Chroma.
-- New AI tool → schema + executor under `formsurf/src/lib/ai/tools/`,
+- New AI tool → schema + executor under `src/lib/ai/tools/`,
   register through `ToolRegistry`.
-- New Effect service → file under `formsurf/src/lib/effect/services/`,
+- New Effect service → file under `src/lib/effect/services/`,
   declare `dependencies`, merge into `AppLayer`.
 - New deployment target → add a deploy doc under `docs/deploy/<target>.md`
-  and link to it from the root README. Do not add target-specific
-  recipes inline in workspace READMEs — they belong in `docs/deploy/`.
+  and link to it from the README. Do not add target-specific
+  recipes inline in the README — they belong in `docs/deploy/`.

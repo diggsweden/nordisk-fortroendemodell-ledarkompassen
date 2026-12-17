@@ -1,5 +1,5 @@
 {
-  "typescript.tsdk": "formsurf/node_modules/typescript/lib",
+  "typescript.tsdk": "node_modules/typescript/lib",
   "typescript.enablePromptUseWorkspaceTsdk": true,
   "cSpell.language": "en,sv",
   "cSpell.words": ["Valkey"],
@@ -7,8 +7,6 @@
     "source.fixAll.biome": "explicit",
     "source.organizeImports.biome": "explicit"
   },
-  // TODO: This is a temporary solution to get the LSP working.
-  "biome.lsp.bin": "formsurf/node_modules/.bin/biome",
   "[typescript]": {
     "editor.tabSize": 2,
     "editor.insertSpaces": true,

@@ -27,7 +27,7 @@
  *
  * Run:
  *   docker compose up -d chroma
- *   pnpm -C formsurf exec vitest run --config vitest.integration.config.ts \
+ *   pnpm exec vitest run --config vitest.integration.config.ts \
  *     tests/diagnostics/hcg-source-coverage.integration.test.ts
  */
 import { Effect, Layer } from "effect";
@@ -112,7 +112,7 @@ describe("HCC source-coverage diagnostics", () => {
   beforeAll(async () => {
     expect(
       process.env.CHROMA_COLLECTION_PREFIX,
-      "diagnostics must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in formsurf/.env.test",
+      "diagnostics must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in .env.test",
     ).toBe("diag-");
 
     const program = Effect.gen(function* () {

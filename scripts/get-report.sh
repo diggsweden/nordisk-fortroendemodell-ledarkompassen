@@ -74,8 +74,8 @@ else
     exit 1
   fi
 
-  # The compose file lives one level above the app; -T keeps stdout a clean pipe.
-  docker compose -f "$REPO/../docker-compose.yml" exec -T valkey \
+  # -T keeps stdout a clean pipe.
+  docker compose -f "$REPO/docker-compose.yml" exec -T valkey \
     valkey-cli -n "$DB" get "analysis:$UUID" > "$TMP"
 fi
 

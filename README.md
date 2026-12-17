@@ -10,10 +10,10 @@ citable, source-referenced report.
 
 ## Included forms
 
-- **AI Risk Assessment** (`formsurf/src/forms/ai-risk-assessment/`) —
+- **AI Risk Assessment** (`src/forms/ai-risk-assessment/`) —
   assesses an AI initiative against the trust model, GDPR, and the EU AI
   Act, and produces a multi-phase, source-referenced analysis report.
-- **The Human-Centric Compass** (`formsurf/src/forms/hcg-self-assessment/`) —
+- **The Human-Centric Compass** (`src/forms/hcg-self-assessment/`) —
   a self-assessment for public sector leaders based on the
   [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance)
   framework from the Nordic DigiGov Lab (DIGG, Digdir, et al.). Covers 9
@@ -32,24 +32,24 @@ deployment outside Upsun, and English-first defaults.
 
 ## Repository layout
 
+The repository is a single Next.js application. The other directories
+hold the backing services it deploys next to and their configuration.
+
 ```text
 .
-├── formsurf/             # Next.js 16 application — chat, forms, RAG
-│   ├── src/              # App Router, components, Effect services
-│   ├── docs/             # App-level architecture notes
-│   └── scripts/          # Knowledge ingestion CLI
-├── docs/                 # Cross-cutting docs (PRD, architecture, deploy)
-│   ├── ARCHITECTURE.md
-│   ├── PRD.md
-│   ├── ACCESSIBILITY.md
-│   ├── LICENSE-EXCEPTIONS.md
-│   └── deploy/
-│       └── upsun.md
-├── chroma/               # ChromaDB Upsun app definition (source root)
-├── tests/                # Cross-service smoke tests
-├── .github/              # Issue/PR templates, CODEOWNERS, workflows
+├── src/                  # App Router, components, Effect services, forms
+├── scripts/              # Knowledge ingestion CLI and dev helpers
+├── tests/                # Integration, eval, e2e and smoke tests
+├── docs/                 # PRD, architecture, deploy, accessibility
+│   ├── ARCHITECTURE.md   # System-level view
+│   ├── APP-INTERNALS.md  # Next.js app internals
+│   └── deploy/upsun.md
+├── chroma/               # ChromaDB Upsun app (its own source root)
+├── observability/jaeger/ # Jaeger Upsun app (its own source root)
 ├── .upsun/               # Upsun deployment configuration
+├── .github/              # Issue/PR templates, CODEOWNERS, workflows
 ├── docker-compose.yml    # Local backing services + `test` profile stack
+├── Dockerfile            # Standalone production image
 ├── CLAUDE.md             # Internal agent-assistant primer
 ├── LICENSE               # MIT
 └── NOTICE                # Third-party attributions
@@ -61,31 +61,28 @@ Prerequisites: **Node.js 24+**, **pnpm 11+**, **Docker** (for the local
 ChromaDB / Valkey / Tika stack).
 
 ```bash
-git clone <repo-url> 
+git clone <repo-url>
 cd digg-ai-forms
 
-# 1. Install workspace dependencies
-pnpm install:all
+# 1. Install dependencies
+pnpm install
 
 # 2. Configure the env file
-cp formsurf/.env.example formsurf/.env.local
-# Edit formsurf/.env.local — set AI_PROVIDER and the matching API key.
+cp .env.example .env.local
+# Edit .env.local — set AI_PROVIDER and the matching API key.
 
 # 3. Start local backing services
 docker compose up -d
 
 # 4. Ingest the knowledge base into ChromaDB
 #    Required — analysis fails with ANALYSIS_ERROR if collections are missing.
-pnpm -C formsurf ingest
+pnpm ingest
 
 # 5. Run the dev stack (Next.js + AI SDK devtools)
-pnpm dev
+pnpm dev:all
 ```
 
-To run just the Next.js app without the devtools, use
-`pnpm dev:formsurf`. For the full setup walk-through (env vars,
-troubleshooting, model selection), see
-[`formsurf/README.md`](./formsurf/README.md).
+`pnpm dev` runs just the Next.js app, without the devtools.
 
 ### Local URLs
 
@@ -100,11 +97,40 @@ Individual forms:
 - <http://localhost:3000/form/ai-risk-assessment>
 - <http://localhost:3000/form/hcg-self-assessment>
 
-The app also supports per-form subdomains in dev (see
-`formsurf/next.config.ts` / `formsurf/src/lib/form-hosts.ts`), for example:
+The app also supports per-form subdomains in dev (see `next.config.ts` /
+`src/lib/form-hosts.ts`), for example:
 
 - <http://ai.localhost:3000>
 - <http://hcg.localhost:3000>
+
+## Environment variables
+
+The full reference lives in [`.env.example`](./.env.example) — copy it
+to `.env.local` and fill in the values you need. At minimum, set
+`AI_PROVIDER` and the matching API key (`MISTRAL_API_KEY` or
+`OPENAI_API_KEY`). The example file documents ChromaDB, Valkey, uploads,
+and analytics options.
+
+Integration tests and the compose `test` stack read a separate, gitignored
+`.env.test` — see [`.env.test.example`](./.env.test.example).
+
+## Architecture
+
+The app uses the Next.js App Router under `src/app/`. Server-side
+business logic is implemented as Effect services in
+`src/lib/effect/services/` and composed through `AppLayer`. The chat
+endpoint (`src/app/api/chat/route.ts`) streams responses through the AI
+SDK and exposes four tools (edit fields, highlight fields, search the
+knowledge base, navigate multi-step forms). Forms own their analysis
+pipelines — the AI Risk Assessment form, for example, runs a multi-phase
+generation pipeline that retrieves from ChromaDB, plans coverage areas,
+generates per-area sections in parallel, and synthesises an executive
+summary.
+
+For a deeper walk-through, see
+[`docs/APP-INTERNALS.md`](./docs/APP-INTERNALS.md). The system-wide view
+(boundaries, data flows, deployment topology) is in
+[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md).
 
 ## Tracing
 
@@ -129,23 +155,61 @@ trace ID, grep the app log.
 
 Self-hosting Jaeger in the project is a stopgap until there is an
 external OTel sink to send to. Exporters are configured only through
-the standard `OTEL_*` variables in `formsurf/.environment`, so moving
+the standard `OTEL_*` variables in `.environment`, so moving
 is a config change. See [`docs/deploy/upsun.md`](./docs/deploy/upsun.md)
 for the container details.
 
-## Common scripts
+## Scripts
 
-| Script                  | Purpose                                              |
-| ----------------------- | ---------------------------------------------------- |
-| `pnpm install:all`      | Install the app's dependencies (`formsurf/`)         |
-| `pnpm dev`              | Run formsurf and the AI SDK devtools                 |
-| `pnpm dev:formsurf`     | Just the Next.js app                                 |
-| `pnpm lint`             | Lint the app (Biome)                                 |
-| `pnpm typecheck`        | Type-check the app                                   |
-| `pnpm test:smoke`       | Bring up the test stack, run smoke tests, tear down  |
+| Script                      | Purpose                                                              |
+| --------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                  | Start the Next.js dev server on `http://localhost:3000`              |
+| `pnpm dev:all`              | Next.js dev server and the AI SDK devtools together                  |
+| `pnpm ai-devtools`          | Just the AI SDK devtools                                             |
+| `pnpm build`                | Production build (`next build`)                                      |
+| `pnpm start`                | Run the production build (`next start`)                              |
+| `pnpm lint`                 | Format + lint with Biome (`biome check --write`)                     |
+| `pnpm lint:check`           | Lint without writing (CI-safe)                                       |
+| `pnpm typecheck`            | TypeScript type check (`tsc --noEmit`)                               |
+| `pnpm typecheck:deprecated` | Flag usage of deprecated APIs (`node scripts/check-deprecated.ts`)   |
+| `pnpm test`                 | Tier 1 — unit tests (Vitest, happy-dom)                              |
+| `pnpm test:watch`           | Tier 1 in watch mode                                                 |
+| `pnpm test:coverage`        | Tier 1 with V8 coverage                                              |
+| `pnpm test:integration`     | Tier 2 — integration tests against real Chroma + Valkey via Docker   |
+| `pnpm test:e2e`             | Tier 3 — Playwright end-to-end against your dev server               |
+| `pnpm test:e2e:stack`       | Tier 3 against the containerised production build (see below)       |
+| `pnpm test:e2e:ui`          | Playwright in interactive mode                                       |
+| `pnpm test:smoke`           | Bring up the compose `test` stack, run smoke tests, tear down        |
+| `pnpm ingest`               | Ingest knowledge documents into ChromaDB                             |
+| `pnpm chroma:up` / `:down`  | Start/stop just the ChromaDB service from `docker-compose.yml`       |
 
-App-level scripts (build, unit/integration/e2e tests, ingest, …) live in
-[`formsurf/README.md`](./formsurf/README.md).
+## Testing
+
+The test suite is split into three tiers:
+
+- **Tier 1 — unit / component** (`pnpm test`). Vitest on happy-dom; no
+  network, no Docker. Files: `src/**/*.test.{ts,tsx}`. Configured in
+  [`vitest.config.ts`](./vitest.config.ts). Use these for pure logic,
+  React components, and Effect services with mocked dependencies.
+- **Tier 2 — integration** (`pnpm test:integration`). Vitest against
+  real ChromaDB and Valkey containers (`docker compose up -d chroma valkey`).
+  Files: `src/**/*.integration.test.ts` and `tests/**/*.integration.test.ts`.
+  Configured in [`vitest.integration.config.ts`](./vitest.integration.config.ts).
+  Use these for retrieval, citation, and storage paths that need real
+  backends.
+- **Tier 3 — end-to-end** (`pnpm test:e2e`). Playwright. Configured in
+  [`playwright.config.ts`](./playwright.config.ts). Use these for full
+  browser-driven flows.
+
+  `pnpm test:e2e` targets `:3000` and your dev server. `pnpm test:e2e:stack`
+  instead brings up the `test` compose profile and points Playwright at the
+  containerised production build on `:3100` via `PLAYWRIGHT_BASE_URL`. The
+  source is baked into that image, so `test:services:up` passes `--build` —
+  without it `docker compose up` happily starts a months-old image and the
+  suite silently tests stale code.
+
+Coverage thresholds (Tier 1) are set at 30% statements/branches/functions/lines
+in `vitest.config.ts`; raise them as the suite matures.
 
 ## Stack snapshot
 
@@ -163,7 +227,7 @@ App-level scripts (build, unit/integration/e2e tests, ingest, …) live in
 Architecture and deployment:
 
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system-level architecture, service boundaries, data flows
-- [`formsurf/docs/architecture.md`](./formsurf/docs/architecture.md) — Next.js app internals (App Router, Effect services, forms)
+- [`docs/APP-INTERNALS.md`](./docs/APP-INTERNALS.md) — Next.js app internals (App Router, Effect services, forms)
 - [`docs/deploy/upsun.md`](./docs/deploy/upsun.md) — deploying to Upsun
 
 Product and policy:

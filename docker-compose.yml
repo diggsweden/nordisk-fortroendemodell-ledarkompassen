@@ -111,7 +111,7 @@ services:
     ports:
       - "3001:80"
     volumes:
-      - ./formsurf/uploads:/usr/share/nginx/html/uploads:ro
+      - ./uploads:/usr/share/nginx/html/uploads:ro
 
   # =============================================================================
   # Integration test stack (profile: test)
@@ -123,7 +123,7 @@ services:
   formsurf-test:
     profiles: ["test"]
     build:
-      context: ./formsurf
+      context: .
       dockerfile: Dockerfile
     ports:
       - "3100:3000"

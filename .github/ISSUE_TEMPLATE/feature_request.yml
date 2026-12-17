@@ -33,13 +33,14 @@ body:
     validations:
       required: false
   - type: dropdown
-    id: workspace
+    id: area
     attributes:
-      label: Affected workspace
-      description: Which part of the monorepo would this change touch?
+      label: Affected area
+      description: Which part of the repository would this change touch?
       options:
-        - formsurf
-        - repo-root / docs
+        - app
+        - deployment / infrastructure
+        - docs
         - unsure
     validations:
       required: true

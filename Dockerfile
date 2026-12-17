@@ -7,8 +7,8 @@
 #   builder → build Next.js with standalone output
 #   runner  → minimal runtime, non-root user, self-contained server.js
 #
-# Build context: ./formsurf
-# Build:  docker build -t formsurf:latest -f formsurf/Dockerfile formsurf
+# Build context: the repository root
+# Build:  docker build -t formsurf:latest .
 # Run:    docker run --rm -p 3000:3000 --env-file .env formsurf:latest
 #
 # Base is node:26-slim (Debian) rather than Alpine because formsurf depends

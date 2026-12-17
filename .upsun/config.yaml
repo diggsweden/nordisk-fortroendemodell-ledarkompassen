@@ -1,7 +1,7 @@
 # Upsun Configuration for FormSurf
 #
 # Applications:
-# - frontend: Next.js application (formsurf/)
+# - frontend: Next.js application (repository root)
 # - chroma: ChromaDB vector database
 # - jaeger: self-hosted trace store + UI (observability/jaeger/)
 #
@@ -27,7 +27,9 @@ applications:
     build:
       flavor: none
     source:
-      root: "formsurf"
+      # The Next.js app is the repository root. chroma and jaeger below build
+      # from their own subdirectories; Upsun splits the tree per app root.
+      root: "/"
 
     # Writable mounts for Next.js runtime caching (ISR, images) and uploads
     mounts:

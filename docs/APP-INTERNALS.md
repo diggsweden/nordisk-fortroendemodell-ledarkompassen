@@ -1,15 +1,15 @@
 # FormSurf — application architecture
 
-This document is the orientation for contributors working inside
-`formsurf/`. It covers the App Router layout, how Effect services are
+This document is the orientation for contributors working on
+the Next.js app. It covers the App Router layout, how Effect services are
 organised, how forms plug in, the chat / RAG flow, component
 conventions, and the build / config files. The system-wide view (every
-service in the monorepo, deployment topology) lives in
-[`../../docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
+service in the repo, deployment topology) lives in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
 ## App Router structure
 
-Routes live under `formsurf/src/app/`:
+Routes live under `src/app/`:
 
 ```text
 src/app/
@@ -69,11 +69,11 @@ Effect's own guide, `node_modules/effect/AGENTS.md`, covers the patterns for
 writing services; run programs only through `runEffect` or `runWithServices`
 (see `src/lib/effect/runtime.ts` and `request-span.ts`). The high-level rules (typed errors, no `import "barrel"` files, server
 modules guarded by `import "server-only"`) are summarised in
-[`CLAUDE.md`](../../CLAUDE.md).
+[`CLAUDE.md`](../CLAUDE.md).
 
 ## Forms domain
 
-Forms live in `formsurf/src/forms/`. Each form is a self-contained
+Forms live in `src/forms/`. Each form is a self-contained
 module with its own schema, AI configuration, optional analysis
 pipeline, and colocated translations. The registry is in
 [`forms/index.ts`](../src/forms/index.ts):
@@ -160,7 +160,7 @@ proxy accepts on `/print/…` in place of a login.
 
 ## Chat & RAG flow
 
-The chat endpoint is `formsurf/src/app/api/chat/route.ts`. It accepts a
+The chat endpoint is `src/app/api/chat/route.ts`. It accepts a
 `UIMessage`-formatted request from the AI SDK client and streams a
 response back as NDJSON.
 
@@ -203,7 +203,7 @@ Client-side tools are dispatched by `ChatProvider.onToolCall()` via
 `getClientToolExecutor()` from `src/lib/ai/tools/clientRegistry.tsx`.
 
 The analysis pipeline (used by the AI Risk Assessment form) is a
-separate Effect program — `formsurf/src/forms/ai-risk-assessment/analyze.ts`.
+separate Effect program — `src/forms/ai-risk-assessment/analyze.ts`.
 It runs in three phases (retrieval + planning, parallel section
 generation, executive summary synthesis) and persists its output via
 `AnalysisStorageService`.
@@ -236,7 +236,7 @@ Conventions:
   and highlights stay isolated from the surrounding form state. Storing
   AI state at form-level causes wholesale re-renders.
 - Generate consistent ARIA IDs with `useFieldIds(fieldId)`. Follow the
-  rules in [`../../docs/ACCESSIBILITY.md`](../../docs/ACCESSIBILITY.md).
+  rules in [`ACCESSIBILITY.md`](./ACCESSIBILITY.md).
 - No `dark:` Tailwind classes — the design system does not yet provide a
   dark-mode token palette.
 

@@ -1,4 +1,4 @@
-# Files excluded from the Docker build context for formsurf.
+# Files excluded from the Docker build context (the repository root).
 # Keeps the build context small and prevents secrets, build artefacts,
 # and developer state from leaking into the published image.
 
@@ -53,8 +53,12 @@ src/test-utils
 # Lint / editor / meta config — not a build input, so keep it out of the
 # context to avoid busting the `COPY . .` layer on unrelated changes.
 components.json
-README.md
+*.md
 LICENSE
+NOTICE
+.editorconfig
+.mcp.json
+skills-lock.json
 
 # Test config (not needed at runtime)
 vitest.config.ts
@@ -65,3 +69,15 @@ playwright.config.ts
 # Container artefacts
 Dockerfile
 .dockerignore
+docker-compose.yml
+
+# Other Upsun apps and repo tooling that live beside the Next.js app
+chroma
+observability
+new-knowledge
+audit-reports
+.firecrawl
+.agents
+.github
+.plans
+.upsun

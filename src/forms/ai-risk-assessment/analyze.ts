@@ -136,7 +136,7 @@ const roadmapTimeframeSchema = z.object({
 // Design for the replacement primitive:
 //   docs/superpowers/specs/2026-08-13-hcc-source-coverage-design.md
 // Diagnostics to baseline this form before/after:
-//   formsurf/tests/diagnostics/hcg-source-coverage.integration.test.ts
+//   tests/diagnostics/hcg-source-coverage.integration.test.ts
 const MAX_BRIEF_CHARS = 8000;
 
 const CITE_INSTRUCTION = `

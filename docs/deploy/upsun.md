@@ -8,7 +8,7 @@ the workspace READMEs deliberately do not duplicate it.
 
 FormSurf is configured as a multi-app Upsun project:
 
-- **`frontend`** — the Next.js app (`formsurf/`).
+- **`frontend`** — the Next.js app (the repository root).
 - **`chroma`** — the ChromaDB server (`chroma/` source root).
 - **`jaeger`** — self-hosted trace store and UI (`observability/jaeger/`).
 - **`valkey`** — managed `valkey:9.1` service (Redis-compatible KV).
@@ -190,7 +190,7 @@ upsun variable:create --name env:OPENAI_API_KEY \
 
 Optional variables (only set if you need them): `OPENAI_BASE_URL`,
 `API_ACCESS_TOKEN`, `NEXT_PUBLIC_MATOMO_*`. See
-[`formsurf/.env.example`](../../formsurf/.env.example) for the full
+[`.env.example`](../../.env.example) for the full
 list.
 
 The frontend's `UPLOADS_URL_PREFIX` and `UPLOADS_DISK_PATH` are computed
@@ -205,7 +205,7 @@ environment variables (`PLATFORM_RELATIONSHIPS`) at runtime. The
 frontend reads ChromaDB and Valkey through the standard Upsun
 relationship envs.
 
-The frontend also relates to `jaeger`, which `formsurf/.environment`
+The frontend also relates to `jaeger`, which `.environment`
 turns into `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. Relationships are one
 directional and Upsun rejects cycles, so `jaeger` must never declare a
 relationship back to `frontend`.
@@ -235,7 +235,7 @@ the cache key — `next-intl`'s `localeCookie` is disabled, so no other
 cookie affects the response):
 
 - `https://fortroendemodellen.dataportal.se/` — the AI Risk Assessment form.
-  Marked `primary: true`; `formsurf/.environment` derives `APP_URL` (and
+  Marked `primary: true`; `.environment` derives `APP_URL` (and
   `UPLOADS_URL_PREFIX`) from the primary route, so this must stay explicit
   rather than left to Upsun's alphabetical fallback.
 - `https://ledarkompassen.dataportal.se/` — the Human-Centric Governance form.
@@ -263,10 +263,10 @@ rewrite so the form stays fully prerendered — no dynamic rendering.
 | Layer | File | Responsibility |
 | ----- | ---- | -------------- |
 | Routes | [`.upsun/config.yaml`](../../.upsun/config.yaml) | `fortroendemodellen.dataportal.se` / `ledarkompassen.dataportal.se` → `frontend` upstream. Upsun preserves the `Host` header to the container. |
-| Host → form map | [`formsurf/src/lib/form-hosts.ts`](../../formsurf/src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
-| Proxy | [`formsurf/src/proxy.ts`](../../formsurf/src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<formId>/form`, and bounces any explicit `/form/*` path back to the root so the internal path never surfaces and the *other* form is unreachable. |
-| Locale switch | [`formsurf/src/components/navigation/language-selector.tsx`](../../formsurf/src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden path never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
-| Server Actions | [`formsurf/next.config.ts`](../../formsurf/next.config.ts) + [`formsurf/.environment`](../../formsurf/.environment) | `serverActions.allowedOrigins` is read from `SERVER_ACTIONS_ALLOWED_ORIGINS`, which `.environment` derives from the live `PLATFORM_ROUTES` (all upstream routes served by this app). Belt-and-suspenders for the Server Action CSRF origin check. |
+| Host → form map | [`src/lib/form-hosts.ts`](../../src/lib/form-hosts.ts) | `SUBDOMAIN_TO_FORM_ID` maps the leftmost host label (`fortroendemodellen`, `ledarkompassen`) to a form id. Client-safe (no server-only imports) so it is shared by the proxy and the language selector. |
+| Proxy | [`src/proxy.ts`](../../src/proxy.ts) | `handleFormSubdomain()`: rewrites the subdomain (locale-)root to `/[locale]/form/<formId>/form`, and bounces any explicit `/form/*` path back to the root so the internal path never surfaces and the *other* form is unreachable. |
+| Locale switch | [`src/components/navigation/language-selector.tsx`](../../src/components/navigation/language-selector.tsx) | On a form subdomain at the root, switches locale by staying at the root (`/` → `/sv`) so the hidden path never leaks during client-side navigation. Shared routes (`/results`, `/assistant`) keep their own path. |
+| Server Actions | [`next.config.ts`](../../next.config.ts) + [`.environment`](../../.environment) | `serverActions.allowedOrigins` is read from `SERVER_ACTIONS_ALLOWED_ORIGINS`, which `.environment` derives from the live `PLATFORM_ROUTES` (all upstream routes served by this app). Belt-and-suspenders for the Server Action CSRF origin check. |
 
 Request flow for `fortroendemodellen.example.com/`:
 
@@ -281,7 +281,7 @@ translation for the form routes, since the internal path never appears
 in the address bar on the subdomains.
 
 Behaviour is covered by unit tests in
-[`formsurf/src/proxy.test.ts`](../../formsurf/src/proxy.test.ts)
+[`src/proxy.test.ts`](../../src/proxy.test.ts)
 ("proxy form subdomain virtualization"). Those tests mock the host→form
 map, so renaming subdomains or form ids does not require touching them.
 
@@ -296,8 +296,8 @@ map, so renaming subdomains or form ids does not require touching them.
      cache: { enabled: true, cookies: ["auth-token"] }
    ```
 
-2. Map the label to the form id in `formsurf/src/lib/form-hosts.ts`
-   (the id must exist in `formsurf/src/forms/form-ids.ts` — a typo is a
+2. Map the label to the form id in `src/lib/form-hosts.ts`
+   (the id must exist in `src/forms/form-ids.ts` — a typo is a
    build error, and a unit test keeps this map in sync with the routes
    in `.upsun/config.yaml`):
 
@@ -385,7 +385,7 @@ whichever hostnames are active.
   and the cron has not deleted recent files (`mmin +1440` runs hourly).
 - **A form subdomain shows the marketing/index page, not the form.** The
   host label is not in `SUBDOMAIN_TO_FORM_ID`
-  (`formsurf/src/lib/form-hosts.ts`), or the generated preview-env
+  (`src/lib/form-hosts.ts`), or the generated preview-env
   hostname dropped the `fortroendemodellen.`/`ledarkompassen.` prefix.
   Check the incoming `Host`
   header in `upsun log -A frontend`.

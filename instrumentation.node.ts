@@ -10,7 +10,7 @@
  * - Local dev:  OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 (docker-compose jaeger)
  * - Upsun:      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://jaeger.internal/v1/traces
  *               plus _HEADERS / _PROTOCOL / sampler vars, all set in
- *               formsurf/.environment
+ *               .environment
  *
  * Other variables @vercel/otel honours that we rely on:
  * - OTEL_SERVICE_NAME: service.name (see SERVICE_NAME below)

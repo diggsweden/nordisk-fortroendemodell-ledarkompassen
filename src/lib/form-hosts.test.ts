@@ -56,8 +56,8 @@ describe("getAnalyticsFormName", () => {
 // read env vars or other files), and the app needs the map client-side. This
 // test enforces that the two stay in sync instead.
 describe("SUBDOMAIN_TO_FORM_ID <-> .upsun/config.yaml routes", () => {
-  // Vitest runs with cwd = formsurf/; the Upsun config lives at the repo root.
-  const configPath = resolve(process.cwd(), "../.upsun/config.yaml");
+  // Vitest runs with cwd = the repo root, where the Upsun config lives.
+  const configPath = resolve(process.cwd(), ".upsun/config.yaml");
   const config = readFileSync(configPath, "utf8");
 
   // Only routes served by the frontend app are form routes. Infrastructure apps

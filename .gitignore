@@ -34,4 +34,75 @@ bakgrundfamilj.jpeg
 RAG Källor.*
 
 # Stray output from a mistyped --full-page CLI flag
-formsurf/--full-page
+/--full-page
+
+# =============================================================================
+# Next.js application
+# =============================================================================
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+!.env.test.example
+!.env.development
+!.env
+
+# Upsun environment file.
+!.environment
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# upsun pnpm
+.local/
+
+# ai sdk devtools
+.devtools
+# next-agents-md
+.next-docs/
+
+# uploaded files (temporary storage)
+/uploads/
+
+# e2e test results
+test-results
+
+# eval run artifacts (generated reports kept for manual coherence review)
+tests/evals/.output/
+
+# Local PDF preview fixtures (dumped Valkey analysis blobs)
+dev-reports/

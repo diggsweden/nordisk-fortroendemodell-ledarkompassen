@@ -12,19 +12,19 @@ causes are flagged below.
 
 ## Method
 
-A diagnostic suite (`formsurf/tests/diagnostics/hcg-source-coverage.integration.test.ts`)
+A diagnostic suite (`tests/diagnostics/hcg-source-coverage.integration.test.ts`)
 exercises the **real** pipeline — `FormKnowledgeService` ingestion, `RetrievalService.search`,
 and the actual `analyze()` — against a real local ChromaDB with the real 23-document HCC
 corpus. The only instrumented boundary is a recording probe at the `GenerationService`
 LLM call, which captures the exact prompt the model receives. No pipeline logic is mocked.
 
 Run with production-identical Mistral embeddings (requires `MISTRAL_API_KEY` in
-`formsurf/.env.test`) or, without a key, with a local ONNX embedder (same code paths,
+`.env.test`) or, without a key, with a local ONNX embedder (same code paths,
 indicative-only score magnitudes):
 
 ```bash
 docker compose up -d chroma
-pnpm -C formsurf exec vitest run --config vitest.integration.config.ts \
+pnpm exec vitest run --config vitest.integration.config.ts \
   --disable-console-intercept --silent=false \
   tests/diagnostics/hcg-source-coverage.integration.test.ts
 ```
@@ -44,7 +44,7 @@ pnpm -C formsurf exec vitest run --config vitest.integration.config.ts \
 
 ## Root-cause chain
 
-1. **Primary — silent brief truncation** (`formsurf/src/forms/hcg-self-assessment/analyze.ts:34,177-182`).
+1. **Primary — silent brief truncation** (`src/forms/hcg-self-assessment/analyze.ts:34,177-182`).
    The research brief is sliced at 8,000 characters (~8 chunks) with no logging and no
    packing strategy. 92% of retrieved content is discarded. Because sources are
    assembled **query-major**, the surviving window is query #1's top-4 — all from one
@@ -56,7 +56,7 @@ pnpm -C formsurf exec vitest run --config vitest.integration.config.ts \
    on-topic document (measured: 10/10 raw hits for query 1). Nothing groups or caps
    results per document.
 
-3. **The "coverage-aware" mechanism cannot do its job** (`formsurf/src/lib/effect/services/RetrievalService.ts:158-188`, shared code).
+3. **The "coverage-aware" mechanism cannot do its job** (`src/lib/effect/services/RetrievalService.ts:158-188`, shared code).
    It re-filters each missing document's best chunk at the same relevance floor that
    excluded the document initially. In mistral-embed space the floor passes everything,
    so coverage degrades into indiscriminately appending all 23 docs — inflating the

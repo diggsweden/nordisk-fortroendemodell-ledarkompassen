@@ -66,7 +66,7 @@ export async function hcgInput(
 export async function ingestHcgKnowledge(): Promise<void> {
   if (process.env.CHROMA_COLLECTION_PREFIX !== "diag-") {
     throw new Error(
-      "evals must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in formsurf/.env.test",
+      "evals must run namespaced — set CHROMA_COLLECTION_PREFIX=diag- in .env.test",
     );
   }
   await Effect.runPromise(

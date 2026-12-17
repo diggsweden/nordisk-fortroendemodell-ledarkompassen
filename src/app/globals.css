@@ -1,4 +1,7 @@
-@import "tailwindcss";
+/* Class names live only under src/. Without source(), automatic detection
+   starts at the repository root and walks everything beside the app: agent
+   tooling (git worktrees included), the other Upsun apps, client material. */
+@import "tailwindcss" source("..");
 @import "tw-animate-css";
 
 @source "../../node_modules/streamdown/dist/*.js";

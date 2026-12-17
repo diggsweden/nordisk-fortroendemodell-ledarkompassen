@@ -18,7 +18,7 @@
 
 - [ ] `pnpm lint` passes
 - [ ] `pnpm typecheck` passes
-- [ ] `pnpm -C formsurf test` passes (if `formsurf/` is touched)
+- [ ] `pnpm test` passes
 - [ ] No secrets, credentials, or internal-only paths added
 - [ ] Linked to the related issue or discussion below
 

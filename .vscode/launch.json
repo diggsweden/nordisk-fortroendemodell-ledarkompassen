@@ -6,7 +6,7 @@
       "type": "node-terminal",
       "request": "launch",
       "command": "pnpm run dev --inspect",
-      "cwd": "${workspaceFolder}/formsurf"
+      "cwd": "${workspaceFolder}"
     },
     {
       "name": "Next.js: debug client-side",
@@ -18,7 +18,7 @@
       "name": "Next.js: debug full stack",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/formsurf/node_modules/next/dist/bin/next",
+      "program": "${workspaceFolder}/node_modules/next/dist/bin/next",
       "runtimeArgs": ["--inspect"],
       "skipFiles": ["<node_internals>/**"],
       "serverReadyAction": {
@@ -26,7 +26,7 @@
         "killOnServerStop": true,
         "pattern": "- Local:.+(https?://.+)",
         "uriFormat": "%s",
-        "webRoot": "${workspaceFolder}/formsurf"
+        "webRoot": "${workspaceFolder}"
       }
     }
   ]
