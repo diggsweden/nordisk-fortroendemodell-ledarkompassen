@@ -1,39 +1,54 @@
-# FormSurf
+# Förtroendemodellen and Ledarkompassen
 
-FormSurf is an AI-assisted forms framework. It pairs structured form
-definitions (Zod + React Hook Form) with a streaming chat assistant and
-a RAG-backed knowledge layer, so users can fill out complex forms by
-typing or by asking the form to explain itself. Forms can also produce
-a structured analysis report — the included AI Risk Assessment form,
-for example, runs a multi-phase generation pipeline that returns a
-citable, source-referenced report.
+Two AI-assisted self-assessment tools for the public sector, built for the
+Nordic DigiGov Lab, a collaboration between the Swedish Agency for Digital
+Government (Digg), the Norwegian Digitalisation Agency (Digdir) and the
+Finnish Digital and Population Data Agency (DVV):
 
-## Included forms
+- **Förtroendemodellen** (the Trust Model) —
+  <https://fortroendemodellen.dataportal.se>
+- **Ledarkompassen** (the Leadership Compass) —
+  <https://ledarkompassen.dataportal.se>
 
-- **AI Risk Assessment** (`src/forms/ai-risk-assessment/`) —
-  assesses an AI initiative against the trust model, GDPR, and the EU AI
-  Act, and produces a multi-phase, source-referenced analysis report.
-- **The Human-Centric Compass** (`src/forms/hcg-self-assessment/`) —
+Each tool is a form with a chat assistant beside it. Users fill in the form
+by typing or by asking the assistant, which answers from a curated
+knowledge base of the relevant regulations and frameworks. When the form is
+submitted, the tool writes a structured analysis report with inline source
+references.
+
+## The tools
+
+- **Förtroendemodellen** (`src/forms/ai-risk-assessment/`) —
+  assesses an AI initiative in the public sector against the trust model,
+  GDPR and the EU AI Act, and produces a source-referenced report on
+  compliance, risks, regulatory requirements and a roadmap.
+- **Ledarkompassen** (`src/forms/hcg-self-assessment/`) —
   a self-assessment for public sector leaders based on the
   [Human Centric Governance (HCG)](https://www.digg.se/en/management-and-coordination/nordic-digigov-lab/human-centric-governance)
-  framework from the Nordic DigiGov Lab (DIGG, Digdir, et al.). Covers 9
-  governance dimensions with 22 scored questions derived from the Nordic
-  Council's recommendations and the
+  framework. Its governance dimensions draw on the Nordic Council's
+  recommendations and the
   [OECD Recommendations on Human-Centred Administrative Services](https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0503),
-  and generates a structured analysis report with practice levels,
-  strengths, gaps, and recommendations.
+  and the report covers practice levels, strengths, gaps and
+  recommendations.
+
+Both run on one Next.js application, which is this repository. Internally
+it is called **FormSurf**: a small forms framework that pairs Zod form
+definitions with a streaming chat assistant, a RAG knowledge layer and
+per-form analysis pipelines. Adding a third tool means adding a form under
+`src/forms/`.
 
 ## Status
 
-Early, in-progress open-source pass. The framework has been driving an
-internal Digitalist product for a while; this repository is a public
-extraction. Expect rough edges, especially around extension points,
-deployment outside Upsun, and English-first defaults.
+In production at the addresses above. The code was developed by
+Digitalist and is published here so it can be maintained and developed
+further in the open. Expect rough edges around deployment outside Upsun,
+which is the only hosting it has run on so far.
 
 ## Repository layout
 
-The repository is a single Next.js application. The other directories
-hold the backing services it deploys next to and their configuration.
+The Next.js application is the repository root. The other top-level
+directories hold the backing services it deploys next to, and their
+configuration.
 
 ```text
 .
@@ -57,12 +72,12 @@ hold the backing services it deploys next to and their configuration.
 
 ## Quickstart
 
-Prerequisites: **Node.js 24+**, **pnpm 11+**, **Docker** (for the local
+Prerequisites: **Node.js 26+**, **pnpm 12**, **Docker** (for the local
 ChromaDB / Valkey / Tika stack).
 
 ```bash
-git clone <repo-url>
-cd digg-ai-forms
+git clone https://github.com/diggsweden/nordisk-fortroendemodell-ledarkompassen.git
+cd nordisk-fortroendemodell-ledarkompassen
 
 # 1. Install dependencies
 pnpm install
@@ -100,8 +115,8 @@ Individual forms:
 The app also supports per-form subdomains in dev (see `next.config.ts` /
 `src/lib/form-hosts.ts`), for example:
 
-- <http://ai.localhost:3000>
-- <http://hcg.localhost:3000>
+- <http://fortroendemodellen.localhost:3000>
+- <http://ledarkompassen.localhost:3000>
 
 ## Environment variables
 
@@ -215,12 +230,12 @@ in `vitest.config.ts`; raise them as the suite matures.
 
 - **Next.js 16** with the App Router, React 19, TypeScript, Tailwind, shadcn/ui
 - **Effect-TS** for typed errors, dependency injection, and service composition on the server
-- **Vercel AI SDK v6** for streaming chat, tool calls, and structured output
+- **Vercel AI SDK v7** for streaming chat, tool calls, and structured output
 - **Mistral** as the default LLM and embedding provider, via its EU endpoint (OpenAI also supported)
 - **ChromaDB** for the RAG vector store
 - **Valkey** (Redis-compatible) for analysis storage and rate limiting
 - **Apache Tika** for document text extraction during ingestion
-- **next-intl** for i18n (sv, en, da, no, is, fi)
+- **next-intl** for i18n (sv, en, da, no, is, fi; Förtroendemodellen also lv)
 
 ## Documentation
 
@@ -238,5 +253,5 @@ Product and policy:
 
 ## License
 
-FormSurf is released under the [MIT License](./LICENSE). Third-party
+Released under the [MIT License](./LICENSE). Third-party
 attributions are recorded in [`NOTICE`](./NOTICE).
