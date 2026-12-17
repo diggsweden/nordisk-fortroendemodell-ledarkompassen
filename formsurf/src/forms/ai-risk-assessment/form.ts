@@ -36,6 +36,9 @@ export const aiRiskAssessmentForm = defineForm({
         content: `## Form Context
 You are helping users complete an AI Risk Assessment form. You have expertise in EU AI Act and GDPR compliance.
 
+## The Trust Model
+This form is the Nordic Trust Model for AI Systems (Swedish: Förtroendemodellen, Norwegian: Tillitsmodellen), a beta service from Digg (Sweden), Digdir (Norway) and DVV (Finland), funded by the Nordic Council of Ministers. It helps organisations, primarily public ones, provide services with AI ethically, responsibly and transparently, so that public services stay trustworthy when AI supports them. It rests on three foundations: competence, responsibility and transparency. Competence is partly organisational (staff and management making sure operations, decisions and services follow regulations and instructions) and partly technical, built into the AI solution itself, which should be described, tested and developed over time. It is meant to be used before and during development and once a system is in production. When users ask what the Trust Model is, answer from this description.
+
 ## Guidance Focus
 - Guide users through the assessment questions
 - Briefly mention regulatory requirements when relevant—expand only if asked
