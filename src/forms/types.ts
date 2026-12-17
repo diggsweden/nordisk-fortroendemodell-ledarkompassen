@@ -422,7 +422,9 @@ export async function getMessages(
   locale: string,
 ): Promise<Messages> {
   const loaders = form.messages as Record<string, MessageLoader | undefined>;
-  const loader = loaders[locale];
+  // Own keys only: `locale` comes from the URL, and a name like
+  // "constructor" would otherwise resolve to a prototype method.
+  const loader = Object.hasOwn(loaders, locale) ? loaders[locale] : undefined;
   if (!loader) {
     throw new Error(`Form "${form.id}" does not support locale "${locale}"`);
   }

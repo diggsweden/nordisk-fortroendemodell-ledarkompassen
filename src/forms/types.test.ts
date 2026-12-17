@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { getFormLandingPage } from "./types";
+import { type Form, getFormLandingPage, getMessages } from "./types";
+
+describe("getMessages", () => {
+  const form = {
+    id: "test-form",
+    messages: { en: async () => ({ default: { title: "Test" } }) },
+  } as unknown as Form;
+
+  it("loads the messages for a supported locale", async () => {
+    await expect(getMessages(form, "en")).resolves.toEqual({ title: "Test" });
+  });
+
+  it.each(["sv", "constructor", "toString", "__proto__"])(
+    "rejects %s, which the form has no loader for",
+    async (locale) => {
+      await expect(getMessages(form, locale)).rejects.toThrow(
+        `Form "test-form" does not support locale "${locale}"`,
+      );
+    },
+  );
+});
 
 describe("getFormLandingPage", () => {
   const landingPages = {
